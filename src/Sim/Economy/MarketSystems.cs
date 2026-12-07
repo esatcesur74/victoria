@@ -14,6 +14,8 @@ public sealed class PriceSystem : ISimSystem
             var legalSell = m.Sell;
             if (s.Policies.PriceCaps.TryGetValue(id, out var cap) && cap < m.FreePrice)
             {
+                var compliance=s.Features.Politics?Politics.RuleSystem.Settings(s,"narh_ihtisab").Compliance:1;
+                cap=m.FreePrice+(cap-m.FreePrice)*Math.Clamp(compliance,0,1);
                 m.Price = cap;
                 legalSell *= cap / m.FreePrice;
                 // Black market reallocates withheld physical supply, never creates goods.

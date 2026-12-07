@@ -47,36 +47,46 @@ public sealed class TradeSystem : ISimSystem
         var capacity=r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
         var owner=s.Owners.First(o=>o.Id==r.OwnerId);
         var budget=(double)Math.Max(0,owner.Cash-s.ReservedCash.GetValueOrDefault(owner.Id));
-        var candidates=new List<(string Id,double Qty,bool Smuggled)>();
+        var candidates=new List<(string Id,double Qty,bool Smuggled,double Mandatory)>();
         foreach(var (id,price) in r.CurrentPrices.Where(p=>r.Prices.ContainsKey(p.Key)))
         {
             if(!s.Market.ContainsKey(id)||s.Year<s.Defs.Goods[id].AvailableFrom||s.Policies.BannedGoods.Contains(id))continue;
             var landedPrice=price*Math.Pow(1+r.Markup,r.Intermediaries.Length);
             var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
+            double mandatory=0;
             // Compulsory provisioning is independent of profitable arbitrage.
             if(r.Id=="istanbul"&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quotaRule)&&quotaRule.AnnualQuota.TryGetValue(id,out var required))
-                qty=Math.Max(qty,Math.Max(0,required-s.Provisioning.GetValueOrDefault(id))/Math.Max(1,52-s.WeekOfYear));
+            {
+                var remainingWeight=Enumerable.Range(s.WeekOfYear,52-s.WeekOfYear).Sum(w=>{var m=w*12/52+1;return r.Sea&&(m<3||m>10)?.5:1;});
+                mandatory=Math.Max(0,required-s.Provisioning.GetValueOrDefault(id))/Math.Max(.5,remainingWeight)*winter;
+                var market=s.Market[id];
+                var expectedFill=market.PreviousBuy<=0?1:Math.Clamp(market.PreviousSell/market.PreviousBuy,.1,1);
+                mandatory/=expectedFill;
+                qty=Math.Max(qty,mandatory);
+            }
             var restricted=false;
             if(qty>0)
             {
                 if(s.Policies.ExportBans.Contains(id)||(r.ExportGoods.Length>0&&!r.ExportGoods.Contains(id)))continue;
                 if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet))
                 {restricted=true;qty*=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;}
-                if(r.Id=="istanbul"&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quota)&&quota.AnnualQuota.TryGetValue(id,out var target))
-                    qty=Math.Max(qty,Math.Max(0,target-s.Provisioning.GetValueOrDefault(id))/Math.Max(1,52-s.WeekOfYear));
                 qty=Math.Min(qty,Math.Min(s.Market[id].Sell,budget/(s.Defs.Goods[id].BasePrice*1.75)));
+                mandatory=Math.Min(mandatory,qty);
             }
             else
             {
                 if(r.ImportGoods.Length>0&&!r.ImportGoods.Contains(id))continue;
                 qty=-Math.Min(-qty,budget/Math.Max(.01,landedPrice*(1+r.Freight)));
             }
-            candidates.Add((id,qty,restricted));
+            candidates.Add((id,qty,restricted,mandatory));
         }
-        var total=candidates.Sum(c=>Math.Abs(c.Qty));var scale=total>capacity&&total>0?capacity/total:1;
-        foreach(var (id,volume,smuggled) in candidates)
+        var mandatoryTotal=candidates.Sum(c=>c.Mandatory);
+        var mandatoryScale=mandatoryTotal>capacity?capacity/mandatoryTotal:1;
+        var discretionaryTotal=candidates.Sum(c=>Math.Abs(c.Qty)-c.Mandatory);
+        var discretionaryScale=discretionaryTotal<=0?0:Math.Min(1,Math.Max(0,capacity-mandatoryTotal*mandatoryScale)/discretionaryTotal);
+        foreach(var (id,volume,smuggled,mandatory) in candidates.OrderByDescending(c=>c.Mandatory))
         {
-            var qty=volume*scale;
+            var qty=volume>=0?mandatory*mandatoryScale+(volume-mandatory)*discretionaryScale:volume*discretionaryScale;
             if(qty>0)
             {
                 var maxCost=s.Defs.Goods[id].BasePrice*1.75*(1+CustomsRate(s,r));

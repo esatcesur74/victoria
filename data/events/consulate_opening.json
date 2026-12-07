@@ -1,0 +1,13 @@
+{
+  "id": "consulate_opening",
+  "title": "Frenk konsolosluğu için başvuru",
+  "text": "Şehirle ticaret yapan Frenk tüccarlar, temsilciliklerinin yerleşmesi için destek istiyor.",
+  "date_window": ["1600-01", "1700-12"],
+  "mtth_months": 36,
+  "once": true,
+  "conditions": [{"type": "date_in_window"}],
+  "options": [
+    {"label": "Ticaret temsilciliğini destekle", "effects": [{"treasury": -500}, {"set_flag": "consulate_opened"}, {"zumre": {"frenk_konsolosluklari": 5, "tuccarlar": 3}}]},
+    {"label": "Başvuruyu geri çevir", "effects": [{"zumre": {"frenk_konsolosluklari": -5}}]}
+  ]
+}

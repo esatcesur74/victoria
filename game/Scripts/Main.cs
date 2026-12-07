@@ -127,7 +127,7 @@ public partial class Main : Control
         catch(Exception e){status.Text=e.Message;}
     }
     private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath("user://izmir-save.json"));status.Text="Şehir defteri kaydedildi.";}catch(Exception e){status.Text=e.Message;}}
-    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));state.Paused=true;Refresh();}catch(Exception e){status.Text=e.Message;}}
+    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));CommandHandler.Execute(state,new("pause",Value:1));Refresh();}catch(Exception e){status.Text=e.Message;}}
 
     private void Refresh()
     {

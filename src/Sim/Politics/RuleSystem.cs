@@ -15,7 +15,9 @@ public sealed class RuleSystem : ISimSystem
             s.InspectionRisk=Math.Clamp(s.InspectionRisk+e.InspectionRiskWeekly,0,1);
             s.AddTreasury(-e.EnforcementCostWeekly);
         }
-        if((s.Week+1)%4==0 && s.Random.NextDouble()<s.InspectionRisk)
+        // Accumulated inspection risk is sampled at the annual audit. Sampling
+        // the entire accumulated hazard every month would multiply the risk.
+        if((s.Week+1)%52==0 && s.Random.NextDouble()<s.InspectionRisk)
         {
             s.Reputation=Math.Clamp(s.Reputation-12,0,100);
             s.InspectionRisk*=.25;
@@ -29,7 +31,7 @@ public sealed class RuleSystem : ISimSystem
     {
         if(!s.Defs.Rules.TryGetValue("istanbul_iase",out var rule))return;
         var compliance=Settings(s,"istanbul_iase").Compliance;
-        var met=rule.AnnualQuota.All(q=>s.Provisioning.GetValueOrDefault(q.Key)>=q.Value*compliance);
+        var met=rule.AnnualQuota.All(q=>s.Provisioning.GetValueOrDefault(q.Key)+1e-6>=q.Value*compliance);
         s.Reputation=Math.Clamp(s.Reputation+(met?4:-8),0,100);
         s.Notify(met?"İstanbul iaşe kotası tamamlandı.":"İstanbul iaşe kotası eksik: itibar −8.");
         if(met && s.Year is >=1645 and <=1669)s.Flags.Add("crete_quota_met");

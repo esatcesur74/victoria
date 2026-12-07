@@ -37,7 +37,13 @@ public sealed class TaxSystem : ISimSystem
             else s.Owners.First(o => o.Id == farm.OwnerId).Cash = checked(s.Owners.First(o => o.Id == farm.OwnerId).Cash + (long)amount);
         }
         if (!s.Features.Politics) return;
-        if (s.Debt > 0) s.AddTreasury(-s.Debt * s.WeeklyInterest);
+        if (s.Debt > 0)
+        {
+            var interest=Math.Min(Math.Max(0,s.Treasury),(long)Math.Ceiling(s.Debt*s.WeeklyInterest));
+            s.AddTreasury(-interest);
+            s.Owners.First(o=>o.Type=="vakif").Cash=checked(s.Owners.First(o=>o.Type=="vakif").Cash+interest);
+            if(interest==0){s.Flags.Add("interest_arrears");s.Reputation=Math.Max(0,s.Reputation-.1);}
+        }
         if ((s.Week + 1) % 52 == 0)
         {
             if (s.Treasury >= s.Policies.AnnualRemittance)
