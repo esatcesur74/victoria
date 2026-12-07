@@ -58,7 +58,11 @@ public sealed class TradeSystem : ISimSystem
             if(r.Id=="istanbul"&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quotaRule)&&quotaRule.AnnualQuota.TryGetValue(id,out var required))
             {
                 var remainingWeight=Enumerable.Range(s.WeekOfYear,52-s.WeekOfYear).Sum(w=>{var m=w*12/52+1;return r.Sea&&(m<3||m>10)?.5:1;});
-                mandatory=Math.Max(0,required-s.Provisioning.GetValueOrDefault(id))/Math.Max(.5,remainingWeight)*winter;
+                var outstanding=Math.Max(0,required-s.Provisioning.GetValueOrDefault(id));
+                // Orders are rationed after dispatch. A 0.1% shipping reserve
+                // prevents an almost-complete floating basket from missing the
+                // annual contract by a few thousandths of one grain unit.
+                mandatory=outstanding<=0?0:(outstanding+required*.001)/Math.Max(.5,remainingWeight)*winter;
                 var market=s.Market[id];
                 var expectedFill=market.PreviousBuy<=0?1:Math.Clamp(market.PreviousSell/market.PreviousBuy,.1,1);
                 mandatory/=expectedFill;
