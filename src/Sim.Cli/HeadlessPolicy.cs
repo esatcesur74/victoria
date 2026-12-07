@@ -16,7 +16,7 @@ public sealed class HeadlessPolicy(string name)
     {
         if(s.PendingEvent is string eventId)
         {
-            var choice=name=="caretaker"&&eventId is "celali_migration" or "debasement"?1:0;
+            var choice=name=="caretaker"&&(eventId=="debasement"||(eventId=="celali_migration"&&s.Estates["koyluler"].Satisfaction>=45))?1:0;
             CommandHandler.Execute(s,new("event_option",Value:choice));
         }
         foreach(var a in s.Applications.ToArray())
