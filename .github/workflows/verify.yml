@@ -12,7 +12,7 @@ jobs:
       - run: dotnet run --project src/Sim.Cli --configuration Release -- run --years 10 --scenario m1 --output reports/m1
       - run: dotnet run --project src/Sim.Cli --configuration Release -- balance --years 100 --seeds 20 --scenario m1 --output reports/balance-m1
       - name: Full scenario diagnostics
-        run: dotnet run --project src/Sim.Cli --configuration Release -- balance --years 100 --seeds 20 --output reports/balance-full
+        run: dotnet run --project src/Sim.Cli --configuration Release -- balance --years 100 --seeds 20 --policy caretaker --output reports/balance-full
       - uses: actions/upload-artifact@v4
         if: always()
         with:

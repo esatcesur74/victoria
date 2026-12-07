@@ -5,6 +5,7 @@ using System.Text.Json;
 using Sim.Core;
 using Sim.Data;
 using Sim.Save;
+using Sim.Cli;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = Encoding.UTF8;
@@ -16,12 +17,12 @@ static int Run(string[] args)
 {
     if (args.Length == 0 || args[0] is "help" or "--help")
     {
-        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --output reports --data data [--load file] [--save file]\nHeadless policy: resolve crises with option 0; approve profitable permits. Interactive games make no automatic choices.");
+        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker --output reports --data data [--load file] [--save file]\nDefault policy: run=baseline, balance=caretaker. Baseline chooses option 0 and approves permits. Caretaker limits employment, releases seasonal stock and strictly enforces prohibited exports. Interactive games make no automatic choices.");
         return 0;
     }
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");
     var options = new Dictionary<string, string>();
-    var known = new[] { "city", "years", "seed", "seeds", "scenario", "output", "data", "load", "save" };
+    var known = new[] { "city", "years", "seed", "seeds", "scenario", "policy", "output", "data", "load", "save" };
     for (var i = 1; i < args.Length; i += 2)
     {
         if (!args[i].StartsWith("--", StringComparison.Ordinal) || i + 1 >= args.Length || !known.Contains(args[i][2..]) || !options.TryAdd(args[i][2..], args[i+1]))
@@ -36,6 +37,8 @@ static int Run(string[] args)
     var root = Opt("data", Directory.Exists("data") ? "data" : Path.Combine(AppContext.BaseDirectory, "data"));
     var defs = Definitions.Load(root, Opt("city", "izmir_1600"));
     var scenario = Opt("scenario", "full");
+    var policyName=Opt("policy",args[0]=="balance"?"caretaker":"baseline");
+    if(policyName is not ("caretaker" or "baseline"))throw new ArgumentException("--policy must be caretaker or baseline.");
     if (scenario is not ("m1" or "full")) throw new ArgumentException("--scenario must be full or m1.");
     if (scenario == "m1")
     {
@@ -47,7 +50,7 @@ static int Run(string[] args)
     }
     var output = Path.GetFullPath(Opt("output", "reports")); Directory.CreateDirectory(output);
     using var summary = new StreamWriter(Path.Combine(output, "balance.csv"), false, new UTF8Encoding(false));
-    summary.WriteLine("seed,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed");
+    summary.WriteLine("seed,policy,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed");
     var timer = Stopwatch.StartNew(); var failures = 0;
     for (var i = 0; i < seeds; i++)
     {
@@ -56,6 +59,7 @@ static int Run(string[] args)
         var initial = s.Population;
         var target = Math.Min(s.Week + years * 52, (s.EndYear - s.StartYear) * 52);
         var runner = new TickRunner();
+        var policy=new HeadlessPolicy(policyName);policy.Initialize(s);
         using var annual=new StreamWriter(Path.Combine(output,$"annual-{seed+(ulong)i}.csv"),false,new UTF8Encoding(false));
         annual.WriteLine("year,population,treasury,reputation,wheat_stock,barley_stock,oil_stock,basic_fulfillment,provisioning_ratio");
         using var prices = args[0] == "run" ? new StreamWriter(Path.Combine(output, "prices.csv"), false, new UTF8Encoding(false)) : null;
@@ -65,8 +69,7 @@ static int Run(string[] args)
         var bounds = true; var treasury = true; var survived = true;
         while (s.Week < target && !s.GameOver)
         {
-            if (s.PendingEvent is not null) CommandHandler.Execute(s, new("event_option", Value: 0));
-            foreach (var a in s.Applications.ToArray()) CommandHandler.Execute(s, new("permit", a.Id, Choice: "approve"));
+            policy.BeforeWeek(s);
             s.Paused = false;
             if (!runner.Advance(s)) break;
             if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
@@ -84,7 +87,7 @@ static int Run(string[] args)
         var completed = s.Week == target;
         var passed = bounds && survived && treasury && completed;
         if (!passed) failures++;
-        summary.WriteLine($"{seed + (ulong)i},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed}");
+        summary.WriteLine($"{seed + (ulong)i},{policyName},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed}");
         Console.WriteLine($"Seed {seed + (ulong)i}: {s.Week} weeks; population {s.Population}; treasury {s.Treasury}; {(passed ? "PASS" : "FAIL")} {s.EndReason}");
         if (options.TryGetValue("save", out var save)) SaveGame.Write(s, save);
         if(!passed)SaveGame.Write(s,Path.Combine(output,$"failed-state-{seed+(ulong)i}.json"));
