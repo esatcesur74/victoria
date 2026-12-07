@@ -32,9 +32,9 @@
     }
   },
   "annual_quota": {
-    "wheat": 2000,
-    "barley": 1000,
-    "olive_oil": 200
+    "wheat": 1000,
+    "barley": 500,
+    "olive_oil": 100
   },
   "fixed_prices": {
     "wheat": 6,

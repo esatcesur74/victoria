@@ -57,7 +57,7 @@ static int Run(string[] args)
         var target = Math.Min(s.Week + years * 52, (s.EndYear - s.StartYear) * 52);
         var runner = new TickRunner();
         using var annual=new StreamWriter(Path.Combine(output,$"annual-{seed+(ulong)i}.csv"),false,new UTF8Encoding(false));
-        annual.WriteLine("year,population,treasury,reputation,wheat_stock,barley_stock,oil_stock,basic_fulfillment");
+        annual.WriteLine("year,population,treasury,reputation,wheat_stock,barley_stock,oil_stock,basic_fulfillment,provisioning_ratio");
         using var prices = args[0] == "run" ? new StreamWriter(Path.Combine(output, "prices.csv"), false, new UTF8Encoding(false)) : null;
         using var pops = args[0] == "run" ? new StreamWriter(Path.Combine(output, "pops.csv"), false, new UTF8Encoding(false)) : null;
         prices?.WriteLine("week,good,price,base_price,buy,sell,black_market");
@@ -69,7 +69,7 @@ static int Run(string[] args)
             foreach (var a in s.Applications.ToArray()) CommandHandler.Execute(s, new("permit", a.Id, Choice: "approve"));
             s.Paused = false;
             if (!runner.Advance(s)) break;
-            if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4}"));
+            if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
             foreach (var (id, m) in s.Market)
             {
                 var basis = defs.Goods[id].BasePrice;
@@ -87,6 +87,7 @@ static int Run(string[] args)
         summary.WriteLine($"{seed + (ulong)i},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed}");
         Console.WriteLine($"Seed {seed + (ulong)i}: {s.Week} weeks; population {s.Population}; treasury {s.Treasury}; {(passed ? "PASS" : "FAIL")} {s.EndReason}");
         if (options.TryGetValue("save", out var save)) SaveGame.Write(s, save);
+        if(!passed)SaveGame.Write(s,Path.Combine(output,$"failed-state-{seed+(ulong)i}.json"));
     }
     Console.WriteLine($"{seeds - failures}/{seeds} runs passed in {timer.Elapsed.TotalSeconds:F2}s. Reports: {output}");
     return failures == 0 ? 0 : 1;

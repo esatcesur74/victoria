@@ -31,6 +31,7 @@ public sealed class RuleSystem : ISimSystem
     {
         if(!s.Defs.Rules.TryGetValue("istanbul_iase",out var rule))return;
         var compliance=Settings(s,"istanbul_iase").Compliance;
+        s.LastProvisioningRatio=rule.AnnualQuota.Count==0?1:rule.AnnualQuota.Min(q=>s.Provisioning.GetValueOrDefault(q.Key)/Math.Max(1e-9,q.Value*compliance));
         var met=rule.AnnualQuota.All(q=>s.Provisioning.GetValueOrDefault(q.Key)+1e-6>=q.Value*compliance);
         s.Reputation=Math.Clamp(s.Reputation+(met?4:-8),0,100);
         s.Notify(met?"İstanbul iaşe kotası tamamlandı.":"İstanbul iaşe kotası eksik: itibar −8.");
