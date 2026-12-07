@@ -14,9 +14,9 @@ public sealed class HeadlessPolicy(string name)
 
     public void BeforeWeek(SimState s)
     {
-        if(s.PendingEvent is string id)
+        if(s.PendingEvent is string eventId)
         {
-            var choice=name=="caretaker"&&id is "celali_migration" or "debasement"?1:0;
+            var choice=name=="caretaker"&&eventId is "celali_migration" or "debasement"?1:0;
             CommandHandler.Execute(s,new("event_option",Value:choice));
         }
         foreach(var a in s.Applications.ToArray())
