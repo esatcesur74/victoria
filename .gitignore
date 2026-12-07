@@ -1,0 +1,12 @@
+.tools/
+**/bin/
+**/obj/
+game/.godot/
+.vs/
+.idea/
+TestResults/
+reports/
+saves/
+*.user
+*.tmp
+.superpowers/

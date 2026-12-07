@@ -1,0 +1,1427 @@
+[
+  {
+    "id": "wheat_farm",
+    "name": "Buğday tarlaları",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "wheat_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "barley_farm",
+    "name": "Arpa tarlaları",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "barley_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "olive_grove_press",
+    "name": "Zeytinlik ve yağhane",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "olive_grove_press_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      40
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "water_mill",
+    "name": "Su değirmeni",
+    "sector": "food",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "riverside"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4
+    },
+    "production_methods": [
+      "water_mill"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "bakery",
+    "name": "Fırın",
+    "sector": "food",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "esnaf_ustasi": 1,
+      "kalfa_cirak": 4
+    },
+    "production_methods": [
+      "bakery_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "fishing_boat",
+    "name": "Balıkçı kayıkları",
+    "sector": "food",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "coast"
+    ],
+    "workforce": {
+      "balikci": 5
+    },
+    "production_methods": [
+      "fishing_boat_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "port",
+    "name": "Liman",
+    "sector": "public",
+    "build_cost": {
+      "timber": 100,
+      "stone": 100
+    },
+    "build_weeks": 26,
+    "slot_types": [
+      "coast"
+    ],
+    "workforce": {
+      "hamal": 76
+    },
+    "production_methods": [],
+    "owner_types": [
+      "state"
+    ],
+    "public_works": true
+  },
+  {
+    "id": "cotton_spinner",
+    "name": "Pamuk iplikhanesi",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "cotton_spinner_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "weaver",
+    "name": "Dokumacı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "weaver_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "wool_spinner",
+    "name": "Yün iplikhanesi",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "wool_spinner_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "aba_weaver",
+    "name": "Abacı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "aba_weaver_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "silk_workshop",
+    "name": "İpek dokumacısı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "silk_workshop_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "dyeworks",
+    "name": "Boyahane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "dyeworks_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "ropewalk",
+    "name": "Urgancı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "ropewalk_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "sailmaker",
+    "name": "Yelkenci",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "sailmaker_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "tannery",
+    "name": "Tabakhane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "tannery_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "cobbler",
+    "name": "Pabuççu",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "cobbler_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "soapworks",
+    "name": "Sabunhane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "soapworks_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "chandler",
+    "name": "Mumcu",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "chandler_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "brickworks",
+    "name": "Tuğla ocağı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "brickworks_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "potter",
+    "name": "Çömlekçi",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "potter_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "smith",
+    "name": "Demirci",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "smith_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "coppersmith",
+    "name": "Bakırcı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "coppersmith_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "vineyard",
+    "name": "Bağ",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "vineyard_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "fig_orchard",
+    "name": "İncir bahçesi",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "fig_orchard_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "cotton_farm",
+    "name": "Pamuk tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "cotton_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "shepherd",
+    "name": "Ağıl",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "shepherd_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "apiary",
+    "name": "Arılık",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "apiary_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "lumberyard",
+    "name": "Keresteci",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "lumberyard_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "quarry",
+    "name": "Taş ocağı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "quarry_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "saltworks",
+    "name": "Tuzla",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "saltworks_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "charcoal_burner",
+    "name": "Kömürcü",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "charcoal_burner_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "bulgur_mill",
+    "name": "Bulgur değirmeni",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "bulgur_mill_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "raisin_dryer",
+    "name": "Üzüm kurutmacısı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "raisin_dryer_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "fig_dryer",
+    "name": "İncir kurutmacısı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "fig_dryer_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "winery",
+    "name": "Şırahane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "winery_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "molasses_press",
+    "name": "Pekmez ocağı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "molasses_press_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "cheesemaker",
+    "name": "Peynirci",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "cheesemaker_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "shipyard",
+    "name": "Tersane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "shipyard_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "powderworks",
+    "name": "Baruthane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "powderworks_method"
+    ],
+    "owner_types": [
+      "state"
+    ]
+  },
+  {
+    "id": "carpet_weaver",
+    "name": "Halı dokumacısı",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "carpet_weaver_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "coffeehouse",
+    "name": "Kahvehane",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "coffeehouse_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ]
+  },
+  {
+    "id": "bathhouse",
+    "name": "Hamam",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "bathhouse_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "public_works": true
+  },
+  {
+    "id": "caravanserai",
+    "name": "Kervansaray",
+    "sector": "craft",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "urban",
+      "rural",
+      "coast"
+    ],
+    "workforce": {
+      "kalfa_cirak": 4,
+      "esnaf_ustasi": 1
+    },
+    "production_methods": [
+      "caravanserai_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "public_works": true
+  },
+  {
+    "id": "millet_farm",
+    "name": "Darı tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "millet_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "sesame_farm",
+    "name": "Susam tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "sesame_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "tobacco_farm",
+    "name": "Tütün tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "tobacco_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52,
+    "available_from": 1610
+  },
+  {
+    "id": "opium_farm",
+    "name": "Haşhaş tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "opium_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "valonia_grove",
+    "name": "Palamutluk",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "valonia_grove_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "madder_farm",
+    "name": "Kökboya tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "madder_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "hemp_farm",
+    "name": "Kenevir tarlası",
+    "sector": "agriculture",
+    "build_cost": {
+      "timber": 40,
+      "stone": 30
+    },
+    "build_weeks": 12,
+    "slot_types": [
+      "rural"
+    ],
+    "workforce": {
+      "ciftci": 10
+    },
+    "production_methods": [
+      "hemp_farm_method"
+    ],
+    "owner_types": [
+      "merchant",
+      "vakif",
+      "state"
+    ],
+    "harvest_weeks": [
+      25
+    ],
+    "harvest_multiplier": 52
+  },
+  {
+    "id": "warehouse",
+    "name": "Devlet ambarı",
+    "sector": "public",
+    "build_cost": {
+      "timber": 60,
+      "stone": 80
+    },
+    "build_weeks": 16,
+    "slot_types": [
+      "urban"
+    ],
+    "workforce": {
+      "hamal": 4
+    },
+    "production_methods": [],
+    "owner_types": [
+      "state",
+      "vakif"
+    ],
+    "public_works": true,
+    "storage_capacity": 200000
+  },
+  {
+    "id": "waterworks",
+    "name": "Su yolu",
+    "sector": "public",
+    "build_cost": {
+      "timber": 60,
+      "stone": 80
+    },
+    "build_weeks": 16,
+    "slot_types": [
+      "urban"
+    ],
+    "workforce": {
+      "hamal": 4
+    },
+    "production_methods": [],
+    "owner_types": [
+      "state",
+      "vakif"
+    ],
+    "public_works": true,
+    "storage_capacity": 0
+  }
+]

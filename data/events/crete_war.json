@@ -1,0 +1,62 @@
+{
+  "conditions": [
+    {
+      "type": "date_in_window"
+    }
+  ],
+  "id": "crete_war",
+  "title": "Girit Savaşı",
+  "text": "Venedik ile savaş, deniz ticaretini sarsıyor.",
+  "date_window": [
+    "1645-01",
+    "1645-12"
+  ],
+  "mtth_months": 1,
+  "historical": true,
+  "once": true,
+  "options": [
+    {
+      "label": "Ablukaya hazırlan",
+      "effects": [
+        {
+          "modifier": {
+            "id": "venice_blockade",
+            "target": "route:venice",
+            "multiplier": 0.1,
+            "weeks": 1248
+          }
+        },
+        {
+          "treasury": -600
+        },
+        {
+          "set_flag": "crete_war"
+        }
+      ]
+    },
+    {
+      "label": "İstanbul hattına ağırlık ver",
+      "effects": [
+        {
+          "modifier": {
+            "id": "venice_blockade",
+            "target": "route:venice",
+            "multiplier": 0.1,
+            "weeks": 1248
+          }
+        },
+        {
+          "modifier": {
+            "id": "istanbul_convoy",
+            "target": "route:istanbul",
+            "multiplier": 1.2,
+            "weeks": 104
+          }
+        },
+        {
+          "treasury": -1200
+        }
+      ]
+    }
+  ]
+}

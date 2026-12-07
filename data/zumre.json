@@ -1,0 +1,116 @@
+[
+  {
+    "id": "ulema",
+    "name": "Ulema",
+    "institutional_power": 1500,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "coffee_trade"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "yeniceri",
+    "name": "Yeniçeri ocağı",
+    "institutional_power": 2200,
+    "likes": [
+      "wages_paid_on_time",
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "coin_debasement",
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.2,
+      "corsair_defense": 0.3
+    },
+    "cost": {
+      "mubayaa_discount": 0.25,
+      "mubayaa_goods": [
+        "wheat",
+        "flour",
+        "cloth"
+      ]
+    },
+    "revolt_threshold": 20
+  },
+  {
+    "id": "loncalar",
+    "name": "Loncalar",
+    "institutional_power": 800,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "price_caps",
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "tuccarlar",
+    "name": "Tüccarlar",
+    "institutional_power": 500,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "export_bans"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "frenk_konsolosluklari",
+    "name": "Frenk konsoloslukları",
+    "institutional_power": 1200,
+    "likes": [
+      "low_customs",
+      "free_exports"
+    ],
+    "dislikes": [
+      "export_bans"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "koyluler",
+    "name": "Köylüler",
+    "institutional_power": 200,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

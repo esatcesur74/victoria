@@ -1,0 +1,41 @@
+{
+  "conditions": [
+    {
+      "type": "date_in_window"
+    }
+  ],
+  "id": "plague",
+  "title": "Veba salgını",
+  "text": "Liman çevresinde hastalık haberleri yayılıyor.",
+  "date_window": [
+    "1600-01",
+    "1700-12"
+  ],
+  "mtth_months": 120,
+  "options": [
+    {
+      "label": "Yardım ve tecrit için kaynak ayır",
+      "effects": [
+        {
+          "treasury": -500
+        },
+        {
+          "remove_pop_pct": 0.01
+        }
+      ]
+    },
+    {
+      "label": "Ticareti açık tut",
+      "effects": [
+        {
+          "remove_pop_pct": 0.04
+        },
+        {
+          "zumre": {
+            "ulema": -5
+          }
+        }
+      ]
+    }
+  ]
+}

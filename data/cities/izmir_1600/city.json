@@ -1,0 +1,263 @@
+{
+  "id": "izmir_1600",
+  "name": "İzmir",
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 250000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "muslim",
+      "size": 800,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "rum",
+      "size": 475,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "rum",
+      "size": 250,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "muslim",
+      "size": 190,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "muslim",
+      "size": 180,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "muslim",
+      "size": 18,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "rum",
+      "size": 12,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Şehir hazinesi",
+      "type": "state",
+      "millet": "muslim",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "İzmir tüccarları",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Rum tüccarlar",
+      "type": "merchant",
+      "millet": "rum",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Şehir vakfı",
+      "type": "vakif",
+      "millet": "muslim",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Venedikli tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Gümrük mültezimi",
+      "type": "tax_farmer",
+      "millet": "muslim",
+      "cash": 50000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "istanbul",
+      "name": "İstanbul",
+      "owner_id": "merchant",
+      "millet": "muslim",
+      "sea": true,
+      "capacity": 80,
+      "freight": 0.05,
+      "corsair_risk": 0.03,
+      "prices": {
+        "wheat": 7,
+        "barley": 5,
+        "flour": 9,
+        "bread": 11,
+        "fish": 13,
+        "olive_oil": 17,
+        "iron": 16,
+        "coffee": 22,
+        "raw_silk": 30
+      }
+    },
+    {
+      "id": "venice",
+      "name": "Venedik",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 50,
+      "freight": 0.1,
+      "corsair_risk": 0.1,
+      "prices": {
+        "wheat": 8,
+        "flour": 10,
+        "fish": 10,
+        "olive_oil": 20,
+        "cotton": 15,
+        "raw_silk": 28,
+        "glass": 30,
+        "sugar": 23,
+        "spices": 28,
+        "broadcloth": 37
+      }
+    }
+  ],
+  "ships": [
+    {
+      "id": "ship_1",
+      "owner_id": "merchant",
+      "route_id": "istanbul",
+      "capacity": 1
+    },
+    {
+      "id": "ship_2",
+      "owner_id": "frenk",
+      "route_id": "venice",
+      "capacity": 1
+    }
+  ],
+  "events": [
+    "celali_migration",
+    "plague",
+    "corsairs",
+    "debasement",
+    "murad_ban",
+    "crete_war",
+    "izmir_earthquake",
+    "bad_harvest"
+  ]
+}

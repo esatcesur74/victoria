@@ -1,0 +1,45 @@
+using Sim.Core;
+namespace Sim.Economy;
+
+public sealed class ProductionSystem : ISimSystem
+{
+    public void Step(SimState s)
+    {
+        var available = s.Pops.GroupBy(p => p.Profession).ToDictionary(g => g.Key, g => (double)g.Sum(p => p.Workers));
+        var required = new Dictionary<string, double>();
+        foreach (var b in s.Buildings.Where(b => b.ConstructionWeeks == 0))
+        {
+            var d = s.Defs.Buildings[b.DefId];
+            var mult = b.MethodId.Length == 0 ? 1 : s.Defs.Methods[b.MethodId].WorkforceMult;
+            foreach (var (job, workers) in d.Workforce)
+                required[job] = required.GetValueOrDefault(job) + workers * b.Level * mult;
+        }
+        foreach (var b in s.Buildings)
+        {
+            b.Inputs.Clear(); b.Outputs.Clear(); b.Employment.Clear(); b.Revenue = b.Costs = b.Profit = 0;
+            if (b.ConstructionWeeks > 0) { b.ConstructionWeeks--; b.Occupancy = 0; continue; }
+            var d = s.Defs.Buildings[b.DefId];
+            var method = b.MethodId.Length == 0 ? null : s.Defs.Methods[b.MethodId];
+            b.Occupancy = d.Workforce.Count == 0 ? 1 : d.Workforce.Keys.Min(job => Math.Min(1, available.GetValueOrDefault(job) / Math.Max(1, required.GetValueOrDefault(job))));
+            foreach (var (job, workers) in d.Workforce)
+                b.Employment[job] = workers * b.Level * (method?.WorkforceMult ?? 1) * b.Occupancy;
+            if (method is null) continue;
+            var scale = b.Level * b.Occupancy;
+            var shortage = method.Inputs.Count == 0 ? 1 : method.Inputs.Keys.Min(id => Production.ShortageFactor(s.Market[id].PreviousSell, s.Market[id].PreviousBuy));
+            foreach (var (id, qty) in method.Inputs)
+            {
+                if (s.Policies.BannedGoods.Contains(id)) { shortage = 0; continue; }
+                b.Inputs[id] = qty * scale;
+                s.Market[id].Buy += qty * scale;
+            }
+            foreach (var (id, qty) in method.Outputs)
+            {
+                if (s.Policies.BannedGoods.Contains(id) || s.Year < s.Defs.Goods[id].AvailableFrom) continue;
+                var output = qty * scale * shortage * s.Multiplier("production") * s.Multiplier($"production:{id}");
+                if (s.Features.Storage && d.HarvestWeeks.Length > 0) continue;
+                b.Outputs[id] = output;
+                s.Market[id].Sell += output;
+            }
+        }
+    }
+}

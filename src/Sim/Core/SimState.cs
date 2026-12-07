@@ -1,0 +1,94 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Sim.Data;
+
+namespace Sim.Core;
+
+public sealed class SimState
+{
+    [JsonIgnore] public Definitions Defs { get; set; } = null!;
+    public string DefinitionFingerprint { get; set; } = "";
+    public string CityId { get; set; } = "";
+    public int StartYear { get; set; } = 1600;
+    public int EndYear { get; set; } = 1700;
+    public int Week { get; set; }
+    [JsonIgnore] public int Year => StartYear + Week / 52;
+    [JsonIgnore] public int WeekOfYear => Week % 52;
+    [JsonIgnore] public string Season => new[] { "winter", "spring", "summer", "autumn" }[WeekOfYear / 13];
+    [JsonIgnore] public string DateLabel => $"{Year} · {WeekOfYear + 1}. hafta";
+    [JsonIgnore] public int Population => Pops.Sum(p => p.Size);
+    public long Treasury { get; set; }
+    public long TreasuryDelta { get; set; }
+    public double TreasuryRemainder { get; set; }
+    public double CurrencyValue { get; set; } = 1;
+    public long Debt { get; set; }
+    public double WeeklyInterest { get; set; } = .001;
+    public int MissedRemittances { get; set; }
+    public bool GameOver { get; set; }
+    public string EndReason { get; set; } = "";
+    public bool Paused { get; set; } = true;
+    public SimRandom Random { get; set; } = new(1);
+    public Features Features { get; set; } = new();
+    public Policies Policies { get; set; } = new();
+    public List<Pop> Pops { get; set; } = [];
+    public List<Building> Buildings { get; set; } = [];
+    public List<Owner> Owners { get; set; } = [];
+    public List<Warehouse> Warehouses { get; set; } = [];
+    public List<TradeRoute> Routes { get; set; } = [];
+    public List<Ship> Ships { get; set; } = [];
+    public Dictionary<string, MarketGood> Market { get; set; } = [];
+    public Dictionary<string, Estate> Estates { get; set; } = [];
+    public List<Modifier> Modifiers { get; set; } = [];
+    public List<Investment> Applications { get; set; } = [];
+    public List<TaxFarm> TaxFarms { get; set; } = [];
+    public HashSet<string> Flags { get; set; } = [];
+    public Dictionary<string, int> EventLastWeek { get; set; } = [];
+    public string? PendingEvent { get; set; }
+    public List<string> Notifications { get; set; } = [];
+    public List<CommandRecord> CommandLog { get; set; } = [];
+    public List<WeeklyRecord> History { get; set; } = [];
+    public Dictionary<string, double> TaxIncome { get; set; } = [];
+    public long WeekOpeningTreasury { get; set; }
+
+    public static SimState Create(Definitions defs, ulong seed = 1, Features? features = null)
+    {
+        var city = JsonSerializer.Deserialize<CityDef>(JsonSerializer.Serialize(defs.City, Definitions.Json), Definitions.Json)!;
+        var s = new SimState
+        {
+            Defs = defs, DefinitionFingerprint = defs.Fingerprint, CityId = city.Id,
+            StartYear = city.StartYear, EndYear = city.EndYear, Treasury = city.Treasury,
+            Pops = city.Pops, Buildings = city.Buildings, Owners = city.Owners,
+            Warehouses = city.Warehouses, Routes = city.Routes, Ships = city.Ships,
+            Policies = new() { AnnualRemittance = city.AnnualRemittance },
+            Random = new(seed), Features = features ?? new()
+        };
+        foreach (var g in defs.Goods.Values) s.Market[g.Id] = new() { Price = g.BasePrice, FreePrice = g.BasePrice };
+        foreach (var e in defs.Estates.Keys) s.Estates[e] = new() { Id = e };
+        foreach (var b in s.Buildings)
+            if (b.MethodId.Length == 0) b.MethodId = defs.Buildings[b.DefId].ProductionMethods.FirstOrDefault() ?? "";
+        return s;
+    }
+
+    public SimState Copy()
+    {
+        var copy = JsonSerializer.Deserialize<SimState>(JsonSerializer.Serialize(this, Definitions.Json), Definitions.Json)!;
+        copy.Defs = Defs;
+        return copy;
+    }
+    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(1.0, (v, m) => v * m.Multiplier);
+    public void AddTreasury(double amount)
+    {
+        TreasuryRemainder += amount;
+        var whole = checked((long)Math.Truncate(TreasuryRemainder));
+        Treasury = checked(Treasury + whole);
+        TreasuryRemainder -= whole;
+    }
+    public void Notify(string message)
+    {
+        Notifications.Add(message);
+        if (Notifications.Count > 100) Notifications.RemoveAt(0);
+    }
+}
+
+public sealed record WeeklyRecord(int Week, int Population, long Treasury, double MeanWealth);
+public sealed record CommandRecord(int Week, PlayerCommand Command);

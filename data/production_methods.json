@@ -1,0 +1,580 @@
+[
+  {
+    "id": "wheat_farm_method",
+    "name": "Buğday tarlaları",
+    "inputs": {},
+    "outputs": {
+      "wheat": 40
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "barley_farm_method",
+    "name": "Arpa tarlaları",
+    "inputs": {},
+    "outputs": {
+      "barley": 50
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "olive_grove_press_method",
+    "name": "Zeytinlik ve yağhane",
+    "inputs": {},
+    "outputs": {
+      "olive_oil": 25
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "water_mill",
+    "name": "Su değirmeni",
+    "inputs": {
+      "wheat": 200
+    },
+    "outputs": {
+      "flour": 180
+    },
+    "workforce_mult": 1,
+    "requires": {
+      "slot_type": "riverside"
+    }
+  },
+  {
+    "id": "bakery_method",
+    "name": "Fırın",
+    "inputs": {
+      "flour": 90
+    },
+    "outputs": {
+      "bread": 100
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "fishing_boat_method",
+    "name": "Balıkçı kayıkları",
+    "inputs": {},
+    "outputs": {
+      "fish": 15
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "cotton_spinner_method",
+    "name": "Pamuk iplikhanesi",
+    "inputs": {
+      "cotton": 10
+    },
+    "outputs": {
+      "cotton_yarn": 9
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "weaver_method",
+    "name": "Dokumacı",
+    "inputs": {
+      "cotton_yarn": 8
+    },
+    "outputs": {
+      "cloth": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "wool_spinner_method",
+    "name": "Yün iplikhanesi",
+    "inputs": {
+      "wool": 10
+    },
+    "outputs": {
+      "wool_yarn": 9
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "aba_weaver_method",
+    "name": "Abacı",
+    "inputs": {
+      "wool_yarn": 8
+    },
+    "outputs": {
+      "aba": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "silk_workshop_method",
+    "name": "İpek dokumacısı",
+    "inputs": {
+      "raw_silk": 5,
+      "dye": 1
+    },
+    "outputs": {
+      "silk_cloth": 4
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "dyeworks_method",
+    "name": "Boyahane",
+    "inputs": {
+      "madder": 5,
+      "valonia": 2
+    },
+    "outputs": {
+      "dye": 5
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "ropewalk_method",
+    "name": "Urgancı",
+    "inputs": {
+      "hemp": 10
+    },
+    "outputs": {
+      "rope": 9
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "sailmaker_method",
+    "name": "Yelkenci",
+    "inputs": {
+      "cotton_yarn": 8
+    },
+    "outputs": {
+      "sailcloth": 6
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "tannery_method",
+    "name": "Tabakhane",
+    "inputs": {
+      "raw_hides": 8,
+      "valonia": 2
+    },
+    "outputs": {
+      "leather": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "cobbler_method",
+    "name": "Pabuççu",
+    "inputs": {
+      "leather": 5
+    },
+    "outputs": {
+      "footwear": 6
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "soapworks_method",
+    "name": "Sabunhane",
+    "inputs": {
+      "olive_oil": 5
+    },
+    "outputs": {
+      "soap": 8
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "chandler_method",
+    "name": "Mumcu",
+    "inputs": {
+      "beeswax": 4,
+      "tallow": 3
+    },
+    "outputs": {
+      "candles": 8
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "brickworks_method",
+    "name": "Tuğla ocağı",
+    "inputs": {
+      "clay": 10,
+      "charcoal": 2
+    },
+    "outputs": {
+      "bricks": 12
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "potter_method",
+    "name": "Çömlekçi",
+    "inputs": {
+      "clay": 6,
+      "charcoal": 1
+    },
+    "outputs": {
+      "pottery": 6
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "smith_method",
+    "name": "Demirci",
+    "inputs": {
+      "iron": 5,
+      "charcoal": 3
+    },
+    "outputs": {
+      "tools": 5
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "coppersmith_method",
+    "name": "Bakırcı",
+    "inputs": {},
+    "outputs": {
+      "copperware": 3
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "vineyard_method",
+    "name": "Bağ",
+    "inputs": {},
+    "outputs": {
+      "grapes": 25
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "fig_orchard_method",
+    "name": "İncir bahçesi",
+    "inputs": {},
+    "outputs": {
+      "figs": 20
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "cotton_farm_method",
+    "name": "Pamuk tarlası",
+    "inputs": {},
+    "outputs": {
+      "cotton": 20
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "shepherd_method",
+    "name": "Ağıl",
+    "inputs": {},
+    "outputs": {
+      "wool": 10,
+      "milk": 12,
+      "sheep": 2,
+      "raw_hides": 2,
+      "tallow": 2
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "apiary_method",
+    "name": "Arılık",
+    "inputs": {},
+    "outputs": {
+      "honey": 8,
+      "beeswax": 4
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "lumberyard_method",
+    "name": "Keresteci",
+    "inputs": {},
+    "outputs": {
+      "timber": 12
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "quarry_method",
+    "name": "Taş ocağı",
+    "inputs": {},
+    "outputs": {
+      "stone": 15,
+      "clay": 5
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "saltworks_method",
+    "name": "Tuzla",
+    "inputs": {},
+    "outputs": {
+      "salt": 12
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "charcoal_burner_method",
+    "name": "Kömürcü",
+    "inputs": {
+      "timber": 5
+    },
+    "outputs": {
+      "charcoal": 12
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "bulgur_mill_method",
+    "name": "Bulgur değirmeni",
+    "inputs": {
+      "wheat": 10
+    },
+    "outputs": {
+      "bulgur": 9
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "raisin_dryer_method",
+    "name": "Üzüm kurutmacısı",
+    "inputs": {
+      "grapes": 10
+    },
+    "outputs": {
+      "raisins": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "fig_dryer_method",
+    "name": "İncir kurutmacısı",
+    "inputs": {
+      "figs": 10
+    },
+    "outputs": {
+      "dried_figs": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "winery_method",
+    "name": "Şırahane",
+    "inputs": {
+      "grapes": 10
+    },
+    "outputs": {
+      "wine": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "molasses_press_method",
+    "name": "Pekmez ocağı",
+    "inputs": {
+      "grapes": 10
+    },
+    "outputs": {
+      "molasses": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "cheesemaker_method",
+    "name": "Peynirci",
+    "inputs": {
+      "milk": 10
+    },
+    "outputs": {
+      "cheese": 7
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "shipyard_method",
+    "name": "Tersane",
+    "inputs": {
+      "timber": 40,
+      "rope": 10,
+      "sailcloth": 10,
+      "tools": 5
+    },
+    "outputs": {
+      "ship": 0.05
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "powderworks_method",
+    "name": "Baruthane",
+    "inputs": {
+      "charcoal": 5
+    },
+    "outputs": {
+      "gunpowder": 2
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "carpet_weaver_method",
+    "name": "Halı dokumacısı",
+    "inputs": {
+      "wool_yarn": 8,
+      "dye": 2
+    },
+    "outputs": {
+      "carpet": 3
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "coffeehouse_method",
+    "name": "Kahvehane",
+    "inputs": {
+      "coffee": 2,
+      "charcoal": 1
+    },
+    "outputs": {
+      "coffeehouse": 20
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "bathhouse_method",
+    "name": "Hamam",
+    "inputs": {
+      "charcoal": 3
+    },
+    "outputs": {
+      "bathhouse": 20
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "caravanserai_method",
+    "name": "Kervansaray",
+    "inputs": {},
+    "outputs": {
+      "transport": 20
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "millet_farm_method",
+    "name": "Darı tarlası",
+    "inputs": {},
+    "outputs": {
+      "millet": 25
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "sesame_farm_method",
+    "name": "Susam tarlası",
+    "inputs": {},
+    "outputs": {
+      "sesame": 12
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "tobacco_farm_method",
+    "name": "Tütün tarlası",
+    "inputs": {},
+    "outputs": {
+      "tobacco": 8
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "opium_farm_method",
+    "name": "Haşhaş tarlası",
+    "inputs": {},
+    "outputs": {
+      "opium": 5
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "valonia_grove_method",
+    "name": "Palamutluk",
+    "inputs": {},
+    "outputs": {
+      "valonia": 12
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "madder_farm_method",
+    "name": "Kökboya tarlası",
+    "inputs": {},
+    "outputs": {
+      "madder": 10
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  },
+  {
+    "id": "hemp_farm_method",
+    "name": "Kenevir tarlası",
+    "inputs": {},
+    "outputs": {
+      "hemp": 15
+    },
+    "workforce_mult": 1,
+    "requires": {}
+  }
+]

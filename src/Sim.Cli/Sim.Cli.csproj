@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>sim-cli</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Sim/Sim.csproj" /></ItemGroup>
+  <ItemGroup><Content Include="../../data/**/*.json" Link="data/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>

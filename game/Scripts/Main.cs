@@ -1,0 +1,231 @@
+using Godot;
+using Sim.Core;
+using Sim.Data;
+using Sim.Save;
+using Sim.Economy;
+
+namespace Victoria;
+
+public partial class Main : Control
+{
+    private SimState state = null!;
+    private readonly TickRunner runner = new();
+    private Label top = null!, status = null!, estates = null!;
+    private VBoxContainer market = null!, budget = null!, decisions = null!, detail = null!;
+    private CityView city = null!;
+    private PanelContainer? crisis;
+    private string selection = "slot_0", selectedGood = "bread";
+    private double accumulator;
+    private int speed = 1;
+    private bool smoke;
+    private int smokeFrame;
+
+    public override void _Ready()
+    {
+        try
+        {
+            var root = ProjectSettings.GlobalizePath("res://../data");
+            if (!System.IO.Directory.Exists(root)) root=System.IO.Path.Combine(AppContext.BaseDirectory,"data");
+            state=SimState.Create(Definitions.Load(root));
+            smoke=OS.GetCmdlineUserArgs().Contains("--smoke-test");
+            Build(); Refresh();
+        }
+        catch(Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }
+    }
+
+    public override void _Process(double delta)
+    {
+        if(state is null) return;
+        if(smoke)
+        {
+            if(++smokeFrame==2)
+            {
+                CommandHandler.Execute(state,new("pause",Value:0));
+                runner.Advance(state);
+                CommandHandler.Execute(state,new("price_cap","bread",8));
+                SaveGame.Write(state,ProjectSettings.GlobalizePath("user://smoke-save.json"));
+                state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://smoke-save.json"));
+                Refresh();
+                GD.Print($"SMOKE PASS: week={state.Week}, population={state.Population}, cap={state.Policies.PriceCaps["bread"]}");
+            }
+            if(smokeFrame==5) GetTree().Quit();
+            return;
+        }
+        if(state.Paused || state.GameOver || state.PendingEvent is not null) return;
+        accumulator+=delta*speed;
+        if(accumulator<1) return;
+        accumulator-=1;
+        runner.Advance(state); Refresh();
+    }
+
+    public override void _UnhandledKeyInput(InputEvent e)
+    {
+        if(e is not InputEventKey {Pressed:true,Echo:false} key) return;
+        if(key.Keycode==Key.Space) Act(new("pause",Value:state.Paused?0:1));
+        if(key.Keycode==Key.F5) Save();
+        if(key.Keycode==Key.F9) Load();
+    }
+
+    private void Build()
+    {
+        var theme=new Theme();
+        theme.DefaultFontSize=14;
+        theme.SetColor("font_color","Label",new("e3d9bd"));
+        foreach(var type in new[]{"PanelContainer","TabContainer"}) theme.SetStylebox("panel",type,Box("16272b"));
+        theme.SetStylebox("normal","Button",Box("263c40"));
+        theme.SetStylebox("hover","Button",Box("3c5658"));
+        theme.SetStylebox("pressed","Button",Box("6b5b37"));
+        theme.SetStylebox("tab_selected","TabContainer",Box("3d4d45"));
+        theme.SetStylebox("tab_unselected","TabContainer",Box("1d3034"));
+        theme.SetColor("font_color","Button",new("eee4cb"));
+        Theme=theme;
+        var bg=new ColorRect{Color=new("0e1c20"),MouseFilter=MouseFilterEnum.Ignore}; bg.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);AddChild(bg);
+        var margin=new MarginContainer();margin.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        foreach(var side in new[]{"left","right","top","bottom"}) margin.AddThemeConstantOverride("margin_"+side,16);
+        AddChild(margin);
+        var root=new VBoxContainer();root.AddThemeConstantOverride("separation",12);margin.AddChild(root);
+        var header=new HBoxContainer();root.AddChild(header);
+        var title=Text("İZMİR 1600",28);title.AddThemeColorOverride("font_color",new("d8bd80"));header.AddChild(title);
+        header.AddChild(new Control{SizeFlagsHorizontal=SizeFlags.ExpandFill});
+        header.AddChild(Button("Kaydet · F5",Save));header.AddChild(Button("Yükle · F9",Load));
+        var bar=new HBoxContainer();root.AddChild(bar);top=Text("");top.SizeFlagsHorizontal=SizeFlags.ExpandFill;bar.AddChild(top);
+        bar.AddChild(Button("Ⅱ",()=>Act(new("pause",Value:1))));
+        foreach(var value in new[]{1,2,4}){var chosen=value;bar.AddChild(Button($"{value}×",()=>{speed=chosen;Act(new("pause",Value:0));}));}
+        estates=Text("");root.AddChild(estates);
+        var body=new HBoxContainer{SizeFlagsVertical=SizeFlags.ExpandFill};body.AddThemeConstantOverride("separation",12);root.AddChild(body);
+        var tabs=new TabContainer{CustomMinimumSize=new(355,0)};body.AddChild(tabs);
+        market=Tab(tabs,"Pazar");budget=Tab(tabs,"Bütçe");decisions=Tab(tabs,"Kararlar");
+        var middle=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};body.AddChild(middle);
+        var cityHeader=new HBoxContainer();middle.AddChild(cityHeader);cityHeader.AddChild(Text("ŞEHİR DEFTERİ",18));
+        var layers=new OptionButton();foreach(var layer in new[]{"Şehir","Fiyat","Millet","Memnuniyet","Mülkiyet"})layers.AddItem(layer);
+        layers.SizeFlagsHorizontal=SizeFlags.ExpandFill;cityHeader.AddChild(layers);
+        layers.ItemSelected+=i=>{city.Overlay=layers.GetItemText((int)i);city.QueueRedraw();};
+        city=new CityView{State=state,SizeFlagsHorizontal=SizeFlags.ExpandFill,SizeFlagsVertical=SizeFlags.ExpandFill,CustomMinimumSize=new(400,450)};
+        city.Selected=id=>{selection=id;RefreshDetail();};middle.AddChild(city);
+        middle.AddChild(Text("Şehrin geleceğini vergi, narh ve imar izinleriyle şekillendir.",13));
+        var right=new PanelContainer{CustomMinimumSize=new(280,0)};body.AddChild(right);
+        var scroll=new ScrollContainer{HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};right.AddChild(scroll);
+        detail=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};scroll.AddChild(detail);
+        status=Text("");status.AutowrapMode=TextServer.AutowrapMode.WordSmart;root.AddChild(status);
+    }
+
+    private static StyleBoxFlat Box(string color)=>new(){BgColor=new(color),BorderColor=new("59604a"),BorderWidthBottom=1,BorderWidthTop=1,BorderWidthLeft=1,BorderWidthRight=1,ContentMarginLeft=10,ContentMarginRight=10,ContentMarginTop=8,ContentMarginBottom=8};
+    private static Label Text(string text,int size=14){var label=new Label{Text=text};label.AddThemeFontSizeOverride("font_size",size);return label;}
+    private static Button Button(string text,Action clicked){var button=new Button{Text=text};button.Pressed+=clicked;return button;}
+    private static VBoxContainer Tab(TabContainer tabs,string name)
+    {
+        var scroll=new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};tabs.AddChild(scroll);
+        var box=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",8);scroll.AddChild(box);return box;
+    }
+    private static void Clear(Node node){foreach(var child in node.GetChildren()){node.RemoveChild(child);child.QueueFree();}}
+    private void Act(PlayerCommand c)
+    {
+        try{CommandHandler.Execute(state,c);Refresh();}
+        catch(Exception e){status.Text=e.Message;}
+    }
+    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath("user://izmir-save.json"));status.Text="Şehir defteri kaydedildi.";}catch(Exception e){status.Text=e.Message;}}
+    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));state.Paused=true;Refresh();}catch(Exception e){status.Text=e.Message;}}
+
+    private void Refresh()
+    {
+        var season=new Dictionary<string,string>{{"winter","Kış"},{"spring","İlkbahar"},{"summer","Yaz"},{"autumn","Sonbahar"}};
+        top.Text=$"{state.DateLabel} · {season[state.Season]}     Hazine {state.Treasury:N0} akçe ({state.TreasuryDelta:+0;-0;0})     Nüfus {state.Population:N0}     Akçe ayarı %{state.CurrencyValue*100:F0}    {(state.Paused?"DURAKLATILDI":"")}";
+        estates.Text=string.Join("     ·     ",state.Estates.Select(e=>$"{state.Defs.Estates[e.Key].Name} {e.Value.Satisfaction:F0}"));
+        Clear(market);market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Mal                         Fiyat     Arz / Talep",12));
+        foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
+        {
+            var chosen=id;var row=Button($"{state.Defs.Goods[id].Name,-17} {m.Price,6:F1}    {m.Sell:F0}/{m.Buy:F0}",()=>{selectedGood=chosen;RefreshDetail();});
+            row.Alignment=HorizontalAlignment.Left;market.AddChild(row);
+            var line=new Sparkline{Values=m.History.ToArray(),CustomMinimumSize=new(0,22)};market.AddChild(line);
+        }
+        Clear(budget);budget.AddChild(Text("HAZİNE DEFTERİ",18));
+        budget.AddChild(Text($"Mevcut: {state.Treasury:N0} akçe\nHaftalık fark: {state.TreasuryDelta:+0;-0;0}\nBorç: {state.Debt:N0} akçe\nYıllık irsaliye: {state.Policies.AnnualRemittance:N0}\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
+        foreach(var (tax,income) in state.TaxIncome)budget.AddChild(Text($"{tax}: {income:N1} akçe"));
+        budget.AddChild(Button("Sarraflardan 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
+        budget.AddChild(Button("5.000 akçe borç öde",()=>Act(new("repay",Value:5000))));
+        budget.AddChild(Button("Gümrüğü 3 yıllığına iltizama ver",()=>Act(new("tax_farm","customs"))));
+        RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
+        status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"Şehir sakin. Zamanı başlatmak için 1× düğmesine basın. Space: duraklat.";
+        ShowCrisis();
+    }
+
+    private void RefreshDecisions()
+    {
+        Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
+        decisions.AddChild(Text($"Gümrük %{state.Policies.CustomsRate*100:F0} · Frenk ahidnamesi sabit\nÖşür %{state.Policies.TitheRate*100:F0} · Lonca %{state.Policies.GuildRate*100:F0}",13));
+        decisions.AddChild(Button("Gümrüğü %5 yap",()=>Act(new("customs",Value:.05))));
+        decisions.AddChild(Button("Gümrüğü %10 yap",()=>Act(new("customs",Value:.10))));
+        decisions.AddChild(Button("Öşrü %5 yap",()=>Act(new("tithe",Value:.05))));
+        decisions.AddChild(Button("Öşrü %10 yap",()=>Act(new("tithe",Value:.10))));
+        foreach(var id in new[]{"bread","flour","olive_oil","soap","coffee"})
+        {
+            var chosen=id;var capped=state.Policies.PriceCaps.ContainsKey(id);var cap=state.Defs.Goods[id].BasePrice*.8;
+            var command=new PlayerCommand("price_cap",id,capped?0:cap);
+            var button=Button($"{state.Defs.Goods[id].Name}: {(capped?"narhı kaldır":$"narh {cap:F1}")}",()=>Act(command));
+            button.TooltipText="Önizlemeyi görmek için imleci üzerinde tutun.";
+            button.MouseEntered+=()=>{try{var p=CommandHandler.Preview(state,command);button.TooltipText=$"Tahmini fiyat farkı {p.PriceDeltas[chosen]:+0.00;-0.00;0}\nLoncalar {p.EstateDeltas["loncalar"]:+0;-0;0} · Köylüler {p.EstateDeltas["koyluler"]:+0;-0;0}";}catch(Exception e){button.TooltipText=e.Message;}};
+            decisions.AddChild(button);
+        }
+        var banned=state.Policies.ExportBans.Contains("wheat");
+        decisions.AddChild(Button(banned?"Buğday ihracatını aç":"Buğday ihracatını yasakla",()=>Act(new("export_ban","wheat",banned?0:1))));
+        foreach(var w in state.Warehouses)
+        {
+            decisions.AddChild(Text($"AMBAR · {w.Stock.Values.Sum():N0} / {w.Capacity:N0}",15));
+            foreach(var (id,qty) in w.Stock)decisions.AddChild(Text($"{state.Defs.Goods[id].Name}: {qty:N0}",12));
+            var wid=w.Id;
+            decisions.AddChild(Button("Ambarı aç (haftalık tahıl)",()=>{Act(new("warehouse_sell",wid,1200,"wheat"));Act(new("warehouse_sell",wid,800,"barley"));}));
+            decisions.AddChild(Button("Ambarı kapat",()=>{Act(new("warehouse_sell",wid,0,"wheat"));Act(new("warehouse_sell",wid,0,"barley"));}));
+            decisions.AddChild(Button("Buğday doldur (100 / hafta)",()=>Act(new("warehouse_buy",wid,100,"wheat"))));
+        }
+        decisions.AddChild(Text("İMAR BAŞVURULARI",18));
+        if(state.Applications.Count==0)decisions.AddChild(Text("Henüz başvuru yok.",13));
+        foreach(var a in state.Applications)
+        {
+            var id=a.Id;decisions.AddChild(Text($"{state.Defs.Buildings[a.BuildingId].Name}\n{state.Owners.First(o=>o.Id==a.OwnerId).Name}\nMaliyet {a.Cost:N0} · Tahmini kâr {a.ExpectedProfit:F0}",13));
+            decisions.AddChild(Button("İzin ver",()=>Act(new("permit",id,Choice:"approve"))));
+            decisions.AddChild(Button("1 yıl muafiyetle izin ver",()=>Act(new("permit",id,Choice:"conditional"))));
+            decisions.AddChild(Button("Reddet",()=>Act(new("permit",id,Choice:"reject"))));
+        }
+    }
+
+    private void RefreshDetail()
+    {
+        Clear(detail);detail.AddChild(Text("ŞEHİR KAYITLARI",18));
+        var slot=state.Defs.Slots.First(sl=>sl.Id==selection);
+        var b=state.Buildings.FirstOrDefault(b=>b.SlotId==selection);
+        if(b is null)
+        {
+            detail.AddChild(Text($"{slot.Name}\nAlan türü: {slot.Type}"));
+            foreach(var d in state.Defs.Buildings.Values.Where(d=>d.PublicWorks&&d.SlotTypes.Contains(slot.Type)))
+            {var id=d.Id;detail.AddChild(Button($"{d.Name} kur · {InvestmentSystem.ConstructionCost(state,d):N0}",()=>Act(new("public_build",id,Choice:slot.Id))));}
+        }
+        else
+        {
+            var d=state.Defs.Buildings[b.DefId];
+            detail.AddChild(Text(d.Name,20));detail.AddChild(Text($"Sahibi: {state.Owners.First(o=>o.Id==b.OwnerId).Name}\nSeviye {b.Level} · Doluluk %{b.Occupancy*100:F0}\nKâr {b.Profit:N0} akçe / hafta\nÜcret {b.Wage:F1} akçe / işçi\nKasa {b.Cash:N0} akçe\nİnşaat: {b.ConstructionWeeks} hafta",13));
+            foreach(var (job,count) in b.Employment)detail.AddChild(Text($"{state.Defs.Professions[job].Name}: {count:F1}",12));
+            foreach(var method in d.ProductionMethods){var id=method;detail.AddChild(Button(state.Defs.Methods[id].Name,()=>Act(new("method",b.Id,Choice:id))));}
+        }
+        detail.AddChild(new HSeparator());detail.AddChild(Text(state.Defs.Goods[selectedGood].Name,18));
+        var m=state.Market[selectedGood];detail.AddChild(Text($"Fiyat {m.Price:F2} · Serbest {m.FreePrice:F2}\nArz {m.Sell:F0} · Talep {m.Buy:F0}\nKaraborsa {m.BlackMarket:F1}",13));
+        detail.AddChild(new HSeparator());detail.AddChild(Text("NÜFUS",18));
+        foreach(var p in state.Pops)
+        {
+            var label=Text($"{state.Defs.Professions[p.Profession].Name} · {state.Defs.Millets[p.Millet].Name}\n{p.Size} kişi · servet {p.Wealth} · memnuniyet {p.Satisfaction:F0}",12);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;detail.AddChild(label);
+        }
+        detail.AddChild(new HSeparator());detail.AddChild(Text("ZÜMRELER",18));
+        foreach(var e in state.Estates.Values)detail.AddChild(Text($"{state.Defs.Estates[e.Id].Name}\nGüç {e.Power:N0} · Memnuniyet {e.Satisfaction:F0}",12));
+    }
+
+    private void ShowCrisis()
+    {
+        if(crisis is not null){RemoveChild(crisis);crisis.QueueFree();crisis=null;}
+        if(state.PendingEvent is null)return;
+        var e=state.Defs.Events[state.PendingEvent];
+        crisis=new PanelContainer{ZIndex=20};crisis.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
+        crisis.Position=Size/2-new Vector2(280,150);crisis.CustomMinimumSize=new(560,300);AddChild(crisis);
+        var box=new VBoxContainer();crisis.AddChild(box);box.AddChild(Text("ŞEHİRDE BİR HADİSE",13));box.AddChild(Text(e.Title,26));
+        var body=Text(e.Text);body.AutowrapMode=TextServer.AutowrapMode.WordSmart;body.CustomMinimumSize=new(500,70);box.AddChild(body);
+        for(var i=0;i<e.Options.Count;i++){var chosen=i;box.AddChild(Button(e.Options[i].Label,()=>Act(new("event_option",Value:chosen))));}
+    }
+}

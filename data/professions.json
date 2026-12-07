@@ -1,0 +1,145 @@
+[
+  {
+    "id": "ciftci",
+    "name": "Çiftçi",
+    "base_wage": 24,
+    "zumre_weights": {
+      "koyluler": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "irgat",
+    "name": "Irgat",
+    "base_wage": 18,
+    "zumre_weights": {
+      "koyluler": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "coban",
+    "name": "Çoban",
+    "base_wage": 22,
+    "zumre_weights": {
+      "koyluler": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "balikci",
+    "name": "Balıkçı",
+    "base_wage": 24,
+    "zumre_weights": {
+      "loncalar": 0.5,
+      "koyluler": 0.5
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "hamal",
+    "name": "Hamal",
+    "base_wage": 20,
+    "zumre_weights": {
+      "loncalar": 0.3,
+      "koyluler": 0.7
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "gemici",
+    "name": "Gemici",
+    "base_wage": 26,
+    "zumre_weights": {
+      "tuccarlar": 0.7
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "kalfa_cirak",
+    "name": "Kalfa ve çırak",
+    "base_wage": 24,
+    "zumre_weights": {
+      "loncalar": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "esnaf_ustasi",
+    "name": "Esnaf ustası",
+    "base_wage": 30,
+    "zumre_weights": {
+      "loncalar": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "tuccar",
+    "name": "Tüccar",
+    "base_wage": 40,
+    "zumre_weights": {
+      "tuccarlar": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "frenk_tuccar",
+    "name": "Frenk tüccar",
+    "base_wage": 50,
+    "zumre_weights": {
+      "frenk_konsolosluklari": 1
+    },
+    "legal_status": "mustemen",
+    "tax_exempt": false
+  },
+  {
+    "id": "sarraf",
+    "name": "Sarraf",
+    "base_wage": 45,
+    "zumre_weights": {
+      "tuccarlar": 1
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  },
+  {
+    "id": "ulema",
+    "name": "Ulema",
+    "base_wage": 35,
+    "zumre_weights": {
+      "ulema": 1
+    },
+    "legal_status": "askeri",
+    "tax_exempt": true
+  },
+  {
+    "id": "asker",
+    "name": "Asker",
+    "base_wage": 28,
+    "zumre_weights": {
+      "yeniceri": 1
+    },
+    "legal_status": "askeri",
+    "tax_exempt": true
+  },
+  {
+    "id": "multezim",
+    "name": "Mültezim",
+    "base_wage": 40,
+    "zumre_weights": {
+      "tuccarlar": 0.5,
+      "ulema": 0.5
+    },
+    "legal_status": "reaya",
+    "tax_exempt": false
+  }
+]

@@ -1,0 +1,43 @@
+using Sim.Core;
+namespace Sim.Politics;
+
+public sealed class EstateSystem : ISimSystem
+{
+    public void Step(SimState s)
+    {
+        if (!s.Features.Politics) return;
+        foreach (var (id, estate) in s.Estates)
+        {
+            var d = s.Defs.Estates[id];
+            estate.Power = d.InstitutionalPower + s.Pops.Sum(p => p.Size * p.Wealth * s.Defs.Professions[p.Profession].ZumreWeights.GetValueOrDefault(id));
+            var target = 60 + estate.EventOpinion;
+            target += d.Likes.Count(l => Condition(s, l)) * 8;
+            target -= d.Dislikes.Count(l => Condition(s, l)) * 8;
+            if (s.TaxFarms.Count > 0 && id is "koyluler" or "loncalar") target -= 10;
+            estate.Satisfaction = Math.Clamp(estate.Satisfaction + Math.Clamp(target - estate.Satisfaction, -2, 2), 0, 100);
+            foreach (var bonus in d.BonusIfSatisfied)
+            {
+                var key = $"estate_{id}_{bonus.Key}";
+                s.Modifiers.RemoveAll(m => m.Id == key);
+                if (estate.Satisfaction >= 60 && estate.Power >= 1000)
+                    s.Modifiers.Add(new() { Id = key, Target = bonus.Key, Multiplier = 1 + bonus.Value, ExpiresWeek = s.Week + 2 });
+            }
+        }
+    }
+
+    private static bool Condition(SimState s, string id) => id switch
+    {
+        "low_bread_price" => s.Market["bread"].Price <= s.Defs.Goods["bread"].BasePrice,
+        "wages_paid_on_time" => s.Buildings.All(b => b.UnpaidWages < 1),
+        "coin_debasement" => s.CurrencyValue < 1,
+        "price_caps" => s.Policies.PriceCaps.Count > 0,
+        "free_exports" => s.Policies.ExportBans.Count == 0,
+        "export_bans" => s.Policies.ExportBans.Count > 0,
+        "low_customs" => s.Policies.CustomsRate <= .05,
+        "guild_protection" => s.Flags.Contains("guild_protection"),
+        "guild_competition" => s.Flags.Contains("guild_competition"),
+        "coffee_trade" => s.Market.TryGetValue("coffeehouse", out var m) && m.Sell > 0,
+        "high_tithe" => s.Policies.TitheRate > .15,
+        _ => s.Flags.Contains(id)
+    };
+}

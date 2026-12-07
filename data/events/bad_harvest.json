@@ -1,0 +1,52 @@
+{
+  "conditions": [
+    {
+      "type": "season_is",
+      "season": "summer"
+    }
+  ],
+  "id": "bad_harvest",
+  "title": "Kötü hasat",
+  "text": "Kuraklık ve çekirge haberleri tarlalardan geliyor.",
+  "date_window": [
+    "1600-01",
+    "1700-12"
+  ],
+  "mtth_months": 36,
+  "options": [
+    {
+      "label": "Ambarları destekle",
+      "effects": [
+        {
+          "treasury": -500
+        },
+        {
+          "modifier": {
+            "id": "bad_harvest",
+            "target": "harvest",
+            "multiplier": 0.75,
+            "weeks": 13
+          }
+        }
+      ]
+    },
+    {
+      "label": "Vergiyi toplamayı sürdür",
+      "effects": [
+        {
+          "modifier": {
+            "id": "bad_harvest",
+            "target": "harvest",
+            "multiplier": 0.5,
+            "weeks": 13
+          }
+        },
+        {
+          "zumre": {
+            "koyluler": -10
+          }
+        }
+      ]
+    }
+  ]
+}

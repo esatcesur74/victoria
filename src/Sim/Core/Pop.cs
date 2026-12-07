@@ -1,0 +1,25 @@
+namespace Sim.Core;
+
+public sealed class Pop
+{
+    public string Id { get; set; } = "";
+    public string Profession { get; set; } = "";
+    public string Millet { get; set; } = "";
+    public int Size { get; set; }
+    public int Wealth { get; set; } = 18;
+    public double WorkerRatio { get; set; } = .4;
+    public int Workers => (int)Math.Round(Size * WorkerRatio, MidpointRounding.AwayFromZero);
+    public double Income { get; set; }
+    public double Expense { get; set; }
+    public double Tax { get; set; }
+    public double BasicFulfillment { get; set; } = 1;
+    public double DailyFulfillment { get; set; } = 1;
+    public double Satisfaction { get; set; } = 60;
+    public double WealthNet { get; set; }
+    public int WealthWeeks { get; set; }
+    public int UnhappyWeeks { get; set; }
+    public double MigrationRemainder { get; set; }
+    public List<NeedOrder> Basket { get; set; } = [];
+}
+
+public sealed record NeedOrder(string Tier, double Requested, Dictionary<string, double> Goods);

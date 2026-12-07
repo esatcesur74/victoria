@@ -1,0 +1,92 @@
+using Sim.Core;
+namespace Sim.Economy;
+
+public sealed class PriceSystem : ISimSystem
+{
+    public void Step(SimState s)
+    {
+        foreach (var (id, m) in s.Market)
+        {
+            var basis = s.Defs.Goods[id].BasePrice;
+            m.FreePrice = Pricing.Smooth(m.Price, Pricing.Target(basis, m.Buy, m.Sell));
+            m.Price = m.FreePrice;
+            m.BlackMarket = 0;
+            var legalSell = m.Sell;
+            if (s.Policies.PriceCaps.TryGetValue(id, out var cap) && cap < m.FreePrice)
+            {
+                m.Price = cap;
+                legalSell *= cap / m.FreePrice;
+                // Black market reallocates withheld physical supply, never creates goods.
+                m.BlackMarket = Math.Min(Math.Max(0, m.Buy - legalSell) * .3, m.Sell - legalSell);
+            }
+            m.Fulfillment = m.Buy == 0 ? 1 : Math.Min(1, legalSell / m.Buy);
+            m.LegalSold = Math.Min(m.Buy, legalSell);
+        }
+    }
+}
+
+public sealed class SettlementSystem : ISimSystem
+{
+    public void Step(SimState s)
+    {
+        foreach (var b in s.Buildings)
+        {
+            b.LegalRevenue = b.Outputs.Sum(o => s.Market[o.Key].Sell <= 0 ? 0 : o.Value / s.Market[o.Key].Sell * s.Market[o.Key].LegalSold * s.Market[o.Key].Price);
+            b.Revenue = b.Outputs.Sum(o =>
+            {
+                var m = s.Market[o.Key];
+                return o.Value * m.RevenuePerOfferedUnit;
+            });
+            b.Costs = b.Inputs.Sum(i =>
+            {
+                var m = s.Market[i.Key];
+                return i.Value * (m.Fulfillment * m.Price + (m.Buy <= 0 ? 0 : m.BlackMarket / m.Buy * m.FreePrice));
+            });
+            b.Profit = b.Revenue - b.Costs;
+            Transfer(b, b.Profit);
+        }
+        ConsumptionSystem.Settle(s);
+    }
+
+    public static void Transfer(Building b, double amount)
+    {
+        b.MoneyRemainder += amount;
+        var whole = checked((long)Math.Truncate(b.MoneyRemainder));
+        b.Cash = checked(b.Cash + whole);
+        b.MoneyRemainder -= whole;
+    }
+}
+
+public sealed class WagesSystem : ISimSystem
+{
+    public void Step(SimState s)
+    {
+        var wagePools = new Dictionary<string, double>();
+        foreach (var b in s.Buildings)
+        {
+            var labor = b.Employment.Values.Sum();
+            var bill = labor * b.Wage / s.CurrencyValue;
+            var isPublic = s.Defs.Buildings[b.DefId].PublicWorks;
+            var paid = isPublic ? Math.Min(bill, Math.Max(0, s.Treasury)) : Math.Min(bill, Math.Max(0, b.Cash));
+            if (isPublic) s.AddTreasury(-paid); else SettlementSystem.Transfer(b, -paid);
+            b.UnpaidWages = bill - paid;
+            foreach (var (job, count) in b.Employment)
+                wagePools[job] = wagePools.GetValueOrDefault(job) + (labor == 0 ? 0 : paid * count / labor);
+            b.Profit -= paid;
+            if (!isPublic && labor > 0)
+                b.Wage = Math.Clamp(b.Wage * (b.Profit > 0 ? 1.02 : .98), 1, 1000);
+            var owner = s.Owners.First(o => o.Id == b.OwnerId);
+            if (!isPublic && b.Cash > 20000)
+            {
+                var dividend = (b.Cash - 20000) / 4;
+                b.Cash -= dividend;
+                owner.Cash = checked(owner.Cash + dividend);
+            }
+        }
+        foreach (var cohort in s.Pops.GroupBy(p => p.Profession))
+        {
+            var workers = cohort.Sum(p => p.Workers);
+            foreach (var p in cohort) p.Income = workers == 0 ? 0 : wagePools.GetValueOrDefault(p.Profession) * p.Workers / workers;
+        }
+    }
+}

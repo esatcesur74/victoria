@@ -1,0 +1,48 @@
+{
+  "conditions": [
+    {
+      "type": "date_in_window"
+    }
+  ],
+  "id": "debasement",
+  "title": "Akçenin ayarı",
+  "text": "Yeni akçenin gümüş oranı üzerine kaygılar büyüyor.",
+  "date_window": [
+    "1600-01",
+    "1640-12"
+  ],
+  "mtth_months": 120,
+  "once": true,
+  "options": [
+    {
+      "label": "Ayarlamayı kabul et",
+      "effects": [
+        {
+          "modifier": {
+            "id": "coin_debasement",
+            "target": "currency",
+            "multiplier": 0.85,
+            "weeks": 5200
+          }
+        },
+        {
+          "zumre": {
+            "yeniceri": -12,
+            "loncalar": -8
+          }
+        },
+        {
+          "treasury": 1000
+        }
+      ]
+    },
+    {
+      "label": "Eski ayarı korumak için ödeme yap",
+      "effects": [
+        {
+          "treasury": -1500
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "conditions": [
+    {
+      "type": "date_in_window"
+    }
+  ],
+  "id": "izmir_earthquake",
+  "title": "Büyük İzmir depremi",
+  "text": "1688 depremi liman ve mahallelerde büyük yıkıma yol açtı.",
+  "date_window": [
+    "1688-01",
+    "1688-12"
+  ],
+  "mtth_months": 1,
+  "historical": true,
+  "once": true,
+  "options": [
+    {
+      "label": "İmar ve yardım seferberliği",
+      "effects": [
+        {
+          "treasury": -2000
+        },
+        {
+          "destroy_buildings_pct": 0.1
+        },
+        {
+          "remove_pop_pct": 0.03
+        },
+        {
+          "zumre": {
+            "ulema": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "Vakıflara başvur",
+      "effects": [
+        {
+          "destroy_buildings_pct": 0.2
+        },
+        {
+          "remove_pop_pct": 0.05
+        },
+        {
+          "zumre": {
+            "tuccarlar": -10
+          }
+        }
+      ]
+    }
+  ]
+}

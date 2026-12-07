@@ -1,0 +1,38 @@
+name: Verify simulation
+on: [push, pull_request]
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet test Victoria.sln --configuration Release
+      - run: dotnet run --project src/Sim.Cli --configuration Release -- run --years 10 --scenario m1 --output reports/m1
+      - run: dotnet run --project src/Sim.Cli --configuration Release -- balance --years 100 --seeds 20 --scenario m1 --output reports/balance-m1
+      - name: Full scenario diagnostics
+        run: dotnet run --project src/Sim.Cli --configuration Release -- balance --years 100 --seeds 20 --output reports/balance-full
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-reports
+          path: reports/
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build game/Victoria.csproj
+      - name: Download Godot .NET
+        run: |
+          curl -fsSL https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_mono_linux_x86_64.zip -o /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64
+      - name: Import and smoke test
+        run: |
+          ENGINE=/tmp/godot/Godot_v4.5.1-stable_mono_linux_x86_64/Godot_v4.5.1-stable_mono_linux.x86_64
+          "$ENGINE" --headless --path game --editor --import --quit
+          "$ENGINE" --headless --path game --quit-after 10 -- --smoke-test

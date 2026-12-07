@@ -1,0 +1,49 @@
+{
+  "conditions": [
+    {
+      "type": "date_in_window"
+    }
+  ],
+  "id": "celali_migration",
+  "title": "Celali kaçkınları",
+  "text": "Anadolu'daki karışıklıklardan kaçan aileler İzmir kapılarına ulaştı.",
+  "date_window": [
+    "1600-01",
+    "1610-12"
+  ],
+  "mtth_months": 18,
+  "options": [
+    {
+      "label": "Kabul et, vakıf aşevini aç",
+      "effects": [
+        {
+          "add_pop": {
+            "profession": "irgat",
+            "millet": "muslim",
+            "size": 300,
+            "wealth": 8
+          }
+        },
+        {
+          "treasury": -800
+        },
+        {
+          "zumre": {
+            "ulema": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "Kapıları kapat",
+      "effects": [
+        {
+          "zumre": {
+            "koyluler": -10,
+            "ulema": -5
+          }
+        }
+      ]
+    }
+  ]
+}

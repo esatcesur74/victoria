@@ -1,0 +1,142 @@
+namespace Sim.Core;
+
+public sealed class Building
+{
+    public string Id { get; set; } = "";
+    public string DefId { get; set; } = "";
+    public string MethodId { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public string SlotId { get; set; } = "";
+    public int Level { get; set; } = 1;
+    public int ConstructionWeeks { get; set; }
+    public int TaxExemptUntil { get; set; }
+    public double Wage { get; set; } = 24;
+    public double Occupancy { get; set; }
+    public double Profit { get; set; }
+    public double Revenue { get; set; }
+    public double LegalRevenue { get; set; }
+    public double Costs { get; set; }
+    public double UnpaidWages { get; set; }
+    public long Cash { get; set; } = 10000;
+    public double MoneyRemainder { get; set; }
+    public Dictionary<string, double> Inputs { get; set; } = [];
+    public Dictionary<string, double> Outputs { get; set; } = [];
+    public Dictionary<string, double> Employment { get; set; } = [];
+}
+
+public sealed class Owner
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Type { get; set; } = "merchant";
+    public string Millet { get; set; } = "muslim";
+    public long Cash { get; set; }
+}
+
+public sealed class MarketGood
+{
+    public double Price { get; set; }
+    public double FreePrice { get; set; }
+    public double Buy { get; set; }
+    public double Sell { get; set; }
+    public double PreviousBuy { get; set; }
+    public double PreviousSell { get; set; }
+    public double Fulfillment { get; set; } = 1;
+    public double BlackMarket { get; set; }
+    public double LegalSold { get; set; }
+    public double SoldFraction => Sell <= 0 ? 0 : (LegalSold + BlackMarket) / Sell;
+    public double RevenuePerOfferedUnit => Sell <= 0 ? 0 : (LegalSold * Price + BlackMarket * FreePrice) / Sell;
+    public List<double> History { get; set; } = [];
+}
+
+public sealed class Warehouse
+{
+    public string Id { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public string? BuildingId { get; set; }
+    public double Capacity { get; set; }
+    public Dictionary<string, double> Stock { get; set; } = [];
+    public Dictionary<string, double> SellOrders { get; set; } = [];
+    public Dictionary<string, double> BuyOrders { get; set; } = [];
+    public Dictionary<string, double> PostedSells { get; set; } = [];
+    public Dictionary<string, double> PostedBuys { get; set; } = [];
+}
+
+public sealed class TradeRoute
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public string Millet { get; set; } = "muslim";
+    public bool Sea { get; set; } = true;
+    public double Capacity { get; set; } = 20;
+    public double Freight { get; set; } = .05;
+    public double CorsairRisk { get; set; } = .05;
+    public double CapacityMultiplier { get; set; } = 1;
+    public Dictionary<string, double> Prices { get; set; } = [];
+    public Dictionary<string, double> LastVolumes { get; set; } = [];
+}
+
+public sealed class Ship
+{
+    public string Id { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public string RouteId { get; set; } = "";
+    public double Capacity { get; set; } = 1;
+}
+
+public sealed class Estate
+{
+    public string Id { get; set; } = "";
+    public double Power { get; set; }
+    public double Satisfaction { get; set; } = 60;
+    public double EventOpinion { get; set; }
+}
+
+public sealed class Modifier
+{
+    public string Id { get; set; } = "";
+    public string Target { get; set; } = "";
+    public double Multiplier { get; set; } = 1;
+    public int ExpiresWeek { get; set; }
+}
+
+public sealed class Investment
+{
+    public string Id { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public string BuildingId { get; set; } = "";
+    public string SlotId { get; set; } = "";
+    public double ExpectedProfit { get; set; }
+    public long Cost { get; set; }
+}
+
+public sealed class TaxFarm
+{
+    public string Tax { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public int ExpiresWeek { get; set; }
+}
+
+public sealed class Policies
+{
+    public double CustomsRate { get; set; } = .05;
+    public double TitheRate { get; set; } = .1;
+    public double GuildRate { get; set; } = .02;
+    public long CizyePerAdultMale { get; set; } = 12;
+    public long AnnualRemittance { get; set; } = 500;
+    public Dictionary<string, double> PriceCaps { get; set; } = [];
+    public HashSet<string> ExportBans { get; set; } = [];
+    public HashSet<string> BannedGoods { get; set; } = [];
+    public bool SubsidizeProcurement { get; set; }
+}
+
+public sealed class Features
+{
+    public bool Storage { get; set; } = true;
+    public bool Trade { get; set; } = true;
+    public bool Politics { get; set; } = true;
+    public bool Events { get; set; } = true;
+    public bool Investment { get; set; } = true;
+    public static Features CoreEconomy() => new() { Storage = false, Trade = false, Politics = false, Events = false, Investment = false };
+}

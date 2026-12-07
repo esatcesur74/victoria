@@ -1,0 +1,96 @@
+using Sim.Economy;
+using Sim.Events;
+namespace Sim.Core;
+
+public static class CommandHandler
+{
+    public static void Execute(SimState s, PlayerCommand c)
+    {
+        if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
+        switch (c.Type)
+        {
+            case "pause": s.Paused = c.Value != 0; break;
+            case "price_cap":
+                if (c.Target is not ("bread" or "flour" or "meat" or "olive_oil" or "soap" or "coffee")) throw new InvalidOperationException("Bu mala narh uygulanamaz.");
+                Good(s, c.Target);
+                if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
+                break;
+            case "export_ban":
+                Good(s, c.Target);
+                if (c.Value == 0) s.Policies.ExportBans.Remove(c.Target); else s.Policies.ExportBans.Add(c.Target);
+                break;
+            case "customs": s.Policies.CustomsRate = Rate(c.Value, .3); break;
+            case "tithe": s.Policies.TitheRate = Rate(c.Value, .5); break;
+            case "guild_rate": s.Policies.GuildRate = Rate(c.Value, .2); break;
+            case "warehouse_sell": case "warehouse_buy":
+                Good(s, c.Choice);
+                if (!s.Defs.Goods[c.Choice].Storable || c.Value < 0) throw new InvalidOperationException("Geçersiz ambar emri.");
+                var warehouse = s.Warehouses.First(w => w.Id == c.Target);
+                (c.Type == "warehouse_sell" ? warehouse.SellOrders : warehouse.BuyOrders)[c.Choice] = c.Value;
+                break;
+            case "event_option": EventEngine.Resolve(s, checked((int)c.Value)); break;
+            case "permit":
+                var application = s.Applications.First(a => a.Id == c.Target);
+                if (c.Choice != "reject")
+                {
+                    var owner = s.Owners.First(o => o.Id == application.OwnerId);
+                    if (owner.Cash < application.Cost || s.Buildings.Any(b => b.SlotId == application.SlotId)) throw new InvalidOperationException("Yatırım artık mümkün değil.");
+                    owner.Cash -= application.Cost;
+                    Construct(s, application.BuildingId, application.OwnerId, application.SlotId, c.Choice == "conditional" ? s.Week + 52 : 0);
+                }
+                s.Applications.Remove(application); break;
+            case "public_build":
+                var building = s.Defs.Buildings[c.Target];
+                if (!building.PublicWorks) throw new InvalidOperationException("Yalnız kamu yatırımı doğrudan kurulabilir.");
+                var slot = s.Defs.Slots.First(sl => sl.Id == c.Choice);
+                if (!building.SlotTypes.Contains(slot.Type) || s.Buildings.Any(b => b.SlotId == slot.Id)) throw new InvalidOperationException("Uygun olmayan slot.");
+                var cost = InvestmentSystem.ConstructionCost(s, building);
+                if (cost > s.Treasury) throw new InvalidOperationException("Hazine yetersiz.");
+                s.AddTreasury(-cost); Construct(s, c.Target, "state", c.Choice, 0); break;
+            case "method":
+                if (s.Estates["loncalar"].Satisfaction < 50) throw new InvalidOperationException("Lonca memnuniyeti en az 50 olmalı.");
+                var b = s.Buildings.First(b => b.Id == c.Target);
+                var method = s.Defs.Methods[c.Choice];
+                if (!s.Defs.Buildings[b.DefId].ProductionMethods.Contains(c.Choice)) throw new InvalidOperationException("Geçersiz üretim yöntemi.");
+                if (method.Requires.TryGetValue("slot_type", out var type) && s.Defs.Slots.First(sl => sl.Id == b.SlotId).Type != type) throw new InvalidOperationException("Yöntem slotla uyumsuz.");
+                b.MethodId = c.Choice; break;
+            case "borrow":
+                if (c.Value <= 0 || c.Value > 1000000) throw new InvalidOperationException("Geçersiz borç miktarı.");
+                s.Debt = checked(s.Debt + (long)c.Value); s.AddTreasury((long)c.Value); break;
+            case "repay":
+                var repayment = Math.Min((long)Math.Max(0, c.Value), Math.Min(s.Debt, Math.Max(0, s.Treasury)));
+                s.Debt -= repayment; s.AddTreasury(-repayment); break;
+            case "tax_farm":
+                if (c.Target is not ("customs" or "guild" or "tithe") || s.TaxFarms.Any(f => f.Tax == c.Target)) throw new InvalidOperationException("Geçersiz iltizam.");
+                var bidders = s.Owners.Where(o => o.Type == "tax_farmer" && o.Cash >= 3000).OrderByDescending(o => o.Cash).ToArray();
+                if (bidders.Length == 0) throw new InvalidOperationException("İhaleye katılacak mültezim yok.");
+                var bid = Math.Min(bidders[0].Cash, 3000 + (long)s.TaxIncome.GetValueOrDefault(c.Target) * 100);
+                bidders[0].Cash -= bid; s.AddTreasury(bid);
+                s.TaxFarms.Add(new() { Tax = c.Target, OwnerId = bidders[0].Id, ExpiresWeek = s.Week + 156 }); break;
+            case "procurement_subsidy": s.Policies.SubsidizeProcurement = c.Value != 0; break;
+            default: throw new InvalidOperationException($"Bilinmeyen komut: {c.Type}");
+        }
+        s.CommandLog.Add(new(s.Week, c));
+    }
+
+    private static void Good(SimState s, string id)
+    { if (!s.Defs.Goods.ContainsKey(id)) throw new InvalidOperationException($"Bilinmeyen mal: {id}"); }
+    private static double Rate(double value, double maximum) => value >= 0 && value <= maximum ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    private static void Construct(SimState s, string id, string owner, string slot, int exemption)
+    {
+        var d = s.Defs.Buildings[id];
+        var newId = $"{id}_{s.Week}_{s.Buildings.Count}";
+        s.Buildings.Add(new() { Id = newId, DefId = id, OwnerId = owner, SlotId = slot, MethodId = d.ProductionMethods.FirstOrDefault() ?? "", ConstructionWeeks = d.BuildWeeks, TaxExemptUntil = exemption, Cash = 0 });
+        if (d.StorageCapacity > 0) s.Warehouses.Add(new() { Id = newId, BuildingId = newId, OwnerId = owner, Capacity = d.StorageCapacity });
+    }
+
+    public static DecisionPreview Preview(SimState state, PlayerCommand command)
+    {
+        var copy = state.Copy();
+        Execute(copy, command);
+        if (copy.PendingEvent is null) { copy.Paused = false; new TickRunner().Advance(copy); }
+        return new(copy.Treasury - state.Treasury, copy.Market.ToDictionary(m => m.Key, m => m.Value.Price - state.Market[m.Key].Price), copy.Estates.ToDictionary(e => e.Key, e => e.Value.Satisfaction - state.Estates[e.Key].Satisfaction));
+    }
+}
+
+public sealed record DecisionPreview(long TreasuryDelta, Dictionary<string, double> PriceDeltas, Dictionary<string, double> EstateDeltas);

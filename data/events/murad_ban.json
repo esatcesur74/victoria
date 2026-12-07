@@ -1,0 +1,52 @@
+{
+  "conditions": [
+    {
+      "type": "date_in_window"
+    }
+  ],
+  "id": "murad_ban",
+  "title": "Tütün ve kahvehane yasağı",
+  "text": "IV. Murad'ın yasağı şehre ulaştı.",
+  "date_window": [
+    "1633-01",
+    "1633-12"
+  ],
+  "mtth_months": 1,
+  "historical": true,
+  "once": true,
+  "options": [
+    {
+      "label": "Yasağı uygula",
+      "effects": [
+        {
+          "ban_good": "tobacco"
+        },
+        {
+          "ban_good": "coffeehouse"
+        },
+        {
+          "zumre": {
+            "ulema": 10,
+            "loncalar": -10
+          }
+        },
+        {
+          "set_flag": "murad_ban"
+        }
+      ]
+    },
+    {
+      "label": "Uygulamayı geciktir",
+      "effects": [
+        {
+          "treasury": -500
+        },
+        {
+          "zumre": {
+            "ulema": -15
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+[
+  {
+    "id": "staple_food",
+    "tier": "basic",
+    "group": "staple_grain",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        1
+      ],
+      [
+        30,
+        1
+      ],
+      [
+        70,
+        1.1
+      ],
+      [
+        99,
+        1.2
+      ]
+    ]
+  },
+  {
+    "id": "fat",
+    "tier": "basic",
+    "group": "fat",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.1
+      ],
+      [
+        30,
+        0.1
+      ],
+      [
+        70,
+        0.11000000000000001
+      ],
+      [
+        99,
+        0.12
+      ]
+    ]
+  },
+  {
+    "id": "fish_cheese",
+    "tier": "daily",
+    "group": "fish_cheese",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.15
+      ],
+      [
+        30,
+        0.15
+      ],
+      [
+        70,
+        0.165
+      ],
+      [
+        99,
+        0.18
+      ]
+    ]
+  },
+  {
+    "id": "clothing",
+    "tier": "basic",
+    "group": "clothing_basic",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.012
+      ],
+      [
+        30,
+        0.012
+      ],
+      [
+        70,
+        0.013200000000000002
+      ],
+      [
+        99,
+        0.0144
+      ]
+    ]
+  },
+  {
+    "id": "salt",
+    "tier": "basic",
+    "group": "salt",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.01
+      ],
+      [
+        30,
+        0.01
+      ],
+      [
+        70,
+        0.011000000000000001
+      ],
+      [
+        99,
+        0.012
+      ]
+    ]
+  },
+  {
+    "id": "fuel",
+    "tier": "basic",
+    "group": "fuel",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.03
+      ],
+      [
+        30,
+        0.03
+      ],
+      [
+        70,
+        0.033
+      ],
+      [
+        99,
+        0.036
+      ]
+    ]
+  },
+  {
+    "id": "soap",
+    "tier": "daily",
+    "group": "soap",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.01
+      ],
+      [
+        30,
+        0.01
+      ],
+      [
+        70,
+        0.011000000000000001
+      ],
+      [
+        99,
+        0.012
+      ]
+    ]
+  },
+  {
+    "id": "footwear",
+    "tier": "daily",
+    "group": "footwear",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.005
+      ],
+      [
+        30,
+        0.005
+      ],
+      [
+        70,
+        0.0055000000000000005
+      ],
+      [
+        99,
+        0.006
+      ]
+    ]
+  },
+  {
+    "id": "coffeehouse",
+    "tier": "daily",
+    "group": "coffeehouse",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.02
+      ],
+      [
+        30,
+        0.02
+      ],
+      [
+        70,
+        0.022000000000000002
+      ],
+      [
+        99,
+        0.024
+      ]
+    ]
+  },
+  {
+    "id": "bathhouse",
+    "tier": "daily",
+    "group": "bathhouse",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.015
+      ],
+      [
+        30,
+        0.015
+      ],
+      [
+        70,
+        0.0165
+      ],
+      [
+        99,
+        0.018
+      ]
+    ]
+  },
+  {
+    "id": "candles",
+    "tier": "daily",
+    "group": "candles",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0.01
+      ],
+      [
+        30,
+        0.01
+      ],
+      [
+        70,
+        0.011000000000000001
+      ],
+      [
+        99,
+        0.012
+      ]
+    ]
+  },
+  {
+    "id": "silk_cloth",
+    "tier": "luxury",
+    "group": "silk_cloth",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        70,
+        0.002
+      ],
+      [
+        99,
+        0.004
+      ]
+    ]
+  },
+  {
+    "id": "broadcloth",
+    "tier": "luxury",
+    "group": "broadcloth",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        70,
+        0.002
+      ],
+      [
+        99,
+        0.004
+      ]
+    ]
+  },
+  {
+    "id": "carpet",
+    "tier": "luxury",
+    "group": "carpet",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        70,
+        0.002
+      ],
+      [
+        99,
+        0.004
+      ]
+    ]
+  },
+  {
+    "id": "sugar",
+    "tier": "luxury",
+    "group": "sugar",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        70,
+        0.002
+      ],
+      [
+        99,
+        0.004
+      ]
+    ]
+  },
+  {
+    "id": "spices",
+    "tier": "luxury",
+    "group": "spices",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        70,
+        0.002
+      ],
+      [
+        99,
+        0.004
+      ]
+    ]
+  },
+  {
+    "id": "glass",
+    "tier": "luxury",
+    "group": "glass",
+    "per_capita_weekly_by_wealth": [
+      [
+        1,
+        0
+      ],
+      [
+        49,
+        0
+      ],
+      [
+        70,
+        0.002
+      ],
+      [
+        99,
+        0.004
+      ]
+    ]
+  }
+]

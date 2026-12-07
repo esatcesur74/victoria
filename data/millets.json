@@ -1,0 +1,53 @@
+[
+  {
+    "id": "muslim",
+    "name": "Müslüman",
+    "pays_cizye": false,
+    "customs_rate_override": null,
+    "trade_network_bonus": {},
+    "investment_weights": {}
+  },
+  {
+    "id": "rum",
+    "name": "Rum",
+    "pays_cizye": true,
+    "customs_rate_override": null,
+    "trade_network_bonus": {
+      "venice": 0.1
+    },
+    "investment_weights": {
+      "fishing_boat": 1.2,
+      "soapworks": 1.3
+    }
+  },
+  {
+    "id": "ermeni",
+    "name": "Ermeni",
+    "pays_cizye": true,
+    "customs_rate_override": null,
+    "trade_network_bonus": {
+      "iran": 0.15
+    },
+    "investment_weights": {
+      "silk_workshop": 1.3
+    }
+  },
+  {
+    "id": "yahudi",
+    "name": "Yahudi",
+    "pays_cizye": true,
+    "customs_rate_override": null,
+    "trade_network_bonus": {},
+    "investment_weights": {
+      "dyeworks": 1.3
+    }
+  },
+  {
+    "id": "frenk",
+    "name": "Frenk",
+    "pays_cizye": false,
+    "customs_rate_override": 0.03,
+    "trade_network_bonus": {},
+    "investment_weights": {}
+  }
+]
