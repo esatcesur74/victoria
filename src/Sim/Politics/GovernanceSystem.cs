@@ -1,0 +1,79 @@
+using System.Text.Json;
+using Sim.Core;
+using Sim.Data;
+namespace Sim.Politics;
+
+public sealed class GovernanceSystem : ISimSystem
+{
+    public void Step(SimState s)
+    {
+        if(!s.Features.Politics)return;
+        if(s.PlagueRecoveryUntil is int recovery)
+        {
+            s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);
+            if(s.Week>=recovery)
+            {
+                if(s.PlagueYearSupplied)s.Flags.Add("plague_year_supplied");
+                s.PlagueRecoveryUntil=null;
+            }
+        }
+        foreach(var id in s.ActiveGoals.ToArray())
+        {
+            if(s.CompletedGoals.Contains(id))continue;
+            var g=s.Defs.Goals[id];
+            var complete=g.Type switch
+            {
+                "population"=>s.Population>=g.Target,
+                "trade"=>s.TotalTradeVolume>=g.Target,
+                "flag"=>g.Flag is not null && s.Flags.Contains(g.Flag),
+                "buildings"=>g.Buildings.All(b=>s.Buildings.Any(x=>x.DefId==b&&x.ConstructionWeeks==0)),
+                _=>false
+            };
+            if(!complete)continue;
+            s.CompletedGoals.Add(id);s.ActiveGoals.Remove(id);s.GoalScore+=g.ScoreReward;
+            s.AddTreasury(g.TreasuryReward);s.Reputation=Math.Clamp(s.Reputation+g.ReputationReward,0,100);
+            s.Notify($"Hedef tamamlandı: {g.Name}");
+        }
+        if((s.Week+1)%13==0)
+            foreach(var (id,e) in s.Estates)
+                if(e.Satisfaction<s.Defs.Estates[id].RevoltThreshold){s.Reputation=Math.Max(0,s.Reputation-2);s.Flags.Add("estate_complaint");}
+        if(s.Reputation<10){Dismiss(s,"İtibar 10'un altına düştü; derhal azledildiniz.");return;}
+        if((s.Week+1)%156==0)
+        {
+            if(s.Reputation<30){Dismiss(s,"Üç yıllık değerlendirme: itibar 30'un altında; azledildiniz.");return;}
+            s.LastReviewWeek=s.Week+1;s.Notify("Üç yıllık değerlendirme: göreviniz yenilendi.");
+        }
+    }
+
+    private static void Dismiss(SimState s,string reason)
+    {s.GameOver=true;s.Dismissed=true;s.Paused=true;s.EndReason=reason;s.FinalScore=Score(s);}
+
+    public static ScoreCard Score(SimState s)
+    {
+        var wealth=s.Pops.Sum(p=>(double)p.Size*p.Wealth);
+        var score=checked((long)(s.Population+wealth/10+s.TotalTradeVolume/100+s.Reputation*100+s.GoalScore));
+        return new(s.Population,wealth,s.TotalTradeVolume,s.Reputation,s.GoalScore,score,
+            $"{s.StartYear} yılında {s.Defs.City.Name} küçük bir limandı. {s.Year} yılında {s.Population:N0} kişi, {s.CompletedGoals.Count} tamamlanan hedef ve {s.TotalTradeVolume:N0} birim ticaretle bu görev dönemi kapandı.");
+    }
+
+    public static void FinishPeriod(SimState s)
+    {s.PeriodFinished=true;s.GameOver=true;s.Paused=true;s.EndReason="1700: şehir defteri kapandı.";s.FinalScore=Score(s);}
+
+    public static void Checkpoint(SimState s)
+    {
+        // Never nest earlier checkpoint strings in the next checkpoint.
+        var previous=s.ReviewCheckpointJson;s.ReviewCheckpointJson=null;
+        try{s.ReviewCheckpointJson=JsonSerializer.Serialize(s,Definitions.Json);}
+        catch{s.ReviewCheckpointJson=previous;throw;}
+    }
+
+    public static void RestoreReview(SimState s)
+    {
+        if(s.Mode!="normal"||!s.Dismissed||s.ReviewCheckpointJson is null)throw new InvalidOperationException("Bu modda göreve dönüş mümkün değil.");
+        var checkpoint=s.ReviewCheckpointJson;
+        var restored=JsonSerializer.Deserialize<SimState>(checkpoint,Definitions.Json)!;
+        restored.Defs=s.Defs;restored.ReviewCheckpointJson=checkpoint;
+        foreach(var property in typeof(SimState).GetProperties().Where(p=>p.CanWrite))property.SetValue(s,property.GetValue(restored));
+        s.Paused=true;
+    }
+}

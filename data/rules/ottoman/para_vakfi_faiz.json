@@ -1,0 +1,32 @@
+{
+  "id": "para_vakfi_faiz",
+  "jurisdiction": "ottoman",
+  "name": "Para vakfı faizi",
+  "description": "Meşru yıllık faiz %10–15; kredi kaynağı para vakfıdır.",
+  "goods": [],
+  "applies_to_millets": [],
+  "enforcement": {
+    "lax": {
+      "inspection_risk_weekly": 0.001,
+      "compliance": 0.85,
+      "zumre": {
+        "tuccarlar": 2
+      }
+    },
+    "normal": {
+      "inspection_risk_weekly": 0,
+      "compliance": 1,
+      "zumre": {}
+    },
+    "strict": {
+      "enforcement_cost_weekly": 5,
+      "compliance": 1,
+      "zumre": {
+        "ulema": 1,
+        "tuccarlar": -1
+      }
+    }
+  },
+  "minimum_interest": 0.1,
+  "maximum_interest": 0.15
+}

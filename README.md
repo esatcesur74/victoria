@@ -31,7 +31,15 @@ dotnet run --project src/Sim.Cli -- run --years 1 --load saves/city.json
 
 `run` fiyat ve nüfus satırlarını `prices.csv`, `pops.csv` dosyalarına akıtır. Her komut `balance.csv` üretir. Ondalık ayıracı noktadır. `--seed` ilk seed’i, `--seeds` denge koşusu sayısını belirler. Geçersiz seçenekler 2, başarısız denge koşusu 1, başarılı koşu 0 dönüş kodu verir.
 
-`m1`, onaylanan altı gıda malını ve temel ekonomi sistemlerini kullanır. `full` mevsimsel ambarı, dış ticareti, siyaseti, yatırımı ve olayları açar. CLI, uzun koşuların durmaması için krizlerde ilk seçeneği seçer ve kârlı başvuruları onaylar; bu kararlar kayda geçer. Oyun arayüzünde kararlar oyuncuya aittir. Denge kontrolleri serbest fiyatın bazın %25–175 aralığını, başlangıç nüfusunun en az %25’inin hayatta kalmasını, hazinenin mutlak değerinin 1 trilyon akçeyi aşmamasını ve istenen sürenin tamamlanmasını denetler. İrsaliye nedeniyle görevden alınma başarısız koşu sayılır; rapor gizlemez.
+`m1`, onaylanan altı gıda malını ve temel ekonomi sistemlerini kullanır. `full` mevsimsel ambarı, dış ticareti, siyaseti, yatırımı ve olayları açar. CLI, uzun koşuların durmaması için krizlerde ilk seçeneği seçer ve kârlı başvuruları onaylar; bu kararlar kayda geçer. Oyun arayüzünde kararlar oyuncuya aittir. Denge kontrolleri serbest fiyatın bazın %25–175 aralığını, başlangıç nüfusunun en az %25’inin hayatta kalmasını, hazinenin mutlak değerinin 1 trilyon akçeyi aşmamasını ve istenen sürenin tamamlanmasını denetler. İtibar nedeniyle görevden alınma başarısız koşu sayılır; rapor gizlemez. Her seed için yıllık nüfus, stok, itibar ve ihtiyaç karşılanması `annual-<seed>.csv` dosyasına yazılır.
+
+## Kanunlar, ticaret ve görev dönemi
+
+11 pazar; kara, deniz ve aracılı ticaret olarak tanımlıdır. Dolaylı yükler gecikmeyle gelir; aracılar fiyatı artırır. Dış fiyatlar seed’li haftalık ±%1 yürüyüş ve yıllık %1,5 eğilim kullanır. Hollanda hattı 1612’de açılır, Venedik 1645–1669 arasında kapanır. M3 için verilen İstanbul/Venedik başlangıç fiyatları uygulanır.
+
+`data/rules/ottoman/` altındaki 12 kanun sabittir. Kararlar sekmesinde **gevşek / normal / sıkı** uygulama seçilir; ahidname oranı değişmez. Kaçakçılık, teftiş riski, iaşe kotası ve vakıf kredisi bu sistemle hesaplanır. Ambar saklama hizmetidir: hasat sahibinin malı satışa kadar üreticiye aittir; devlet tüm hasadı peşin satın almaya zorlanmaz.
+
+İtibar 10’un altına inerse derhal; üç yıllık değerlendirmede 30’un altında kalırsa azil olur. Normal mod son değerlendirmeye dönüş sunar; Demir modda azil kesindir. Aynı anda en fazla üç isteğe bağlı hedef seçilebilir. 1700’de nüfus, servet, ticaret, itibar ve hedeflere dayalı skor, şehir hikâyesi ve yıllık grafikler gösterilir; ardından serbest devam seçilebilir.
 
 ## Yapı
 
@@ -41,6 +49,6 @@ dotnet run --project src/Sim.Cli -- run --years 1 --load saves/city.json
 | `src/Sim.Cli` | CSV raporu ve çok seed’li denge aracı |
 | `src/Sim.Tests` | xUnit formül ve bütünleşme testleri |
 | `game` | Türkçe Godot arayüzü ve sabit şehir görünümü |
-| `data` | 66 mal, 53 bina, üretim yöntemleri, meslekler, milletler, zümreler ve 8 olay |
+| `data` | 71 mal, 54 bina, 11 pazar, 12 kanun, 6 hedef ve 8 olay |
 
 Tasarım: [SPEC.md](SPEC.md). Sayısal varsayımlar ve açık noktalar: [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md). GitHub Actions testleri ve denge raporlarını her push’ta üretir. Son sanat ve ses çalışması ayrı tasarım aşamasıdır; mevcut şehir görünümü yer tutucu çizimdir.

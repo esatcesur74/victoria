@@ -57,6 +57,8 @@ public sealed class EventEngine : ISimSystem
         var e = s.Defs.Events[s.PendingEvent];
         if (option < 0 || option >= e.Options.Count) throw new ArgumentOutOfRangeException(nameof(option));
         foreach (var effect in e.Options[option].Effects) Apply(s, effect);
+        if(e.Id=="plague"){s.PlagueRecoveryUntil=s.Week+52;s.PlagueYearSupplied=true;}
+        if(option==0)s.Reputation=Math.Min(100,s.Reputation+1);
         s.Notify($"{e.Title}: {e.Options[option].Label}");
         s.PendingEvent = null;
         // Resolving a crisis leaves the game paused; the player chooses when to resume.
@@ -107,6 +109,7 @@ public sealed class EventEngine : ISimSystem
                             var scale = (double)b.Level / (b.Level + loss);
                             w.Capacity *= scale;
                             foreach (var id in w.Stock.Keys.ToArray()) w.Stock[id] *= scale;
+                            foreach(var lot in w.ProducerLots)lot.Quantity*=scale;
                         }
                     }
                     break;

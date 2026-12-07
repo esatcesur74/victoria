@@ -1,0 +1,10 @@
+{
+  "id": "consulate",
+  "name": "Frenk konsolosluğu",
+  "description": "Ticaret ağında bir konsolosluk açılışına ev sahipliği yap.",
+  "type": "flag",
+  "flag": "consulate_opened",
+  "treasury_reward": 1000,
+  "reputation_reward": 5,
+  "score_reward": 200
+}

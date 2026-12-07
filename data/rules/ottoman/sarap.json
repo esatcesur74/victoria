@@ -1,0 +1,32 @@
+{
+  "id": "sarap",
+  "jurisdiction": "ottoman",
+  "name": "Şarap ticareti",
+  "description": "Milletler ve ulema baskısı arasında şarap ticaretini denetle.",
+  "goods": [
+    "wine"
+  ],
+  "applies_to_millets": [],
+  "enforcement": {
+    "lax": {
+      "inspection_risk_weekly": 0.001,
+      "compliance": 0.85,
+      "zumre": {
+        "tuccarlar": 2
+      }
+    },
+    "normal": {
+      "inspection_risk_weekly": 0,
+      "compliance": 1,
+      "zumre": {}
+    },
+    "strict": {
+      "enforcement_cost_weekly": 5,
+      "compliance": 1,
+      "zumre": {
+        "ulema": 1,
+        "tuccarlar": -1
+      }
+    }
+  }
+}

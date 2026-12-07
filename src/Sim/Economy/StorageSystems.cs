@@ -10,6 +10,8 @@ public sealed class ModifierSystem : ISimSystem
         s.CurrencyValue = s.Multiplier("currency");
         s.TaxFarms.RemoveAll(f => f.ExpiresWeek <= s.Week);
         s.TaxIncome.Clear();
+        s.ReservedCash.Clear();
+        new Politics.RuleSystem().Step(s);
         foreach (var m in s.Market.Values)
         {
             m.PreviousBuy = m.Buy; m.PreviousSell = m.Sell;
@@ -20,6 +22,7 @@ public sealed class ModifierSystem : ISimSystem
             {
                 w.PostedBuys.Clear(); w.PostedSells.Clear();
                 foreach (var id in w.Stock.Keys.ToArray()) w.Stock[id] *= 1 - s.Defs.Goods[id].SpoilRateWeekly;
+                foreach(var lot in w.ProducerLots)lot.Quantity*=1-s.Defs.Goods[lot.GoodId].SpoilRateWeekly;
             }
     }
 }
@@ -43,17 +46,15 @@ public sealed class HarvestSystem : ISimSystem
                 foreach (var w in s.Warehouses.OrderBy(w => w.OwnerId == b.OwnerId ? 0 : 1))
                 {
                     if (!WarehouseSystem.Operational(s, w)) continue;
-                    var owner = s.Owners.First(o => o.Id == w.OwnerId);
-                    var cash = owner.Type == "state" ? s.Treasury : owner.Cash;
-                    var accepted = Math.Min(amount, Math.Min(Math.Max(0, w.Capacity - w.Stock.Values.Sum()), Math.Max(0, cash) / s.Market[id].Price));
+                    var accepted = Math.Min(amount, Math.Max(0, w.Capacity - w.Stock.Values.Sum()));
                     if (!s.Defs.Goods[id].Storable) break;
                     w.Stock[id] = w.Stock.GetValueOrDefault(id) + accepted;
                     amount -= accepted;
-                    // Warehouse buys harvest from its producer at current market price.
-                    var value = (long)(accepted * s.Market[id].Price);
-                    if (owner.Type == "state") s.AddTreasury(-value);
-                    else owner.Cash -= value;
-                    SettlementSystem.Transfer(b, value);
+                    // Storage is custody, not a compulsory treasury purchase. Ownership
+                    // stays with the producer until the warehouse clears a sale.
+                    var lot=w.ProducerLots.FirstOrDefault(l=>l.GoodId==id&&l.BuildingId==b.Id);
+                    if(lot is null)w.ProducerLots.Add(new(){GoodId=id,BuildingId=b.Id,OwnerId=b.OwnerId,Quantity=accepted});
+                    else lot.Quantity+=accepted;
                     if (amount <= 0) break;
                 }
                 if (amount > 0) s.Notify($"Ambar kapasitesi aşıldı: {s.Defs.Goods[id].Name} {amount:F0} birim kayıp.");
@@ -80,7 +81,7 @@ public sealed class WarehouseSystem : ISimSystem
                 }
             var remaining = Math.Max(0, w.Capacity - w.Stock.Values.Sum());
             var owner = s.Owners.First(o => o.Id == w.OwnerId);
-            var budget = Math.Max(0, owner.Type == "state" ? s.Treasury : owner.Cash);
+            var budget = Math.Max(0, (owner.Type == "state" ? s.Treasury : owner.Cash)-s.ReservedCash.GetValueOrDefault(owner.Id));
             foreach (var (id, requested) in w.BuyOrders)
             {
                 if (s.Policies.BannedGoods.Contains(id)) continue;
@@ -88,6 +89,7 @@ public sealed class WarehouseSystem : ISimSystem
                 var order = Math.Min(requested, Math.Min(remaining, budget / maximumPrice));
                 w.PostedBuys[id] = order;
                 s.Market[id].Buy += order; remaining -= order; budget -= (long)Math.Ceiling(order * maximumPrice);
+                s.ReservedCash[owner.Id]=s.ReservedCash.GetValueOrDefault(owner.Id)+(long)Math.Ceiling(order*maximumPrice);
             }
         }
     }
@@ -104,8 +106,30 @@ public sealed class WarehouseSystem : ISimSystem
                 if (s.Policies.BannedGoods.Contains(id)) continue;
                 var m = s.Market[id];
                 var qty = order * m.SoldFraction;
-                w.Stock[id] = Math.Max(0, w.Stock.GetValueOrDefault(id) - qty);
-                income += order * m.RevenuePerOfferedUnit;
+                var stock=w.Stock.GetValueOrDefault(id);
+                var proceeds=order*m.RevenuePerOfferedUnit;
+                double producerProceeds=0;
+                foreach(var lot in w.ProducerLots.Where(l=>l.GoodId==id))
+                {
+                    var share=stock<=0?0:lot.Quantity/stock;
+                    var producer=s.Buildings.FirstOrDefault(b=>b.Id==lot.BuildingId);
+                    if(producer is not null)
+                    {
+                        var revenue=proceeds*share;
+                        SettlementSystem.Transfer(producer,revenue);producer.Revenue+=revenue;producer.Profit+=revenue;
+                        producer.LegalRevenue+=stock<=0?0:order*m.Price*(m.Sell<=0?0:m.LegalSold/m.Sell)*share;
+                        producerProceeds+=revenue;
+                    }
+                    else if(s.Owners.FirstOrDefault(o=>o.Id==lot.OwnerId) is Owner survivingOwner)
+                    {
+                        var revenue=proceeds*share;
+                        survivingOwner.Cash=checked(survivingOwner.Cash+(long)revenue);
+                        producerProceeds+=revenue;
+                    }
+                    lot.Quantity=Math.Max(0,lot.Quantity-qty*share);
+                }
+                w.Stock[id] = Math.Max(0, stock - qty);
+                income += proceeds-producerProceeds;
             }
             foreach (var (id, order) in w.PostedBuys)
             {
@@ -117,6 +141,7 @@ public sealed class WarehouseSystem : ISimSystem
             }
             var owner = s.Owners.First(o => o.Id == w.OwnerId);
             if (owner.Type == "state") s.AddTreasury(income); else owner.Cash = checked(owner.Cash + (long)income);
+            w.ProducerLots.RemoveAll(l=>l.Quantity<=1e-9);
         }
     }
 }

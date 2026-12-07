@@ -1,0 +1,10 @@
+{
+  "id": "trade_10000",
+  "name": "Ticaret kapısı",
+  "description": "Toplam 10.000 birim ticaret hacmine ulaş.",
+  "type": "trade",
+  "target": 10000,
+  "treasury_reward": 1000,
+  "reputation_reward": 3,
+  "score_reward": 150
+}

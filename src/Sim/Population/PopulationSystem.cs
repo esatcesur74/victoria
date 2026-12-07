@@ -15,7 +15,8 @@ public sealed class PopulationSystem : ISimSystem
             p.UnhappyWeeks = p.Satisfaction < 30 ? p.UnhappyWeeks + 1 : 0;
             if (p.UnhappyWeeks >= 4)
             {
-                p.MigrationRemainder += p.Size * .005;
+                var friction=p.Profession is "ciftci" or "irgat" ? Politics.RuleSystem.Settings(s,"ciftbozan_resmi").MigrationMultiplier : 1;
+                p.MigrationRemainder += p.Size * .005 * friction;
                 var leaving = (int)p.MigrationRemainder;
                 p.Size = Math.Max(0, p.Size - leaving);
                 p.MigrationRemainder -= leaving;

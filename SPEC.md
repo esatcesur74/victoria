@@ -173,7 +173,7 @@ Bir ihtiyaç grubunda her mal için ağırlık: `w = substitution_weight * avail
 - Oyuncu "ambarı aç / kapat / doldur" kararları verebilir. Bu, kıtlık krizlerine karşı ana araçtır.
 
 ### 5.6 Dış ticaret
-- Dış pazarlar `city.json`'da: Venedik, Marsilya, Amsterdam/Londra (Frenk), İstanbul, İskenderiye, İran kervanı. Her birinin mal başına sabit (veya yavaş dalgalanan) fiyatı ve kapasitesi var.
+- Dış pazarlar `city.json`'da (tam liste bölüm 15). Her birinin mal başına sabit (veya yavaş dalgalanan) fiyatı ve kapasitesi var.
 - Haftalık hacim: `volume = capacity * clamp((p_dis - p_ic) / p_ic, -1, 1)` (pozitif = ihracat). Navlun ve gümrük farktan düşülür.
 - Rota kapasitesi: gemi sayısı, mevsim, korsan riski, savaş/abluka modifier'ları ile çarpılır.
 - İhracat yasağı (oyuncu kararı): bir malın ihracatı kapatılabilir (ör. kıtlıkta buğday). Tüccarlar ve Frenkler memnuniyetsiz olur.
@@ -271,9 +271,8 @@ Resimli şehir arka planı, bina sprite'ları, arayüz kaplamaları (ayrı iş, 
 - Her yeni formül için birim testi.
 
 ## 13. Açık sorular (tasarım sohbetinde karara bağlanacak)
-- Dış pazar fiyat tabloları
-- 40 olayın tam listesi
-- Kazanma/kaybetme koşulları (irsaliye ödenmezse görevden alınma kesin; diğerleri açık)
+- 40 olayın tam metinleri ve etki sayıları
+- 11 dış pazarın tam fiyat tabloları (M3'te İstanbul ve Venedik yeterli)
 - Sanat ve ses yönü ayrıntıları
 
 ## 14. M1 verileri: İzmir 1600 başlangıcı (onaylandı)
@@ -323,3 +322,59 @@ wheat_farm 30, barley_farm 16, olive_grove_press 5, water_mill 6, bakery 12, fis
 - Zeytinyağı: 125 / 193 → **bilerek kıt**; fiyat baz üstüne çıkmalı, ilk yatırım başvurusu yağhane olmalı.
 - Çiftçi işçisi ~22-24 akçe/hafta kazanır, ailesini ekmekle beslemek ~25 akçe → yoksul çiftçiler arpaya kaymalı.
 M1 kabul testi: 10 yıllık koşuda bu dört davranış CLI raporunda görülmeli.
+
+## 15. Dış pazarlar (onaylandı)
+
+11 pazar. Uzak pazarlara doğrudan gemi yok: mallar aracı pazarlardan geçer, `delay_weeks` gecikmeli gelir, her aracıda `markup` eklenir.
+
+| id | pazar | yol | İzmir'den alır | İzmir'e satar | özel |
+|---|---|---|---|---|---|
+| istanbul | İstanbul | deniz | buğday, arpa, zeytinyağı, kuru üzüm, sabun | kahve, şeker, pirinç, barut | iaşe kotası, mübayaa |
+| venice | Venedik | deniz | pamuk, kuru üzüm, ham ipek, palamut, balmumu | cam, kâğıt, ipekli | 1645-69 kapalı |
+| marseille | Marsilya | deniz | pamuk, iplik, ham ipek, palamut | yünlü kumaş, boya | ahidname gümrüğü |
+| london | Londra (Levant Şirketi) | deniz | kuru üzüm, ham ipek, iplik | İngiliz çuhası | ahidname gümrüğü |
+| amsterdam | Amsterdam | deniz | ham ipek, pamuk, palamut | baharat, yünlü kumaş | 1612'den sonra açılır |
+| alexandria | İskenderiye | deniz | sabun, kereste, kuru incir | pirinç, kahve, şeker, keten | korsan riski yüksek |
+| persia | İran kervanı | kara | bez, yünlü kumaş, gümüş | ham ipek | Ermeni ağı bonusu; savaşta kesilir |
+| india | Hindistan | dolaylı (Kızıldeniz-Kahire veya Basra-Halep), 8-16 hf | gümüş, yünlü kumaş, kahve | Hint pamuklu kumaşı, çivit, biber | aracı markup |
+| china | Çin | dolaylı (İran/Hindistan) | gümüş | porselen, ravent | çok pahalı, düzensiz |
+| north_africa | Cezayir, Tunus, Trablusgarp | deniz | kereste, bez, barut | tahıl, deri, yağ, ganimet malları | korsanlık |
+| sub_saharan | Sahra ötesi Afrika | dolaylı (Kahire) | bez, bakır kap, cam boncuk | altın, fildişi, arap zamkı | altın para arzını etkiler |
+
+- Fiyat hareketi: haftalık rastgele yürüyüş ±%1, yıllık %1-2 tarihi enflasyon eğilimi, olay şokları.
+- Mevsim: deniz rotaları Mart-Ekim %100, kışın %50 kapasite.
+- Katalog 71 mal: bölüm 9.1'e hint_cloth, indigo, porcelain, gold, ivory eklenir.
+
+M3 başlangıç dış fiyatları:
+| mal | İzmir baz | istanbul | venice |
+|---|---|---|---|
+| wheat | 6 | 8 | 12 (yasak → kaçak) |
+| barley | 4 | 5 | — |
+| flour | 8 | 10 | — |
+| fish | 12 | 13 | — |
+| olive_oil | 15 | 16 | 19 |
+
+## 16. Kurallar (onaylandı, geçici: kullanıcı ileride değiştirebilir)
+
+**Kanun sabit, uygulama oyuncunun.** Oyuncu kanunu değiştiremez; her kural için uygulama sıkılığı seçer: `lax` (gevşek), `normal`, `strict` (sıkı). Gevşek = gelir/memnuniyet artar ama `inspection_risk` birikir; sıkı = düzen ama kayıp gelir ve öfkeli zümreler.
+
+Her kural bir yetki alanına bağlı veri dosyasıdır: `data/rules/<jurisdiction>/*.json` (v1: `ottoman`; ileride `venice`, `mughal`...).
+```json
+{ "id": "memnu_meta", "jurisdiction": "ottoman", "name": "Yasak mallar",
+  "goods": ["wheat","barley","gunpowder","timber"], "applies_to_millets": ["frenk"],
+  "enforcement": {
+    "lax":    { "smuggling_share": 0.6, "bribe_income_pct": 0.05, "inspection_risk_weekly": 0.004, "zumre": {"tuccarlar": 2, "frenk_konsolosluklari": 3} },
+    "normal": { "smuggling_share": 0.25, "inspection_risk_weekly": 0.001 },
+    "strict": { "smuggling_share": 0.05, "enforcement_cost_weekly": 40, "zumre": {"frenk_konsolosluklari": -3, "tuccarlar": -2} } } }
+```
+v1 kuralları (12): memnu_meta (yasak mallar; kaçakçılık = iç/dış fiyat farkıyla orantılı), istanbul_iase (yıllık tahıl/yağ kotası, sabit fiyat), narh_ihtisab, ahidname_customs (değiştirilemez), lonca_izni, para_vakfi_faiz (%10-15 meşru faiz, kredi kaynağı), cizye, sarap, ciftbozan_resmi (köylü göçünü yavaşlatır), vakif_mali (satılamaz), darphane_yabanci_gumus (aslanlı guruş akışı akçe değerini etkiler), iltizam.
+
+Olay havuzu (~40): Doğa (1688 deprem, veba, kuraklık, çekirge, sert kış, çarşı yangını), Savaş (İran 1603-12 ve 1623-39, Girit 1645-69, Çanakkale ablukası 1648-56, Kutsal İttifak 1683-99), Siyaset (Celali 1595-1610, yeniçeri isyanı, müfettiş, sadrazam vergi baskısı, kadı azli), Ekonomi (tağşiş, aslanlı guruş akını, konsolosluk açılışları, Hollanda ahidnamesi 1612, ipek fiyat çöküşü, Hint kumaşı akını), Toplum (Kadızadeliler 1630-80'ler, 1633 tütün ve kahvehane yasağı, Sabetay Sevi 1665-66), Deniz (Malta/Toskana baskını, Kuzey Afrika ganimeti, fırtına, karantina).
+
+## 17. Kazanma ve kaybetme (onaylandı)
+
+- **Oyun 1700'de biter** ve skorla sonuçlanır (Victoria mantığı): nüfus, toplam servet, ticaret hacmi, itibar, tamamlanan hedefler. Son ekranda şehrin hikâyesi ve grafikler. 1700 sonrası serbest devam seçeneği.
+- **İtibar (0-100):** İstanbul'un gözündeki itibar. Düşüren: irsaliye eksik, iaşe kotası tutmadı, büyük isyan, müfettiş raporu, güçlü zümre şikâyeti. Yükselten: kota ve vergide fazlalık, hedef kartları, krizleri iyi yönetme.
+- **Görev dönemi:** Her 3 yılda bir değerlendirme. İtibar < 30 ise azil → oyun biter. Ayrıca itibar herhangi bir anda 10'un altına düşerse anında azil.
+- **Hedef kartları:** isteğe bağlı, aynı anda birkaçı açık, ödül verir (ör. ilk Frenk konsolosluğunu çek, nüfus 5.000, bir veba yılını kıtlıksız atlat, kervansaray + bedesten kur, Girit Savaşı'nda iaşeyi aksatma). Veri dosyası: `data/goals/*.json`.
+- **Modlar:** Normal (azilde son değerlendirmeden yükle) ve Demir (azil kesin son). Sandbox modu sonra.

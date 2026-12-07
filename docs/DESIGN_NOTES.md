@@ -8,7 +8,7 @@ Bu uygulama SPEC.md içindeki M0–M7 sistemlerini ve M6 yer tutucu şehir gör�
 - TODO(spec): Yetişkin erkek kohortları verilmediğinden cizye için toplam nüfusun %25’i kullanılır. Vergi muafiyeti ve Frenk müstemen statüsü ayrıca değerlendirilir.
 - TODO(spec): Sayısal terfi/düşüş kuralları verilmemiştir. Servet, ücret ve göç hesaplanır; meslekler kendiliğinden dönüştürülmez.
 - TODO(spec): Lonca rekabeti ve kahve baskısı koşulları desteklenir; kesin yasa ağacı verilmemiştir.
-- TODO(spec): İrsaliye miktarı ve müfettiş zincirinin gecikmesi belirtilmemiştir. Yıllık 500 akçe ve üst üste iki ödenmeyen yılda görevden alma geçici kuraldır.
+- TODO(spec): İrsaliye miktarı belirtilmemiştir; yıllık 500 akçe geçici değerdir. Yeni spec’in itibar ve üç yıllık değerlendirme kuralları eski iki yıllık azil varsayımının yerini almıştır.
 - TODO(spec): Hasat haftaları tahıllarda 26., zeytinde 41. hafta olarak veriyle seçilmiştir. Yıllık verim haftalık verimin 52 katıdır. Başlangıç ambarı ilk hasada kadar tedarik sağlar.
 - TODO(spec): Yeni içerik tarifleri, üretim ölçekleri ve fiyatları tarihsel ölçüm iddiası taşımaz. Barut devlet mülkiyetine, tütün 1610 ve sonrasına kısıtlanmıştır. Ham ipek, kahve ve bazı lüksler dış pazardan sağlanır.
 
@@ -25,3 +25,13 @@ Her bina ve gemi `owner_id` taşır. Şehir slotları normalize edilmiş `x/y` k
 ## Doğrulama ortamı
 
 Windows üzerindeki Smart App Control bu makinede yerel derlenen imzasız DLL’leri engelliyor. Güvenlik ayarı değiştirilmemiştir. Derleme ile çalışma zamanı doğrulaması ayrı raporlanır; GitHub Actions Linux ortamında xUnit ve CLI koşularını yürütür.
+
+## Yeni spec için uygulanan varsayımlar
+
+- 71 mal ve 11 pazar tanımlanmıştır. Bölüm 15’te geçen keten, gümüş, ravent, arap zamkı ve cam boncuk 71 mallık kataloğa eklenmediği için tarif/rota referansı olarak uydurulmamıştır; genişletme kararı bekler.
+- TODO(spec): M3 İstanbul/Venedik fiyatları birebir kullanılır. Diğer fiyat tabloları onaylanmadığından baz fiyattan türetilmiş geçici değerlerdir. Yıllık enflasyon onaylanan %1–2 aralığında %1,5 seçilmiştir.
+- TODO(spec): Hindistan 12, Çin 24, Sahra hattı 20 hafta gecikme kullanır. Hindistan seçimi onaylanan 8–16 aralığındadır; diğer gecikmeler ve aracı kârları geçicidir.
+- TODO(spec): `memnu_meta` örneğinin üç uygulama düzeyi birebir aktarılmıştır. Diğer kanunların masraf, memnuniyet, kota ve denetim sayıları belirtilmediği için veri dosyalarında geçici tutulur.
+- TODO(spec): İaşe yıllık kota ve sabit fiyatları, itibar ödül/ceza miktarları ve toplam skor ağırlıkları geçici veridir. Azil eşikleri 10/30 ve üç yıllık dönem onaylanan değerlerdir.
+- Hedef kartları aynı anda en fazla üç seçilebilir; hedef sayısının üst sınırı ve sayısal ödüller ayarlanabilir. Kırk olaylık tam havuz hâlâ metin ve sayıları bekler; mevcut sekiz olay korunur.
+- Hasat ambar sahibine zorunlu satılmaz. Üretici lotları aynı fiziksel ambarda korunur; satış geliri üreticiye, sahibi stokunun geliri ambar sahibine gider. Böylece stok saklama ile satın alma ayrılır ve peşin hazine gideriyle yapay kıtlık oluşmaz.

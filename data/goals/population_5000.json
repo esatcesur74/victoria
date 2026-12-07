@@ -1,0 +1,10 @@
+{
+  "id": "population_5000",
+  "name": "Büyüyen liman",
+  "description": "Şehir nüfusunu 5.000 kişiye çıkar.",
+  "type": "population",
+  "target": 5000,
+  "treasury_reward": 2000,
+  "reputation_reward": 5,
+  "score_reward": 500
+}

@@ -47,7 +47,7 @@ static int Run(string[] args)
     }
     var output = Path.GetFullPath(Opt("output", "reports")); Directory.CreateDirectory(output);
     using var summary = new StreamWriter(Path.Combine(output, "balance.csv"), false, new UTF8Encoding(false));
-    summary.WriteLine("seed,weeks,population,treasury,price_bounds,population_survived,treasury_finite,completed,passed");
+    summary.WriteLine("seed,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed");
     var timer = Stopwatch.StartNew(); var failures = 0;
     for (var i = 0; i < seeds; i++)
     {
@@ -56,6 +56,8 @@ static int Run(string[] args)
         var initial = s.Population;
         var target = Math.Min(s.Week + years * 52, (s.EndYear - s.StartYear) * 52);
         var runner = new TickRunner();
+        using var annual=new StreamWriter(Path.Combine(output,$"annual-{seed+(ulong)i}.csv"),false,new UTF8Encoding(false));
+        annual.WriteLine("year,population,treasury,reputation,wheat_stock,barley_stock,oil_stock,basic_fulfillment");
         using var prices = args[0] == "run" ? new StreamWriter(Path.Combine(output, "prices.csv"), false, new UTF8Encoding(false)) : null;
         using var pops = args[0] == "run" ? new StreamWriter(Path.Combine(output, "pops.csv"), false, new UTF8Encoding(false)) : null;
         prices?.WriteLine("week,good,price,base_price,buy,sell,black_market");
@@ -67,6 +69,7 @@ static int Run(string[] args)
             foreach (var a in s.Applications.ToArray()) CommandHandler.Execute(s, new("permit", a.Id, Choice: "approve"));
             s.Paused = false;
             if (!runner.Advance(s)) break;
+            if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4}"));
             foreach (var (id, m) in s.Market)
             {
                 var basis = defs.Goods[id].BasePrice;
@@ -81,7 +84,7 @@ static int Run(string[] args)
         var completed = s.Week == target;
         var passed = bounds && survived && treasury && completed;
         if (!passed) failures++;
-        summary.WriteLine($"{seed + (ulong)i},{s.Week},{s.Population},{s.Treasury},{bounds},{survived},{treasury},{completed},{passed}");
+        summary.WriteLine($"{seed + (ulong)i},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed}");
         Console.WriteLine($"Seed {seed + (ulong)i}: {s.Week} weeks; population {s.Population}; treasury {s.Treasury}; {(passed ? "PASS" : "FAIL")} {s.EndReason}");
         if (options.TryGetValue("save", out var save)) SaveGame.Write(s, save);
     }

@@ -1,0 +1,10 @@
+{
+  "id": "plague_survival",
+  "name": "Kıtlıksız veba yılı",
+  "description": "Veba sonrasındaki bir yılı temel ihtiyaçların en az %80 karşılanmasıyla tamamla.",
+  "type": "flag",
+  "flag": "plague_year_supplied",
+  "treasury_reward": 1000,
+  "reputation_reward": 5,
+  "score_reward": 250
+}

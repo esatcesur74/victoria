@@ -1,0 +1,44 @@
+{
+  "id": "istanbul_iase",
+  "jurisdiction": "ottoman",
+  "name": "İstanbul iaşesi",
+  "description": "Yıllık tahıl ve yağ kotasını sabit fiyattan gönder.",
+  "goods": [
+    "wheat",
+    "barley",
+    "olive_oil"
+  ],
+  "applies_to_millets": [],
+  "enforcement": {
+    "lax": {
+      "inspection_risk_weekly": 0.001,
+      "compliance": 0.85,
+      "zumre": {
+        "tuccarlar": 2
+      }
+    },
+    "normal": {
+      "inspection_risk_weekly": 0,
+      "compliance": 1,
+      "zumre": {}
+    },
+    "strict": {
+      "enforcement_cost_weekly": 5,
+      "compliance": 1,
+      "zumre": {
+        "ulema": 1,
+        "tuccarlar": -1
+      }
+    }
+  },
+  "annual_quota": {
+    "wheat": 2000,
+    "barley": 1000,
+    "olive_oil": 200
+  },
+  "fixed_prices": {
+    "wheat": 6,
+    "barley": 4,
+    "olive_oil": 15
+  }
+}

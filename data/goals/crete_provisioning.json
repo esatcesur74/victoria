@@ -1,0 +1,10 @@
+{
+  "id": "crete_provisioning",
+  "name": "Savaş yıllarında iaşe",
+  "description": "Girit Savaşı sırasında bir yıllık iaşe kotasını tamamla.",
+  "type": "flag",
+  "flag": "crete_quota_met",
+  "treasury_reward": 2000,
+  "reputation_reward": 8,
+  "score_reward": 400
+}

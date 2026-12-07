@@ -29,10 +29,12 @@ public sealed class TickRunner
     public bool Advance(SimState s)
     {
         if (s.Paused || s.PendingEvent is not null || s.GameOver) return false;
-        if (s.Year >= s.EndYear) { s.GameOver = true; s.EndReason = "1700: simülasyon dönemi tamamlandı."; return false; }
+        if (s.Year >= s.EndYear && !s.FreePlay) { GovernanceSystem.FinishPeriod(s); return false; }
         foreach (var system in systems) system.Step(s);
         events.Step(s);
         s.Week++;
+        if(s.LastReviewWeek==s.Week&&!s.GameOver)GovernanceSystem.Checkpoint(s);
+        if(s.Year>=s.EndYear&&!s.FreePlay&&!s.GameOver)GovernanceSystem.FinishPeriod(s);
         return true;
     }
 }
@@ -41,7 +43,7 @@ public sealed class StatisticsSystem : ISimSystem
 {
     public void Step(SimState s)
     {
-        WarehouseSystem.Settle(s);
+        new GovernanceSystem().Step(s);
         s.TreasuryDelta = s.Treasury - s.WeekOpeningTreasury;
         foreach (var m in s.Market.Values)
         {
@@ -53,5 +55,6 @@ public sealed class StatisticsSystem : ISimSystem
         var wealth = s.Population == 0 ? 0 : s.Pops.Sum(p => (double)p.Size * p.Wealth) / s.Population;
         s.History.Add(new(s.Week, s.Population, s.Treasury, wealth));
         if (s.History.Count > 52) s.History.RemoveAt(0);
+        if((s.Week+1)%52==0)s.AnnualHistory.Add(new(s.Year+1,s.Population,s.Treasury,wealth,s.TotalTradeVolume,s.Reputation));
     }
 }

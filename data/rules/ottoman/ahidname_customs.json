@@ -1,0 +1,32 @@
+{
+  "id": "ahidname_customs",
+  "jurisdiction": "ottoman",
+  "name": "Ahidname gümrüğü",
+  "description": "Antlaşma oranları uygulama sıkılığından bağımsız sabittir.",
+  "goods": [],
+  "applies_to_millets": [
+    "frenk"
+  ],
+  "enforcement": {
+    "lax": {
+      "inspection_risk_weekly": 0.001,
+      "compliance": 0.85,
+      "zumre": {
+        "tuccarlar": 2
+      }
+    },
+    "normal": {
+      "inspection_risk_weekly": 0,
+      "compliance": 1,
+      "zumre": {}
+    },
+    "strict": {
+      "enforcement_cost_weekly": 5,
+      "compliance": 1,
+      "zumre": {
+        "ulema": 1,
+        "tuccarlar": -1
+      }
+    }
+  }
+}

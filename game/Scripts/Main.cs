@@ -14,6 +14,7 @@ public partial class Main : Control
     private VBoxContainer market = null!, budget = null!, decisions = null!, detail = null!;
     private CityView city = null!;
     private PanelContainer? crisis;
+    private PanelContainer? ending;
     private string selection = "slot_0", selectedGood = "bread";
     private double accumulator;
     private int speed = 1;
@@ -43,10 +44,12 @@ public partial class Main : Control
                 CommandHandler.Execute(state,new("pause",Value:0));
                 runner.Advance(state);
                 CommandHandler.Execute(state,new("price_cap","bread",8));
+                CommandHandler.Execute(state,new("enforcement","memnu_meta",Choice:"strict"));
+                CommandHandler.Execute(state,new("goal","population_5000",1));
                 SaveGame.Write(state,ProjectSettings.GlobalizePath("user://smoke-save.json"));
                 state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://smoke-save.json"));
                 Refresh();
-                GD.Print($"SMOKE PASS: week={state.Week}, population={state.Population}, cap={state.Policies.PriceCaps["bread"]}");
+                GD.Print($"SMOKE PASS: week={state.Week}, population={state.Population}, cap={state.Policies.PriceCaps["bread"]}, markets={state.Routes.Count}, rules={state.Enforcement.Count}");
             }
             if(smokeFrame==5) GetTree().Quit();
             return;
@@ -129,7 +132,7 @@ public partial class Main : Control
     private void Refresh()
     {
         var season=new Dictionary<string,string>{{"winter","Kış"},{"spring","İlkbahar"},{"summer","Yaz"},{"autumn","Sonbahar"}};
-        top.Text=$"{state.DateLabel} · {season[state.Season]}     Hazine {state.Treasury:N0} akçe ({state.TreasuryDelta:+0;-0;0})     Nüfus {state.Population:N0}     Akçe ayarı %{state.CurrencyValue*100:F0}    {(state.Paused?"DURAKLATILDI":"")}";
+        top.Text=$"{state.DateLabel} · {season[state.Season]}     Hazine {state.Treasury:N0} ({state.TreasuryDelta:+0;-0;0})     Nüfus {state.Population:N0}     İtibar {state.Reputation:F0}     Akçe %{state.CurrencyValue*100:F0}    {(state.Paused?"DURAKLATILDI":"")}";
         estates.Text=string.Join("     ·     ",state.Estates.Select(e=>$"{state.Defs.Estates[e.Key].Name} {e.Value.Satisfaction:F0}"));
         Clear(market);market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Mal                         Fiyat     Arz / Talep",12));
         foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
@@ -141,17 +144,45 @@ public partial class Main : Control
         Clear(budget);budget.AddChild(Text("HAZİNE DEFTERİ",18));
         budget.AddChild(Text($"Mevcut: {state.Treasury:N0} akçe\nHaftalık fark: {state.TreasuryDelta:+0;-0;0}\nBorç: {state.Debt:N0} akçe\nYıllık irsaliye: {state.Policies.AnnualRemittance:N0}\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
         foreach(var (tax,income) in state.TaxIncome)budget.AddChild(Text($"{tax}: {income:N1} akçe"));
-        budget.AddChild(Button("Sarraflardan 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
+        budget.AddChild(Button("Para vakfından 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
         budget.AddChild(Button("5.000 akçe borç öde",()=>Act(new("repay",Value:5000))));
         budget.AddChild(Button("Gümrüğü 3 yıllığına iltizama ver",()=>Act(new("tax_farm","customs"))));
         RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
         status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"Şehir sakin. Zamanı başlatmak için 1× düğmesine basın. Space: duraklat.";
         ShowCrisis();
+        ShowEnding();
     }
 
     private void RefreshDecisions()
     {
         Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
+        decisions.AddChild(Text($"Mod: {(state.Mode=="iron"?"Demir":"Normal")} · Denetim riski %{state.InspectionRisk*100:F1}\nSon değerlendirme: {state.StartYear+state.LastReviewWeek/52}",13));
+        if(state.Week==0)
+        {
+            decisions.AddChild(Button("Normal mod",()=>Act(new("mode",Choice:"normal"))));
+            decisions.AddChild(Button("Demir mod",()=>Act(new("mode",Choice:"iron"))));
+        }
+        decisions.AddChild(Text("KANUN VE UYGULAMA",18));
+        foreach(var r in state.Defs.Rules.Values)
+        {
+            var id=r.Id;decisions.AddChild(Text(r.Name,15));
+            var levels=new OptionButton{TooltipText=r.Description};
+            foreach(var label in new[]{"Gevşek","Normal","Sıkı"})levels.AddItem(label);
+            levels.Select(Array.IndexOf(new[]{"lax","normal","strict"},state.Enforcement[id]));
+            levels.ItemSelected+=i=>Act(new("enforcement",id,Choice:new[]{"lax","normal","strict"}[(int)i]));
+            decisions.AddChild(levels);
+        }
+        if(state.Defs.Rules.TryGetValue("istanbul_iase",out var quota))
+        foreach(var (id,target) in quota.AnnualQuota)decisions.AddChild(Text($"İaşe {state.Defs.Goods[id].Name}: {state.Provisioning.GetValueOrDefault(id):F0}/{target:F0}",12));
+        decisions.AddChild(Text("İSTEĞE BAĞLI HEDEFLER",18));
+        foreach(var g in state.Defs.Goals.Values)
+        {
+            var id=g.Id;
+            if(state.CompletedGoals.Contains(id)){decisions.AddChild(Text($"✓ {g.Name}",13));continue;}
+            var active=state.ActiveGoals.Contains(id);
+            var button=Button($"{(active?"Vazgeç":"Seç")}: {g.Name}",()=>Act(new("goal",id,active?0:1)));
+            button.TooltipText=g.Description+$"\nÖdül: {g.TreasuryReward} akçe, {g.ReputationReward} itibar";decisions.AddChild(button);
+        }
         decisions.AddChild(Text($"Gümrük %{state.Policies.CustomsRate*100:F0} · Frenk ahidnamesi sabit\nÖşür %{state.Policies.TitheRate*100:F0} · Lonca %{state.Policies.GuildRate*100:F0}",13));
         decisions.AddChild(Button("Gümrüğü %5 yap",()=>Act(new("customs",Value:.05))));
         decisions.AddChild(Button("Gümrüğü %10 yap",()=>Act(new("customs",Value:.10))));
@@ -215,6 +246,27 @@ public partial class Main : Control
         }
         detail.AddChild(new HSeparator());detail.AddChild(Text("ZÜMRELER",18));
         foreach(var e in state.Estates.Values)detail.AddChild(Text($"{state.Defs.Estates[e.Id].Name}\nGüç {e.Power:N0} · Memnuniyet {e.Satisfaction:F0}",12));
+        detail.AddChild(new HSeparator());detail.AddChild(Text("DIŞ PAZARLAR",18));
+        foreach(var r in state.Routes)
+        {
+            var label=Text($"{r.Name} · {(Sim.Trade.TradeSystem.IsOpen(state,r)?"Açık":"Kapalı")}\nHacim {r.SettledVolumes.Values.Sum(Math.Abs):F1} · Gecikme {r.DelayWeeks} hafta",12);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;detail.AddChild(label);
+        }
+        detail.AddChild(Text($"Yoldaki yükler: {state.Cargoes.Count}",12));
+    }
+
+    private void ShowEnding()
+    {
+        if(ending is not null){RemoveChild(ending);ending.QueueFree();ending=null;}
+        if(!state.GameOver||state.FinalScore is null)return;
+        ending=new PanelContainer{ZIndex=30,Position=new(360,190),CustomMinimumSize=new(800,480)};AddChild(ending);
+        var box=new VBoxContainer();ending.AddChild(box);var score=state.FinalScore;
+        box.AddChild(Text(state.Dismissed?"GÖREV DÖNEMİ SONA ERDİ":"1700 · ŞEHRİN HİKÂYESİ",24));
+        var story=Text(state.EndReason+"\n\n"+score.Story);story.AutowrapMode=TextServer.AutowrapMode.WordSmart;story.CustomMinimumSize=new(720,90);box.AddChild(story);
+        box.AddChild(Text($"Skor {score.Total:N0}\nNüfus {score.Population:N0} · Toplam servet {score.TotalWealth:N0}\nTicaret {score.TradeVolume:N0} · İtibar {score.Reputation:F0} · Hedef puanı {score.GoalPoints}",18));
+        box.AddChild(Text("Yıllara göre nüfus",13));box.AddChild(new Sparkline{Values=state.AnnualHistory.Select(h=>(double)h.Population).ToArray(),CustomMinimumSize=new(0,65)});
+        box.AddChild(Text("Yıllara göre itibar",13));box.AddChild(new Sparkline{Values=state.AnnualHistory.Select(h=>h.Reputation).ToArray(),CustomMinimumSize=new(0,55)});
+        if(state.Dismissed&&state.Mode=="normal")box.AddChild(Button("Son değerlendirmeden yükle",()=>Act(new("restore_review"))));
+        if(state.PeriodFinished&&!state.Dismissed)box.AddChild(Button("1700 sonrası serbest devam",()=>Act(new("free_play"))));
     }
 
     private void ShowCrisis()

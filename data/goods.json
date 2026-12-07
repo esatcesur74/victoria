@@ -790,5 +790,55 @@
     "substitution_weight": 1,
     "preferred": false,
     "available_from": 1600
+  },
+  {
+    "id": "hint_cloth",
+    "name": "Hint pamuklu kumaşı",
+    "base_price": 28,
+    "category": "import",
+    "storable": true,
+    "spoil_rate_weekly": 0,
+    "substitution_group": "clothing_basic",
+    "substitution_weight": 1
+  },
+  {
+    "id": "indigo",
+    "name": "Çivit",
+    "base_price": 22,
+    "category": "import",
+    "storable": true,
+    "spoil_rate_weekly": 0,
+    "substitution_group": null,
+    "substitution_weight": 1
+  },
+  {
+    "id": "porcelain",
+    "name": "Porselen",
+    "base_price": 60,
+    "category": "import",
+    "storable": true,
+    "spoil_rate_weekly": 0,
+    "substitution_group": "glass",
+    "substitution_weight": 1
+  },
+  {
+    "id": "gold",
+    "name": "Altın",
+    "base_price": 100,
+    "category": "import",
+    "storable": true,
+    "spoil_rate_weekly": 0,
+    "substitution_group": null,
+    "substitution_weight": 1
+  },
+  {
+    "id": "ivory",
+    "name": "Fildişi",
+    "base_price": 55,
+    "category": "import",
+    "storable": true,
+    "spoil_rate_weekly": 0,
+    "substitution_group": null,
+    "substitution_weight": 1
   }
 ]

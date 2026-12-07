@@ -9,6 +9,20 @@ public static class CommandHandler
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
         switch (c.Type)
         {
+            case "enforcement":
+                if(!s.Defs.Rules.TryGetValue(c.Target,out var rule)||!rule.Enforcement.ContainsKey(c.Choice))throw new InvalidOperationException("Geçersiz uygulama sıkılığı.");
+                s.Enforcement[c.Target]=c.Choice;break;
+            case "goal":
+                if(!s.Defs.Goals.ContainsKey(c.Target)||s.CompletedGoals.Contains(c.Target))throw new InvalidOperationException("Geçersiz hedef.");
+                if(c.Value==0)s.ActiveGoals.Remove(c.Target);
+                else {if(s.ActiveGoals.Count>=3&&!s.ActiveGoals.Contains(c.Target))throw new InvalidOperationException("Aynı anda en fazla üç hedef seçilebilir.");s.ActiveGoals.Add(c.Target);}break;
+            case "mode":
+                if(s.Week!=0||c.Choice is not ("normal" or "iron"))throw new InvalidOperationException("Mod yalnız başlangıçta seçilebilir.");
+                s.Mode=c.Choice;Politics.GovernanceSystem.Checkpoint(s);break;
+            case "restore_review": Politics.GovernanceSystem.RestoreReview(s);break;
+            case "free_play":
+                if(!s.PeriodFinished||s.Dismissed)throw new InvalidOperationException("Serbest devam yalnız dönem sonunda açılır.");
+                s.FreePlay=true;s.GameOver=false;s.Paused=true;break;
             case "pause": s.Paused = c.Value != 0; break;
             case "price_cap":
                 if (c.Target is not ("bread" or "flour" or "meat" or "olive_oil" or "soap" or "coffee")) throw new InvalidOperationException("Bu mala narh uygulanamaz.");
@@ -56,10 +70,14 @@ public static class CommandHandler
                 b.MethodId = c.Choice; break;
             case "borrow":
                 if (c.Value <= 0 || c.Value > 1000000) throw new InvalidOperationException("Geçersiz borç miktarı.");
-                s.Debt = checked(s.Debt + (long)c.Value); s.AddTreasury((long)c.Value); break;
+                var lender=s.Owners.First(o=>o.Type=="vakif");
+                if(lender.Cash<c.Value)throw new InvalidOperationException("Para vakfının kredi havuzu yetersiz.");
+                var lending=s.Defs.Rules["para_vakfi_faiz"];
+                s.WeeklyInterest=(s.Enforcement["para_vakfi_faiz"]=="strict"?lending.MinimumInterest:lending.MaximumInterest)/52;
+                lender.Cash-=(long)c.Value;s.Debt=checked(s.Debt+(long)c.Value);s.AddTreasury((long)c.Value);break;
             case "repay":
                 var repayment = Math.Min((long)Math.Max(0, c.Value), Math.Min(s.Debt, Math.Max(0, s.Treasury)));
-                s.Debt -= repayment; s.AddTreasury(-repayment); break;
+                s.Debt -= repayment; s.AddTreasury(-repayment);s.Owners.First(o=>o.Type=="vakif").Cash+=repayment;break;
             case "tax_farm":
                 if (c.Target is not ("customs" or "guild" or "tithe") || s.TaxFarms.Any(f => f.Tax == c.Target)) throw new InvalidOperationException("Geçersiz iltizam.");
                 var bidders = s.Owners.Where(o => o.Type == "tax_farmer" && o.Cash >= 3000).OrderByDescending(o => o.Cash).ToArray();

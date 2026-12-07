@@ -6,6 +6,7 @@ public sealed class TaxSystem : ISimSystem
 {
     public void Step(SimState s)
     {
+        Trade.TradeSystem.Settle(s);
         if (s.Features.Politics)
         {
             foreach (var b in s.Buildings.Where(b => b.TaxExemptUntil <= s.Week))
@@ -22,7 +23,7 @@ public sealed class TaxSystem : ISimSystem
                 foreach (var p in s.Pops.Where(p => s.Defs.Millets[p.Millet].PaysCizye && !s.Defs.Professions[p.Profession].TaxExempt))
                 {
                     // TODO(spec): age/sex cohorts are not supplied; 25% adult males is provisional.
-                    var tax = (long)(p.Size * .25) * s.Policies.CizyePerAdultMale;
+                    var tax = (long)((long)(p.Size * .25) * s.Policies.CizyePerAdultMale * RuleSystem.Settings(s,"cizye").Compliance);
                     p.Tax += tax;
                     s.TaxIncome["cizye"] = s.TaxIncome.GetValueOrDefault("cizye") + tax;
                 }
@@ -40,14 +41,15 @@ public sealed class TaxSystem : ISimSystem
         if ((s.Week + 1) % 52 == 0)
         {
             if (s.Treasury >= s.Policies.AnnualRemittance)
-            { s.AddTreasury(-s.Policies.AnnualRemittance); s.MissedRemittances = 0; }
+            { s.AddTreasury(-s.Policies.AnnualRemittance); s.MissedRemittances = 0; s.Reputation=Math.Min(100,s.Reputation+2); }
             else
             {
                 s.MissedRemittances++;
                 s.Flags.Add("remittance_unpaid");
                 s.Notify("İrsaliye ödenemedi: İstanbul müfettiş gönderiyor.");
-                if (s.MissedRemittances >= 2) { s.GameOver = true; s.EndReason = "İrsaliye ödenmedi; görevden alındınız."; }
+                s.Reputation=Math.Max(0,s.Reputation-15);
             }
+            RuleSystem.CloseProvisioningYear(s);
         }
     }
 

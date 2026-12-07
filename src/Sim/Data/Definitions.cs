@@ -108,6 +108,8 @@ public sealed class CityDef
     public long Treasury { get; set; } = 50000;
     public long AnnualRemittance { get; set; } = 500;
     public string Background { get; set; } = "";
+    public string Jurisdiction { get; set; } = "ottoman";
+    public double AnnualInflation { get; set; } = .015;
     public List<Core.Pop> Pops { get; set; } = [];
     public List<Core.Building> Buildings { get; set; } = [];
     public List<Core.Owner> Owners { get; set; } = [];
@@ -144,6 +146,8 @@ public sealed class Definitions
     public Dictionary<string, Events.EventDef> Events { get; private set; } = [];
     public CityDef City { get; private set; } = new();
     public List<SlotDef> Slots { get; private set; } = [];
+    public Dictionary<string, Politics.RuleDef> Rules { get; private set; } = [];
+    public Dictionary<string, Politics.GoalDef> Goals { get; private set; } = [];
     public string Fingerprint { get; private set; } = "";
 
     public static Definitions Load(string root, string city = "izmir_1600")
@@ -165,6 +169,8 @@ public sealed class Definitions
         foreach (var file in Directory.GetFiles(Path.Combine(root, "events"), "*.json").Order(StringComparer.Ordinal))
             events.Add(Read<Events.EventDef>(root, Path.GetRelativePath(root, file)));
         d.Events = Index(events, e => e.Id);
+        d.Rules = Index(Directory.GetFiles(Path.Combine(root,"rules",d.City.Jurisdiction),"*.json").Order(StringComparer.Ordinal).Select(f=>Read<Politics.RuleDef>(root,Path.GetRelativePath(root,f))),r=>r.Id);
+        d.Goals = Index(Directory.GetFiles(Path.Combine(root,"goals"),"*.json").Order(StringComparer.Ordinal).Select(f=>Read<Politics.GoalDef>(root,Path.GetRelativePath(root,f))),g=>g.Id);
         d.Validate();
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         foreach (var file in Directory.GetFiles(root, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
@@ -234,5 +240,12 @@ public sealed class Definitions
         foreach (var w in City.Warehouses)
             Require(ownerIds.Contains(w.OwnerId) && w.Stock.All(p => Goods.ContainsKey(p.Key) && Goods[p.Key].Storable && p.Value >= 0) && w.Stock.Values.Sum() <= w.Capacity, $"Invalid warehouse: {w.Id}");
         Require(City.Events.All(Events.ContainsKey), "Unknown city event");
+        foreach(var r in Rules.Values)
+        {
+            Require(r.Jurisdiction==City.Jurisdiction && r.Goods.All(Goods.ContainsKey) && r.AppliesToMillets.All(Millets.ContainsKey),$"Invalid rule: {r.Id}");
+            Require(new[]{"lax","normal","strict"}.All(r.Enforcement.ContainsKey),$"Rule enforcement missing: {r.Id}");
+            Require(r.Enforcement.Values.All(e=>e.Zumre.Keys.All(Estates.ContainsKey)&&e.SmugglingShare is >=0 and <=1&&e.InspectionRiskWeekly is >=0 and <=1),$"Invalid rule effects: {r.Id}");
+        }
+        foreach(var g in Goals.Values) Require(g.Buildings.All(Buildings.ContainsKey),$"Invalid goal: {g.Id}");
     }
 }

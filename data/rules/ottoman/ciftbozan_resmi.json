@@ -1,0 +1,33 @@
+{
+  "id": "ciftbozan_resmi",
+  "jurisdiction": "ottoman",
+  "name": "Çiftbozan resmi",
+  "description": "Çiftçi göçünde dönem yükümlülüklerini uygula.",
+  "goods": [],
+  "applies_to_millets": [],
+  "enforcement": {
+    "lax": {
+      "inspection_risk_weekly": 0.001,
+      "compliance": 0.85,
+      "zumre": {
+        "tuccarlar": 2
+      },
+      "migration_multiplier": 1
+    },
+    "normal": {
+      "inspection_risk_weekly": 0,
+      "compliance": 1,
+      "zumre": {},
+      "migration_multiplier": 0.75
+    },
+    "strict": {
+      "enforcement_cost_weekly": 5,
+      "compliance": 1,
+      "zumre": {
+        "ulema": 1,
+        "tuccarlar": -1
+      },
+      "migration_multiplier": 0.5
+    }
+  }
+}

@@ -25,12 +25,14 @@ public class PolicyTests
     public void ExportBanPreventsOnlyExports()
     {
         var s=SimulationTests.City();var r=s.Routes[0];
-        r.Prices.Clear();r.Prices["wheat"]=12;
+        s.Defs.Rules["istanbul_iase"].AnnualQuota.Clear();
+        r.Prices.Clear();r.Prices["wheat"]=12;r.CurrentPrices=new(r.Prices);r.ExportGoods=[];r.ImportGoods=[];
         s.Market["wheat"].Sell=100;
         CommandHandler.Execute(s,new("export_ban","wheat",1));
         new TradeSystem().Step(s);
         Assert.False(r.LastVolumes.ContainsKey("wheat"));
         r.Prices["wheat"]=1;
+        r.CurrentPrices=new(r.Prices);
         new TradeSystem().Step(s);
         Assert.True(r.LastVolumes["wheat"]<0);
     }
@@ -38,7 +40,7 @@ public class PolicyTests
     [Fact]
     public void SeaCapacityIsHalvedInWinterAndSharedBetweenGoods()
     {
-        var winter=SimulationTests.City();winter.Routes[0].Prices=new(){{"iron",1},{"coffee",1}};
+        var winter=SimulationTests.City();winter.Routes[0].Prices=new(){{"iron",1},{"coffee",1}};winter.Routes[0].CurrentPrices=new(winter.Routes[0].Prices);winter.Routes[0].ImportGoods=[];
         var summer=winter.Copy();summer.Week=26;
         new TradeSystem().Step(winter);new TradeSystem().Step(summer);
         var a=winter.Routes[0].LastVolumes.Values.Sum(Math.Abs);
@@ -84,11 +86,13 @@ public class PolicyTests
     }
 
     [Fact]
-    public void TwoUnpaidAnnualRemittancesCauseDismissal()
+    public void UnpaidRemittancesReduceReputationAndTenureRulesDecideDismissal()
     {
         var s=SimulationTests.City();s.Treasury=0;s.Buildings.Clear();s.Pops.Clear();
         s.Week=51;new TaxSystem().Step(s);Assert.False(s.GameOver);
-        s.Week=103;new TaxSystem().Step(s);Assert.True(s.GameOver);
+        s.Week=103;new TaxSystem().Step(s);Assert.False(s.GameOver);
+        Assert.True(s.Reputation<30);
+        s.Week=155;new GovernanceSystem().Step(s);Assert.True(s.GameOver);
     }
 
     [Fact]

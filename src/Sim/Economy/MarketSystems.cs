@@ -46,6 +46,7 @@ public sealed class SettlementSystem : ISimSystem
             Transfer(b, b.Profit);
         }
         ConsumptionSystem.Settle(s);
+        WarehouseSystem.Settle(s);
     }
 
     public static void Transfer(Building b, double amount)

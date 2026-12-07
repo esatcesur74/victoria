@@ -11,6 +11,7 @@ public sealed class EstateSystem : ISimSystem
             var d = s.Defs.Estates[id];
             estate.Power = d.InstitutionalPower + s.Pops.Sum(p => p.Size * p.Wealth * s.Defs.Professions[p.Profession].ZumreWeights.GetValueOrDefault(id));
             var target = 60 + estate.EventOpinion;
+            target += s.Defs.Rules.Keys.Sum(rule=>RuleSystem.Settings(s,rule).Zumre.GetValueOrDefault(id));
             target += d.Likes.Count(l => Condition(s, l)) * 8;
             target -= d.Dislikes.Count(l => Condition(s, l)) * 8;
             if (s.TaxFarms.Count > 0 && id is "koyluler" or "loncalar") target -= 10;

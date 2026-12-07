@@ -1,45 +1,145 @@
 using Sim.Core;
+using Sim.Politics;
 namespace Sim.Trade;
 
 public sealed class TradeSystem : ISimSystem
 {
     public static double CustomsRate(SimState s, TradeRoute route) => s.Defs.Millets[route.Millet].CustomsRateOverride ?? s.Policies.CustomsRate;
-    public static double Volume(double capacity, double external, double local, double freight, double customs)
+    public static double Volume(double capacity,double external,double local,double freight,double customs)
     {
-        if (capacity <= 0 || local <= 0) return 0;
-        var gap = external - local;
-        var net = Math.Max(0, Math.Abs(gap) - local * (freight + customs));
-        return capacity * Math.Sign(gap) * Math.Clamp(net / local, 0, 1);
+        if(capacity<=0||local<=0)return 0;
+        var gap=external-local;
+        return capacity*Math.Sign(gap)*Math.Clamp(Math.Max(0,Math.Abs(gap)-local*(freight+customs))/local,0,1);
     }
+    public static bool IsOpen(SimState s,TradeRoute r) => s.Year>=r.OpensYear && !(r.ClosedFrom is int from&&r.ClosedThrough is int through&&s.Year>=from&&s.Year<=through) && !(r.Id=="persia"&&(s.Year is >=1603 and <=1612 or >=1623 and <=1639));
 
     public void Step(SimState s)
     {
-        foreach (var r in s.Routes)
+        foreach(var cargo in s.Cargoes.Where(c=>c.Export&&c.ArrivalWeek<=s.Week).ToArray())
+        {s.Owners.First(o=>o.Id==cargo.OwnerId).Cash=checked(s.Owners.First(o=>o.Id==cargo.OwnerId).Cash+(long)cargo.Payment);s.Cargoes.Remove(cargo);}
+        foreach(var r in s.Routes)
         {
-            r.LastVolumes.Clear();
-            if (!s.Features.Trade) continue;
-            var ships = r.Sea ? s.Ships.Where(sh => sh.RouteId == r.Id).Sum(sh => sh.Capacity) : 1;
-            var winter = r.Sea && s.Season == "winter" ? .5 : 1;
-            var defense = s.Multiplier("corsair_defense");
-            var capacity = r.Capacity * ships * winter * Math.Max(0, 1 - r.CorsairRisk / defense) * r.CapacityMultiplier * s.Multiplier("trade") * s.Multiplier($"route:{r.Id}");
-            var candidates = new List<(string Id, double Qty)>();
-            foreach (var (id, price) in r.Prices)
+            r.LastVolumes.Clear();r.SmuggledVolumes.Clear();r.SettledVolumes.Clear();r.ImportOffers.Clear();r.ImportCosts.Clear();
+            if(!s.Features.Trade)continue;
+            var inflation=Math.Pow(1+s.Defs.City.AnnualInflation,1.0/52);
+            foreach(var (id,basis) in r.Prices)
             {
-                if (s.Year < s.Defs.Goods[id].AvailableFrom || s.Policies.BannedGoods.Contains(id)) continue;
-                var qty = Volume(capacity, price, s.Market[id].Price, r.Freight, CustomsRate(s, r));
-                if (qty > 0 && s.Policies.ExportBans.Contains(id)) continue;
-                if (qty > 0) qty = Math.Min(qty, s.Market[id].Sell);
-                candidates.Add((id, qty));
+                var previous=r.CurrentPrices.GetValueOrDefault(id,basis);
+                r.CurrentPrices[id]=previous*(.99+s.Random.NextDouble()*.02)*inflation;
             }
-            var total = candidates.Sum(c => Math.Abs(c.Qty));
-            var scale = total > capacity && total > 0 ? capacity / total : 1;
-            foreach (var (id, volume) in candidates)
+            foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.ArrivalWeek<=s.Week))
             {
-                var qty = volume * scale;
-                r.LastVolumes[id] = qty;
-                if (qty > 0) s.Market[id].Buy += qty; else s.Market[id].Sell -= qty;
-                s.TaxIncome["customs"] = s.TaxIncome.GetValueOrDefault("customs") + Math.Abs(qty) * s.Market[id].Price * CustomsRate(s, r);
+                if(!cargo.Landed&&IsOpen(s,r))cargo.Landed=true;
+                if(cargo.Landed)r.ImportOffers[cargo.GoodId]=r.ImportOffers.GetValueOrDefault(cargo.GoodId)+cargo.Quantity;
+            }
+            if(IsOpen(s,r))Dispatch(s,r);
+            foreach(var (id,qty) in r.ImportOffers)
+            {if(s.Policies.BannedGoods.Contains(id))continue;s.Market[id].Sell+=qty;r.LastVolumes[id]=-qty;}
+        }
+    }
+
+    private static void Dispatch(SimState s,TradeRoute r)
+    {
+        var ships=r.Sea&&!r.Indirect?s.Ships.Where(sh=>sh.RouteId==r.Id).Sum(sh=>sh.Capacity):1;
+        var month=s.WeekOfYear*12/52+1;
+        var winter=r.Sea&&!r.Indirect&&(month<3||month>10)?.5:1;
+        var network=s.Defs.Millets[r.Millet].TradeNetworkBonus.GetValueOrDefault(r.Id);
+        var capacity=r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
+        var owner=s.Owners.First(o=>o.Id==r.OwnerId);
+        var budget=(double)Math.Max(0,owner.Cash-s.ReservedCash.GetValueOrDefault(owner.Id));
+        var candidates=new List<(string Id,double Qty,bool Smuggled)>();
+        foreach(var (id,price) in r.CurrentPrices.Where(p=>r.Prices.ContainsKey(p.Key)))
+        {
+            if(!s.Market.ContainsKey(id)||s.Year<s.Defs.Goods[id].AvailableFrom||s.Policies.BannedGoods.Contains(id))continue;
+            var landedPrice=price*Math.Pow(1+r.Markup,r.Intermediaries.Length);
+            var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
+            // Compulsory provisioning is independent of profitable arbitrage.
+            if(r.Id=="istanbul"&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quotaRule)&&quotaRule.AnnualQuota.TryGetValue(id,out var required))
+                qty=Math.Max(qty,Math.Max(0,required-s.Provisioning.GetValueOrDefault(id))/Math.Max(1,52-s.WeekOfYear));
+            var restricted=false;
+            if(qty>0)
+            {
+                if(s.Policies.ExportBans.Contains(id)||(r.ExportGoods.Length>0&&!r.ExportGoods.Contains(id)))continue;
+                if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet))
+                {restricted=true;qty*=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;}
+                if(r.Id=="istanbul"&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quota)&&quota.AnnualQuota.TryGetValue(id,out var target))
+                    qty=Math.Max(qty,Math.Max(0,target-s.Provisioning.GetValueOrDefault(id))/Math.Max(1,52-s.WeekOfYear));
+                qty=Math.Min(qty,Math.Min(s.Market[id].Sell,budget/(s.Defs.Goods[id].BasePrice*1.75)));
+            }
+            else
+            {
+                if(r.ImportGoods.Length>0&&!r.ImportGoods.Contains(id))continue;
+                qty=-Math.Min(-qty,budget/Math.Max(.01,landedPrice*(1+r.Freight)));
+            }
+            candidates.Add((id,qty,restricted));
+        }
+        var total=candidates.Sum(c=>Math.Abs(c.Qty));var scale=total>capacity&&total>0?capacity/total:1;
+        foreach(var (id,volume,smuggled) in candidates)
+        {
+            var qty=volume*scale;
+            if(qty>0)
+            {
+                var maxCost=s.Defs.Goods[id].BasePrice*1.75*(1+CustomsRate(s,r));
+                var available=(long)Math.Floor(budget);
+                qty=Math.Min(qty,available/maxCost);
+                var reservation=Math.Min(available,(long)Math.Ceiling(qty*maxCost));budget-=reservation;
+                s.ReservedCash[owner.Id]=s.ReservedCash.GetValueOrDefault(owner.Id)+reservation;
+                r.LastVolumes[id]=qty;s.Market[id].Buy+=qty;
+                if(smuggled)r.SmuggledVolumes[id]=qty;
+            }
+            else if(qty<0)
+            {
+                var price=r.CurrentPrices[id]*Math.Pow(1+r.Markup,r.Intermediaries.Length)*(1+r.Freight);
+                var quantity=Math.Min(-qty,budget/price);var cost=(long)Math.Ceiling(quantity*price);
+                if(cost>owner.Cash||cost>budget)continue;
+                owner.Cash-=cost;budget-=cost;
+                s.Cargoes.Add(new(){RouteId=r.Id,GoodId=id,OwnerId=r.OwnerId,Quantity=quantity,ArrivalWeek=s.Week+r.DelayWeeks,Landed=r.DelayWeeks==0});
+                if(r.DelayWeeks==0)r.ImportOffers[id]=r.ImportOffers.GetValueOrDefault(id)+quantity;
             }
         }
+    }
+
+    public static void Settle(SimState s)
+    {
+        if(!s.Features.Trade)return;
+        foreach(var r in s.Routes)
+        {
+            var owner=s.Owners.First(o=>o.Id==r.OwnerId);
+            foreach(var (id,offered) in r.ImportOffers)
+            {
+                if(s.Policies.BannedGoods.Contains(id))continue;
+                var m=s.Market[id];var sold=offered*m.SoldFraction;
+                var revenue=offered*m.RevenuePerOfferedUnit;
+                var legal=m.Sell<=0?0:offered/m.Sell*m.LegalSold;
+                var tax=legal*m.Price*CustomsRate(s,r);
+                owner.Cash=checked(owner.Cash+(long)(revenue-tax));
+                s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
+                r.SettledVolumes[id]=-sold;s.TotalTradeVolume+=sold;
+                var remaining=sold;
+                foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.GoodId==id&&c.Landed))
+                {var consumed=Math.Min(cargo.Quantity,remaining);cargo.Quantity-=consumed;remaining-=consumed;}
+                if(id=="gold"&&sold>0)s.Modifiers.Add(new(){Id=$"gold_{s.Week}",Target="currency",Multiplier=1+Math.Min(.005,sold*.0001),ExpiresWeek=s.Week+52});
+            }
+            foreach(var (id,requested) in r.LastVolumes.Where(v=>v.Value>0))
+            {
+                var m=s.Market[id];var legal=requested*m.Fulfillment;
+                var black=m.Buy<=0?0:requested/m.Buy*m.BlackMarket;
+                var qty=legal+black;
+                var cost=legal*m.Price+black*m.FreePrice;
+                var smuggled=r.SmuggledVolumes.ContainsKey(id);
+                var tax=smuggled?0:legal*m.Price*CustomsRate(s,r);
+                var external=r.CurrentPrices[id]/Math.Pow(1+r.Markup,r.Intermediaries.Length);
+                if(r.Id=="istanbul"&&!smuggled&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quota)&&quota.FixedPrices.TryGetValue(id,out var fixedPrice))
+                {external=fixedPrice;s.Provisioning[id]=s.Provisioning.GetValueOrDefault(id)+qty;}
+                owner.Cash=checked(owner.Cash-(long)Math.Ceiling(cost+tax));
+                s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
+                var payment=qty*external*(1-r.Freight);
+                if(r.DelayWeeks>0)s.Cargoes.Add(new(){RouteId=r.Id,GoodId=id,OwnerId=r.OwnerId,Quantity=qty,ArrivalWeek=s.Week+r.DelayWeeks,Export=true,Payment=payment});
+                else owner.Cash=checked(owner.Cash+(long)payment);
+                if(smuggled)s.AddTreasury(payment*RuleSystem.Settings(s,"memnu_meta").BribeIncomePct);
+                r.SettledVolumes[id]=qty;s.TotalTradeVolume+=qty;
+            }
+        }
+        s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
     }
 }

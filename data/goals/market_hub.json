@@ -1,0 +1,13 @@
+{
+  "id": "market_hub",
+  "name": "Kervan ve çarşı",
+  "description": "Bir kervansaray ve bedesten tamamla.",
+  "type": "buildings",
+  "buildings": [
+    "caravanserai",
+    "bedesten"
+  ],
+  "treasury_reward": 1500,
+  "reputation_reward": 4,
+  "score_reward": 300
+}

@@ -44,7 +44,7 @@ public class SettlementTests
     }
 
     [Fact]
-    public void UnfundedWarehouseCannotBuyHarvestOrCreateProducerCash()
+    public void HarvestStoragePreservesProducerOwnershipWithoutCreatingCash()
     {
         var s=SimulationTests.City();s.Treasury=0;s.Week=25;
         var w=s.Warehouses[0];w.Stock.Clear();
@@ -52,7 +52,8 @@ public class SettlementTests
         var before=s.Buildings.Sum(b=>b.Cash);
         new HarvestSystem().Step(s);
         Assert.Equal(before,s.Buildings.Sum(b=>b.Cash));
-        Assert.DoesNotContain(w.Stock, kv=>kv.Value>0);
+        Assert.True(w.Stock["wheat"]>0);
+        Assert.Contains(w.ProducerLots,l=>l.GoodId=="wheat"&&l.BuildingId=="wheat_farm_1");
     }
 
     [Fact]

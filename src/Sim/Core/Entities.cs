@@ -60,6 +60,7 @@ public sealed class Warehouse
     public Dictionary<string, double> BuyOrders { get; set; } = [];
     public Dictionary<string, double> PostedSells { get; set; } = [];
     public Dictionary<string, double> PostedBuys { get; set; } = [];
+    public List<StoredLot> ProducerLots { get; set; } = [];
 }
 
 public sealed class TradeRoute
@@ -73,8 +74,22 @@ public sealed class TradeRoute
     public double Freight { get; set; } = .05;
     public double CorsairRisk { get; set; } = .05;
     public double CapacityMultiplier { get; set; } = 1;
+    public bool Indirect { get; set; }
+    public int OpensYear { get; set; } = 1600;
+    public int? ClosedFrom { get; set; }
+    public int? ClosedThrough { get; set; }
+    public int DelayWeeks { get; set; }
+    public double Markup { get; set; }
+    public string[] Intermediaries { get; set; } = [];
+    public string[] ExportGoods { get; set; } = [];
+    public string[] ImportGoods { get; set; } = [];
     public Dictionary<string, double> Prices { get; set; } = [];
+    public Dictionary<string, double> CurrentPrices { get; set; } = [];
     public Dictionary<string, double> LastVolumes { get; set; } = [];
+    public Dictionary<string, double> SmuggledVolumes { get; set; } = [];
+    public Dictionary<string, double> SettledVolumes { get; set; } = [];
+    public Dictionary<string, double> ImportOffers { get; set; } = [];
+    public Dictionary<string, double> ImportCosts { get; set; } = [];
 }
 
 public sealed class Ship
@@ -139,4 +154,24 @@ public sealed class Features
     public bool Events { get; set; } = true;
     public bool Investment { get; set; } = true;
     public static Features CoreEconomy() => new() { Storage = false, Trade = false, Politics = false, Events = false, Investment = false };
+}
+
+public sealed class Cargo
+{
+    public string RouteId { get; set; } = "";
+    public string GoodId { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public double Quantity { get; set; }
+    public int ArrivalWeek { get; set; }
+    public bool Export { get; set; }
+    public double Payment { get; set; }
+    public bool Landed { get; set; }
+}
+
+public sealed class StoredLot
+{
+    public string GoodId { get; set; } = "";
+    public string BuildingId { get; set; } = "";
+    public string OwnerId { get; set; } = "";
+    public double Quantity { get; set; }
 }

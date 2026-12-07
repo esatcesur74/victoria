@@ -106,6 +106,13 @@
       "type": "tax_farmer",
       "millet": "muslim",
       "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Ermeni kervan tüccarları",
+      "type": "merchant",
+      "millet": "ermeni",
+      "cash": 40000
     }
   ],
   "buildings": [
@@ -202,16 +209,38 @@
       "freight": 0.05,
       "corsair_risk": 0.03,
       "prices": {
-        "wheat": 7,
+        "wheat": 8,
         "barley": 5,
-        "flour": 9,
-        "bread": 11,
-        "fish": 13,
-        "olive_oil": 17,
-        "iron": 16,
-        "coffee": 22,
-        "raw_silk": 30
-      }
+        "olive_oil": 16,
+        "raisins": 12.5,
+        "soap": 12.5,
+        "coffee": 17.6,
+        "sugar": 20,
+        "rice": 8,
+        "gunpowder": 24,
+        "flour": 10,
+        "fish": 13
+      },
+      "indirect": false,
+      "export_goods": [
+        "wheat",
+        "barley",
+        "olive_oil",
+        "raisins",
+        "soap",
+        "flour",
+        "fish"
+      ],
+      "import_goods": [
+        "coffee",
+        "sugar",
+        "rice",
+        "gunpowder"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
     },
     {
       "id": "venice",
@@ -223,17 +252,317 @@
       "freight": 0.1,
       "corsair_risk": 0.1,
       "prices": {
-        "wheat": 8,
-        "flour": 10,
-        "fish": 10,
-        "olive_oil": 20,
-        "cotton": 15,
-        "raw_silk": 28,
-        "glass": 30,
-        "sugar": 23,
-        "spices": 28,
-        "broadcloth": 37
-      }
+        "cotton": 12.5,
+        "raisins": 12.5,
+        "raw_silk": 37.5,
+        "valonia": 8.75,
+        "beeswax": 17.5,
+        "wheat": 12,
+        "glass": 28,
+        "paper": 12,
+        "silk_cloth": 32,
+        "olive_oil": 19
+      },
+      "indirect": false,
+      "export_goods": [
+        "cotton",
+        "raisins",
+        "raw_silk",
+        "valonia",
+        "beeswax",
+        "wheat",
+        "olive_oil"
+      ],
+      "import_goods": [
+        "glass",
+        "paper",
+        "silk_cloth"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600,
+      "closed_from": 1645,
+      "closed_through": 1669
+    },
+    {
+      "id": "marseille",
+      "name": "Marsilya",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cotton": 12.5,
+        "cotton_yarn": 16.25,
+        "raw_silk": 37.5,
+        "valonia": 8.75,
+        "broadcloth": 32,
+        "dye": 16
+      },
+      "export_goods": [
+        "cotton",
+        "cotton_yarn",
+        "raw_silk",
+        "valonia"
+      ],
+      "import_goods": [
+        "broadcloth",
+        "dye"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "london",
+      "name": "Londra · Levant Şirketi",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "raisins": 12.5,
+        "raw_silk": 37.5,
+        "cotton_yarn": 16.25,
+        "broadcloth": 32
+      },
+      "export_goods": [
+        "raisins",
+        "raw_silk",
+        "cotton_yarn"
+      ],
+      "import_goods": [
+        "broadcloth"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "amsterdam",
+      "name": "Amsterdam",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "raw_silk": 37.5,
+        "cotton": 12.5,
+        "valonia": 8.75,
+        "spices": 24,
+        "broadcloth": 32
+      },
+      "export_goods": [
+        "raw_silk",
+        "cotton",
+        "valonia"
+      ],
+      "import_goods": [
+        "spices",
+        "broadcloth"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1612
+    },
+    {
+      "id": "alexandria",
+      "name": "İskenderiye",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.2,
+      "prices": {
+        "soap": 12.5,
+        "timber": 12.5,
+        "dried_figs": 15,
+        "rice": 8,
+        "coffee": 17.6,
+        "sugar": 20
+      },
+      "export_goods": [
+        "soap",
+        "timber",
+        "dried_figs"
+      ],
+      "import_goods": [
+        "rice",
+        "coffee",
+        "sugar"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "persia",
+      "name": "İran kervanı",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cloth": 20,
+        "broadcloth": 50,
+        "raw_silk": 24
+      },
+      "export_goods": [
+        "cloth",
+        "broadcloth"
+      ],
+      "import_goods": [
+        "raw_silk"
+      ],
+      "delay_weeks": 4,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "india",
+      "name": "Hindistan",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "broadcloth": 50,
+        "coffee": 27.5,
+        "hint_cloth": 22.400000000000002,
+        "indigo": 17.6,
+        "spices": 24
+      },
+      "export_goods": [
+        "broadcloth",
+        "coffee"
+      ],
+      "import_goods": [
+        "hint_cloth",
+        "indigo",
+        "spices"
+      ],
+      "delay_weeks": 12,
+      "intermediaries": [
+        "alexandria",
+        "cairo"
+      ],
+      "markup": 0.15,
+      "opens_year": 1600
+    },
+    {
+      "id": "china",
+      "name": "Çin",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "porcelain": 48
+      },
+      "export_goods": [],
+      "import_goods": [
+        "porcelain"
+      ],
+      "delay_weeks": 24,
+      "intermediaries": [
+        "persia",
+        "india"
+      ],
+      "markup": 0.25,
+      "opens_year": 1600
+    },
+    {
+      "id": "north_africa",
+      "name": "Cezayir · Tunus · Trablusgarp",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "timber": 12.5,
+        "cloth": 20,
+        "gunpowder": 37.5,
+        "wheat": 4.800000000000001,
+        "raw_hides": 7.2,
+        "olive_oil": 12
+      },
+      "export_goods": [
+        "timber",
+        "cloth",
+        "gunpowder"
+      ],
+      "import_goods": [
+        "wheat",
+        "raw_hides",
+        "olive_oil"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "sub_saharan",
+      "name": "Sahra ötesi Afrika",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cloth": 20,
+        "copperware": 31.25,
+        "glass": 43.75,
+        "gold": 80,
+        "ivory": 44
+      },
+      "export_goods": [
+        "cloth",
+        "copperware",
+        "glass"
+      ],
+      "import_goods": [
+        "gold",
+        "ivory"
+      ],
+      "delay_weeks": 20,
+      "intermediaries": [
+        "alexandria",
+        "cairo"
+      ],
+      "markup": 0.2,
+      "opens_year": 1600
     }
   ],
   "ships": [
@@ -248,6 +577,36 @@
       "owner_id": "frenk",
       "route_id": "venice",
       "capacity": 1
+    },
+    {
+      "id": "ship_marseille",
+      "owner_id": "frenk",
+      "route_id": "marseille",
+      "capacity": 1
+    },
+    {
+      "id": "ship_london",
+      "owner_id": "frenk",
+      "route_id": "london",
+      "capacity": 1
+    },
+    {
+      "id": "ship_amsterdam",
+      "owner_id": "frenk",
+      "route_id": "amsterdam",
+      "capacity": 1
+    },
+    {
+      "id": "ship_alexandria",
+      "owner_id": "rum_merchant",
+      "route_id": "alexandria",
+      "capacity": 1
+    },
+    {
+      "id": "ship_north_africa",
+      "owner_id": "rum_merchant",
+      "route_id": "north_africa",
+      "capacity": 1
     }
   ],
   "events": [
@@ -259,5 +618,7 @@
     "crete_war",
     "izmir_earthquake",
     "bad_harvest"
-  ]
+  ],
+  "jurisdiction": "ottoman",
+  "annual_inflation": 0.015
 }

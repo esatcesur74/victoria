@@ -1423,5 +1423,27 @@
     ],
     "public_works": true,
     "storage_capacity": 0
+  },
+  {
+    "id": "bedesten",
+    "name": "Bedesten",
+    "sector": "public",
+    "build_cost": {
+      "timber": 80,
+      "stone": 150
+    },
+    "build_weeks": 26,
+    "slot_types": [
+      "urban"
+    ],
+    "workforce": {
+      "hamal": 4
+    },
+    "production_methods": [],
+    "owner_types": [
+      "state",
+      "vakif"
+    ],
+    "public_works": true
   }
 ]

@@ -1,0 +1,38 @@
+{
+  "id": "memnu_meta",
+  "jurisdiction": "ottoman",
+  "name": "Yasak mallar",
+  "description": "Frenk tüccarlara yasak malların kaçak ihracatını denetle.",
+  "goods": [
+    "wheat",
+    "barley",
+    "gunpowder",
+    "timber"
+  ],
+  "applies_to_millets": [
+    "frenk"
+  ],
+  "enforcement": {
+    "lax": {
+      "smuggling_share": 0.6,
+      "bribe_income_pct": 0.05,
+      "inspection_risk_weekly": 0.004,
+      "zumre": {
+        "tuccarlar": 2,
+        "frenk_konsolosluklari": 3
+      }
+    },
+    "normal": {
+      "smuggling_share": 0.25,
+      "inspection_risk_weekly": 0.001
+    },
+    "strict": {
+      "smuggling_share": 0.05,
+      "enforcement_cost_weekly": 40,
+      "zumre": {
+        "frenk_konsolosluklari": -3,
+        "tuccarlar": -2
+      }
+    }
+  }
+}

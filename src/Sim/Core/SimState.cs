@@ -49,6 +49,26 @@ public sealed class SimState
     public List<WeeklyRecord> History { get; set; } = [];
     public Dictionary<string, double> TaxIncome { get; set; } = [];
     public long WeekOpeningTreasury { get; set; }
+    public Dictionary<string,string> Enforcement { get; set; } = [];
+    public double InspectionRisk { get; set; }
+    public double Reputation { get; set; } = 60;
+    public string Mode { get; set; } = "normal";
+    public int LastReviewWeek { get; set; }
+    public bool FreePlay { get; set; }
+    public bool PeriodFinished { get; set; }
+    public Dictionary<string,double> Provisioning { get; set; } = [];
+    public List<Cargo> Cargoes { get; set; } = [];
+    public Dictionary<string,long> ReservedCash { get; set; } = [];
+    public double TotalTradeVolume { get; set; }
+    public HashSet<string> ActiveGoals { get; set; } = [];
+    public HashSet<string> CompletedGoals { get; set; } = [];
+    public int GoalScore { get; set; }
+    public ScoreCard? FinalScore { get; set; }
+    public bool Dismissed { get; set; }
+    public string? ReviewCheckpointJson { get; set; }
+    public int? PlagueRecoveryUntil { get; set; }
+    public bool PlagueYearSupplied { get; set; } = true;
+    public List<AnnualRecord> AnnualHistory { get; set; } = [];
 
     public static SimState Create(Definitions defs, ulong seed = 1, Features? features = null)
     {
@@ -64,8 +84,11 @@ public sealed class SimState
         };
         foreach (var g in defs.Goods.Values) s.Market[g.Id] = new() { Price = g.BasePrice, FreePrice = g.BasePrice };
         foreach (var e in defs.Estates.Keys) s.Estates[e] = new() { Id = e };
+        foreach (var rule in defs.Rules.Keys) s.Enforcement[rule] = "normal";
+        foreach (var route in s.Routes) route.CurrentPrices = new(route.Prices);
         foreach (var b in s.Buildings)
             if (b.MethodId.Length == 0) b.MethodId = defs.Buildings[b.DefId].ProductionMethods.FirstOrDefault() ?? "";
+        Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }
 
@@ -92,3 +115,5 @@ public sealed class SimState
 
 public sealed record WeeklyRecord(int Week, int Population, long Treasury, double MeanWealth);
 public sealed record CommandRecord(int Week, PlayerCommand Command);
+public sealed record AnnualRecord(int Year,int Population,long Treasury,double Wealth,double TradeVolume,double Reputation);
+public sealed record ScoreCard(int Population,double TotalWealth,double TradeVolume,double Reputation,int GoalPoints,long Total,string Story);
