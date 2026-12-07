@@ -51,6 +51,8 @@ Denge kontrolleri serbest fiyatın bazın %25–175 aralığını, başlangıç 
 | `src/Sim.Cli` | CSV raporu ve çok seed’li denge aracı |
 | `src/Sim.Tests` | xUnit formül ve bütünleşme testleri |
 | `game` | Türkçe Godot arayüzü ve sabit şehir görünümü |
-| `data` | 71 mal, 54 bina, 11 pazar, 12 kanun, 6 hedef ve 8 olay |
+| `data` | 71 mal, 54 bina, 11 pazar, 12 kanun, 6 hedef ve 9 olay (8 tarihsel/kriz, 1 konsolosluk başvurusu) |
 
 Tasarım: [SPEC.md](SPEC.md). Sayısal varsayımlar ve açık noktalar: [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md). GitHub Actions testleri ve denge raporlarını her push’ta üretir. Son sanat ve ses çalışması ayrı tasarım aşamasıdır; mevcut şehir görünümü yer tutucu çizimdir.
+
+Doğrulanan sürüm ve sonuçlar: [docs/VERIFICATION.md](docs/VERIFICATION.md).
