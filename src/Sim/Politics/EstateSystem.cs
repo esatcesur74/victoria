@@ -11,6 +11,7 @@ public sealed class EstateSystem : ISimSystem
             var d = s.Defs.Estates[id];
             estate.Power = d.InstitutionalPower + s.Pops.Sum(p => p.Size * p.Wealth * s.Defs.Professions[p.Profession].ZumreWeights.GetValueOrDefault(id));
             var target = 60 + estate.EventOpinion;
+            if (s.PublicPayrollArrears >= 1) target -= Math.Min(35, 5 + s.PublicPayrollArrears / 500);
             target += s.Defs.Rules.Keys.Sum(rule=>RuleSystem.Settings(s,rule).Zumre.GetValueOrDefault(id));
             target += d.Likes.Count(l => Condition(s, l)) * 8;
             target -= d.Dislikes.Count(l => Condition(s, l)) * 8;
@@ -29,7 +30,7 @@ public sealed class EstateSystem : ISimSystem
     private static bool Condition(SimState s, string id) => id switch
     {
         "low_bread_price" => s.Market["bread"].Price <= s.Defs.Goods["bread"].BasePrice,
-        "wages_paid_on_time" => s.Buildings.All(b => b.UnpaidWages < 1),
+        "wages_paid_on_time" => s.PublicPayrollArrears < 1 && s.Buildings.All(b => b.UnpaidWages < 1),
         "coin_debasement" => s.CurrencyValue < 1,
         "price_caps" => s.Policies.PriceCaps.Count > 0,
         "free_exports" => s.Policies.ExportBans.Count == 0,

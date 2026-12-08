@@ -1,6 +1,25 @@
 name: Verify simulation
 on: [push, pull_request]
 jobs:
+  balance-paths:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [grain, trade, craft, smuggler]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build Victoria.sln --configuration Release
+      - name: Measure century paths
+        run: dotnet run --no-build --project src/Sim.Cli --configuration Release -- balance --years 100 --seeds 20 --seed 1 --policy ${{ matrix.policy }} --event-mode historical --output reports/${{ matrix.policy }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-${{ matrix.policy }}-${{ github.sha }}
+          path: reports/
   simulation:
     runs-on: ubuntu-latest
     steps:

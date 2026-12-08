@@ -9,6 +9,18 @@ public static class CommandHandler
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
         switch (c.Type)
         {
+            case "remittance_relief":
+                if (s.Week >= s.DisasterReliefUntil || s.RemittanceRelief > 0 || s.PostponeRemittance || c.Choice is not ("reduce" or "postpone"))
+                    throw new InvalidOperationException("No disaster relief negotiation available.");
+                s.DisasterReliefUntil = 0;
+                s.Reputation = Math.Max(0, s.Reputation - 6);
+                if (c.Choice == "reduce") s.RemittanceRelief = .5;
+                else s.PostponeRemittance = true;
+                break;
+            case "inspection_restitution":
+                var restitution = Math.Min(s.InspectionRestitution, Math.Max(0, s.Treasury));
+                s.AddTreasury(-restitution); s.InspectionRestitution -= restitution;
+                break;
             case "event_mode":
                 if (s.Week != 0 || s.PendingEvent is not null || s.EventSchedules.Count != 0 ||
                     c.Choice is not ("historical" or "alternative") || c.Value < 0 || c.Value > 100 || c.Value != Math.Truncate(c.Value))

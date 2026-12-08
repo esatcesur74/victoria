@@ -55,7 +55,7 @@ static int Run(string[] args)
     }
     var output = Path.GetFullPath(Opt("output", "reports")); Directory.CreateDirectory(output);
     using var summary = new StreamWriter(Path.Combine(output, "balance.csv"), false, new UTF8Encoding(false));
-    summary.WriteLine("seed,policy,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed,reached_1700,dismissal_year,score,top_earning_good,top_good_revenue");
+    summary.WriteLine("seed,policy,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed,reached_1700,dismissal_year,score,top_value_added_good,top_good_value_added");
     var timer = Stopwatch.StartNew(); var failures = 0;
     for (var i = 0; i < seeds; i++)
     {
@@ -75,7 +75,7 @@ static int Run(string[] args)
         prices?.WriteLine("week,good,price,base_price,buy,sell,black_market");
         pops?.WriteLine("week,pop,profession,millet,size,wealth,income,expense,satisfaction");
         var bounds = true; var treasury = true; var survived = true;
-        var earnings = new Dictionary<string, double>();
+        var accounts = new BalanceAccounts();
         while (s.Week < target && !s.GameOver)
         {
             var pending = s.PendingEvent;
@@ -86,8 +86,7 @@ static int Run(string[] args)
             s.Paused = false;
             if (!runner.Advance(s)) break;
             trace?.Week(s);
-            foreach (var (good, market) in s.Market)
-                earnings[good] = earnings.GetValueOrDefault(good) + market.LegalSold * market.Price + market.BlackMarket * market.FreePrice;
+            accounts.Record(s);
             if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
             foreach (var (id, m) in s.Market)
             {
@@ -103,9 +102,16 @@ static int Run(string[] args)
         var completed = s.Week == target;
         var passed = bounds && survived && treasury && completed;
         if (!passed) failures++;
-        var topGood = earnings.OrderByDescending(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal).FirstOrDefault();
+        accounts.Write(Path.Combine(output, $"accounts-{seed + (ulong)i}.csv"));
+        using (var mix = new StreamWriter(Path.Combine(output, $"buildings-{seed + (ulong)i}.csv")))
+        {
+            mix.WriteLine("building,levels,occupied_jobs");
+            foreach (var group in s.Buildings.GroupBy(b => b.DefId).OrderBy(g => g.Key, StringComparer.Ordinal))
+                mix.WriteLine(FormattableString.Invariant($"{group.Key},{group.Sum(b => b.Level)},{group.Sum(b => b.Employment.Values.Sum()):F6}"));
+        }
+        var topGood = accounts.Goods.OrderByDescending(e => e.Value.ValueAdded).ThenBy(e => e.Key, StringComparer.Ordinal).FirstOrDefault();
         var score = (s.FinalScore ?? Sim.Politics.GovernanceSystem.Score(s)).Total;
-        summary.WriteLine($"{seed + (ulong)i},{policyName},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed},{s.Year >= 1700 && !s.Dismissed},{(s.Dismissed ? s.Year.ToString(CultureInfo.InvariantCulture) : "")},{score},{topGood.Key},{topGood.Value:F2}");
+        summary.WriteLine($"{seed + (ulong)i},{policyName},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed},{s.Year >= 1700 && !s.Dismissed},{(s.Dismissed ? s.Year.ToString(CultureInfo.InvariantCulture) : "")},{score},{topGood.Key},{topGood.Value?.ValueAdded ?? 0:F2}");
         Console.WriteLine($"Seed {seed + (ulong)i}: {s.Week} weeks; population {s.Population}; treasury {s.Treasury}; {(passed ? "PASS" : "FAIL")} {s.EndReason}");
         if (options.TryGetValue("save", out var save)) SaveGame.Write(s, save);
         if(!passed)SaveGame.Write(s,Path.Combine(output,$"failed-state-{seed+(ulong)i}.json"));

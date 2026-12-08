@@ -38,13 +38,20 @@ public sealed class TradeSystem : ISimSystem
         }
     }
 
-    private static void Dispatch(SimState s,TradeRoute r)
+    public static double EffectiveCapacity(SimState s, TradeRoute r)
     {
         var ships=r.Sea&&!r.Indirect?s.Ships.Where(sh=>sh.RouteId==r.Id).Sum(sh=>sh.Capacity):1;
         var month=s.WeekOfYear*12/52+1;
         var winter=r.Sea&&!r.Indirect&&(month<3||month>10)?.5:1;
         var network=s.Defs.Millets[r.Millet].TradeNetworkBonus.GetValueOrDefault(r.Id);
-        var capacity=r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
+        return r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
+    }
+
+    private static void Dispatch(SimState s,TradeRoute r)
+    {
+        var capacity = EffectiveCapacity(s, r);
+        var month = s.WeekOfYear * 12 / 52 + 1;
+        var winter = r.Sea && !r.Indirect && (month < 3 || month > 10) ? .5 : 1;
         var owner=s.Owners.First(o=>o.Id==r.OwnerId);
         var budget=(double)Math.Max(0,owner.Cash-s.ReservedCash.GetValueOrDefault(owner.Id));
         var candidates=new List<(string Id,double Qty,bool Smuggled,double Mandatory)>();

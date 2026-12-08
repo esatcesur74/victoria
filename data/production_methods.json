@@ -67,48 +67,52 @@
   },
   {
     "id": "cotton_spinner_method",
+    "provisional": true,
     "name": "Pamuk iplikhanesi",
     "inputs": {
-      "cotton": 10
+      "cotton": 40
     },
     "outputs": {
-      "cotton_yarn": 9
+      "cotton_yarn": 36
     },
     "workforce_mult": 1,
     "requires": {}
   },
   {
     "id": "weaver_method",
+    "provisional": true,
     "name": "Dokumacı",
     "inputs": {
-      "cotton_yarn": 8
+      "cotton_yarn": 32
     },
     "outputs": {
-      "cloth": 7
+      "cloth": 28
     },
     "workforce_mult": 1,
     "requires": {}
   },
   {
     "id": "wool_spinner_method",
+    "provisional": true,
     "name": "Yün iplikhanesi",
     "inputs": {
-      "wool": 10
+      "wool": 40
     },
     "outputs": {
-      "wool_yarn": 9
+      "wool_yarn": 36
     },
     "workforce_mult": 1,
     "requires": {}
   },
   {
     "id": "aba_weaver_method",
+    "provisional": true,
     "name": "Abacı",
     "inputs": {
-      "wool_yarn": 8
+      "wool_yarn": 32
     },
     "outputs": {
-      "aba": 7
+      "aba": 28
     },
     "workforce_mult": 1,
     "requires": {}
@@ -190,12 +194,13 @@
   },
   {
     "id": "soapworks_method",
+    "provisional": true,
     "name": "Sabunhane",
     "inputs": {
-      "olive_oil": 5
+      "olive_oil": 15
     },
     "outputs": {
-      "soap": 8
+      "soap": 24
     },
     "workforce_mult": 1,
     "requires": {}
@@ -374,24 +379,26 @@
   },
   {
     "id": "raisin_dryer_method",
+    "provisional": true,
     "name": "Üzüm kurutmacısı",
     "inputs": {
-      "grapes": 10
+      "grapes": 30
     },
     "outputs": {
-      "raisins": 7
+      "raisins": 21
     },
     "workforce_mult": 1,
     "requires": {}
   },
   {
     "id": "fig_dryer_method",
+    "provisional": true,
     "name": "İncir kurutmacısı",
     "inputs": {
-      "figs": 10
+      "figs": 30
     },
     "outputs": {
-      "dried_figs": 7
+      "dried_figs": 21
     },
     "workforce_mult": 1,
     "requires": {}

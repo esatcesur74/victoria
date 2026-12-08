@@ -54,3 +54,58 @@ foreach ($policy in @('grain', 'trade', 'craft', 'smuggler')) {
 ```
 
 On a machine with the SDK on PATH, substitute `dotnet` for `.tools/dotnet/dotnet.exe`.
+
+## Balance fixes — package 1
+
+Score = truncate(population + household wealth sum / 10 + settled trade quantity / 100 + reputation × 100 + goal points + 1200 × log10(1 + max(0, treasury − debt) / 10000)). Currency is akçe. The reserve term has diminishing returns (about 361 points at 10,000 and 2,405 at 1,000,000 net akçe); these are provisional design weights.
+
+Balance output now writes accounts-{seed}.csv with gross_receipts, value_added (receipts minus purchased inputs), and profit_after_wages for each local producer good and building type. Multi-output inputs and operating profit are allocated in proportion to realized output receipts, falling back to recipe output value in zero-sale weeks. Imports and unowned warehouse sales are excluded from local production accounts. Profit includes procurement discounts and actual paid wages, before producer taxes. Public works with no outputs appear only as building costs. The summary top_value_added_good uses cumulative local value added. Grain damage persists through the next week-25 wheat/barley harvest, including both grains, and leaves other crops unchanged. Save version 3 migrates active old harvest modifiers.
+
+Local test and CLI execution are blocked by Windows Application Control (0x800711C7). Compilation succeeds; test exit zero with no discovered tests is not a pass. The balance-paths CI matrix runs all four historical policies and uploads per-seed accounts and summaries for each commit. The table must be filled from CI; previous baseline figures above do not measure this package.
+
+| Path | Survival % | Median score | Top value-added good | Final population median | Treasury median (akçe) |
+|---|---|---|---|---|---|
+| grain | CI pending | CI pending | CI pending | CI pending | CI pending |
+| trade | CI pending | CI pending | CI pending | CI pending | CI pending |
+| craft | CI pending | CI pending | CI pending | CI pending | CI pending |
+| smuggler | CI pending | CI pending | CI pending | CI pending | CI pending |
+
+Targets: 40–80% survival, score median ratio ≤1.5, distinct value-added winners and building mixes: unverified until CI reports are available.
+
+## Balance fixes — package 2
+Annual remittance is recalculated from the trailing year's assessed tax receipts (including farmed tax receipts): max(500, ceiling(55% × revenue)). In 1645–1669 and 1683–1699 avarız adds 15% of revenue and nüzul demands 0.1 grain units per person, using unencumbered state stocks then cash at wheat price. Unpaid demands carry forward. These are provisional simulation rates, not historical estimates.
+Disasters open one 52-week negotiation: halve the next ordinary remittance or defer it one year, at 6 reputation cost. Arrears to public workers persist by occupation and are repaid before current wages; estate targets fall by up to 35, and reviews deduct up to 20 reputation. Findings cost 12 + 4 per prior finding, add restitution of 2000 × finding count plus 5% of last annual receipts, and impose three years of probation. Successful remittance, provisioning and goals restore reputation only after restitution, probation and payroll settlement. Choosing the first event option no longer grants reputation. Earthquake relief and rebuilding cost 25 + 0.02 × post-disaster population akçe weekly for five years, scaled by severity. All new coefficients are provisional.
+Save version 4 adds fiscal ledgers with zero opening balances for older saves and a three-year probation for an existing inspection report. Managed policies request relief when reserves are low and pay restitution when affordable.
+Compilation succeeded; local tests and balance remain blocked by 0x800711C7. CI table pending; no target result is inferred.
+| Path | Survival % | Median score | Top value-added good | Final population median | Treasury median (akçe) |
+|---|---|---|---|---|---|
+| grain | CI pending | CI pending | CI pending | CI pending | CI pending |
+| trade | CI pending | CI pending | CI pending | CI pending | CI pending |
+| craft | CI pending | CI pending | CI pending | CI pending | CI pending |
+| smuggler | CI pending | CI pending | CI pending | CI pending | CI pending |
+
+## Balance fixes — package 3 (final combined measurement)
+
+Investors retain four proposals per owner, ranked by expected return with ordinal tie breaking. Policies can reject unstaffable projects and select another proposal; slot and cash checks also apply to baseline play. Staffing projects the occupied jobs of existing and constructing buildings using the same occupation bottleneck as production, then requires enough remaining workers for at least half of the candidate's jobs. It does not reserve every nominal vacancy. Forecasts include actual observed wages (profession wage fallback), input shortages, annualized harvest output, sell-through and prospective legal export demand constrained by open routes, effective capacity, competing export goods, merchant cash and export restrictions. Prospective prices and export demand are solved together with 24 bounded bisection steps, allowing new supply to open a market below the current local price. Forecasting consumes no random draws and never mutates the live state.
+
+Irgat can train into çiftçi or hamal in 13 weeks, or kalfa/çırak in 26; kalfa can progress to usta in 104 weeks. A batch moves at most 2% of its source cohort (minimum one person, capped at one quarter and vacancies). Guild satisfaction must be at least 45, or 55 under strict permits, for craft training. Persistent training targets prevent switching from bypassing delays. Cohorts retain fractional demographic and signed migration changes. Weekly births are 0.00055 per person; deaths are 0.0005 plus 0.0003 × unmet basic-needs fraction. Migration responds continuously to satisfaction around 55 and household net income, at up to +0.0002 or −0.001 per week (farm migration friction still applies). Event deaths share the demographic remainder, eliminating the minimum-one-death-per-cohort artifact. All rates, gates and delays are provisional simulation assumptions.
+
+Provisional craft calibration keeps physical conversion ratios: spinning and weaving batches are 4× larger; soap and fruit drying batches 3×. Base unit prices become cotton/wool yarn 16, cloth 25, aba 27, soap 18, raisins 18 and dried figs 20 akçe. Every changed data object is marked provisional. Full sales at base prices cover inputs and base wages in the covered chains; this is a viability condition, not proof of century-long path diversity.
+
+Save version 5 migrates prior demographic/training fields through defaults, resets the old one-sided migration remainder and upgrades both main state and review checkpoints. It narrowly accepts the prior catalogue fingerprint into this exact recalibrated catalogue, clamps old prices to the new bounds, and still rejects unrelated content. The decisions panel exposes disaster negotiations, restitution, payroll arrears, deferred remittance, probation and rebuilding costs.
+
+Final verification: 142/142 xUnit tests passed using the requested command. Earlier package checks encountered Windows Application Control 0x800711C7; the later runs loaded successfully without changing any system setting. Release solution and game builds succeeded with zero warnings/errors. Four historical-policy batches each completed all 20 seeds, stopping at dismissal. The CLI returns 1 because its existing completion diagnostic requires reaching the requested horizon. These are balance failures, not successful survival runs. No seed reached either late war or the earthquake; boundary and fiscal unit tests cover those rules, but century-scale interaction remains unobserved.
+
+The following medians include all 20 terminal states, mostly early dismissals, not a common 1700 endpoint. Earlier package 1/2 tables remain unmeasured because execution was blocked at those package boundaries; this combined result must not be attributed to either earlier package in isolation.
+| Path | Survival % | Median score | Top value-added good | Final population median | Treasury median (akçe) |
+|---|---|---|---|---|---|
+| grain | 0 | 18387.5 | wheat (20/20) | 2971 | 2242.5 |
+| trade | 0 | 17232 | wheat (20/20) | 2418.5 | 59477 |
+| craft | 0 | 16525 | wheat (20/20) | 2424.5 | 50231 |
+| smuggler | 0 | 16455 | wheat (20/20) | 2271 | 256957.5 |
+
+Targets: survival 40–80% is missed by all four paths (0/20 each). Best/worst median score = 18387.5 / 16455 = 1.1174, meeting ≤1.5. Every path's value-added winner is wheat (20/20); substantive building-mix separation is not achieved. Thus the diversity target is missed. This implementation needs a further calibration pass; the requested rules alone did not achieve the desired outcomes.
+
+Evidence: per-seed summaries are in docs/balance-fixes/package3/{grain,trade,craft,smuggler}.csv; terminal median levels and occupied jobs are in building-mix.csv. Detailed accounts and annual files remain under ignored reports/package3/{policy}/. The CI matrix remains available once the changes can be pushed.
+
+Repository delivery is blocked: the sandbox denies .git/index.lock creation and the elevated commit/push request was rejected. No package commit was created, no push succeeded, and CI has not run these changes. The working branch remains balance/fixes-v1. Main, merges and pull requests were not touched.

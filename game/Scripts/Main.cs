@@ -23,6 +23,7 @@ public partial class Main : Control
 
     public override void _Ready()
     {
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         try
         {
             var root = ProjectSettings.GlobalizePath("res://../data");
@@ -156,6 +157,16 @@ public partial class Main : Control
     private void RefreshDecisions()
     {
         Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
+        decisions.AddChild(Text(FormattableString.Invariant($"Kamu maaş borcu: {state.PublicPayrollArrears:N0} akçe\nErtelenen irsaliye: {state.DeferredRemittance:N0} akçe\nTeftiş bulguları: {state.InspectionFindings} · İade: {state.InspectionRestitution:N0} akçe\nGözetim süresi: {Math.Max(0, state.InspectionProbationUntil - state.Week)} hafta"), 13));
+        if (state.Week < state.DisasterReliefUntil && state.RemittanceRelief == 0 && !state.PostponeRemittance)
+        {
+            decisions.AddChild(Button("Afet için yarım irsaliye talep et (itibar −6)", () => Act(new("remittance_relief", Choice: "reduce"))));
+            decisions.AddChild(Button("Afet için irsaliyeyi bir yıl ertele (itibar −6)", () => Act(new("remittance_relief", Choice: "postpone"))));
+        }
+        if (state.InspectionRestitution > 0)
+            decisions.AddChild(Button("Teftiş iadesini hazineden öde", () => Act(new("inspection_restitution"))));
+        if (state.Week < state.RebuildingUntil)
+            decisions.AddChild(Text(FormattableString.Invariant($"İmar: haftada {state.RebuildingWeeklyCost:N0} akçe, {state.RebuildingUntil - state.Week} hafta kaldı"), 13));
         decisions.AddChild(Text($"Mod: {(state.Mode=="iron"?"Demir":"Normal")} · Denetim riski %{state.InspectionRisk*100:F1}\nSon değerlendirme: {state.StartYear+state.LastReviewWeek/52}",13));
         if(state.Week==0)
         {

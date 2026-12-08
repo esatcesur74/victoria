@@ -19,6 +19,11 @@ public sealed class Pop
     public int WealthWeeks { get; set; }
     public int UnhappyWeeks { get; set; }
     public double MigrationRemainder { get; set; }
+    public double DemographicRemainder { get; set; }
+    public double Births { get; set; }
+    public double Deaths { get; set; }
+    public string TrainingTarget { get; set; } = "";
+    public int TrainingWeeks { get; set; }
     public List<NeedOrder> Basket { get; set; } = [];
 }
 

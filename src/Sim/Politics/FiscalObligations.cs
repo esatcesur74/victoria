@@ -1,0 +1,59 @@
+using Sim.Core;
+
+namespace Sim.Politics;
+
+public static class FiscalObligations
+{
+    // Provisional fiscal and reputation calibration, measured in current akçe.
+    public static bool Wartime(int year) => year is >= 1645 and <= 1669 or >= 1683 and <= 1699;
+    public static void Recover(SimState s, double points)
+    {
+        if (s.InspectionRestitution > 0 || s.Week < s.InspectionProbationUntil || s.PublicPayrollArrears >= 1) return;
+        s.Reputation = Math.Clamp(s.Reputation + points, 0, 100);
+    }
+
+    public static void Weekly(SimState s)
+    {
+        if (s.Week < s.RebuildingUntil) s.AddTreasury(-s.RebuildingWeeklyCost);
+    }
+
+    public static void CloseYear(SimState s)
+    {
+        s.LastTaxableRevenue = s.TaxableRevenueYear;
+        s.Policies.AnnualRemittance = Math.Max(500, (long)Math.Ceiling(s.TaxableRevenueYear * .55));
+        var ordinary = (long)Math.Ceiling(s.Policies.AnnualRemittance * (1 - s.RemittanceRelief));
+        var due = ordinary + s.DeferredRemittance;
+        s.DeferredRemittance = s.PostponeRemittance ? ordinary : 0;
+        if (s.PostponeRemittance) due -= ordinary;
+        if (Wartime(s.Year))
+        {
+            // Avarız is cash; nüzul purchases grain from available public stocks first.
+            due += (long)Math.Ceiling(s.LastTaxableRevenue * .15);
+            var grainDemand = s.Population * .1;
+            double delivered = 0;
+            foreach (var w in s.Warehouses)
+            foreach (var good in new[] { "wheat", "barley" })
+            {
+                var owned = w.ProducerLots.Where(l => l.GoodId == good).Sum(l => l.Quantity);
+                var take = Math.Min(grainDemand - delivered, Math.Max(0, w.Stock.GetValueOrDefault(good) - owned));
+                if (take <= 0 || s.Owners.First(o => o.Id == w.OwnerId).Type != "state") continue;
+                w.Stock[good] -= take; delivered += take;
+            }
+            due += (long)Math.Ceiling(Math.Max(0, grainDemand - delivered) * s.Market["wheat"].Price);
+            s.Flags.Add("wartime_demands");
+        }
+        else s.Flags.Remove("wartime_demands");
+        if (s.Treasury >= due)
+        {
+            s.AddTreasury(-due); s.MissedRemittances = 0;
+            s.Flags.Remove("remittance_unpaid"); Recover(s, 2);
+        }
+        else
+        {
+            s.DeferredRemittance = checked(s.DeferredRemittance + due);
+            s.MissedRemittances++; s.Flags.Add("remittance_unpaid");
+            s.Reputation = Math.Max(0, s.Reputation - 15);
+        }
+        s.TaxableRevenueYear = 0; s.RemittanceRelief = 0; s.PostponeRemittance = false;
+    }
+}

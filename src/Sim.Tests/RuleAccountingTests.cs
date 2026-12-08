@@ -46,7 +46,11 @@ public class RuleAccountingTests
         for(var week=0;week<52;week++)
         {
             if(s.PendingEvent is not null)CommandHandler.Execute(s,new("event_option",Value:0));
-            foreach(var a in s.Applications.ToArray())CommandHandler.Execute(s,new("permit",a.Id,Choice:"approve"));
+            foreach(var a in s.Applications.ToArray())
+            {
+                var feasible = s.Owners.First(o => o.Id == a.OwnerId).Cash >= a.Cost && !s.Buildings.Any(b => b.SlotId == a.SlotId);
+                CommandHandler.Execute(s,new("permit",a.Id,Choice:feasible ? "approve" : "reject"));
+            }
             s.Paused=false;Assert.True(runner.Advance(s));
         }
         Assert.True(s.LastProvisioningRatio>=1,$"Quota ratio was {s.LastProvisioningRatio:R}");

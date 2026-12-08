@@ -378,3 +378,12 @@ Olay havuzu (~40): Doğa (1688 deprem, veba, kuraklık, çekirge, sert kış, ç
 - **Görev dönemi:** Her 3 yılda bir değerlendirme. İtibar < 30 ise azil → oyun biter. Ayrıca itibar herhangi bir anda 10'un altına düşerse anında azil.
 - **Hedef kartları:** isteğe bağlı, aynı anda birkaçı açık, ödül verir (ör. ilk Frenk konsolosluğunu çek, nüfus 5.000, bir veba yılını kıtlıksız atlat, kervansaray + bedesten kur, Girit Savaşı'nda iaşeyi aksatma). Veri dosyası: `data/goals/*.json`.
 - **Modlar:** Normal (azilde son değerlendirmeden yükle) ve Demir (azil kesin son). Sandbox modu sonra.
+
+## Balance score revision
+Score uses population + household wealth sum / 10 + settled trade quantity / 100 + reputation * 100 + goals + 1200 * log10(1 + max(0, treasury - debt) / 10000), truncated once. All numerical weights are provisional. Grain harvest damage applies to the next wheat and barley harvest at week 25, then expires. Save version 3 migrates earlier active damage.
+
+## Fiscal difficulty revision
+Remittance uses trailing assessed tax revenue (55%, minimum 500 akçe); war demands, relief, arrears, inspections and rebuilding follow the provisional formulas in docs/BALANCE_PATHS.md. Save version 4 migrates older fiscal ledgers at zero, preserving existing inspection findings as probation. Event option position never grants reputation.
+
+## Workforce and demographic revision
+Investors retain four ranked alternatives. Staffing checks expected occupied jobs, with at least half of candidate jobs staffable; forecasts account for wages, input shortages, sales and prospective export demand. Occupational training, apprenticeship and fractional vital/migration rates follow the provisional formulas in docs/BALANCE_PATHS.md. Save version 5 migrates state and checkpoints and supports the previous catalogue through an exact fingerprint upgrade. Disaster relief and inspection restitution are exposed in city decisions. The final measured survival and diversity targets are not met; rules are implemented but further calibration remains necessary.

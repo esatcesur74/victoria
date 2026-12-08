@@ -362,7 +362,8 @@
   {
     "id": "raisins",
     "name": "Kuru üzüm",
-    "base_price": 10,
+    "base_price": 18,
+    "provisional": true,
     "substitution_group": null,
     "category": "food_processed",
     "storable": true,
@@ -374,7 +375,8 @@
   {
     "id": "dried_figs",
     "name": "Kuru incir",
-    "base_price": 12,
+    "base_price": 20,
+    "provisional": true,
     "substitution_group": null,
     "category": "food_processed",
     "storable": true,
@@ -422,7 +424,8 @@
   {
     "id": "cotton_yarn",
     "name": "Pamuk ipliği",
-    "base_price": 13,
+    "base_price": 16,
+    "provisional": true,
     "substitution_group": null,
     "category": "textile",
     "storable": true,
@@ -434,7 +437,8 @@
   {
     "id": "cloth",
     "name": "Bez",
-    "base_price": 16,
+    "base_price": 25,
+    "provisional": true,
     "substitution_group": "clothing_basic",
     "category": "textile",
     "storable": true,
@@ -446,7 +450,8 @@
   {
     "id": "wool_yarn",
     "name": "Yün ipliği",
-    "base_price": 13,
+    "base_price": 16,
+    "provisional": true,
     "substitution_group": null,
     "category": "textile",
     "storable": true,
@@ -458,7 +463,8 @@
   {
     "id": "aba",
     "name": "Aba",
-    "base_price": 18,
+    "base_price": 27,
+    "provisional": true,
     "substitution_group": "clothing_basic",
     "category": "textile",
     "storable": true,
@@ -542,7 +548,8 @@
   {
     "id": "soap",
     "name": "Sabun",
-    "base_price": 10,
+    "base_price": 18,
+    "provisional": true,
     "substitution_group": "soap",
     "category": "craft",
     "storable": true,

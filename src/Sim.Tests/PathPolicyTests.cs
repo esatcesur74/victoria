@@ -6,6 +6,26 @@ namespace Sim.Tests;
 
 public class PathPolicyTests
 {
+    [Fact]
+    public void PolicyDoesNotNegotiateSecondReliefWhileFirstIsPending()
+    {
+        var s = SimulationTests.City(); s.Treasury = 0; s.DisasterReliefUntil = 100; s.RemittanceRelief = .5;
+        new HeadlessPolicy("grain").BeforeWeek(s);
+        Assert.Equal(.5, s.RemittanceRelief);
+    }
+
+    [Fact]
+    public void BaselineRejectsStaleAlternativesAfterAcceptingFirstProposal()
+    {
+        var s = SimulationTests.City(); s.Week = 3;
+        foreach (var m in s.Market.Values) { m.Buy = 10000; m.PreviousBuy = m.PreviousSell = 100; }
+        foreach (var owner in s.Owners) owner.Cash = 1000000;
+        new Sim.Economy.InvestmentSystem().Step(s);
+        new HeadlessPolicy("baseline").BeforeWeek(s);
+        Assert.Empty(s.Applications);
+        Assert.Equal(s.Buildings.Count, s.Buildings.Select(b => b.SlotId).Distinct().Count());
+    }
+
     [Theory]
     [InlineData("grain", "strict")]
     [InlineData("trade", "strict")]

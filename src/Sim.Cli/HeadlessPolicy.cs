@@ -41,11 +41,14 @@ public sealed class HeadlessPolicy(string name)
             var choice=Managed&&(eventId=="debasement"||(name != "grain" && eventId=="celali_migration"&&s.Estates["koyluler"].Satisfaction>=45))?1:0;
             CommandHandler.Execute(s,new("event_option",Value:choice));
         }
+        if (Managed && s.InspectionRestitution > 0 && s.Treasury > s.Policies.AnnualRemittance * 2)
+            CommandHandler.Execute(s, new("inspection_restitution"));
+        if (Managed && s.Week < s.DisasterReliefUntil && s.RemittanceRelief == 0 && !s.PostponeRemittance && s.Treasury < s.Policies.AnnualRemittance * 2)
+            CommandHandler.Execute(s, new("remittance_relief", Choice: "reduce"));
         var applications = name is "baseline" or "caretaker" ? s.Applications.ToArray() : s.Applications.OrderByDescending(a => Priority(s, a.BuildingId)).ThenBy(a => a.Id, StringComparer.Ordinal).ToArray();
         foreach(var a in applications)
         {
-            var approve=!Managed||HasAvailableWorkers(s,a.BuildingId);
-            if (Managed) approve &= s.Owners.First(o => o.Id == a.OwnerId).Cash >= a.Cost && !s.Buildings.Any(b => b.SlotId == a.SlotId);
+            var approve=(!Managed||HasAvailableWorkers(s,a.BuildingId)) && s.Owners.First(o => o.Id == a.OwnerId).Cash >= a.Cost && !s.Buildings.Any(b => b.SlotId == a.SlotId);
             if (name is "grain" or "craft") approve &= Priority(s, a.BuildingId) > 0;
             CommandHandler.Execute(s,new("permit",a.Id,Choice:approve?"approve":"reject"));
         }
@@ -98,13 +101,6 @@ public sealed class HeadlessPolicy(string name)
 
     private static bool HasAvailableWorkers(SimState s,string buildingId)
     {
-        var candidate=s.Defs.Buildings[buildingId];
-        foreach(var (job,needed) in candidate.Workforce)
-        {
-            var available=s.Pops.Where(p=>p.Profession==job).Sum(p=>p.Workers);
-            var committed=s.Buildings.Sum(b=>s.Defs.Buildings[b.DefId].Workforce.GetValueOrDefault(job)*b.Level);
-            if(available-committed<needed)return false;
-        }
-        return true;
+        return InvestmentSystem.CanStaff(s, buildingId);
     }
 }

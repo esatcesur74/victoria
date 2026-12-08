@@ -20,6 +20,10 @@ public sealed class RuleSystem : ISimSystem
         if((s.Week+1)%52==0 && s.Random.NextDouble()<s.InspectionRisk)
         {
             s.Reputation=Math.Clamp(s.Reputation-12,0,100);
+            s.InspectionFindings++;
+            s.Reputation = Math.Max(0, s.Reputation - 4 * (s.InspectionFindings - 1));
+            s.InspectionRestitution += 2000 * s.InspectionFindings + s.LastTaxableRevenue * .05;
+            s.InspectionProbationUntil = s.Week + 156;
             s.InspectionRisk*=.25;
             s.Flags.Add("inspection_report");s.Notify("Müfettiş raporu: gevşek uygulamalar itibarınızı düşürdü.");
         }
@@ -33,7 +37,8 @@ public sealed class RuleSystem : ISimSystem
         var compliance=Settings(s,"istanbul_iase").Compliance;
         s.LastProvisioningRatio=rule.AnnualQuota.Count==0?1:rule.AnnualQuota.Min(q=>s.Provisioning.GetValueOrDefault(q.Key)/Math.Max(1e-9,q.Value*compliance));
         var met=rule.AnnualQuota.All(q=>s.Provisioning.GetValueOrDefault(q.Key)+1e-6>=q.Value*compliance);
-        s.Reputation=Math.Clamp(s.Reputation+(met?4:-8),0,100);
+        if (met) FiscalObligations.Recover(s, 4);
+        else s.Reputation = Math.Max(0, s.Reputation - 8);
         s.Notify(met?"İstanbul iaşe kotası tamamlandı.":"İstanbul iaşe kotası eksik: itibar −8.");
         if(met && s.Year is >=1645 and <=1669)s.Flags.Add("crete_quota_met");
         s.Provisioning.Clear();

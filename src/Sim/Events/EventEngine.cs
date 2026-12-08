@@ -106,7 +106,12 @@ public sealed class EventEngine : ISimSystem
         var severity = s.PendingEventVariant is int index ? e.Variants[index].Severity : 1;
         foreach (var effect in e.Options[option].Effects) Apply(s, effect, severity);
         if(e.Id=="plague"){s.PlagueRecoveryUntil=s.Week+52;s.PlagueYearSupplied=true;}
-        if(option==0)s.Reputation=Math.Min(100,s.Reputation+1);
+        if (e.Id is "plague" or "bad_harvest" or "izmir_earthquake") s.DisasterReliefUntil = s.Week + 52;
+        if (e.Id == "izmir_earthquake")
+        {
+            s.RebuildingUntil = s.Week + 260;
+            s.RebuildingWeeklyCost = (25 + s.Population * .02) * severity;
+        }
         s.Notify($"{e.Title}: {e.Options[option].Label}");
         s.PendingEvent = null;
         s.PendingEventVariant = null;
@@ -132,7 +137,15 @@ public sealed class EventEngine : ISimSystem
                     s.Pops.Add(pop); break;
                 case "remove_pop_pct":
                     var fraction = Math.Clamp(v.GetDouble() * severity, 0, 1);
-                    foreach (var cohort in s.Pops) cohort.Size = (int)(cohort.Size * (1 - fraction));
+                    foreach (var cohort in s.Pops)
+                    {
+                        var loss = cohort.Size * fraction;
+                        cohort.Deaths += loss;
+                        cohort.DemographicRemainder -= loss;
+                        var change = (int)Math.Truncate(cohort.DemographicRemainder);
+                        cohort.Size = Math.Max(0, cohort.Size + change);
+                        cohort.DemographicRemainder -= change;
+                    }
                     break;
                 case "modifier":
                     var modifier = new Modifier
@@ -140,8 +153,22 @@ public sealed class EventEngine : ISimSystem
                         Id = v.GetProperty("id").GetString()!, Target = v.GetProperty("target").GetString()!,
                         Multiplier = ScaleMultiplier(v.GetProperty("multiplier").GetDouble(), severity), ExpiresWeek = s.Week + v.GetProperty("weeks").GetInt32()
                     };
-                    s.Modifiers.RemoveAll(m => m.Id == modifier.Id);
-                    s.Modifiers.Add(modifier); break;
+                    if (modifier.Id == "bad_harvest")
+                    {
+                        var nextHarvest = s.Week + (25 - s.WeekOfYear + 52) % 52;
+                        foreach (var grain in new[] { "wheat", "barley" })
+                        {
+                            var key = $"bad_harvest_{grain}";
+                            s.Modifiers.RemoveAll(m => m.Id == key);
+                            s.Modifiers.Add(new() { Id = key, Target = $"harvest:{grain}", Multiplier = modifier.Multiplier, ExpiresWeek = nextHarvest + 1 });
+                        }
+                    }
+                    else
+                    {
+                        s.Modifiers.RemoveAll(m => m.Id == modifier.Id);
+                        s.Modifiers.Add(modifier);
+                    }
+                    break;
                 case "set_flag": s.Flags.Add(v.GetString()!); break;
                 case "destroy_buildings_pct":
                     foreach (var b in s.Buildings.ToArray())

@@ -39,7 +39,7 @@ public sealed class HarvestSystem : ISimSystem
             foreach (var (id, qty) in s.Defs.Methods[b.MethodId].Outputs)
             {
                 if (s.Policies.BannedGoods.Contains(id)) continue;
-                var amount = qty * b.Level * b.Occupancy * d.HarvestMultiplier * s.Multiplier("harvest");
+                var amount = qty * b.Level * b.Occupancy * d.HarvestMultiplier * s.Multiplier("harvest") * s.Multiplier($"harvest:{id}");
                 var tithe = s.Features.Politics ? amount * s.Policies.TitheRate : 0;
                 s.TaxIncome["tithe"] = s.TaxIncome.GetValueOrDefault("tithe") + tithe * s.Market[id].Price;
                 amount -= tithe;
@@ -117,6 +117,7 @@ public sealed class WarehouseSystem : ISimSystem
                     {
                         var revenue=proceeds*share;
                         SettlementSystem.Transfer(producer,revenue);producer.Revenue+=revenue;producer.Profit+=revenue;
+                        producer.ReceiptsByGood[id] = producer.ReceiptsByGood.GetValueOrDefault(id) + revenue;
                         producer.LegalRevenue+=stock<=0?0:order*m.Price*(m.Sell<=0?0:m.LegalSold/m.Sell)*share;
                         producerProceeds+=revenue;
                     }

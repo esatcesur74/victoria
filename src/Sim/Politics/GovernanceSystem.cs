@@ -31,7 +31,7 @@ public sealed class GovernanceSystem : ISimSystem
             };
             if(!complete)continue;
             s.CompletedGoals.Add(id);s.ActiveGoals.Remove(id);s.GoalScore+=g.ScoreReward;
-            s.AddTreasury(g.TreasuryReward);s.Reputation=Math.Clamp(s.Reputation+g.ReputationReward,0,100);
+            s.AddTreasury(g.TreasuryReward);FiscalObligations.Recover(s,g.ReputationReward);
             s.Notify($"Hedef tamamlandı: {g.Name}");
         }
         if((s.Week+1)%13==0)
@@ -40,6 +40,7 @@ public sealed class GovernanceSystem : ISimSystem
         if(s.Reputation<10){Dismiss(s,"İtibar 10'un altına düştü; derhal azledildiniz.");return;}
         if((s.Week+1)%156==0)
         {
+            if (s.PublicPayrollArrears >= 1) s.Reputation = Math.Max(0, s.Reputation - Math.Min(20, 5 + s.PublicPayrollArrears / 1000));
             if(s.Reputation<30){Dismiss(s,"Üç yıllık değerlendirme: itibar 30'un altında; azledildiniz.");return;}
             s.LastReviewWeek=s.Week+1;s.Notify("Üç yıllık değerlendirme: göreviniz yenilendi.");
         }
@@ -51,9 +52,10 @@ public sealed class GovernanceSystem : ISimSystem
     public static ScoreCard Score(SimState s)
     {
         var wealth=s.Pops.Sum(p=>(double)p.Size*p.Wealth);
-        var score=checked((long)(s.Population+wealth/10+s.TotalTradeVolume/100+s.Reputation*100+s.GoalScore));
+        var reservePoints = 1200 * Math.Log10(1 + Math.Max(0, (double)s.Treasury - s.Debt) / 10000);
+        var score=checked((long)(s.Population+wealth/10+s.TotalTradeVolume/100+s.Reputation*100+s.GoalScore+reservePoints));
         return new(s.Population,wealth,s.TotalTradeVolume,s.Reputation,s.GoalScore,score,
-            $"{s.StartYear} yılında {s.Defs.City.Name} küçük bir limandı. {s.Year} yılında {s.Population:N0} kişi, {s.CompletedGoals.Count} tamamlanan hedef ve {s.TotalTradeVolume:N0} birim ticaretle bu görev dönemi kapandı.");
+            FormattableString.Invariant($"{s.StartYear} yılında {s.Defs.City.Name} küçük bir limandı. {s.Year} yılında {s.Population:N0} kişi, {s.CompletedGoals.Count} tamamlanan hedef ve {s.TotalTradeVolume:N0} birim ticaretle bu görev dönemi kapandı."));
     }
 
     public static void FinishPeriod(SimState s)

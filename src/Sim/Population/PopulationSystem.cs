@@ -12,22 +12,22 @@ public sealed class PopulationSystem : ISimSystem
             PopulationUpdate.ApplyWealth(p, p.Income - p.Expense - p.Tax);
             p.Satisfaction = Math.Clamp(60 * p.BasicFulfillment + 25 * p.DailyFulfillment + 15 * opinion, 0, 100);
             if (!s.Features.Politics) continue;
+            // Provisional weekly vital rates; fractions survive across ticks and saves.
+            var births = p.Size * .00055;
+            var deaths = p.Size * (.0005 + .0003 * (1 - p.BasicFulfillment));
+            p.Births += births; p.Deaths += deaths;
+            p.DemographicRemainder += births - deaths;
+            var vitalChange = (int)Math.Truncate(p.DemographicRemainder);
+            p.Size = Math.Max(0, p.Size + vitalChange); p.DemographicRemainder -= vitalChange;
             p.UnhappyWeeks = p.Satisfaction < 30 ? p.UnhappyWeeks + 1 : 0;
-            if (p.UnhappyWeeks >= 4)
-            {
-                var friction=p.Profession is "ciftci" or "irgat" ? Politics.RuleSystem.Settings(s,"ciftbozan_resmi").MigrationMultiplier : 1;
-                p.MigrationRemainder += p.Size * .005 * friction;
-                var leaving = (int)p.MigrationRemainder;
-                p.Size = Math.Max(0, p.Size - leaving);
-                p.MigrationRemainder -= leaving;
-            }
-            else if (p.Satisfaction > 75 && p.Income > p.Expense * 1.2 && p.Workers > 0)
-            {
-                // TODO(spec): calibrate wage-led migration and occupation promotion rates.
-                p.MigrationRemainder += p.Size * .0001;
-                var arriving = (int)p.MigrationRemainder;
-                p.Size += arriving; p.MigrationRemainder -= arriving;
-            }
+            var net = (p.Income - p.Expense - p.Tax) / Math.Max(1, p.Expense + p.Tax);
+            var pull = Math.Clamp((p.Satisfaction - 55) / 45 + Math.Clamp(net, -1, 1) * .5, -1, 1);
+            var friction = p.Profession is "ciftci" or "irgat" ? Politics.RuleSystem.Settings(s,"ciftbozan_resmi").MigrationMultiplier : 1;
+            var rate = pull >= 0 ? .0002 * pull : .001 * pull * friction;
+            p.MigrationRemainder += p.Size * rate;
+            var migration = (int)Math.Truncate(p.MigrationRemainder);
+            p.Size = Math.Max(0, p.Size + migration); p.MigrationRemainder -= migration;
         }
+        if (s.Features.Politics) WorkforceTransitions.Step(s);
     }
 }

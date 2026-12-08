@@ -37,6 +37,8 @@ public sealed class TaxSystem : ISimSystem
             else s.Owners.First(o => o.Id == farm.OwnerId).Cash = checked(s.Owners.First(o => o.Id == farm.OwnerId).Cash + (long)amount);
         }
         if (!s.Features.Politics) return;
+        s.TaxableRevenueYear += s.TaxIncome.Values.Sum();
+        FiscalObligations.Weekly(s);
         if (s.Debt > 0)
         {
             var interest=Math.Min(Math.Max(0,s.Treasury),(long)Math.Ceiling(s.Debt*s.WeeklyInterest));
@@ -46,15 +48,7 @@ public sealed class TaxSystem : ISimSystem
         }
         if ((s.Week + 1) % 52 == 0)
         {
-            if (s.Treasury >= s.Policies.AnnualRemittance)
-            { s.AddTreasury(-s.Policies.AnnualRemittance); s.MissedRemittances = 0; s.Reputation=Math.Min(100,s.Reputation+2); }
-            else
-            {
-                s.MissedRemittances++;
-                s.Flags.Add("remittance_unpaid");
-                s.Notify("İrsaliye ödenemedi: İstanbul müfettiş gönderiyor.");
-                s.Reputation=Math.Max(0,s.Reputation-15);
-            }
+            FiscalObligations.CloseYear(s);
             RuleSystem.CloseProvisioningYear(s);
         }
     }

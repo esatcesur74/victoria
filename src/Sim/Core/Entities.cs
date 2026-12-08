@@ -16,6 +16,8 @@ public sealed class Building
     public double Revenue { get; set; }
     public double LegalRevenue { get; set; }
     public double Costs { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Dictionary<string, double> ReceiptsByGood { get; set; } = [];
     public double UnpaidWages { get; set; }
     public long Cash { get; set; } = 10000;
     public double MoneyRemainder { get; set; }

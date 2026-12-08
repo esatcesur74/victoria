@@ -11,19 +11,60 @@ public static class SaveGame
         var full = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         var temporary = full + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(new Envelope(2, state), Definitions.Json));
+        File.WriteAllText(temporary, JsonSerializer.Serialize(new Envelope(5, state), Definitions.Json));
         File.Move(temporary, full, true);
     }
     public static SimState Read(Definitions defs, string path)
     {
         var save = JsonSerializer.Deserialize<Envelope>(File.ReadAllText(path), Definitions.Json) ?? throw new InvalidDataException("Empty save.");
-        if (save.Version is not (1 or 2)) throw new InvalidDataException("Unsupported save version.");
+        if (save.Version is not (1 or 2 or 3 or 4 or 5)) throw new InvalidDataException("Unsupported save version.");
         // Version 1 has no event settings; property defaults migrate it to historical mode.
         if (save.State.EventMode is not ("historical" or "alternative") || save.State.HistoricalShiftYears is < 0 or > 100)
             throw new InvalidDataException("Invalid event settings.");
-        if (save.State.DefinitionFingerprint != defs.Fingerprint || save.State.CityId != defs.City.Id) throw new InvalidDataException("Save definitions differ from installed content.");
-        save.State.Defs = defs;
+        Migrate(save.State, save.Version, defs);
         if (save.State.Random.State == 0 || save.State.Pops.Any(p => p.Size < 0)) throw new InvalidDataException("Invalid simulation state.");
         return save.State;
+    }
+
+    private static void Migrate(SimState state, int version, Definitions defs)
+    {
+        var recalibrated = state.DefinitionFingerprint != defs.Fingerprint;
+        var knownUpgrade = version < 5 && state.DefinitionFingerprint == "B021220BA5060C58B2AF4BD757A138C3139EA3A994279582B0138041AD8A5853" && defs.Fingerprint == "56F77FC1EE6E06FD26ACBCE4C792FD80A6CDCDA51581DA74BE0940002021820C";
+        if ((recalibrated && !knownUpgrade) || state.CityId != defs.City.Id) throw new InvalidDataException("Save definitions differ from installed content.");
+        state.DefinitionFingerprint = defs.Fingerprint;
+        if (recalibrated)
+            foreach (var (id, m) in state.Market)
+            {
+                var basis = defs.Goods[id].BasePrice;
+                m.FreePrice = Math.Clamp(m.FreePrice, basis * .25, basis * 1.75);
+                m.Price = state.Policies.PriceCaps.ContainsKey(id) ? Math.Min(m.Price, basis * 1.75) : Math.Clamp(m.Price, basis * .25, basis * 1.75);
+            }
+        state.Defs = defs;
+        // Version 5 initializes fractional demographics and training through property defaults.
+        if (version < 5)
+            foreach (var p in state.Pops) p.MigrationRemainder = 0;
+        // Earlier saves start new fiscal ledgers at zero; completed taxes are not reconstructed.
+        if (version < 4 && state.Flags.Contains("inspection_report"))
+        {
+            state.InspectionFindings = 1;
+            state.InspectionProbationUntil = state.Week + 156;
+        }
+        if (version < 3)
+        {
+            foreach (var m in state.Modifiers.Where(m => m.Id == "bad_harvest").ToArray())
+            {
+                state.Modifiers.Remove(m);
+                var next = state.Week + (25 - state.WeekOfYear + 52) % 52;
+                foreach (var grain in new[] { "wheat", "barley" })
+                    state.Modifiers.Add(new() { Id = $"bad_harvest_{grain}", Target = $"harvest:{grain}", Multiplier = m.Multiplier, ExpiresWeek = next + 1 });
+            }
+        }
+        if (state.ReviewCheckpointJson is string json)
+        {
+            var checkpoint = JsonSerializer.Deserialize<SimState>(json, Definitions.Json)!;
+            checkpoint.ReviewCheckpointJson = null;
+            Migrate(checkpoint, version, defs);
+            state.ReviewCheckpointJson = JsonSerializer.Serialize(checkpoint, Definitions.Json);
+        }
     }
 }

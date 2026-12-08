@@ -33,6 +33,7 @@ public sealed class SettlementSystem : ISimSystem
     {
         foreach (var b in s.Buildings)
         {
+            b.ReceiptsByGood = b.Outputs.ToDictionary(o => o.Key, o => o.Value * s.Market[o.Key].RevenuePerOfferedUnit);
             b.LegalRevenue = b.Outputs.Sum(o => s.Market[o.Key].Sell <= 0 ? 0 : o.Value / s.Market[o.Key].Sell * s.Market[o.Key].LegalSold * s.Market[o.Key].Price);
             b.Revenue = b.Outputs.Sum(o =>
             {
@@ -65,6 +66,17 @@ public sealed class WagesSystem : ISimSystem
     public void Step(SimState s)
     {
         var wagePools = new Dictionary<string, double>();
+        if (s.Features.Politics && s.PublicPayrollArrears > 0)
+        {
+            var repayment = Math.Min(s.PublicPayrollArrears, Math.Max(0, s.Treasury));
+            foreach (var job in s.PayrollArrearsByJob.Keys.ToArray())
+            {
+                var paid = repayment * s.PayrollArrearsByJob[job] / s.PublicPayrollArrears;
+                wagePools[job] = paid;
+                s.PayrollArrearsByJob[job] -= paid;
+            }
+            s.AddTreasury(-repayment); s.PublicPayrollArrears -= repayment;
+        }
         foreach (var b in s.Buildings)
         {
             var labor = b.Employment.Values.Sum();
@@ -73,6 +85,12 @@ public sealed class WagesSystem : ISimSystem
             var paid = isPublic ? Math.Min(bill, Math.Max(0, s.Treasury)) : Math.Min(bill, Math.Max(0, b.Cash));
             if (isPublic) s.AddTreasury(-paid); else SettlementSystem.Transfer(b, -paid);
             b.UnpaidWages = bill - paid;
+            if (isPublic && s.Features.Politics)
+            {
+                s.PublicPayrollArrears += b.UnpaidWages;
+                foreach (var (job, count) in b.Employment)
+                    s.PayrollArrearsByJob[job] = s.PayrollArrearsByJob.GetValueOrDefault(job) + (labor <= 0 ? 0 : b.UnpaidWages * count / labor);
+            }
             foreach (var (job, count) in b.Employment)
                 wagePools[job] = wagePools.GetValueOrDefault(job) + (labor == 0 ? 0 : paid * count / labor);
             b.Profit -= paid;

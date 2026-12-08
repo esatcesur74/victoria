@@ -24,6 +24,19 @@ public sealed class SimState
     public long Debt { get; set; }
     public double WeeklyInterest { get; set; } = .001;
     public int MissedRemittances { get; set; }
+    public double TaxableRevenueYear { get; set; }
+    public double LastTaxableRevenue { get; set; }
+    public double PublicPayrollArrears { get; set; }
+    public Dictionary<string, double> PayrollArrearsByJob { get; set; } = [];
+    public int InspectionFindings { get; set; }
+    public double InspectionRestitution { get; set; }
+    public int InspectionProbationUntil { get; set; }
+    public int DisasterReliefUntil { get; set; }
+    public double RemittanceRelief { get; set; }
+    public bool PostponeRemittance { get; set; }
+    public long DeferredRemittance { get; set; }
+    public int RebuildingUntil { get; set; }
+    public double RebuildingWeeklyCost { get; set; }
     public bool GameOver { get; set; }
     public string EndReason { get; set; } = "";
     public bool Paused { get; set; } = true;
