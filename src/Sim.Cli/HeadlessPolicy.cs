@@ -75,6 +75,18 @@ public sealed class HeadlessPolicy(string name)
             BuildPublicWork(s, desired);
         }
         if(!s.Features.Storage)return;
+        if (name is "craft" or "trade" or "smuggler")
+        {
+            // Provisional opening order makes an absent cotton supplier investable.
+            // Close it as soon as a farm is permitted, including construction time.
+            var warehouse = s.Warehouses.FirstOrDefault(w => w.OwnerId == "state");
+            if (warehouse is not null)
+            {
+                var order = s.Buildings.Any(b => b.DefId == "cotton_farm") ? 0 : 80;
+                if (warehouse.BuyOrders.GetValueOrDefault("cotton") != order)
+                    CommandHandler.Execute(s, new("warehouse_buy", warehouse.Id, order, "cotton"));
+            }
+        }
         foreach(var warehouse in s.Warehouses)
         foreach(var (id,stock) in warehouse.Stock)
         {
@@ -92,7 +104,12 @@ public sealed class HeadlessPolicy(string name)
         return name switch
         {
             "grain" => b.Sector is "agriculture" or "food" || b.StorageCapacity > 0 ? 2 : 0,
-            "craft" => buildingId is "weaver" or "aba_weaver" or "cotton_spinner" or "wool_spinner" ? 3 : b.Sector == "craft" ? 2 : b.Sector == "agriculture" ? 1 : 0,
+            "craft" when buildingId == "weaver" => 5,
+            "craft" when buildingId is "cotton_spinner" or "cotton_farm" => 4,
+            "craft" => buildingId is "aba_weaver" or "wool_spinner" ? 3 : b.Sector == "craft" ? 2 : b.Sector == "agriculture" ? 1 : 0,
+            "trade" when buildingId == "cotton_farm" => 4,
+            "trade" when buildingId == "weaver" => 5,
+            "trade" when buildingId == "cotton_spinner" => 4,
             "trade" when buildingId is "raisin_dryer" or "fig_dryer" => 3,
             "smuggler" when buildingId == "lumberyard" => 3,
             "trade" or "smuggler" => b.ProductionMethods.Any(m => s.Defs.Methods[m].Outputs.Keys.Any(g => s.Routes.Any(r => r.ExportGoods.Contains(g)))) ? 2 : 1,

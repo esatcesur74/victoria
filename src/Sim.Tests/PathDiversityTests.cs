@@ -51,6 +51,7 @@ public class PathDiversityTests
     [Theory]
     [InlineData(2, "B021220BA5060C58B2AF4BD757A138C3139EA3A994279582B0138041AD8A5853")]
     [InlineData(5, "56F77FC1EE6E06FD26ACBCE4C792FD80A6CDCDA51581DA74BE0940002021820C")]
+    [InlineData(5, "50CA1DF6B89C109505B7526FF5026F8EC6EC47A3E5DE91E2D02E8F104CB66994")]
     public void PreviousContentSaveMigratesPricesAndCheckpointWithoutAcceptingUnknownContent(int version, string fingerprint)
     {
         var s = SimulationTests.City();
@@ -64,7 +65,7 @@ public class PathDiversityTests
             File.WriteAllText(path, "{\"version\":" + version + ",\"state\":" + JsonSerializer.Serialize(s, Definitions.Json) + "}");
             var loaded = SaveGame.Read(s.Defs, path);
             Assert.Equal(s.Defs.Fingerprint, loaded.DefinitionFingerprint);
-            Assert.Equal(6.25, loaded.Market["cloth"].Price);
+            Assert.Equal(75, loaded.Market["cloth"].Price);
             loaded.Dismissed = true; Sim.Politics.GovernanceSystem.RestoreReview(loaded);
             Assert.Equal(s.Defs.Fingerprint, loaded.DefinitionFingerprint);
             s.DefinitionFingerprint = "unknown";

@@ -12,6 +12,7 @@ public class FiscalDifficultyTests
     public void WarYearPaysCashAndUsesOnlyUnencumberedPublicGrain()
     {
         var s = SimulationTests.City(); s.Week = 45 * 52 + 51; s.Treasury = 100000; s.TaxableRevenueYear = 10000;
+        s.Market["wheat"].Price = 6;
         s.Pops.Clear(); s.Pops.Add(new() { Size = 1000 });
         s.Warehouses.Clear();
         s.Warehouses.Add(new() { OwnerId = "state", Stock = new() { ["wheat"] = 70 }, ProducerLots = [new() { GoodId = "wheat", Quantity = 40 }] });

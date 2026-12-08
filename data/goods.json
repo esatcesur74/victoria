@@ -2,14 +2,15 @@
   {
     "id": "wheat",
     "name": "Buğday",
-    "base_price": 6,
+    "base_price": 5.85,
     "substitution_group": null,
     "category": "food_raw",
     "storable": true,
     "spoil_rate_weekly": 0.002,
     "substitution_weight": 1,
     "preferred": false,
-    "available_from": 1600
+    "available_from": 1600,
+    "provisional": true
   },
   {
     "id": "barley",
@@ -129,7 +130,8 @@
     "spoil_rate_weekly": 0.002,
     "substitution_weight": 1,
     "preferred": false,
-    "available_from": 1600
+    "available_from": 1600,
+    "provisional": true
   },
   {
     "id": "wool",
@@ -437,7 +439,7 @@
   {
     "id": "cloth",
     "name": "Bez",
-    "base_price": 25,
+    "base_price": 300,
     "provisional": true,
     "substitution_group": "clothing_basic",
     "category": "textile",

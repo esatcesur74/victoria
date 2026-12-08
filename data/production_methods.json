@@ -70,10 +70,10 @@
     "provisional": true,
     "name": "Pamuk iplikhanesi",
     "inputs": {
-      "cotton": 50
+      "cotton": 100
     },
     "outputs": {
-      "cotton_yarn": 45
+      "cotton_yarn": 90
     },
     "workforce_mult": 1,
     "requires": {}
@@ -83,10 +83,10 @@
     "provisional": true,
     "name": "Dokumacı",
     "inputs": {
-      "cotton_yarn": 40
+      "cotton_yarn": 80
     },
     "outputs": {
-      "cloth": 35
+      "cloth": 70
     },
     "workforce_mult": 1,
     "requires": {}
@@ -292,10 +292,11 @@
     "name": "Pamuk tarlası",
     "inputs": {},
     "outputs": {
-      "cotton": 20
+      "cotton": 80
     },
     "workforce_mult": 1,
-    "requires": {}
+    "requires": {},
+    "provisional": true
   },
   {
     "id": "shepherd_method",

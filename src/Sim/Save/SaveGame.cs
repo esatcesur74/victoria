@@ -30,9 +30,9 @@ public static class SaveGame
     {
         var recalibrated = state.DefinitionFingerprint != defs.Fingerprint;
         // Only these measured catalogue revisions may migrate into this exact content.
-        var knownUpgrade = defs.Fingerprint == "50CA1DF6B89C109505B7526FF5026F8EC6EC47A3E5DE91E2D02E8F104CB66994" &&
+        var knownUpgrade = defs.Fingerprint == "F76DE685E16A7BE85369A3084CE8314B905CF1389FB48AE2BE8C76A571F8AAA1" &&
             ((version < 5 && state.DefinitionFingerprint == "B021220BA5060C58B2AF4BD757A138C3139EA3A994279582B0138041AD8A5853") ||
-             (version <= 5 && state.DefinitionFingerprint == "56F77FC1EE6E06FD26ACBCE4C792FD80A6CDCDA51581DA74BE0940002021820C"));
+             (version <= 5 && state.DefinitionFingerprint is "56F77FC1EE6E06FD26ACBCE4C792FD80A6CDCDA51581DA74BE0940002021820C" or "50CA1DF6B89C109505B7526FF5026F8EC6EC47A3E5DE91E2D02E8F104CB66994"));
         if ((recalibrated && !knownUpgrade) || state.CityId != defs.City.Id) throw new InvalidDataException("Save definitions differ from installed content.");
         state.DefinitionFingerprint = defs.Fingerprint;
         if (recalibrated)

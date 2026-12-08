@@ -158,6 +158,7 @@ public class RevisedSpecTests
     public void DestroyedProducerKeepsOwnershipOfSurvivingStoredHarvest()
     {
         var s=SimulationTests.City();var w=s.Warehouses[0];w.Stock=new(){{"wheat",100}};w.SellOrders=new(){{"wheat",100}};
+        s.Defs.Goods["wheat"].BasePrice=6;
         w.ProducerLots=[new(){GoodId="wheat",BuildingId="destroyed_farm",OwnerId="merchant",Quantity=100}];
         var owner=s.Owners.First(o=>o.Id=="merchant");var before=owner.Cash;
         new Sim.Economy.WarehouseSystem().Step(s);var m=s.Market["wheat"];m.Buy=100;

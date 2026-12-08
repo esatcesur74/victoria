@@ -1,6 +1,6 @@
 # Strategy path balance report
 
-Current tuning round: see [Round 3 — step 3](#round-3--step-3) below. The earlier sections are historical measurements of different revisions. The current acceptance band is 40–80% survival for every path and a best/worst median score ratio no greater than 1.5.
+Current tuning round: see [Round 4](#round-4) below. Earlier sections are historical measurements. The acceptance band is 40-80% survival for every path and a best/worst median score ratio no greater than 1.5.
 
 Period terms: akçe (Ottoman silver coin), avarız (extraordinary cash levy), nüzul (grain requisition), irgat (laborer), çiftçi (farmer), hamal (porter), kalfa/çırak (journeyman/apprentice), usta (master artisan).
 
@@ -234,3 +234,28 @@ foreach ($policy in @('grain','trade','craft','smuggler')) {
 Translation covers README.md, SPEC.md and the remaining prose in docs/, with short English glosses for period terms. Existing English documents and code comments were retained. The fiscal comment now glosses avarız and nüzul. Runtime messages displayed by the game, all data strings and all game files are preserved in Turkish. No commit or push was run.
 
 Final verification for round 3: `.tools/dotnet/dotnet.exe test Victoria.sln` passed 145/145 tests after restoring protected runtime UI text. Release solution build succeeded with zero warnings and errors. The grain reserve and export-price regressions failed before implementation; the version-5 compatibility regression failed with its allowlist branch disabled and passed when restored. Deterministic replay and unchanged-random-draw tests pass. Data strings, runtime UI strings and every game file match HEAD; language/prohibited-name scans pass. All twelve retained batches have twenty unique seeds. `git diff --check` passes. Branch remains balance/fixes-v1, HEAD 8469639, with no commit or push.
+
+## Round 4
+
+Measured from 432aefd on balance/fixes-v1. Four tuning steps, each followed by a Release solution build and all four historical paths, seeds 1-20, 100 years requested (320 runs total). No further tuning was applied after step 4.
+
+Wheat base price becomes 5.85 (from 6), cloth 300 (from 25). Cotton farming outputs 80 (from 20); cotton spinning uses 100 cotton for 90 yarn (from 50/45), and weaving uses 80 yarn for 70 cloth (from 40/35), at unchanged workforce and conversion ratios. Clothing quantities are 4x; foreign cotton quotes are 25 and cloth quotes 375. These are provisional simulation coefficients, not historical estimates. The large cloth price/margin is a material calibration limitation. Cotton/yarn prices remain 10/16; other recipes and tariffs are unchanged.
+
+Craft and trade favor weavers and cotton suppliers. Craft, trade and smuggler issue a temporary 80-unit cotton warehouse purchase order while no cotton farm exists, closing it once one is permitted, including construction. This uses ordinary player commands and treasury/capacity settlement, without creating private buildings or grants. Smuggler retains its existing timber/export permit priorities and lax enforcement.
+
+| Path | Survival % | Median score | Top value-added good | Median population | Median treasury (akçe) |
+|---|---:|---:|---|---:|---:|
+| grain | 75 | 27999 | wheat (20/20) | 2270.5 | 46568 |
+| trade | 85 | 24787 | cloth (12/20) | 2224.5 | 1746135 |
+| craft | 50 | 23612.5 | cloth (10/20) | 2236.5 | 1172586.5 |
+| smuggler | 20 | 21371.5 | wheat (16/20) | 2291.5 | 336141.5 |
+
+Median score ratio: 1.3101.
+
+Grain (75%) and craft (50%) meet survival; trade (85%) and smuggler (20%) do not. Trade meets the foreign-trade good target with exported cloth in 12/20 seeds: cloth is an eligible export on Persia, North Africa and trans-Saharan routes. Imported resale remains excluded from production value added. Craft cloth ties wheat at 10/20, missing the required 11/20. The score ratio meets 1.5, but the combined target is unmet.
+
+Trade textile profitability accompanies an upper-band survival overshoot. Craft supply/investment timing leaves some chains small or absent. All 16 dismissed smuggler states have 18-49 inspection findings; 13 retain restitution and 13 remain in probation, often despite substantial cash. These terminal diagnostics do not isolate every coefficient or reputation effect. No inspection or dismissal rules were adjusted to force a pass.
+
+Step evidence: [step 1](balance-tuning/round4-step1/summary.md), [step 2](balance-tuning/round4-step2/summary.md), [step 3](balance-tuning/round4-step3/summary.md), [final step 4](balance-tuning/round4-step4/summary.md). Each directory includes four per-seed CSVs, building-mix.csv and assessment.md documenting settings and outcomes. Full local outputs are under reports/round4-step{1,2,3,4}/{policy}/. Reproduce summaries with node reports/round4-summary.cjs N, and batches with the round-4 brief command using the corresponding output directory.
+
+Save schema remains version 5. The exact round-3 fingerprint and previously supported older catalogues migrate into the exact final fingerprint, including review checkpoints; unknown content remains rejected. Policy regressions failed before implementation and passed afterwards. Final dotnet test Victoria.sln -c Release: 152 passed, 0 failed; Release build: zero warnings/errors. Dismissal thresholds, scoring, RNG, in-game Turkish strings and game/ are unchanged. No commit, push, branch creation or system-setting change.
