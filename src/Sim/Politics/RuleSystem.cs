@@ -20,7 +20,7 @@ public sealed class RuleSystem : ISimSystem
         if((s.Week+1)%52==0 && s.Random.NextDouble()<s.InspectionRisk)
         {
             // Provisional bounded penalties allow recovery after settled findings.
-            s.Reputation=Math.Clamp(s.Reputation-4,0,100);
+            s.Reputation=Math.Clamp(s.Reputation-5,0,100);
             s.InspectionFindings++;
             s.Reputation = Math.Max(0, s.Reputation - Math.Min(2, s.InspectionFindings - 1));
             s.InspectionRestitution += 1000 * Math.Min(3, s.InspectionFindings) + s.LastTaxableRevenue * .025;

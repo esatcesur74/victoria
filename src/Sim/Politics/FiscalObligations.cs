@@ -27,7 +27,7 @@ public static class FiscalObligations
         if (s.PostponeRemittance) due -= ordinary;
         if (Wartime(s.Year))
         {
-            // Avarız is cash; nüzul purchases grain from available public stocks first.
+            // Avarız (extraordinary cash levy) is cash; nüzul (grain requisition) purchases grain from available public stocks first.
             due += (long)Math.Ceiling(s.LastTaxableRevenue * .05);
             var grainDemand = s.Population * .05;
             double delivered = 0;

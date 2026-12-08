@@ -19,14 +19,18 @@ public sealed class TradeSystem : ISimSystem
         {s.Owners.First(o=>o.Id==cargo.OwnerId).Cash=checked(s.Owners.First(o=>o.Id==cargo.OwnerId).Cash+(long)cargo.Payment);s.Cargoes.Remove(cargo);}
         foreach(var r in s.Routes)
         {
-            r.LastVolumes.Clear();r.SmuggledVolumes.Clear();r.SettledVolumes.Clear();r.ImportOffers.Clear();r.ImportCosts.Clear();
-            if(!s.Features.Trade)continue;
+            r.LastVolumes.Clear();r.SmuggledVolumes.Clear();r.ImportOffers.Clear();r.ImportCosts.Clear();
+            if(!s.Features.Trade){r.SettledVolumes.Clear();continue;}
             var inflation=Math.Pow(1+s.Defs.City.AnnualInflation,1.0/52);
             foreach(var (id,basis) in r.Prices)
             {
                 var previous=r.CurrentPrices.GetValueOrDefault(id,basis);
-                r.CurrentPrices[id]=previous*(.99+s.Random.NextDouble()*.02)*inflation;
+                // Provisional export-market depth: a full route's exports lower
+                // next week's quote by 0.1%. Import supply uses the world quote.
+                var pressure = .001 * Math.Clamp(r.SettledVolumes.GetValueOrDefault(id) / Math.Max(1, EffectiveCapacity(s, r)), 0, 1);
+                r.CurrentPrices[id]=previous*(.99+s.Random.NextDouble()*.02)*inflation*(1-pressure);
             }
+            r.SettledVolumes.Clear();
             foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.ArrivalWeek<=s.Week))
             {
                 if(!cargo.Landed&&IsOpen(s,r))cargo.Landed=true;

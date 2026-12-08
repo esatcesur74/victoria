@@ -1,39 +1,38 @@
-# İzmir 1600: Ekonomi Simülasyonu Tasarım Spec'i (v0.1)
+﻿# İzmir 1600: Economic Simulation Design Specification (v0.1)
 
+## 0. Invariants
 
-## 0. Değişmez kurallar
+1. **Historical fidelity:** Goods, occupations, institutions and events must fit the Ottoman Aegean of 1600–1700. Do not add anachronisms such as joint-stock corporations, the later ayan class or railways.
+2. **Engine independent of Godot:** `Sim` is a pure C# (.NET 8) library without Godot references. Godot handles display and input.
+3. **Data driven:** Goods, buildings, production methods, occupations, cities and events live in JSON. New content means new JSON, without code changes.
+4. **Deterministic:** The same seed and player inputs produce the same result. All randomness passes through `SimRandom(seed)`.
+5. **Headless execution:** A CLI must run 100 simulation years in seconds for balance testing.
 
-1. **Tarihe sadakat:** Tüm mallar, meslekler, kurumlar, olaylar 1600-1700 Osmanlı Ege'sine uygun olmalı. Dönem dışı bir şey (ör. anonim şirket, ayan sınıfı, demiryolu) eklenmez.
-2. **Simülasyon motoru Godot'dan bağımsız:** `Sim` projesi saf C# (.NET 8) kütüphanesidir, Godot referansı içermez. Godot sadece görselleştirir ve girdi alır.
-3. **Veri odaklı:** Mallar, binalar, üretim yöntemleri, meslekler, şehirler, olaylar JSON dosyalarındadır. Yeni içerik = yeni JSON, kod değişikliği değil.
-4. **Deterministik:** Aynı seed + aynı oyuncu girdileri = aynı sonuç. Tüm rastgelelik `SimRandom(seed)` üzerinden.
-5. **Ekransız çalışabilir:** Motor bir CLI aracıyla 100 oyun yılını saniyeler içinde koşabilmeli (denge testi).
+## 1. Overview
 
-## 1. Oyunun özeti
+- **Genre:** A deep Victoria 3-style economic simulation at single-city scale.
+- **City:** İzmir, starting in 1600 as a town of about 2,000 people. The period ends in 1700. Later cities can be added as data.
+- **Player role (v1):** City administrator combining kadı (judge) and voyvoda (fiscal administrator) powers. Guide the economy through taxes, narh (official price ceilings), customs, permits, public investment and guild rules. Merchants and vakıf (endowment) owners establish businesses.
+- **Player role (v2, later):** Merchant mode replaces one simulated investor. Every building and ship therefore carries an `OwnerId` from v1 onward; the player becomes an `Owner`.
+- **Platform:** PC / Steam. **Engine:** Godot 4 (C#).
+- **Visual direction:** Victoria-style panels and tables with a fixed-camera painted/pre-rendered city view. No free 3D camera. Building sprites occupy slots in the city image.
 
-- **Tür:** Victoria 3 tarzı derin ekonomi simülasyonu, tek şehir ölçeğinde.
-- **Şehir:** İzmir, başlangıç 1600, ~2.000 kişilik kasaba. Oyun 1700'e kadar sürer. Sonraki sürümlerde başka şehirler (veri dosyası olarak) eklenecek.
-- **Oyuncu rolü (v1):** Şehrin yöneticisi (kadı + voyvoda yetkileri). Binaları tek tek kurmaz; vergi, narh, gümrük, inşaat izni, kamu yatırımı ve lonca kurallarıyla ekonomiyi yönlendirir. Binaları yapay zekâ tüccarlar ve vakıflar kurar.
-- **Oyuncu rolü (v2, sonra):** Tüccar modu. Oyuncu yapay zekâ yatırımcılardan birinin yerine geçer. Bu yüzden v1'den itibaren her bina ve gemi bir `OwnerId` taşır; oyuncu da sadece bir `Owner` olur.
-- **Platform:** PC / Steam. **Motor:** Godot 4 (C#).
-- **Görsel yön:** Victoria tarzı paneller ve tablolar + sabit kameralı, resimli (painted/pre-rendered) şehir görünümü. Serbest 3D kamera yok. Binalar şehir resmindeki "slot"lara sprite olarak yerleşir.
-
-## 2. Repo yapısı
+## 2. Repository layout
 
 ```
 /SPEC.md
-/src/Sim/                 saf C# motor (Godot yok)
+/src/Sim/                 pure C# engine, no Godot
   Core/                   SimState, Tick, SimRandom, Ids
-  Data/                   JSON yükleyiciler ve tanım sınıfları (Def)
+  Data/                   JSON loaders and definition classes (Def)
   Economy/                Market, Pricing, Production, Consumption, Wages
   Population/             Pop, Needs, Migration
-  Politics/               Zumre (çıkar grupları), Laws/Policies
-  Events/                 EventEngine, koşul değerlendirici
+  Politics/               Zumre (estates), Laws/Policies
+  Events/                 EventEngine, condition evaluation
   Trade/                  TradeRoute, ExternalMarket
-  Save/                   JSON kayıt/yükleme
-/src/Sim.Tests/           xUnit testleri
-/src/Sim.Cli/             ekransız koşucu + denge raporu (CSV çıktı)
-/game/                    Godot 4 projesi (C#), Sim'i referans alır
+  Save/                   JSON save/load
+/src/Sim.Tests/           xUnit tests
+/src/Sim.Cli/             headless runner and CSV balance reports
+/game/                    Godot 4 C# project referencing Sim
 /data/
   goods.json
   buildings.json
@@ -47,67 +46,83 @@
   cities/izmir_1600/slots.json
 ```
 
-## 3. Zaman
+## 3. Time
 
-- **Temel tick = 1 hafta.** Ekonomi her hafta hesaplanır.
-- **Ay (4 hafta):** olay kontrolü, en fazla 1 kriz kartı.
-- **Mevsim (13 hafta):** hasat, deniz ticaret sezonu (kışın deniz rotaları %50 kapasite).
-- **Yıl (52 hafta):** bütçe kapanışı, İstanbul'a irsaliye (yıllık vergi payı), büyük tarihi olaylar.
-- Oyun hızları: duraklat, 1x, 2x, 4x. Duraklatılmışken önizleme hesapları çalışır.
+- **Base tick: one week.** Calculate the economy weekly.
+- **Month (4 weeks):** Check events; at most one crisis card.
+- **Season (13 weeks):** Harvest and sea trade season; sea routes have 50% winter capacity.
+- **Year (52 weeks):** Close the budget, send irsaliye (annual tax remittance) to Istanbul and process major historical events.
+- Speeds: paused, 1×, 2×, 4×. Previews work while paused.
 
-## 4. Veri tanımları (JSON şemaları)
+## 4. Data definitions (JSON schemas)
 
-Tüm id'ler `snake_case` İngilizce, görünen adlar Türkçe `name` alanında.
+All IDs use English `snake_case`; display names are Turkish `name` fields. The following examples preserve data keys; their explanatory text is English.
 
-### 4.1 Mal (`goods.json`)
+### 4.1 Good (`goods.json`)
+
 ```json
-{ "id": "wheat", "name": "Buğday", "category": "food_raw",
+{ "id": "wheat", "name": "Wheat", "category": "food_raw",
   "base_price": 12, "storable": true, "spoil_rate_weekly": 0.002,
   "substitution_group": "staple_grain", "substitution_weight": 1.0 }
 ```
+
 `category`: food_raw, food_processed, textile, craft, construction, export_luxury, import, service.
 
-### 4.2 Bina (`buildings.json`)
+### 4.2 Building (`buildings.json`)
+
 ```json
-{ "id": "flour_mill", "name": "Değirmen", "sector": "food",
+{ "id": "flour_mill", "name": "Mill", "sector": "food",
   "build_cost": { "timber": 40, "stone": 30 }, "build_weeks": 12,
   "slot_types": ["riverside", "urban"], "workforce": { "kalfa_cirak": 4, "esnaf_ustasi": 1 },
   "production_methods": ["water_mill", "wind_mill"], "owner_types": ["merchant", "vakif", "state"] }
 ```
 
-### 4.3 Üretim yöntemi (`production_methods.json`)
-Victoria 3'teki gibi: bir bina seviyesi başına haftalık girdi, çıktı ve işçi değişikliği.
+### 4.3 Production method (`production_methods.json`)
+
+Like Victoria 3: weekly inputs, outputs and workforce changes per building level.
+
 ```json
-{ "id": "water_mill", "name": "Su değirmeni",
+{ "id": "water_mill", "name": "Water mill",
   "inputs": { "wheat": 10 }, "outputs": { "flour": 9 },
   "workforce_mult": 1.0, "requires": { "slot_type": "riverside" } }
 ```
 
-### 4.4 Meslek (`professions.json`)
-14 meslek: `ciftci, irgat, coban, balikci, hamal, gemici, kalfa_cirak, esnaf_ustasi, tuccar, frenk_tuccar, sarraf, ulema, asker, multezim`.
+### 4.4 Occupation (`professions.json`)
+
+Fourteen occupations: `ciftci, irgat, coban, balikci, hamal, gemici, kalfa_cirak, esnaf_ustasi, tuccar, frenk_tuccar, sarraf, ulema, asker, multezim`.
+
+Period terms: çiftçi (farmer), irgat (laborer), çoban (shepherd), balıkçı (fisher), hamal (porter), gemici (sailor), kalfa/çırak (journeyman/apprentice), usta (master artisan), tüccar (merchant), Frenk (Western European), sarraf (money changer), ulema (religious scholars), asker (soldier), mültezim (tax farmer).
+
 ```json
-{ "id": "hamal", "name": "Hamal", "legal_status": "reaya", "base_wage": 2,
+{ "id": "hamal", "name": "Porter", "legal_status": "reaya", "base_wage": 2,
   "tax_exempt": false, "zumre_weights": { "koyluler": 0.3, "loncalar": 0.2 } }
 ```
-`legal_status`: askeri, reaya, mustemen.
+
+`legal_status`: askeri (service estate), reaya (tax-paying subjects), mustemen (protected foreign resident).
 
 ### 4.5 Millet (`millets.json`)
-`muslim, rum, ermeni, yahudi, frenk`. Alanlar: `pays_cizye` (bool), `customs_rate_override` (Frenk için ahidname gümrüğü), `trade_network_bonus` (ör. Ermeni → İran kervanı, Rum → Ege deniz ticareti).
 
-### 4.6 İhtiyaçlar (`needs.json`)
-Servet seviyesine göre üç basamak; her ihtiyaç bir ikame grubu tüketir.
+Millet (religious community): `muslim, rum, ermeni, yahudi, frenk` (Muslim, Greek Orthodox, Armenian, Jewish, Western European). Fields: `pays_cizye` (boolean; cizye is the non-Muslim poll tax), `customs_rate_override` (Frenk ahidname, or commercial treaty, customs rate), `trade_network_bonus` (for example, Armenian Persian caravans and Greek Aegean shipping).
+
+### 4.6 Needs (`needs.json`)
+
+Three wealth-based tiers; each need consumes a substitution group.
+
 ```json
 { "id": "staple_food", "tier": "basic", "group": "staple_grain",
   "per_capita_weekly_by_wealth": [[1, 0.9], [30, 1.0], [70, 1.1]] }
 ```
-- **basic:** staple_grain (ekmek/arpa/bulgur/darı), clothing_basic (bez/aba), fat (zeytinyağı/donyağı), salt, fuel
-- **daily:** soap, footwear, fish_cheese, coffeehouse, bathhouse, candles
-- **luxury:** silk_cloth, broadcloth, carpet, sugar, spices, glass
+
+- **basic:** staple_grain (bread/barley/bulgur/millet), clothing_basic (cloth/aba, a coarse woolen cloth), fat (olive oil/tallow), salt, fuel.
+- **daily:** soap, footwear, fish_cheese, coffeehouse, bathhouse, candles.
+- **luxury:** silk_cloth, broadcloth, carpet, sugar, spices, glass.
 
 ### 4.7 Zümre (`zumre.json`)
-`ulema, yeniceri, loncalar, tuccarlar, frenk_konsolosluklari, koyluler`.
+
+Zümre (estate or interest group): `ulema, yeniceri, loncalar, tuccarlar, frenk_konsolosluklari, koyluler` (scholars, janissaries, guilds, merchants, foreign consulates, peasants).
+
 ```json
-{ "id": "yeniceri", "name": "Yeniçeri ocağı",
+{ "id": "yeniceri", "name": "Janissary corps",
   "power_sources": ["pop:asker"], "likes": ["wages_paid_on_time", "low_bread_price"],
   "dislikes": ["coin_debasement", "guild_competition"],
   "bonus_if_satisfied": { "order": 0.2, "corsair_defense": 0.3 },
@@ -115,183 +130,205 @@ Servet seviyesine göre üç basamak; her ihtiyaç bir ikame grubu tüketir.
   "revolt_threshold": 20 }
 ```
 
-### 4.8 Şehir (`cities/<id>/city.json`)
-Başlangıç tarihi, başlangıç nüfusu (pop listesi), başlangıç binaları, slot listesi, dış pazarlar ve ticaret rotaları, şehre özel olay listesi, harita/arka plan görseli yolu.
+### 4.8 City (`cities/<id>/city.json`)
 
-### 4.9 Olay (`events/*.json`)
+Opening date, population cohorts, buildings, slots, external markets and routes, city-specific events and map/background asset path.
+
+### 4.9 Event (`events/*.json`)
+
 ```json
-{ "id": "celali_migration", "title": "Celali kaçkınları",
+{ "id": "celali_migration", "title": "Celali refugees",
   "date_window": ["1600-01", "1610-12"], "mtth_months": 18,
   "conditions": [ { "type": "date_in_window" } ],
-  "text": "Anadolu'dan kaçan köylüler şehrin kapısında.",
+  "text": "Peasants fleeing Anatolia arrive at the city gates.",
   "options": [
-    { "label": "Kabul et, han ve vakıf aşevi aç",
+    { "label": "Admit them; open an inn and endowment kitchen",
       "effects": [ { "add_pop": { "profession": "irgat", "millet": "muslim", "size": 300, "wealth": 8 } },
                    { "treasury": -800 }, { "zumre": { "ulema": 5 } } ] },
-    { "label": "Kapıları kapat",
+    { "label": "Close the gates",
       "effects": [ { "zumre": { "koyluler": -10, "ulema": -5 } } ] } ] }
 ```
-Koşul tipleri (v1): `date_in_window`, `price_above`, `price_below`, `zumre_below`, `treasury_below`, `stock_below`, `pop_wealth_below`, `season_is`, `flag_set`. Etki tipleri: `treasury`, `zumre`, `add_pop`, `remove_pop_pct`, `modifier` (süreli çarpan), `set_flag`, `destroy_buildings_pct`, `ban_good`, `route_capacity`.
 
-## 5. Ekonomi motoru (hibrit model)
+Condition types (v1): `date_in_window`, `price_above`, `price_below`, `zumre_below`, `treasury_below`, `stock_below`, `pop_wealth_below`, `season_is`, `flag_set`. Effects: `treasury`, `zumre`, `add_pop`, `remove_pop_pct`, `modifier` (timed multiplier), `set_flag`, `destroy_buildings_pct`, `ban_good`, `route_capacity`.
 
-**Temel fikir:** Victoria 3'ün haftalık "anlık görüntü" pazarı + tek şehre özel stok (ambar), sezonluk hasat ve narh katmanı.
+## 5. Economic engine (hybrid model)
 
-### 5.1 Haftalık tick sırası (kesin sıra)
-1. **Modifier ve mevsim güncelle.** Süresi dolan etkileri kaldır.
-2. **Üretim:** Her bina, seçili üretim yöntemine göre, doluluk oranı (işçi / ihtiyaç) ile çarpılmış girdi talebi ve çıktı arzı üretir. Girdi kıtlığı varsa (bkz. 5.4) çıktı orantılı düşer.
-3. **Hasat:** Hasat haftalarında tarım binaları sezonluk çıktıyı tek seferde üretir; çıktı ambara gider (bkz. 5.5).
-4. **Tüketim:** Her pop, servetine göre ihtiyaç sepetini hesaplar; ikame grupları içinde fiyat ve bulunabilirliğe göre dağıtır (5.3).
-5. **Ambar akışı:** Ambarlardan oyuncu ayarlı satış ve alış emirleri eklenir.
-6. **Dış ticaret:** Her rota, iç fiyat ile dış pazar fiyatı farkına göre ithalat/ihracat hacmi belirler (5.6). Gümrük hazineye.
-7. **Fiyat:** Her mal için alış/satış emirlerinden fiyat hesaplanır (5.2), sonra narh uygulanır (5.7).
-8. **Para akışı:** Binalar sattığı çıktı ve aldığı girdi için para alır/öder.
-9. **Ücretler:** Binalar işçilere öder. Ücret düzeyi kâra göre her hafta en fazla ±%2 ayarlanır.
-10. **Vergiler:** Gümrük, öşür, cizye, lonca harcı, iltizam payı hazineye (6).
-11. **Pop güncelleme:** Gelir − harcama farkına göre servet değişir (5.8); memnuniyet, göç, terfi/düşüş.
-12. **Zümre güncelleme:** Güç ve memnuniyet yeniden hesaplanır (7).
-13. **Yatırım yapay zekâsı:** Tüccarlar ve vakıflar kârlı binalara yatırım başvurusu üretir (8).
-14. **İstatistik kaydı:** Fiyat, nüfus, hazine geçmişi (grafikler ve CLI raporu için).
+**Core idea:** Victoria 3's weekly snapshot market plus city-specific storage, seasonal harvests and price ceilings.
 
-### 5.2 Fiyat formülü (Victoria 3 ile aynı yapı)
+### 5.1 Weekly tick order (fixed)
+
+1. **Modifiers and seasons:** Remove expired effects.
+2. **Production:** Selected methods create input demand and output supply, scaled by occupancy (workers / required workers). Input shortages reduce output proportionally (5.4).
+3. **Harvest:** Agricultural buildings produce seasonal output at once in harvest weeks; it enters warehouses (5.5).
+4. **Consumption:** Cohorts calculate wealth-based baskets and allocate within substitution groups by price and availability (5.3).
+5. **Warehouse flows:** Add player-selected buy/sell orders.
+6. **Foreign trade:** Determine route imports/exports from local/external price gaps (5.6). Customs accrue to the treasury.
+7. **Prices:** Calculate prices from buy/sell orders (5.2), then apply price ceilings (5.7).
+8. **Settlement:** Buildings receive output revenue and pay for inputs.
+9. **Wages:** Buildings pay workers. Wages adjust with profit by at most ±2% weekly.
+10. **Taxes:** Customs, öşür (agricultural tithe), cizye, guild dues and tax-farm proceeds reach the treasury (6).
+11. **Population:** Income minus expenses changes wealth (5.8); update satisfaction, migration and occupational mobility.
+12. **Estates:** Recalculate power and satisfaction (7).
+13. **Investment:** Merchants and endowments propose profitable buildings (8).
+14. **Statistics:** Record prices, population and treasury for charts and CLI reports.
+
+### 5.2 Price formula (Victoria 3 structure)
+
 ```
 ratio = (buy - sell) / max(min(buy, sell), ε)
 price = base_price * (1 + 0.75 * clamp(ratio, -1, 1))
 ```
-Fiyat baz fiyatın %25'i ile %175'i arasında kalır. Ani sıçramayı önlemek için uygulanan fiyat haftada en fazla ±%10 hareket eder (yumuşatma, `price_smoothing = 0.1`).
 
-### 5.3 İkame
-Bir ihtiyaç grubunda her mal için ağırlık: `w = substitution_weight * availability / price`. Talep ağırlıklara göre bölünür. Yoksul pop'lar serbestçe ikame eder; servet ≥ 50 olanlar grubun "tercih edilen" malından en az %50 ister (ör. ekmek, arpa değil).
+Prices stay within 25–175% of base. Applied prices move at most ±10% weekly to avoid sudden jumps (`price_smoothing = 0.1`).
 
-### 5.4 Girdi kıtlığı
-`supply_ratio = sell / buy`. 0.5'in altına düşerse o malı girdi olarak kullanan binaların çıktısı `supply_ratio / 0.5` ile çarpılır. Diğer durumlarda kıtlık sadece fiyatı yükseltir (Victoria 3 davranışı).
+### 5.3 Substitution
 
-### 5.5 Ambar ve stok (hibrit katman)
-- Şehirde ambar binaları var (devlet ve vakıf). Her ambarın kapasitesi ve sahibi var.
-- Saklanabilir mallar ambara girebilir; her hafta `spoil_rate_weekly` kadar çürür.
-- Hasat çıktısı ambara girer, sonra haftalar boyunca pazara sell order olarak dağıtılır (oyuncu hızını seçer).
-- Oyuncu "ambarı aç / kapat / doldur" kararları verebilir. Bu, kıtlık krizlerine karşı ana araçtır.
+Each good's weight in a need group is `w = substitution_weight * availability / price`. Divide demand by these weights. Poor cohorts substitute freely; wealth ≥50 requires at least 50% of the preferred good, such as bread rather than barley.
 
-### 5.6 Dış ticaret
-- Dış pazarlar `city.json`'da (tam liste bölüm 15). Her birinin mal başına sabit (veya yavaş dalgalanan) fiyatı ve kapasitesi var.
-- Haftalık hacim: `volume = capacity * clamp((p_dis - p_ic) / p_ic, -1, 1)` (pozitif = ihracat). Navlun ve gümrük farktan düşülür.
-- Rota kapasitesi: gemi sayısı, mevsim, korsan riski, savaş/abluka modifier'ları ile çarpılır.
-- İhracat yasağı (oyuncu kararı): bir malın ihracatı kapatılabilir (ör. kıtlıkta buğday). Tüccarlar ve Frenkler memnuniyetsiz olur.
+### 5.4 Input shortages
 
-### 5.7 Narh (tavan fiyat)
-- Oyuncu seçili mallara narh koyar (v1: ekmek, un, et, zeytinyağı, sabun, kahve).
-- `price > narh` ise: uygulanan fiyat = narh; satıcının satmak istediği miktar `narh / price` oranında düşer (kıtlık), açık talebin %30'u "karaborsa"ya gider (karaborsa fiyatı = serbest fiyat; vergisiz; loncalar ve ulema kızar).
-- Narh altında satan esnafın kârı düşer → loncalar memnuniyetsiz. Narh halkı (köylüler, yeniçeri) memnun eder.
+`supply_ratio = sell / buy`. Below 0.5, output of buildings using that input is multiplied by `supply_ratio / 0.5`. Otherwise scarcity only raises prices, as in Victoria 3.
 
-### 5.8 Pop serveti
-- `servet` 1-99 tam sayı. Haftalık net gelir (ücret − ihtiyaç harcaması − vergi) pop büyüklüğüne bölünür.
-- Net > 0 ise servet her 4 haftada +1 (üst sınır yoksa), net < 0 ise −1. Sepet servet ile büyür (needs.json tablosu).
-- Memnuniyet (0-100): temel ihtiyaç karşılanma oranı %60, gündelik %25, zümre etkisi %15.
-- Memnuniyet < 30 uzun süre kalırsa pop göç eder (haftada %0,5). Yüksek ücretli işler göç çeker (Celali dönemi göç olayları buna eklenir).
+### 5.5 Warehouses and stocks
 
-## 6. Vergiler ve hazine (dönem kurumları)
-- **Gümrük:** ithalat/ihracat değeri üzerinden; Frenk tüccar ahidname oranı (düşük, sabit) öder, oyuncu değiştiremez.
-- **Öşür:** tarım çıktısından ayni/nakdi pay.
-- **Cizye:** gayrimüslim yetişkin erkek başına yıllık sabit.
-- **Lonca harcı / ihtisap:** esnaf satışlarından küçük pay.
-- **İltizam:** oyuncu bir vergi kalemini (ör. gümrük) 3 yıllığına açık artırmayla mültezime devredebilir: peşin para, ama mültezim fazlasını cebe atar ve halkı sıkar (memnuniyet düşer). Tüccar modunun köprüsü.
-- **İrsaliye:** yıl sonunda İstanbul'a gönderilmesi gereken sabit tutar. Ödenmezse olay zinciri (müfettiş, görevden alınma = oyun sonu).
-- **Akçe ayarı (tağşiş):** dönem olayıyla para değeri düşer, tüm fiyatlar ve maaş beklentileri etkilenir.
-- Borçlanma: sarraflardan faizle borç. Faiz krizi olayları.
+- State and endowment warehouses have capacities and owners.
+- Storable goods decay weekly by `spoil_rate_weekly`.
+- Harvest enters storage and is released through weekly sell orders at the player's chosen rate.
+- Open, close or fill warehouses to manage scarcity crises.
 
-## 7. Zümreler
-- **Güç** = bağlı pop'ların (büyüklük × servet) ağırlıklı toplamı, ayrıca kurumsal sabit güç (ör. yeniçeri silah, ulema mahkeme).
-- **Memnuniyet** = `likes`/`dislikes` koşullarının haftalık değerlendirmesi + olay etkileri, yavaşça (haftada en fazla ±2) değişir.
-- **Artı ve bedel:** Her zümre memnun ve güçlüyse `bonus_if_satisfied` uygulanır. Bedeller sürekli işler. Örnek: yeniçeri **mübayaa** ister, ordu için seçili malları piyasanın %25 altından alır (hazine farkı esnafa ödemezse esnaf zarar eder). Ulema kahvehane ve şarap ticaretine baskı yapar. Loncalar yeni üretim yöntemlerine izin vermez (yöntem değiştirmek için lonca memnuniyeti ≥ 50 gerekir). Frenkler düşük gümrük ama yüksek ihracat talebi getirir.
-- Memnuniyet `revolt_threshold` altına düşerse ilgili kriz olayları tetiklenebilir hale gelir.
+### 5.6 Foreign trade
 
-## 8. Yatırım yapay zekâsı (tüccarlar ve vakıflar)
-- Her ay, servet havuzu yeterli olan tüccar/vakıf sahipleri aday binaları değerlendirir.
-- Aday puanı = öngörülen haftalık kâr / inşaat maliyeti. Öngörü, 5.2 formülünü yeni binanın arz/talebi eklenmiş haliyle tekrar hesaplayarak yapılır (Victoria 3'teki önizleme).
-- Başvuru oyuncuya gider: izin ver / reddet / şartlı izin (ör. vergi muafiyeti karşılığı). Oyuncu kamu binası (liman, ambar, kervansaray, su yolu) kendisi kurar.
-- Millet ağları: Ermeni tüccar ipek ve kervan binalarına, Rum tüccar gemi ve sabunhaneye, Yahudi sarraf kredi ve boyahaneye daha yatkın (ağırlık tablosu veride).
+- External markets live in `city.json` (full list in section 15), with fixed or slowly fluctuating good prices and capacities.
+- Weekly volume: `volume = capacity * clamp((external_price - local_price) / local_price, -1, 1)`; positive means exports. Freight and customs reduce the gap.
+- Route capacity depends on ships, seasons, corsair risk and war/blockade modifiers.
+- Export bans can close a good's exports, such as wheat during famine. Merchants and foreigners dislike them.
 
-## 9. İçerik kapsamı
+### 5.7 Narh (price ceilings)
 
-### 9.1 Mallar (66 hedef, dalga dalga)
-- **Tarım ve hammadde (15):** buğday, arpa, darı, zeytin, üzüm, incir, pamuk, yün, susam, tütün, afyon, palamut, kökboya, kenevir, bal
-- **Hayvan ve deniz (6):** koyun, ham deri, balık, süt, balmumu, donyağı
-- **Doğal kaynak (5):** kereste, taş, kil, tuz, odun kömürü
-- **Gıda işleme (9):** un, ekmek, bulgur, zeytinyağı, kuru üzüm, kuru incir, şarap, pekmez, peynir
-- **Tekstil (8):** pamuk ipliği, bez, yün ipliği, aba, ipekli kumaş, boya, halat, yelken bezi
-- **Zanaat (8):** tabaklanmış deri, pabuç, sabun, mum, tuğla-kiremit, çömlek, alet, bakır kap
-- **Ağır ve devlet (2):** gemi, barut (devlet tekeli)
-- **İthal ve lüks (10):** ham ipek, pirinç, kahve, şeker, biber/baharat, İngiliz çuhası, Venedik camı, kâğıt, demir, Uşak halısı
-- **Hizmet (3):** taşımacılık, kahvehane, hamam
+- The player sets ceilings on bread, flour, meat, olive oil, soap and coffee in v1.
+- If `price > ceiling`, apply the ceiling. Willing supply falls by `ceiling / price`; 30% of unmet demand enters the untaxed black market at the free price, angering guilds and scholars.
+- Lower artisan profits anger guilds. Low prices please peasants and janissaries.
 
-### 9.2 Olay havuzu (v1 hedef ~40, ilk 8)
-Celali göçü (1595-1610), veba salgınları (sürekli), Toskana ve Malta korsanları, akçe tağşişi (1585 sonrası), IV. Murad'ın tütün ve kahvehane yasağı (1633), Girit Savaşı ve Venedik ablukası (1645-1669), büyük İzmir depremi (1688), kuraklık/çekirge/kötü hasat (mevsimsel).
+### 5.8 Population wealth
 
-## 10. Arayüz (Godot)
-- **Üst bar:** tarih ve mevsim, hazine ve haftalık değişim, akçe ayarı, nüfus, 6 zümre memnuniyet simgesi, hız düğmeleri.
-- **Sol panel (sekmeli):** Pazar (mal, fiyat, 12 haftalık mini grafik, arz/talep), Bütçe, Kararlar (vergiler, narh, ihracat yasakları, ambarlar).
-- **Orta:** resimli sabit şehir görünümü. Binalar slotlara sprite olarak yerleşir. Harita katmanları: fiyat, millet, memnuniyet, mülkiyet.
-- **Sağ panel:** seçili bina / pop / zümre detayı (sahibi, işçiler, yöntem, kâr, ücret).
-- **Alt:** olay kartları ve bildirimler. Kriz kartı açılınca oyun duraklar.
-- **Önizleme:** her karar düğmesinin yanında "tahmini etki" (fiyat ve zümre değişimi), 5.2 önizleme hesabıyla.
+- Wealth is an integer from 1 to 99. Divide weekly net income (wages minus needs and taxes) by cohort size.
+- Positive net income raises wealth by one every four weeks, within its cap; negative income lowers it by one. Baskets grow with wealth (`needs.json`).
+- Satisfaction (0–100) weights basic fulfillment 60%, daily fulfillment 25% and estate effects 15%.
+- Persistently sub-30 satisfaction causes 0.5% weekly emigration. Well-paid jobs attract migration in addition to Celali migration events.
 
-## 11. Kilometre taşları
+## 6. Taxes and treasury (period institutions)
 
-**M0 · İskelet**
-.NET çözümü: `Sim`, `Sim.Tests`, `Sim.Cli`; Godot projesi `game/`. JSON yükleyici, `SimState`, `SimRandom`, haftalık tick döngüsü (boş adımlar). CLI: `sim run --city izmir_1600 --years 1` çalışır.
+- **Customs:** A share of import/export value. Frenk merchants pay a low fixed treaty rate that the player cannot change.
+- **Öşür:** Agricultural output share in kind or cash.
+- **Cizye:** Fixed annual charge per non-Muslim adult male.
+- **Guild dues / ihtisap (market levy):** A small share of artisan sales.
+- **İltizam (tax farming):** Auction a revenue stream, such as customs, to a mültezim for three years. Receive cash up front; the farmer keeps surplus and pressures subjects, reducing satisfaction. This connects to merchant mode.
+- **İrsaliye:** Originally a fixed year-end remittance to Istanbul. Nonpayment triggers inspection and possible dismissal. Later fiscal revisions below supersede the fixed amount.
+- **Akçe (Ottoman silver coin) debasement:** Period events reduce currency value and affect prices and wage expectations.
+- Borrow from money changers at interest; interest crises can occur.
 
-**M1 · Pazar çekirdeği (6 gıda malı)**
-Mallar: buğday, arpa, un, ekmek, balık, zeytinyağı. Binalar: tarla, değirmen, fırın, balıkçı, yağhane. 5 meslek: çiftçi, balıkçı, kalfa_çırak, esnaf_ustası, hamal. Veriler: bölüm 14. Adım 2, 4, 7, 8, 9, 11 (5.2, 5.3, 5.8). Testler: fiyat formülü, ikame, servet değişimi. CLI 10 yıl koşup `prices.csv`, `pops.csv` üretir.
+## 7. Estates
 
-**M2 · Denge aracı**
-`sim balance --years 100 --seeds 20`: fiyatların baz fiyatın %25-%175 aralığında kalıp kalmadığını, nüfusun çökmediğini, hazinenin patlamadığını raporlayan özet. Bundan sonraki her kilometre taşı bu testten geçmeli.
+- **Power:** Weighted sum of affiliated cohorts' size × wealth, plus institutional power such as janissary arms or scholars' courts.
+- **Satisfaction:** Weekly evaluation of likes/dislikes and events, changing by at most ±2 per week.
+- **Benefits and costs:** Satisfied, powerful estates apply `bonus_if_satisfied`; costs persist. Janissaries demand mübayaa (compulsory procurement) at a 25% discount on selected army goods. Artisans bear the loss unless the treasury subsidizes it. Scholars pressure coffeehouses and wine trade. Guilds require satisfaction ≥50 to change methods. Foreigners bring low customs but strong export demand.
+- Below `revolt_threshold`, relevant crisis events become eligible.
 
-**M3 · Hibrit katman**
-Ambar ve çürüme, sezonluk hasat, narh ve karaborsa, dış pazar ve 2 rota (İstanbul, Venedik), ihracat yasağı, gümrük vergisi.
+## 8. Investment (merchants and endowments)
 
-**M4 · Toplum ve siyaset**
-14 meslek, 5 millet, cizye ve diğer vergiler, 6 zümre, mübayaa, iltizam, göç. Yatırım yapay zekâsı ve izin başvuruları.
+- Monthly, owners with sufficient cash evaluate buildings.
+- Candidate score = forecast weekly profit / construction cost. Recalculate formula 5.2 with the building's added supply/demand, like Victoria 3 previews.
+- The player approves, rejects or conditionally permits proposals, for example with tax exemption. Public works (port, warehouse, caravanserai, waterway) are built directly.
+- Community networks weight preferences: Armenian silk/caravans, Greek shipping/soap, Jewish money changing/credit/dyeing. Weights live in data.
 
-**M5 · Olay motoru**
-Koşul ve etki tipleri, 8 tarihi olay, aylık kriz kartı akışı.
+## 9. Content scope
 
-**M6 · Godot arayüzü (yer tutucu görsellerle)**
-Üst bar, sol/sağ paneller, olay kartı, harita katmanları; şehir görünümü için düz renkli yer tutucu arka plan ve slot kutuları. Kaydet/yükle.
+### 9.1 Goods (66 originally targeted, in waves)
 
-**M7 · İçerik dalgaları**
-Tekstil → zanaat → inşaat → ihracat/lüks → hizmet; her dalgadan sonra M2 denge testi.
+- **Agriculture/raw materials (15):** wheat, barley, millet, olives, grapes, figs, cotton, wool, sesame, tobacco, opium, valonia, madder, hemp, honey.
+- **Livestock/marine (6):** sheep, raw hides, fish, milk, beeswax, tallow.
+- **Natural resources (5):** timber, stone, clay, salt, charcoal.
+- **Food processing (9):** flour, bread, bulgur, olive oil, raisins, dried figs, wine, pekmez (grape molasses), cheese.
+- **Textiles (8):** cotton yarn, cloth, wool yarn, aba, silk cloth, dye, rope, sailcloth.
+- **Crafts (8):** tanned leather, shoes, soap, candles, bricks/tiles, pottery, tools, copperware.
+- **Heavy/state (2):** ships, gunpowder (state monopoly).
+- **Imports/luxuries (10):** raw silk, rice, coffee, sugar, pepper/spices, English broadcloth, Venetian glass, paper, iron, Uşak carpets.
+- **Services (3):** transport, coffeehouse, bathhouse.
 
-**M8 · Sanat**
-Resimli şehir arka planı, bina sprite'ları, arayüz kaplamaları (ayrı iş, tasarım panosu sonra).
+### 9.2 Event pool (v1 target about 40; first 8)
 
-## 12. Kod kuralları
-- C# 12, nullable açık, `Sim` içinde `float` değil `double`; para birimi akçe, `long` (tam sayı) olarak tutulur.
-- Her sistem bir sınıf ve tek bir `Step(SimState s)` metodu; tick sırası `TickRunner` içinde açıkça listelenir.
-- Godot tarafı Sim durumunu sadece okur; oyuncu kararları `PlayerCommand` nesneleriyle Sim'e gönderilir (Tüccar modu ve kayıt tekrarı için gerekli).
-- Her yeni formül için birim testi.
+Celali migration (1595–1610), recurring plague, Tuscan/Maltese corsairs, akçe debasement after 1585, Murad IV's tobacco/coffeehouse ban (1633), Cretan War and Venetian blockade (1645–1669), major İzmir earthquake (1688), drought/locusts/bad harvests (seasonal).
 
-## 13. Açık sorular (tasarım sohbetinde karara bağlanacak)
-- 40 olayın tam metinleri ve etki sayıları
-- 11 dış pazarın tam fiyat tabloları (M3'te İstanbul ve Venedik yeterli)
-- Sanat ve ses yönü ayrıntıları
+## 10. Interface (Godot)
 
-## 14. M1 verileri: İzmir 1600 başlangıcı (onaylandı)
+- **Top bar:** Date/season, treasury/weekly change, currency value, population, six estate satisfaction icons and speed controls.
+- **Left tabs:** Market (goods, prices, twelve-week sparklines, supply/demand), Budget, Decisions (taxes, ceilings, export bans, warehouses).
+- **Center:** Fixed painted city view with building sprites in slots. Overlays: prices, communities, satisfaction, ownership.
+- **Right panel:** Selected building/cohort/estate details: owner, workers, method, profit and wages.
+- **Bottom:** Event cards and notifications; crises pause the game.
+- **Previews:** Decision controls show estimated price/estate effects using calculation 5.2.
 
-Başlangıç tipi: tarihi küçük kasaba, oyun duraklatılmış açılır, başta kriz yok (Victoria mantığı).
-Birim: 1 tahıl birimi = bir kişinin haftalık ekmeklik ihtiyacı (~3,5 kg). Fiyatlar akçe/birim, oyun birimi.
+## 11. Milestones
 
-### 14.1 Mallar
-| id | ad | base_price | ikame grubu | kişi başı haftalık |
+**M0 · Skeleton**
+.NET solution with `Sim`, `Sim.Tests`, `Sim.Cli`; Godot `game/`; JSON loader, `SimState`, `SimRandom`, empty weekly steps. CLI `sim run --city izmir_1600 --years 1` works.
+
+**M1 · Market core (six food goods)**
+Wheat, barley, flour, bread, fish, olive oil; farms, mills, bakeries, fishing, oil presses; farmers, fishers, apprentices/journeymen, master artisans and porters. Use section 14 data. Steps 2, 4, 7, 8, 9, 11 (5.2, 5.3, 5.8). Test pricing, substitution and wealth. A ten-year CLI run writes `prices.csv` and `pops.csv`.
+
+**M2 · Balance runner**
+`sim balance --years 100 --seeds 20` reports prices within 25–175% of base, population survival and bounded treasury. Every later milestone must pass.
+
+**M3 · Hybrid layer**
+Storage/decay, seasonal harvests, ceilings/black markets, Istanbul/Venice routes, export bans and customs.
+
+**M4 · Society and politics**
+Fourteen occupations, five communities, poll and other taxes, six estates, procurement, tax farming, migration, investment and permits.
+
+**M5 · Events**
+Condition/effect types, eight historical events and monthly crisis cards.
+
+**M6 · Godot interface (placeholder art)**
+Top bar, side panels, event cards, overlays, flat-color city background, slot rectangles and save/load.
+
+**M7 · Content waves**
+Textiles → crafts → construction → exports/luxuries → services; run M2 after each wave.
+
+**M8 · Art**
+Painted city background, building sprites and interface skins; separate work with a later design board.
+
+## 12. Code conventions
+
+- C# 12, nullable enabled. Use `double`, not `float`, in `Sim`. Store akçe as integer `long`.
+- Each system has one class and `Step(SimState s)` method; `TickRunner` lists the order explicitly.
+- Godot reads simulation state and sends `PlayerCommand` objects for decisions, supporting merchant mode and replay.
+- Unit-test every new formula.
+
+## 13. Open design questions
+
+- Complete prose and numerical effects for forty events.
+- Complete price tables for eleven foreign markets; Istanbul/Venice suffice for M3.
+- Detailed art and audio direction.
+
+## 14. M1 data: opening İzmir 1600 (approved)
+
+Historical small town, initially paused without a crisis, following Victoria's model.
+Unit: one grain unit supplies one person's weekly bread need (about 3.5 kg). Prices are akçe per game unit.
+
+### 14.1 Goods
+
+| id | name | base_price | substitution group | weekly per capita |
 |---|---|---|---|---|
-| wheat | Buğday | 6 | — (girdi) | — |
-| barley | Arpa | 4 | staple_grain | grup içinde |
-| flour | Un | 8 | staple_grain | grup içinde |
-| bread | Ekmek | 10 | staple_grain (tercih edilen) | grup toplamı 1,0 |
-| fish | Balık | 12 | fish_cheese | 0,15 |
-| olive_oil | Zeytinyağı | 15 | fat | 0,10 |
+| wheat | Wheat | 6 | — (input) | — |
+| barley | Barley | 4 | staple_grain | within group |
+| flour | Flour | 8 | staple_grain | within group |
+| bread | Bread | 10 | staple_grain (preferred) | group total 1.0 |
+| fish | Fish | 12 | fish_cheese | 0.15 |
+| olive_oil | Olive oil | 15 | fat | 0.10 |
 
-### 14.2 Binalar (seviye başına, haftalık)
-| id | işçi | girdi | çıktı |
+### 14.2 Buildings (per level, weekly)
+
+| id | workers | inputs | outputs |
 |---|---|---|---|
 | wheat_farm | 10 ciftci | — | 40 wheat |
 | barley_farm | 10 ciftci | — | 50 barley |
@@ -299,10 +336,11 @@ Birim: 1 tahıl birimi = bir kişinin haftalık ekmeklik ihtiyacı (~3,5 kg). Fi
 | water_mill | 4 kalfa_cirak | 200 wheat | 180 flour |
 | bakery | 1 esnaf_ustasi + 4 kalfa_cirak | 90 flour | 100 bread |
 | fishing_boat | 5 balikci | — | 15 fish |
-| port | 76 hamal (sabit, M1'de üretimsiz, ücreti hazineden) | — | — |
+| port | 76 hamal (fixed; no M1 production; treasury pays wages) | — | — |
 
-### 14.3 Başlangıç pop'ları (işçi oranı %40)
-| meslek | millet | kişi | işçi | servet |
+### 14.3 Opening cohorts (40% worker ratio)
+
+| occupation | community | people | workers | wealth |
 |---|---|---|---|---|
 | ciftci | muslim | 800 | 320 | 18 |
 | ciftci | rum | 475 | 190 | 20 |
@@ -311,79 +349,88 @@ Birim: 1 tahıl birimi = bir kişinin haftalık ekmeklik ihtiyacı (~3,5 kg). Fi
 | kalfa_cirak | muslim | 180 | 72 | 25 |
 | esnaf_ustasi | muslim | 18 | 7 | 45 |
 | esnaf_ustasi | rum | 12 | 5 | 45 |
-| **toplam** | | **1.925** | **770** | |
+| **total** | | **1,925** | **770** | |
 
-### 14.4 Başlangıç binaları (seviye)
+### 14.4 Opening buildings (levels)
+
 wheat_farm 30, barley_farm 16, olive_grove_press 5, water_mill 6, bakery 12, fishing_boat 20, port 1.
 
-### 14.5 Beklenen denge (test için)
-- Tahıl: üretim 1.200 ekmek + 800 arpa = 2.000, talep ~1.925 → hafif fazla, ekmek fiyatı baz civarı.
-- Balık: 300 / 289 → dengede.
-- Zeytinyağı: 125 / 193 → **bilerek kıt**; fiyat baz üstüne çıkmalı, ilk yatırım başvurusu yağhane olmalı.
-- Çiftçi işçisi ~22-24 akçe/hafta kazanır, ailesini ekmekle beslemek ~25 akçe → yoksul çiftçiler arpaya kaymalı.
-M1 kabul testi: 10 yıllık koşuda bu dört davranış CLI raporunda görülmeli.
+### 14.5 Expected balance (test targets)
 
-## 15. Dış pazarlar (onaylandı)
+- Grain: 1,200 bread + 800 barley = 2,000 against about 1,925 demand: small surplus, bread near base price.
+- Fish: 300 / 289, balanced.
+- Olive oil: 125 / 193, deliberately scarce: price above base and first investment an oil press.
+- Farmer workers earn about 22–24 akçe/week; feeding a family bread costs about 25, encouraging poorer farmers to substitute barley.
 
-11 pazar. Uzak pazarlara doğrudan gemi yok: mallar aracı pazarlardan geçer, `delay_weeks` gecikmeli gelir, her aracıda `markup` eklenir.
+M1 acceptance: these four behaviors appear in ten-year CLI reports.
 
-| id | pazar | yol | İzmir'den alır | İzmir'e satar | özel |
+## 15. External markets (approved)
+
+Eleven markets. Distant markets have no direct ship route: goods pass through intermediaries, arrive after `delay_weeks` and incur `markup` at each intermediary.
+
+| id | market | route | buys from İzmir | sells to İzmir | special |
 |---|---|---|---|---|---|
-| istanbul | İstanbul | deniz | buğday, arpa, zeytinyağı, kuru üzüm, sabun | kahve, şeker, pirinç, barut | iaşe kotası, mübayaa |
-| venice | Venedik | deniz | pamuk, kuru üzüm, ham ipek, palamut, balmumu | cam, kâğıt, ipekli | 1645-69 kapalı |
-| marseille | Marsilya | deniz | pamuk, iplik, ham ipek, palamut | yünlü kumaş, boya | ahidname gümrüğü |
-| london | Londra (Levant Şirketi) | deniz | kuru üzüm, ham ipek, iplik | İngiliz çuhası | ahidname gümrüğü |
-| amsterdam | Amsterdam | deniz | ham ipek, pamuk, palamut | baharat, yünlü kumaş | 1612'den sonra açılır |
-| alexandria | İskenderiye | deniz | sabun, kereste, kuru incir | pirinç, kahve, şeker, keten | korsan riski yüksek |
-| persia | İran kervanı | kara | bez, yünlü kumaş, gümüş | ham ipek | Ermeni ağı bonusu; savaşta kesilir |
-| india | Hindistan | dolaylı (Kızıldeniz-Kahire veya Basra-Halep), 8-16 hf | gümüş, yünlü kumaş, kahve | Hint pamuklu kumaşı, çivit, biber | aracı markup |
-| china | Çin | dolaylı (İran/Hindistan) | gümüş | porselen, ravent | çok pahalı, düzensiz |
-| north_africa | Cezayir, Tunus, Trablusgarp | deniz | kereste, bez, barut | tahıl, deri, yağ, ganimet malları | korsanlık |
-| sub_saharan | Sahra ötesi Afrika | dolaylı (Kahire) | bez, bakır kap, cam boncuk | altın, fildişi, arap zamkı | altın para arzını etkiler |
+| istanbul | Istanbul | sea | wheat, barley, olive oil, raisins, soap | coffee, sugar, rice, gunpowder | provisioning quota, procurement |
+| venice | Venice | sea | cotton, raisins, raw silk, valonia, beeswax | glass, paper, silk cloth | closed 1645–1669 |
+| marseille | Marseille | sea | cotton, yarn, raw silk, valonia | wool cloth, dye | treaty customs |
+| london | London (Levant Company) | sea | raisins, raw silk, yarn | English broadcloth | treaty customs |
+| amsterdam | Amsterdam | sea | raw silk, cotton, valonia | spices, wool cloth | opens 1612 |
+| alexandria | Alexandria | sea | soap, timber, dried figs | rice, coffee, sugar, flax | high corsair risk |
+| persia | Persian caravan | land | cloth, wool cloth, silver | raw silk | Armenian network bonus; interrupted by war |
+| india | India | indirect via Red Sea–Cairo or Basra–Aleppo, 8–16 weeks | silver, wool cloth, coffee | Indian cotton cloth, indigo, pepper | intermediary markup |
+| china | China | indirect via Persia/India | silver | porcelain, rhubarb | expensive, irregular |
+| north_africa | Algiers, Tunis, Tripoli | sea | timber, cloth, gunpowder | grain, hides, oil, booty | corsair activity |
+| sub_saharan | Sub-Saharan Africa | indirect via Cairo | cloth, copperware, glass beads | gold, ivory, gum arabic | gold affects money supply |
 
-- Fiyat hareketi: haftalık rastgele yürüyüş ±%1, yıllık %1-2 tarihi enflasyon eğilimi, olay şokları.
-- Mevsim: deniz rotaları Mart-Ekim %100, kışın %50 kapasite.
-- Katalog 71 mal: bölüm 9.1'e hint_cloth, indigo, porcelain, gold, ivory eklenir.
+- Prices: weekly ±1% random walk, historical annual inflation trend of 1–2%, event shocks.
+- Sea routes run at 100% March–October and 50% in winter.
+- Catalogue: 71 goods, adding hint_cloth, indigo, porcelain, gold and ivory to section 9.1.
 
-M3 başlangıç dış fiyatları:
-| mal | İzmir baz | istanbul | venice |
+M3 opening external prices:
+
+| good | İzmir base | istanbul | venice |
 |---|---|---|---|
-| wheat | 6 | 8 | 12 (yasak → kaçak) |
+| wheat | 6 | 8 | 12 (prohibited → smuggled) |
 | barley | 4 | 5 | — |
 | flour | 8 | 10 | — |
 | fish | 12 | 13 | — |
 | olive_oil | 15 | 16 | 19 |
 
-## 16. Kurallar (onaylandı, geçici: kullanıcı ileride değiştirebilir)
+## 16. Rules (approved, provisional and subject to later revision)
 
-**Kanun sabit, uygulama oyuncunun.** Oyuncu kanunu değiştiremez; her kural için uygulama sıkılığı seçer: `lax` (gevşek), `normal`, `strict` (sıkı). Gevşek = gelir/memnuniyet artar ama `inspection_risk` birikir; sıkı = düzen ama kayıp gelir ve öfkeli zümreler.
+**The law is fixed; enforcement belongs to the player.** Choose `lax`, `normal` or `strict` for each rule. Lax enforcement raises income/satisfaction but accumulates `inspection_risk`; strict enforcement improves order at the cost of revenue and estate satisfaction.
 
-Her kural bir yetki alanına bağlı veri dosyasıdır: `data/rules/<jurisdiction>/*.json` (v1: `ottoman`; ileride `venice`, `mughal`...).
+Each rule is a jurisdiction-specific file: `data/rules/<jurisdiction>/*.json`, initially `ottoman`, with future `venice`, `mughal`, etc.
+
 ```json
-{ "id": "memnu_meta", "jurisdiction": "ottoman", "name": "Yasak mallar",
+{ "id": "memnu_meta", "jurisdiction": "ottoman", "name": "Prohibited goods",
   "goods": ["wheat","barley","gunpowder","timber"], "applies_to_millets": ["frenk"],
   "enforcement": {
     "lax":    { "smuggling_share": 0.6, "bribe_income_pct": 0.05, "inspection_risk_weekly": 0.004, "zumre": {"tuccarlar": 2, "frenk_konsolosluklari": 3} },
     "normal": { "smuggling_share": 0.25, "inspection_risk_weekly": 0.001 },
     "strict": { "smuggling_share": 0.05, "enforcement_cost_weekly": 40, "zumre": {"frenk_konsolosluklari": -3, "tuccarlar": -2} } } }
 ```
-v1 kuralları (12): memnu_meta (yasak mallar; kaçakçılık = iç/dış fiyat farkıyla orantılı), istanbul_iase (yıllık tahıl/yağ kotası, sabit fiyat), narh_ihtisab, ahidname_customs (değiştirilemez), lonca_izni, para_vakfi_faiz (%10-15 meşru faiz, kredi kaynağı), cizye, sarap, ciftbozan_resmi (köylü göçünü yavaşlatır), vakif_mali (satılamaz), darphane_yabanci_gumus (aslanlı guruş akışı akçe değerini etkiler), iltizam.
 
-Olay havuzu (~40): Doğa (1688 deprem, veba, kuraklık, çekirge, sert kış, çarşı yangını), Savaş (İran 1603-12 ve 1623-39, Girit 1645-69, Çanakkale ablukası 1648-56, Kutsal İttifak 1683-99), Siyaset (Celali 1595-1610, yeniçeri isyanı, müfettiş, sadrazam vergi baskısı, kadı azli), Ekonomi (tağşiş, aslanlı guruş akını, konsolosluk açılışları, Hollanda ahidnamesi 1612, ipek fiyat çöküşü, Hint kumaşı akını), Toplum (Kadızadeliler 1630-80'ler, 1633 tütün ve kahvehane yasağı, Sabetay Sevi 1665-66), Deniz (Malta/Toskana baskını, Kuzey Afrika ganimeti, fırtına, karantina).
+The twelve v1 rules: memnu_meta (prohibited goods; smuggling proportional to price gaps), istanbul_iase (annual grain/oil quotas and fixed prices), narh_ihtisab, ahidname_customs (fixed), lonca_izni (guild permits), para_vakfi_faiz (legal 10–15% endowment lending), cizye, sarap (wine), ciftbozan_resmi (slows peasant migration), vakif_mali (inalienable endowment property), darphane_yabanci_gumus (lion-dollar inflows affect currency), iltizam.
 
-## 17. Kazanma ve kaybetme (onaylandı)
+Event pool (about 40): Nature (1688 earthquake, plague, drought, locusts, hard winter, bazaar fire); War (Persia 1603–1612/1623–1639, Crete 1645–1669, Dardanelles blockade 1648–1656, Holy League 1683–1699); Politics (Celali 1595–1610, janissary revolt, inspector, grand vizier's tax pressure, judge's dismissal); Economy (debasement, lion-dollar inflow, consulates, Dutch treaty 1612, silk price crash, Indian cloth imports); Society (Kadızadeli religious movement 1630s–1680s, 1633 tobacco/coffeehouse ban, Sabbatai Zevi 1665–1666); Maritime (Maltese/Tuscan raid, North African booty, storm, quarantine).
 
-- **Oyun 1700'de biter** ve skorla sonuçlanır (Victoria mantığı): nüfus, toplam servet, ticaret hacmi, itibar, tamamlanan hedefler. Son ekranda şehrin hikâyesi ve grafikler. 1700 sonrası serbest devam seçeneği.
-- **İtibar (0-100):** İstanbul'un gözündeki itibar. Düşüren: irsaliye eksik, iaşe kotası tutmadı, büyük isyan, müfettiş raporu, güçlü zümre şikâyeti. Yükselten: kota ve vergide fazlalık, hedef kartları, krizleri iyi yönetme.
-- **Görev dönemi:** Her 3 yılda bir değerlendirme. İtibar < 30 ise azil → oyun biter. Ayrıca itibar herhangi bir anda 10'un altına düşerse anında azil.
-- **Hedef kartları:** isteğe bağlı, aynı anda birkaçı açık, ödül verir (ör. ilk Frenk konsolosluğunu çek, nüfus 5.000, bir veba yılını kıtlıksız atlat, kervansaray + bedesten kur, Girit Savaşı'nda iaşeyi aksatma). Veri dosyası: `data/goals/*.json`.
-- **Modlar:** Normal (azilde son değerlendirmeden yükle) ve Demir (azil kesin son). Sandbox modu sonra.
+## 17. Winning and losing (approved)
+
+- **The period ends in 1700** with population, wealth, trade, reputation and goal scores, a city narrative and charts. Free play is available afterward.
+- **Reputation (0–100):** Standing with Istanbul. Missed remittances/quotas, major revolt, inspections and powerful estate complaints lower it. Successful fiscal/provisioning outcomes, goals and crisis management raise it.
+- **Tenure:** Review every three years. Reputation <30 at review means dismissal and game over; reputation <10 causes immediate dismissal.
+- **Goals:** Optional concurrent reward cards: attract a foreign consulate, reach 5,000 population, survive a plague year without famine, build a caravanserai plus bedesten (covered market), maintain provisioning during the Cretan War. Data: `data/goals/*.json`.
+- **Modes:** Normal reloads the last review after dismissal; Iron makes dismissal final. Sandbox mode is deferred.
 
 ## Balance score revision
+
 Score uses population + household wealth sum / 10 + settled trade quantity / 100 + reputation * 100 + goals + 1200 * log10(1 + max(0, treasury - debt) / 10000), truncated once. All numerical weights are provisional. Grain harvest damage applies to the next wheat and barley harvest at week 25, then expires. Save version 3 migrates earlier active damage.
 
 ## Fiscal difficulty revision
-Remittance uses trailing assessed tax revenue (55%, minimum 500 akçe); war demands, relief, arrears, inspections and rebuilding follow the provisional formulas in docs/BALANCE_PATHS.md. Save version 4 migrates older fiscal ledgers at zero, preserving existing inspection findings as probation. Event option position never grants reputation.
+
+Remittance uses trailing assessed tax revenue, initially 55% and subsequently tuned to 10%, minimum 500 akçe. Wartime avarız (extraordinary cash levy), nüzul (grain requisition), relief, arrears, inspections and rebuilding follow the provisional formulas and revision history in docs/BALANCE_PATHS.md. Save version 4 migrates older fiscal ledgers at zero, preserving existing inspection findings as probation. Event option position never grants reputation.
 
 ## Workforce and demographic revision
-Investors retain four ranked alternatives. Staffing checks expected occupied jobs, with at least half of candidate jobs staffable; forecasts account for wages, input shortages, sales and prospective export demand. Occupational training, apprenticeship and fractional vital/migration rates follow the provisional formulas in docs/BALANCE_PATHS.md. Save version 5 migrates state and checkpoints and supports the previous catalogue through an exact fingerprint upgrade. Disaster relief and inspection restitution are exposed in city decisions. The final measured survival and diversity targets are not met; rules are implemented but further calibration remains necessary.
+
+Investors retain four ranked alternatives. Staffing checks expected occupied jobs, with at least half of candidate jobs staffable; forecasts account for wages, input shortages, sales and prospective export demand. Occupational training, apprenticeship and fractional vital/migration rates follow the provisional formulas in docs/BALANCE_PATHS.md. Save version 5 migrates state and checkpoints and supports the previous catalogue through an exact fingerprint upgrade. Disaster relief and inspection restitution are exposed in city decisions. Current measured survival and diversity results are recorded in BALANCE_PATHS.md; implemented rules alone do not establish that balance targets are met.

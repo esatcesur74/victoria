@@ -70,10 +70,10 @@
     "provisional": true,
     "name": "Pamuk iplikhanesi",
     "inputs": {
-      "cotton": 40
+      "cotton": 50
     },
     "outputs": {
-      "cotton_yarn": 36
+      "cotton_yarn": 45
     },
     "workforce_mult": 1,
     "requires": {}
@@ -83,10 +83,10 @@
     "provisional": true,
     "name": "Dokumacı",
     "inputs": {
-      "cotton_yarn": 32
+      "cotton_yarn": 40
     },
     "outputs": {
-      "cloth": 28
+      "cloth": 35
     },
     "workforce_mult": 1,
     "requires": {}
@@ -96,10 +96,10 @@
     "provisional": true,
     "name": "Yün iplikhanesi",
     "inputs": {
-      "wool": 40
+      "wool": 50
     },
     "outputs": {
-      "wool_yarn": 36
+      "wool_yarn": 45
     },
     "workforce_mult": 1,
     "requires": {}
@@ -109,10 +109,10 @@
     "provisional": true,
     "name": "Abacı",
     "inputs": {
-      "wool_yarn": 32
+      "wool_yarn": 40
     },
     "outputs": {
-      "aba": 28
+      "aba": 35
     },
     "workforce_mult": 1,
     "requires": {}
@@ -197,10 +197,10 @@
     "provisional": true,
     "name": "Sabunhane",
     "inputs": {
-      "olive_oil": 15
+      "olive_oil": 18.75
     },
     "outputs": {
-      "soap": 24
+      "soap": 30
     },
     "workforce_mult": 1,
     "requires": {}
@@ -382,10 +382,10 @@
     "provisional": true,
     "name": "Üzüm kurutmacısı",
     "inputs": {
-      "grapes": 30
+      "grapes": 37.5
     },
     "outputs": {
-      "raisins": 21
+      "raisins": 26.25
     },
     "workforce_mult": 1,
     "requires": {}
@@ -395,10 +395,10 @@
     "provisional": true,
     "name": "İncir kurutmacısı",
     "inputs": {
-      "figs": 30
+      "figs": 37.5
     },
     "outputs": {
-      "dried_figs": 21
+      "dried_figs": 26.25
     },
     "workforce_mult": 1,
     "requires": {}

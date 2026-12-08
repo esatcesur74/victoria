@@ -1,12 +1,12 @@
 # İzmir 1600
 
-1600–1700 Osmanlı Ege’sinde geçen, tek şehir ölçeğinde bir ekonomi simülasyonu. Şehrin yöneticisi olarak vergi, narh, gümrük, ambar ve imar izinleri üzerinden ekonomiye yön verirsiniz. Özel işletmeleri tüccarlar ve vakıflar kurar.
+A single-city economic simulation set in the Ottoman Aegean, 1600–1700. As city administrator, you guide the economy through taxes, narh (official price ceilings), customs, warehouses and building permits. Merchants and vakıf (endowment) owners establish private businesses. Currency is akçe (Ottoman silver coin).
 
-Saf C# motoru Godot’dan bağımsızdır. İçerik JSON dosyalarından yüklenir; rastgelelik kaydedilebilir tek bir seed üzerinden yürür. Oyun haftalık hesaplanır ve duraklatılmış başlar.
+The pure C# engine is independent of Godot. Content loads from JSON; all randomness uses one saved seed. The simulation advances weekly and starts paused.
 
-## Başlatma
+## Getting started
 
-Gerekenler: .NET SDK 8 ve Godot 4.5.1 **.NET** sürümü.
+Requirements: .NET SDK 8 and Godot 4.5.1 **.NET** edition.
 
 ```powershell
 dotnet build Victoria.sln --configuration Release
@@ -14,11 +14,11 @@ dotnet test Victoria.sln --configuration Release
 dotnet build game/Victoria.csproj
 ```
 
-Godot’da `game/project.godot` dosyasını açın ve F6/F5 ile sahneyi çalıştırın. Çalıştırılabilir dağıtımda `data/` klasörü uygulamanın yanında bulunmalıdır. Godot’nun standart sürümü C# projelerini çalıştırmaz.
+Open `game/project.godot` in Godot and run the scene with F6/F5. Distributions need a `data/` directory beside the executable. The standard Godot edition cannot run C# projects.
 
-Oyunda 1×, 2× ve 4× hızları, Space ile duraklatma, F5 ile kayıt ve F9 ile yükleme bulunur. Kayıtlar Godot’nun uygulamaya özel kullanıcı klasöründedir. Şehirde bir slota tıklamak bina veya kamu yatırımı ayrıntısını açar. Pazar satırları seçili malın ayrıntısını gösterir. Kararlar sekmesindeki narh düğmelerinin üzerinde bekleyerek tahmini fiyat/zümre değişimini görebilirsiniz. Krizler zamanı durdurur; bir seçenekten sonra oyuncu zamanı yeniden başlatır.
+The game offers 1×, 2× and 4× speed, Space to pause, F5 to save and F9 to load. Saves use Godot's application-specific user directory. Click a city slot for building or public investment details; market rows show the selected good. Hover over price ceiling buttons in Decisions to see estimated price and estate effects. Crises pause time; resume after choosing an option.
 
-## Ekransız çalıştırma
+## Headless execution
 
 ```powershell
 dotnet run --project src/Sim.Cli -- run --city izmir_1600 --years 1
@@ -29,30 +29,30 @@ dotnet run --project src/Sim.Cli -- run --years 1 --save saves/city.json
 dotnet run --project src/Sim.Cli -- run --years 1 --load saves/city.json
 ```
 
-`run` fiyat ve nüfus satırlarını `prices.csv`, `pops.csv` dosyalarına akıtır. Her komut `balance.csv` üretir. Ondalık ayıracı noktadır. `--seed` ilk seed’i, `--seeds` denge koşusu sayısını belirler. Geçersiz seçenekler 2, başarısız denge koşusu 1, başarılı koşu 0 dönüş kodu verir.
+`run` streams prices and population to `prices.csv` and `pops.csv`. Every command writes `balance.csv`. Decimal separators are periods. `--seed` selects the first seed; `--seeds` sets the batch size. Invalid options return 2, unsuccessful balance batches return 1 and successful batches return 0.
 
-`m1`, onaylanan altı gıda malını ve temel ekonomi sistemlerini kullanır. `full` mevsimsel ambarı, dış ticareti, siyaseti, yatırımı ve olayları açar. CLI’de `run` varsayılan olarak `--policy baseline` kullanır: krizlerde ilk seçenek, başvurularda onay. `balance` varsayılan olarak `--policy caretaker` kullanır: işçi kapasitesini aşan yatırımları reddeder, mevsimlik ambar satışını ayarlar, yasak ihracatı sıkı denetler, köylü memnuniyeti en az 45 iken yeni göçü sınırlar, tağşişi reddeder ve üç isteğe bağlı hedef seçer. Politikalar yalnız oyuncu komutlarını kullanır; kararlar kayıt günlüğündedir. `--policy` ile açıkça değiştirilebilir. Etkileşimli oyunda tüm kararlar oyuncuya aittir.
+`m1` uses the six approved food goods and core economic systems. `full` enables seasonal storage, foreign trade, politics, investment and events. The CLI defaults to `baseline` for `run`: first crisis option and permit approval. `balance` defaults to `caretaker`: rejects investments exceeding workforce capacity, manages seasonal warehouse releases, strictly enforces prohibited exports, limits migration while peasant satisfaction is at least 45, rejects debasement and selects three optional goals. Policies use player commands and record decisions in the command log. Override with `--policy`. Interactive decisions belong to the player.
 
-Denge kontrolleri serbest fiyatın bazın %25–175 aralığını, başlangıç nüfusunun en az %25’inin hayatta kalmasını, hazinenin mutlak değerinin 1 trilyon akçeyi aşmamasını ve istenen sürenin tamamlanmasını denetler. İtibar nedeniyle görevden alınma başarısız koşu sayılır; rapor gizlemez. Her seed için yıllık nüfus, stok, itibar, iaşe oranı ve ihtiyaç karşılanması `annual-<seed>.csv` dosyasına yazılır. Başarısız koşuların durum dosyaları da rapor klasörüne kaydedilir.
+Balance checks require free prices within 25–175% of base, population at least 25% of its initial value, absolute treasury below one trillion akçe and completion of the requested horizon. Dismissal is a failed run and remains visible. `annual-<seed>.csv` records population, stocks, reputation, provisioning and need fulfillment. Failed states are saved in the report directory.
 
-## Kanunlar, ticaret ve görev dönemi
+## Laws, trade and tenure
 
-11 pazar; kara, deniz ve aracılı ticaret olarak tanımlıdır. Dolaylı yükler gecikmeyle gelir; aracılar fiyatı artırır. Dış fiyatlar seed’li haftalık ±%1 yürüyüş ve yıllık %1,5 eğilim kullanır. Hollanda hattı 1612’de açılır, Venedik 1645–1669 arasında kapanır. M3 için verilen İstanbul/Venedik başlangıç fiyatları uygulanır.
+Eleven markets use land, sea or intermediary routes. Indirect cargo arrives after a delay; intermediaries add markups. Foreign prices follow a seeded weekly ±1% walk and 1.5% annual trend, with provisional export price pressure of up to 0.1% per week from the previous settled shipment. The Dutch route opens in 1612; Venice closes during 1645–1669. The supplied M3 Istanbul/Venice opening prices are used.
 
-`data/rules/ottoman/` altındaki 12 kanun sabittir. Kararlar sekmesinde **gevşek / normal / sıkı** uygulama seçilir; ahidname oranı değişmez. Kaçakçılık, teftiş riski, iaşe kotası ve vakıf kredisi bu sistemle hesaplanır. Ambar saklama hizmetidir: hasat sahibinin malı satışa kadar üreticiye aittir; devlet tüm hasadı peşin satın almaya zorlanmaz.
+The twelve laws in `data/rules/ottoman/` are fixed. Decisions select lax, normal or strict enforcement; ahidname (commercial treaty) rates remain fixed. These rules govern smuggling, inspections, provisioning quotas and endowment credit. Warehouses provide custody: harvest lots remain the producer's property until sale, without compulsory advance purchase by the treasury.
 
-İtibar 10’un altına inerse derhal; üç yıllık değerlendirmede 30’un altında kalırsa azil olur. Normal mod son değerlendirmeye dönüş sunar; Demir modda azil kesindir. Aynı anda en fazla üç isteğe bağlı hedef seçilebilir. 1700’de nüfus, servet, ticaret, itibar ve hedeflere dayalı skor, şehir hikâyesi ve yıllık grafikler gösterilir; ardından serbest devam seçilebilir.
+Reputation below 10 causes immediate dismissal; below 30 at a three-year review also ends tenure. Normal mode offers a return to the last review; Iron mode makes dismissal final. Select up to three optional goals. In 1700, the game shows a score based on population, wealth, trade, reputation, goals and net reserves, a city narrative and annual charts, then offers free play.
 
-## Yapı
+## Structure
 
-| Dizin | İçerik |
+| Directory | Contents |
 |---|---|
-| `src/Sim` | Tanımlar, haftalık motor, emirler ve kayıt |
-| `src/Sim.Cli` | CSV raporu ve çok seed’li denge aracı |
-| `src/Sim.Tests` | xUnit formül ve bütünleşme testleri |
-| `game` | Türkçe Godot arayüzü ve sabit şehir görünümü |
-| `data` | 71 mal, 54 bina, 11 pazar, 12 kanun, 6 hedef ve 9 olay (8 tarihsel/kriz, 1 konsolosluk başvurusu) |
+| `src/Sim` | Definitions, weekly engine, commands and saves |
+| `src/Sim.Cli` | CSV reporting and multi-seed balance runner |
+| `src/Sim.Tests` | xUnit formula and integration tests |
+| `game` | Turkish Godot interface and fixed city view |
+| `data` | 71 goods, 54 buildings, 11 markets, 12 laws, 6 goals and 9 events (8 historical/crisis events and 1 consulate application) |
 
-Tasarım: [SPEC.md](SPEC.md). Sayısal varsayımlar ve açık noktalar: [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md). GitHub Actions testleri ve denge raporlarını her push’ta üretir. Son sanat ve ses çalışması ayrı tasarım aşamasıdır; mevcut şehir görünümü yer tutucu çizimdir.
+Design: [SPEC.md](SPEC.md). Numerical assumptions and open questions: [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md). GitHub Actions runs tests and balance reports on each push. Final art and audio are a separate design stage; the current city view uses placeholders.
 
-Doğrulanan sürüm ve sonuçlar: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+Recorded verification: [docs/VERIFICATION.md](docs/VERIFICATION.md). Current policy measurements: [docs/BALANCE_PATHS.md](docs/BALANCE_PATHS.md).

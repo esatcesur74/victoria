@@ -21,12 +21,13 @@
       "zumre": {}
     },
     "strict": {
-      "enforcement_cost_weekly": 5,
+      "enforcement_cost_weekly": 40,
       "compliance": 1,
       "zumre": {
         "ulema": 1,
         "tuccarlar": -1
       }
     }
-  }
+  },
+  "provisional": true
 }

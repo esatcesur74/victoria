@@ -12,6 +12,18 @@ namespace Sim.Tests;
 public class PathDiversityTests
 {
     [Fact]
+    public void SettledExportsReduceNextForeignQuoteWithoutExtraRandomDraws()
+    {
+        var sold = SimulationTests.City(); var quiet = sold.Copy();
+        var route = sold.Routes.First(r => r.Prices.ContainsKey("wheat"));
+        route.SettledVolumes["wheat"] = 100;
+        new Sim.Trade.TradeSystem().Step(sold);
+        new Sim.Trade.TradeSystem().Step(quiet);
+        Assert.True(route.CurrentPrices["wheat"] < quiet.Routes.First(r => r.Id == route.Id).CurrentPrices["wheat"]);
+        Assert.Equal(sold.Random.NextDouble(), quiet.Random.NextDouble());
+    }
+
+    [Fact]
     public void AddedSupplyCanOpenExportDemandBelowCurrentLocalPrice()
     {
         var s = SimulationTests.City(); s.Routes.Clear();
@@ -36,25 +48,27 @@ public class PathDiversityTests
         Assert.Equal(JsonSerializer.Serialize(a, Definitions.Json), JsonSerializer.Serialize(b, Definitions.Json));
     }
 
-    [Fact]
-    public void PreviousContentSaveMigratesPricesAndCheckpointWithoutAcceptingUnknownContent()
+    [Theory]
+    [InlineData(2, "B021220BA5060C58B2AF4BD757A138C3139EA3A994279582B0138041AD8A5853")]
+    [InlineData(5, "56F77FC1EE6E06FD26ACBCE4C792FD80A6CDCDA51581DA74BE0940002021820C")]
+    public void PreviousContentSaveMigratesPricesAndCheckpointWithoutAcceptingUnknownContent(int version, string fingerprint)
     {
         var s = SimulationTests.City();
-        s.DefinitionFingerprint = "B021220BA5060C58B2AF4BD757A138C3139EA3A994279582B0138041AD8A5853";
+        s.DefinitionFingerprint = fingerprint;
         s.Market["cloth"].Price = 4;
         s.ReviewCheckpointJson = null;
         Sim.Politics.GovernanceSystem.Checkpoint(s);
         var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".json");
         try
         {
-            File.WriteAllText(path, "{\"version\":2,\"state\":" + JsonSerializer.Serialize(s, Definitions.Json) + "}");
+            File.WriteAllText(path, "{\"version\":" + version + ",\"state\":" + JsonSerializer.Serialize(s, Definitions.Json) + "}");
             var loaded = SaveGame.Read(s.Defs, path);
             Assert.Equal(s.Defs.Fingerprint, loaded.DefinitionFingerprint);
             Assert.Equal(6.25, loaded.Market["cloth"].Price);
             loaded.Dismissed = true; Sim.Politics.GovernanceSystem.RestoreReview(loaded);
             Assert.Equal(s.Defs.Fingerprint, loaded.DefinitionFingerprint);
             s.DefinitionFingerprint = "unknown";
-            File.WriteAllText(path, "{\"version\":2,\"state\":" + JsonSerializer.Serialize(s, Definitions.Json) + "}");
+            File.WriteAllText(path, "{\"version\":" + version + ",\"state\":" + JsonSerializer.Serialize(s, Definitions.Json) + "}");
             Assert.Throws<InvalidDataException>(() => SaveGame.Read(s.Defs, path));
         }
         finally { File.Delete(path); }

@@ -11,7 +11,7 @@ public class RuleAccountingTests
     {
         var s=SimulationTests.City();s.InspectionRisk=1;s.Week=3;
         new RuleSystem().Step(s);Assert.Equal(60,s.Reputation);
-        s.Week=51;new RuleSystem().Step(s);Assert.Equal(56,s.Reputation);
+        s.Week=51;new RuleSystem().Step(s);Assert.Equal(55,s.Reputation);
         Assert.Equal(.25,s.InspectionRisk,8);
     }
 

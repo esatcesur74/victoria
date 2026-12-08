@@ -7,6 +7,19 @@ namespace Sim.Tests;
 public class PathPolicyTests
 {
     [Fact]
+    public void GrainStopsProcurementSupportBeforePublicPayFallsIntoArrears()
+    {
+        var s = SimulationTests.City();
+        var policy = new HeadlessPolicy("grain"); policy.Initialize(s);
+        s.Treasury = 1000; s.PublicPayrollArrears = 100;
+        policy.BeforeWeek(s);
+        Assert.False(s.Policies.SubsidizeProcurement);
+        var replay = SimulationTests.City();
+        foreach (var c in s.CommandLog) CommandHandler.Execute(replay, c.Command);
+        Assert.False(replay.Policies.SubsidizeProcurement);
+    }
+
+    [Fact]
     public void PolicyDoesNotNegotiateSecondReliefWhileFirstIsPending()
     {
         var s = SimulationTests.City(); s.Treasury = 0; s.DisasterReliefUntil = 100; s.RemittanceRelief = .5;
@@ -40,7 +53,7 @@ public class PathPolicyTests
         Assert.NotEmpty(s.CommandLog);
         if (path == "grain") Assert.True(s.Policies.PriceCaps.ContainsKey("bread"));
         if (path == "trade") Assert.Equal(.03, s.Policies.CustomsRate);
-        if (path == "craft") Assert.Equal(.01, s.Policies.GuildRate);
+        if (path == "craft") Assert.Equal(.02, s.Policies.GuildRate);
         var replay = SimulationTests.City();
         foreach (var c in s.CommandLog) CommandHandler.Execute(replay, c.Command);
         Assert.Equal(s.Treasury, replay.Treasury);

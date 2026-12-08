@@ -1,5 +1,7 @@
 # İzmir 1600 implementation plan
 
+Historical plan; the current round leaves changes uncommitted and does not push. Period terms: millet (religious community), cizye (non-Muslim poll tax).
+
 Goal: implement the supplied economic simulation as a deterministic .NET 8 engine, command-line runner and Godot 4 C# application.
 
 Architecture: Sim owns all mutable state and accepts serializable player commands. The CLI and Godot consume the same definitions and tick runner. Content resides in JSON; saves include random state, pending events and commands.
@@ -9,8 +11,8 @@ Design reference: ../SPEC.md. Execute in milestone order, validating each milest
 ## Repository and toolchain
 
 - Connect origin to the requested victoria repository. Preserve any existing history; the remote currently has no refs.
-- Use the user's existing Git identity. Commit and push to main as explicitly requested in the follow-up; omit assistant coauthor metadata.
-- Exclude generated binaries, editor caches, secrets and machine-specific paths. Do not include assistant branding in project files or commit metadata.
+- Use the user's existing Git identity. Commit and push to main as explicitly requested in the follow-up; use ordinary author metadata.
+- Exclude generated binaries, editor caches, secrets and machine-specific paths. Keep project files and commit metadata free of branding.
 - Install or locate .NET 8 and Godot 4 .NET before claiming executable validation. Neither executable is currently available on PATH.
 
 ## M0: solution and deterministic state

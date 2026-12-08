@@ -1,38 +1,38 @@
-# Sayısal varsayımlar ve içerik sınırları
+﻿# Numerical assumptions and content limits
 
-Bu uygulama SPEC.md içindeki M0–M7 sistemlerini ve M6 yer tutucu şehir görünümünü hedefler. M8 nihai resim, bina sprite’ları, ses ve kaplamalar ayrı sanat tasarımını bekler.
+This implementation targets SPEC.md milestones M0–M7 and the M6 placeholder city view. Final M8 artwork, building sprites, audio and interface skins await a separate art design.
 
-- TODO(spec): Dış pazar fiyatları kesinleştirilmemiştir. Şehir JSON’undaki İstanbul ve Venedik fiyatları oyun dengelemesi için geçici değerlerdir.
-- TODO(spec): Sekiz olayın onaylanmamış sayısal etkileri geçici olarak JSON’da tutulur. Celali örneğinin nüfus/hazine etkileri tasarımdan alınmıştır. Yaklaşık kırk olaylık havuzun geri kalanı yazılmamıştır.
-- TODO(spec): Başlangıç hazinesi belirtilmediğinden şehir verisinde 250.000 akçe kullanılır. Başlangıç işletme kasaları ve sahip servetleri de geçici denge değerleridir.
-- TODO(spec): Yetişkin erkek kohortları verilmediğinden cizye için toplam nüfusun %25’i kullanılır. Vergi muafiyeti ve Frenk müstemen statüsü ayrıca değerlendirilir.
-- TODO(spec): Sayısal terfi/düşüş kuralları verilmemiştir. Servet, ücret ve göç hesaplanır; meslekler kendiliğinden dönüştürülmez.
-- TODO(spec): Lonca rekabeti ve kahve baskısı koşulları desteklenir; kesin yasa ağacı verilmemiştir.
-- TODO(spec): İrsaliye miktarı belirtilmemiştir; yıllık 500 akçe geçici değerdir. Yeni spec’in itibar ve üç yıllık değerlendirme kuralları eski iki yıllık azil varsayımının yerini almıştır.
-- TODO(spec): Hasat haftaları tahıllarda 26., zeytinde 41. hafta olarak veriyle seçilmiştir. Yıllık verim haftalık verimin 52 katıdır. Başlangıç ambarı ilk hasada kadar tedarik sağlar.
-- TODO(spec): Yeni içerik tarifleri, üretim ölçekleri ve fiyatları tarihsel ölçüm iddiası taşımaz. Barut devlet mülkiyetine, tütün 1610 ve sonrasına kısıtlanmıştır. Ham ipek, kahve ve bazı lüksler dış pazardan sağlanır.
+- TODO(spec): External prices are not finalized. City JSON prices for Istanbul and Venice are provisional balance values.
+- TODO(spec): Unapproved numerical effects for the eight events remain provisional JSON data. Celali migration population/treasury effects come from the design. The rest of the roughly forty-event pool is unwritten.
+- TODO(spec): The unspecified opening treasury uses 250,000 akçe (Ottoman silver coin). Opening business cash and owner wealth are also provisional.
+- TODO(spec): Adult male cohorts were not supplied; cizye (non-Muslim poll tax) uses 25% of total population. Exemptions and Frenk müstemen (foreign protected merchant) status are evaluated separately.
+- TODO(spec): The original design omitted numerical promotion/demotion rules. Wealth, wages and migration are calculated; subsequent workforce revisions add explicit training, as recorded in BALANCE_PATHS.md.
+- TODO(spec): Guild competition and pressure on coffeehouses are supported; the exact law tree is unspecified.
+- TODO(spec): The original irsaliye (annual remittance) assumption was 500 akçe. Later revenue-based calibration supersedes it; see BALANCE_PATHS.md. The new reputation and three-year review rules replace the old two-year dismissal assumption.
+- TODO(spec): Grain harvests use week 26 and olives week 41 in calendar notation. Annual yields are 52 times weekly yields. Opening stocks supply the city until the first harvest.
+- TODO(spec): Additional recipes, scales and prices make no historical measurement claim. Gunpowder requires state ownership; tobacco is available from 1610. Raw silk, coffee and some luxuries come from external markets.
 
-## Kabul verisindeki gerilimler
+## Tensions in the acceptance data
 
-1. Fırınlar 1.080 un kullanır; çiftçi, değirmenci ve fırıncı ücretlerinin tamamını aynı zincirin geliriyle finanse etmek, bölüm 14’teki 22–24 akçe çiftçi ücretini kendiliğinden garanti etmez. Ücretler kâra göre haftada en fazla %2 ayarlanır; raporlar kalibrasyon sonucunu gösterir.
-2. İkame formülü un ve arpayı hane tüketimine de açar; tüm unun fırınlara gitmesiyle hesaplanan 1.200 ekmek kabul hesabı, hanelerin un talebiyle birlikte yeniden sınanmalıdır.
-3. Limanın 76 hamalının ücretini hazine öder. Vergi tabanı, başlangıç servetleri ve irsaliye sayıları kesinleşmeden uzun tam-sistem koşularında bütçe açığı olabilir. Denge aracı görevden alınmayı başarı gibi sunmaz.
+1. Bakeries consume 1,080 flour. Financing farmers, millers and bakers from one chain does not automatically guarantee the 22–24 akçe farmer wage in section 14. Wages adjust at most 2% weekly with profit; reports show the calibration outcome.
+2. Substitution also makes flour and barley available to households. The acceptance calculation of 1,200 bread, assuming all flour reaches bakeries, must be retested with household flour demand.
+3. The treasury pays the port's 76 hamal (porters). Full-system runs may have deficits until the tax base, opening wealth and remittance are calibrated. The balance runner does not report dismissal as success.
 
-## Varlık sözleşmesi
+## Asset contract
 
-Her bina ve gemi `owner_id` taşır. Şehir slotları normalize edilmiş `x/y` koordinatları ve tür taşır. Nihai şehir arka planı bu koordinatlarla aynı sabit kamerayı kullanmalıdır. Bina sprite’ları bu slotların merkezine hizalanır; tarih, fiyat ve karar metinleri görsel dosyasına gömülmez. Böylece resimler değiştiğinde simülasyon veya arayüz mantığı değişmez.
+Every building and ship has an `owner_id`. City slots have normalized `x/y` coordinates and types. Final backgrounds must use the same fixed camera. Building sprites align with slot centers; dates, prices and decisions are not embedded in image files. Replacing artwork therefore does not change simulation or interface logic.
 
-## Doğrulama ortamı
+## Verification environment
 
-Windows üzerindeki Smart App Control bu makinede yerel derlenen imzasız DLL’leri engelliyor. Güvenlik ayarı değiştirilmemiştir. Derleme ile çalışma zamanı doğrulaması ayrı raporlanır; GitHub Actions Linux ortamında xUnit ve CLI koşularını yürütür.
+Windows Smart App Control blocked locally compiled unsigned DLLs during earlier verification. No security setting was changed. Build and runtime verification are reported separately; GitHub Actions runs xUnit and CLI checks on Linux. Later successful local executions are recorded in PROGRESS.md.
 
-## Yeni spec için uygulanan varsayımlar
+## Assumptions for the revised specification
 
-- 71 mal ve 11 pazar tanımlanmıştır. Bölüm 15’te geçen keten, gümüş, ravent, arap zamkı ve cam boncuk 71 mallık kataloğa eklenmediği için tarif/rota referansı olarak uydurulmamıştır; genişletme kararı bekler.
-- TODO(spec): M3 İstanbul/Venedik fiyatları birebir kullanılır. Diğer fiyat tabloları onaylanmadığından baz fiyattan türetilmiş geçici değerlerdir. Yıllık enflasyon onaylanan %1–2 aralığında %1,5 seçilmiştir.
-- TODO(spec): Hindistan 12, Çin 24, Sahra hattı 20 hafta gecikme kullanır. Hindistan seçimi onaylanan 8–16 aralığındadır; diğer gecikmeler ve aracı kârları geçicidir.
-- TODO(spec): `memnu_meta` örneğinin üç uygulama düzeyi birebir aktarılmıştır. Diğer kanunların masraf, memnuniyet, kota ve denetim sayıları belirtilmediği için veri dosyalarında geçici tutulur.
-- TODO(spec): İaşe yıllık kota ve sabit fiyatları, itibar ödül/ceza miktarları ve toplam skor ağırlıkları geçici veridir. Azil eşikleri 10/30 ve üç yıllık dönem onaylanan değerlerdir.
-- Hedef kartları aynı anda en fazla üç seçilebilir; hedef sayısının üst sınırı ve sayısal ödüller ayarlanabilir. Kırk olaylık tam havuz hâlâ metin ve sayıları bekler; mevcut sekiz olay korunur.
-- Hasat ambar sahibine zorunlu satılmaz. Üretici lotları aynı fiziksel ambarda korunur; satış geliri üreticiye, sahibi stokunun geliri ambar sahibine gider. Böylece stok saklama ile satın alma ayrılır ve peşin hazine gideriyle yapay kıtlık oluşmaz.
-- Denge kalibrasyonu: iaşe için başlangıçta denenen 2.000/1.000/200 birim kota, yaklaşık 3.414 birimlik yıllık İstanbul rota kapasitesinin neredeyse tamamını kullanıyor ve pazar karşılanma oranı eklendiğinde sürdürülemiyordu. Onaylı sayılar bulunmadığı için geçici başlangıç kotası 1.000 buğday, 500 arpa, 100 yağ olarak ayarlandı. Kota karşılama oranı yıllık CSV’ye ayrıca yazılır.
+- There are 71 goods and 11 markets. Flax, silver, rhubarb, gum arabic and glass beads mentioned in section 15 are outside the 71-good catalogue; no recipe or route references were invented for them. Expansion requires a design decision.
+- TODO(spec): M3 Istanbul/Venice prices are used exactly. Other unapproved tables are provisional derivatives of base prices. Annual inflation is 1.5%, within the approved 1–2% range.
+- TODO(spec): India uses a 12-week delay, China 24 and the trans-Saharan route 20. India's delay is within the approved 8–16 weeks; other delays and intermediary margins are provisional.
+- TODO(spec): The three `memnu_meta` enforcement levels originally copied the supplied example. Other laws' costs, satisfaction, quotas and inspection numbers were unspecified and remain provisional. Later tuning is documented separately.
+- TODO(spec): Provisioning quotas and fixed prices, reputation rewards/penalties and score weights are provisional. Dismissal thresholds 10/30 and the three-year term are approved values.
+- At most three goal cards may be active; the cap and numerical rewards are adjustable. The full forty-event pool still needs prose and numbers; the existing eight events are retained.
+- Harvests are not compulsorily sold to warehouse owners. Producer lots remain in physical custody; producer sales go to the producer and sales of warehouse-owned stock go to the warehouse owner. Custody does not force an advance treasury payment or create an artificial shortage.
+- Balance calibration: initial annual quotas of 2,000/1,000/200 units nearly exhausted Istanbul's roughly 3,414-unit annual route capacity and became unsustainable after market rationing. With no approved numbers, provisional opening quotas were set to 1,000 wheat, 500 barley and 100 oil. Annual CSVs report quota fulfillment separately.

@@ -1,8 +1,10 @@
 # Strategy path balance report
 
-Current tuning round: see [Two-step tuning round](#two-step-tuning-round) below. The earlier sections are historical measurements of different revisions. The current acceptance band is 40–80% survival for every path and a best/worst median score ratio no greater than 1.5.
+Current tuning round: see [Round 3 — step 3](#round-3--step-3) below. The earlier sections are historical measurements of different revisions. The current acceptance band is 40–80% survival for every path and a best/worst median score ratio no greater than 1.5.
 
-Target (report only): every path should reach at least 50% survival to 1700, and no path should score more than 2× another. No economy, dismissal threshold, event content or balance parameters were tuned to meet this target.
+Period terms: akçe (Ottoman silver coin), avarız (extraordinary cash levy), nüzul (grain requisition), irgat (laborer), çiftçi (farmer), hamal (porter), kalfa/çırak (journeyman/apprentice), usta (master artisan).
+
+Historical target (report only): every path should reach at least 50% survival to 1700, and no path should score more than 2× another. No economy, dismissal threshold, event content or balance parameters were tuned to meet this target.
 
 Measured on 2026-12-08, Release CLI, full İzmir scenario, historical event mode, seeds 1–20, 100 years (5,200 weeks) per seed. All 80 runs executed successfully through the installed .NET host on this machine; the previously documented Smart App Control block did not occur. Godot fallback was unnecessary. Each path passed all existing CLI price, population, treasury and completion diagnostics.
 
@@ -59,7 +61,7 @@ On a machine with the SDK on PATH, substitute `dotnet` for `.tools/dotnet/dotnet
 
 ## Balance fixes — package 1
 
-Score = truncate(population + household wealth sum / 10 + settled trade quantity / 100 + reputation × 100 + goal points + 1200 × log10(1 + max(0, treasury − debt) / 10000)). Currency is akçe. The reserve term has diminishing returns (about 361 points at 10,000 and 2,405 at 1,000,000 net akçe); these are provisional design weights.
+Score = truncate(population + household wealth sum / 10 + settled trade quantity / 100 + reputation × 100 + goal points + 1200 × log10(1 + max(0, treasury − debt) / 10000)). Currency is akçe (Ottoman silver coin). The reserve term has diminishing returns (about 361 points at 10,000 and 2,405 at 1,000,000 net akçe); these are provisional design weights.
 
 Balance output now writes accounts-{seed}.csv with gross_receipts, value_added (receipts minus purchased inputs), and profit_after_wages for each local producer good and building type. Multi-output inputs and operating profit are allocated in proportion to realized output receipts, falling back to recipe output value in zero-sale weeks. Imports and unowned warehouse sales are excluded from local production accounts. Profit includes procurement discounts and actual paid wages, before producer taxes. Public works with no outputs appear only as building costs. The summary top_value_added_good uses cumulative local value added. Grain damage persists through the next week-25 wheat/barley harvest, including both grains, and leaves other crops unchanged. Save version 3 migrates active old harvest modifiers.
 
@@ -75,7 +77,7 @@ Local test and CLI execution are blocked by Windows Application Control (0x80071
 Targets: 40–80% survival, score median ratio ≤1.5, distinct value-added winners and building mixes: unverified until CI reports are available.
 
 ## Balance fixes — package 2
-Annual remittance is recalculated from the trailing year's assessed tax receipts (including farmed tax receipts): max(500, ceiling(55% × revenue)). In 1645–1669 and 1683–1699 avarız adds 15% of revenue and nüzul demands 0.1 grain units per person, using unencumbered state stocks then cash at wheat price. Unpaid demands carry forward. These are provisional simulation rates, not historical estimates.
+Annual remittance is recalculated from the trailing year's assessed tax receipts (including farmed tax receipts): max(500, ceiling(55% × revenue)). In 1645–1669 and 1683–1699 avarız (extraordinary cash levy) adds 15% of revenue and nüzul (grain requisition) demands 0.1 grain units per person, using unencumbered state stocks then cash at wheat price. Unpaid demands carry forward. These are provisional simulation rates, not historical estimates.
 Disasters open one 52-week negotiation: halve the next ordinary remittance or defer it one year, at 6 reputation cost. Arrears to public workers persist by occupation and are repaid before current wages; estate targets fall by up to 35, and reviews deduct up to 20 reputation. Findings cost 12 + 4 per prior finding, add restitution of 2000 × finding count plus 5% of last annual receipts, and impose three years of probation. Successful remittance, provisioning and goals restore reputation only after restitution, probation and payroll settlement. Choosing the first event option no longer grants reputation. Earthquake relief and rebuilding cost 25 + 0.02 × post-disaster population akçe weekly for five years, scaled by severity. All new coefficients are provisional.
 Save version 4 adds fiscal ledgers with zero opening balances for older saves and a three-year probation for an existing inspection report. Managed policies request relief when reserves are low and pay restitution when affordable.
 Compilation succeeded; local tests and balance remain blocked by 0x800711C7. CI table pending; no target result is inferred.
@@ -90,7 +92,7 @@ Compilation succeeded; local tests and balance remain blocked by 0x800711C7. CI 
 
 Investors retain four proposals per owner, ranked by expected return with ordinal tie breaking. Policies can reject unstaffable projects and select another proposal; slot and cash checks also apply to baseline play. Staffing projects the occupied jobs of existing and constructing buildings using the same occupation bottleneck as production, then requires enough remaining workers for at least half of the candidate's jobs. It does not reserve every nominal vacancy. Forecasts include actual observed wages (profession wage fallback), input shortages, annualized harvest output, sell-through and prospective legal export demand constrained by open routes, effective capacity, competing export goods, merchant cash and export restrictions. Prospective prices and export demand are solved together with 24 bounded bisection steps, allowing new supply to open a market below the current local price. Forecasting consumes no random draws and never mutates the live state.
 
-Irgat can train into çiftçi or hamal in 13 weeks, or kalfa/çırak in 26; kalfa can progress to usta in 104 weeks. A batch moves at most 2% of its source cohort (minimum one person, capped at one quarter and vacancies). Guild satisfaction must be at least 45, or 55 under strict permits, for craft training. Persistent training targets prevent switching from bypassing delays. Cohorts retain fractional demographic and signed migration changes. Weekly births are 0.00055 per person; deaths are 0.0005 plus 0.0003 × unmet basic-needs fraction. Migration responds continuously to satisfaction around 55 and household net income, at up to +0.0002 or −0.001 per week (farm migration friction still applies). Event deaths share the demographic remainder, eliminating the minimum-one-death-per-cohort artifact. All rates, gates and delays are provisional simulation assumptions.
+Irgat (laborers) can train into çiftçi (farmers) or hamal (porters) in 13 weeks, or kalfa/çırak (journeymen/apprentices) in 26; kalfa can progress to usta (master artisans) in 104 weeks. A batch moves at most 2% of its source cohort (minimum one person, capped at one quarter and vacancies). Guild satisfaction must be at least 45, or 55 under strict permits, for craft training. Persistent training targets prevent switching from bypassing delays. Cohorts retain fractional demographic and signed migration changes. Weekly births are 0.00055 per person; deaths are 0.0005 plus 0.0003 × unmet basic-needs fraction. Migration responds continuously to satisfaction around 55 and household net income, at up to +0.0002 or −0.001 per week (farm migration friction still applies). Event deaths share the demographic remainder, eliminating the minimum-one-death-per-cohort artifact. All rates, gates and delays are provisional simulation assumptions.
 
 Provisional craft calibration keeps physical conversion ratios: spinning and weaving batches are 4× larger; soap and fruit drying batches 3×. Base unit prices become cotton/wool yarn 16, cloth 25, aba 27, soap 18, raisins 18 and dried figs 20 akçe. Every changed data object is marked provisional. Full sales at base prices cover inputs and base wages in the covered chains; this is a viability condition, not proof of century-long path diversity.
 
@@ -169,4 +171,66 @@ Run from the repository root with the locally installed host:
 ./.tools/dotnet/dotnet.exe src/Sim.Cli/bin/Release/net8.0/sim-cli.dll balance --years 100 --seeds 20 --seed 1 --policy grain --event-mode historical --output reports/recheck/grain
 ```
 
-Repeat the balance command for trade, craft and smuggler with separate output directories. The command is the built sim-cli balance entry point. Its nonzero exit for a batch containing early dismissal reflects the existing requested-horizon completion diagnostic; it does not mean execution was blocked. No Windows setting was changed. The final retained coefficients are step 2; step-1 coefficients above are required to reproduce that intermediate measurement.
+Repeat the balance command for trade, craft and smuggler with separate output directories. The command is the built sim-cli balance entry point. Its nonzero exit for a batch containing early dismissal reflects the existing requested-horizon completion diagnostic; it does not mean execution was blocked. No Windows setting was changed. For that earlier two-step round, the retained coefficients were step 2; step-1 coefficients above reproduce its intermediate measurement. Round 3 below supersedes those coefficients.
+
+## Round 3 — step 1
+
+Grain baseline dismissals occurred in 1627–1635, with 4–6 missed remittances, 58,648–120,516 akçe of payroll arrears and no inspection findings. Its 7% tithe and unconditional procurement subsidy drained the reserve. Grain now uses the ordinary 10% tithe and suspends procurement support while payroll is unpaid or treasury falls below one year of current public payroll plus two remittances. These policy reserve coefficients are provisional, historically plausible fiscal choices, not historical estimates. Dismissal thresholds and scoring are unchanged.
+
+All four historical policies were rerun for seeds 1–20, 100 years requested. Grain survival rises to 90%; trade 100%, craft 40%, smuggler 95%. Median score ratio is 1.4560. Wheat wins every seed. Full table and terminal building medians: [round3-step1/summary.md](balance-tuning/round3-step1/summary.md), [building-mix.csv](balance-tuning/round3-step1/building-mix.csv). Terminal medians include early dismissals. No survival or diversity target is inferred from the score ratio.
+
+## Round 3 — step 2
+
+Foreign quotes previously walked upward with inflation without responding to local shipments. Quotes now respond to the previous week's settled net shipment, bounded at 0.2% per route-capacity equivalent: exports lower prices, imports raise them. The same seeded random draw is retained for every quote. Inspection base reputation loss rises from 4 to 6, retaining the capped 0–2 repeat increment, restitution and 26-week probation. These are provisional simulation coefficients; thresholds are unchanged.
+| Path | Survival % | Median score | Top value-added good | Median population | Median treasury (akçe) |
+|---|---:|---:|---|---:|---:|
+| grain | 85 | 29056.5 | wheat (20/20) | 2323.5 | 100722 |
+| trade | 100 | 29106 | wheat (20/20) | 2358 | 209552 |
+| craft | 10 | 18887 | wheat (20/20) | 2380.5 | 17923.5 |
+| smuggler | 5 | 19915 | wheat (20/20) | 2398.5 | 510712.5 |
+
+Median score ratio: 1.5411.
+All four 20-seed batches completed. Craft and smuggler are now below the survival band; step 3 moderates the pressure. Seed evidence and building medians are in balance-tuning/round3-step2/.
+
+## Round 3 — step 3
+
+Final retained settings, after the third and last tuning step:
+
+- Export price response is moderated from 0.2% to 0.1% per route-capacity equivalent per week. Imports no longer push the world quote upward. Closed routes and disabled trade still clear settled-volume state correctly. No random draws are added.
+- Inspection base reputation loss is 5, with the existing capped 0–2 repeat increment. Restitution and probation remain unchanged. This moderates step 2's smuggler overshoot while remaining harder than the starting 4–6 total penalty.
+- Trade chooses strict treaty-customs enforcement, costing a provisional 40 akçe/week rather than the former 5. Protected treaty tariff rates remain fixed. This represents a funded customs office rather than a tariff change or altered dismissal threshold.
+- Craft uses the ordinary 2% guild levy, rather than its previous 1% concession. Permits favor textile workshops for craft, fruit drying for trade and timber for smuggler, while preserving affordability, ownership, staffing and slot checks. Grain keeps step 1's fiscal behavior.
+- Cotton/wool spinning, cloth/aba weaving, soap and both fruit-drying methods have 25% larger input and output batches at the same workforce. Physical conversion ratios are unchanged. Every changed data object is marked provisional. These represent modest workshop productivity assumptions, not historical measured yields or prices.
+- The exact previous version-5 catalogue and the previously supported older catalogue can migrate into the new content fingerprint. Unknown catalogues remain rejected; review checkpoints migrate too. Save schema remains version 5.
+
+All four policies were rerun for historical seeds 1–20, with 100 years requested. Survival uses `reached_1700`, not the CLI `passed` flag: one trade seed is dismissed at the final tick and still completes the requested horizon. Terminal medians include dismissed administrations and do not compare every economy at a common year.
+| Path | Survival % | Median score | Top value-added good | Median population | Median treasury (akçe) |
+|---|---:|---:|---|---:|---:|
+| grain | 90 | 29827 | wheat (20/20) | 2327.5 | 142777.5 |
+| trade | 75 | 24029.5 | wheat (20/20) | 2356 | 30929 |
+| craft | 45 | 20458.5 | wheat (20/20) | 2367 | 20982.5 |
+| smuggler | 50 | 23227.5 | wheat (20/20) | 2388 | 420004.5 |
+
+Median score ratio: 1.4579.
+
+Three paths meet the 40–80% survival band; grain at 90% does not. The score ratio 1.4579 meets the 1.5 limit. Diversity is not met: wheat wins all 80 runs. The combined target is not met, and the three-step tuning cap is exhausted.
+
+Wheat's lead comes from inherited scale and the value-added definition: opening farms total roughly 30 wheat levels, require no purchased inputs, and supply the food chain, whereas new specialized workshops generally remain around one level. Step 1 median wheat value added is 33.47–35.95 million akçe across paths, compared with flour at 22.61–26.48 million. Physical input costs are correctly deducted from processing; imports and warehouse-owned resale do not become local manufacturing value added. Modest recipe improvements do not overcome the initial scale and occupational/slot constraints.
+
+Building mixes now show some differences, but retain the large shared food base. Median weaver levels are grain 0, trade 0, craft 1, smuggler 0; fruit dryers are 0 / 1 / 0.5 / 0; craft retains a bedesten (covered market). Median wheat levels remain 27 / 28 / 28 / 29.5. This is partial specialization, not four distinct leading chains. Further investment scale or occupational reallocation work would exceed this round's tuning cap; no extra tuning was applied.
+
+Evidence: [final summary](balance-tuning/round3-step3/summary.md), the four seed CSVs in the same directory, and [terminal building medians](balance-tuning/round3-step3/building-mix.csv). Each step retains 20 distinct seeds for every path. Full annual/account/building output remains under ignored `reports/round3-step{1,2,3}/{policy}/`; only aggregate summaries were inspected for tuning. Grain's original dismissal diagnosis uses the existing retained dismissal table.
+
+Reproduce final measurements from the repository root:
+
+```powershell
+.tools/dotnet/dotnet.exe build Victoria.sln -c Release --no-restore
+foreach ($policy in @('grain','trade','craft','smuggler')) {
+    .tools/dotnet/dotnet.exe src/Sim.Cli/bin/Release/net8.0/sim-cli.dll balance --years 100 --seeds 20 --seed 1 --policy $policy --event-mode historical --output "reports/round3-recheck/$policy"
+}
+.tools/dotnet/dotnet.exe test Victoria.sln
+```
+
+Translation covers README.md, SPEC.md and the remaining prose in docs/, with short English glosses for period terms. Existing English documents and code comments were retained. The fiscal comment now glosses avarız and nüzul. Runtime messages displayed by the game, all data strings and all game files are preserved in Turkish. No commit or push was run.
+
+Final verification for round 3: `.tools/dotnet/dotnet.exe test Victoria.sln` passed 145/145 tests after restoring protected runtime UI text. Release solution build succeeded with zero warnings and errors. The grain reserve and export-price regressions failed before implementation; the version-5 compatibility regression failed with its allowlist branch disabled and passed when restored. Deterministic replay and unchanged-random-draw tests pass. Data strings, runtime UI strings and every game file match HEAD; language/prohibited-name scans pass. All twelve retained batches have twenty unique seeds. `git diff --check` passes. Branch remains balance/fixes-v1, HEAD 8469639, with no commit or push.

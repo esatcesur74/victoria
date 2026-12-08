@@ -23,19 +23,29 @@ public sealed class HeadlessPolicy(string name)
             if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)CommandHandler.Execute(s,new("goal",id,1));
         if (name == "grain")
         {
-            CommandHandler.Execute(s, new("tithe", Value: .07));
+            CommandHandler.Execute(s, new("tithe", Value: .10));
             CommandHandler.Execute(s, new("procurement_subsidy", Value: 1));
         }
         if (name is "trade" or "smuggler") CommandHandler.Execute(s, new("customs", Value: .03));
+        if (name == "trade") CommandHandler.Execute(s, new("enforcement", "ahidname_customs", Choice: "strict"));
         if (name == "craft")
         {
-            CommandHandler.Execute(s, new("guild_rate", Value: .01));
+            CommandHandler.Execute(s, new("guild_rate", Value: .02));
             CommandHandler.Execute(s, new("enforcement", "lonca_izni", Choice: "strict"));
         }
     }
 
     public void BeforeWeek(SimState s)
     {
+        if (name == "grain")
+        {
+            // Provisional reserve: one year of public wages plus two remittances.
+            var payroll = s.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks)
+                .Sum(b => b.Employment.Values.Sum() * b.Wage / s.CurrencyValue) * 52;
+            var support = s.PublicPayrollArrears < 1 && s.Treasury > payroll + s.Policies.AnnualRemittance * 2;
+            if (s.Policies.SubsidizeProcurement != support)
+                CommandHandler.Execute(s, new("procurement_subsidy", Value: support ? 1 : 0));
+        }
         if(s.PendingEvent is string eventId)
         {
             var choice=Managed&&(eventId=="debasement"||(name != "grain" && eventId=="celali_migration"&&s.Estates["koyluler"].Satisfaction>=45))?1:0;
@@ -82,7 +92,9 @@ public sealed class HeadlessPolicy(string name)
         return name switch
         {
             "grain" => b.Sector is "agriculture" or "food" || b.StorageCapacity > 0 ? 2 : 0,
-            "craft" => b.Sector == "craft" ? 2 : b.Sector == "agriculture" ? 1 : 0,
+            "craft" => buildingId is "weaver" or "aba_weaver" or "cotton_spinner" or "wool_spinner" ? 3 : b.Sector == "craft" ? 2 : b.Sector == "agriculture" ? 1 : 0,
+            "trade" when buildingId is "raisin_dryer" or "fig_dryer" => 3,
+            "smuggler" when buildingId == "lumberyard" => 3,
             "trade" or "smuggler" => b.ProductionMethods.Any(m => s.Defs.Methods[m].Outputs.Keys.Any(g => s.Routes.Any(r => r.ExportGoods.Contains(g)))) ? 2 : 1,
             _ => 1
         };
