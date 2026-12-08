@@ -17,12 +17,12 @@ static int Run(string[] args)
 {
     if (args.Length == 0 || args[0] is "help" or "--help")
     {
-        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker --output reports --data data [--load file] [--save file]\nDefault policy: run=baseline, balance=caretaker. Baseline chooses option 0 and approves permits. Caretaker limits employment, releases seasonal stock and strictly enforces prohibited exports. Interactive games make no automatic choices.");
+        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
         return 0;
     }
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");
     var options = new Dictionary<string, string>();
-    var known = new[] { "city", "years", "seed", "seeds", "scenario", "policy", "output", "data", "load", "save" };
+    var known = new[] { "city", "years", "seed", "seeds", "scenario", "policy", "output", "data", "load", "save", "event-mode", "event-shift-years" };
     for (var i = 1; i < args.Length; i += 2)
     {
         if (!args[i].StartsWith("--", StringComparison.Ordinal) || i + 1 >= args.Length || !known.Contains(args[i][2..]) || !options.TryAdd(args[i][2..], args[i+1]))
@@ -38,7 +38,11 @@ static int Run(string[] args)
     var defs = Definitions.Load(root, Opt("city", "izmir_1600"));
     var scenario = Opt("scenario", "full");
     var policyName=Opt("policy",args[0]=="balance"?"caretaker":"baseline");
-    if(policyName is not ("caretaker" or "baseline"))throw new ArgumentException("--policy must be caretaker or baseline.");
+    if(!HeadlessPolicy.Names.Contains(policyName))throw new ArgumentException("Unknown --policy. Use --help.");
+    var eventMode = Opt("event-mode", "historical");
+    if (eventMode is not ("historical" or "alternative")) throw new ArgumentException("--event-mode must be historical or alternative.");
+    if (!int.TryParse(Opt("event-shift-years", "5"), out var eventShift) || eventShift is < 0 or > 100) throw new ArgumentException("--event-shift-years must be 0–100.");
+    if (options.ContainsKey("load") && (options.ContainsKey("event-mode") || options.ContainsKey("event-shift-years"))) throw new ArgumentException("Loaded saves retain their event settings.");
     if (scenario is not ("m1" or "full")) throw new ArgumentException("--scenario must be full or m1.");
     if (scenario == "m1")
     {
@@ -50,11 +54,13 @@ static int Run(string[] args)
     }
     var output = Path.GetFullPath(Opt("output", "reports")); Directory.CreateDirectory(output);
     using var summary = new StreamWriter(Path.Combine(output, "balance.csv"), false, new UTF8Encoding(false));
-    summary.WriteLine("seed,policy,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed");
+    summary.WriteLine("seed,policy,weeks,population,treasury,reputation,price_bounds,population_survived,treasury_finite,completed,passed,reached_1700,dismissal_year,score,top_earning_good,top_good_revenue");
     var timer = Stopwatch.StartNew(); var failures = 0;
     for (var i = 0; i < seeds; i++)
     {
         var s = options.TryGetValue("load", out var file) ? SaveGame.Read(defs, file) : SimState.Create(defs, seed + (ulong)i, scenario == "m1" ? Features.CoreEconomy() : null);
+        if (!options.ContainsKey("load") && (eventMode != "historical" || options.ContainsKey("event-shift-years")))
+            CommandHandler.Execute(s, new("event_mode", Value: eventShift, Choice: eventMode));
         s.Paused = false;
         var initial = s.Population;
         var target = Math.Min(s.Week + years * 52, (s.EndYear - s.StartYear) * 52);
@@ -67,11 +73,14 @@ static int Run(string[] args)
         prices?.WriteLine("week,good,price,base_price,buy,sell,black_market");
         pops?.WriteLine("week,pop,profession,millet,size,wealth,income,expense,satisfaction");
         var bounds = true; var treasury = true; var survived = true;
+        var earnings = new Dictionary<string, double>();
         while (s.Week < target && !s.GameOver)
         {
             policy.BeforeWeek(s);
             s.Paused = false;
             if (!runner.Advance(s)) break;
+            foreach (var (good, market) in s.Market)
+                earnings[good] = earnings.GetValueOrDefault(good) + market.LegalSold * market.Price + market.BlackMarket * market.FreePrice;
             if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
             foreach (var (id, m) in s.Market)
             {
@@ -87,7 +96,9 @@ static int Run(string[] args)
         var completed = s.Week == target;
         var passed = bounds && survived && treasury && completed;
         if (!passed) failures++;
-        summary.WriteLine($"{seed + (ulong)i},{policyName},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed}");
+        var topGood = earnings.OrderByDescending(e => e.Value).ThenBy(e => e.Key, StringComparer.Ordinal).FirstOrDefault();
+        var score = (s.FinalScore ?? Sim.Politics.GovernanceSystem.Score(s)).Total;
+        summary.WriteLine($"{seed + (ulong)i},{policyName},{s.Week},{s.Population},{s.Treasury},{s.Reputation:F2},{bounds},{survived},{treasury},{completed},{passed},{s.Year >= 1700 && !s.Dismissed},{(s.Dismissed ? s.Year.ToString(CultureInfo.InvariantCulture) : "")},{score},{topGood.Key},{topGood.Value:F2}");
         Console.WriteLine($"Seed {seed + (ulong)i}: {s.Week} weeks; population {s.Population}; treasury {s.Treasury}; {(passed ? "PASS" : "FAIL")} {s.EndReason}");
         if (options.TryGetValue("save", out var save)) SaveGame.Write(s, save);
         if(!passed)SaveGame.Write(s,Path.Combine(output,$"failed-state-{seed+(ulong)i}.json"));

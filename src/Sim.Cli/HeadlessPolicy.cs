@@ -1,30 +1,67 @@
 using Sim.Core;
+using Sim.Economy;
 namespace Sim.Cli;
 
 /// <summary>A repeatable administrator for balance runs, using only player commands.</summary>
 public sealed class HeadlessPolicy(string name)
 {
+    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler"];
+    private bool Managed => name != "baseline";
+
     public void Initialize(SimState s)
     {
-        if(name!="caretaker"||!s.Features.Politics)return;
-        CommandHandler.Execute(s,new("enforcement","memnu_meta",Choice:"strict"));
-        foreach(var id in new[]{"trade_10000","consulate","plague_survival"})
+        if (!Names.Contains(name)) throw new ArgumentException($"Unknown policy: {name}");
+        if(!Managed||!s.Features.Politics)return;
+        CommandHandler.Execute(s,new("enforcement","memnu_meta",Choice:name == "smuggler" ? "lax" : "strict"));
+        var goals = name switch
+        {
+            "grain" => new[] { "population_5000", "crete_provisioning", "plague_survival" },
+            "craft" => ["market_hub", "trade_10000", "plague_survival"],
+            _ => ["trade_10000", "consulate", "plague_survival"]
+        };
+        foreach(var id in goals)
             if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)CommandHandler.Execute(s,new("goal",id,1));
+        if (name == "grain")
+        {
+            CommandHandler.Execute(s, new("tithe", Value: .07));
+            CommandHandler.Execute(s, new("procurement_subsidy", Value: 1));
+        }
+        if (name is "trade" or "smuggler") CommandHandler.Execute(s, new("customs", Value: .03));
+        if (name == "craft")
+        {
+            CommandHandler.Execute(s, new("guild_rate", Value: .01));
+            CommandHandler.Execute(s, new("enforcement", "lonca_izni", Choice: "strict"));
+        }
     }
 
     public void BeforeWeek(SimState s)
     {
         if(s.PendingEvent is string eventId)
         {
-            var choice=name=="caretaker"&&(eventId=="debasement"||(eventId=="celali_migration"&&s.Estates["koyluler"].Satisfaction>=45))?1:0;
+            var choice=Managed&&(eventId=="debasement"||(name != "grain" && eventId=="celali_migration"&&s.Estates["koyluler"].Satisfaction>=45))?1:0;
             CommandHandler.Execute(s,new("event_option",Value:choice));
         }
-        foreach(var a in s.Applications.ToArray())
+        var applications = name is "baseline" or "caretaker" ? s.Applications.ToArray() : s.Applications.OrderByDescending(a => Priority(s, a.BuildingId)).ThenBy(a => a.Id, StringComparer.Ordinal).ToArray();
+        foreach(var a in applications)
         {
-            var approve=name!="caretaker"||HasAvailableWorkers(s,a.BuildingId);
+            var approve=!Managed||HasAvailableWorkers(s,a.BuildingId);
+            if (Managed) approve &= s.Owners.First(o => o.Id == a.OwnerId).Cash >= a.Cost && !s.Buildings.Any(b => b.SlotId == a.SlotId);
+            if (name is "grain" or "craft") approve &= Priority(s, a.BuildingId) > 0;
             CommandHandler.Execute(s,new("permit",a.Id,Choice:approve?"approve":"reject"));
         }
-        if(name!="caretaker"||!s.Features.Storage)return;
+        if (!Managed) return;
+        if (s.Week % 13 == 0 && name != "caretaker")
+        {
+            if (name == "grain")
+            {
+                var basis = s.Defs.Goods["bread"].BasePrice;
+                var cap = basis * (s.Estates["koyluler"].Satisfaction < 45 ? 1.1 : 1.4);
+                CommandHandler.Execute(s, new("price_cap", "bread", cap));
+            }
+            var desired = name switch { "grain" => "warehouse", "craft" => "bedesten", _ => "port" };
+            BuildPublicWork(s, desired);
+        }
+        if(!s.Features.Storage)return;
         foreach(var warehouse in s.Warehouses)
         foreach(var (id,stock) in warehouse.Stock)
         {
@@ -34,6 +71,29 @@ public sealed class HeadlessPolicy(string name)
             var release=stock/Math.Max(1,weeks);
             CommandHandler.Execute(s,new("warehouse_sell",warehouse.Id,release,id));
         }
+    }
+
+    private int Priority(SimState s, string buildingId)
+    {
+        var b = s.Defs.Buildings[buildingId];
+        return name switch
+        {
+            "grain" => b.Sector is "agriculture" or "food" || b.StorageCapacity > 0 ? 2 : 0,
+            "craft" => b.Sector == "craft" ? 2 : b.Sector == "agriculture" ? 1 : 0,
+            "trade" or "smuggler" => b.ProductionMethods.Any(m => s.Defs.Methods[m].Outputs.Keys.Any(g => s.Routes.Any(r => r.ExportGoods.Contains(g)))) ? 2 : 1,
+            _ => 1
+        };
+    }
+
+    private static void BuildPublicWork(SimState s, string id)
+    {
+        if (s.Buildings.Any(b => b.DefId == id)) return;
+        var d = s.Defs.Buildings[id];
+        if (!d.PublicWorks || s.Year < d.AvailableFrom || !HasAvailableWorkers(s, id)) return;
+        var cost = InvestmentSystem.ConstructionCost(s, d);
+        if (s.Treasury < cost + s.Policies.AnnualRemittance * 3 + 5000) return;
+        var slot = s.Defs.Slots.FirstOrDefault(sl => d.SlotTypes.Contains(sl.Type) && !s.Buildings.Any(b => b.SlotId == sl.Id));
+        if (slot is not null) CommandHandler.Execute(s, new("public_build", id, Choice: slot.Id));
     }
 
     private static bool HasAvailableWorkers(SimState s,string buildingId)

@@ -44,6 +44,10 @@ public sealed class SimState
     public HashSet<string> Flags { get; set; } = [];
     public Dictionary<string, int> EventLastWeek { get; set; } = [];
     public string? PendingEvent { get; set; }
+    public int? PendingEventVariant { get; set; }
+    public string EventMode { get; set; } = "historical";
+    public int HistoricalShiftYears { get; set; } = 5;
+    public Dictionary<string, Events.EventSchedule> EventSchedules { get; set; } = [];
     public List<string> Notifications { get; set; } = [];
     public List<CommandRecord> CommandLog { get; set; } = [];
     public List<WeeklyRecord> History { get; set; } = [];

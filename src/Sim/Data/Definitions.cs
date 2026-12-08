@@ -240,6 +240,7 @@ public sealed class Definitions
         foreach (var w in City.Warehouses)
             Require(ownerIds.Contains(w.OwnerId) && w.Stock.All(p => Goods.ContainsKey(p.Key) && Goods[p.Key].Storable && p.Value >= 0) && w.Stock.Values.Sum() <= w.Capacity, $"Invalid warehouse: {w.Id}");
         Require(City.Events.All(Events.ContainsKey), "Unknown city event");
+        foreach (var e in Events.Values) ValidateEvent(e);
         foreach(var r in Rules.Values)
         {
             Require(r.Jurisdiction==City.Jurisdiction && r.Goods.All(Goods.ContainsKey) && r.AppliesToMillets.All(Millets.ContainsKey),$"Invalid rule: {r.Id}");
@@ -247,5 +248,35 @@ public sealed class Definitions
             Require(r.Enforcement.Values.All(e=>e.Zumre.Keys.All(Estates.ContainsKey)&&e.SmugglingShare is >=0 and <=1&&e.InspectionRiskWeekly is >=0 and <=1),$"Invalid rule effects: {r.Id}");
         }
         foreach(var g in Goals.Values) Require(g.Buildings.All(Buildings.ContainsKey),$"Invalid goal: {g.Id}");
+    }
+
+    private void ValidateEvent(Events.EventDef e)
+    {
+        void Require(bool valid, string detail)
+        { if (!valid) throw new InvalidDataException($"Event {e.Id}: {detail}"); }
+        Require(double.IsFinite(e.SkipChance) && e.SkipChance is >= 0 and <= 1, "skip_chance must be 0–1");
+        Require(e.Variants.Count == 0 || e.Variants.Count is >= 2 and <= 3, "variants must contain 2–3 entries");
+        Require(e.Variants.All(v => !string.IsNullOrWhiteSpace(v.Text) && double.IsFinite(v.Severity) && v.Severity > 0), "invalid variant text/severity");
+        Require(double.IsFinite(e.MtthMonths) && e.MtthMonths > 0, "invalid mtth_months");
+        Require(e.DateWindow.Length == 0 || (e.DateWindow.Length == 2 && e.DateWindow.All(d => Regex.IsMatch(d, @"^\d{4}-(0[1-9]|1[0-2])$")) && string.CompareOrdinal(e.DateWindow[0], e.DateWindow[1]) <= 0), "invalid date_window");
+        Require(e.Options.Count > 0, "options required");
+        foreach (var c in e.Conditions)
+        {
+            string Str(string key) => c.TryGetProperty(key, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString()! : "";
+            var type = Str("type");
+            var numeric = type is "price_above" or "price_below" or "zumre_above" or "zumre_below" or "treasury_above" or "treasury_below" or "stock_below" or "pop_wealth_below" or "population_above" or "population_below" or "granary_fill_above" or "granary_fill_below" or "frankish_trade_share_above" or "frankish_trade_share_below";
+            Require(numeric || type is "date_in_window" or "season_is" or "flag_set", $"unknown condition {type}");
+            if (numeric)
+            {
+                Require(c.TryGetProperty("value", out var value) && value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number) && double.IsFinite(number), $"{type} needs a finite value");
+                if (type.StartsWith("granary_fill_", StringComparison.Ordinal) || type.StartsWith("frankish_trade_share_", StringComparison.Ordinal))
+                    Require(c.GetProperty("value").GetDouble() is >= 0 and <= 1, $"{type} ratio must be 0–1");
+            }
+            if (type is "price_above" or "price_below" or "stock_below") Require(Goods.ContainsKey(Str("good")), "unknown condition good");
+            if (type is "zumre_above" or "zumre_below") Require(Estates.ContainsKey(Str("zumre")), "unknown condition zumre");
+            if (type == "pop_wealth_below" && Str("profession").Length > 0) Require(Professions.ContainsKey(Str("profession")), "unknown condition profession");
+            if (type == "season_is") Require(Str("season") is "winter" or "spring" or "summer" or "autumn", "invalid season");
+            if (type == "flag_set") Require(Str("flag").Length > 0, "missing flag");
+        }
     }
 }

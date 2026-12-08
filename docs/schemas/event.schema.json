@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Simulation event",
+  "type": "object",
+  "required": ["id", "title", "text", "options"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "title": {"type": "string"},
+    "text": {"type": "string"},
+    "date_window": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"}},
+    "mtth_months": {"type": "number", "exclusiveMinimum": 0, "default": 18},
+    "once": {"type": "boolean", "default": false},
+    "historical": {"type": "boolean", "default": false},
+    "skip_chance": {"type": "number", "minimum": 0, "maximum": 1, "default": 0},
+    "variants": {
+      "type": "array", "minItems": 2, "maxItems": 3,
+      "items": {
+        "type": "object", "required": ["text"], "additionalProperties": false,
+        "properties": {
+          "text": {"type": "string", "minLength": 1},
+          "severity": {"type": "number", "exclusiveMinimum": 0, "default": 1}
+        }
+      }
+    },
+    "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}},
+    "options": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["label", "effects"],
+        "properties": {
+          "label": {"type": "string"},
+          "effects": {"type": "array", "items": {"$ref": "#/$defs/effect"}}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "condition": {
+      "oneOf": [
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "date_in_window"}}},
+        {"type": "object", "required": ["type", "good", "value"], "properties": {"type": {"enum": ["price_above", "price_below", "stock_below"]}, "good": {"type": "string"}, "value": {"type": "number"}}},
+        {"type": "object", "required": ["type", "zumre", "value"], "properties": {"type": {"enum": ["zumre_above", "zumre_below"]}, "zumre": {"type": "string"}, "value": {"type": "number"}}},
+        {"type": "object", "required": ["type", "value"], "properties": {"type": {"enum": ["treasury_above", "treasury_below", "population_above", "population_below", "pop_wealth_below"]}, "value": {"type": "number"}, "profession": {"type": "string"}}},
+        {"type": "object", "required": ["type", "value"], "properties": {"type": {"enum": ["granary_fill_above", "granary_fill_below", "frankish_trade_share_above", "frankish_trade_share_below"]}, "value": {"type": "number", "minimum": 0, "maximum": 1}}},
+        {"type": "object", "required": ["type", "season"], "properties": {"type": {"const": "season_is"}, "season": {"enum": ["winter", "spring", "summer", "autumn"]}}},
+        {"type": "object", "required": ["type", "flag"], "properties": {"type": {"const": "flag_set"}, "flag": {"type": "string", "minLength": 1}}}
+      ]
+    },
+    "effect": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "properties": {
+        "treasury": {"type": "number"},
+        "zumre": {"type": "object", "additionalProperties": {"type": "number"}},
+        "add_pop": {"type": "object", "required": ["profession", "millet", "size", "wealth"], "properties": {"profession": {"type": "string"}, "millet": {"type": "string"}, "size": {"type": "integer", "minimum": 0}, "wealth": {"type": "integer", "minimum": 1, "maximum": 99}}},
+        "remove_pop_pct": {"type": "number", "minimum": 0, "maximum": 1},
+        "destroy_buildings_pct": {"type": "number", "minimum": 0, "maximum": 1},
+        "set_flag": {"type": "string"},
+        "ban_good": {"type": "string"},
+        "modifier": {"type": "object", "required": ["id", "target", "multiplier", "weeks"], "properties": {"id": {"type": "string"}, "target": {"type": "string"}, "multiplier": {"type": "number", "minimum": 0}, "weeks": {"type": "integer", "minimum": 0}}},
+        "route_capacity": {"type": "object", "required": ["route", "multiplier"], "properties": {"route": {"type": "string"}, "multiplier": {"type": "number", "minimum": 0}}}
+      }
+    }
+  }
+}

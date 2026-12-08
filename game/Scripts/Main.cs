@@ -277,7 +277,7 @@ public partial class Main : Control
         crisis=new PanelContainer{ZIndex=20};crisis.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         crisis.Position=Size/2-new Vector2(280,150);crisis.CustomMinimumSize=new(560,300);AddChild(crisis);
         var box=new VBoxContainer();crisis.AddChild(box);box.AddChild(Text("ŞEHİRDE BİR HADİSE",13));box.AddChild(Text(e.Title,26));
-        var body=Text(e.Text);body.AutowrapMode=TextServer.AutowrapMode.WordSmart;body.CustomMinimumSize=new(500,70);box.AddChild(body);
+        var body=Text(Sim.Events.EventEngine.PendingText(state));body.AutowrapMode=TextServer.AutowrapMode.WordSmart;body.CustomMinimumSize=new(500,70);box.AddChild(body);
         for(var i=0;i<e.Options.Count;i++){var chosen=i;box.AddChild(Button(e.Options[i].Label,()=>Act(new("event_option",Value:chosen))));}
     }
 }

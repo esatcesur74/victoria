@@ -9,6 +9,14 @@ public static class CommandHandler
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
         switch (c.Type)
         {
+            case "event_mode":
+                if (s.Week != 0 || s.PendingEvent is not null || s.EventSchedules.Count != 0 ||
+                    c.Choice is not ("historical" or "alternative") || c.Value < 0 || c.Value > 100 || c.Value != Math.Truncate(c.Value))
+                    throw new InvalidOperationException("Event mode and shift (0–100 years) must be selected before play.");
+                s.EventMode = c.Choice; s.HistoricalShiftYears = (int)c.Value;
+                EventEngine.PrepareSchedules(s);
+                Politics.GovernanceSystem.Checkpoint(s);
+                break;
             case "enforcement":
                 if(!s.Defs.Rules.TryGetValue(c.Target,out var rule)||!rule.Enforcement.ContainsKey(c.Choice))throw new InvalidOperationException("Geçersiz uygulama sıkılığı.");
                 s.Enforcement[c.Target]=c.Choice;break;
