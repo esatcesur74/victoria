@@ -19,11 +19,12 @@ public sealed class RuleSystem : ISimSystem
         // the entire accumulated hazard every month would multiply the risk.
         if((s.Week+1)%52==0 && s.Random.NextDouble()<s.InspectionRisk)
         {
-            s.Reputation=Math.Clamp(s.Reputation-12,0,100);
+            // Provisional bounded penalties allow recovery after settled findings.
+            s.Reputation=Math.Clamp(s.Reputation-4,0,100);
             s.InspectionFindings++;
-            s.Reputation = Math.Max(0, s.Reputation - 4 * (s.InspectionFindings - 1));
-            s.InspectionRestitution += 2000 * s.InspectionFindings + s.LastTaxableRevenue * .05;
-            s.InspectionProbationUntil = s.Week + 156;
+            s.Reputation = Math.Max(0, s.Reputation - Math.Min(2, s.InspectionFindings - 1));
+            s.InspectionRestitution += 1000 * Math.Min(3, s.InspectionFindings) + s.LastTaxableRevenue * .025;
+            s.InspectionProbationUntil = s.Week + 26;
             s.InspectionRisk*=.25;
             s.Flags.Add("inspection_report");s.Notify("Müfettiş raporu: gevşek uygulamalar itibarınızı düşürdü.");
         }

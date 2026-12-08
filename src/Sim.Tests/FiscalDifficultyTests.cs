@@ -14,19 +14,19 @@ public class FiscalDifficultyTests
         var s = SimulationTests.City(); s.Week = 45 * 52 + 51; s.Treasury = 100000; s.TaxableRevenueYear = 10000;
         s.Pops.Clear(); s.Pops.Add(new() { Size = 1000 });
         s.Warehouses.Clear();
-        s.Warehouses.Add(new() { OwnerId = "state", Stock = new() { ["wheat"] = 100 }, ProducerLots = [new() { GoodId = "wheat", Quantity = 40 }] });
+        s.Warehouses.Add(new() { OwnerId = "state", Stock = new() { ["wheat"] = 70 }, ProducerLots = [new() { GoodId = "wheat", Quantity = 40 }] });
         FiscalObligations.CloseYear(s);
         Assert.Equal(40, s.Warehouses[0].Stock["wheat"]);
-        Assert.Equal(100000 - 5500 - 1500 - 40 * 6, s.Treasury);
+        Assert.Equal(100000 - 1000 - 500 - 20 * 6, s.Treasury);
     }
 
     [Fact]
     public void PostponedRemittanceIsDueAlongsideFollowingYearDemand()
     {
         var s = SimulationTests.City(); s.Treasury = 100000; s.PostponeRemittance = true; s.TaxableRevenueYear = 10000;
-        FiscalObligations.CloseYear(s); Assert.Equal(100000, s.Treasury); Assert.Equal(5500, s.DeferredRemittance);
+        FiscalObligations.CloseYear(s); Assert.Equal(100000, s.Treasury); Assert.Equal(1000, s.DeferredRemittance);
         s.TaxableRevenueYear = 10000; FiscalObligations.CloseYear(s);
-        Assert.Equal(89000, s.Treasury); Assert.Equal(0, s.DeferredRemittance);
+        Assert.Equal(98000, s.Treasury); Assert.Equal(0, s.DeferredRemittance);
     }
 
     [Fact]
@@ -34,7 +34,7 @@ public class FiscalDifficultyTests
     {
         var s = SimulationTests.City(); s.TaxableRevenueYear = 20000; s.Week = 51;
         new TaxSystem().Step(s);
-        Assert.True(s.Policies.AnnualRemittance >= 11000);
+        Assert.Equal((long)Math.Ceiling(s.LastTaxableRevenue * .10), s.Policies.AnnualRemittance);
         Assert.Equal(0, s.TaxableRevenueYear);
     }
 

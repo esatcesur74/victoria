@@ -1,5 +1,7 @@
 # Strategy path balance report
 
+Current tuning round: see [Two-step tuning round](#two-step-tuning-round) below. The earlier sections are historical measurements of different revisions. The current acceptance band is 40–80% survival for every path and a best/worst median score ratio no greater than 1.5.
+
 Target (report only): every path should reach at least 50% survival to 1700, and no path should score more than 2× another. No economy, dismissal threshold, event content or balance parameters were tuned to meet this target.
 
 Measured on 2026-12-08, Release CLI, full İzmir scenario, historical event mode, seeds 1–20, 100 years (5,200 weeks) per seed. All 80 runs executed successfully through the installed .NET host on this machine; the previously documented Smart App Control block did not occur. Godot fallback was unnecessary. Each path passed all existing CLI price, population, treasury and completion diagnostics.
@@ -109,3 +111,62 @@ Targets: survival 40–80% is missed by all four paths (0/20 each). Best/worst m
 Evidence: per-seed summaries are in docs/balance-fixes/package3/{grain,trade,craft,smuggler}.csv; terminal median levels and occupied jobs are in building-mix.csv. Detailed accounts and annual files remain under ignored reports/package3/{policy}/. The CI matrix remains available once the changes can be pushed.
 
 Repository delivery is blocked: the sandbox denies .git/index.lock creation and the elevated commit/push request was rejected. No package commit was created, no push succeeded, and CI has not run these changes. The working branch remains balance/fixes-v1. Main, merges and pull requests were not touched.
+
+## Two-step tuning round
+
+Measured on 2026-12-08 on branch balance/fixes-v1, starting at 74f385a. Hard cap: two parameter changes, each followed by all four historical policies, seeds 1–20, requested horizon 100 years. No dismissal threshold, policy behavior, random sampling or scoring formula changed. All coefficients below are provisional simulation assumptions for Ottoman Izmir around 1600, with monetary obligations in akçe; they are not estimates of historical fiscal rates.
+
+### Baseline diagnosis
+
+Retained package-3 terminal states and summaries provide all 80 baseline observations. A fresh grain baseline batch reproduced its summary byte for byte. The only direct dismissal triggers are reputation below 10 and reputation below 30 at a three-year review. Remittance shortfalls, arrears, findings and levies affect reputation and fiscal capacity rather than directly dismissing an administration. The following terminal medians identify the observed burdens, not isolated causal treatment effects.
+
+| Path | Immediate / review dismissals | Dismissal weeks (range; median) | Median findings | Median consecutive missed remittances | Median payroll arrears (akçe) | Median deferred remittance (akçe) | Observed dominant burden |
+|---|---:|---|---:|---:|---:|---:|---|
+| grain | 5 / 15 | 780–884; 780 (1615) | 0 | 3 | 38955 | 111978 | Remittance shortfall plus payroll arrears; recovery blocked |
+| trade | 9 / 11 | 1092–1248; 1092 (1621) | 0 | 7 | 0 | 305766 | Remittance shortfall and carried debt |
+| craft | 12 / 8 | 936–1092; 1092 (1621) | 0 | 7 | 0 | 325437.5 | Remittance shortfall; some seeds also have payroll arrears |
+| smuggler | 7 / 13 | 260–624; 442 (1608.5) | 3 | 0 | 0 | 0 | Escalating inspection penalties and blocked recovery |
+
+War levies do not explain any baseline dismissal: all occur before 1645, the first war window. Inspection findings are zero for grain, trade and craft; missed remittances and arrears are zero for smuggler. Payroll arrears also depress estates, causing quarterly complaint penalties. Successful provisioning and remittance can restore reputation only after arrears, restitution and probation clear. Other event and estate effects remain active; terminal ledgers alone do not allocate every lost reputation point to a cause.
+
+### Step 1
+
+Ordinary remittance share 55% → 30%, retaining the 500 akçe floor. Inspection base penalty 12 → 6, repeat increment 4 → 2 with at most two increments, restitution 2000 × lifetime findings + 5% revenue → 1000 × min(3, findings) + 2.5% revenue, and probation 156 → 26 weeks. Restitution remains cumulative and recovery still requires settlement. War levies and payroll sanctions were unchanged in this step.
+
+| Path | Survival % | Median score | Top value-added good | Median final population | Median treasury (akçe) |
+|---|---:|---:|---|---:|---:|
+| grain | 0 | 16435 | wheat (20/20) | 2891 | 2216 |
+| trade | 0 | 18279.5 | wheat (20/20) | 2401 | 60252 |
+| craft | 0 | 17473 | wheat (20/20) | 2406 | 29943 |
+| smuggler | 0 | 18786 | wheat (20/20) | 2406.5 | 117116 |
+
+All paths remain at 0% survival. Median dismissal weeks rise to 1092 / 2028 / 1690 / 1404 (grain / trade / craft / smuggler). Best/worst median score ratio is 18786 / 16435 = 1.1430. The survival target is missed. Detailed per-seed ledgers and summaries are retained under balance-tuning/step1/.
+
+### Step 2
+
+Ordinary remittance share 30% → 10%; war cash levy 15% → 5% of assessed annual receipts and grain demand 0.1 → 0.05 units per person. Inspection base penalty 6 → 4 and repeat increment 2 → 1 (still at most two increments); restitution and probation retain step-1 settings. Payroll review penalty changes from min(20, 5 + arrears/1000) to min(10, 2 + arrears/2000); estate grievance changes from min(35, 5 + arrears/500) to min(20, 2 + arrears/1000). Unpaid wages remain payable in full and still block recovery. These changes test remaining fiscal pressure and the long-run inspection loss/recovery imbalance.
+
+| Path | Survival % | Median score | Top value-added good | Median final population | Median treasury (akçe) |
+|---|---:|---:|---|---:|---:|
+| grain | 0 | 16369 | wheat (20/20) | 2706.5 | 2128 |
+| trade | 100 | 30027.5 | wheat (20/20) | 2351 | 294467.5 |
+| craft | 40 | 20811 | wheat (20/20) | 2356.5 | 17856.5 |
+| smuggler | 95 | 27513 | wheat (20/20) | 2352.5 | 348793.5 |
+
+Final assessment: only craft meets the 40–80% survival band. Grain remains below it, while trade and smuggler exceed it. Best/worst median score = 30027.5 / 16369 = 1.8344, exceeding 1.5. The combined target is not met. Stop after two tuning steps as required; no further parameter change was made. Wheat remains the value-added winner in every seed, an observed lack of path separation rather than a new acceptance criterion for this round.
+
+Final dismissal evidence: grain has 9 immediate and 11 review dismissals in weeks 1404–1820 (median 1716, year 1633), with median payroll arrears 82412.3 akçe, five consecutive missed remittances and deferred demand 26328.5 akçe. Craft has 7 immediate and 5 review dismissals in weeks 3692–4992 (median 4732 among its 12 dismissals), median five missed remittances and deferred demand 63598 akçe. Trade has no dismissals. Smuggler's sole dismissal is a review at week 4836 (1693), with 48 findings and no remittance or payroll arrears. War and earthquake years are now reached by several paths; these terminal observations do not isolate their marginal effects.
+
+Verification: Release solution build succeeded with zero warnings/errors; all 142 tests passed locally. Fiscal expectations retain producer-owned grain protection, cash purchase of uncovered war demand, deferred obligations and assessed-revenue accounting; annual inspection sampling remains unchanged. Updated fiscal/audit expectations failed against the preceding coefficients before implementation. The original grain baseline and its fresh reproduction have byte-identical balance.csv files. Every retained path summary has 20 unique seeds. No execution block required a settings change. No commit or push was run.
+### Evidence and reproduction
+
+Each table uses all 20 terminal states, including early dismissals; medians are not common-year economic comparisons. Survival means reached_1700 is true. The top good is the modal per-seed winner by cumulative local value added, with its count in parentheses. Median score ratio is the largest path median divided by the smallest. Seed-level CSVs are in balance-tuning/{baseline,step1,step2}/; dismissals.csv records English triggers and terminal fiscal burdens. Full annual series, producer accounts, building mixes, failed saves and console logs remain under ignored reports/tuning-step{1,2}/{policy}/ and reports/tuning-step{1,2}-{policy}.log. Baseline full evidence remains under reports/package3/{policy}/.
+
+Run from the repository root with the locally installed host:
+
+```powershell
+./.tools/dotnet/dotnet.exe build src/Sim.Cli -c Release --no-restore
+./.tools/dotnet/dotnet.exe src/Sim.Cli/bin/Release/net8.0/sim-cli.dll balance --years 100 --seeds 20 --seed 1 --policy grain --event-mode historical --output reports/recheck/grain
+```
+
+Repeat the balance command for trade, craft and smuggler with separate output directories. The command is the built sim-cli balance entry point. Its nonzero exit for a batch containing early dismissal reflects the existing requested-horizon completion diagnostic; it does not mean execution was blocked. No Windows setting was changed. The final retained coefficients are step 2; step-1 coefficients above are required to reproduce that intermediate measurement.

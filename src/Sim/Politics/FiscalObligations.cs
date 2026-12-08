@@ -20,7 +20,7 @@ public static class FiscalObligations
     public static void CloseYear(SimState s)
     {
         s.LastTaxableRevenue = s.TaxableRevenueYear;
-        s.Policies.AnnualRemittance = Math.Max(500, (long)Math.Ceiling(s.TaxableRevenueYear * .55));
+        s.Policies.AnnualRemittance = Math.Max(500, (long)Math.Ceiling(s.TaxableRevenueYear * .10));
         var ordinary = (long)Math.Ceiling(s.Policies.AnnualRemittance * (1 - s.RemittanceRelief));
         var due = ordinary + s.DeferredRemittance;
         s.DeferredRemittance = s.PostponeRemittance ? ordinary : 0;
@@ -28,8 +28,8 @@ public static class FiscalObligations
         if (Wartime(s.Year))
         {
             // Avarız is cash; nüzul purchases grain from available public stocks first.
-            due += (long)Math.Ceiling(s.LastTaxableRevenue * .15);
-            var grainDemand = s.Population * .1;
+            due += (long)Math.Ceiling(s.LastTaxableRevenue * .05);
+            var grainDemand = s.Population * .05;
             double delivered = 0;
             foreach (var w in s.Warehouses)
             foreach (var good in new[] { "wheat", "barley" })

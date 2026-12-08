@@ -40,7 +40,8 @@ public sealed class GovernanceSystem : ISimSystem
         if(s.Reputation<10){Dismiss(s,"İtibar 10'un altına düştü; derhal azledildiniz.");return;}
         if((s.Week+1)%156==0)
         {
-            if (s.PublicPayrollArrears >= 1) s.Reputation = Math.Max(0, s.Reputation - Math.Min(20, 5 + s.PublicPayrollArrears / 1000));
+            // Provisional arrears sanction; unpaid wages still block recovery.
+            if (s.PublicPayrollArrears >= 1) s.Reputation = Math.Max(0, s.Reputation - Math.Min(10, 2 + s.PublicPayrollArrears / 2000));
             if(s.Reputation<30){Dismiss(s,"Üç yıllık değerlendirme: itibar 30'un altında; azledildiniz.");return;}
             s.LastReviewWeek=s.Week+1;s.Notify("Üç yıllık değerlendirme: göreviniz yenilendi.");
         }

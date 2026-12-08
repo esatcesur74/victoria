@@ -11,7 +11,8 @@ public sealed class EstateSystem : ISimSystem
             var d = s.Defs.Estates[id];
             estate.Power = d.InstitutionalPower + s.Pops.Sum(p => p.Size * p.Wealth * s.Defs.Professions[p.Profession].ZumreWeights.GetValueOrDefault(id));
             var target = 60 + estate.EventOpinion;
-            if (s.PublicPayrollArrears >= 1) target -= Math.Min(35, 5 + s.PublicPayrollArrears / 500);
+            // Provisional payroll grievance, capped separately from review sanctions.
+            if (s.PublicPayrollArrears >= 1) target -= Math.Min(20, 2 + s.PublicPayrollArrears / 1000);
             target += s.Defs.Rules.Keys.Sum(rule=>RuleSystem.Settings(s,rule).Zumre.GetValueOrDefault(id));
             target += d.Likes.Count(l => Condition(s, l)) * 8;
             target -= d.Dislikes.Count(l => Condition(s, l)) * 8;
