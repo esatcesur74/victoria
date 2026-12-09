@@ -41,6 +41,7 @@ public sealed class SimState
     public string EndReason { get; set; } = "";
     public bool Paused { get; set; } = true;
     public SimRandom Random { get; set; } = new(1);
+    public ulong DroughtSeed { get; set; } = 1;
     public Features Features { get; set; } = new();
     public Policies Policies { get; set; } = new();
     public List<Pop> Pops { get; set; } = [];
@@ -98,7 +99,7 @@ public sealed class SimState
             Pops = city.Pops, Buildings = city.Buildings, Owners = city.Owners,
             Warehouses = city.Warehouses, Routes = city.Routes, Ships = city.Ships,
             Policies = new() { AnnualRemittance = city.AnnualRemittance },
-            Random = new(seed), Features = features ?? new()
+            Random = new(seed), DroughtSeed = seed, Features = features ?? new()
         };
         foreach (var g in defs.Goods.Values) s.Market[g.Id] = new() { Price = g.BasePrice, FreePrice = g.BasePrice };
         foreach (var e in defs.Estates.Keys) s.Estates[e] = new() { Id = e };

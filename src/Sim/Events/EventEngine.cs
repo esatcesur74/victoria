@@ -34,13 +34,16 @@ public sealed class EventEngine : ISimSystem
         {
             var e = s.Defs.Events[id];
             if (s.EventMode == "alternative" && s.EventSchedules.TryGetValue(id, out var schedule) && schedule.Skipped) continue;
+            if (id == "drought" && s.WeekOfYear != 15) continue;
             if (e.Once && s.EventLastWeek.ContainsKey(id)) continue;
             if (s.EventLastWeek.TryGetValue(id, out var last) && s.Week - last < 52) continue;
             if (!InWindow(s, e) || !e.Conditions.All(c => Evaluate(s, e, c))) continue;
-            var probability = e.Historical ? 1 : 1 - Math.Exp(-1 / Math.Max(.01, e.MtthMonths));
-            if (s.Random.NextDouble() >= probability) continue;
+            var probability = id == "drought" ? 1 - Math.Exp(-12 / e.MtthMonths) : e.Historical ? 1 : 1 - Math.Exp(-1 / Math.Max(.01, e.MtthMonths));
+            // Annual climate draws do not advance economic or legacy event randomness.
+            var random = id == "drought" ? new SimRandom(unchecked(s.DroughtSeed * 0x9e3779b97f4a7c15UL + (ulong)s.Year)) : s.Random;
+            if (random.NextDouble() >= probability) continue;
             s.PendingEvent = id;
-            s.PendingEventVariant = e.Variants.Count == 0 ? null : (int)(s.Random.NextDouble() * e.Variants.Count);
+            s.PendingEventVariant = e.Variants.Count == 0 ? null : (int)(random.NextDouble() * e.Variants.Count);
             s.EventLastWeek[id] = s.Week;
             s.Paused = true;
             s.Notify(e.Title);
@@ -104,9 +107,10 @@ public sealed class EventEngine : ISimSystem
         var e = s.Defs.Events[s.PendingEvent];
         if (option < 0 || option >= e.Options.Count) throw new ArgumentOutOfRangeException(nameof(option));
         var severity = s.PendingEventVariant is int index ? e.Variants[index].Severity : 1;
-        foreach (var effect in e.Options[option].Effects) Apply(s, effect, severity);
+        if (e.Id == "drought") ResolveDrought(s, option, severity);
+        else foreach (var effect in e.Options[option].Effects) Apply(s, effect, severity);
         if(e.Id=="plague"){s.PlagueRecoveryUntil=s.Week+52;s.PlagueYearSupplied=true;}
-        if (e.Id is "plague" or "bad_harvest" or "izmir_earthquake") s.DisasterReliefUntil = s.Week + 52;
+        if (e.Id is "plague" or "bad_harvest" or "drought" or "izmir_earthquake") s.DisasterReliefUntil = s.Week + 52;
         if (e.Id == "izmir_earthquake")
         {
             s.RebuildingUntil = s.Week + 260;
@@ -116,6 +120,56 @@ public sealed class EventEngine : ISimSystem
         s.PendingEvent = null;
         s.PendingEventVariant = null;
         // Resolving a crisis leaves the game paused; the player chooses when to resume.
+    }
+
+    private static void ResolveDrought(SimState s, int option, double severity)
+    {
+        // Weekly recipe values avoid seasonal output zeros and measure diversification.
+        var jobs = s.Buildings.Where(b => b.ConstructionWeeks == 0)
+            .Select(b => (Building: b, Jobs: s.Defs.Buildings[b.DefId].Workforce.Values.Sum() * b.Level)).ToArray();
+        var grainJobs = jobs.Where(x => x.Building.MethodId.Length > 0 &&
+            s.Defs.Methods[x.Building.MethodId].Outputs.Keys.Any(g => g is "wheat" or "barley")).Sum(x => x.Jobs);
+        var output = jobs.Where(x => x.Building.MethodId.Length > 0)
+            .SelectMany(x => s.Defs.Methods[x.Building.MethodId].Outputs.Select(o =>
+                (Good: o.Key, Value: o.Value * x.Building.Level * s.Defs.Goods[o.Key].BasePrice))).ToArray();
+        var dependence = output.Where(o => o.Good is "wheat" or "barley").Sum(o => o.Value) / Math.Max(1, output.Sum(o => o.Value));
+        var loss = Math.Clamp((.02 + 1.5 * dependence * dependence) * severity, 0, .95);
+        var harvest = s.Week + (25 - s.WeekOfYear + 52) % 52;
+        foreach (var grain in new[] { "wheat", "barley" })
+        {
+            s.Modifiers.RemoveAll(m => m.Id == $"drought_harvest_{grain}" || m.Id == $"drought_price_{grain}");
+            s.Modifiers.Add(new() { Id = $"drought_harvest_{grain}", Target = $"harvest:{grain}", Multiplier = 1 - loss, ExpiresWeek = harvest + 1 });
+            s.Modifiers.Add(new() { Id = $"drought_price_{grain}", Target = $"price:{grain}", Multiplier = 1 + loss * .8, ExpiresWeek = harvest + 14 });
+        }
+        var burden = (300 + grainJobs * 120 * dependence * dependence) * severity;
+        if (option == 0)
+        {
+            var stock = s.Warehouses.Where(w => Economy.WarehouseSystem.Operational(s, w))
+                .Sum(w => w.Stock.GetValueOrDefault("wheat") + w.Stock.GetValueOrDefault("barley"));
+            s.AddTreasury(-burden);
+            foreach (var w in s.Warehouses)
+                foreach (var grain in new[] { "wheat", "barley" })
+                    w.SellOrders[grain] = Math.Max(w.SellOrders.GetValueOrDefault(grain), w.Stock.GetValueOrDefault(grain) / 13);
+            if (stock < grainJobs * 2)
+            {
+                s.Reputation = Math.Max(0, s.Reputation - 4 * dependence * severity);
+                s.Estates["koyluler"].EventOpinion -= 6 * dependence * severity;
+            }
+        }
+        else if (option == 1)
+        {
+            s.AddTreasury(-burden * 1.5);
+            var route = s.Routes.FirstOrDefault(r => Trade.TradeSystem.IsOpen(s, r)) ?? s.Routes.First();
+            s.Cargoes.Add(new() { RouteId = route.Id, OwnerId = "state", GoodId = "wheat", Quantity = 100 + grainJobs * 2, ArrivalWeek = s.Week + 4 });
+        }
+        else
+        {
+            s.AddTreasury(-burden * .25);
+            s.Reputation = Math.Max(0, s.Reputation - 2 * dependence * severity);
+            s.DisasterReliefUntil = s.Week + 52;
+            var route = s.Routes.FirstOrDefault(r => Trade.TradeSystem.IsOpen(s, r)) ?? s.Routes.First();
+            s.Cargoes.Add(new() { RouteId = route.Id, OwnerId = "state", GoodId = "wheat", Quantity = 100 + grainJobs, ArrivalWeek = s.Week + 13 });
+        }
     }
 
     public static void Apply(SimState s, JsonElement effect, double severity = 1)

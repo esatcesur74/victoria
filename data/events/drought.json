@@ -1,0 +1,30 @@
+{
+  "conditions": [
+    {
+      "type": "season_is",
+      "season": "spring"
+    }
+  ],
+  "id": "drought",
+  "title": "Kuraklık ve kıtlık",
+  "text": "Yağmurlar kesildi; ova ekinleri kavruldu. Hububat darlığı kapıdadır. Ambar eminleri iaşe için fermanınızı bekler.",
+  "date_window": [
+    "1600-01",
+    "1700-12"
+  ],
+  "mtth_months": 48,
+  "options": [
+    {
+      "label": "Ambarları aç, zahireyi halka arz et",
+      "effects": []
+    },
+    {
+      "label": "Tüccardan zahire satın al",
+      "effects": []
+    },
+    {
+      "label": "Dersaadet’ten iaşe yardımı dile",
+      "effects": []
+    }
+  ]
+}

@@ -13,3 +13,11 @@ An optional `variants` array has two or three objects such as `{"text":"A severe
 CLI example: `dotnet run -c Release --project src/Sim.Cli -- run --years 100 --policy trade --event-mode alternative --event-shift-years 10`. Loading a save retains its event settings; CLI event-setting overrides with `--load` are rejected. Event history mode is separate from the existing normal/iron retry setting. The Godot event card renders the saved variant text.
 
 Save envelope version 2 persists event mode, N, one-time schedules and pending variant index, alongside RNG state. Version 1 migrates using historical defaults without consuming randomness. Review checkpoints also retain these fields.
+
+## Round 8
+
+The new drought event draws once in spring (week index 15), before grain harvest (25), in historical and alternative modes. Annual probability is 1-exp(-12/48), approximately 22.12%. Saved DroughtSeed and year determine the draw without advancing legacy/economic randomness. A pending earlier crisis skips that year's draw.
+
+Exposure is wheat/barley base-price recipe output value divided by all completed-building recipe output value, avoiding seasonal zeros. Crop damage is 0.02 + 1.5 * exposure squared (maximum 95%); provisioning costs scale with grain farm jobs and exposure squared. Grain harvest damage expires after the next harvest; the bounded price shock expires thirteen weeks later. Original bad_harvest effects stack independently; other crops are unaffected.
+
+Turkish choices open stocked granaries, buy imports (four-week arrival), or petition Istanbul (thirteen-week arrival, lower expense, reputation cost). Insufficient granary stocks cause peasant unrest and reputation loss. Existing cargo settlement and disaster relief apply. Save version 5 remains supported: older saves default the climate seed to 1, with explicit content/checkpoint migration.

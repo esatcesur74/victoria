@@ -310,3 +310,20 @@ Median score ratio: 1.3067, within 1.5. Grain misses both 55-60% and accepted 50
 Evidence: [step 1](balance-tuning/round7-step1/summary.md), [step 2](balance-tuning/round7-step2/summary.md), [step 3](balance-tuning/round7-step3/summary.md), [final step 4](balance-tuning/round7-step4/summary.md). Grain ran each step; all four paths ran in step 4 (140 runs total). Summaries, per-seed tables, building mixes and assessments are retained; reproduce with node reports/round7-summary.cjs N grain for steps 1-3, or N=4 without the policy argument. Full outputs: reports/round7-stepN/<policy>/.
 
 Release builds: zero warnings/errors. Final Release tests: 174 passed, 0 failed, including migration, replay, reserve boundaries, unchanged random draws and emergency ceiling coverage. Tithe and bread-ceiling regressions failed before their changes and passed afterwards. Data/save schema, dismissal thresholds, scoring, RNG and game/ unchanged. No directory deletion, commit, push, branch creation or system-setting change.
+
+## Round 8
+
+Added a seeded annual drought crisis with exposure based on wheat/barley recipe output value share. Granary support, purchased imports and Istanbul relief use existing markets/cargo and fiscal relief. Four measured steps tried annual harvest replacement, lower severity, output-based exposure, then a separate climate draw preserving the original summer harvest event. Final annual risk is 22.12%; crop loss is 0.02 + 1.5 * exposure squared and granary expense is 300 + 120 * grain farm jobs * exposure squared.
+
+| Path | Survival % | Median score | Top good |
+|---|---:|---:|---|
+| grain | 75 | 27386.5 | wheat (20/20) |
+| trade | 45 | 21476 | wheat (12/20; cloth 8/20) |
+| craft | 55 | 24482 | cloth (10/20; tied with wheat) |
+| smuggler | 35 | 20955 | wheat (18/20) |
+
+Ratio 1.3069 meets <=1.5. Craft and smuggler meet survival bands; craft has joint cloth leadership. Grain misses 55-60% and accepted 50-65%; trade misses 50-60% and trade-good leadership >=11/20. The combined target remains unmet at the four-step cap. Economic responses and changed event timing did not yield a smooth grain survival reduction.
+
+Evidence: [step 1](balance-tuning/round8-step1/summary.md), [step 2](balance-tuning/round8-step2/summary.md), [step 3](balance-tuning/round8-step3/summary.md), [final step 4](balance-tuning/round8-step4/summary.md), with assessments, per-seed tables and building mixes. All four historical paths ran seeds 1-20 for 100 requested years after each Release build: 320 runs. Full outputs remain in reports/round8-stepN/<policy>; reproduce summaries with node reports/round8-summary.cjs N. Survival is reached_1700; score medians include dismissals.
+
+Final Release tests: 185 passed, zero failed. Explicit migration retains previous content and checkpoints; climate seed defaults to 1 for older saves. Dismissal thresholds and scoring are unchanged.

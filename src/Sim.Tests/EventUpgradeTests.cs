@@ -174,10 +174,10 @@ public class EventUpgradeTests
     }
 
     [Fact]
-    public void AllNineLegacyEventsRemainUnchangedInHistoricalMode()
+    public void AllNineEventsRemainResolvableInHistoricalMode()
     {
-        var d = SimulationTests.Data(); Assert.Equal(9, d.Events.Count);
-        foreach (var e in d.Events.Values)
+        var d = SimulationTests.Data(); Assert.Equal(10, d.Events.Count);
+        foreach (var e in d.Events.Values.Where(e => e.Id != "drought"))
         {
             var s = SimState.Create(d); s.Defs.City.Events = [e.Id];
             var year = int.Parse(e.DateWindow[0][..4]); s.Week = (year - s.StartYear) * 52 + 3;
@@ -204,14 +204,14 @@ public class EventUpgradeTests
     {
         var s = SimulationTests.City();
         var node = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(s, Definitions.Json))!;
-        foreach (var name in new[] { "event_mode", "historical_shift_years", "event_schedules", "pending_event_variant" }) node.AsObject().Remove(name);
+        foreach (var name in new[] { "event_mode", "historical_shift_years", "event_schedules", "pending_event_variant", "drought_seed" }) node.AsObject().Remove(name);
         var path = Path.Combine(AppContext.BaseDirectory, Guid.NewGuid() + ".json");
         try
         {
             File.WriteAllText(path, "{\"version\":1,\"state\":" + node.ToJsonString() + "}");
             var restored = SaveGame.Read(s.Defs, path);
             Assert.Equal("historical", restored.EventMode); Assert.Empty(restored.EventSchedules);
-            Assert.Null(restored.PendingEventVariant); Assert.Equal(s.Random.State, restored.Random.State);
+            Assert.Null(restored.PendingEventVariant); Assert.Equal(1UL, restored.DroughtSeed); Assert.Equal(s.Random.State, restored.Random.State);
         }
         finally { File.Delete(path); }
     }

@@ -7,8 +7,8 @@ public sealed class PriceSystem : ISimSystem
     {
         foreach (var (id, m) in s.Market)
         {
-            var basis = s.Defs.Goods[id].BasePrice;
-            m.FreePrice = Pricing.Smooth(m.Price, Pricing.Target(basis, m.Buy, m.Sell));
+            var basis = s.Defs.Goods[id].BasePrice * s.Multiplier($"price:{id}");
+            m.FreePrice = Pricing.Smooth(m.Price, Math.Clamp(Pricing.Target(basis, m.Buy, m.Sell), s.Defs.Goods[id].BasePrice * .25, s.Defs.Goods[id].BasePrice * 1.75));
             m.Price = m.FreePrice;
             m.BlackMarket = 0;
             var legalSell = m.Sell;
