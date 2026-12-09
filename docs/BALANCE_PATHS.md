@@ -259,3 +259,20 @@ Trade textile profitability accompanies an upper-band survival overshoot. Craft 
 Step evidence: [step 1](balance-tuning/round4-step1/summary.md), [step 2](balance-tuning/round4-step2/summary.md), [step 3](balance-tuning/round4-step3/summary.md), [final step 4](balance-tuning/round4-step4/summary.md). Each directory includes four per-seed CSVs, building-mix.csv and assessment.md documenting settings and outcomes. Full local outputs are under reports/round4-step{1,2,3,4}/{policy}/. Reproduce summaries with node reports/round4-summary.cjs N, and batches with the round-4 brief command using the corresponding output directory.
 
 Save schema remains version 5. The exact round-3 fingerprint and previously supported older catalogues migrate into the exact final fingerprint, including review checkpoints; unknown content remains rejected. Policy regressions failed before implementation and passed afterwards. Final dotnet test Victoria.sln -c Release: 152 passed, 0 failed; Release build: zero warnings/errors. Dismissal thresholds, scoring, RNG, in-game Turkish strings and game/ are unchanged. No commit, push, branch creation or system-setting change.
+
+## Round 5
+
+From a2b2daf on balance/fixes-v1, strict treaty-customs office cost increased from 40 to 77 akce/week. Only trade selects this enforcement setting. Step 1 used 250 (5% trade survival); the requested resume replaced step 2 at the midpoint 145 (25% survival), then step 3 used 77 (55% survival). Inherited 75/80 observations informed the final coefficient; the resumed outputs replace those directories. Treaty tariff rates are unchanged; office costs are provisional calibration values.
+
+| Path | Survival % | Median score | Top good (count) |
+|---|---:|---:|---|
+| grain | 75 | 27999 | wheat (20/20) |
+| trade | 55 | 24701 | cloth (11/20) |
+| craft | 50 | 23612.5 | cloth (10/20) |
+| smuggler | 20 | 21371.5 | wheat (16/20) |
+
+Median score ratio: 1.3101. All round-5 targets met: trade survival 45-55%, trade export-good leadership at least 11/20, grain/craft survival 40-80%, score ratio at most 1.5, and smuggler survival at least 20%. Cloth is an eligible export on three routes. All nine non-trade balance tables match round 4 exactly. Survival uses reached_1700; terminal score medians include early dismissals.
+
+Evidence: [step 1](balance-tuning/round5-step1/summary.md), [resumed step 2](balance-tuning/round5-step2/summary.md), [final step 3](balance-tuning/round5-step3/summary.md). Each has four seed tables, building-mix.csv and assessment.md. Full outputs are under reports/round5-stepN/<policy>/, logs at reports/round5-stepN-<policy>.log; reproduce summaries with node reports/round5-summary.cjs N. Every batch contains exactly seeds 1-20, historical mode, 100 years requested. Stop at step 3.
+
+Save schema remains version 5; round-4 and previously supported catalogues migrate to the exact final fingerprint, including review checkpoints. Unknown content remains rejected. Final Release tests: 157 passed, zero failed; Release build: zero warnings/errors. Read-only review found no correctness issues. Dismissal thresholds, scoring, random draws and Turkish display strings are unchanged. No commit, push, branch creation, game-file change or system-setting change.
