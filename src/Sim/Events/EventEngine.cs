@@ -125,7 +125,11 @@ public sealed class EventEngine : ISimSystem
             var v = p.Value;
             switch (p.Name)
             {
-                case "treasury": s.AddTreasury(v.GetDouble() * severity); break;
+                case "treasury":
+                    var amount = v.GetDouble() * severity;
+                    if (amount < 0) Politics.FiscalObligations.Pay(s, "event", -amount);
+                    else s.AddTreasury(amount);
+                    break;
                 case "zumre":
                     foreach (var estate in v.EnumerateObject()) s.Estates[estate.Name].EventOpinion += estate.Value.GetDouble() * severity;
                     break;
@@ -178,6 +182,11 @@ public sealed class EventEngine : ISimSystem
                         b.Level -= loss;
                         if (b.Level <= 0)
                         {
+                            var owner = s.Owners.First(o => o.Id == b.OwnerId);
+                            owner.MoneyRemainder += b.MoneyRemainder;
+                            var whole = checked((long)Math.Truncate(owner.MoneyRemainder));
+                            owner.Cash = checked(owner.Cash + b.Cash + whole);
+                            owner.MoneyRemainder -= whole;
                             s.Buildings.Remove(b);
                             s.Warehouses.RemoveAll(w => w.BuildingId == b.Id);
                         }

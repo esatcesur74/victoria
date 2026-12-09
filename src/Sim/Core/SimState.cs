@@ -27,6 +27,8 @@ public sealed class SimState
     public double TaxableRevenueYear { get; set; }
     public double LastTaxableRevenue { get; set; }
     public double PublicPayrollArrears { get; set; }
+    public Dictionary<string, double> ObligationArrears { get; set; } = [];
+    [JsonIgnore] public double PublicArrears => PublicPayrollArrears + ObligationArrears.Values.Sum();
     public Dictionary<string, double> PayrollArrearsByJob { get; set; } = [];
     public int InspectionFindings { get; set; }
     public double InspectionRestitution { get; set; }

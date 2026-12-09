@@ -28,6 +28,7 @@ public sealed class Building
 
 public sealed class Owner
 {
+    public double MoneyRemainder { get; set; }
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public string Type { get; set; } = "merchant";

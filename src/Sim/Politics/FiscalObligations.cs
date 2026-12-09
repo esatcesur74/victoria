@@ -8,13 +8,33 @@ public static class FiscalObligations
     public static bool Wartime(int year) => year is >= 1645 and <= 1669 or >= 1683 and <= 1699;
     public static void Recover(SimState s, double points)
     {
-        if (s.InspectionRestitution > 0 || s.Week < s.InspectionProbationUntil || s.PublicPayrollArrears >= 1) return;
+        if (s.InspectionRestitution > 0 || s.Week < s.InspectionProbationUntil || s.PublicArrears >= 1) return;
         s.Reputation = Math.Clamp(s.Reputation + points, 0, 100);
     }
 
     public static void Weekly(SimState s)
     {
-        if (s.Week < s.RebuildingUntil) s.AddTreasury(-s.RebuildingWeeklyCost);
+        if (s.Week < s.RebuildingUntil) Pay(s, "rebuilding", s.RebuildingWeeklyCost);
+    }
+
+    public static void Pay(SimState s, string obligation, double due)
+    {
+        var paid = Math.Min(due, Math.Max(0, Math.Min(s.Treasury, s.Treasury + s.TreasuryRemainder)));
+        s.AddTreasury(-paid);
+        if (due > paid)
+            s.ObligationArrears[obligation] = s.ObligationArrears.GetValueOrDefault(obligation) + due - paid;
+    }
+
+    public static void Repay(SimState s)
+    {
+        foreach (var obligation in s.ObligationArrears.Keys.ToArray())
+        {
+            var due = s.ObligationArrears[obligation];
+            var paid = Math.Min(due, Math.Max(0, Math.Min(s.Treasury, s.Treasury + s.TreasuryRemainder)));
+            s.AddTreasury(-paid);
+            if (paid == due) s.ObligationArrears.Remove(obligation);
+            else s.ObligationArrears[obligation] = due - paid;
+        }
     }
 
     public static void CloseYear(SimState s)

@@ -23,7 +23,7 @@ public class BugHuntMoneyTests
         var s = SimState.Create(SimulationTests.Data(), seed);
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root.Parent is not null && !File.Exists(Path.Combine(root.FullName, "Victoria.sln"))) root = root.Parent;
-        var output = Path.Combine(root.FullName, "reports", "bughunt1", "ledgers");
+        var output = Path.Combine(root.FullName, "reports", "bugfix1-tests", "ledgers");
         Directory.CreateDirectory(output);
         using var negative = new StreamWriter(Path.Combine(output, $"{policy}-{seed}.csv"));
         negative.WriteLine("policy,seed,week,system,opening_treasury,closing_treasury,expected_flow");
@@ -38,6 +38,7 @@ public class BugHuntMoneyTests
             foreach (var system in systems)
             {
                 var opening = s.Treasury + s.TreasuryRemainder;
+                var openingObligations = s.ObligationArrears.Values.Sum();
                 var producer = s.Buildings.ToDictionary(b => b.Id, b => (Balance: b.Cash + b.MoneyRemainder, b.Cash, b.Profit));
                 var completed = s.CompletedGoals.ToHashSet();
                 var expected = 0.0;
@@ -106,6 +107,8 @@ public class BugHuntMoneyTests
                 }
                 if (system is StatisticsSystem)
                     expected = s.CompletedGoals.Except(completed).Sum(id => s.Defs.Goals[id].TreasuryReward);
+                if (system is ModifierSystem or TaxSystem)
+                    expected += s.ObligationArrears.Values.Sum() - openingObligations;
                 var context = $"{policy} seed={seed} week={s.Week + 1} {system.GetType().Name}";
                 if (opening < 0 || s.Treasury < 0)
                     negative.WriteLine(FormattableString.Invariant($"{policy},{seed},{s.Week + 1},{system.GetType().Name},{opening:R},{s.Treasury + s.TreasuryRemainder:R},{expected:R}"));

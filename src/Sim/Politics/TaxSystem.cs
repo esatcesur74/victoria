@@ -61,7 +61,7 @@ public sealed class TaxSystem : ISimSystem
         foreach (var (id, output) in b.Outputs.Where(o => o.Key is "wheat" or "flour" or "cloth"))
         {
             var discount = Math.Min(output, soldiers * .01) * s.Market[id].Price * .25;
-            if (s.Policies.SubsidizeProcurement) s.AddTreasury(-discount);
+            if (s.Policies.SubsidizeProcurement) FiscalObligations.Pay(s, "procurement", discount);
             else { SettlementSystem.Transfer(b, -discount); b.Profit -= discount; }
         }
     }

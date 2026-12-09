@@ -9,11 +9,12 @@ public sealed class RuleSystem : ISimSystem
     public void Step(SimState s)
     {
         if(!s.Features.Politics) return;
+        FiscalObligations.Repay(s);
         foreach(var (id,rule) in s.Defs.Rules)
         {
             var e=Settings(s,id);
             s.InspectionRisk=Math.Clamp(s.InspectionRisk+e.InspectionRiskWeekly,0,1);
-            s.AddTreasury(-e.EnforcementCostWeekly);
+            FiscalObligations.Pay(s, "enforcement:" + id, e.EnforcementCostWeekly);
         }
         // Accumulated inspection risk is sampled at the annual audit. Sampling
         // the entire accumulated hazard every month would multiply the risk.

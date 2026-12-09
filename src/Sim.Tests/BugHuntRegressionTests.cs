@@ -31,7 +31,7 @@ public class BugHuntRegressionTests
             File.ReadAllBytes(Path.Combine(output, "resumed", "balance.csv")));
     }
 
-    [Fact(Skip = "Known bug: BH1-03")]
+    [Fact]
     public void HistoricalTreasuryStaysNonnegative()
     {
         var s = SimState.Create(SimulationTests.Data(), 2);
@@ -44,7 +44,7 @@ public class BugHuntRegressionTests
         }
     }
 
-    [Fact(Skip = "Known bug: BH1-01")]
+    [Fact]
     public void RemovingLowCeilingRestoresFreeMarketFloor()
     {
         var s = SimulationTests.City(true);
@@ -56,16 +56,16 @@ public class BugHuntRegressionTests
             $"seed=42 week=0: uncapped bread price={s.Market["bread"].Price:R}");
     }
 
-    [Fact(Skip = "Known bug: BH1-02")]
+    [Fact]
     public void DestroyingProducerTransfersItsCashToSurvivingOwner()
     {
         var s = SimulationTests.City();
         var b = s.Buildings.First(); s.Buildings.Clear(); s.Buildings.Add(b);
         b.Cash = 12345; b.MoneyRemainder = .5;
-        var before = s.Owners.Sum(o => o.Cash) + b.Cash + b.MoneyRemainder;
+        var before = s.Owners.Sum(o => o.Cash + o.MoneyRemainder) + b.Cash + b.MoneyRemainder;
         using var effect = System.Text.Json.JsonDocument.Parse("{\"destroy_buildings_pct\":1}");
         EventEngine.Apply(s, effect.RootElement);
-        var after = s.Owners.Sum(o => o.Cash) + s.Buildings.Sum(x => x.Cash + x.MoneyRemainder);
+        var after = s.Owners.Sum(o => o.Cash + o.MoneyRemainder) + s.Buildings.Sum(x => x.Cash + x.MoneyRemainder);
         Assert.Equal(before, after);
     }
 

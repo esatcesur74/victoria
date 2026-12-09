@@ -32,6 +32,7 @@ public class BugHuntTests
                 .Concat(s.Warehouses).Concat(s.Routes).Concat(s.Modifiers).Concat(s.Cargoes).Concat(s.Estates.Values))
                 foreach (var property in NumericProperties(entity.GetType()))
                     Assert.True(double.IsFinite((double)property.GetValue(entity)!), context + $": nonfinite {entity.GetType().Name}.{property.Name}");
+            Assert.True(s.Treasury >= 0, context + ": treasury overdrawn");
             Assert.True(s.TreasuryDelta == s.Treasury - opening, context + ": treasury delta");
             Assert.True(Math.Abs(s.TreasuryRemainder) < 1, context + ": treasury remainder");
             foreach (var w in s.Warehouses)

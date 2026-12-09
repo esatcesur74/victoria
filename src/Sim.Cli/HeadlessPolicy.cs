@@ -43,7 +43,7 @@ public sealed class HeadlessPolicy(string name)
             // Provisional reserve: one year of public wages plus two remittances.
             var payroll = s.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks)
                 .Sum(b => b.Employment.Values.Sum() * b.Wage / s.CurrencyValue) * 52;
-            var support = s.PublicPayrollArrears < 1 && s.Treasury > payroll + s.Policies.AnnualRemittance * 2;
+            var support = s.PublicArrears < 1 && s.Treasury > payroll + s.Policies.AnnualRemittance * 2;
             if (s.Policies.SubsidizeProcurement != support)
                 CommandHandler.Execute(s, new("procurement_subsidy", Value: support ? 1 : 0));
         }
