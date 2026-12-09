@@ -8,11 +8,11 @@ namespace Sim.Tests;
 public class RoundSixTests
 {
     [Fact]
-    public void GrainRestoresStandardTitheThroughReplayableCommand()
+    public void GrainUsesTunedTitheThroughReplayableCommand()
     {
         var s = SimulationTests.City();
         new HeadlessPolicy("grain").Initialize(s);
-        Assert.Equal(.10, s.Policies.TitheRate);
+        Assert.Equal(.0995, s.Policies.TitheRate);
         var replay = SimulationTests.City();
         foreach (var c in s.CommandLog) CommandHandler.Execute(replay, c.Command);
         Assert.Equal(s.Policies.TitheRate, replay.Policies.TitheRate);

@@ -23,8 +23,8 @@ public sealed class HeadlessPolicy(string name)
             if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)CommandHandler.Execute(s,new("goal",id,1));
         if (name == "grain")
         {
-            // Standard harvest tithe; bread price ceilings tune this path.
-            CommandHandler.Execute(s, new("tithe", Value: .10));
+            // Provisional tuned harvest tithe (round 9): 9.95% puts grain survival at 60%; survival is a sharp function of the century-long treasury drain.
+            CommandHandler.Execute(s, new("tithe", Value: 0.0995));
             CommandHandler.Execute(s, new("procurement_subsidy", Value: 1));
         }
         if (name is "trade" or "smuggler") CommandHandler.Execute(s, new("customs", Value: .03));

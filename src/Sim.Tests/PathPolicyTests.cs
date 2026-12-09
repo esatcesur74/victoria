@@ -7,14 +7,14 @@ namespace Sim.Tests;
 public class PathPolicyTests
 {
     [Fact]
-    public void GrainUsesStandardTitheThroughReplayableCommand()
+    public void GrainUsesTunedTitheThroughReplayableCommand()
     {
         var s = SimulationTests.City();
         new HeadlessPolicy("grain").Initialize(s);
-        Assert.Equal(.10, s.Policies.TitheRate);
+        Assert.Equal(.0995, s.Policies.TitheRate);
         var replay = SimulationTests.City();
         foreach (var c in s.CommandLog) CommandHandler.Execute(replay, c.Command);
-        Assert.Equal(.10, replay.Policies.TitheRate);
+        Assert.Equal(.0995, replay.Policies.TitheRate);
     }
 
     [Theory]

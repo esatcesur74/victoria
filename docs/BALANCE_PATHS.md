@@ -310,3 +310,13 @@ Median score ratio: 1.3067, within 1.5. Grain misses both 55-60% and accepted 50
 Evidence: [step 1](balance-tuning/round7-step1/summary.md), [step 2](balance-tuning/round7-step2/summary.md), [step 3](balance-tuning/round7-step3/summary.md), [final step 4](balance-tuning/round7-step4/summary.md). Grain ran each step; all four paths ran in step 4 (140 runs total). Summaries, per-seed tables, building mixes and assessments are retained; reproduce with node reports/round7-summary.cjs N grain for steps 1-3, or N=4 without the policy argument. Full outputs: reports/round7-stepN/<policy>/.
 
 Release builds: zero warnings/errors. Final Release tests: 174 passed, 0 failed, including migration, replay, reserve boundaries, unchanged random draws and emergency ceiling coverage. Tithe and bread-ceiling regressions failed before their changes and passed afterwards. Data/save schema, dismissal thresholds, scoring, RNG and game/ unchanged. No directory deletion, commit, push, branch creation or system-setting change.
+
+## Round 9: grain failure diagnosis
+
+The five failing grain seeds in round 7 (2, 3, 5, 8, 15) share one pattern: the opening reserve (~600,000 akçe) drains slowly all century; when the treasury reaches roughly zero (1669-1689), payroll and remittances slip, reputation falls 10-15 points per year and dismissal follows within 5-10 years. Provisioning stays above 1.0 throughout. Survival therefore measures whether the reserve lasts until 1700, which makes the tithe a steep but continuous lever. Grain-only probes, seeds 1-20, 100 years, historical events:
+
+| Tithe | 9.85% | 9.90% | 9.93% | 9.95% | 10% |
+|---|---:|---:|---:|---:|---:|
+| Grain survival | 30% | 50% | 55% | 60% | 75% |
+
+The grain policy now uses a provisional 9.95% tithe: survival 60%, median score 25782.5. Other paths are unchanged (trade 55%, craft 50%, smuggler 25%); median score ratio 1.2060. Probe output is under ignored reports/probe-tithe-*/.
