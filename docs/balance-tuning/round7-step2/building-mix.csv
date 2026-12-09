@@ -1,0 +1,10 @@
+path,building,median_levels,median_occupied_jobs
+grain,bakery,11,55
+grain,barley_farm,15,150
+grain,cotton_farm,0,0
+grain,fishing_boat,18,90
+grain,olive_grove_press,8,80
+grain,port,1,76
+grain,warehouse,0,0
+grain,water_mill,6,24
+grain,wheat_farm,27,270

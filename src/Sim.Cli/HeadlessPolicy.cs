@@ -23,6 +23,7 @@ public sealed class HeadlessPolicy(string name)
             if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)CommandHandler.Execute(s,new("goal",id,1));
         if (name == "grain")
         {
+            // Standard harvest tithe; bread price ceilings tune this path.
             CommandHandler.Execute(s, new("tithe", Value: .10));
             CommandHandler.Execute(s, new("procurement_subsidy", Value: 1));
         }
@@ -68,7 +69,7 @@ public sealed class HeadlessPolicy(string name)
             if (name == "grain")
             {
                 var basis = s.Defs.Goods["bread"].BasePrice;
-                var cap = basis * (s.Estates["koyluler"].Satisfaction < 45 ? 1.1 : 1.4);
+                var cap = basis * (s.Estates["koyluler"].Satisfaction < 45 ? 1.1 : 1.75);
                 CommandHandler.Execute(s, new("price_cap", "bread", cap));
             }
             var desired = name switch { "grain" => "warehouse", "craft" => "bedesten", _ => "port" };

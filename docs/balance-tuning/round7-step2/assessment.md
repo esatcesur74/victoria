@@ -1,0 +1,3 @@
+# Step 2
+
+Tithe 10%; procurement reserve 0.95 years of public wages plus one remittance. Historical mode, seeds 1-20, 100 years requested. Grain survival 75%; seed tables match step 1 exactly. Procurement discounts require asker workers; this scenario has none initially, and workforce transitions only fill building jobs. Reserve tuning is inactive here. Step 3 restores the original reserve (one payroll year plus two remittances) and lowers the ordinary grain bread ceiling from 1.40 to 1.35 times base price; the emergency 1.10 ceiling stays fixed. Release build zero warnings/errors; 172 tests passed before the next-step regressions.

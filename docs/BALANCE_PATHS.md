@@ -276,3 +276,37 @@ Median score ratio: 1.3101. All round-5 targets met: trade survival 45-55%, trad
 Evidence: [step 1](balance-tuning/round5-step1/summary.md), [resumed step 2](balance-tuning/round5-step2/summary.md), [final step 3](balance-tuning/round5-step3/summary.md). Each has four seed tables, building-mix.csv and assessment.md. Full outputs are under reports/round5-stepN/<policy>/, logs at reports/round5-stepN-<policy>.log; reproduce summaries with node reports/round5-summary.cjs N. Every batch contains exactly seeds 1-20, historical mode, 100 years requested. Stop at step 3.
 
 Save schema remains version 5; round-4 and previously supported catalogues migrate to the exact final fingerprint, including review checkpoints. Unknown content remains rejected. Final Release tests: 157 passed, zero failed; Release build: zero warnings/errors. Read-only review found no correctness issues. Dismissal thresholds, scoring, random draws and Turkish display strings are unchanged. No commit, push, branch creation, game-file change or system-setting change.
+
+## Round 6
+
+From 95857ec on balance/fixes-v1; resumed changes were kept for a fresh step 1. Grain tithe changed from 10% to 9%, then halfway back to 9.5% and 9.75%. Lax prohibited-export inspection base reputation loss changed from 5 to 4.75, then halfway back to 4.875 and was retained. Only smuggler selects lax prohibited-export enforcement among the four paths; other settings retain loss 5. Repeat penalties, restitution, probation and inspection draws are unchanged. Coefficients are provisional calibration values.
+
+| Path | Survival % | Median score | Top good (count) |
+|---|---:|---:|---|
+| grain | 15 | 19176 | wheat (20/20) |
+| trade | 55 | 24701 | cloth (11/20) |
+| craft | 50 | 23612.5 | cloth (10/20) |
+| smuggler | 25 | 21378 | wheat (16/20) |
+
+Median score ratio: 1.2881. Trade survival/export-good leadership, craft survival/modal cloth, smuggler's accepted 25-35% band and ratio meet round-6 requirements. Craft cloth ties wheat at 10/20; round 6 has no minimum craft count. Grain misses 55-60%: the tithe cut overshot, and two halfway-back adjustments yielded survival 0/0/15%, versus the inherited 75% at 10%. The three-step cap is exhausted; combined target remains unmet. Final grain dismissals cite reputation, with median terminal treasury 3237; no unmeasured intermediate rate is claimed to pass.
+
+Evidence: [step 1](balance-tuning/round6-step1/summary.md), [step 2](balance-tuning/round6-step2/summary.md), [final step 3](balance-tuning/round6-step3/summary.md), each with four seed tables, building-mix.csv and assessment.md. All four historical policies ran after each Release build, seeds 1-20, 100 years requested (240 runs). Full outputs remain under reports/round6-stepN/<policy>/; summaries use node reports/round6-summary.cjs N. Survival uses reached_1700 rather than CLI PASS; score medians include early dismissals. Trade/craft seed tables match round 5 across all steps; final smuggler matches step 2.
+
+Release builds: zero warnings/errors. Final Release tests: 164 passed, 0 failed, including migration, command replay and unchanged-random-draw checks. Updated coefficient regressions failed before the corresponding production changes and passed afterwards. Save schema/content unchanged. Dismissal thresholds, scoring, RNG, Turkish display strings and game/ unchanged. No directories deleted, commit, push, branch creation or system-setting change.
+
+## Round 7
+
+Four steps, historical seeds 1-20, 100 years requested. Grain tithe restored to 10%; round-6 tithe tests updated. Steps 1/2 tried reserves of 1.00/0.95 public-payroll years plus one remittance: both yielded 75% survival with identical seed tables. Procurement requires soldier workers, absent from this scenario; the original reserve (one payroll year plus two remittances) is restored. Steps 3/4 instead set the grain-only ordinary bread ceiling to 1.35/1.75 times base price (formerly 1.40); the emergency ceiling remains 1.10. These provisional controls use the existing price-cap mechanism and change economic outcomes, but all four measured survival rates remain 75%; a gradual survival response is unproven.
+
+| Path | Survival % | Median score | Top good (count) |
+|---|---:|---:|---|
+| grain | 75 | 27934 | wheat (20/20) |
+| trade | 55 | 24701 | cloth (11/20) |
+| craft | 50 | 23612.5 | cloth (10/20) |
+| smuggler | 25 | 21378 | wheat (16/20) |
+
+Median score ratio: 1.3067, within 1.5. Grain misses both 55-60% and accepted 50-65%; the smooth-survival objective remains unmet after the four-step cap. All 217 final non-grain output files match round 6 step 3 byte for byte. No other path lever changed.
+
+Evidence: [step 1](balance-tuning/round7-step1/summary.md), [step 2](balance-tuning/round7-step2/summary.md), [step 3](balance-tuning/round7-step3/summary.md), [final step 4](balance-tuning/round7-step4/summary.md). Grain ran each step; all four paths ran in step 4 (140 runs total). Summaries, per-seed tables, building mixes and assessments are retained; reproduce with node reports/round7-summary.cjs N grain for steps 1-3, or N=4 without the policy argument. Full outputs: reports/round7-stepN/<policy>/.
+
+Release builds: zero warnings/errors. Final Release tests: 174 passed, 0 failed, including migration, replay, reserve boundaries, unchanged random draws and emergency ceiling coverage. Tithe and bread-ceiling regressions failed before their changes and passed afterwards. Data/save schema, dismissal thresholds, scoring, RNG and game/ unchanged. No directory deletion, commit, push, branch creation or system-setting change.

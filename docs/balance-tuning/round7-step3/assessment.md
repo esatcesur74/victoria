@@ -1,0 +1,3 @@
+# Step 3
+
+Tithe 10%; original procurement reserve restored. Ordinary grain bread ceiling 1.40 -> 1.35 times base price; emergency ceiling 1.10 unchanged. Historical mode, seeds 1-20, 100 years requested. Survival remains 75%; population, treasury and accounting outcomes respond to the price adjustment. Several marginal cash cushions improve, so step 4 raises the ordinary ceiling to 1.75 to test the opposite direction. Other paths remain unchanged and will run in the final step. Release build zero warnings/errors; 174 tests passed. No claim of a smooth survival response follows from this unchanged 20-seed survival count.

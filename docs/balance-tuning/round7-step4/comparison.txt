@@ -1,0 +1,3 @@
+trade: all 70 output files match round 6 step 3 byte for byte.
+craft: all 71 output files match round 6 step 3 byte for byte.
+smuggler: all 76 output files match round 6 step 3 byte for byte.

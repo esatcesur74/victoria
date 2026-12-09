@@ -6,6 +6,20 @@ namespace Sim.Tests;
 
 public class RuleAccountingTests
 {
+    [Theory]
+    [InlineData("lax", 55.125)]
+    [InlineData("strict", 55)]
+    public void ProhibitedExportFindingUsesEnforcementPenaltyWithoutChangingRandomDraws(string enforcement, double reputation)
+    {
+        var s = SimulationTests.City(); s.Week = 51; s.InspectionRisk = 1;
+        s.Enforcement["memnu_meta"] = enforcement;
+        var replay = s.Copy(); replay.Random.NextDouble();
+        new RuleSystem().Step(s);
+        Assert.Equal(reputation, s.Reputation);
+        Assert.Equal(1, s.InspectionFindings);
+        Assert.Equal(replay.Random.NextDouble(), s.Random.NextDouble());
+    }
+
     [Fact]
     public void AccumulatedInspectionHazardIsSampledOnlyAtAnnualAudit()
     {
