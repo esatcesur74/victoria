@@ -9,6 +9,31 @@ public sealed class BillBook
 {
     public List<FrozenBill> Frozen { get; set; } = [];
     public long Collected { get; set; }
+    public long TreasuryPaid { get; set; }
+    public long TreasuryRecovered { get; set; }
+
+    public long PurchasePrice(SimState s, string route, string holder)
+    {
+        if (s.GameOver || !s.Features.Trade || !s.Features.Politics || holder is not ("merchant" or "vakif")
+            || !s.Routes.Any(r => r.Id == route && !TradeSystem.IsOpen(s, r))) return 0;
+        var face = Frozen.Where(b => b.Route == route && b.Holder == holder).Sum(b => b.Face);
+        return face - face / 5;
+    }
+
+    public void Purchase(SimState s, PlayerCommand command)
+    {
+        var price = PurchasePrice(s, command.Target, command.Choice);
+        if (price <= 0 || command.Value != price || s.Treasury < price)
+            throw new InvalidOperationException("Bloke alacak değişti veya hazine yetersiz.");
+        var holder = s.Owners.Single(o => o.Id == command.Choice);
+        holder.Cash = checked(holder.Cash + price);
+        s.Treasury -= price;
+        TreasuryPaid += price;
+        for (var i = 0; i < Frozen.Count; i++)
+            if (Frozen[i].Route == command.Target && Frozen[i].Holder == holder.Id)
+                Frozen[i] = Frozen[i] with { Holder = "state" };
+        s.Notify($"Hazine {holder.Name} alacaklarını {price} akçeye devraldı. Tahsilat hattın açılmasını bekliyor.");
+    }
 
     public int Pressure(string estate) => estate switch
     {
@@ -31,8 +56,16 @@ public sealed class BillBook
 
     private void Pay(SimState s, FrozenBill bill)
     {
-        var holder = s.Owners.Single(o => o.Id == bill.Holder);
-        holder.Cash = checked(holder.Cash + bill.Face);
+        if (bill.Holder == "state")
+        {
+            s.Treasury = checked(s.Treasury + bill.Face);
+            TreasuryRecovered += bill.Face;
+        }
+        else
+        {
+            var holder = s.Owners.Single(o => o.Id == bill.Holder);
+            holder.Cash = checked(holder.Cash + bill.Face);
+        }
         Collected = checked(Collected + bill.Face);
     }
 
@@ -43,7 +76,9 @@ public sealed class BillBook
         {
             Pay(s, bill);
             Frozen.Remove(bill);
-            if (!Frozen.Any(b => b.Holder == bill.Holder)) s.Notify("Bekleyen senetler ödendi. Finansman yeniden açık.");
+            if (!Frozen.Any(b => b.Holder == bill.Holder))
+                s.Notify(bill.Holder == "state" ? "Hazinenin bekleyen senetleri tahsil edildi."
+                    : "Bekleyen senetler ödendi. Finansman yeniden açık.");
         }
     }
 

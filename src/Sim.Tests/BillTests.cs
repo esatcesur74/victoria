@@ -7,6 +7,35 @@ namespace Sim.Tests;
 public class BillTests
 {
     [Fact]
+    public void TreasuryCanAssumeFrozenClaimsAndCollectOnlyWhenTheRouteReopens()
+    {
+        var s = SimulationTests.City();
+        s.Week = 156;
+        s.Bills.Frozen.AddRange([new("persia", "vakif", 600), new("persia", "vakif", 400),
+            new("persia", "merchant", 200)]);
+        var order = new PlayerCommand("purchase_claim", "persia", 800, "vakif");
+        var holder = s.Owners.Single(o => o.Id == "vakif");
+        var cash = holder.Cash;
+        s.Treasury = 799;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Treasury = 800;
+        CommandHandler.Execute(s, order);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        Assert.Equal(cash + 800, holder.Cash);
+        Assert.Equal(0, s.Bills.Pressure("ulema"));
+        Assert.Equal(6, s.Bills.Pressure("tuccarlar"));
+        s = s.Copy();
+        s.Bills.Resume(s);
+        Assert.Equal(0, s.Treasury);
+        s.Week = 676;
+        s.Bills.Resume(s);
+        s.Bills.Resume(s);
+        Assert.Equal(1000, s.Treasury);
+        Assert.Equal(200, s.Bills.TreasuryRecovered - s.Bills.TreasuryPaid);
+        Assert.Equal(cash + 800, s.Owners.Single(o => o.Id == "vakif").Cash);
+    }
+
+    [Fact]
     public void MandateSkipsOversizedBillsAndFundsEarliestAffordableMaturity()
     {
         var s = SimulationTests.City();
