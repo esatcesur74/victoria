@@ -22,7 +22,7 @@ public sealed class EstateSystem : ISimSystem
             target += s.Defs.Rules.Keys.Sum(rule=>RuleSystem.Settings(s,rule).Zumre.GetValueOrDefault(id));
             target += d.Likes.Count(l => Condition(s, l)) * 8;
             target -= d.Dislikes.Count(l => Condition(s, l)) * 8;
-            if (s.TaxFarms.Count > 0 && id is "koyluler" or "loncalar") target -= 10;
+            target -= RevenueBook.Pressure(s, id);
             estate.Satisfaction = Math.Clamp(estate.Satisfaction + Math.Clamp(target - estate.Satisfaction, -2, 2), 0, 100);
             foreach (var bonus in d.BonusIfSatisfied)
             {

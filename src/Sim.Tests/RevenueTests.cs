@@ -8,6 +8,33 @@ namespace Sim.Tests;
 public class RevenueTests
 {
     [Fact]
+    public void LaxTitheCollectionTriggersLocalComplaintsAndTimeLimitedOversight()
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("tax_farm", "tithe"));
+        s.Enforcement["iltizam"] = "lax";
+        s.TaxIncome["tithe"] = 100;
+        var rep = s.Reputation;
+        for (; s.Week < 26; s.Week++) s.Revenue.Collect(s);
+        s = s.Copy();
+        var farm = Assert.Single(s.TaxFarms);
+        Assert.Equal(1, farm.Findings);
+        Assert.Equal(rep - 2, s.Reputation);
+        Assert.True(RevenueBook.Pressure(s, "koyluler") > 10);
+        Assert.Equal(0, RevenueBook.Pressure(s, "loncalar"));
+        s.Treasury = RevenueBook.AuditCost - 1;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("audit_farm", "tithe")));
+        s.Treasury = 1000;
+        CommandHandler.Execute(s, new("audit_farm", "tithe"));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("audit_farm", "tithe")));
+        Assert.Equal(600, s.Treasury);
+        for (; s.Week < 39; s.Week++) s.Revenue.Collect(s);
+        Assert.Equal(9, farm.Grievance);
+        s.Revenue.Collect(s);
+        Assert.Equal(11, farm.Grievance);
+    }
+
+    [Fact]
     public void CompareBiddersAndRejectRepricedOrDuplicateAwards()
     {
         var s = SimulationTests.City();

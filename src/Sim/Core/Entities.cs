@@ -133,6 +133,9 @@ public sealed class Investment
 
 public sealed class TaxFarm
 {
+    public double Grievance { get; set; }
+    public int AuditUntil { get; set; }
+    public int Findings { get; set; }
     public int StartWeek { get; set; }
     public long Advance { get; set; }
     public double Collected { get; set; }

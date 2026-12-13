@@ -15,6 +15,36 @@ public sealed record RevenueBid(string OwnerId, int Weeks, long Advance, double 
 
 public sealed class RevenueBook
 {
+    public const int AuditCost = 400;
+    public static double Pressure(SimState s, string estate) =>
+        s.TaxFarms.Where(f => s.Week < f.ExpiresWeek && estate == (f.Tax switch
+        {
+            "customs" => "tuccarlar", "guild" => "loncalar", "tithe" => "koyluler", _ => null
+        })).Sum(f => 4 + f.Grievance * .16);
+
+    public static void Audit(SimState s, string tax)
+    {
+        var farm = s.TaxFarms.SingleOrDefault(f => f.Tax == tax && s.Week < f.ExpiresWeek);
+        if (!s.Features.Politics || s.GameOver || farm == null || s.Week < farm.AuditUntil || s.Treasury < AuditCost)
+            throw new InvalidOperationException("Denetim için açık sözleşme, dolmuş süre ve yeterli hazine gerekir.");
+        s.Treasury -= AuditCost;
+        farm.Grievance = Math.Max(0, farm.Grievance - 30);
+        farm.AuditUntil = s.Week + 13;
+        s.Notify($"{Name(tax)} denetimi başladı. 13 hafta gözetim altında.");
+    }
+
+    private static void Review(SimState s, TaxFarm farm, double amount)
+    {
+        var change = s.Week < farm.AuditUntil || amount <= 0 ? -1 :
+            s.Enforcement.GetValueOrDefault("iltizam") switch { "strict" => -2, "lax" => 2, _ => .5 };
+        farm.Grievance = Math.Clamp(farm.Grievance + change, 0, 100);
+        if ((s.Week + 1 - farm.StartWeek) % 13 != 0 || farm.Grievance < 50 || s.Week < farm.AuditUntil) return;
+        farm.Findings++;
+        s.Reputation = Math.Max(0, s.Reputation - 2);
+        s.InspectionRisk = Math.Min(1, s.InspectionRisk + .03);
+        s.Notify($"{Name(farm.Tax)} şikâyetleri merkeze ulaştı. İtibar −2, teftiş riski +3 puan.");
+    }
+
     public static string Name(string tax) => tax switch
     {
         "customs" => "Gümrük", "guild" => "Lonca resmi", "tithe" => "Öşür",
@@ -71,6 +101,8 @@ public sealed class RevenueBook
         var taxes = s.TaxIncome;
         History.Add(new(taxes.GetValueOrDefault("customs"), taxes.GetValueOrDefault("guild"), taxes.GetValueOrDefault("tithe")));
         if (History.Count > 52) History.RemoveAt(0);
+        foreach (var farm in s.TaxFarms.Where(f => s.Week < f.ExpiresWeek))
+            Review(s, farm, taxes.GetValueOrDefault(farm.Tax));
         foreach (var (tax, amount) in taxes)
         {
             var farm = s.TaxFarms.FirstOrDefault(f => f.Tax == tax && s.Week < f.ExpiresWeek);
