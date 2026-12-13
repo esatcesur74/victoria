@@ -47,7 +47,7 @@ public class IstanbulSupplyTests
     public void SameWeekDeliveryConsumesOnlyAvailableWheat()
     {
         var s = Dispatch(0);
-        var demand = 1000d / 52;
+        var demand = 1200d / 52;
         Assert.Equal(50 - demand, s.IstanbulWheatStock, 8);
         Assert.Equal(0, s.IstanbulWheatShortfall);
         s.Routes.Clear();
@@ -55,6 +55,33 @@ public class IstanbulSupplyTests
         TradeSystem.Settle(s);
         Assert.Equal(0, s.IstanbulWheatStock);
         Assert.Equal(3 * demand - 50, s.IstanbulWheatShortfall, 8);
+    }
+
+    [Fact]
+    public void SeasonsRedistributeAnnualDemandAndStockMovesTheQuote()
+    {
+        var s = SimulationTests.City();
+        var shortage = IstanbulMarket.Price(s);
+        s.IstanbulWheatStock = 400;
+        Assert.True(IstanbulMarket.Price(s) < shortage);
+        var total = 0d;
+        for (s.Week = 0; s.Week < 52; s.Week++) total += IstanbulMarket.Demand(s);
+        Assert.Equal(1000, total, 7);
+        Assert.Equal(400, s.IstanbulWheatStock);
+    }
+
+    [Fact]
+    public void OnlySurplusWheatReceivesTheSpotPrice()
+    {
+        var s = SimulationTests.City();
+        var route = s.Routes.Single(r => r.Id == "istanbul");
+        route.DelayWeeks = 1;
+        s.Provisioning["wheat"] = 990;
+        route.LastVolumes["wheat"] = 30;
+        s.Market["wheat"].Fulfillment = 1;
+        var quote = IstanbulMarket.Price(s);
+        TradeSystem.Settle(s);
+        Assert.Equal((10 * 6 + 20 * quote) * (1 - route.Freight), Assert.Single(s.Cargoes).Payment, 8);
     }
 
     [Fact]

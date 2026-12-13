@@ -72,7 +72,8 @@ public sealed class TradeSystem : ISimSystem
         foreach(var (id,price) in r.CurrentPrices.Where(p=>r.Prices.ContainsKey(p.Key)))
         {
             if(!s.Market.ContainsKey(id)||s.Year<s.Defs.Goods[id].AvailableFrom||s.Policies.BannedGoods.Contains(id))continue;
-            var landedPrice=price*Math.Pow(1+r.Markup,r.Intermediaries.Length);
+            var bid = r.Id == "istanbul" && id == "wheat" ? IstanbulMarket.Price(s) : price;
+            var landedPrice=bid*Math.Pow(1+r.Markup,r.Intermediaries.Length);
             var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
             double mandatory=0;
             // Compulsory provisioning is independent of profitable arbitrage.
@@ -170,7 +171,14 @@ public sealed class TradeSystem : ISimSystem
                 var tax=smuggled?0:legal*m.Price*CustomsRate(s,r);
                 var external=r.CurrentPrices[id]/Math.Pow(1+r.Markup,r.Intermediaries.Length);
                 if(r.Id=="istanbul"&&!smuggled&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quota)&&quota.FixedPrices.TryGetValue(id,out var fixedPrice))
-                {external=fixedPrice;s.Provisioning[id]=s.Provisioning.GetValueOrDefault(id)+qty;}
+                {
+                    var sent = s.Provisioning.GetValueOrDefault(id);
+                    var contract = Math.Clamp(quota.AnnualQuota.GetValueOrDefault(id) - sent, 0, qty);
+                    external = id == "wheat" && qty > 0
+                        ? (contract * fixedPrice + (qty - contract) * IstanbulMarket.Price(s)) / qty
+                        : fixedPrice;
+                    s.Provisioning[id] = sent + qty;
+                }
                 owner.Cash=checked(owner.Cash-(long)Math.Ceiling(cost+tax));
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
                 var payment=qty*external*(1-r.Freight);
@@ -182,9 +190,9 @@ public sealed class TradeSystem : ISimSystem
         }
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
         // Model only the share of Istanbul's weekly demand assigned to Izmir.
-        if (s.Defs.Rules.TryGetValue("istanbul_iase", out var rule))
+        if (s.Defs.Rules.ContainsKey("istanbul_iase"))
         {
-            var demand = rule.AnnualQuota.GetValueOrDefault("wheat") / 52;
+            var demand = IstanbulMarket.Demand(s);
             var consumed = Math.Min(s.IstanbulWheatStock, demand);
             s.IstanbulWheatStock -= consumed;
             s.IstanbulWheatShortfall = demand - consumed;
