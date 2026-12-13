@@ -15,6 +15,29 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public double NeedPerResident { get; set; }
+    public double Shortfall { get; set; }
+    public double Turnover { get; set; }
+
+    public void ClearMarket(SimState s, double extraDemand = 0)
+    {
+        var raw = Goods[Material];
+        var finished = Goods[Product];
+        raw.Demand = WorkshopCapacity * InputPerUnit;
+        finished.Demand = Residents * NeedPerResident + extraDemand;
+        static double Quote(double basis, LocalGood good, double offered) =>
+            Pricing.Smooth(good.Price, Pricing.Target(basis, good.Demand, offered));
+        raw.Price = Quote(s.Defs.Goods[Material].BasePrice, raw, raw.Stock + raw.Used);
+        finished.Price = Quote(s.Defs.Goods[Product].BasePrice, finished, finished.Stock);
+        finished.Sold = Math.Min(finished.Demand, finished.Stock);
+        finished.Stock -= finished.Sold;
+        Shortfall = finished.Demand - finished.Sold;
+        Turnover = finished.Sold * finished.Price;
+        // Surplus beyond local storage is lost, never counted as sales.
+        raw.Stock = Math.Min(raw.Stock, raw.Demand * 8);
+        finished.Stock = Math.Min(finished.Stock, finished.Demand * 4);
+    }
+
     public string Material { get; set; } = "";
     public string Product { get; set; } = "";
     public double Supply { get; set; }

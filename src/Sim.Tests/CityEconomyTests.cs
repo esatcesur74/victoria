@@ -6,6 +6,27 @@ namespace Sim.Tests;
 
 public class CityEconomyTests
 {
+    [Fact]
+    public void LocalOrdersClearOnlyAgainstAvailableGoodsAndMovePricesIndependently()
+    {
+        var s = SimulationTests.City();
+        var a = Town(s);
+        var b = Town(s);
+        a.NeedPerResident = b.NeedPerResident = .1;
+        b.Goods["bread"].Stock = 20;
+        foreach (var c in new[] { a, b })
+        {
+            c.Produce("winter");
+            c.ClearMarket(s);
+        }
+        Assert.Equal(2.5, a.Shortfall);
+        Assert.Equal(82.5, a.Turnover, 6);
+        Assert.Equal(0, b.Shortfall);
+        Assert.Equal(17.5, b.Goods["bread"].Stock);
+        Assert.Equal(9, b.Goods["bread"].Price);
+        Assert.Equal(10, s.Market["bread"].Price);
+    }
+
     private static CityEconomy Town(SimState s)
     {
         var c = CityEconomy.Create(s, "Test", 100, 500, "wheat", "bread");
