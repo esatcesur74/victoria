@@ -22,6 +22,7 @@ public sealed class Building
     public long Cash { get; set; } = 10000;
     public double MoneyRemainder { get; set; }
     public Dictionary<string, double> Inputs { get; set; } = [];
+    public Dictionary<string, double> Materials { get; set; } = [];
     public Dictionary<string, double> Outputs { get; set; } = [];
     public Dictionary<string, double> Employment { get; set; } = [];
 }

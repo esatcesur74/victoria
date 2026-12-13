@@ -27,6 +27,12 @@ public sealed class ProductionSystem : ISimSystem
             if (method is null) continue;
             var scale = b.Level * b.Occupancy;
             var shortage = method.Inputs.Count == 0 ? 1 : method.Inputs.Keys.Min(id => Production.ShortageFactor(s.Market[id].PreviousSell, s.Market[id].PreviousBuy));
+            if (Textiles.UsesStock(b))
+            {
+                shortage = Textiles.Consume(s, b, scale);
+                if (shortage <= 0) continue;
+            }
+            else
             foreach (var (id, qty) in method.Inputs)
             {
                 if (s.Policies.BannedGoods.Contains(id)) { shortage = 0; continue; }

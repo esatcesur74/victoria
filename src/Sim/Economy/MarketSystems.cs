@@ -33,6 +33,7 @@ public sealed class SettlementSystem : ISimSystem
     {
         foreach (var b in s.Buildings)
         {
+            if (Textiles.UsesStock(b)) Textiles.Receive(s, b);
             b.ReceiptsByGood = b.Outputs.ToDictionary(o => o.Key, o => o.Value * s.Market[o.Key].RevenuePerOfferedUnit);
             b.LegalRevenue = b.Outputs.Sum(o => s.Market[o.Key].Sell <= 0 ? 0 : o.Value / s.Market[o.Key].Sell * s.Market[o.Key].LegalSold * s.Market[o.Key].Price);
             b.Revenue = b.Outputs.Sum(o =>
