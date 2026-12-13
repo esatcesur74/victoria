@@ -15,6 +15,8 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public double WinterPremium { get; set; }
+
     public string SupplyRoute { get; set; } = "";
     public double ImportedShare { get; set; }
 
@@ -48,6 +50,18 @@ public sealed class CityEconomy
             silk.ImportedShare = .4;
             silk.Goods["raw_silk"].Stock = 60;
             s.Cities.Add("bursa", silk);
+        }
+        if (!s.Cities.ContainsKey("selanik"))
+        {
+            var cloth = Create(s, "Selanik", 3000, 1500, "wool", "aba");
+            cloth.Material = "wool";
+            cloth.Product = "aba";
+            cloth.Supply = 48;
+            cloth.InputPerUnit = 1.5;
+            cloth.WorkshopCapacity = 40;
+            cloth.NeedPerResident = .01;
+            cloth.WinterPremium = .2;
+            s.Cities.Add("selanik", cloth);
         }
     }
 
@@ -124,7 +138,8 @@ public sealed class CityEconomy
         var raw = Goods[Material];
         var finished = Goods[Product];
         raw.Demand = WorkshopCapacity * InputPerUnit;
-        finished.Demand = Residents * NeedPerResident + extraDemand;
+        var seasonalNeed = s.Season switch { "winter" => 1 + WinterPremium, "summer" => 1 - WinterPremium, _ => 1 };
+        finished.Demand = Residents * NeedPerResident * seasonalNeed + extraDemand;
         static double Quote(double basis, LocalGood good, double offered) =>
             Pricing.Smooth(good.Price, Pricing.Target(basis, good.Demand, offered));
         raw.Price = Quote(s.Defs.Goods[Material].BasePrice, raw, raw.Stock + raw.Used);

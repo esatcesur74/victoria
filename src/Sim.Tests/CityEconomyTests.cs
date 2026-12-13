@@ -7,6 +7,23 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void SalonicaStockpilesWoolClothBeforePeakWinterDemand()
+    {
+        var s = SimulationTests.City();
+        var town = s.Cities["selanik"];
+        s.Week = 26;
+        town.Step(s);
+        Assert.Equal(24, town.Goods["aba"].Demand, 6);
+        Assert.Equal(16, town.Goods["aba"].Stock, 6);
+        s.Week = 52;
+        town.Step(s);
+        Assert.Equal(36, town.Goods["aba"].Demand, 6);
+        Assert.Equal(0, town.Shortfall);
+        Assert.Equal(1.5 * town.Goods["aba"].Output, town.Goods["wool"].Used, 6);
+        Assert.Equal(0, s.Cities["bursa"].Turnover);
+    }
+
+    [Fact]
     public void BursaUsesLocalSilkAndReservesWhenThePersianRouteCloses()
     {
         var s = SimulationTests.City();
