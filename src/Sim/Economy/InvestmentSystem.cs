@@ -33,7 +33,7 @@ public sealed class InvestmentSystem : ISimSystem
         foreach (var (id, qty) in m.Inputs)
         {
             var market = s.Market[id];
-            var input = s.Milling.Input(m.Id, id, qty);
+            var input = s.Milling.Input(m.Id, id, qty) * Textiles.MaterialFactor(s, building.Id);
             value -= input * Math.Clamp(market.Fulfillment, 0, 1) * Pricing.Target(s.Defs.Goods[id].BasePrice, market.Buy + input, market.Sell);
         }
         var observedWage = s.Buildings.Where(b => b.DefId == building.Id && b.Employment.Count > 0).Select(b => b.Wage).DefaultIfEmpty(building.Workforce.Count == 0 ? 0 : building.Workforce.Average(w => s.Defs.Professions[w.Key].BaseWage)).Average();

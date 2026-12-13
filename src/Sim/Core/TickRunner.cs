@@ -45,6 +45,7 @@ public sealed class StatisticsSystem : ISimSystem
     {
         new GovernanceSystem().Step(s);
         s.Milling.EndWeek(s);
+        Textiles.ReviewTraining(s);
         s.TreasuryDelta = s.Treasury - s.WeekOpeningTreasury;
         foreach (var m in s.Market.Values)
         {

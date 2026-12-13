@@ -7,6 +7,38 @@ namespace Sim.Tests;
 public class TextileTests
 {
     [Fact]
+    public void GuildTrainingCountsPaidProductiveWeeksOnceAcrossShopsAndReload()
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("textile_partnership", "cotton_spinner"));
+        var spinner = s.Buildings.Last();
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("textile_training", spinner.DefId)));
+        spinner.ConstructionWeeks = 0;
+        spinner.Occupancy = 1;
+        var cash = s.Treasury;
+        CommandHandler.Execute(s, new("textile_training", spinner.DefId));
+        Assert.Equal(cash - 1800, s.Treasury);
+        Textiles.ReviewTraining(s);
+        spinner.Outputs["cotton_yarn"] = 90;
+        spinner.UnpaidWages = 10;
+        Textiles.ReviewTraining(s);
+        Assert.Equal(0, s.TextileTraining[spinner.DefId]);
+        spinner.UnpaidWages = 0;
+        s.Buildings.Add(new() { DefId = spinner.DefId, MethodId = spinner.MethodId, Occupancy = 1, Outputs = spinner.Outputs });
+        for (int i = 0; i < 12; i++, s.Week++) Textiles.ReviewTraining(s);
+        s = s.Copy();
+        Assert.Equal(12, s.TextileTraining[spinner.DefId]);
+        Textiles.ReviewTraining(s);
+        Assert.Equal(1, Textiles.MaterialFactor(s, "weaver"));
+        var shop = s.Buildings.Last();
+        shop.Materials["cotton"] = 95;
+        Assert.Equal(1, Textiles.Consume(s, shop, 1), 8);
+        Assert.Equal(95, shop.Inputs["cotton"], 8);
+        Assert.Equal(0, shop.Materials["cotton"]);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("textile_training", spinner.DefId)));
+    }
+
+    [Fact]
     public void TwoPartnersFundDistinctWorkshopsAndRejectedOrdersCostNothing()
     {
         var s = SimulationTests.City();

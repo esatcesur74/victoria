@@ -5,6 +5,42 @@ namespace Sim.Economy;
 public static class Textiles
 {
     public const long PartnerCapital = 5000;
+    public const int TrainingCost = 1800;
+    public const int RequiredWeeks = 13;
+
+    public static string? TrainingBlocker(SimState s, string kind)
+    {
+        if (s.CityId != "izmir_1600" || !s.Features.Investment || !s.Features.Politics ||
+            kind is not ("cotton_spinner" or "weaver") || s.TextileTraining.ContainsKey(kind))
+            return "Yeni eğitim açılamıyor.";
+        if (!s.Buildings.Any(b => b.DefId == kind && b.ConstructionWeeks == 0))
+            return "Önce atölye tamamlanmalı.";
+        if (s.Estates["loncalar"].Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
+        return s.Treasury < TrainingCost ? "Hazine yetersiz." : null;
+    }
+
+    public static void Train(SimState s, string kind)
+    {
+        if (TrainingBlocker(s, kind) is string reason) throw new InvalidOperationException(reason);
+        s.Treasury -= TrainingCost;
+        s.TextileTraining.Add(kind, 0);
+    }
+
+    public static double MaterialFactor(SimState s, string kind) =>
+        s.TextileTraining.GetValueOrDefault(kind) >= RequiredWeeks ? .95 : 1;
+
+    public static void ReviewTraining(SimState s)
+    {
+        if (s.TextileTraining.Count == 0 || s.Estates["loncalar"].Satisfaction < 50) return;
+        foreach (var kind in s.TextileTraining.Keys.ToArray())
+        {
+            if (s.TextileTraining[kind] >= RequiredWeeks) continue;
+            if (!s.Buildings.Any(b => b.DefId == kind && b.Occupancy >= .5 && b.UnpaidWages < 1 &&
+                b.Outputs.Values.Any(v => v > 0))) continue;
+            if (++s.TextileTraining[kind] == RequiredWeeks)
+                s.Notify($"{s.Defs.Buildings[kind].Name} eğitimi tamamlandı. Girdi ihtiyacı %5 azaldı.");
+        }
+    }
     public sealed record Proposal(string Slot, long TreasuryCost, string? Refusal);
 
     public static Proposal Offer(SimState s, string kind)
@@ -36,7 +72,7 @@ public static class Textiles
         if (scale <= 0 || s.Policies.BannedGoods.Contains(id) ||
             recipe.Outputs.Keys.Any(g => s.Policies.BannedGoods.Contains(g) || s.Year < s.Defs.Goods[g].AvailableFrom))
             return 0;
-        var required = quantity * scale;
+        var required = quantity * scale * MaterialFactor(s, b.DefId);
         var held = b.Materials.GetValueOrDefault(id);
         var used = Math.Min(held, required);
         b.Materials[id] = held - used;
