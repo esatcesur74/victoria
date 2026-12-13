@@ -199,6 +199,26 @@ public partial class Main : Control
                     () => Act(new("istanbul_quota_only", Value: quotaOnly ? 0 : 1))));
             }
         }
+        if (state.CityId == "izmir_1600")
+        {
+            decisions.AddChild(Text("İzmir · Ekmek dağıtımı", 14));
+            string BreadLine(string name, BreadReport report) => report.Requested > 0
+                ? $"{name} · {report.Delivered:F1} / {report.Requested:F1}  ({report.Delivered / report.Requested:P0})"
+                : $"{name} · Talep yok";
+            decisions.AddChild(Text(BreadLine("İskele", state.PortBread), 12));
+            decisions.AddChild(Text(BreadLine("İç Mahalle", state.InlandBread), 12));
+            var distribution = new OptionButton
+            {
+                TooltipText = "İlk sayı dağıtılan ekmek, ikincisi taleptir. Kıtlıkta diğer mahallenin yasal payının en fazla %25'i aktarılır."
+            };
+            string[] priorities = ["equal", "port", "inland"];
+            distribution.AddItem("Talebe orantılı");
+            distribution.AddItem("İskele’ye öncelik");
+            distribution.AddItem("İç Mahalle’ye öncelik");
+            distribution.Select(Array.IndexOf(priorities, state.Policies.BreadPriority));
+            distribution.ItemSelected += i => Act(new("bread_priority", priorities[(int)i]));
+            decisions.AddChild(distribution);
+        }
         decisions.AddChild(Text("İSTEĞE BAĞLI HEDEFLER",18));
         foreach(var g in state.Defs.Goals.Values)
         {
