@@ -41,8 +41,7 @@ public sealed class TermCredit
             throw new InvalidOperationException("Bu sözleşme kullanılamıyor.");
         var foundation = lender == "vakif";
         var weeks = foundation ? 26 : 52;
-        var rule = s.Defs.Rules["para_vakfi_faiz"];
-        var rate = foundation && s.Enforcement["para_vakfi_faiz"] == "strict" ? rule.MinimumInterest : rule.MaximumInterest;
+        var rate = s.CreditHistory.AnnualRate(s, lender);
         var fee = (long)Math.Ceiling(Principal * (decimal)rate * weeks / 52);
         return new()
         {
@@ -76,6 +75,7 @@ public sealed class TermCredit
         credit.GuarantorClaim -= Transfer(s, credit.GuarantorId, credit.GuarantorClaim);
         if (credit.LenderClaim + credit.GuarantorClaim == 0)
         {
+            s.CreditHistory.Paid(s, credit);
             s.Credit = null;
             s.Notify("Kefilli senet kapandı.");
         }
@@ -109,6 +109,7 @@ public sealed class TermCredit
         credit.LenderClaim -= covered;
         credit.GuarantorClaim = covered;
         credit.Overdue = true;
+        s.CreditHistory.Default(credit);
         s.Reputation = Math.Max(0, s.Reputation - 5);
         s.Notify($"Senet gecikti. İtibar −5. {guarantor.Name} {covered} akçe ödedi. Kalan borç her hafta tahsil edilecek.");
     }
