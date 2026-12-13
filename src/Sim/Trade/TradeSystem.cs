@@ -58,6 +58,7 @@ public sealed class TradeSystem : ISimSystem
         var ships=r.Sea&&!r.Indirect?s.Ships.Where(sh=>sh.RouteId==r.Id).Sum(sh=>sh.Capacity):1;
         var month=s.WeekOfYear*12/52+1;
         var winter=r.Sea&&!r.Indirect&&(month<3||month>10)?.5:1;
+        if (r.Id == "amsterdam" && s.Charter.Active(s.Week) == "dutch") ships *= 1.25;
         var network=s.Defs.Millets[r.Millet].TradeNetworkBonus.GetValueOrDefault(r.Id);
         return r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
     }
@@ -104,7 +105,7 @@ public sealed class TradeSystem : ISimSystem
                 if(s.Policies.ExportBans.Contains(id)||(r.ExportGoods.Length>0&&!r.ExportGoods.Contains(id)))continue;
                 if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet))
                 {restricted=true;qty*=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;}
-                qty=Math.Min(qty,Math.Min(s.Market[id].Sell,budget/(s.Defs.Goods[id].BasePrice*1.75)));
+                qty=Math.Min(qty,Math.Min(s.Charter.Exportable(s,id),budget/(s.Defs.Goods[id].BasePrice*1.75)));
                 mandatory=Math.Min(mandatory,qty);
             }
             else

@@ -10,7 +10,7 @@ public sealed class EstateSystem : ISimSystem
         {
             var d = s.Defs.Estates[id];
             estate.Power = d.InstitutionalPower + s.Pops.Sum(p => p.Size * p.Wealth * s.Defs.Professions[p.Profession].ZumreWeights.GetValueOrDefault(id));
-            var target = 60 + estate.EventOpinion;
+            var target = 60 + estate.EventOpinion + s.Charter.Opinion(s.Week, id);
             if (s.Credit is { } credit)
             {
                 estate.Power += credit.Influence(id);

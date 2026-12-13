@@ -7,6 +7,41 @@ namespace Sim.Tests;
 
 public class PortNetworkTests
 {
+    [Fact]
+    public void GuildPriorityProtectsInputsWithoutCreatingCotton()
+    {
+        var s = SimulationTests.City();
+        s.Week = 12 * 52;
+        var cotton = s.Market["cotton"];
+        cotton.Sell = 80;
+        cotton.Buy = 75;
+        CommandHandler.Execute(s, new("port_charter", "guild"));
+        new TradeSystem().Step(s);
+        Assert.InRange(cotton.Buy, 75, 80);
+        Assert.Equal(80, cotton.Sell);
+        Assert.Equal(6, s.Charter.Opinion(s.Week, "loncalar"));
+        Assert.Equal(-6, s.Charter.Opinion(s.Week, "tuccarlar"));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("port_charter", "dutch")));
+    }
+
+    [Fact]
+    public void PierRightsRequireAccessAndExpireWithoutChangingTreatyRates()
+    {
+        var s = SimulationTests.City();
+        var route = s.Routes.Single(r => r.Id == "amsterdam");
+        var cash = s.Treasury;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("port_charter", "dutch")));
+        s.Week = 12 * 52;
+        var capacity = TradeSystem.EffectiveCapacity(s, route);
+        CommandHandler.Execute(s, new("port_charter", "dutch"));
+        Assert.Equal(cash - 400, s.Treasury);
+        Assert.Equal(capacity * 1.25, TradeSystem.EffectiveCapacity(s, route), 8);
+        Assert.Equal(.03, TradeSystem.CustomsRate(s, route));
+        s.Week += 52;
+        Assert.Equal(capacity, TradeSystem.EffectiveCapacity(s, route), 8);
+        Assert.Equal(0, s.Charter.Opinion(s.Week, "loncalar"));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(2)]
