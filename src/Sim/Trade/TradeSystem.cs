@@ -22,6 +22,7 @@ public sealed class TradeSystem : ISimSystem
 
     public void Step(SimState s)
     {
+        s.Petition.Receive(s);
         foreach(var cargo in s.Cargoes.Where(c=>c.Export&&c.ArrivalWeek<=s.Week).ToArray())
         {
             DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity, cargo.Payment);
@@ -64,6 +65,8 @@ public sealed class TradeSystem : ISimSystem
     private static void Dispatch(SimState s,TradeRoute r)
     {
         var capacity = EffectiveCapacity(s, r);
+        if (r.Id == "istanbul" && s.Petition.DispatchedWeek == s.Week)
+            capacity = Math.Max(0, capacity - GrainPetition.Quantity);
         var month = s.WeekOfYear * 12 / 52 + 1;
         var winter = r.Sea && !r.Indirect && (month < 3 || month > 10) ? .5 : 1;
         var owner=s.Owners.First(o=>o.Id==r.OwnerId);
