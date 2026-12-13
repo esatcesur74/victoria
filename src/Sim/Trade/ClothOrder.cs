@@ -41,8 +41,15 @@ public sealed class ClothOrder
         Math.Max(0, Target(Route) - Delivered - s.Cargoes.Where(c => c.ClothDeadline == Deadline &&
             c.RouteId == Route).Sum(c => c.ClothQuantity));
 
-    public double Reserve(SimState s, TradeRoute r) =>
-        Route == r.Id && s.Week + r.DelayWeeks < Deadline ? Math.Min(6, Remaining(s)) : 0;
+    public double Reserve(SimState s, TradeRoute r)
+    {
+        if (Route != r.Id || s.Week + r.DelayWeeks >= Deadline) return 0;
+        // Partial fills can otherwise leave a fractional remainder forever.
+        // Buy whole bolts for the last lot. Excess is ordinary merchant stock.
+        var market = s.Market["cloth"];
+        var fill = market.PreviousBuy > 0 ? Math.Clamp(market.PreviousSell / market.PreviousBuy, .1, 1) : 1;
+        return Math.Min(6, Math.Ceiling(Remaining(s) / fill));
+    }
 
     public void Receive(SimState s, string route, int deadline, double amount)
     {

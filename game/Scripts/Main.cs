@@ -94,6 +94,20 @@ public partial class Main : Control
                         if (state.Steward.Patron != "loncalar" || !state.Milling.TeacherHired)
                         { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
                     }
+                    if (state.Features.Investment)
+                    {
+                        RefreshDecisions();
+                        foreach (var action in new[] { "TextileFarm", "TextileRelease", "Fund_cotton_spinner", "Fund_weaver" })
+                        {
+                            var button = decisions.GetNodeOrNull<Button>(action);
+                            if (button == null || button.Disabled)
+                            { GD.PushError($"Missing textile action {action}"); GetTree().Quit(2); return; }
+                            button.EmitSignal(BaseButton.SignalName.Pressed);
+                        }
+                        if (state.Buildings.Count(Textiles.UsesStock) != 2 ||
+                            state.Warehouses.Single(w => w.Id == "state_granary").SellOrders.GetValueOrDefault("cotton") != 80)
+                        { GD.PushError("Workshop funding failed"); GetTree().Quit(2); return; }
+                    }
                     state = original;
                     Refresh();
                 }
@@ -260,6 +274,96 @@ public partial class Main : Control
         pay.Name = "PayTermCredit";
         pay.Disabled = amount == 0;
         budget.AddChild(pay);
+    }
+
+    private void RefreshTextiles()
+    {
+        if (state.CityId != "izmir_1600" || !state.Features.Politics || !state.Features.Storage) return;
+        void Line(string message, int size = 14)
+        {
+            var label = Text(message, size);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            decisions.AddChild(label);
+        }
+        void Choose(string name, string caption, PlayerCommand command, string? reason = null)
+        {
+            var button = Button(caption, () => Act(command));
+            button.Name = name;
+            button.Disabled = reason != null;
+            button.TooltipText = reason ?? "";
+            decisions.AddChild(button);
+            if (reason != null) Line(reason, 13);
+        }
+        decisions.AddChild(new HSeparator());
+        Line("Pamuk ve dokuma", 18);
+        Line("Pamuk → İplik → Bez", 16);
+        Line("İplikçi ve dokumacı, satın aldıkları malzemeyi sonraki hafta işler.");
+        var farm = Sim.Trade.AmsterdamMarket.FarmProject(state);
+        var existing = state.Buildings.FirstOrDefault(b => b.DefId == "cotton_farm");
+        if (existing != null)
+            Line(existing.ConstructionWeeks > 0 ? $"Pamuk tarlası · {existing.ConstructionWeeks} hafta kaldı" : "Pamuk tarlası · Hasat yılın 26. haftasında");
+        else if (farm.Slot != null)
+            Choose("TextileFarm", $"Pamuk tarlası · {farm.Cost:N0}", new("cotton_grant"),
+                state.Treasury < farm.Cost ? "Hazine yetersiz." : null);
+        else Line("Pamuk tarlası için uygun yatırım alanı bulunamadı.");
+        var store = state.Warehouses.FirstOrDefault(w => w.Id == "state_granary");
+        if (store != null)
+        {
+            var selling = store.SellOrders.GetValueOrDefault("cotton") > 0;
+            Line($"Ambarda {store.Stock.GetValueOrDefault("cotton"):F1} pamuk · Pazar fiyatı {state.Market["cotton"].Price:F1} akçe");
+            Choose("TextileRelease", selling ? "Pamuk satışını durdur" : "Haftada 80 pamuk sat",
+                new("warehouse_sell", store.Id, selling ? 0 : 80, "cotton"));
+        }
+
+        foreach (var kind in new[] { "cotton_spinner", "weaver" })
+        {
+            decisions.AddChild(new HSeparator());
+            var def = state.Defs.Buildings[kind];
+            Line(def.Name, 16);
+            var shops = state.Buildings.Where(b => b.DefId == kind).ToArray();
+            if (shops.Length == 0)
+            {
+                var offer = Textiles.Offer(state, kind);
+                Line($"İnşaat {def.BuildWeeks} hafta. Hazine inşaatı ve 5.000 akçeyi karşılar. Tüccar 5.000 akçe ekler.");
+                Choose("Fund_" + kind, $"Ortaklık kur · {offer.TreasuryCost:N0}", new("textile_partnership", kind), offer.Refusal);
+                continue;
+            }
+            var input = kind == "weaver" ? "cotton_yarn" : "cotton";
+            var output = kind == "weaver" ? "cloth" : "cotton_yarn";
+            var active = shops.Where(b => b.ConstructionWeeks == 0).ToArray();
+            if (shops.Length > active.Length)
+                Line($"En yakın açılış · {shops.Where(b => b.ConstructionWeeks > 0).Min(b => b.ConstructionWeeks)} hafta");
+            if (active.Length == 0) continue;
+            Line($"{active.Length} atölye · {state.Defs.Goods[input].Name} stoku {active.Sum(b => b.Materials.GetValueOrDefault(input)):F1}");
+            Line($"Son üretim {active.Sum(b => b.Outputs.GetValueOrDefault(output)):F1} · Kâr {active.Sum(b => b.Profit):+0;-0;0} akçe");
+            if (!state.TextileTraining.TryGetValue(kind, out var progress))
+                Choose("Train_" + kind, "Usta eğitimi · 1.800 akçe", new("textile_training", kind), Textiles.TrainingBlocker(state, kind));
+            else if (progress >= Textiles.RequiredWeeks) Line("Ustalık kazanıldı · %5 daha az girdi");
+            else Line($"Eğitim {progress}/13 · Üretim, en az %50 doluluk, ödenmiş ücret ve 50 lonca memnuniyeti gerekli.");
+        }
+
+        decisions.AddChild(new HSeparator());
+        Line("Bez taahhütleri", 17);
+        var order = state.Cloth;
+        if (order.LastResult.Length > 0) Line(order.LastResult);
+        if (order.Route != "")
+        {
+            var target = Sim.Trade.ClothOrder.Target(order.Route);
+            var transit = Math.Max(0, target - order.Delivered - order.Remaining(state));
+            Line($"{(order.Route == "persia" ? "İran" : "Kuzey Afrika")} · {order.Deadline - state.Week} hafta kaldı");
+            Line($"Teslim {order.Delivered:F1}/{target} · Yolda {transit:F1} · Teminat 500 akçe");
+            return;
+        }
+        Line("13 haftada teslim. Başarıda 500 akçe teminat geri gelir. Eksik teslimde teminat ve 2 itibar kaybedersin.");
+        foreach (var route in new[] { "north_africa", "persia" })
+        {
+            var name = route == "persia" ? "İran" : "Kuzey Afrika";
+            var r = state.Routes.FirstOrDefault(r => r.Id == route);
+            if (r == null) continue;
+            Line($"Yol {r.DelayWeeks} hafta · En çok +{(route == "persia" ? 3 : 2)} itibar");
+            Choose("Order_" + route, $"{name} · {Sim.Trade.ClothOrder.Target(route)} bez", new("cloth_order", route), order.Blocker(state, route));
+        }
     }
 
     private void RefreshCouncil()
@@ -453,6 +557,7 @@ public partial class Main : Control
         Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
         RefreshPorts();
         RefreshCouncil();
+        RefreshTextiles();
         decisions.AddChild(Text(FormattableString.Invariant($"Kamu maaş borcu: {state.PublicPayrollArrears:N0} akçe\nErtelenen irsaliye: {state.DeferredRemittance:N0} akçe\nTeftiş bulguları: {state.InspectionFindings} · İade: {state.InspectionRestitution:N0} akçe\nGözetim süresi: {Math.Max(0, state.InspectionProbationUntil - state.Week)} hafta"), 13));
         if (state.Week < state.DisasterReliefUntil && state.RemittanceRelief == 0 && !state.PostponeRemittance)
         {

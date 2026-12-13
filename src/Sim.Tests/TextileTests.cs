@@ -145,6 +145,15 @@ public class TextileTests
             if (n < 27) Assert.Equal(0, s.Market["cloth"].Sell);
         }
         Assert.True(s.Market["cloth"].Sell > 0);
+        CommandHandler.Execute(s, new("cloth_order", "north_africa"));
+        for (int i = 0; i < 13; i++)
+        {
+            if (i == 6) s = s.Copy();
+            s.Paused = false;
+            Assert.True(runner.Advance(s));
+        }
+        Assert.Empty(s.Cloth.Route);
+        Assert.Equal(25, s.Cloth.Delivered, 7);
     }
 
     [Theory]
