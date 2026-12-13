@@ -26,7 +26,8 @@ public sealed class TradeSystem : ISimSystem
         s.Petition.Receive(s);
         foreach(var cargo in s.Cargoes.Where(c=>c.Export&&c.ArrivalWeek<=s.Week).ToArray())
         {
-            DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity, cargo.Payment);
+            var payee = cargo.Payee == "" ? cargo.OwnerId : cargo.Payee;
+            DeliverExport(s, cargo.RouteId, cargo.GoodId, payee, cargo.Quantity, cargo.Payment);
             if (cargo.ClothQuantity > 0) s.Cloth.Receive(s, cargo.RouteId, cargo.ClothDeadline, cargo.ClothQuantity);
             s.Cargoes.Remove(cargo);
         }
