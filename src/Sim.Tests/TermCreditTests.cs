@@ -13,6 +13,60 @@ public class TermCreditTests
         CommandHandler.Execute(s, new("term_credit", lender));
 
     [Theory]
+    [InlineData("merchant", "tuccarlar")]
+    [InlineData("vakif", "ulema")]
+    public void CreditorPressureDependsOnPolicyAndEndsAfterPayment(string lender, string estate)
+    {
+        var s = SimulationTests.City();
+        var politics = new EstateSystem();
+        politics.Step(s);
+        var baseline = s.Estates[estate].Power;
+        Sign(s, lender);
+        var loan = s.Credit!;
+        Assert.Equal(0, loan.Pressure(s, estate));
+        CommandHandler.Execute(s, new("customs", Value: .10));
+        CommandHandler.Execute(s, new("enforcement", "para_vakfi_faiz", Choice: "lax"));
+        Assert.Equal(12, loan.Pressure(s, estate));
+        Assert.Equal(0, loan.Pressure(s, "loncalar"));
+        var control = s.Copy();
+        CommandHandler.Execute(control, new("pay_term_credit"));
+        for (int week = 0; week < 20; week++)
+        {
+            politics.Step(s);
+            politics.Step(control);
+        }
+        Assert.True(s.Estates[estate].Power > baseline);
+        Assert.Equal(control.Estates[estate].Satisfaction - 12, s.Estates[estate].Satisfaction, 8);
+        CommandHandler.Execute(s, new("pay_term_credit"));
+        politics.Step(s);
+        Assert.Equal(baseline, s.Estates[estate].Power);
+    }
+
+    [Fact]
+    public void DefaultMovesInfluenceToGuarantorAndCostsReputationOnce()
+    {
+        var s = SimulationTests.City();
+        Sign(s);
+        s.Treasury = 4000;
+        s.Week = 25;
+        var reputation = s.Reputation;
+        var taxes = new TaxSystem();
+        s.Buildings.Clear(); s.Routes.Clear(); s.Pops.Clear();
+        taxes.Step(s);
+        Assert.Equal(0, s.Credit!.Influence("ulema"));
+        Assert.Equal(137.5, s.Credit.Influence("tuccarlar"));
+        Assert.Equal(18, s.Credit.Pressure(s, "tuccarlar"));
+        Assert.Equal(reputation - 5, s.Reputation);
+        s.Week++;
+        taxes.Step(s);
+        Assert.Equal(reputation - 5, s.Reputation);
+        s.Treasury = 1375;
+        s.Week++;
+        taxes.Step(s);
+        Assert.Null(s.Credit);
+    }
+
+    [Theory]
     [InlineData("vakif", 26, 5375)]
     [InlineData("merchant", 52, 5750)]
     public void PrincipalMovesOnceAndMaturityClearsTheFixedClaim(string lender, int weeks, long due)

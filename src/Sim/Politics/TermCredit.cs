@@ -15,6 +15,26 @@ public sealed class TermCredit
     public long GuarantorClaim { get; set; }
     public bool Overdue { get; set; }
 
+    // Izmir scenario balance: only actual claims confer political leverage.
+    public double Influence(string estate)
+    {
+        var owner = estate switch { "ulema" => "vakif", "tuccarlar" => "merchant", _ => null };
+        var claim = owner == LenderId ? LenderClaim : owner == GuarantorId ? GuarantorClaim : 0;
+        return claim / 10.0;
+    }
+
+    public int Pressure(SimState s, string estate)
+    {
+        if (Influence(estate) == 0) return 0;
+        if (Overdue) return 18;
+        return estate switch
+        {
+            "ulema" when s.Enforcement["para_vakfi_faiz"] == "lax" => 12,
+            "tuccarlar" when s.Policies.CustomsRate > .05 || s.Policies.ExportBans.Count > 0 => 12,
+            _ => 0
+        };
+    }
+
     public static TermCredit Quote(SimState s, string lender)
     {
         if (!s.Features.Politics || s.CityId != "izmir_1600" || lender is not ("vakif" or "merchant"))
@@ -85,6 +105,7 @@ public sealed class TermCredit
         credit.LenderClaim -= covered;
         credit.GuarantorClaim = covered;
         credit.Overdue = true;
-        s.Notify($"Senet gecikti. {guarantor.Name} {covered} akçe ödedi. Kalan borç her hafta tahsil edilecek.");
+        s.Reputation = Math.Max(0, s.Reputation - 5);
+        s.Notify($"Senet gecikti. İtibar −5. {guarantor.Name} {covered} akçe ödedi. Kalan borç her hafta tahsil edilecek.");
     }
 }
