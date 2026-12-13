@@ -139,6 +139,14 @@ public partial class Main : Control
                     }
                     if (!state.Bills.Registry || state.Bills.TreasuryPaid != 400 || state.Treasury != 100)
                     { GD.PushError("Bill registry failed"); GetTree().Quit(2); return; }
+                    state.Relief.PortShortage = 4;
+                    RefreshDecisions();
+                    var reliefButton = decisions.GetNodeOrNull<Button>("Kitchen_port_vakif");
+                    if (reliefButton == null || reliefButton.Disabled)
+                    { GD.PushError("Missing kitchen funding"); GetTree().Quit(2); return; }
+                    reliefButton.EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Relief.District != "port" || state.Relief.Sponsor != "vakif" || state.Treasury != 40)
+                    { GD.PushError("Kitchen funding failed"); GetTree().Quit(2); return; }
                     state = original;
                     Refresh();
                 }
@@ -723,6 +731,51 @@ public partial class Main : Control
         decisions.AddChild(new HSeparator());
     }
 
+    private void RefreshRelief()
+    {
+        if (!state.Features.Politics || !state.Features.Storage) return;
+        var relief = state.Relief;
+        void Line(string message)
+        {
+            var label = Text(message, 14);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            decisions.AddChild(label);
+        }
+        decisions.AddChild(Text("Mahalle aşevleri", 16));
+        Line($"Haftalık kapasite {relief.WeeklyCapacity()} · Başarılı mahalle {relief.ProvenDistricts.Count}/2");
+        Line($"Ekmek ihtiyacının %90 altında kaldığı süre · İskele {relief.PortShortage} hafta · İç Mahalle {relief.InlandShortage} hafta");
+        if (relief.LastResult != "") Line(relief.LastResult);
+        if (state.Week < relief.Until)
+        {
+            var patron = relief.Sponsor == "" ? "Hazine" : state.Owners.Single(o => o.Id == relief.Sponsor).Name;
+            Line($"{Sim.Politics.DistrictRelief.Name(relief.District)} · {patron} · {relief.Until - state.Week} hafta kaldı");
+            Line($"Dağıtım {relief.WeeksServed} hafta · Karşılanan açık {relief.Served:N1}/{relief.UnmetBeforeAid:N1}");
+        }
+        else
+        {
+            Line("13 hafta boyunca yalnızca satılmamış ve satışa ayrılmamış kamu buğdayı kullanılır. Dört hafta kıtlık yaşayan mahalle için destekçi bulunabilir.");
+            foreach (var district in new[] { "port", "inland" })
+            {
+                var name = Sim.Politics.DistrictRelief.Name(district);
+                foreach (var sponsor in new[] { "", "vakif", "merchant" })
+                {
+                    if (sponsor != "" && (district == "port" ? relief.PortShortage : relief.InlandShortage) < 4) continue;
+                    var blocker = relief.Blocker(state, district, sponsor);
+                    var source = sponsor switch { "vakif" => "Vakıf", "merchant" => "Tüccar", _ => "Hazine" };
+                    var cost = Sim.Politics.DistrictRelief.Cost - (sponsor == "" ? 0 : Sim.Politics.DistrictRelief.Contribution);
+                    var button = Button($"{name} · {source} · −{cost}", () => Act(new("district_relief", district, Choice: sponsor)));
+                    button.Name = $"Kitchen_{district}_{sponsor}";
+                    button.Disabled = blocker != null;
+                    button.TooltipText = blocker ?? (sponsor == "" ? "Masrafın tümü hazineden ödenir."
+                        : "Destekçi 200 akçe öder. İlgili zümre 13 hafta boyunca 200 güç kazanır.");
+                    decisions.AddChild(button);
+                }
+            }
+        }
+        Line("En az dört hafta dağıtım yapıp açığın yarısını karşılamak başarı sayılır. İki mahallede de başarı kapasiteyi 30’a çıkarır. Açığın dörtte birinden azını karşılamak 2 itibara mal olur.");
+    }
+
     private void RefreshDecisions()
     {
         Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
@@ -786,6 +839,7 @@ public partial class Main : Control
             distribution.Select(Array.IndexOf(priorities, state.Policies.BreadPriority));
             distribution.ItemSelected += i => Act(new("bread_priority", priorities[(int)i]));
             decisions.AddChild(distribution);
+            RefreshRelief();
         }
         decisions.AddChild(Text("İSTEĞE BAĞLI HEDEFLER",18));
         foreach(var g in state.Defs.Goals.Values)
