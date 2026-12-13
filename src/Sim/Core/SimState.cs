@@ -62,6 +62,7 @@ public sealed class SimState
     public List<Modifier> Modifiers { get; set; } = [];
     public List<Investment> Applications { get; set; } = [];
     public List<TaxFarm> TaxFarms { get; set; } = [];
+    public Politics.RevenueBook Revenue { get; set; } = new();
     public HashSet<string> Flags { get; set; } = [];
     public Dictionary<string, int> EventLastWeek { get; set; } = [];
     public string? PendingEvent { get; set; }

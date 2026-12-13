@@ -141,7 +141,7 @@ public static class CommandHandler
                 if (bidders.Length == 0) throw new InvalidOperationException("İhaleye katılacak mültezim yok.");
                 var bid = Math.Min(bidders[0].Cash, 3000 + (long)s.TaxIncome.GetValueOrDefault(c.Target) * 100);
                 bidders[0].Cash -= bid; s.AddTreasury(bid);
-                s.TaxFarms.Add(new() { Tax = c.Target, OwnerId = bidders[0].Id, ExpiresWeek = s.Week + 156 }); break;
+                s.TaxFarms.Add(new() { Tax = c.Target, OwnerId = bidders[0].Id, Advance = bid, ExpiresWeek = s.Week + 156 }); break;
             case "procurement_subsidy": s.Policies.SubsidizeProcurement = c.Value != 0; break;
             default: throw new InvalidOperationException($"Bilinmeyen komut: {c.Type}");
         }

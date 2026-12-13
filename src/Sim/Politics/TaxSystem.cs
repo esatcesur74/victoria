@@ -30,12 +30,7 @@ public sealed class TaxSystem : ISimSystem
             }
             Procurement(s);
         }
-        foreach (var (tax, amount) in s.TaxIncome)
-        {
-            var farm = s.TaxFarms.FirstOrDefault(f => f.Tax == tax);
-            if (farm is null) s.AddTreasury(amount);
-            else s.Owners.First(o => o.Id == farm.OwnerId).Cash = checked(s.Owners.First(o => o.Id == farm.OwnerId).Cash + (long)amount);
-        }
+        s.Revenue.Collect(s);
         if (!s.Features.Politics) return;
         s.TaxableRevenueYear += s.TaxIncome.Values.Sum();
         FiscalObligations.Weekly(s);
