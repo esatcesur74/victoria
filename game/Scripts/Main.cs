@@ -119,6 +119,12 @@ public partial class Main : Control
                     }
                     if (state.TaxFarms.Count != 0 || state.Revenue.Results.LastOrDefault()?.Refund is not > 0)
                     { GD.PushError("Settlement failed"); GetTree().Quit(2); return; }
+                    var mandate = budget.GetNodeOrNull<Button>("Mandate_india_merchant");
+                    if (mandate == null || mandate.Disabled)
+                    { GD.PushError("Missing trade mandate"); GetTree().Quit(2); return; }
+                    mandate.EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Bills.RouteId != "india" || state.Bills.Until != state.Week + 52)
+                    { GD.PushError("Trade mandate failed"); GetTree().Quit(2); return; }
                     state = original;
                     Refresh();
                 }
@@ -223,6 +229,7 @@ public partial class Main : Control
         budget.AddChild(Button("Para vakfından 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
         budget.AddChild(Button("Vakıf borcuna 5.000 akçe öde",()=>Act(new("repay",Value:5000))));
         RefreshRevenue();
+        RefreshBills();
         RefreshCredit();
         RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
         status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"Şehir sakin. Zamanı başlatmak için 1× düğmesine basın. Space: duraklat.";
@@ -285,6 +292,60 @@ public partial class Main : Control
         {
             var net = result.Advance > 0 ? (result.Advance - result.Refund).ToString("N0") : "bilinmiyor";
             Line($"{Sim.Politics.RevenueBook.Name(result.Tax)} · {Party(result.OwnerId)} · {(result.Refund > 0 ? "Geri alındı" : "Süresi doldu")}\nHazine neti {net} · Tahsilat {result.Collected:N0} · Bulgu {result.Findings}");
+        }
+    }
+
+    private void RefreshBills()
+    {
+        if (!state.Features.Trade) return;
+        var book = state.Bills;
+        void Line(string message)
+        {
+            var label = Text(message, 14);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            budget.AddChild(label);
+        }
+        string Party(string id) => state.Owners.Single(o => o.Id == id).Name;
+        string Port(string id) => state.Routes.Single(r => r.Id == id).Name;
+        budget.AddChild(new HSeparator());
+        budget.AddChild(Text("İhracat senetleri", 17));
+        Line("Tüccar mal yoldayken avans alır. Vade gelince senet sahibine ödeme yapılır. Hat kapanırsa ödeme bekler ve alacaklı yeni senet almaz.");
+        var pending = state.Cargoes.Where(c => c.Payee != "").Sum(c => (long)c.Payment);
+        Line($"Yolda {pending:N0} · Tahsil edilen {book.Collected:N0} akçe");
+        foreach (var group in book.Frozen.GroupBy(b => (b.Route, b.Holder)))
+            Line($"{Port(group.Key.Route)} · {Party(group.Key.Holder)} · Bloke {group.Sum(b => b.Face):N0} akçe");
+        if (book.Until > state.Week)
+            Line($"{Port(book.RouteId)} · {Party(book.Lender)} · {book.Until - state.Week} hafta kaldı · Avans {book.Advanced:N0}/{Sim.Trade.BillBook.Limit:N0}");
+        else Line($"Bir hat için 52 hafta otomatik avans yetkisi verilebilir. Üst sınır {Sim.Trade.BillBook.Limit:N0} akçe.");
+        foreach (var route in state.Routes.Where(r => r.DelayWeeks > 0 && r.ExportGoods.Length > 0))
+        {
+            var shown = false;
+            foreach (var lender in new[] { "merchant", "vakif" })
+            {
+                if (!Sim.Trade.BillBook.Available(state, route, lender)) continue;
+                var bid = Sim.Trade.BillBook.Quote(state, route, lender);
+                if (bid == null && state.Week < book.Until) continue;
+                if (!shown) Line($"{route.Name} · {Party(route.OwnerId)} · {route.DelayWeeks} hafta");
+                shown = true;
+                if (bid != null)
+                {
+                    Line($"{bid.Count} senet · Vade değeri {bid.Face:N0} · Kesinti {bid.Face - bid.Advance:N0}");
+                    var sale = Button($"{Party(lender)} · {bid.Advance:N0} al", () =>
+                        Act(new("discount_bills", route.Id, bid.Advance, lender)));
+                    sale.Name = $"Discount_{route.Id}_{lender}";
+                    budget.AddChild(sale);
+                }
+                if (state.Week >= book.Until)
+                {
+                    var mandate = Button($"{Party(lender)} · 1 yıl yetki ver", () =>
+                        Act(new("bill_mandate", route.Id, Choice: lender)));
+                    mandate.Name = $"Mandate_{route.Id}_{lender}";
+                    mandate.TooltipText = lender == "vakif" ? "Kesinti %1 + haftalık %0,2. Nakit sınırı %25."
+                        : "Kesinti %2 + haftalık %0,2. Nakit sınırı %50.";
+                    budget.AddChild(mandate);
+                }
+            }
         }
     }
 
