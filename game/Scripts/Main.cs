@@ -188,7 +188,17 @@ public partial class Main : Control
             decisions.AddChild(levels);
         }
         if(state.Defs.Rules.TryGetValue("istanbul_iase",out var quota))
-        foreach(var (id,target) in quota.AnnualQuota)decisions.AddChild(Text($"İaşe {state.Defs.Goods[id].Name}: {state.Provisioning.GetValueOrDefault(id):F0}/{target:F0}",12));
+        {
+            foreach(var (id,target) in quota.AnnualQuota)decisions.AddChild(Text($"İaşe {state.Defs.Goods[id].Name}: {state.Provisioning.GetValueOrDefault(id):F0}/{target:F0}",12));
+            if (quota.AnnualQuota.ContainsKey("wheat"))
+            {
+                var quotaOnly = state.Policies.IstanbulWheatQuotaOnly;
+                decisions.AddChild(Text($"İstanbul · Buğday stoku {state.IstanbulWheatStock:F1}",12));
+                decisions.AddChild(Text($"Haftalık açık {state.IstanbulWheatShortfall:F1} · Yolda {state.Cargoes.Where(c => c.Export && c.RouteId == "istanbul" && c.GoodId == "wheat").Sum(c => c.Quantity):F1}",12));
+                decisions.AddChild(Button(quotaOnly ? "Kota üstü satışı aç" : "Buğdayı kotayla sınırla",
+                    () => Act(new("istanbul_quota_only", Value: quotaOnly ? 0 : 1))));
+            }
+        }
         decisions.AddChild(Text("İSTEĞE BAĞLI HEDEFLER",18));
         foreach(var g in state.Defs.Goals.Values)
         {
