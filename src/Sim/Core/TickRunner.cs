@@ -44,6 +44,7 @@ public sealed class StatisticsSystem : ISimSystem
     public void Step(SimState s)
     {
         new GovernanceSystem().Step(s);
+        s.Milling.EndWeek(s);
         s.TreasuryDelta = s.Treasury - s.WeekOpeningTreasury;
         foreach (var m in s.Market.Values)
         {

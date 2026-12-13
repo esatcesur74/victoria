@@ -112,6 +112,7 @@ public static class CommandHandler
             case "term_credit": Politics.TermCredit.Sign(s, c.Target); break;
             case "restore_credit": s.CreditHistory.Restore(s); break;
             case "appoint_steward": s.Steward.Appoint(s, c.Target); break;
+            case "milling": s.Milling.Start(s, c.Target); break;
             case "pay_term_credit": Politics.TermCredit.Pay(s); break;
             case "borrow":
                 if (c.Value <= 0 || c.Value > 1000000) throw new InvalidOperationException("Geçersiz borç miktarı.");

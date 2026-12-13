@@ -7,6 +7,54 @@ namespace Sim.Tests;
 
 public class CivicTests
 {
+    [Fact]
+    public void OnlyOpenPortsWithCompletedTradesShareKnowledge()
+    {
+        var s = SimulationTests.City();
+        var venice = s.Routes.Single(r => r.Id == "venice");
+        var dutch = s.Routes.Single(r => r.Id == "amsterdam");
+        dutch.SettledVolumes["cotton"] = 10;
+        s.Milling.EndWeek(s);
+        Assert.Equal(0, s.Milling.Knowledge);
+        s.Week = 12 * 52;
+        venice.SettledVolumes["cotton"] = 1;
+        s.Milling.EndWeek(s);
+        Assert.Equal(2, s.Milling.Knowledge);
+        s.Week = 45 * 52;
+        s.Milling.EndWeek(s);
+        Assert.Equal(3, s.Milling.Knowledge);
+    }
+
+    [Fact]
+    public void TrainingRequiresProductiveWeeksAndWaitingLowersTheTrialCost()
+    {
+        var s = SimulationTests.City();
+        var cash = s.Treasury;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("milling", "trial")));
+        CommandHandler.Execute(s, new("milling", "teacher"));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("milling", "teacher")));
+        for (; s.Week < 26; s.Week++) s.Milling.EndWeek(s);
+        Assert.Equal(26, s.Milling.LearnedWeek);
+        Assert.Equal(2400, s.Milling.TrialCost(s));
+        s.Week += 52;
+        CommandHandler.Execute(s, new("milling", "trial"));
+        Assert.Equal(cash - 2700, s.Treasury);
+        s.Milling.EndWeek(s);
+        Assert.Equal(0, s.Milling.TrialWeeks);
+        var mill = s.Buildings.First(b => b.MethodId == "water_mill");
+        mill.Outputs["flour"] = 90;
+        mill.Inputs["wheat"] = 100;
+        s.Estates["loncalar"].Satisfaction = 40;
+        s.Milling.EndWeek(s);
+        Assert.Equal(0, s.Milling.TrialWeeks);
+        s.Estates["loncalar"].Satisfaction = 60;
+        for (var i = 0; i < 13; i++, s.Week++) s.Milling.EndWeek(s);
+        s = s.Copy();
+        Assert.False(s.Milling.Testing);
+        Assert.Equal(13, s.Milling.TrialWeeks);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("milling", "trial")));
+    }
+
     [Theory]
     [InlineData("tuccarlar", 39, 3)]
     [InlineData("loncalar", 38, -3)]
