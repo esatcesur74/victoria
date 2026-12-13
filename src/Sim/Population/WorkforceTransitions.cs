@@ -41,10 +41,13 @@ public static class WorkforceTransitions
             p.TrainingWeeks = 0;
             var people = Math.Min(p.Size / 4, Math.Min(Math.Max(1, (int)(p.Size * .02)), (int)Math.Ceiling(selected.Vacancy / p.WorkerRatio)));
             if (people <= 0) continue;
-            var target = s.Pops.FirstOrDefault(x => x.Profession == selected.Job && x.Millet == p.Millet);
+            if (s.CityId == "izmir_1600") p.EnsureResidence();
+            var target = s.Pops.FirstOrDefault(x => x.Profession == selected.Job && x.Millet == p.Millet &&
+                x.District == p.District);
             if (target is null)
             {
                 target = new() { Id = $"trained_{selected.Job}_{p.Millet}_{s.Pops.Count}", Profession = selected.Job, Millet = p.Millet, Wealth = p.Wealth, WorkerRatio = p.WorkerRatio };
+                target.District = p.District;
                 s.Pops.Add(target);
             }
             p.Size -= people; target.Size += people;

@@ -137,6 +137,7 @@ public sealed class EventEngine : ISimSystem
                     var pop = JsonSerializer.Deserialize<Pop>(v.GetRawText(), Data.Definitions.Json)!;
                     if (!s.Defs.Professions.ContainsKey(pop.Profession) || !s.Defs.Millets.ContainsKey(pop.Millet) || pop.Size < 0) throw new InvalidDataException("Invalid event population.");
                     pop.Id = $"arrival_{s.Week}_{s.Pops.Count}";
+                    if (s.CityId == "izmir_1600") pop.EnsureResidence();
                     pop.Size = checked((int)(pop.Size * severity));
                     s.Pops.Add(pop); break;
                 case "remove_pop_pct":
