@@ -133,6 +133,7 @@ public sealed class Investment
 
 public sealed class TaxFarm
 {
+    public int StartWeek { get; set; }
     public long Advance { get; set; }
     public double Collected { get; set; }
     public string Tax { get; set; } = "";

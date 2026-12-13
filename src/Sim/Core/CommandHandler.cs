@@ -135,13 +135,7 @@ public static class CommandHandler
             case "repay":
                 var repayment = Math.Min((long)Math.Max(0, c.Value), Math.Min(s.Debt, Math.Max(0, s.Treasury)));
                 s.Debt -= repayment; s.AddTreasury(-repayment);s.Owners.First(o=>o.Type=="vakif").Cash+=repayment;break;
-            case "tax_farm":
-                if (c.Target is not ("customs" or "guild" or "tithe") || s.TaxFarms.Any(f => f.Tax == c.Target)) throw new InvalidOperationException("Geçersiz iltizam.");
-                var bidders = s.Owners.Where(o => o.Type == "tax_farmer" && o.Cash >= 3000).OrderByDescending(o => o.Cash).ToArray();
-                if (bidders.Length == 0) throw new InvalidOperationException("İhaleye katılacak mültezim yok.");
-                var bid = Math.Min(bidders[0].Cash, 3000 + (long)s.TaxIncome.GetValueOrDefault(c.Target) * 100);
-                bidders[0].Cash -= bid; s.AddTreasury(bid);
-                s.TaxFarms.Add(new() { Tax = c.Target, OwnerId = bidders[0].Id, Advance = bid, ExpiresWeek = s.Week + 156 }); break;
+            case "tax_farm": s.Revenue.Award(s, c); break;
             case "procurement_subsidy": s.Policies.SubsidizeProcurement = c.Value != 0; break;
             default: throw new InvalidOperationException($"Bilinmeyen komut: {c.Type}");
         }
