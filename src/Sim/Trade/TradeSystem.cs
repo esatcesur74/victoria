@@ -27,6 +27,7 @@ public sealed class TradeSystem : ISimSystem
         foreach(var cargo in s.Cargoes.Where(c=>c.Export&&c.ArrivalWeek<=s.Week).ToArray())
         {
             DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity, cargo.Payment);
+            if (cargo.ClothQuantity > 0) s.Cloth.Receive(s, cargo.RouteId, cargo.ClothDeadline, cargo.ClothQuantity);
             s.Cargoes.Remove(cargo);
         }
         foreach(var r in s.Routes)
@@ -91,6 +92,11 @@ public sealed class TradeSystem : ISimSystem
             var landedPrice=bid*Math.Pow(1+r.Markup,r.Intermediaries.Length);
             var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
             double mandatory=0;
+            if (id == "cloth" && s.Cloth.Reserve(s, r) is > 0 and var reserved)
+            {
+                mandatory = reserved;
+                qty = Math.Max(qty, mandatory);
+            }
             // Compulsory provisioning is independent of profitable arbitrage.
             if(r.Id=="istanbul"&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quotaRule)&&quotaRule.AnnualQuota.TryGetValue(id,out var required))
             {
@@ -197,14 +203,24 @@ public sealed class TradeSystem : ISimSystem
                 owner.Cash=checked(owner.Cash-(long)Math.Ceiling(cost+tax));
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
                 var payment=qty*external*(1-r.Freight);
-                if(r.DelayWeeks>0)s.Cargoes.Add(new(){RouteId=r.Id,GoodId=id,OwnerId=r.OwnerId,Quantity=qty,ArrivalWeek=s.Week+r.DelayWeeks,Export=true,Payment=payment});
-                else DeliverExport(s, r.Id, id, owner.Id, qty, payment);
+                var promised = id == "cloth" && !smuggled && s.Cloth.Route == r.Id &&
+                    s.Week + r.DelayWeeks < s.Cloth.Deadline ? Math.Min(legal, s.Cloth.Remaining(s)) : 0;
+                if (r.DelayWeeks > 0)
+                    s.Cargoes.Add(new() { RouteId = r.Id, GoodId = id, OwnerId = r.OwnerId, Quantity = qty,
+                        ArrivalWeek = s.Week + r.DelayWeeks, Export = true, Payment = payment,
+                        ClothDeadline = promised > 0 ? s.Cloth.Deadline : 0, ClothQuantity = promised });
+                else
+                {
+                    DeliverExport(s, r.Id, id, owner.Id, qty, payment);
+                    if (promised > 0) s.Cloth.Receive(s, r.Id, s.Cloth.Deadline, promised);
+                }
                 if(smuggled)s.AddTreasury(payment*RuleSystem.Settings(s,"memnu_meta").BribeIncomePct);
                 r.SettledVolumes[id]=qty;s.TotalTradeVolume+=qty;
             }
         }
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
         s.Amsterdam.EndWeek(s);
+        s.Cloth.Review(s);
         // Model only the share of Istanbul's weekly demand assigned to Izmir.
         if (s.Defs.Rules.ContainsKey("istanbul_iase"))
         {

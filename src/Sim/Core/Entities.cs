@@ -167,6 +167,8 @@ public sealed class Features
 
 public sealed class Cargo
 {
+    public int ClothDeadline { get; set; }
+    public double ClothQuantity { get; set; }
     public string RouteId { get; set; } = "";
     public string GoodId { get; set; } = "";
     public string OwnerId { get; set; } = "";

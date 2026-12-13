@@ -58,6 +58,7 @@ public static class CommandHandler
             case "ship_relief": s.Petition.Ship(s); break;
             case "port_charter": s.Charter.Enact(s, c.Target); break;
             case "textile_training": Textiles.Train(s, c.Target); break;
+            case "cloth_order": s.Cloth.Sign(s, c.Target); break;
             case "textile_partnership":
                 var offer = Textiles.Offer(s, c.Target);
                 if (offer.Refusal != null) throw new InvalidOperationException(offer.Refusal);

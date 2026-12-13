@@ -6,6 +6,75 @@ namespace Sim.Tests;
 
 public class TextileTests
 {
+    private static SimState Order(string route)
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("textile_partnership", "weaver"));
+        s.Buildings.Last().ConstructionWeeks = 0;
+        var cash = s.Treasury;
+        CommandHandler.Execute(s, new("cloth_order", route));
+        Assert.Equal(cash - 500, s.Treasury);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("cloth_order", route)));
+        return s;
+    }
+
+    [Fact]
+    public void OnlyLegalClothDeliveredBeforeDeadlineRefundsTheBondOnce()
+    {
+        var s = Order("persia");
+        var cash = s.Treasury;
+        s.Routes.RemoveAll(r => r.Id != "persia");
+        var r = s.Routes.Single();
+        r.LastVolumes["cloth"] = 50;
+        s.Market["cloth"].Fulfillment = .8;
+        Sim.Trade.TradeSystem.Settle(s);
+        Assert.Equal(0, s.Cloth.Delivered);
+        Assert.Equal(0, s.Cloth.Remaining(s));
+        s = s.Copy();
+        s.Week = 4;
+        new Sim.Trade.TradeSystem().Step(s);
+        Assert.Equal(40, s.Cloth.Delivered);
+        s.Week = 12;
+        s.Cloth.Review(s);
+        s.Cloth.Review(s);
+        Assert.Equal(cash + 500, s.Treasury);
+        Assert.Equal(63, s.Reputation);
+        Assert.Empty(s.Cloth.Route);
+    }
+
+    [Fact]
+    public void LastWeekAndWrongRouteCannotBypassDeliveryDeadline()
+    {
+        var s = Order("persia");
+        s.Week = 9;
+        var r = s.Routes.Single(r => r.Id == "persia");
+        Assert.Equal(0, s.Cloth.Reserve(s, r));
+        var cash = s.Treasury;
+        r.LastVolumes["cloth"] = 40;
+        s.Cloth.Receive(s, "north_africa", 13, 40);
+        Sim.Trade.TradeSystem.Settle(s);
+        s.Week = 12;
+        s.Cloth.Review(s);
+        Assert.Equal(cash, s.Treasury);
+        Assert.Equal(58, s.Reputation);
+        s.Week++;
+        CommandHandler.Execute(s, new("cloth_order", "persia"));
+        new Sim.Trade.TradeSystem().Step(s);
+        Assert.Equal(0, s.Cloth.Delivered);
+    }
+
+    [Fact]
+    public void ImmediateShipmentsRespectRationing()
+    {
+        var s = Order("north_africa");
+        var r = s.Routes.Single(r => r.Id == "north_africa");
+        r.LastVolumes["cloth"] = 10;
+        s.Market["cloth"].Fulfillment = .6;
+        Sim.Trade.TradeSystem.Settle(s);
+        Assert.Equal(6, s.Cloth.Delivered);
+        Assert.Equal(19, s.Cloth.Remaining(s));
+    }
+
     [Fact]
     public void GuildTrainingCountsPaidProductiveWeeksOnceAcrossShopsAndReload()
     {
