@@ -7,6 +7,35 @@ namespace Sim.Tests;
 public class BillTests
 {
     [Fact]
+    public void RegistryRequiresActualCollectionsOnTwoRoutesAndRepricesNewAdvances()
+    {
+        var s = SimulationTests.City();
+        var command = new PlayerCommand("bill_registry");
+        var cargo = Shipment();
+        cargo.Payee = "merchant";
+        cargo.Payment = 5000;
+        s.Bills.Mature(s, cargo);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, command));
+        var other = Shipment();
+        other.Payee = "vakif";
+        other.RouteId = "india";
+        s.Bills.Mature(s, other);
+        s.Treasury = BillBook.RegistryCost - 1;
+        Assert.False(s.Bills.CanRegister(s));
+        s.Treasury++;
+        s.Cargoes.Add(Shipment());
+        CommandHandler.Execute(s, command);
+        Assert.Equal(0, s.Treasury);
+        s = s.Copy();
+        Assert.Equal(15000, s.Bills.MandateLimit());
+        s.Treasury = 10000;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, command));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("discount_bills", "persia", 972, "merchant")));
+        CommandHandler.Execute(s, new("discount_bills", "persia", 976, "merchant"));
+        Assert.Equal(976, s.Cargoes.Single().DiscountAdvance);
+    }
+
+    [Fact]
     public void TreasuryCanAssumeFrozenClaimsAndCollectOnlyWhenTheRouteReopens()
     {
         var s = SimulationTests.City();

@@ -135,6 +135,7 @@ public static class CommandHandler
             case "repay":
                 var repayment = Math.Min((long)Math.Max(0, c.Value), Math.Min(s.Debt, Math.Max(0, s.Treasury)));
                 s.Debt -= repayment; s.AddTreasury(-repayment);s.Owners.First(o=>o.Type=="vakif").Cash+=repayment;break;
+            case "bill_registry": s.Bills.EstablishRegistry(s); break;
             case "purchase_claim": s.Bills.Purchase(s, c); break;
             case "bill_mandate": s.Bills.Authorize(s, c.Target, c.Choice); break;
             case "discount_bills": Trade.BillBook.Discount(s, c); break;

@@ -7,6 +7,24 @@ public sealed record FrozenBill(string Route, string Holder, long Face);
 
 public sealed class BillBook
 {
+    public const int RegistryCost = 1500;
+    public const int RequiredCollections = 5000;
+    public HashSet<string> ClearedRoutes { get; set; } = [];
+    public bool Registry { get; set; }
+    public int MandateLimit() => Registry ? 15000 : Limit;
+
+    public bool CanRegister(SimState s) => !Registry && !s.GameOver && s.Features.Trade &&
+        s.Features.Politics && Collected >= RequiredCollections && ClearedRoutes.Count >= 2 &&
+        s.Treasury >= RegistryCost;
+
+    public void EstablishRegistry(SimState s)
+    {
+        if (!CanRegister(s)) throw new InvalidOperationException("Senet sicili için koşullar sağlanmadı.");
+        s.Treasury -= RegistryCost;
+        Registry = true;
+        s.Notify("Senet sicili kuruldu. Haftalık iskonto yarıya indi, yıllık avans sınırı yükseldi.");
+    }
+
     public List<FrozenBill> Frozen { get; set; } = [];
     public long Collected { get; set; }
     public long TreasuryPaid { get; set; }
@@ -67,6 +85,8 @@ public sealed class BillBook
             holder.Cash = checked(holder.Cash + bill.Face);
         }
         Collected = checked(Collected + bill.Face);
+        if (ClearedRoutes.Add(bill.Route) && ClearedRoutes.Count == 2 && !Registry)
+            s.Notify("İki hatta tahsilat yapıldı. Senet sicili için hazine defterini inceleyin.");
     }
 
     public void Resume(SimState s)
@@ -122,9 +142,9 @@ public sealed class BillBook
     {
         if (s.Week >= Until) return;
         var route = s.Routes.Single(r => r.Id == RouteId);
-        if (Quote(s, route, Lender, Limit - Advanced) is { } bid)
+        if (Quote(s, route, Lender, MandateLimit() - Advanced) is { } bid)
         {
-            Discount(s, new("discount_bills", RouteId, bid.Advance, Lender), false, Limit - Advanced);
+            Discount(s, new("discount_bills", RouteId, bid.Advance, Lender), false, MandateLimit() - Advanced);
             Advanced += bid.Advance;
         }
         if (s.Week + 1 == Until) s.Notify($"{route.Name} yetkisi doldu. Toplam avans {Advanced} akçe.");
@@ -134,16 +154,16 @@ public sealed class BillBook
         s.Cargoes.Where(c => c.Export && c.Documented && c.Payee == "" && c.RouteId == route.Id &&
             c.OwnerId == route.OwnerId && c.ArrivalWeek > s.Week && c.Quantity > 0 && c.Payment >= 2);
 
-    private static long Price(Cargo c, int week, string lender) =>
+    private static long Price(Cargo c, SimState s, string lender) =>
         (long)Math.Floor((long)c.Payment * Math.Max(.75, (lender == "vakif" ? .99 : .98)
-            - .002 * (c.ArrivalWeek - week)));
+            - (s.Bills.Registry ? .001 : .002) * (c.ArrivalWeek - s.Week)));
 
     private static IEnumerable<Cargo> SelectBills(SimState s, TradeRoute route, string lender, long budget)
     {
         var remaining = Math.Min(budget, Capacity(s, lender));
         foreach (var cargo in Eligible(s, route).OrderBy(c => c.ArrivalWeek))
         {
-            var cost = Price(cargo, s.Week, lender);
+            var cost = Price(cargo, s, lender);
             if (cost > remaining) continue;
             remaining -= cost;
             yield return cargo;
@@ -163,7 +183,7 @@ public sealed class BillBook
         foreach (var cargo in selected)
         {
             cargo.Payee = lender.Id;
-            cargo.DiscountAdvance = Price(cargo, s.Week, lender.Id);
+            cargo.DiscountAdvance = Price(cargo, s, lender.Id);
         }
         if (notify) s.Notify($"{route.Name} · {exporter.Name}, {lender.Name} tarafından ödenen {quote.Advance} akçeyi aldı.");
     }
@@ -175,7 +195,7 @@ public sealed class BillBook
         if (bills.Length == 0) return null;
         // Settlement credits each shipment in whole akçe. Never pool fractional payments.
         var face = bills.Sum(c => (long)c.Payment);
-        var advance = bills.Sum(c => Price(c, s.Week, lender));
+        var advance = bills.Sum(c => Price(c, s, lender));
         return new(route.Id, bills.Length, face, advance, bills.Max(c => c.ArrivalWeek));
     }
 }
