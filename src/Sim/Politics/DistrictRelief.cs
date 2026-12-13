@@ -13,12 +13,31 @@ public sealed class DistrictRelief
     public int LastServed { get; set; } = -1;
     public double Served { get; set; }
 
-    public void Open(SimState s, string district)
+    public const int Contribution = 200;
+    public string Sponsor { get; set; } = "";
+
+    public int Influence(int week, string estate) => week < Until && (Sponsor, estate) is
+        ("vakif", "ulema") or ("merchant", "tuccarlar") ? Contribution : 0;
+
+    public string? Blocker(SimState s, string district, string sponsor)
     {
         if (s.GameOver || !s.Features.Politics || !s.Features.Storage || s.CityId != "izmir_1600" ||
-            district is not ("port" or "inland") || s.Week < Until || s.Treasury < Cost)
-            throw new InvalidOperationException("Aşevi için uygun mahalle, boş dönem ve yeterli hazine gerekir.");
-        s.Treasury -= Cost;
+            district is not ("port" or "inland") || s.Week < Until || sponsor is not ("" or "vakif" or "merchant"))
+            return "Aşevi açılamıyor.";
+        if (s.Treasury < Cost - (sponsor == "" ? 0 : Contribution)) return "Hazine yetersiz.";
+        if (sponsor == "") return null;
+        if ((district == "port" ? PortShortage : InlandShortage) < 4) return "Dört haftalık mahalle talebi gerekiyor.";
+        if (s.Bills.Frozen.Any(b => b.Holder == sponsor)) return "Destekçinin alacakları bloke.";
+        if (!s.Owners.Any(o => o.Id == sponsor && o.Cash >= Contribution)) return "Destekçinin nakdi yetersiz.";
+        return null;
+    }
+
+    public void Open(SimState s, string district, string sponsor)
+    {
+        if (Blocker(s, district, sponsor) is string reason) throw new InvalidOperationException(reason);
+        Sponsor = sponsor;
+        if (sponsor != "") s.Owners.Single(o => o.Id == sponsor).Cash -= Contribution;
+        s.Treasury -= Cost - (sponsor == "" ? 0 : Contribution);
         District = district;
         Until = s.Week + Duration;
         Served = 0;

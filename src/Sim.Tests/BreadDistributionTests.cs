@@ -6,6 +6,30 @@ namespace Sim.Tests;
 
 public class BreadDistributionTests
 {
+    [Theory]
+    [InlineData("vakif", "ulema")]
+    [InlineData("merchant", "tuccarlar")]
+    public void PetitionUnlocksJointFundingAndTemporaryInfluence(string sponsor, string estate)
+    {
+        var s = Shortage();
+        var order = new PlayerCommand("district_relief", "inland", Choice: sponsor);
+        var owner = s.Owners.Single(o => o.Id == sponsor);
+        var cash = owner.Cash;
+        s.Treasury = 60;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Relief.InlandShortage = 4;
+        s.Bills.Frozen.Add(new("persia", sponsor, 100));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Bills.Frozen.Clear();
+        CommandHandler.Execute(s, order);
+        Assert.Equal(cash - 200, owner.Cash);
+        Assert.Equal(0, s.Treasury);
+        s = s.Copy();
+        Assert.Equal(200, s.Relief.Influence(12, estate));
+        Assert.Equal(0, s.Relief.Influence(13, estate));
+        Assert.Equal(0, s.Relief.Influence(12, "loncalar"));
+    }
+
     [Fact]
     public void KitchenUsesOnlyUncommittedPublicWheatAndDoesNotBillHouseholds()
     {
