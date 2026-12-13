@@ -23,8 +23,7 @@ public sealed class ConsumptionSystem : ISimSystem
         }
     }
 
-    // Temporary catchments until household addresses are available.
-    private static bool AtPort(Pop p) => p.Profession is "hamal" or "balikci";
+    private static bool AtPort(Pop p) => p.District == "port";
 
     private static (double Port, double Inland) BreadRates(SimState s)
     {
@@ -34,6 +33,7 @@ public sealed class ConsumptionSystem : ISimSystem
         double port = 0, inland = 0;
         foreach (var p in s.Pops)
         {
+            p.EnsureResidence();
             var order = p.Basket.Sum(n => n.Goods.GetValueOrDefault("bread"));
             if (AtPort(p)) port += order;
             else inland += order;

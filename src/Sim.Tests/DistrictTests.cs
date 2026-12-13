@@ -8,6 +8,25 @@ namespace Sim.Tests;
 public class DistrictTests
 {
     [Fact]
+    public void BreadAndReliefFollowResidenceEvenForIdenticalJobs()
+    {
+        var s = SimulationTests.City();
+        s.Pops = [new() { Profession = "hamal", District = "port", Size = 100 },
+                  new() { Profession = "hamal", District = "inland", Size = 100 }];
+        foreach (var p in s.Pops) p.Basket.Add(new("basic", 100, new() { ["bread"] = 100 }));
+        s.Market["bread"].Buy = 200;
+        s.Market["bread"].Fulfillment = .4;
+        CommandHandler.Execute(s, new("bread_priority", "inland"));
+        CommandHandler.Execute(s, new("district_relief", "inland"));
+        Sim.Economy.ConsumptionSystem.Settle(s);
+        Assert.Equal(30, s.PortBread.Delivered, 8);
+        Assert.Equal(70, s.InlandBread.Delivered, 8);
+        Assert.Equal(.3, s.Pops[0].BasicFulfillment, 8);
+        Assert.Equal(.7, s.Pops[1].BasicFulfillment, 8);
+        Assert.Equal(80 * s.Market["bread"].Price, s.Pops.Sum(p => p.Expense), 8);
+    }
+
+    [Fact]
     public void ArrivalKeepsItsAddressWhenTrainingForADifferentProfession()
     {
         var s = SimulationTests.City();
