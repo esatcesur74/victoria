@@ -8,6 +8,37 @@ namespace Sim.Tests;
 public class DistrictTests
 {
     [Fact]
+    public void RelocationRespectsRoomFoodAndCostAndPreservesPeopleAndTraining()
+    {
+        var s = SimulationTests.City();
+        var workers = s.Pops.Sum(p => p.Workers);
+        var large = s.Pops.First(p => p.Size == 800);
+        Assert.NotNull(Districts.Blocker(s, large, "port"));
+        var p = s.Pops.Single(x => x.Size == 180);
+        p.TrainingWeeks = 12;
+        var move = new PlayerCommand("relocate", p.Id, 360, "port");
+        s.Relief.PortShortage = 4;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, move));
+        s.Relief.PortShortage = 0;
+        s.Treasury = 359;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, move));
+        s.Treasury = 500;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, move with { Value = 359 }));
+        CommandHandler.Execute(s, move);
+        s = s.Copy();
+        Assert.Equal(140, s.Treasury);
+        Assert.Equal(620, Districts.Census(s, "port").Residents);
+        Assert.Equal(1305, Districts.Census(s, "inland").Residents);
+        Assert.Equal(workers, Districts.Census(s, "port").Workers + Districts.Census(s, "inland").Workers);
+        Assert.Equal(12, s.Pops.Single(x => x.Id == p.Id).TrainingWeeks);
+        s.Treasury = 500;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, move with { Choice = "inland" }));
+        s.Week = 13;
+        CommandHandler.Execute(s, move with { Choice = "inland" });
+        Assert.Equal(440, Districts.Census(s, "port").Residents);
+    }
+
+    [Fact]
     public void BreadAndReliefFollowResidenceEvenForIdenticalJobs()
     {
         var s = SimulationTests.City();
