@@ -57,6 +57,14 @@ public static class CommandHandler
             case "grain_petition": s.Petition.Respond(s, c.Target); break;
             case "ship_relief": s.Petition.Ship(s); break;
             case "port_charter": s.Charter.Enact(s, c.Target); break;
+            case "cotton_grant":
+                var project = Trade.AmsterdamMarket.FarmProject(s);
+                if (project.Slot == null || project.Cost > s.Treasury)
+                    throw new InvalidOperationException("Pamuk yatırımı için boş arazi veya ödenek yok.");
+                Construct(s, "cotton_farm", "merchant", project.Slot, 0);
+                s.Buildings[^1].Cash = Trade.AmsterdamMarket.FarmCapital;
+                s.Treasury -= project.Cost;
+                break;
             case "istanbul_quota_only":
                 if (c.Value is not (0 or 1)) throw new InvalidOperationException("Geçersiz iaşe tercihi.");
                 s.Policies.IstanbulWheatQuotaOnly = c.Value == 1;

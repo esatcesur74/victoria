@@ -47,7 +47,7 @@ public sealed class InvestmentSystem : ISimSystem
         foreach (var r in s.Routes.Where(r => Trade.TradeSystem.IsOpen(s, r) && r.Prices.ContainsKey(good) && (r.ExportGoods.Length == 0 || r.ExportGoods.Contains(good))))
         {
             var capacity = Trade.TradeSystem.EffectiveCapacity(s, r);
-            var external = r.CurrentPrices.GetValueOrDefault(good, r.Prices[good]) * Math.Pow(1 + r.Markup, r.Intermediaries.Length);
+            var external = Trade.TradeSystem.Quote(s, r, good) * Math.Pow(1 + r.Markup, r.Intermediaries.Length);
             var requested = Math.Max(0, Trade.TradeSystem.Volume(capacity, external, localPrice, r.Freight, Trade.TradeSystem.CustomsRate(s, r)));
             if (s.Defs.Rules.TryGetValue("memnu_meta", out var rule) && rule.Goods.Contains(good) && rule.AppliesToMillets.Contains(r.Millet))
                 requested *= Politics.RuleSystem.Settings(s, "memnu_meta").SmugglingShare;

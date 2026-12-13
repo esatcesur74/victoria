@@ -83,6 +83,7 @@ public sealed class SimState
     public double IstanbulWheatShortfall { get; set; }
     public Trade.GrainPetition Petition { get; set; } = new();
     public Trade.PortCharter Charter { get; set; } = new();
+    public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
     public BreadReport PortBread { get; set; } = new();
     public BreadReport InlandBread { get; set; } = new();
     public List<Cargo> Cargoes { get; set; } = [];

@@ -8,6 +8,76 @@ namespace Sim.Tests;
 public class PortNetworkTests
 {
     [Fact]
+    public void FundedCropRequiresConstructionAndHarvestBeforeDutchTrade()
+    {
+        var s = SimulationTests.City();
+        s.Week = 12 * 52;
+        var project = AmsterdamMarket.FarmProject(s);
+        var before = s.Treasury;
+        CommandHandler.Execute(s, new("cotton_grant"));
+        Assert.Equal(before - project.Cost, s.Treasury);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("cotton_grant")));
+        var store = s.Warehouses.Single();
+        CommandHandler.Execute(s, new("warehouse_sell", store.Id, 80, "cotton"));
+        var runner = new TickRunner();
+        s.Features.Events = false;
+        for (int n = 0; n <= 25; n++)
+        {
+            Assert.Equal(0, store.Stock.GetValueOrDefault("cotton"));
+            s.Paused = false;
+            Assert.True(runner.Advance(s));
+        }
+        Assert.True(store.Stock["cotton"] > 0);
+        Assert.True(s.Routes.Single(r => r.Id == "amsterdam").SettledVolumes["cotton"] > 0);
+    }
+
+    [Fact]
+    public void DutchBuyerPaysLockedBidOnlyAtArrivalAndTrustImprovesCapacity()
+    {
+        var s = SimulationTests.City();
+        TradeSystem.Settle(s);
+        Assert.Equal(32, s.Amsterdam.Cotton);
+        s.Week = 12 * 52;
+        s.Routes.RemoveAll(r => r.Id != "amsterdam");
+        CommandHandler.Execute(s, new("port_charter", "dutch"));
+        var r = s.Routes.Single();
+        r.DelayWeeks = 2;
+        r.LastVolumes["cotton"] = 20;
+        s.Market["cotton"].Fulfillment = .5;
+        var price = s.Amsterdam.Bid(r);
+        TradeSystem.Settle(s);
+        Assert.Equal(24, s.Amsterdam.Cotton);
+        Assert.True(price < s.Amsterdam.Bid(r));
+        Assert.Equal(price * 10 * (1 - r.Freight), Assert.Single(s.Cargoes).Payment, 8);
+        s = s.Copy();
+        s.Week += 2;
+        r = s.Routes.Single();
+        var capacity = TradeSystem.EffectiveCapacity(s, r);
+        new TradeSystem().Step(s);
+        Assert.Equal(34, s.Amsterdam.Cotton);
+        Assert.DoesNotContain(s.Cargoes, c => c.Export);
+        TradeSystem.Settle(s);
+        Assert.Equal(26, s.Amsterdam.Cotton);
+        Assert.Equal(51, s.Amsterdam.Trust);
+        Assert.True(TradeSystem.EffectiveCapacity(s, r) > capacity);
+    }
+
+    [Fact]
+    public void DutchShortageOnlyCostsTrustDuringAPierAgreement()
+    {
+        var s = SimulationTests.City();
+        s.Week = 12 * 52;
+        s.Amsterdam.Cotton = 0;
+        TradeSystem.Settle(s);
+        Assert.Equal(8, s.Amsterdam.Shortfall);
+        Assert.Equal(50, s.Amsterdam.Trust);
+        CommandHandler.Execute(s, new("port_charter", "dutch"));
+        TradeSystem.Settle(s);
+        Assert.Equal(49, s.Amsterdam.Trust);
+        Assert.Equal(0, s.Amsterdam.Cotton);
+    }
+
+    [Fact]
     public void GuildPriorityProtectsInputsWithoutCreatingCotton()
     {
         var s = SimulationTests.City();

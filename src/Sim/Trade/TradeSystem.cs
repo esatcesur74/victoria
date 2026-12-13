@@ -18,6 +18,7 @@ public sealed class TradeSystem : ISimSystem
         var owner = s.Owners.First(o => o.Id == ownerId);
         owner.Cash = checked(owner.Cash + (long)payment);
         if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
+        if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity);
     }
 
     public void Step(SimState s)
@@ -58,10 +59,18 @@ public sealed class TradeSystem : ISimSystem
         var ships=r.Sea&&!r.Indirect?s.Ships.Where(sh=>sh.RouteId==r.Id).Sum(sh=>sh.Capacity):1;
         var month=s.WeekOfYear*12/52+1;
         var winter=r.Sea&&!r.Indirect&&(month<3||month>10)?.5:1;
-        if (r.Id == "amsterdam" && s.Charter.Active(s.Week) == "dutch") ships *= 1.25;
+        if (r.Id == "amsterdam" && s.Charter.Active(s.Week) == "dutch")
+            ships *= 1.15 + s.Amsterdam.Trust * .002;
         var network=s.Defs.Millets[r.Millet].TradeNetworkBonus.GetValueOrDefault(r.Id);
         return r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
     }
+
+    public static double Quote(SimState s, TradeRoute r, string id) => (r.Id, id) switch
+    {
+        ("istanbul", "wheat") => IstanbulMarket.Price(s),
+        ("amsterdam", "cotton") => s.Amsterdam.Bid(r),
+        _ => r.CurrentPrices.GetValueOrDefault(id, r.Prices[id])
+    };
 
     private static void Dispatch(SimState s,TradeRoute r)
     {
@@ -73,10 +82,10 @@ public sealed class TradeSystem : ISimSystem
         var owner=s.Owners.First(o=>o.Id==r.OwnerId);
         var budget=(double)Math.Max(0,owner.Cash-s.ReservedCash.GetValueOrDefault(owner.Id));
         var candidates=new List<(string Id,double Qty,bool Smuggled,double Mandatory)>();
-        foreach(var (id,price) in r.CurrentPrices.Where(p=>r.Prices.ContainsKey(p.Key)))
+        foreach(var id in r.CurrentPrices.Keys.Where(r.Prices.ContainsKey))
         {
             if(!s.Market.ContainsKey(id)||s.Year<s.Defs.Goods[id].AvailableFrom||s.Policies.BannedGoods.Contains(id))continue;
-            var bid = r.Id == "istanbul" && id == "wheat" ? IstanbulMarket.Price(s) : price;
+            var bid = Quote(s, r, id);
             var landedPrice=bid*Math.Pow(1+r.Markup,r.Intermediaries.Length);
             var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
             double mandatory=0;
@@ -173,7 +182,7 @@ public sealed class TradeSystem : ISimSystem
                 var cost=legal*m.Price+black*m.FreePrice;
                 var smuggled=r.SmuggledVolumes.ContainsKey(id);
                 var tax=smuggled?0:legal*m.Price*CustomsRate(s,r);
-                var external=r.CurrentPrices[id]/Math.Pow(1+r.Markup,r.Intermediaries.Length);
+                var external=Quote(s,r,id)/Math.Pow(1+r.Markup,r.Intermediaries.Length);
                 if(r.Id=="istanbul"&&!smuggled&&s.Defs.Rules.TryGetValue("istanbul_iase",out var quota)&&quota.FixedPrices.TryGetValue(id,out var fixedPrice))
                 {
                     var sent = s.Provisioning.GetValueOrDefault(id);
@@ -193,6 +202,7 @@ public sealed class TradeSystem : ISimSystem
             }
         }
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
+        s.Amsterdam.EndWeek(s);
         // Model only the share of Istanbul's weekly demand assigned to Izmir.
         if (s.Defs.Rules.ContainsKey("istanbul_iase"))
         {

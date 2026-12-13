@@ -74,6 +74,21 @@ public partial class Main : Control
                         state.Warehouses.Single(w => w.Id == "state_granary").GrainUpgradeWeek != state.Week + GranaryRelief.BuildWeeks)
                     { GD.PushError("Granary funding failed"); GetTree().Quit(2); return; }
                 }
+                if (state.CityId == "izmir_1600" && state.Features.Trade && state.Features.Politics && state.Features.Storage)
+                {
+                    var original = state;
+                    state = state.Copy();
+                    state.Week = 12 * 52;
+                    state.Petition.Deadline = state.Week + 8;
+                    RefreshDecisions();
+                    decisions.GetNode<Button>("PledgeRelief").EmitSignal(BaseButton.SignalName.Pressed);
+                    decisions.GetNode<Button>("ShipRelief").EmitSignal(BaseButton.SignalName.Pressed);
+                    decisions.GetNode<Button>("DutchCharter").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Petition.ArrivalWeek == null || state.Charter.Active(state.Week) != "dutch")
+                    { GD.PushError("Port decisions failed"); GetTree().Quit(2); return; }
+                    state = original;
+                    Refresh();
+                }
                 GD.Print($"SMOKE PASS: week={state.Week}, population={state.Population}, cap={state.Policies.PriceCaps["bread"]}, markets={state.Routes.Count}, rules={state.Enforcement.Count}");
             }
             if(smokeFrame==5) GetTree().Quit();
@@ -239,9 +254,104 @@ public partial class Main : Control
         budget.AddChild(pay);
     }
 
+    private void RefreshPorts()
+    {
+        if (!state.Features.Trade || state.CityId != "izmir_1600") return;
+        void Line(string message)
+        {
+            var label = Text(message, 14);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            decisions.AddChild(label);
+        }
+        void ActionButton(string name, string title, PlayerCommand command, string? blocker = null)
+        {
+            var button = Button(title, () => Act(command));
+            button.Name = name;
+            button.Disabled = blocker != null;
+            button.TooltipText = blocker ?? "";
+            decisions.AddChild(button);
+        }
+
+        decisions.AddChild(new HSeparator());
+        decisions.AddChild(Text("İstanbul · İaşe", 17));
+        var demand = Sim.Trade.IstanbulMarket.Demand(state);
+        var bid = Sim.Trade.IstanbulMarket.Price(state);
+        var fixedPrice = state.Defs.Rules["istanbul_iase"].FixedPrices["wheat"];
+        Line($"Buğday stoku {state.IstanbulWheatStock:F1} · Haftalık ihtiyaç {demand:F1}");
+        Line($"Son açık {state.IstanbulWheatShortfall:F1} · Kota fiyatı {fixedPrice:F2} · Serbest {bid:F2} akçe");
+        var petition = state.Petition;
+        if (petition.ArrivalWeek is int arrival)
+            Line($"Ek yardım yolda · Teslime {Math.Max(0, arrival - state.Week)} hafta");
+        else if (petition.Deadline is int deadline)
+        {
+            Line($"Ek talep · {Sim.Trade.GrainPetition.Quantity} buğday · Son {deadline - state.Week} hafta");
+            Line("Teslimde en çok +2 itibar. Tutulmayan söz −3 itibar. Reddetmenin cezası yok.");
+            if (petition.Promised)
+            {
+                var blocked = petition.Blocker(state);
+                ActionButton("ShipRelief", "Kamu ambarından gönder", new("ship_relief"), blocked);
+                if (blocked != null) Line(blocked);
+            }
+            else
+            {
+                ActionButton("PledgeRelief", "Teslim sözü ver", new("grain_petition", "accept"));
+                ActionButton("DeclineRelief", "Ek talebi reddet", new("grain_petition", "decline"));
+            }
+        }
+
+        var port = state.Routes.FirstOrDefault(r => r.Id == "amsterdam");
+        if (port == null || !state.Features.Politics) return;
+        decisions.AddChild(new HSeparator());
+        decisions.AddChild(Text("Amsterdam · Pamuk", 17));
+        var market = state.Amsterdam;
+        if (Sim.Trade.TradeSystem.IsOpen(state, port))
+        {
+            var cotton = state.Market["cotton"];
+            var offer = market.Bid(port);
+            var net = offer * (1 - port.Freight) - cotton.Price * (1 + Sim.Trade.TradeSystem.CustomsRate(state, port));
+            Line($"Stok {market.Cotton:F1} · Haftalık ihtiyaç {Sim.Trade.AmsterdamMarket.WeeklyNeed:F0} · Açık {market.Shortfall:F1}");
+            Line($"İzmir {cotton.Price:F2} · Amsterdam {offer:F2} · Taşıma ve gümrük sonrası fark {net:+0.00;-0.00;0} akçe");
+            Line($"Ticari güven {market.Trust}/100 · Hat kapasitesi {Sim.Trade.TradeSystem.EffectiveCapacity(state, port):F1}");
+        }
+        else Line(state.Year < port.OpensYear ? $"Hat {port.OpensYear} yılında açılır." : "Hat geçici olarak kapalı.");
+        var project = Sim.Trade.AmsterdamMarket.FarmProject(state);
+        if (project.Slot != null)
+        {
+            Line($"Tüccar tarlası · {state.Defs.Buildings["cotton_farm"].BuildWeeks} hafta inşaat. İşletme sermayesi 10.000 akçe dahil.");
+            ActionButton("CottonGrant", $"Pamuk ekimini destekle · {project.Cost:N0}", new("cotton_grant"),
+                state.Treasury < project.Cost ? "Hazine yetersiz." : null);
+        }
+        var store = state.Warehouses.FirstOrDefault(w => w.Id == "state_granary");
+        if (store != null && state.Features.Storage)
+        {
+            var selling = store.SellOrders.GetValueOrDefault("cotton") > 0;
+            Line($"İzmir ambarı · {store.Stock.GetValueOrDefault("cotton"):F1} pamuk. Hasat sonrası satış tüm açık pazarlara gider.");
+            ActionButton("CottonSale", selling ? "Pamuk satışını durdur" : "Haftada 80 pamuk sat",
+                new("warehouse_sell", store.Id, selling ? 0 : 80, "cotton"));
+        }
+        var policy = state.Charter.Active(state.Week);
+        if (policy != "open")
+        {
+            var title = policy == "guild" ? "Lonca önceliği" : "İskele imtiyazı";
+            Line($"{title} · {state.Charter.UntilWeek - state.Week} hafta kaldı");
+        }
+        else
+        {
+            Line("Bir yıllık karar · Yerli pamuk talebini öncelemek loncalara +6, tüccarlara −6 memnuniyet hedefi verir.");
+            ActionButton("GuildPriority", "Yerli iplikçileri koru", new("port_charter", "guild"));
+            Line("İmtiyaz tüccarlara +6, loncalara −6 verir. Güvene göre kapasite %15–35 artar. Pamuk açığı güveni düşürür.");
+            var reason = state.Charter.Blocker(state, "dutch");
+            ActionButton("DutchCharter", "İskele imtiyazı · 400 akçe", new("port_charter", "dutch"), reason);
+            if (reason != null && state.Year >= port.OpensYear) Line(reason);
+        }
+        decisions.AddChild(new HSeparator());
+    }
+
     private void RefreshDecisions()
     {
         Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
+        RefreshPorts();
         decisions.AddChild(Text(FormattableString.Invariant($"Kamu maaş borcu: {state.PublicPayrollArrears:N0} akçe\nErtelenen irsaliye: {state.DeferredRemittance:N0} akçe\nTeftiş bulguları: {state.InspectionFindings} · İade: {state.InspectionRestitution:N0} akçe\nGözetim süresi: {Math.Max(0, state.InspectionProbationUntil - state.Week)} hafta"), 13));
         if (state.Week < state.DisasterReliefUntil && state.RemittanceRelief == 0 && !state.PostponeRemittance)
         {
