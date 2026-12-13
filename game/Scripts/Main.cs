@@ -125,6 +125,20 @@ public partial class Main : Control
                     mandate.EmitSignal(BaseButton.SignalName.Pressed);
                     if (state.Bills.RouteId != "india" || state.Bills.Until != state.Week + 52)
                     { GD.PushError("Trade mandate failed"); GetTree().Quit(2); return; }
+                    state.Bills.Frozen.Add(new("persia", "vakif", 500));
+                    state.Bills.ClearedRoutes.UnionWith(new[] { "india", "persia" });
+                    state.Bills.Collected = 5000;
+                    state.Treasury = 2000;
+                    Refresh();
+                    foreach (var key in new[] { "Purchase_persia_vakif", "Registry" })
+                    {
+                        var action = budget.GetNodeOrNull<Button>(key);
+                        if (action == null || action.Disabled)
+                        { GD.PushError($"Missing bill action {key}"); GetTree().Quit(2); return; }
+                        action.EmitSignal(BaseButton.SignalName.Pressed);
+                    }
+                    if (!state.Bills.Registry || state.Bills.TreasuryPaid != 400 || state.Treasury != 100)
+                    { GD.PushError("Bill registry failed"); GetTree().Quit(2); return; }
                     state = original;
                     Refresh();
                 }
@@ -313,11 +327,38 @@ public partial class Main : Control
         Line("Tüccar mal yoldayken avans alır. Vade gelince senet sahibine ödeme yapılır. Hat kapanırsa ödeme bekler ve alacaklı yeni senet almaz.");
         var pending = state.Cargoes.Where(c => c.Payee != "").Sum(c => (long)c.Payment);
         Line($"Yolda {pending:N0} · Tahsil edilen {book.Collected:N0} akçe");
+        foreach (var party in state.Owners.Where(o => o.Id is "merchant" or "vakif"))
+            Line($"{party.Name} · Verilen avans {Sim.Trade.BillBook.Outstanding(state, party.Id):N0} · Kalan kapasite {Sim.Trade.BillBook.Capacity(state, party.Id):N0}");
+        if (book.TreasuryPaid > 0)
+            Line($"Hazine · Ödenen {book.TreasuryPaid:N0} · Geri alınan {book.TreasuryRecovered:N0} akçe");
         foreach (var group in book.Frozen.GroupBy(b => (b.Route, b.Holder)))
-            Line($"{Port(group.Key.Route)} · {Party(group.Key.Holder)} · Bloke {group.Sum(b => b.Face):N0} akçe");
+        {
+            var (routeId, holder) = group.Key;
+            var name = holder == "state" ? "Hazine" : Party(holder);
+            Line($"{Port(routeId)} · {name} · Bloke {group.Sum(b => b.Face):N0} akçe");
+            var price = book.PurchasePrice(state, routeId, holder);
+            if (price == 0) continue;
+            var buy = Button($"Hazineye devral · −{price:N0}", () => Act(new("purchase_claim", routeId, price, holder)));
+            buy.Name = $"Purchase_{routeId}_{holder}";
+            buy.Disabled = state.Treasury < price;
+            buy.TooltipText = "Alacaklı hemen ödeme alır. Hazine senedin tamamını ancak hat açılınca tahsil eder.";
+            budget.AddChild(buy);
+        }
+        var weekly = book.Registry ? "0,1" : "0,2";
+        if (!book.Registry && state.Features.Politics)
+        {
+            Line($"Senet sicili · {book.ClearedRoutes.Count}/2 hat · {book.Collected:N0}/{Sim.Trade.BillBook.RequiredCollections:N0} akçe tahsilat");
+            var establish = Button($"Sicil kur · −{Sim.Trade.BillBook.RegistryCost:N0}", () => Act(new("bill_registry")));
+            establish.Name = "Registry";
+            establish.Disabled = !book.CanRegister(state);
+            budget.AddChild(establish);
+            Line("Sicil haftalık kesintiyi yarıya indirir ve yıllık yetki sınırını 15.000 akçeye çıkarır.");
+        }
+        else if (book.Registry) Line("Senet sicili açık · Haftalık kesinti %0,1");
+        Line("Limit yetmezse önce vadesi en yakın, bütçeye sığan senetler alınır.");
         if (book.Until > state.Week)
-            Line($"{Port(book.RouteId)} · {Party(book.Lender)} · {book.Until - state.Week} hafta kaldı · Avans {book.Advanced:N0}/{Sim.Trade.BillBook.Limit:N0}");
-        else Line($"Bir hat için 52 hafta otomatik avans yetkisi verilebilir. Üst sınır {Sim.Trade.BillBook.Limit:N0} akçe.");
+            Line($"{Port(book.RouteId)} · {Party(book.Lender)} · {book.Until - state.Week} hafta kaldı · Avans {book.Advanced:N0}/{book.MandateLimit():N0}");
+        else Line($"Bir hat için 52 hafta otomatik avans yetkisi verilebilir. Üst sınır {book.MandateLimit():N0} akçe.");
         foreach (var route in state.Routes.Where(r => r.DelayWeeks > 0 && r.ExportGoods.Length > 0))
         {
             var shown = false;
@@ -341,8 +382,8 @@ public partial class Main : Control
                     var mandate = Button($"{Party(lender)} · 1 yıl yetki ver", () =>
                         Act(new("bill_mandate", route.Id, Choice: lender)));
                     mandate.Name = $"Mandate_{route.Id}_{lender}";
-                    mandate.TooltipText = lender == "vakif" ? "Kesinti %1 + haftalık %0,2. Nakit sınırı %25."
-                        : "Kesinti %2 + haftalık %0,2. Nakit sınırı %50.";
+                    mandate.TooltipText = lender == "vakif" ? $"Kesinti %1 + haftalık %{weekly}. Portföy sınırı %25."
+                        : $"Kesinti %2 + haftalık %{weekly}. Portföy sınırı %50.";
                     budget.AddChild(mandate);
                 }
             }
