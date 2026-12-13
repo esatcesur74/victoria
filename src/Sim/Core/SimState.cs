@@ -79,6 +79,8 @@ public sealed class SimState
     public double LastProvisioningRatio { get; set; }
     public double IstanbulWheatStock { get; set; }
     public double IstanbulWheatShortfall { get; set; }
+    public BreadReport PortBread { get; set; } = new();
+    public BreadReport InlandBread { get; set; } = new();
     public List<Cargo> Cargoes { get; set; } = [];
     public Dictionary<string,long> ReservedCash { get; set; } = [];
     public double TotalTradeVolume { get; set; }

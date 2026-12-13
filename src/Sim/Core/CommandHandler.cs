@@ -49,6 +49,11 @@ public static class CommandHandler
                 Good(s, c.Target);
                 if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
                 break;
+            case "bread_priority":
+                if (s.CityId != "izmir_1600" || c.Target is not ("port" or "inland" or "equal"))
+                    throw new InvalidOperationException("Geçersiz ekmek dağıtım tercihi.");
+                s.Policies.BreadPriority = c.Target;
+                break;
             case "istanbul_quota_only":
                 if (c.Value is not (0 or 1)) throw new InvalidOperationException("Geçersiz iaşe tercihi.");
                 s.Policies.IstanbulWheatQuotaOnly = c.Value == 1;

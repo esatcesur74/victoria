@@ -136,6 +136,8 @@ public sealed class TaxFarm
     public int ExpiresWeek { get; set; }
 }
 
+public sealed record BreadReport(double Requested = 0, double Delivered = 0);
+
 public sealed class Policies
 {
     public double CustomsRate { get; set; } = .05;
@@ -146,6 +148,7 @@ public sealed class Policies
     public Dictionary<string, double> PriceCaps { get; set; } = [];
     public HashSet<string> ExportBans { get; set; } = [];
     public bool IstanbulWheatQuotaOnly { get; set; }
+    public string BreadPriority { get; set; } = "equal";
     public HashSet<string> BannedGoods { get; set; } = [];
     public bool SubsidizeProcurement { get; set; }
 }

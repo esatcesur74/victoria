@@ -23,9 +23,42 @@ public sealed class ConsumptionSystem : ISimSystem
         }
     }
 
+    // Temporary catchments until household addresses are available.
+    private static bool AtPort(Pop p) => p.Profession is "hamal" or "balikci";
+
+    private static (double Port, double Inland) BreadRates(SimState s)
+    {
+        if (s.CityId != "izmir_1600" || !s.Market.TryGetValue("bread", out var m))
+            return (1, 1);
+
+        double port = 0, inland = 0;
+        foreach (var p in s.Pops)
+        {
+            var order = p.Basket.Sum(n => n.Goods.GetValueOrDefault("bread"));
+            if (AtPort(p)) port += order;
+            else inland += order;
+        }
+
+        var black = m.Buy > 0 ? m.BlackMarket / m.Buy : 0;
+        var unmet = Math.Max(0, 1 - m.Fulfillment - black);
+        // Move up to a quarter of the other district's legal ration.
+        double transfer = s.Policies.BreadPriority switch
+        {
+            "port" => Math.Min(port * unmet, inland * m.Fulfillment * .25),
+            "inland" => -Math.Min(inland * unmet, port * m.Fulfillment * .25),
+            _ => 0
+        };
+        var portRate = m.Fulfillment + (port > 0 ? transfer / port : 0);
+        var inlandRate = m.Fulfillment - (inland > 0 ? transfer / inland : 0);
+        s.PortBread = new(port, port * (portRate + black));
+        s.InlandBread = new(inland, inland * (inlandRate + black));
+        return (portRate, inlandRate);
+    }
+
     // Settle the placed basket; price changes cannot rewrite household orders.
     public static void Settle(SimState s)
     {
+        var bread = BreadRates(s);
         foreach (var p in s.Pops)
         {
             double basic = 0, basicNeed = 0, daily = 0, dailyNeed = 0;
@@ -36,7 +69,9 @@ public sealed class ConsumptionSystem : ISimSystem
                 foreach (var (id, qty) in need.Goods)
                 {
                     var m = s.Market[id];
-                    var legal = qty * m.Fulfillment;
+                    var rate = id == "bread" && s.CityId == "izmir_1600"
+                        ? (AtPort(p) ? bread.Port : bread.Inland) : m.Fulfillment;
+                    var legal = qty * rate;
                     var black = m.Buy <= 0 ? 0 : qty / m.Buy * m.BlackMarket;
                     fulfilled += legal + black;
                     p.Expense += legal * m.Price + black * m.FreePrice;
