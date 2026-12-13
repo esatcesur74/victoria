@@ -8,6 +8,36 @@ namespace Sim.Tests;
 public class CivicTests
 {
     [Fact]
+    public void AdoptionPaysForMaintenanceAndReducesRealOrdersWithoutIncreasingFlour()
+    {
+        var s = SimulationTests.City();
+        var original = s.Copy();
+        var before = s.Treasury;
+        var production = new ProductionSystem();
+        production.Step(original);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("milling", "adopt")));
+        s.Milling.TrialWeeks = 13;
+        CommandHandler.Execute(s, new("milling", "adopt"));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("milling", "adopt")));
+        production.Step(s);
+        Assert.Equal(before - 3600 - 60, s.Treasury);
+        Assert.Equal(original.Market["wheat"].Buy * .95, s.Market["wheat"].Buy, 8);
+        Assert.Equal(original.Market["flour"].Sell, s.Market["flour"].Sell);
+        Assert.True(s.Milling.LastWheatSaved > 0);
+        s = s.Copy();
+        CommandHandler.Execute(s, new("milling", "toggle"));
+        production.Step(s);
+        Assert.False(s.Milling.Operating);
+        Assert.Equal(0, s.Milling.LastUpkeep);
+        CommandHandler.Execute(s, new("milling", "toggle"));
+        s.Treasury = 59;
+        production.Step(s);
+        Assert.Equal(59, s.Treasury);
+        Assert.False(s.Milling.Operating);
+        Assert.Equal(0, s.Milling.LastWheatSaved);
+    }
+
+    [Fact]
     public void OnlyOpenPortsWithCompletedTradesShareKnowledge()
     {
         var s = SimulationTests.City();

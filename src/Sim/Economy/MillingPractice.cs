@@ -14,6 +14,33 @@ public sealed class MillingPractice
     public bool Testing { get; set; }
     public int TrialWeeks { get; set; }
     public int? LearnedWeek { get; set; }
+    public bool Adopted { get; set; }
+    public bool Suspended { get; set; }
+    public bool Operating { get; set; }
+    public double LastWheatSaved { get; set; }
+    public long LastUpkeep { get; set; }
+    public const long Installation = 3600;
+    public const long UpkeepPerLevel = 10;
+    public const double WheatFactor = .95;
+
+    public static long WeeklyCost(SimState s) => UpkeepPerLevel * s.Buildings
+        .Where(b => b.MethodId == "water_mill" && b.ConstructionWeeks == 0).Sum(b => b.Level);
+
+    public void BeginProduction(SimState s)
+    {
+        LastWheatSaved = 0;
+        LastUpkeep = 0;
+        Operating = false;
+        if (!Adopted || Suspended || !Available(s)) return;
+        var cost = WeeklyCost(s);
+        if (cost == 0 || s.Treasury < cost) return;
+        s.Treasury -= cost;
+        LastUpkeep = cost;
+        Operating = true;
+    }
+
+    public double Input(string method, string good, double quantity) =>
+        Operating && method == "water_mill" && good == "wheat" ? quantity * WheatFactor : quantity;
 
     public static bool Available(SimState s) =>
         s.CityId == "izmir_1600" && s.Features.Investment && s.Features.Politics;
@@ -23,6 +50,13 @@ public sealed class MillingPractice
 
     public string? Blocker(SimState s, string action)
     {
+        if (Available(s) && Adopted && action == "toggle") return null;
+        if (Available(s) && !Adopted && action == "adopt" && TrialWeeks >= TrialLength)
+        {
+            if (WeeklyCost(s) == 0) return "Çalışır durumda bir değirmen gerekli.";
+            if (s.Estates["loncalar"].Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
+            return s.Treasury < Installation + WeeklyCost(s) ? "Kurulum ve ilk bakım için hazine yetersiz." : null;
+        }
         if (!Available(s) || Testing || TrialWeeks >= TrialLength) return "Bu aşama açık değil.";
         if (action == "teacher")
         {
@@ -39,6 +73,14 @@ public sealed class MillingPractice
     public void Start(SimState s, string action)
     {
         if (Blocker(s, action) is string reason) throw new InvalidOperationException(reason);
+        if (action == "toggle") { Suspended = !Suspended; return; }
+        if (action == "adopt")
+        {
+            s.Treasury -= Installation;
+            Adopted = true;
+            s.Notify("Yeni öğütme düzeni kuruldu. Bakım bütçesi olan haftalarda buğday ihtiyacı %5 azalır.");
+            return;
+        }
         if (action == "teacher")
         {
             s.Treasury -= TeacherCost;

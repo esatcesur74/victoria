@@ -86,6 +86,14 @@ public partial class Main : Control
                     decisions.GetNode<Button>("DutchCharter").EmitSignal(BaseButton.SignalName.Pressed);
                     if (state.Petition.ArrivalWeek == null || state.Charter.Active(state.Week) != "dutch")
                     { GD.PushError("Port decisions failed"); GetTree().Quit(2); return; }
+                    if (state.Features.Investment)
+                    {
+                        RefreshDecisions();
+                        decisions.GetNode<Button>("Appoint_loncalar").EmitSignal(BaseButton.SignalName.Pressed);
+                        decisions.GetNode<Button>("Mill_teacher").EmitSignal(BaseButton.SignalName.Pressed);
+                        if (state.Steward.Patron != "loncalar" || !state.Milling.TeacherHired)
+                        { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
+                    }
                     state = original;
                     Refresh();
                 }
@@ -254,6 +262,98 @@ public partial class Main : Control
         budget.AddChild(pay);
     }
 
+    private void RefreshCouncil()
+    {
+        if (state.CityId != "izmir_1600" || !state.Features.Politics) return;
+        void Line(string message, int size = 14)
+        {
+            var label = Text(message, size);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            decisions.AddChild(label);
+        }
+        void Choice(string id, string title, PlayerCommand command, string? reason)
+        {
+            var button = Button(title, () => Act(command));
+            button.Name = id;
+            button.Disabled = reason != null;
+            button.TooltipText = reason ?? "";
+            decisions.AddChild(button);
+        }
+
+        decisions.AddChild(new HSeparator());
+        Line("Kredi sicili", 17);
+        var history = state.CreditHistory;
+        foreach (var id in new[] { "vakif", "merchant" })
+        {
+            var name = id == "vakif" ? "Vakıf" : "Tüccarlar";
+            Line($"{name} · Güven {history.Standing(id)}/100 · Yeni senet yıllık %{history.AnnualRate(state, id) * 100:F1}");
+        }
+        Line("Vadeyi aksatmadan kapatılan senet, alacaklının bir sonraki teklifini iyileştirir.");
+        if (state.Week < history.DisruptionUntil)
+        {
+            Line($"Ödeme krizi · {history.DisruptionUntil - state.Week} hafta kaldı. Tüccar kapasitesi −%20, Amsterdam −%10.");
+            Choice("RestoreTrade", "Güvence ver · 500 akçe", new("restore_credit"),
+                state.Credit != null ? "Önce senedi kapatın." : state.Treasury < 500 ? "Hazine yetersiz." : null);
+        }
+
+        decisions.AddChild(new HSeparator());
+        Line("Şehir temsilcisi", 17);
+        var office = state.Steward;
+        if (office.LastResult.Length > 0) Line($"Son dönem · {office.LastResult}");
+        if (office.Patron == "")
+            Line("Bir yıllık atama · Seçilen zümrenin memnuniyet hedefi +5, diğerinin −5. En az 39 başarılı haftada itibar en çok +3, aksi halde −3.");
+        else
+            Line($"{state.Defs.Estates[office.Patron].Name} · Başarı {office.SuccessfulWeeks}/39 · Kalan {office.EndWeek - state.Week} hafta");
+        foreach (var patron in new[] { "loncalar", "tuccarlar" })
+        {
+            if (office.Patron != "" && office.Patron != patron) continue;
+            Line(patron == "loncalar"
+                ? "Loncalar · Un üretimi +%4. İki mahallede de ekmek talebinin en az %90’ını karşıla."
+                : "Tüccarlar · Deniz kapasitesi +%8. Haftada en az 75 birim ticaret yap.");
+            if (office.Patron == "")
+                Choice("Appoint_" + patron, $"{state.Defs.Estates[patron].Name} · 600 akçe",
+                    new("appoint_steward", patron), office.Blocker(state, patron));
+        }
+
+        if (!MillingPractice.Available(state)) return;
+        decisions.AddChild(new HSeparator());
+        Line("Su değirmenleri", 17);
+        var milling = state.Milling;
+        void MillChoice(string action, string title)
+        {
+            var reason = milling.Blocker(state, action);
+            Choice("Mill_" + action, title, new("milling", action), reason);
+            if (reason != null) Line(reason);
+        }
+        if (milling.LearnedWeek == null)
+        {
+            Line($"Teknik bilgi · {milling.Knowledge}/52. Venedik ve Amsterdam ile gerçekleşen ticaret hat başına haftada 1 puan kazandırır.");
+            if (milling.TeacherHired) Line("Usta eğitim veriyor · Haftada +2 puan");
+            else MillChoice("teacher", "Usta getir · 1.200 akçe");
+        }
+        else if (milling.TrialWeeks < MillingPractice.TrialLength)
+        {
+            Line($"Deneme · {milling.TrialWeeks}/13 üretim haftası. Lonca memnuniyeti en az 50, buğday tedariki en az %50 olmalı.");
+            if (!milling.Testing)
+            {
+                var wait = milling.LearnedWeek.Value + 52 - state.Week;
+                if (wait > 0) Line($"{wait} hafta beklersen deneme bedeli 1.500 akçeye iner.");
+                MillChoice("trial", $"Denemeyi başlat · {milling.TrialCost(state)} akçe");
+            }
+        }
+        else
+        {
+            Line($"Aynı un için %5 daha az buğday. Haftalık bakım {MillingPractice.WeeklyCost(state)} akçe. Ödenemezse eski düzene dönülür.");
+            if (!milling.Adopted) MillChoice("adopt", "Düzeni kur · 3.600 akçe");
+            else
+            {
+                Line($"Son hafta · Buğday siparişi {milling.LastWheatSaved:F1} birim azaldı · Bakım {milling.LastUpkeep} akçe");
+                MillChoice("toggle", milling.Suspended ? "Yeni düzene devam et" : "Bakımı durdur");
+            }
+        }
+    }
+
     private void RefreshPorts()
     {
         if (!state.Features.Trade || state.CityId != "izmir_1600") return;
@@ -352,6 +452,7 @@ public partial class Main : Control
     {
         Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
         RefreshPorts();
+        RefreshCouncil();
         decisions.AddChild(Text(FormattableString.Invariant($"Kamu maaş borcu: {state.PublicPayrollArrears:N0} akçe\nErtelenen irsaliye: {state.DeferredRemittance:N0} akçe\nTeftiş bulguları: {state.InspectionFindings} · İade: {state.InspectionRestitution:N0} akçe\nGözetim süresi: {Math.Max(0, state.InspectionProbationUntil - state.Week)} hafta"), 13));
         if (state.Week < state.DisasterReliefUntil && state.RemittanceRelief == 0 && !state.PostponeRemittance)
         {

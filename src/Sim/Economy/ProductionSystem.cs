@@ -5,6 +5,7 @@ public sealed class ProductionSystem : ISimSystem
 {
     public void Step(SimState s)
     {
+        s.Milling.BeginProduction(s);
         var available = s.Pops.GroupBy(p => p.Profession).ToDictionary(g => g.Key, g => (double)g.Sum(p => p.Workers));
         var required = new Dictionary<string, double>();
         foreach (var b in s.Buildings.Where(b => b.ConstructionWeeks == 0))
@@ -29,8 +30,10 @@ public sealed class ProductionSystem : ISimSystem
             foreach (var (id, qty) in method.Inputs)
             {
                 if (s.Policies.BannedGoods.Contains(id)) { shortage = 0; continue; }
-                b.Inputs[id] = qty * scale;
-                s.Market[id].Buy += qty * scale;
+                var input = s.Milling.Input(method.Id, id, qty) * scale;
+                if (id == "wheat") s.Milling.LastWheatSaved += qty * scale - input;
+                b.Inputs[id] = input;
+                s.Market[id].Buy += input;
             }
             foreach (var (id, qty) in method.Outputs)
             {
