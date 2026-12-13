@@ -49,6 +49,10 @@ public static class CommandHandler
                 Good(s, c.Target);
                 if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
                 break;
+            case "city_expand":
+                if (!s.Cities.TryGetValue(c.Target, out var town)) throw new InvalidOperationException("Şehir bulunamadı.");
+                town.Expand(s);
+                break;
             case "city_tax":
                 if (!s.Cities.TryGetValue(c.Target, out var city)) throw new InvalidOperationException("Şehir bulunamadı.");
                 city.SetPolicy(s, c.Choice);

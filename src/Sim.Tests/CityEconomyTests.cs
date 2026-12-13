@@ -7,6 +7,27 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void InvestmentIsLocalAndCompletesAfterThirteenRunningWeeks()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["a"] = Town(s);
+        city.Treasury = 1200;
+        city.NeedPerResident = .1;
+        CommandHandler.Execute(s, new("city_expand", "a"));
+        Assert.Equal(0, city.Treasury);
+        Assert.Throws<InvalidOperationException>(() => city.Expand(s));
+        Assert.False(new TickRunner().Advance(s));
+        Assert.Equal(0, city.Turnover);
+        for (; s.Week < 12; s.Week++) city.Step(s);
+        Assert.Equal(10, city.WorkshopCapacity);
+        s = s.Copy();
+        s.Paused = false;
+        Assert.True(new TickRunner().Advance(s));
+        Assert.Equal(11, s.Cities["a"].WorkshopCapacity);
+        Assert.Equal(1, s.Cities["a"].Expansions);
+    }
+
+    [Fact]
     public void LocalTaxPolicyTradesRevenueForSupportWithoutChargingIzmir()
     {
         var s = SimulationTests.City();

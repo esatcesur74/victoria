@@ -15,6 +15,42 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public int Expansions { get; set; }
+    public int CompletionWeek { get; set; }
+    public int ExpansionCost() => 1200 + 600 * Expansions;
+
+    public string? ExpansionBlocker(SimState s)
+    {
+        if (s.GameOver || !s.Features.Investment) return "Yatırım kapalı.";
+        if (CompletionWeek > 0) return $"İnşaat sürüyor · {CompletionWeek - s.Week} hafta";
+        if (Expansions >= 3) return "Azami kapasiteye ulaşıldı.";
+        if (Support < 55) return "En az 55 yerel destek gerekiyor.";
+        return Treasury < ExpansionCost() ? "Yerel hazine yetersiz." : null;
+    }
+
+    public void Expand(SimState s)
+    {
+        if (ExpansionBlocker(s) is string reason) throw new InvalidOperationException(reason);
+        Treasury -= ExpansionCost();
+        CompletionWeek = s.Week + 13;
+        s.Notify($"{Name} üretim yatırımı başladı.");
+    }
+
+    public void Step(SimState s, double extraDemand = 0)
+    {
+        Produce(s.Season);
+        ClearMarket(s, extraDemand);
+        SettleTaxes();
+        if (CompletionWeek > 0 && s.Week + 1 >= CompletionWeek)
+        {
+            Expansions++;
+            CompletionWeek = 0;
+            Supply *= 1.1;
+            WorkshopCapacity *= 1.1;
+            s.Notify($"{Name} hammadde tedariki ve üretim kapasitesi %10 arttı.");
+        }
+    }
+
     public string Policy { get; set; } = "balanced";
     public int PolicyUntil { get; set; }
     public double TaxRemainder { get; set; }
