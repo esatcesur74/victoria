@@ -173,6 +173,7 @@ public sealed class Features
 
 public sealed class Cargo
 {
+    public bool Documented { get; set; }
     public int ClothDeadline { get; set; }
     public double ClothQuantity { get; set; }
     public string RouteId { get; set; } = "";

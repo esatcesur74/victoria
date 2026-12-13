@@ -208,6 +208,7 @@ public sealed class TradeSystem : ISimSystem
                 if (r.DelayWeeks > 0)
                     s.Cargoes.Add(new() { RouteId = r.Id, GoodId = id, OwnerId = r.OwnerId, Quantity = qty,
                         ArrivalWeek = s.Week + r.DelayWeeks, Export = true, Payment = payment,
+                        Documented = !smuggled && black == 0 && legal > 0,
                         ClothDeadline = promised > 0 ? s.Cloth.Deadline : 0, ClothQuantity = promised });
                 else
                 {
