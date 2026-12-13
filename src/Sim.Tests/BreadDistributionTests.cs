@@ -6,6 +6,23 @@ namespace Sim.Tests;
 
 public class BreadDistributionTests
 {
+    [Fact]
+    public void DistrictPetitionsTrackConsecutiveShortagesAndResetAtNinetyPercent()
+    {
+        var s = Shortage();
+        s.PortBread = new(10, 8);
+        s.InlandBread = new(10, 9);
+        for (; s.Week < 3; s.Week++) s.Relief.Review(s);
+        s = s.Copy();
+        s.Relief.Review(s);
+        Assert.Equal(4, s.Relief.PortShortage);
+        Assert.Equal(0, s.Relief.InlandShortage);
+        Assert.Contains("İskele", s.Notifications.Last());
+        s.PortBread = new();
+        s.Relief.Review(s);
+        Assert.Equal(0, s.Relief.PortShortage);
+    }
+
     private static SimState Shortage()
     {
         var s = SimulationTests.City();

@@ -9,6 +9,7 @@ public sealed class GovernanceSystem : ISimSystem
     {
         if(!s.Features.Politics)return;
         s.Steward.Review(s);
+        s.Relief.Review(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

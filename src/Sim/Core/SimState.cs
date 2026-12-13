@@ -91,6 +91,7 @@ public sealed class SimState
     public Trade.PortCharter Charter { get; set; } = new();
     public Trade.ClothOrder Cloth { get; set; } = new();
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
+    public Politics.DistrictRelief Relief { get; set; } = new();
     public BreadReport PortBread { get; set; } = new();
     public BreadReport InlandBread { get; set; } = new();
     public List<Cargo> Cargoes { get; set; } = [];
