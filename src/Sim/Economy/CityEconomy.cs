@@ -15,6 +15,34 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public string Policy { get; set; } = "balanced";
+    public int PolicyUntil { get; set; }
+    public double TaxRemainder { get; set; }
+    public long LastTax { get; set; }
+    public double Support { get; set; } = 60;
+
+    public void SetPolicy(SimState s, string policy)
+    {
+        if (s.GameOver || !s.Features.Politics || s.Week < PolicyUntil ||
+            policy is not ("relief" or "levy" or "balanced") || Policy == policy)
+            throw new InvalidOperationException("Şehir vergisi şu anda değiştirilemiyor.");
+        Policy = policy;
+        PolicyUntil = s.Week + 13;
+        s.Notify($"{Name} vergi kararı 13 hafta boyunca değiştirilemez.");
+    }
+
+    public void SettleTaxes()
+    {
+        var rate = Policy switch { "relief" => .02, "levy" => .08, _ => .05 };
+        var amount = Turnover * rate + TaxRemainder;
+        LastTax = checked((long)amount);
+        TaxRemainder = amount - LastTax;
+        Treasury = checked(Treasury + LastTax);
+        var shortage = Shortfall / Math.Max(1, Goods[Product].Demand);
+        var target = Math.Clamp(75 - rate * 300 - 40 * shortage, 0, 100);
+        Support += Math.Clamp(target - Support, -1, 1);
+    }
+
     public double NeedPerResident { get; set; }
     public double Shortfall { get; set; }
     public double Turnover { get; set; }

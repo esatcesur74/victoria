@@ -7,6 +7,30 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void LocalTaxPolicyTradesRevenueForSupportWithoutChargingIzmir()
+    {
+        var s = SimulationTests.City();
+        var cash = s.Treasury;
+        var a = s.Cities["a"] = Town(s);
+        var b = s.Cities["b"] = Town(s);
+        CommandHandler.Execute(s, new("city_tax", "a", Choice: "levy"));
+        CommandHandler.Execute(s, new("city_tax", "b", Choice: "relief"));
+        Assert.Throws<InvalidOperationException>(() => a.SetPolicy(s, "balanced"));
+        foreach (var c in new[] { a, b })
+        {
+            c.Turnover = 125;
+            c.SettleTaxes();
+            c.SettleTaxes();
+        }
+        Assert.Equal(520, a.Treasury);
+        Assert.Equal(505, b.Treasury);
+        Assert.True(a.Support < b.Support);
+        Assert.Equal(cash, s.Treasury);
+        s.Week = 13;
+        a.SetPolicy(s, "balanced");
+    }
+
+    [Fact]
     public void LocalOrdersClearOnlyAgainstAvailableGoodsAndMovePricesIndependently()
     {
         var s = SimulationTests.City();
