@@ -53,7 +53,7 @@ public sealed class GovernanceSystem : ISimSystem
     public static ScoreCard Score(SimState s)
     {
         var wealth=s.Pops.Sum(p=>(double)p.Size*p.Wealth);
-        var reservePoints = 1200 * Math.Log10(1 + Math.Max(0, (double)s.Treasury - s.Debt) / 10000);
+        var reservePoints = 1200 * Math.Log10(1 + Math.Max(0, (double)s.Treasury - s.TotalDebt) / 10000);
         var score=checked((long)(s.Population+wealth/10+s.TotalTradeVolume/100+s.Reputation*100+s.GoalScore+reservePoints));
         return new(s.Population,wealth,s.TotalTradeVolume,s.Reputation,s.GoalScore,score,
             FormattableString.Invariant($"{s.StartYear} yılında {s.Defs.City.Name} küçük bir limandı. {s.Year} yılında {s.Population:N0} kişi, {s.CompletedGoals.Count} tamamlanan hedef ve {s.TotalTradeVolume:N0} birim ticaretle bu görev dönemi kapandı."));

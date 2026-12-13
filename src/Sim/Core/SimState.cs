@@ -22,6 +22,8 @@ public sealed class SimState
     public double TreasuryRemainder { get; set; }
     public double CurrencyValue { get; set; } = 1;
     public long Debt { get; set; }
+    public Politics.TermCredit? Credit { get; set; }
+    [JsonIgnore] public long TotalDebt => checked(Debt + (Credit?.LenderClaim ?? 0) + (Credit?.GuarantorClaim ?? 0));
     public double WeeklyInterest { get; set; } = .001;
     public int MissedRemittances { get; set; }
     public double TaxableRevenueYear { get; set; }

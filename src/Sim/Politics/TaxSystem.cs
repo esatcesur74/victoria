@@ -51,6 +51,7 @@ public sealed class TaxSystem : ISimSystem
             FiscalObligations.CloseYear(s);
             RuleSystem.CloseProvisioningYear(s);
         }
+        TermCredit.CloseWeek(s);
     }
 
     private static void Procurement(SimState s)

@@ -1,0 +1,90 @@
+using Sim.Core;
+
+namespace Sim.Politics;
+
+// One guaranteed municipal contract at a time. The quoted fee is fixed at signing.
+public sealed class TermCredit
+{
+    public const long Principal = 5000;
+    public const long GuaranteeLimit = Principal / 2;
+    public string LenderId { get; init; } = "";
+    public string GuarantorId { get; init; } = "";
+    public int DueWeek { get; init; }
+    public long Fee { get; init; }
+    public long LenderClaim { get; set; }
+    public long GuarantorClaim { get; set; }
+    public bool Overdue { get; set; }
+
+    public static TermCredit Quote(SimState s, string lender)
+    {
+        if (!s.Features.Politics || s.CityId != "izmir_1600" || lender is not ("vakif" or "merchant"))
+            throw new InvalidOperationException("Bu sözleşme kullanılamıyor.");
+        var foundation = lender == "vakif";
+        var weeks = foundation ? 26 : 52;
+        var rule = s.Defs.Rules["para_vakfi_faiz"];
+        var rate = foundation && s.Enforcement["para_vakfi_faiz"] == "strict" ? rule.MinimumInterest : rule.MaximumInterest;
+        var fee = (long)Math.Ceiling(Principal * (decimal)rate * weeks / 52);
+        return new()
+        {
+            LenderId = lender, GuarantorId = foundation ? "merchant" : "vakif",
+            DueWeek = s.Week + weeks, Fee = fee, LenderClaim = Principal + fee
+        };
+    }
+
+    public static void Sign(SimState s, string lenderId)
+    {
+        if (s.Credit != null) throw new InvalidOperationException("Önce mevcut senedi kapatın.");
+        var credit = Quote(s, lenderId);
+        var lender = s.Owners.Single(o => o.Id == credit.LenderId);
+        var guarantor = s.Owners.Single(o => o.Id == credit.GuarantorId);
+        if (lender.Cash < Principal || guarantor.Cash < GuaranteeLimit)
+            throw new InvalidOperationException("Finansörün veya kefilin nakdi yetersiz.");
+        s.Treasury = checked(s.Treasury + Principal);
+        lender.Cash -= Principal;
+        s.Credit = credit;
+        s.Notify($"{lender.Name} hazineye {Principal} akçe verdi. Kefil {guarantor.Name}.");
+    }
+
+    public static void Pay(SimState s)
+    {
+        var credit = s.Credit ?? throw new InvalidOperationException("Açık senet yok.");
+        credit.LenderClaim -= Transfer(s, credit.LenderId, credit.LenderClaim);
+        credit.GuarantorClaim -= Transfer(s, credit.GuarantorId, credit.GuarantorClaim);
+        if (credit.LenderClaim + credit.GuarantorClaim == 0)
+        {
+            s.Credit = null;
+            s.Notify("Kefilli senet kapandı.");
+        }
+    }
+
+    private static long Transfer(SimState s, string ownerId, long claim)
+    {
+        var amount = Math.Min(claim, Math.Max(0, s.Treasury));
+        if (amount == 0) return 0;
+        var owner = s.Owners.Single(o => o.Id == ownerId);
+        owner.Cash = checked(owner.Cash + amount);
+        s.Treasury -= amount;
+        return amount;
+    }
+
+    public static void CloseWeek(SimState s)
+    {
+        if (s.Credit is not { } credit) return;
+        if (s.Week + 1 == credit.DueWeek - 4)
+            s.Notify($"Senet için son 4 hafta. Ödenecek tutar {credit.LenderClaim} akçe.");
+        if (s.Week + 1 < credit.DueWeek) return;
+        Pay(s);
+        if (s.Credit == null || credit.Overdue) return;
+
+        // The guarantor acquires a claim against the city only for cash actually paid.
+        var guarantor = s.Owners.Single(o => o.Id == credit.GuarantorId);
+        var lender = s.Owners.Single(o => o.Id == credit.LenderId);
+        var covered = Math.Min(Math.Min(GuaranteeLimit, credit.LenderClaim), Math.Max(0, guarantor.Cash));
+        lender.Cash = checked(lender.Cash + covered);
+        guarantor.Cash -= covered;
+        credit.LenderClaim -= covered;
+        credit.GuarantorClaim = covered;
+        credit.Overdue = true;
+        s.Notify($"Senet gecikti. {guarantor.Name} {covered} akçe ödedi. Kalan borç her hafta tahsil edilecek.");
+    }
+}
