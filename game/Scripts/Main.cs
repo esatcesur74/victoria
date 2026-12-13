@@ -51,6 +51,16 @@ public partial class Main : Control
                 SaveGame.Write(state,ProjectSettings.GlobalizePath("user://smoke-save.json"));
                 state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://smoke-save.json"));
                 Refresh();
+                if (state.CityId == "izmir_1600" && state.Features.Politics)
+                {
+                    var before = state.Treasury;
+                    budget.GetNode<Button>("Sign_vakif").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Credit is not { } signed || state.Treasury != before + Sim.Politics.TermCredit.Principal)
+                    { GD.PushError("Credit signing failed"); GetTree().Quit(2); return; }
+                    budget.GetNode<Button>("PayTermCredit").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Credit != null || state.Treasury != before - signed.Fee)
+                    { GD.PushError("Credit repayment failed"); GetTree().Quit(2); return; }
+                }
                 GD.Print($"SMOKE PASS: week={state.Week}, population={state.Population}, cap={state.Policies.PriceCaps["bread"]}, markets={state.Routes.Count}, rules={state.Enforcement.Count}");
             }
             if(smokeFrame==5) GetTree().Quit();
@@ -147,15 +157,74 @@ public partial class Main : Control
             var line=new Sparkline{Values=m.History.ToArray(),CustomMinimumSize=new(0,22)};market.AddChild(line);
         }
         Clear(budget);budget.AddChild(Text("HAZİNE DEFTERİ",18));
-        budget.AddChild(Text($"Mevcut: {state.Treasury:N0} akçe\nHaftalık fark: {state.TreasuryDelta:+0;-0;0}\nBorç: {state.Debt:N0} akçe\nYıllık irsaliye: {state.Policies.AnnualRemittance:N0}\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
+        budget.AddChild(Text($"Mevcut: {state.Treasury:N0} akçe\nHaftalık fark: {state.TreasuryDelta:+0;-0;0}\nToplam borç: {state.TotalDebt:N0} akçe\nYıllık irsaliye: {state.Policies.AnnualRemittance:N0}\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
         foreach(var (tax,income) in state.TaxIncome)budget.AddChild(Text($"{tax}: {income:N1} akçe"));
         budget.AddChild(Button("Para vakfından 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
-        budget.AddChild(Button("5.000 akçe borç öde",()=>Act(new("repay",Value:5000))));
+        budget.AddChild(Button("Vakıf borcuna 5.000 akçe öde",()=>Act(new("repay",Value:5000))));
         budget.AddChild(Button("Gümrüğü 3 yıllığına iltizama ver",()=>Act(new("tax_farm","customs"))));
+        RefreshCredit();
         RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
         status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"Şehir sakin. Zamanı başlatmak için 1× düğmesine basın. Space: duraklat.";
         ShowCrisis();
         ShowEnding();
+    }
+
+    private void RefreshCredit()
+    {
+        if (!state.Features.Politics || state.CityId != "izmir_1600") return;
+        void Line(string message)
+        {
+            var label = Text(message, 14);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            budget.AddChild(label);
+        }
+        Sim.Core.Owner Party(string id) => state.Owners.Single(o => o.Id == id);
+        string Condition(string id) => id == "vakif"
+            ? "Ulema, vakıf denetiminin gevşetilmesine karşı."
+            : "Tüccarlar, %5 üstü gümrüğe ve ihracat yasaklarına karşı.";
+
+        budget.AddChild(new HSeparator());
+        budget.AddChild(Text("Kefilli senet", 17));
+        if (state.Credit is not { } loan)
+        {
+            Line("Hazineye 5.000 akçe girer. Sabit bedel erken ödemede değişmez. Vadede tahsilat otomatiktir.");
+            Line("Gecikme −5 itibar. Kefil en fazla 2.500 akçe öder ve ödediğini hazineden alır.");
+            foreach (var id in new[] { "vakif", "merchant" })
+            {
+                var offer = Sim.Politics.TermCredit.Quote(state, id);
+                var lender = Party(id);
+                var guarantor = Party(offer.GuarantorId);
+                Line($"{lender.Name} · {offer.DueWeek - state.Week} hafta · Kefil {guarantor.Name}");
+                Line($"{Condition(id)} Aykırı politikada memnuniyet hedefi −12.");
+                var sign = Button($"İmzala · {offer.LenderClaim} akçe öde", () => Act(new("term_credit", id)));
+                sign.Name = "Sign_" + id;
+                sign.Disabled = lender.Cash < Sim.Politics.TermCredit.Principal ||
+                    guarantor.Cash < Sim.Politics.TermCredit.GuaranteeLimit;
+                budget.AddChild(sign);
+                if (sign.Disabled) Line("Finansörün veya kefilin nakdi yetersiz.");
+            }
+            return;
+        }
+
+        Line(loan.Overdue ? "Vade geçti · Her hafta tahsilat" : $"Otomatik tahsilata {loan.DueWeek - state.Week} hafta");
+        Line($"Sabit bedel {loan.Fee} akçe · Erken ödemede değişmez.");
+        Line($"Alacaklı {Party(loan.LenderId).Name} · {loan.LenderClaim} akçe");
+        Line($"Kefil {Party(loan.GuarantorId).Name} · {loan.GuarantorClaim} akçe");
+        if (!loan.Overdue) Line(Condition(loan.LenderId));
+        foreach (var estate in new[] { "ulema", "tuccarlar" })
+        {
+            var influence = loan.Influence(estate);
+            if (influence <= 0) continue;
+            var pressure = loan.Pressure(state, estate);
+            Line($"{state.Defs.Estates[estate].Name} · Güç +{influence:F1}" +
+                (pressure > 0 ? $" · Memnuniyet hedefi −{pressure}" : ""));
+        }
+        var amount = Math.Min(Math.Max(0, state.Treasury), loan.LenderClaim + loan.GuarantorClaim);
+        var pay = Button($"Senede {amount} akçe öde", () => Act(new("pay_term_credit")));
+        pay.Name = "PayTermCredit";
+        pay.Disabled = amount == 0;
+        budget.AddChild(pay);
     }
 
     private void RefreshDecisions()
