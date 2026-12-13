@@ -6,6 +6,37 @@ namespace Sim.Tests;
 
 public class BreadDistributionTests
 {
+    [Fact]
+    public void OnlySustainedReliefInBothDistrictsImprovesCapacity()
+    {
+        var s = Shortage();
+        s.Market["bread"].Fulfillment = .6;
+        var rep = s.Reputation;
+        foreach (var district in new[] { "port", "inland" })
+        {
+            CommandHandler.Execute(s, new("district_relief", district));
+            for (var i = 0; i < 13; i++, s.Week++)
+            {
+                ConsumptionSystem.Settle(s);
+                s.Relief.Review(s);
+                if (i == 6) s = s.Copy();
+            }
+            Assert.Equal(260, s.Relief.Served, 6);
+            Assert.Equal(390, s.Relief.UnmetBeforeAid, 6);
+            Assert.Equal(district == "port" ? 20 : 30, s.Relief.WeeklyCapacity());
+        }
+        Assert.Equal(rep + 4, s.Reputation);
+        CommandHandler.Execute(s, new("district_relief", "port"));
+        s.Policies.BannedGoods.Add("wheat");
+        for (var i = 0; i < 13; i++, s.Week++)
+        {
+            ConsumptionSystem.Settle(s);
+            s.Relief.Review(s);
+        }
+        Assert.Equal(0, s.Relief.Served);
+        Assert.Equal(rep + 2, s.Reputation);
+    }
+
     [Theory]
     [InlineData("vakif", "ulema")]
     [InlineData("merchant", "tuccarlar")]
