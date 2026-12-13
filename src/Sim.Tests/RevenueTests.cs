@@ -8,6 +8,48 @@ namespace Sim.Tests;
 public class RevenueTests
 {
     [Fact]
+    public void BuyBackReturnsCashOnceAndRecordsTheSettlement()
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("tax_farm", "guild", 3000, "merchant"));
+        var farm = Assert.Single(s.TaxFarms);
+        s.Week = 26;
+        Assert.Equal(3300, RevenueBook.Refund(farm, s.Week));
+        farm.Collected = 2000;
+        var price = RevenueBook.Refund(farm, s.Week);
+        Assert.Equal(1800, price);
+        var command = new PlayerCommand("buyback_farm", "guild", price, "merchant");
+        s.Treasury = price - 1;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, command));
+        s.Treasury = price;
+        var owner = s.Owners.Single(o => o.Id == "merchant");
+        var cash = owner.Cash;
+        CommandHandler.Execute(s, command);
+        Assert.Equal(0, s.Treasury);
+        Assert.Equal(cash + price, owner.Cash);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, command));
+        Assert.Equal(price, Assert.Single(s.Copy().Revenue.Results).Refund);
+    }
+
+    [Fact]
+    public void FinalWeekPaysContractorThenReopensTender()
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("tax_farm", "guild", 3000, "merchant"));
+        s.Week = 51;
+        s.TaxIncome["guild"] = 11;
+        s.Revenue.Collect(s);
+        s.Week++;
+        s.Revenue.Expire(s, s.Week);
+        Assert.Empty(s.TaxFarms);
+        Assert.Equal(11, Assert.Single(s.Revenue.Results).Collected);
+        Assert.Equal(2, s.Revenue.Bids(s, "guild").Count());
+        var cash = s.Treasury;
+        s.Revenue.Collect(s);
+        Assert.Equal(cash + 11, s.Treasury);
+    }
+
+    [Fact]
     public void LaxTitheCollectionTriggersLocalComplaintsAndTimeLimitedOversight()
     {
         var s = SimulationTests.City();

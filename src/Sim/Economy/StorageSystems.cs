@@ -8,7 +8,7 @@ public sealed class ModifierSystem : ISimSystem
         s.WeekOpeningTreasury = s.Treasury;
         s.Modifiers.RemoveAll(m => m.ExpiresWeek <= s.Week);
         s.CurrencyValue = s.Multiplier("currency");
-        s.TaxFarms.RemoveAll(f => f.ExpiresWeek <= s.Week);
+        s.Revenue.Expire(s, s.Week);
         s.TaxIncome.Clear();
         s.ReservedCash.Clear();
         new Politics.RuleSystem().Step(s);

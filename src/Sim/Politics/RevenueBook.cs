@@ -12,9 +12,50 @@ public sealed record TaxWeek(double Customs, double Guild, double Tithe)
 }
 
 public sealed record RevenueBid(string OwnerId, int Weeks, long Advance, double Estimate);
+public sealed record FarmResult(string Tax, string OwnerId, int ClosedWeek, long Advance,
+    double Collected, long Refund, int Findings);
 
 public sealed class RevenueBook
 {
+    public List<FarmResult> Results { get; set; } = [];
+
+    public static long Refund(TaxFarm farm, int week)
+    {
+        if (farm.Advance <= 0 || week < farm.StartWeek || week >= farm.ExpiresWeek) return 0;
+        var unelapsed = (double)(farm.ExpiresWeek - week) / (farm.ExpiresWeek - farm.StartWeek);
+        // Cover both unearned principal and the remaining term, plus a cancellation premium.
+        return checked((long)Math.Ceiling(Math.Max(farm.Advance - farm.Collected, farm.Advance * unelapsed)
+            + farm.Advance * .1));
+    }
+
+    public void BuyBack(SimState s, PlayerCommand command)
+    {
+        var farm = s.TaxFarms.SingleOrDefault(f => f.Tax == command.Target);
+        if (!s.Features.Politics || s.GameOver || farm == null)
+            throw new InvalidOperationException("Geri alınabilecek iltizam yok.");
+        var refund = Refund(farm, s.Week);
+        if (refund == 0 || refund != command.Value || refund > s.Treasury || farm.OwnerId != command.Choice)
+            throw new InvalidOperationException("Geri alım bedeli değişti veya hazine yetersiz.");
+        var owner = s.Owners.Single(o => o.Id == farm.OwnerId);
+        owner.Cash = checked(owner.Cash + refund);
+        s.Treasury -= refund;
+        Close(s, farm, s.Week, refund);
+    }
+
+    public void Expire(SimState s, int week)
+    {
+        foreach (var farm in s.TaxFarms.Where(f => f.ExpiresWeek <= week).ToArray())
+            Close(s, farm, farm.ExpiresWeek, 0);
+    }
+
+    private void Close(SimState s, TaxFarm farm, int week, long refund)
+    {
+        s.TaxFarms.Remove(farm);
+        Results.Add(new(farm.Tax, farm.OwnerId, week, farm.Advance, farm.Collected, refund, farm.Findings));
+        if (Results.Count > 8) Results.RemoveAt(0);
+        s.Notify($"{Name(farm.Tax)} tahsilatı yeniden hazinede.");
+    }
+
     public const int AuditCost = 400;
     public static double Pressure(SimState s, string estate) =>
         s.TaxFarms.Where(f => s.Week < f.ExpiresWeek && estate == (f.Tax switch
@@ -113,5 +154,6 @@ public sealed class RevenueBook
                 farm.Collected += amount;
             }
         }
+        Expire(s, s.Week + 1);
     }
 }
