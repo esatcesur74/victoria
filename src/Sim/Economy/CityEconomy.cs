@@ -15,6 +15,12 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public string SupplyRoute { get; set; } = "";
+    public double ImportedShare { get; set; }
+
+    public bool SupplyInterrupted(SimState s) => SupplyRoute != "" &&
+        !s.Routes.Any(r => r.Id == SupplyRoute && Trade.TradeSystem.IsOpen(s, r));
+
     public static void EnsureCities(SimState s)
     {
         if (s.CityId != "izmir_1600" || !s.Features.Trade) return;
@@ -29,6 +35,19 @@ public sealed class CityEconomy
             capital.NeedPerResident = .05;
             capital.Goods["wheat"].Stock = 450;
             s.Cities.Add("istanbul", capital);
+        }
+        if (!s.Cities.ContainsKey("bursa"))
+        {
+            var silk = Create(s, "Bursa", 2400, 1700, "raw_silk", "silk_cloth");
+            silk.Material = "raw_silk";
+            silk.Product = "silk_cloth";
+            silk.Supply = 26;
+            silk.WorkshopCapacity = 28;
+            silk.NeedPerResident = .01;
+            silk.SupplyRoute = "persia";
+            silk.ImportedShare = .4;
+            silk.Goods["raw_silk"].Stock = 60;
+            s.Cities.Add("bursa", silk);
         }
     }
 
@@ -55,7 +74,7 @@ public sealed class CityEconomy
 
     public void Step(SimState s, double extraDemand = 0)
     {
-        Produce(s.Season);
+        Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
         ClearMarket(s, extraDemand);
         SettleTaxes();
         if (CompletionWeek > 0 && s.Week + 1 >= CompletionWeek)
@@ -125,7 +144,7 @@ public sealed class CityEconomy
     public double WorkshopCapacity { get; set; }
     public double InputPerUnit { get; set; } = 1;
 
-    public void Produce(string season)
+    public void Produce(string season, double availability = 1)
     {
         foreach (var good in Goods.Values)
         {
@@ -134,7 +153,7 @@ public sealed class CityEconomy
         var raw = Goods[Material];
         var finished = Goods[Product];
         var seasonal = season switch { "winter" => .75, "summer" => 1.25, _ => 1 };
-        raw.Output = Supply * seasonal;
+        raw.Output = Supply * seasonal * availability;
         raw.Stock += raw.Output;
         finished.Output = Math.Min(WorkshopCapacity, raw.Stock / InputPerUnit);
         raw.Used = finished.Output * InputPerUnit;

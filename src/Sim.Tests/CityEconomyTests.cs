@@ -7,6 +7,27 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void BursaUsesLocalSilkAndReservesWhenThePersianRouteCloses()
+    {
+        var s = SimulationTests.City();
+        var bursa = s.Cities["bursa"];
+        bursa.Goods["raw_silk"].Stock = 0;
+        bursa.Step(s);
+        var open = bursa.Goods["silk_cloth"].Output;
+        s.Week = 156;
+        bursa.Goods["raw_silk"].Stock = 0;
+        bursa.Step(s);
+        Assert.Equal(open * .6, bursa.Goods["silk_cloth"].Output, 6);
+        Assert.True(bursa.Shortfall > 0);
+        bursa.Goods["raw_silk"].Stock = 100;
+        bursa.Step(s);
+        Assert.Equal(bursa.WorkshopCapacity, bursa.Goods["silk_cloth"].Output, 6);
+        Assert.True(bursa.Goods["raw_silk"].Stock < 100);
+        s.Week = 676;
+        Assert.False(bursa.SupplyInterrupted(s));
+    }
+
+    [Fact]
     public void CapitalOnlyAddsTheUnfilledIzmirQuotaToLocalBakeryDemand()
     {
         var s = SimulationTests.City();
