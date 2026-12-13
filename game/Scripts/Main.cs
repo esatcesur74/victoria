@@ -1,5 +1,6 @@
 using Godot;
 using Sim.Core;
+using GranaryRelief = Sim.Events.GranaryRelief;
 using Sim.Data;
 using Sim.Save;
 using Sim.Economy;
@@ -60,6 +61,18 @@ public partial class Main : Control
                     budget.GetNode<Button>("PayTermCredit").EmitSignal(BaseButton.SignalName.Pressed);
                     if (state.Credit != null || state.Treasury != before - signed.Fee)
                     { GD.PushError("Credit repayment failed"); GetTree().Quit(2); return; }
+                }
+                if (state.CityId == "izmir_1600" && state.Features.Storage && state.Features.Politics)
+                {
+                    state.PendingEvent = "bad_harvest";
+                    ShowCrisis();
+                    var relief = crisis?.FindChild("Relief_merchant", true, false) as Button;
+                    if (relief == null || relief.Disabled)
+                    { GD.PushError("Missing granary financing"); GetTree().Quit(2); return; }
+                    relief.EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.PendingEvent != null || state.Credit?.LenderId != "merchant" ||
+                        state.Warehouses.Single(w => w.Id == "state_granary").GrainUpgradeWeek != state.Week + GranaryRelief.BuildWeeks)
+                    { GD.PushError("Granary funding failed"); GetTree().Quit(2); return; }
                 }
                 GD.Print($"SMOKE PASS: week={state.Week}, population={state.Population}, cap={state.Policies.PriceCaps["bread"]}, markets={state.Routes.Count}, rules={state.Enforcement.Count}");
             }
@@ -199,8 +212,7 @@ public partial class Main : Control
                 Line($"{Condition(id)} Aykırı politikada memnuniyet hedefi −12.");
                 var sign = Button($"İmzala · {offer.LenderClaim} akçe öde", () => Act(new("term_credit", id)));
                 sign.Name = "Sign_" + id;
-                sign.Disabled = lender.Cash < Sim.Politics.TermCredit.Principal ||
-                    guarantor.Cash < Sim.Politics.TermCredit.GuaranteeLimit;
+                sign.Disabled = !offer.Funded(state);
                 budget.AddChild(sign);
                 if (sign.Disabled) Line("Finansörün veya kefilin nakdi yetersiz.");
             }
@@ -318,6 +330,10 @@ public partial class Main : Control
             decisions.AddChild(Text($"AMBAR · {w.Stock.Values.Sum():N0} / {w.Capacity:N0}",15));
             foreach(var (id,qty) in w.Stock)decisions.AddChild(Text($"{state.Defs.Goods[id].Name}: {qty:N0}",12));
             var wid=w.Id;
+            if (w.GrainUpgradeWeek is int ready)
+                decisions.AddChild(Text(ready > state.Week
+                    ? $"Ambar yenileniyor · {ready - state.Week} hafta kaldı"
+                    : "Buğday ve arpa firesi %50 azaldı", 14));
             decisions.AddChild(Button("Ambarı aç (haftalık tahıl)",()=>{Act(new("warehouse_sell",wid,1200,"wheat"));Act(new("warehouse_sell",wid,800,"barley"));}));
             decisions.AddChild(Button("Ambarı kapat",()=>{Act(new("warehouse_sell",wid,0,"wheat"));Act(new("warehouse_sell",wid,0,"barley"));}));
             decisions.AddChild(Button("Buğday doldur (100 / hafta)",()=>Act(new("warehouse_buy",wid,100,"wheat"))));
@@ -383,6 +399,41 @@ public partial class Main : Control
         if(state.PeriodFinished&&!state.Dismissed)box.AddChild(Button("1700 sonrası serbest devam",()=>Act(new("free_play"))));
     }
 
+    private void AddGranaryOptions(VBoxContainer box)
+    {
+        if (GranaryRelief.Available(state) is not { } warehouse) return;
+        var stock = warehouse.Stock.GetValueOrDefault("wheat");
+        var quota = state.Defs.Rules["istanbul_iase"].AnnualQuota["wheat"];
+        var remaining = Math.Max(0, quota - state.Provisioning.GetValueOrDefault("wheat"));
+        box.AddChild(new HSeparator());
+        box.AddChild(Text($"Buğday stoku {stock:N0} · İstanbul’a kalan kota {remaining:N0}", 14));
+        box.AddChild(Text($"Destek + kalıcı yenileme · {GranaryRelief.Cost(state):N0} akçe", 17));
+        box.AddChild(Text($"{GranaryRelief.BuildWeeks} hafta sonra buğday ve arpa firesi yarıya iner.", 14));
+        void Offer(string source, string label)
+        {
+            var button = Button(label, () => Act(new("granary_relief", source)));
+            button.Name = "Relief_" + source;
+            button.Disabled = !GranaryRelief.CanPay(state, source);
+            if (button.Disabled) button.TooltipText = "Hazine, finansör veya kefil için yeterli nakit yok.";
+            box.AddChild(button);
+        }
+        Offer("treasury", "Hazineden karşıla");
+        if (!state.Features.Politics) return;
+        if (state.Credit != null)
+        {
+            box.AddChild(Text("Yeni kredi için önce açık senedi kapatın.", 14));
+            return;
+        }
+        foreach (var id in new[] { "vakif", "merchant" })
+        {
+            var quote = Sim.Politics.TermCredit.Quote(state, id);
+            var name = id == "vakif" ? "Vakıf" : "Tüccarlar";
+            Offer(id, $"{name} · {quote.DueWeek - state.Week} hafta · {quote.LenderClaim:N0} akçe");
+        }
+        box.AddChild(Text("Vakıf ulemanın, tüccar kredisi tüccarların gücünü artırır.", 14));
+        box.AddChild(Text("Gecikmede itibar −5. Kefilin ödediği tutar borç kalır.", 14));
+    }
+
     private void ShowCrisis()
     {
         if(crisis is not null){RemoveChild(crisis);crisis.QueueFree();crisis=null;}
@@ -390,8 +441,10 @@ public partial class Main : Control
         var e=state.Defs.Events[state.PendingEvent];
         crisis=new PanelContainer{ZIndex=20};crisis.SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         crisis.Position=Size/2-new Vector2(280,150);crisis.CustomMinimumSize=new(560,300);AddChild(crisis);
+        crisis.GrowHorizontal=crisis.GrowVertical=GrowDirection.Both;
         var box=new VBoxContainer();crisis.AddChild(box);box.AddChild(Text("ŞEHİRDE BİR HADİSE",13));box.AddChild(Text(e.Title,26));
         var body=Text(Sim.Events.EventEngine.PendingText(state));body.AutowrapMode=TextServer.AutowrapMode.WordSmart;body.CustomMinimumSize=new(500,70);box.AddChild(body);
         for(var i=0;i<e.Options.Count;i++){var chosen=i;box.AddChild(Button(e.Options[i].Label,()=>Act(new("event_option",Value:chosen))));}
+        if (e.Id == "bad_harvest") AddGranaryOptions(box);
     }
 }
