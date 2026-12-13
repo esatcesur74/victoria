@@ -110,6 +110,7 @@ public static class CommandHandler
                 if (method.Requires.TryGetValue("slot_type", out var type) && s.Defs.Slots.First(sl => sl.Id == b.SlotId).Type != type) throw new InvalidOperationException("Yöntem slotla uyumsuz.");
                 b.MethodId = c.Choice; break;
             case "term_credit": Politics.TermCredit.Sign(s, c.Target); break;
+            case "restore_credit": s.CreditHistory.Restore(s); break;
             case "pay_term_credit": Politics.TermCredit.Pay(s); break;
             case "borrow":
                 if (c.Value <= 0 || c.Value > 1000000) throw new InvalidOperationException("Geçersiz borç miktarı.");

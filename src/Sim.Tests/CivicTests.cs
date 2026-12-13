@@ -8,6 +8,35 @@ namespace Sim.Tests;
 public class CivicTests
 {
     [Fact]
+    public void DefaultSpreadsToExposedRoutesAndCanBeRepairedOnlyAfterSettlement()
+    {
+        var s = SimulationTests.City();
+        s.Week = 12 * 52;
+        TermCredit.Sign(s, "merchant");
+        s.Week += 51;
+        s.Treasury = 0;
+        var ist = s.Routes.Single(r => r.Id == "istanbul");
+        var dutch = s.Routes.Single(r => r.Id == "amsterdam");
+        var before = Sim.Trade.TradeSystem.EffectiveCapacity(s, ist);
+        TermCredit.CloseWeek(s);
+        Assert.Equal(before * .8, Sim.Trade.TradeSystem.EffectiveCapacity(s, ist), 8);
+        Assert.Equal(.9, s.CreditHistory.ShippingFactor(s, dutch));
+        Assert.Equal(45, s.Amsterdam.Trust);
+        var expiry = s.Copy();
+        expiry.Week += 27;
+        Assert.Equal(1, expiry.CreditHistory.ShippingFactor(expiry, dutch));
+        s.Treasury = 8000;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("restore_credit")));
+        TermCredit.Pay(s);
+        var merchant = s.Owners.Single(o => o.Id == "merchant");
+        var money = s.Treasury + merchant.Cash;
+        CommandHandler.Execute(s, new("restore_credit"));
+        Assert.Equal(money, s.Treasury + merchant.Cash);
+        Assert.Equal(before, Sim.Trade.TradeSystem.EffectiveCapacity(s, ist), 8);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("restore_credit")));
+    }
+
+    [Fact]
     public void OnTimePaymentImprovesOnlyTheLendersNextOffer()
     {
         var s = SimulationTests.City();

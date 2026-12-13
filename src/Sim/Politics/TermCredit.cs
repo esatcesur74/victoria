@@ -109,7 +109,7 @@ public sealed class TermCredit
         credit.LenderClaim -= covered;
         credit.GuarantorClaim = covered;
         credit.Overdue = true;
-        s.CreditHistory.Default(credit);
+        s.CreditHistory.Default(s, credit);
         s.Reputation = Math.Max(0, s.Reputation - 5);
         s.Notify($"Senet gecikti. İtibar −5. {guarantor.Name} {covered} akçe ödedi. Kalan borç her hafta tahsil edilecek.");
     }
