@@ -161,6 +161,19 @@ public partial class Main : Control
                     if (mover.District != "inland" || state.Treasury != 1000 - Sim.Population.Districts.Cost(mover))
                     { GD.PushError("Relocation failed"); GetTree().Quit(2); return; }
                     selectedResidents = "";
+                    foreach (var id in new[] { "istanbul", "bursa", "selanik" })
+                    {
+                        market.GetNode<Button>($"Cities/City_{id}").EmitSignal(BaseButton.SignalName.Pressed);
+                        if (selectedCity != id)
+                        { GD.PushError($"Missing regional market {id}"); GetTree().Quit(2); return; }
+                    }
+                    var izmirCash = state.Treasury;
+                    market.GetNode<Button>("Rates/Tax_relief").EmitSignal(BaseButton.SignalName.Pressed);
+                    market.GetNode<Button>("InvestCity").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Cities["selanik"].CompletionWeek != state.Week + 13 ||
+                        state.Cities["selanik"].Policy != "relief" || state.Treasury != izmirCash)
+                    { GD.PushError("Regional decisions failed"); GetTree().Quit(2); return; }
+                    selectedCity = "";
                     state = original;
                     Refresh();
                 }
@@ -252,7 +265,9 @@ public partial class Main : Control
         var season=new Dictionary<string,string>{{"winter","Kış"},{"spring","İlkbahar"},{"summer","Yaz"},{"autumn","Sonbahar"}};
         top.Text=$"{state.DateLabel} · {season[state.Season]}     Hazine {state.Treasury:N0} ({state.TreasuryDelta:+0;-0;0})     Nüfus {state.Population:N0}     İtibar {state.Reputation:F0}     Akçe %{state.CurrencyValue*100:F0}    {(state.Paused?"DURAKLATILDI":"")}";
         estates.Text=string.Join("     ·     ",state.Estates.Select(e=>$"{state.Defs.Estates[e.Key].Name} {e.Value.Satisfaction:F0}"));
-        Clear(market);market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Mal                         Fiyat     Arz / Talep",12));
+        Clear(market);
+        RefreshRegionalMarkets();
+        market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Mal                         Fiyat     Arz / Talep",12));
         foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
         {
             var chosen=id;var row=Button($"{state.Defs.Goods[id].Name,-17} {m.Price,6:F1}    {m.Sell:F0}/{m.Buy:F0}",()=>{selectedGood=chosen;RefreshDetail();});
@@ -271,6 +286,69 @@ public partial class Main : Control
         status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"Şehir sakin. Zamanı başlatmak için 1× düğmesine basın. Space: duraklat.";
         ShowCrisis();
         ShowEnding();
+    }
+
+    private string selectedCity = "";
+
+    private void RefreshRegionalMarkets()
+    {
+        if (state.Cities.Count == 0) return;
+        var cities = new HBoxContainer { Name = "Cities" };
+        market.AddChild(cities);
+        foreach (var (id, entry) in state.Cities)
+        {
+            var tab = Button(entry.Name, () => { selectedCity = selectedCity == id ? "" : id; Refresh(); });
+            tab.Name = $"City_{id}";
+            tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            tab.ToggleMode = true;
+            tab.ButtonPressed = selectedCity == id;
+            tab.TooltipText = "Şehir hesabını aç veya kapat";
+            cities.AddChild(tab);
+        }
+        if (!state.Cities.TryGetValue(selectedCity, out var city)) return;
+        var target = selectedCity;
+        void Line(string message, int size = 14)
+        {
+            var label = Text(message, size);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            market.AddChild(label);
+        }
+        Line($"{city.Name} · {city.Residents:N0} kişi", 18);
+        Line($"Yerel hazine {city.Treasury:N0} akçe · Destek {city.Support:N0}/100");
+        var raw = city.Goods[city.Material];
+        var output = city.Goods[city.Product];
+        Line($"{state.Defs.Goods[city.Material].Name} · Tedarik {raw.Output:N1} · Kullanım {raw.Used:N1} · Stok {raw.Stock:N1}");
+        if (city.SupplyInterrupted(state)) Line($"İran hattı kapalı · Tedarik kaybı %{city.ImportedShare * 100:N0}");
+        if (target == "istanbul") Line($"İzmir kotasından yerel fırınlara kalan ek talep {state.IstanbulWheatShortfall:N1}");
+        if (target == "selanik") Line("Aba talebi kışın %20 artar, yazın %20 azalır.");
+        Line($"{state.Defs.Goods[city.Product].Name} · {output.Price:N2} akçe · Stok {output.Stock:N1}", 16);
+        if (city.History.Count > 1)
+            market.AddChild(new Sparkline { Values = city.History.Select(w => w.Price).ToArray(), CustomMinimumSize = new(0, 28) });
+        Line($"Üretim {output.Output:N1} · Satış {output.Sold:N1}/{output.Demand:N1} · Açık {city.Shortfall:N1}");
+        Line($"Son {city.History.Count} hafta · Ciro {city.History.Sum(w => w.Sales):N0} · Vergi {city.History.Sum(w => w.Taxes):N0}");
+        var rates = new HBoxContainer { Name = "Rates" };
+        market.AddChild(rates);
+        foreach (var (key, title) in new[] { ("relief", "%2"), ("balanced", "%5"), ("levy", "%8") })
+        {
+            var rate = Button(title, () => Act(new("city_tax", target, Choice: key)));
+            rate.Name = $"Tax_{key}";
+            rate.ToggleMode = true;
+            rate.ButtonPressed = city.Policy == key;
+            rate.Disabled = city.Policy == key || state.GameOver || !state.Features.Politics || city.PolicyUntil > state.Week;
+            rate.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            rates.AddChild(rate);
+        }
+        Line(city.PolicyUntil > state.Week ? $"Vergi değişikliği için {city.PolicyUntil - state.Week} hafta kaldı."
+            : "Yüksek vergi desteği azaltır. Karar 13 hafta bağlayıcıdır.");
+        var blocker = city.ExpansionBlocker(state);
+        var invest = Button($"Üretimi genişlet · {city.Expansions}/3", () => Act(new("city_expand", target)));
+        invest.Name = "InvestCity";
+        invest.Disabled = blocker != null;
+        market.AddChild(invest);
+        Line(blocker ?? $"Yerel hazineden {city.ExpansionCost():N0} akçe · 13 haftada tedarik ve kapasite +%10");
+        market.AddChild(new HSeparator());
+        Line("İzmir", 16);
     }
 
     private void RefreshRevenue()
