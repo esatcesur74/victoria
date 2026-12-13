@@ -125,6 +125,8 @@ public sealed class SimState
         foreach (var route in s.Routes) route.CurrentPrices = new(route.Prices);
         foreach (var b in s.Buildings)
             if (b.MethodId.Length == 0) b.MethodId = defs.Buildings[b.DefId].ProductionMethods.FirstOrDefault() ?? "";
+        if (s.CityId == "izmir_1600")
+            foreach (var pop in s.Pops) pop.EnsureResidence();
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }

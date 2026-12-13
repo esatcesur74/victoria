@@ -2,6 +2,15 @@ namespace Sim.Core;
 
 public sealed class Pop
 {
+    public string District { get; set; } = "";
+
+    public void EnsureResidence()
+    {
+        // Preserve the original bread catchments for cohorts without an address.
+        if (District == "") District = Profession is "hamal" or "balikci" ? "port" : "inland";
+        if (District is not ("port" or "inland")) throw new InvalidDataException("Geçersiz mahalle.");
+    }
+
     public string Id { get; set; } = "";
     public string Profession { get; set; } = "";
     public string Millet { get; set; } = "";
