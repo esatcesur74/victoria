@@ -7,6 +7,42 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void RegionalAccountsResumeMidProjectAndKeepOnlyThirteenWeeks()
+    {
+        var s = SimulationTests.City();
+        s.Cities.Clear(); // A save from before regional accounts.
+        var path = Path.GetTempFileName();
+        try
+        {
+            Sim.Save.SaveGame.Write(s, path);
+            s = Sim.Save.SaveGame.Read(s.Defs, path);
+            Assert.Equal(3, s.Cities.Count);
+            CommandHandler.Execute(s, new("city_expand", "bursa"));
+            CommandHandler.Execute(s, new("city_tax", "selanik", Choice: "levy"));
+            var statistics = new StatisticsSystem();
+            for (; s.Week < 7; s.Week++) statistics.Step(s);
+            Sim.Save.SaveGame.Write(s, path);
+            var resumed = Sim.Save.SaveGame.Read(s.Defs, path);
+            for (; s.Week < 26; s.Week++, resumed.Week++)
+            {
+                statistics.Step(s);
+                statistics.Step(resumed);
+            }
+            Assert.Equal(1, resumed.Cities["bursa"].Expansions);
+            Assert.Equal("levy", resumed.Cities["selanik"].Policy);
+            foreach (var (id, city) in resumed.Cities)
+            {
+                Assert.Equal(13, city.History.Count);
+                Assert.Equal(13, city.History.First().Week);
+                Assert.Equal(s.Cities[id].History, city.History);
+                Assert.Equal(s.Cities[id].Treasury, city.Treasury);
+                Assert.Equal(s.Cities[id].Goods[city.Product].Stock, city.Goods[city.Product].Stock);
+            }
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void SalonicaStockpilesWoolClothBeforePeakWinterDemand()
     {
         var s = SimulationTests.City();

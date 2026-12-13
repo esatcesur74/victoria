@@ -2,6 +2,8 @@ using Sim.Core;
 
 namespace Sim.Economy;
 
+public sealed record CityWeek(int Week, double Sales, long Taxes, double Shortage, double Price);
+
 // Regional towns use aggregate households and local accounts, separate from Izmir's detailed market.
 public sealed class LocalGood
 {
@@ -15,6 +17,14 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public List<CityWeek> History { get; set; } = [];
+
+    private void RecordWeek(int week)
+    {
+        History.Add(new(week, Turnover, LastTax, Shortfall, Goods[Product].Price));
+        if (History.Count > 13) History.RemoveAt(0);
+    }
+
     public double WinterPremium { get; set; }
 
     public string SupplyRoute { get; set; } = "";
@@ -91,6 +101,7 @@ public sealed class CityEconomy
         Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
         ClearMarket(s, extraDemand);
         SettleTaxes();
+        RecordWeek(s.Week);
         if (CompletionWeek > 0 && s.Week + 1 >= CompletionWeek)
         {
             Expansions++;
