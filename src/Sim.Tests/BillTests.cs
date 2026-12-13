@@ -7,6 +7,28 @@ namespace Sim.Tests;
 public class BillTests
 {
     [Fact]
+    public void MandateSkipsOversizedBillsAndFundsEarliestAffordableMaturity()
+    {
+        var s = SimulationTests.City();
+        s.Bills.Authorize(s, "persia", "merchant");
+        s.Bills.Advanced = BillBook.Limit - 100;
+        var later = Shipment();
+        later.Payment = 100;
+        var sooner = Shipment();
+        sooner.Payment = 100;
+        sooner.ArrivalWeek = 3;
+        var large = Shipment();
+        large.ArrivalWeek = 2;
+        s.Cargoes.AddRange([later, sooner, large]);
+        s.Bills.EndWeek(s);
+        Assert.Equal("merchant", sooner.Payee);
+        Assert.Equal("", later.Payee);
+        Assert.Equal("", large.Payee);
+        Assert.Equal(BillBook.Limit - 3, s.Bills.Advanced);
+        Assert.Equal(97, BillBook.Outstanding(s, "merchant"));
+    }
+
+    [Fact]
     public void AllRoutesShareTheSameLenderLimitUntilSettlement()
     {
         var s = SimulationTests.City();
