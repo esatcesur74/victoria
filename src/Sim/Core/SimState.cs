@@ -57,6 +57,7 @@ public sealed class SimState
     public List<Warehouse> Warehouses { get; set; } = [];
     public List<TradeRoute> Routes { get; set; } = [];
     public List<Ship> Ships { get; set; } = [];
+    public Dictionary<string, Economy.CityEconomy> Cities { get; set; } = [];
     public Dictionary<string, MarketGood> Market { get; set; } = [];
     public Dictionary<string, Estate> Estates { get; set; } = [];
     public List<Modifier> Modifiers { get; set; } = [];
