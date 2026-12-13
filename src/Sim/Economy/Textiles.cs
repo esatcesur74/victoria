@@ -4,6 +4,28 @@ namespace Sim.Economy;
 
 public static class Textiles
 {
+    public const long PartnerCapital = 5000;
+    public sealed record Proposal(string Slot, long TreasuryCost, string? Refusal);
+
+    public static Proposal Offer(SimState s, string kind)
+    {
+        if (kind is not ("cotton_spinner" or "weaver") || s.CityId != "izmir_1600" ||
+            !s.Features.Politics || !s.Features.Investment || !s.Features.Storage ||
+            !s.Defs.Buildings.TryGetValue(kind, out var def) || def.AvailableFrom > s.Year ||
+            !def.OwnerTypes.Contains("merchant"))
+            return new("", 0, "Bu yatırım kullanılamıyor.");
+        var cost = InvestmentSystem.ConstructionCost(s, def) + PartnerCapital;
+        if (s.Buildings.Any(b => b.DefId == kind)) return new("", cost, "Bu atölye zaten mevcut.");
+        if (s.Estates["loncalar"].Satisfaction < 40) return new("", cost, "Lonca memnuniyeti en az 40 olmalı.");
+        if (!s.Owners.Any(o => o.Id == "merchant" && o.Cash >= PartnerCapital))
+            return new("", cost, "Tüccar ortağın sermayesi yetersiz.");
+        if (s.Treasury < cost) return new("", cost, "Hazine yetersiz.");
+        var slot = s.Defs.Slots.Where(sl => def.SlotTypes.Contains(sl.Type) &&
+                !s.Buildings.Any(b => b.SlotId == sl.Id) && !s.Applications.Any(a => a.SlotId == sl.Id))
+            .OrderBy(sl => sl.Type == "urban" ? 0 : 1).FirstOrDefault();
+        return slot == null ? new("", cost, "Uygun boş arazi yok.") : new(slot.Id, cost, null);
+    }
+
     public static bool UsesStock(Building b) => b.MethodId is "cotton_spinner_method" or "weaver_method";
 
     // Spinning and weaving each use one material. Purchases settle after production.

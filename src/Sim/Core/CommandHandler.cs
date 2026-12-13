@@ -57,6 +57,15 @@ public static class CommandHandler
             case "grain_petition": s.Petition.Respond(s, c.Target); break;
             case "ship_relief": s.Petition.Ship(s); break;
             case "port_charter": s.Charter.Enact(s, c.Target); break;
+            case "textile_partnership":
+                var offer = Textiles.Offer(s, c.Target);
+                if (offer.Refusal != null) throw new InvalidOperationException(offer.Refusal);
+                var partner = s.Owners.Single(o => o.Id == "merchant");
+                Construct(s, c.Target, partner.Id, offer.Slot, 0);
+                partner.Cash -= Textiles.PartnerCapital;
+                s.Treasury -= offer.TreasuryCost;
+                s.Buildings[^1].Cash = 2 * Textiles.PartnerCapital;
+                break;
             case "cotton_grant":
                 var project = Trade.AmsterdamMarket.FarmProject(s);
                 if (project.Slot == null || project.Cost > s.Treasury)
