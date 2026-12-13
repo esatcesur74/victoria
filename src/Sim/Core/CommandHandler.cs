@@ -54,6 +54,7 @@ public static class CommandHandler
                     throw new InvalidOperationException("Geçersiz ekmek dağıtım tercihi.");
                 s.Policies.BreadPriority = c.Target;
                 break;
+            case "grain_petition": s.Petition.Respond(s, c.Target); break;
             case "istanbul_quota_only":
                 if (c.Value is not (0 or 1)) throw new InvalidOperationException("Geçersiz iaşe tercihi.");
                 s.Policies.IstanbulWheatQuotaOnly = c.Value == 1;

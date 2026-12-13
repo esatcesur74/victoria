@@ -196,6 +196,7 @@ public sealed class TradeSystem : ISimSystem
             var consumed = Math.Min(s.IstanbulWheatStock, demand);
             s.IstanbulWheatStock -= consumed;
             s.IstanbulWheatShortfall = demand - consumed;
+            s.Petition.EndWeek(s);
         }
     }
 }
