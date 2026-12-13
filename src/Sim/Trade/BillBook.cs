@@ -3,9 +3,50 @@ using Sim.Core;
 namespace Sim.Trade;
 
 public sealed record BillQuote(string Route, int Count, long Face, long Advance, int LastWeek);
+public sealed record FrozenBill(string Route, string Holder, long Face);
 
 public sealed class BillBook
 {
+    public List<FrozenBill> Frozen { get; set; } = [];
+    public long Collected { get; set; }
+
+    public int Pressure(string estate) => estate switch
+    {
+        "ulema" when Frozen.Any(b => b.Holder == "vakif") => 6,
+        "tuccarlar" when Frozen.Any(b => b.Holder == "merchant") => 6,
+        _ => 0
+    };
+
+    public void Mature(SimState s, Cargo cargo)
+    {
+        var bill = new FrozenBill(cargo.RouteId, cargo.Payee, (long)cargo.Payment);
+        if (TradeSystem.IsOpen(s, s.Routes.Single(r => r.Id == bill.Route))) Pay(s, bill);
+        else
+        {
+            if (!Frozen.Any(b => b.Holder == bill.Holder))
+                s.Notify("Hat kapalı. Alacaklının yeni senet işlemleri tahsilata kadar durdu.");
+            Frozen.Add(bill);
+        }
+    }
+
+    private void Pay(SimState s, FrozenBill bill)
+    {
+        var holder = s.Owners.Single(o => o.Id == bill.Holder);
+        holder.Cash = checked(holder.Cash + bill.Face);
+        Collected = checked(Collected + bill.Face);
+    }
+
+    public void Resume(SimState s)
+    {
+        if (Frozen.Count == 0) return;
+        foreach (var bill in Frozen.Where(b => TradeSystem.IsOpen(s, s.Routes.Single(r => r.Id == b.Route))).ToArray())
+        {
+            Pay(s, bill);
+            Frozen.Remove(bill);
+            if (!Frozen.Any(b => b.Holder == bill.Holder)) s.Notify("Bekleyen senetler ödendi. Finansman yeniden açık.");
+        }
+    }
+
     public string RouteId { get; set; } = "";
     public string Lender { get; set; } = "";
     public int Until { get; set; }
@@ -15,7 +56,8 @@ public sealed class BillBook
     public static bool Available(SimState s, TradeRoute route, string lender) =>
         s.Features.Trade && !s.GameOver && route.DelayWeeks > 0 && route.ExportGoods.Length > 0 &&
         TradeSystem.IsOpen(s, route) && lender is "vakif" or "merchant" &&
-        lender != route.OwnerId && s.Owners.Any(o => o.Id == lender);
+        lender != route.OwnerId && s.Owners.Any(o => o.Id == lender) &&
+        !s.Bills.Frozen.Any(b => b.Holder == lender);
 
     public void Authorize(SimState s, string routeId, string lender)
     {

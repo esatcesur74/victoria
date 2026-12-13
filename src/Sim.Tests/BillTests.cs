@@ -7,6 +7,34 @@ namespace Sim.Tests;
 public class BillTests
 {
     [Fact]
+    public void PersianClosureFreezesOnlyTheExposedHolderUntilReopening()
+    {
+        var s = SimulationTests.City();
+        s.Week = 3 * 52 - 4;
+        var cargo = Shipment();
+        cargo.ArrivalWeek += s.Week;
+        s.Cargoes.Add(cargo);
+        CommandHandler.Execute(s, new("discount_bills", "persia", 982, "vakif"));
+        var cash = s.Owners.Single(o => o.Id == "vakif").Cash;
+        s.Week += 4;
+        new TradeSystem().Step(s);
+        Assert.Single(s.Bills.Frozen);
+        Assert.DoesNotContain(cargo, s.Cargoes);
+        Assert.Equal(6, s.Bills.Pressure("ulema"));
+        Assert.Equal(0, s.Bills.Pressure("tuccarlar"));
+        var india = s.Routes.Single(r => r.Id == "india");
+        Assert.False(BillBook.Available(s, india, "vakif"));
+        Assert.True(BillBook.Available(s, india, "merchant"));
+        s = s.Copy();
+        s.Week = 13 * 52;
+        s.Bills.Resume(s);
+        s.Bills.Resume(s);
+        Assert.Empty(s.Bills.Frozen);
+        Assert.Equal(1000, s.Bills.Collected);
+        Assert.Equal(cash + 1000, s.Owners.Single(o => o.Id == "vakif").Cash);
+    }
+
+    [Fact]
     public void MandateWaitsForCapitalAndStopsAtBudgetOrExpiry()
     {
         var s = SimulationTests.City();

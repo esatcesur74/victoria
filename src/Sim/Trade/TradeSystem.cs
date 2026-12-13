@@ -24,10 +24,13 @@ public sealed class TradeSystem : ISimSystem
     public void Step(SimState s)
     {
         s.Petition.Receive(s);
+        s.Bills.Resume(s);
         foreach(var cargo in s.Cargoes.Where(c=>c.Export&&c.ArrivalWeek<=s.Week).ToArray())
         {
-            var payee = cargo.Payee == "" ? cargo.OwnerId : cargo.Payee;
-            DeliverExport(s, cargo.RouteId, cargo.GoodId, payee, cargo.Quantity, cargo.Payment);
+            // Goods already dispatched arrive even if the exchange cannot clear the assigned bill.
+            if (cargo.Payee != "") s.Bills.Mature(s, cargo);
+            DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity,
+                cargo.Payee == "" ? cargo.Payment : 0);
             if (cargo.ClothQuantity > 0) s.Cloth.Receive(s, cargo.RouteId, cargo.ClothDeadline, cargo.ClothQuantity);
             s.Cargoes.Remove(cargo);
         }

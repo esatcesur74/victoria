@@ -23,6 +23,7 @@ public sealed class EstateSystem : ISimSystem
             target += d.Likes.Count(l => Condition(s, l)) * 8;
             target -= d.Dislikes.Count(l => Condition(s, l)) * 8;
             target -= RevenueBook.Pressure(s, id);
+            target -= s.Bills.Pressure(id);
             estate.Satisfaction = Math.Clamp(estate.Satisfaction + Math.Clamp(target - estate.Satisfaction, -2, 2), 0, 100);
             foreach (var bonus in d.BonusIfSatisfied)
             {
