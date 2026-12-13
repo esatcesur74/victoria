@@ -87,7 +87,12 @@ public sealed class TradeSystem : ISimSystem
                 var market=s.Market[id];
                 var expectedFill=market.PreviousBuy<=0?1:Math.Clamp(market.PreviousSell/market.PreviousBuy,.1,1);
                 mandatory/=expectedFill;
-                qty=Math.Max(qty,mandatory);
+                if (id == "wheat" && s.Policies.IstanbulWheatQuotaOnly)
+                {
+                    mandatory = Math.Min(mandatory, outstanding);
+                    qty = mandatory;
+                }
+                else qty=Math.Max(qty,mandatory);
             }
             var restricted=false;
             if(qty>0)

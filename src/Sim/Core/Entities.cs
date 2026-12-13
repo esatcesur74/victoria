@@ -145,6 +145,7 @@ public sealed class Policies
     public long AnnualRemittance { get; set; } = 500;
     public Dictionary<string, double> PriceCaps { get; set; } = [];
     public HashSet<string> ExportBans { get; set; } = [];
+    public bool IstanbulWheatQuotaOnly { get; set; }
     public HashSet<string> BannedGoods { get; set; } = [];
     public bool SubsidizeProcurement { get; set; }
 }

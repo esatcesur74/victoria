@@ -49,6 +49,10 @@ public static class CommandHandler
                 Good(s, c.Target);
                 if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
                 break;
+            case "istanbul_quota_only":
+                if (c.Value is not (0 or 1)) throw new InvalidOperationException("Geçersiz iaşe tercihi.");
+                s.Policies.IstanbulWheatQuotaOnly = c.Value == 1;
+                break;
             case "export_ban":
                 Good(s, c.Target);
                 if (c.Value == 0) s.Policies.ExportBans.Remove(c.Target); else s.Policies.ExportBans.Add(c.Target);

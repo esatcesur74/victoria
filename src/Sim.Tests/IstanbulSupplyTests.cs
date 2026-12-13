@@ -7,6 +7,26 @@ namespace Sim.Tests;
 
 public class IstanbulSupplyTests
 {
+    [Fact]
+    public void QuotaOnlyProtectsTheLastUnitsWithoutBlockingTheContract()
+    {
+        var s = SimulationTests.City();
+        var route = s.Routes.Single(r => r.Id == "istanbul");
+        s.Market["wheat"].Price = 1;
+        s.Market["wheat"].Sell = 100;
+        s.Provisioning["wheat"] = 999.9;
+        var trade = new TradeSystem();
+        CommandHandler.Execute(s, new("istanbul_quota_only", Value: 1));
+        trade.Step(s);
+        Assert.InRange(route.LastVolumes["wheat"], .00001, .100001);
+        s.Provisioning["wheat"] = 1000;
+        trade.Step(s);
+        Assert.Equal(0, route.LastVolumes.GetValueOrDefault("wheat"));
+        CommandHandler.Execute(s, new("istanbul_quota_only", Value: 0));
+        trade.Step(s);
+        Assert.True(route.LastVolumes["wheat"] > 1);
+    }
+
     private static SimState Dispatch(int delay)
     {
         var s = SimulationTests.City();
