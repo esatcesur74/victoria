@@ -7,6 +7,35 @@ namespace Sim.Tests;
 public class BillTests
 {
     [Fact]
+    public void MandateWaitsForCapitalAndStopsAtBudgetOrExpiry()
+    {
+        var s = SimulationTests.City();
+        var order = new PlayerCommand("bill_mandate", "persia", Choice: "merchant");
+        CommandHandler.Execute(s, order);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Cargoes.Add(Shipment());
+        var buyer = s.Owners.Single(o => o.Id == "merchant");
+        buyer.Cash = 100;
+        TradeSystem.Settle(s);
+        Assert.Equal(0, s.Bills.Advanced);
+        buyer.Cash = 10000;
+        s = s.Copy();
+        TradeSystem.Settle(s);
+        Assert.Equal(972, s.Bills.Advanced);
+        s.Bills.Advanced = BillBook.Limit - 1;
+        s.Cargoes.Add(Shipment());
+        s.Bills.EndWeek(s);
+        Assert.Equal("", s.Cargoes.Last().Payee);
+        s.Week = 52;
+        s.Bills.Advanced = 0;
+        s.Cargoes.Last().ArrivalWeek = 56;
+        s.Bills.EndWeek(s);
+        Assert.Equal("", s.Cargoes.Last().Payee);
+        CommandHandler.Execute(s, order);
+        Assert.Equal(104, s.Bills.Until);
+    }
+
+    [Fact]
     public void AssignmentMovesExistingFundsAndPaysOnlyTheHolderAfterReload()
     {
         var s = SimulationTests.City();

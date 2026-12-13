@@ -6,6 +6,41 @@ public sealed record BillQuote(string Route, int Count, long Face, long Advance,
 
 public sealed class BillBook
 {
+    public string RouteId { get; set; } = "";
+    public string Lender { get; set; } = "";
+    public int Until { get; set; }
+    public long Advanced { get; set; }
+    public const int Limit = 10000;
+
+    public static bool Available(SimState s, TradeRoute route, string lender) =>
+        s.Features.Trade && !s.GameOver && route.DelayWeeks > 0 && route.ExportGoods.Length > 0 &&
+        TradeSystem.IsOpen(s, route) && lender is "vakif" or "merchant" &&
+        lender != route.OwnerId && s.Owners.Any(o => o.Id == lender);
+
+    public void Authorize(SimState s, string routeId, string lender)
+    {
+        var route = s.Routes.SingleOrDefault(r => r.Id == routeId);
+        if (s.Week < Until || route == null || !Available(s, route, lender))
+            throw new InvalidOperationException("Açık bir ihracat hattı ve boş yetki gerekir.");
+        RouteId = routeId;
+        Lender = lender;
+        Advanced = 0;
+        Until = s.Week + 52;
+        s.Notify($"{route.Name} için bir yıllık senet yetkisi verildi.");
+    }
+
+    public void EndWeek(SimState s)
+    {
+        if (s.Week >= Until) return;
+        var route = s.Routes.Single(r => r.Id == RouteId);
+        if (Quote(s, route, Lender) is { } bid && bid.Advance <= Limit - Advanced)
+        {
+            Discount(s, new("discount_bills", RouteId, bid.Advance, Lender), false);
+            Advanced += bid.Advance;
+        }
+        if (s.Week + 1 == Until) s.Notify($"{route.Name} yetkisi doldu. Toplam avans {Advanced} akçe.");
+    }
+
     private static IEnumerable<Cargo> Eligible(SimState s, TradeRoute route) =>
         s.Cargoes.Where(c => c.Export && c.Documented && c.Payee == "" && c.RouteId == route.Id &&
             c.OwnerId == route.OwnerId && c.ArrivalWeek > s.Week && c.Quantity > 0 && c.Payment >= 2);
@@ -14,7 +49,7 @@ public sealed class BillBook
         (long)Math.Floor((long)c.Payment * Math.Max(.75, (lender == "vakif" ? .99 : .98)
             - .002 * (c.ArrivalWeek - week)));
 
-    public static void Discount(SimState s, PlayerCommand command)
+    public static void Discount(SimState s, PlayerCommand command, bool notify = true)
     {
         var route = s.Routes.SingleOrDefault(r => r.Id == command.Target);
         if (route == null || Quote(s, route, command.Choice) is not { } quote || quote.Advance != command.Value)
@@ -28,14 +63,13 @@ public sealed class BillBook
             cargo.Payee = lender.Id;
             cargo.DiscountAdvance = Price(cargo, s.Week, lender.Id);
         }
-        s.Notify($"{route.Name} · {exporter.Name}, {lender.Name} tarafından ödenen {quote.Advance} akçeyi aldı.");
+        if (notify) s.Notify($"{route.Name} · {exporter.Name}, {lender.Name} tarafından ödenen {quote.Advance} akçeyi aldı.");
     }
 
     public static BillQuote? Quote(SimState s, TradeRoute route, string lender = "merchant")
     {
-        if (!s.Features.Trade || s.GameOver || !TradeSystem.IsOpen(s, route) ||
-            lender is not ("merchant" or "vakif") || lender == route.OwnerId ||
-            s.Owners.SingleOrDefault(o => o.Id == lender) is not { } party) return null;
+        if (!Available(s, route, lender)) return null;
+        var party = s.Owners.Single(o => o.Id == lender);
         var bills = Eligible(s, route).ToArray();
         if (bills.Length == 0) return null;
         // Settlement credits each shipment in whole akçe. Never pool fractional payments.

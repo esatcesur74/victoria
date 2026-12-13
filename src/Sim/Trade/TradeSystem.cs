@@ -221,6 +221,7 @@ public sealed class TradeSystem : ISimSystem
             }
         }
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
+        s.Bills.EndWeek(s);
         s.Amsterdam.EndWeek(s);
         s.Cloth.Review(s);
         // Model only the share of Istanbul's weekly demand assigned to Izmir.

@@ -87,6 +87,7 @@ public sealed class SimState
     public double IstanbulWheatStock { get; set; }
     public double IstanbulWheatShortfall { get; set; }
     public Trade.GrainPetition Petition { get; set; } = new();
+    public Trade.BillBook Bills { get; set; } = new();
     public Trade.PortCharter Charter { get; set; } = new();
     public Trade.ClothOrder Cloth { get; set; } = new();
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
