@@ -51,13 +51,17 @@ public sealed class TermCredit
         };
     }
 
+    public bool Funded(SimState s) =>
+        s.Owners.Any(o => o.Id == LenderId && o.Cash >= Principal) &&
+        s.Owners.Any(o => o.Id == GuarantorId && o.Cash >= GuaranteeLimit);
+
     public static void Sign(SimState s, string lenderId)
     {
         if (s.Credit != null) throw new InvalidOperationException("Önce mevcut senedi kapatın.");
         var credit = Quote(s, lenderId);
         var lender = s.Owners.Single(o => o.Id == credit.LenderId);
         var guarantor = s.Owners.Single(o => o.Id == credit.GuarantorId);
-        if (lender.Cash < Principal || guarantor.Cash < GuaranteeLimit)
+        if (!credit.Funded(s))
             throw new InvalidOperationException("Finansörün veya kefilin nakdi yetersiz.");
         s.Treasury = checked(s.Treasury + Principal);
         lender.Cash -= Principal;

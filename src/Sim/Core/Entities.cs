@@ -54,6 +54,7 @@ public sealed class MarketGood
 
 public sealed class Warehouse
 {
+    public int? GrainUpgradeWeek { get; set; }
     public string Id { get; set; } = "";
     public string OwnerId { get; set; } = "";
     public string? BuildingId { get; set; }

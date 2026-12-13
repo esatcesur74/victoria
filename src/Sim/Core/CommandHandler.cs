@@ -71,6 +71,7 @@ public static class CommandHandler
                 var warehouse = s.Warehouses.First(w => w.Id == c.Target);
                 (c.Type == "warehouse_sell" ? warehouse.SellOrders : warehouse.BuyOrders)[c.Choice] = c.Value;
                 break;
+            case "granary_relief": GranaryRelief.Start(s, c.Target); break;
             case "event_option": EventEngine.Resolve(s, checked((int)c.Value)); break;
             case "permit":
                 var application = s.Applications.First(a => a.Id == c.Target);

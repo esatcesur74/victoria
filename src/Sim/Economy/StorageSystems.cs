@@ -21,8 +21,14 @@ public sealed class ModifierSystem : ISimSystem
             foreach (var w in s.Warehouses)
             {
                 w.PostedBuys.Clear(); w.PostedSells.Clear();
-                foreach (var id in w.Stock.Keys.ToArray()) w.Stock[id] *= 1 - s.Defs.Goods[id].SpoilRateWeekly;
-                foreach(var lot in w.ProducerLots)lot.Quantity*=1-s.Defs.Goods[lot.GoodId].SpoilRateWeekly;
+                if (w.GrainUpgradeWeek == s.Week) s.Notify("Şehir ambarı yenilendi. Buğday ve arpa kaybı yarıya indi.");
+                double Retained(string id)
+                {
+                    var improved = w.GrainUpgradeWeek <= s.Week && id is "wheat" or "barley";
+                    return 1 - s.Defs.Goods[id].SpoilRateWeekly * (improved ? .5 : 1);
+                }
+                foreach (var id in w.Stock.Keys.ToArray()) w.Stock[id] *= Retained(id);
+                foreach (var lot in w.ProducerLots) lot.Quantity *= Retained(lot.GoodId);
             }
     }
 }
