@@ -15,6 +15,23 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public static void EnsureCities(SimState s)
+    {
+        if (s.CityId != "izmir_1600" || !s.Features.Trade) return;
+        // Scenario-scale populations and capacities, not historical census figures.
+        if (!s.Cities.ContainsKey("istanbul"))
+        {
+            var capital = Create(s, "İstanbul", 6000, 2400, "wheat", "bread");
+            capital.Material = "wheat";
+            capital.Product = "bread";
+            capital.Supply = 304;
+            capital.WorkshopCapacity = 320;
+            capital.NeedPerResident = .05;
+            capital.Goods["wheat"].Stock = 450;
+            s.Cities.Add("istanbul", capital);
+        }
+    }
+
     public int Expansions { get; set; }
     public int CompletionWeek { get; set; }
     public int ExpansionCost() => 1200 + 600 * Expansions;

@@ -43,7 +43,8 @@ public sealed class StatisticsSystem : ISimSystem
 {
     public void Step(SimState s)
     {
-        foreach (var city in s.Cities.Values) city.Step(s);
+        foreach (var (id, city) in s.Cities)
+            city.Step(s, id == "istanbul" ? s.IstanbulWheatShortfall : 0);
         new GovernanceSystem().Step(s);
         s.Milling.EndWeek(s);
         Textiles.ReviewTraining(s);

@@ -129,6 +129,7 @@ public sealed class SimState
             if (b.MethodId.Length == 0) b.MethodId = defs.Buildings[b.DefId].ProductionMethods.FirstOrDefault() ?? "";
         if (s.CityId == "izmir_1600")
             foreach (var pop in s.Pops) pop.EnsureResidence();
+        Economy.CityEconomy.EnsureCities(s);
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }

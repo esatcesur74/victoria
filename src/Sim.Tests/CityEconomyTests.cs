@@ -7,6 +7,23 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void CapitalOnlyAddsTheUnfilledIzmirQuotaToLocalBakeryDemand()
+    {
+        var s = SimulationTests.City();
+        s.IstanbulWheatShortfall = 15;
+        s.IstanbulWheatStock = 25;
+        new StatisticsSystem().Step(s);
+        var capital = s.Cities["istanbul"];
+        Assert.Equal(315, capital.Goods["bread"].Demand);
+        Assert.Equal(315, capital.Goods["bread"].Sold);
+        Assert.Equal(25, s.IstanbulWheatStock);
+        var balance = capital.Treasury;
+        CityEconomy.EnsureCities(s);
+        Assert.Equal(balance, s.Cities["istanbul"].Treasury);
+        Assert.Empty(SimulationTests.City(true).Cities);
+    }
+
+    [Fact]
     public void InvestmentIsLocalAndCompletesAfterThirteenRunningWeeks()
     {
         var s = SimulationTests.City();

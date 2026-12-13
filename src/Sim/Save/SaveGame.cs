@@ -43,6 +43,7 @@ public static class SaveGame
                 m.Price = state.Policies.PriceCaps.ContainsKey(id) ? Math.Min(m.Price, basis * 1.75) : Math.Clamp(m.Price, basis * .25, basis * 1.75);
             }
         state.Defs = defs;
+        Economy.CityEconomy.EnsureCities(state);
         if (state.CityId == "izmir_1600")
             foreach (var pop in state.Pops) pop.EnsureResidence();
         // Version 5 initializes fractional demographics and training through property defaults.
