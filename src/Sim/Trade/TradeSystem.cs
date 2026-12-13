@@ -13,10 +13,20 @@ public sealed class TradeSystem : ISimSystem
     }
     public static bool IsOpen(SimState s,TradeRoute r) => s.Year>=r.OpensYear && !(r.ClosedFrom is int from&&r.ClosedThrough is int through&&s.Year>=from&&s.Year<=through) && !(r.Id=="persia"&&(s.Year is >=1603 and <=1612 or >=1623 and <=1639));
 
+    private static void DeliverExport(SimState s, string route, string good, string ownerId, double quantity, double payment)
+    {
+        var owner = s.Owners.First(o => o.Id == ownerId);
+        owner.Cash = checked(owner.Cash + (long)payment);
+        if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
+    }
+
     public void Step(SimState s)
     {
         foreach(var cargo in s.Cargoes.Where(c=>c.Export&&c.ArrivalWeek<=s.Week).ToArray())
-        {s.Owners.First(o=>o.Id==cargo.OwnerId).Cash=checked(s.Owners.First(o=>o.Id==cargo.OwnerId).Cash+(long)cargo.Payment);s.Cargoes.Remove(cargo);}
+        {
+            DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity, cargo.Payment);
+            s.Cargoes.Remove(cargo);
+        }
         foreach(var r in s.Routes)
         {
             r.LastVolumes.Clear();r.SmuggledVolumes.Clear();r.ImportOffers.Clear();r.ImportCosts.Clear();
@@ -160,11 +170,19 @@ public sealed class TradeSystem : ISimSystem
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
                 var payment=qty*external*(1-r.Freight);
                 if(r.DelayWeeks>0)s.Cargoes.Add(new(){RouteId=r.Id,GoodId=id,OwnerId=r.OwnerId,Quantity=qty,ArrivalWeek=s.Week+r.DelayWeeks,Export=true,Payment=payment});
-                else owner.Cash=checked(owner.Cash+(long)payment);
+                else DeliverExport(s, r.Id, id, owner.Id, qty, payment);
                 if(smuggled)s.AddTreasury(payment*RuleSystem.Settings(s,"memnu_meta").BribeIncomePct);
                 r.SettledVolumes[id]=qty;s.TotalTradeVolume+=qty;
             }
         }
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
+        // Model only the share of Istanbul's weekly demand assigned to Izmir.
+        if (s.Defs.Rules.TryGetValue("istanbul_iase", out var rule))
+        {
+            var demand = rule.AnnualQuota.GetValueOrDefault("wheat") / 52;
+            var consumed = Math.Min(s.IstanbulWheatStock, demand);
+            s.IstanbulWheatStock -= consumed;
+            s.IstanbulWheatShortfall = demand - consumed;
+        }
     }
 }

@@ -77,6 +77,8 @@ public sealed class SimState
     public bool PeriodFinished { get; set; }
     public Dictionary<string,double> Provisioning { get; set; } = [];
     public double LastProvisioningRatio { get; set; }
+    public double IstanbulWheatStock { get; set; }
+    public double IstanbulWheatShortfall { get; set; }
     public List<Cargo> Cargoes { get; set; } = [];
     public Dictionary<string,long> ReservedCash { get; set; } = [];
     public double TotalTradeVolume { get; set; }
