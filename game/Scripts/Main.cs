@@ -108,6 +108,17 @@ public partial class Main : Control
                             state.Warehouses.Single(w => w.Id == "state_granary").SellOrders.GetValueOrDefault("cotton") != 80)
                         { GD.PushError("Workshop funding failed"); GetTree().Quit(2); return; }
                     }
+                    foreach (var key in new[] { "Award_customs_tax_farmer", "Audit_customs", "BuyBack_customs" })
+                    {
+                        var control = budget.GetNodeOrNull<Button>(key);
+                        if (control == null || control.Disabled)
+                        { GD.PushError($"Missing budget action {key}"); GetTree().Quit(2); return; }
+                        control.EmitSignal(BaseButton.SignalName.Pressed);
+                        if (key == "Audit_customs" && state.TaxFarms.Single().AuditUntil != state.Week + 13)
+                        { GD.PushError("Audit failed"); GetTree().Quit(2); return; }
+                    }
+                    if (state.TaxFarms.Count != 0 || state.Revenue.Results.LastOrDefault()?.Refund is not > 0)
+                    { GD.PushError("Settlement failed"); GetTree().Quit(2); return; }
                     state = original;
                     Refresh();
                 }
@@ -211,12 +222,70 @@ public partial class Main : Control
         foreach(var (tax,income) in state.TaxIncome)budget.AddChild(Text($"{tax}: {income:N1} akçe"));
         budget.AddChild(Button("Para vakfından 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
         budget.AddChild(Button("Vakıf borcuna 5.000 akçe öde",()=>Act(new("repay",Value:5000))));
-        budget.AddChild(Button("Gümrüğü 3 yıllığına iltizama ver",()=>Act(new("tax_farm","customs"))));
+        RefreshRevenue();
         RefreshCredit();
         RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
         status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"Şehir sakin. Zamanı başlatmak için 1× düğmesine basın. Space: duraklat.";
         ShowCrisis();
         ShowEnding();
+    }
+
+    private void RefreshRevenue()
+    {
+        if (!state.Features.Politics) return;
+        void Line(string message)
+        {
+            var label = Text(message, 14);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            budget.AddChild(label);
+        }
+        void Offer(string key, string title, PlayerCommand command, bool disabled = false)
+        {
+            var button = Button(title, () => Act(command));
+            button.Name = key;
+            button.Disabled = disabled;
+            budget.AddChild(button);
+        }
+        string Party(string id) => state.Owners.Single(o => o.Id == id).Name;
+        var book = state.Revenue;
+        budget.AddChild(new HSeparator());
+        budget.AddChild(Text("İltizam defteri", 17));
+        Line($"Son {book.History.Count} haftanın brüt geliri esas alınır. Peşinat karşılığında tahsilat hakkı devredilir.");
+        foreach (var tax in new[] { "customs", "guild", "tithe" })
+        {
+            var name = Sim.Politics.RevenueBook.Name(tax);
+            Line($"{name} · {book.LastYear(tax):N0} akçe");
+            var farm = state.TaxFarms.SingleOrDefault(f => f.Tax == tax);
+            if (farm == null)
+            {
+                var bids = book.Bids(state, tax).ToArray();
+                if (bids.Length == 0) Line("Uygun teklif yok. Tahsilat hazinede.");
+                foreach (var bid in bids)
+                {
+                    Line($"{Party(bid.OwnerId)} · Dönem tahmini {bid.Estimate:N0} akçe");
+                    Offer($"Award_{tax}_{bid.OwnerId}", $"{bid.Weeks / 52} yıl için devret · +{bid.Advance:N0}",
+                        new("tax_farm", tax, bid.Advance, bid.OwnerId));
+                }
+                continue;
+            }
+            Line($"{Party(farm.OwnerId)} · {farm.ExpiresWeek - state.Week} hafta kaldı\nPeşin {farm.Advance:N0} · Tahsilat {farm.Collected:N0} · Şikâyet {farm.Grievance:N0}/100");
+            Line("13 haftalık dönem sonunda 50 ve üzeri şikâyet itibarı 2 düşürür. Denetim şikâyeti 30 azaltır ve 13 hafta korur.");
+            var remaining = farm.AuditUntil - state.Week;
+            const int cost = Sim.Politics.RevenueBook.AuditCost;
+            Offer($"Audit_{tax}", remaining > 0 ? $"Gözetim · {remaining} hafta" : $"Denetle · −{cost}",
+                new("audit_farm", tax), remaining > 0 || state.Treasury < cost);
+            var refund = Sim.Politics.RevenueBook.Refund(farm, state.Week);
+            if (refund > 0)
+                Offer($"BuyBack_{tax}", $"Geri al · −{refund:N0}", new("buyback_farm", tax, refund, farm.OwnerId),
+                    state.Treasury < refund);
+        }
+        if (book.Results.Count > 0) budget.AddChild(Text("Kapanan sözleşmeler", 16));
+        foreach (var result in book.Results.AsEnumerable().Reverse())
+        {
+            var net = result.Advance > 0 ? (result.Advance - result.Refund).ToString("N0") : "bilinmiyor";
+            Line($"{Sim.Politics.RevenueBook.Name(result.Tax)} · {Party(result.OwnerId)} · {(result.Refund > 0 ? "Geri alındı" : "Süresi doldu")}\nHazine neti {net} · Tahsilat {result.Collected:N0} · Bulgu {result.Findings}");
+        }
     }
 
     private void RefreshCredit()
