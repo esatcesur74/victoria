@@ -53,6 +53,18 @@ public sealed class BillBook
     public long Advanced { get; set; }
     public const int Limit = 10000;
 
+    public static long Outstanding(SimState s, string lender) =>
+        s.Cargoes.Where(c => c.Export && c.Payee == lender).Sum(c => c.DiscountAdvance);
+
+    public static long Capacity(SimState s, string lender)
+    {
+        if (lender is not ("vakif" or "merchant") || s.Bills.Frozen.Any(b => b.Holder == lender)) return 0;
+        var cash = s.Owners.Single(o => o.Id == lender).Cash;
+        var exposed = Outstanding(s, lender);
+        // One portfolio limit across all routes, including advances already committed.
+        return Math.Max(0, checked(cash + exposed) / (lender == "vakif" ? 4 : 2) - exposed);
+    }
+
     public static bool Available(SimState s, TradeRoute route, string lender) =>
         s.Features.Trade && !s.GameOver && route.DelayWeeks > 0 && route.ExportGoods.Length > 0 &&
         TradeSystem.IsOpen(s, route) && lender is "vakif" or "merchant" &&
@@ -111,13 +123,12 @@ public sealed class BillBook
     public static BillQuote? Quote(SimState s, TradeRoute route, string lender = "merchant")
     {
         if (!Available(s, route, lender)) return null;
-        var party = s.Owners.Single(o => o.Id == lender);
         var bills = Eligible(s, route).ToArray();
         if (bills.Length == 0) return null;
         // Settlement credits each shipment in whole akçe. Never pool fractional payments.
         var face = bills.Sum(c => (long)c.Payment);
         var advance = bills.Sum(c => Price(c, s.Week, lender));
-        if (advance > party.Cash / (lender == "vakif" ? 4 : 2)) return null;
+        if (advance > Capacity(s, lender)) return null;
         return new(route.Id, bills.Length, face, advance, bills.Max(c => c.ArrivalWeek));
     }
 }

@@ -7,6 +7,29 @@ namespace Sim.Tests;
 public class BillTests
 {
     [Fact]
+    public void AllRoutesShareTheSameLenderLimitUntilSettlement()
+    {
+        var s = SimulationTests.City();
+        s.Owners.Single(o => o.Id == "merchant").Cash = 2000;
+        s.Cargoes.Add(Shipment());
+        CommandHandler.Execute(s, new("discount_bills", "persia", 972, "merchant"));
+        var second = Shipment();
+        second.RouteId = "india";
+        second.OwnerId = "rum_merchant";
+        second.Payment = 200;
+        s.Cargoes.Add(second);
+        s = s.Copy();
+        Assert.Equal(28, BillBook.Capacity(s, "merchant"));
+        var route = s.Routes.Single(r => r.Id == "india");
+        Assert.Null(BillBook.Quote(s, route));
+        Assert.NotNull(BillBook.Quote(s, route, "vakif"));
+        s.Week = 4;
+        s.Features.Trade = false;
+        new TradeSystem().Step(s);
+        Assert.Equal(1014, BillBook.Capacity(s, "merchant"));
+    }
+
+    [Fact]
     public void PersianClosureFreezesOnlyTheExposedHolderUntilReopening()
     {
         var s = SimulationTests.City();
