@@ -147,6 +147,20 @@ public partial class Main : Control
                     reliefButton.EmitSignal(BaseButton.SignalName.Pressed);
                     if (state.Relief.District != "port" || state.Relief.Sponsor != "vakif" || state.Treasury != 40)
                     { GD.PushError("Kitchen funding failed"); GetTree().Quit(2); return; }
+                    state.Treasury = 1000;
+                    RefreshDecisions();
+                    var residents = decisions.GetNode<OptionButton>("Residents");
+                    var mover = state.Pops.Single(p => p.Id == "pop_3");
+                    var index = state.Pops.Where(p => p.Size > 0).ToList().IndexOf(mover);
+                    residents.Select(index);
+                    residents.EmitSignal(OptionButton.SignalName.ItemSelected, (long)index);
+                    var relocation = decisions.GetNode<Button>("Relocate");
+                    if (relocation.Disabled)
+                    { GD.PushError("Relocation blocked"); GetTree().Quit(2); return; }
+                    relocation.EmitSignal(BaseButton.SignalName.Pressed);
+                    if (mover.District != "inland" || state.Treasury != 1000 - Sim.Population.Districts.Cost(mover))
+                    { GD.PushError("Relocation failed"); GetTree().Quit(2); return; }
+                    selectedResidents = "";
                     state = original;
                     Refresh();
                 }
@@ -731,6 +745,51 @@ public partial class Main : Control
         decisions.AddChild(new HSeparator());
     }
 
+    private string selectedResidents = "";
+
+    private void RefreshDistricts()
+    {
+        if (!state.Features.Politics) return;
+        decisions.AddChild(Text("Mahalle nüfusu", 16));
+        foreach (var id in new[] { "port", "inland" })
+        {
+            var report = Sim.Population.Districts.Census(state, id);
+            var name = Sim.Politics.DistrictRelief.Name(id);
+            decisions.AddChild(Text($"{name} · {report.Residents:N0} kişi · {report.Workers:N0} iş gücü", 14));
+            decisions.AddChild(Text($"Memnuniyet %{report.Satisfaction:N0} · Nakil için boş yer {Math.Max(0, report.Capacity - report.Residents):N0}", 13));
+        }
+        var groups = state.Pops.Where(p => p.Size > 0).ToList();
+        if (groups.Count == 0) return;
+        var list = new OptionButton { Name = "Residents", FitToLongestItem = false };
+        foreach (var group in groups)
+            list.AddItem($"{Sim.Politics.DistrictRelief.Name(group.District)} · {state.Defs.Professions[group.Profession].Name} · {state.Defs.Millets[group.Millet].Name} · {group.Size}");
+        var move = new Button { Name = "Relocate" };
+        var note = Text("", 13);
+        note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        note.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        PlayerCommand? order = null;
+        void SelectGroup(int index)
+        {
+            var group = groups[index];
+            selectedResidents = group.Id;
+            var destination = group.District == "port" ? "inland" : "port";
+            var cost = Sim.Population.Districts.Cost(group);
+            var reason = Sim.Population.Districts.Blocker(state, group, destination);
+            order = new("relocate", group.Id, cost, destination);
+            move.Text = $"{Sim.Politics.DistrictRelief.Name(destination)} · {group.Size} kişiyi taşı · −{cost:N0}";
+            move.Disabled = reason != null;
+            note.Text = reason ?? "Grubun tamamı taşınır. Kişi başı 2 akçe ödenir. Yeni nakil için 13 hafta beklenir.";
+        }
+        list.ItemSelected += i => SelectGroup((int)i);
+        move.Pressed += () => { if (order != null) Act(order); };
+        var selected = Math.Max(0, groups.FindIndex(p => p.Id == selectedResidents));
+        list.Select(selected);
+        SelectGroup(selected);
+        decisions.AddChild(list);
+        decisions.AddChild(move);
+        decisions.AddChild(note);
+    }
+
     private void RefreshRelief()
     {
         if (!state.Features.Politics || !state.Features.Storage) return;
@@ -839,6 +898,7 @@ public partial class Main : Control
             distribution.Select(Array.IndexOf(priorities, state.Policies.BreadPriority));
             distribution.ItemSelected += i => Act(new("bread_priority", priorities[(int)i]));
             decisions.AddChild(distribution);
+            RefreshDistricts();
             RefreshRelief();
         }
         decisions.AddChild(Text("İSTEĞE BAĞLI HEDEFLER",18));
