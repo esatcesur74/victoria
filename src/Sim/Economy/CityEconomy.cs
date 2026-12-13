@@ -15,6 +15,29 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public string Material { get; set; } = "";
+    public string Product { get; set; } = "";
+    public double Supply { get; set; }
+    public double WorkshopCapacity { get; set; }
+    public double InputPerUnit { get; set; } = 1;
+
+    public void Produce(string season)
+    {
+        foreach (var good in Goods.Values)
+        {
+            good.Output = good.Used = good.Sold = good.Demand = 0;
+        }
+        var raw = Goods[Material];
+        var finished = Goods[Product];
+        var seasonal = season switch { "winter" => .75, "summer" => 1.25, _ => 1 };
+        raw.Output = Supply * seasonal;
+        raw.Stock += raw.Output;
+        finished.Output = Math.Min(WorkshopCapacity, raw.Stock / InputPerUnit);
+        raw.Used = finished.Output * InputPerUnit;
+        raw.Stock = Math.Max(0, raw.Stock - raw.Used);
+        finished.Stock += finished.Output;
+    }
+
     public string Name { get; set; } = "";
     public int Residents { get; set; }
     public long Treasury { get; set; }

@@ -6,6 +6,31 @@ namespace Sim.Tests;
 
 public class CityEconomyTests
 {
+    private static CityEconomy Town(SimState s)
+    {
+        var c = CityEconomy.Create(s, "Test", 100, 500, "wheat", "bread");
+        c.Material = "wheat";
+        c.Product = "bread";
+        c.Supply = 20;
+        c.WorkshopCapacity = 10;
+        c.InputPerUnit = 2;
+        return c;
+    }
+
+    [Fact]
+    public void WorkshopsConsumeLocalMaterialsAndCarrySurplusAcrossSeasons()
+    {
+        var city = Town(SimulationTests.City());
+        city.Produce("winter");
+        Assert.Equal(7.5, city.Goods["bread"].Stock);
+        Assert.Equal(0, city.Goods["wheat"].Stock);
+        city.Produce("summer");
+        Assert.Equal(5, city.Goods["wheat"].Stock);
+        city.Produce("winter");
+        Assert.Equal(0, city.Goods["wheat"].Stock);
+        Assert.Equal(27.5, city.Goods["bread"].Stock);
+    }
+
     [Fact]
     public void CitiesRetainIndependentAccountsAcrossCopies()
     {
