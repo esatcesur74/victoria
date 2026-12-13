@@ -7,6 +7,32 @@ namespace Sim.Tests;
 
 public class CivicTests
 {
+    [Theory]
+    [InlineData("tuccarlar", 39, 3)]
+    [InlineData("loncalar", 38, -3)]
+    public void AppointmentUsesActualResultsForOneYear(string patron, int weeks, int delta)
+    {
+        var s = SimulationTests.City();
+        var before = s.Treasury;
+        var reputation = s.Reputation;
+        CommandHandler.Execute(s, new("appoint_steward", patron));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("appoint_steward", patron)));
+        Assert.Equal(before - 600, s.Treasury);
+        Assert.Equal(5, s.Steward.Opinion(patron));
+        for (; s.Week < 52; s.Week++)
+        {
+            if (s.Week == 26) s = s.Copy();
+            s.PortBread = new(100, 100);
+            s.InlandBread = new(100, s.Week < weeks ? 90 : 89);
+            s.Routes[0].SettledVolumes["wheat"] = s.Week < weeks ? 75 : 74;
+            s.Steward.Review(s);
+        }
+        s.Steward.Review(s);
+        Assert.Equal(weeks, s.Steward.SuccessfulWeeks);
+        Assert.Equal(reputation + delta, s.Reputation);
+        Assert.Equal(0, s.Steward.Opinion(patron));
+    }
+
     [Fact]
     public void DefaultSpreadsToExposedRoutesAndCanBeRepairedOnlyAfterSettlement()
     {

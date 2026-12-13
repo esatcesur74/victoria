@@ -24,6 +24,7 @@ public sealed class SimState
     public long Debt { get; set; }
     public Politics.TermCredit? Credit { get; set; }
     public Politics.CreditHistory CreditHistory { get; set; } = new();
+    public Politics.Stewardship Steward { get; set; } = new();
     [JsonIgnore] public long TotalDebt => checked(Debt + (Credit?.LenderClaim ?? 0) + (Credit?.GuarantorClaim ?? 0));
     public double WeeklyInterest { get; set; } = .001;
     public int MissedRemittances { get; set; }

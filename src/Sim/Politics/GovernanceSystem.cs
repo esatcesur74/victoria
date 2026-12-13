@@ -8,6 +8,7 @@ public sealed class GovernanceSystem : ISimSystem
     public void Step(SimState s)
     {
         if(!s.Features.Politics)return;
+        s.Steward.Review(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

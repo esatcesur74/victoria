@@ -63,6 +63,7 @@ public sealed class TradeSystem : ISimSystem
             ships *= 1.15 + s.Amsterdam.Trust * .002;
         var network=s.Defs.Millets[r.Millet].TradeNetworkBonus.GetValueOrDefault(r.Id);
         ships *= s.CreditHistory.ShippingFactor(s, r);
+        if (s.Steward.Patron == "tuccarlar" && r.Sea) ships *= 1.08;
         return r.Capacity*ships*winter*Math.Max(0,1-r.CorsairRisk/s.Multiplier("corsair_defense"))*r.CapacityMultiplier*s.Multiplier("trade")*s.Multiplier($"route:{r.Id}")*(1+network);
     }
 

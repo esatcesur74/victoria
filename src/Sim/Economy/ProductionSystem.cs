@@ -36,6 +36,7 @@ public sealed class ProductionSystem : ISimSystem
             {
                 if (s.Policies.BannedGoods.Contains(id) || s.Year < s.Defs.Goods[id].AvailableFrom) continue;
                 var output = qty * scale * shortage * s.Multiplier("production") * s.Multiplier($"production:{id}");
+                if (id == "flour" && s.Steward.Patron == "loncalar") output *= 1.04;
                 if (s.Features.Storage && d.HarvestWeeks.Length > 0) continue;
                 b.Outputs[id] = output;
                 s.Market[id].Sell += output;
