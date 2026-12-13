@@ -7,6 +7,30 @@ namespace Sim.Tests;
 public class BreadDistributionTests
 {
     [Fact]
+    public void KitchenUsesOnlyUncommittedPublicWheatAndDoesNotBillHouseholds()
+    {
+        var s = Shortage();
+        var w = s.Warehouses.Single(w => w.Id == "state_granary");
+        w.Stock["wheat"] = 50;
+        w.ProducerLots.Add(new() { GoodId = "wheat", Quantity = 25 });
+        w.PostedSells["wheat"] = 12;
+        var cash = s.Treasury;
+        CommandHandler.Execute(s, new("district_relief", "port"));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("district_relief", "inland")));
+        Assert.Equal(cash - 260, s.Treasury);
+        ConsumptionSystem.Settle(s);
+        Assert.Equal(37, w.Stock["wheat"]);
+        Assert.Equal(63, s.PortBread.Delivered);
+        Assert.Equal(.63, s.Pops[0].BasicFulfillment, 8);
+        Assert.Equal(.5, s.Pops[1].BasicFulfillment, 8);
+        Assert.Equal(600, s.Pops.Sum(p => p.Expense), 8);
+        s.Week = 13;
+        w.Stock["wheat"] = 100;
+        ConsumptionSystem.Settle(s);
+        Assert.Equal(100, w.Stock["wheat"]);
+    }
+
+    [Fact]
     public void DistrictPetitionsTrackConsecutiveShortagesAndResetAtNinetyPercent()
     {
         var s = Shortage();

@@ -59,6 +59,7 @@ public sealed class ConsumptionSystem : ISimSystem
     public static void Settle(SimState s)
     {
         var bread = BreadRates(s);
+        var relief = s.Relief.Serve(s);
         foreach (var p in s.Pops)
         {
             double basic = 0, basicNeed = 0, daily = 0, dailyNeed = 0;
@@ -74,6 +75,8 @@ public sealed class ConsumptionSystem : ISimSystem
                     var legal = qty * rate;
                     var black = m.Buy <= 0 ? 0 : qty / m.Buy * m.BlackMarket;
                     fulfilled += legal + black;
+                    if (id == "bread" && relief > 0 && AtPort(p) == (s.Relief.District == "port"))
+                        fulfilled += qty * relief;
                     p.Expense += legal * m.Price + black * m.FreePrice;
                 }
                 if (need.Tier == "basic") { basic += fulfilled; basicNeed += amount; }
