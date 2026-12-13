@@ -16,7 +16,7 @@ public partial class Main : Control
     private PanelContainer? crisis;
     private PanelContainer? ending;
     private string selection = "slot_0", selectedGood = "bread";
-    private double accumulator;
+    private WeekClock weekClock = new(1);
     private int speed = 1;
     private bool smoke;
     private int smokeFrame;
@@ -30,6 +30,7 @@ public partial class Main : Control
             if (!System.IO.Directory.Exists(root)) root=System.IO.Path.Combine(AppContext.BaseDirectory,"data");
             state=SimState.Create(Definitions.Load(root));
             smoke=OS.GetCmdlineUserArgs().Contains("--smoke-test");
+            if (OS.GetCmdlineUserArgs().Contains("--pace-trial")) weekClock = new WeekClock(6);
             Build(); Refresh();
         }
         catch(Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }
@@ -55,11 +56,9 @@ public partial class Main : Control
             if(smokeFrame==5) GetTree().Quit();
             return;
         }
-        if(state.Paused || state.GameOver || state.PendingEvent is not null) return;
-        accumulator+=delta*speed;
-        if(accumulator<1) return;
-        accumulator-=1;
-        runner.Advance(state); Refresh();
+        bool running = GetWindow().HasFocus() && !state.Paused && !state.GameOver
+            && state.PendingEvent is null;
+        if (weekClock.Step(delta, speed, running) && runner.Advance(state)) Refresh();
     }
 
     public override void _UnhandledKeyInput(InputEvent e)
@@ -124,11 +123,16 @@ public partial class Main : Control
     private static void Clear(Node node){foreach(var child in node.GetChildren()){node.RemoveChild(child);child.QueueFree();}}
     private void Act(PlayerCommand c)
     {
-        try{CommandHandler.Execute(state,c);Refresh();}
+        try
+        {
+            CommandHandler.Execute(state,c);
+            if (c.Type == "restore_review") weekClock.Reset();
+            Refresh();
+        }
         catch(Exception e){status.Text=e.Message;}
     }
     private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath("user://izmir-save.json"));status.Text="Şehir defteri kaydedildi.";}catch(Exception e){status.Text=e.Message;}}
-    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));CommandHandler.Execute(state,new("pause",Value:1));Refresh();}catch(Exception e){status.Text=e.Message;}}
+    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));weekClock.Reset();CommandHandler.Execute(state,new("pause",Value:1));Refresh();}catch(Exception e){status.Text=e.Message;}}
 
     private void Refresh()
     {
