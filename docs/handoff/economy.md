@@ -33,4 +33,25 @@ fa2482e tabanında 1, 3, 4, 5 tamamlandı. 2 numaralı koşu 3952. haftada azill
 
 2ff432b ile beş koşunun dördü tamamlandı. 2 numarada maaş rezervi tek başına 1678'e, geçici öşürle beraber 1696'ya ulaştı. Azil bu kez üç yıllık itibar incelemesinde gerçekleşti. Ek kısmi ödeme deneyinde aynı yılda kasa eksi ertelenen borç −14.158 akçeden −14.166 akçeye indi, itibar bir puan geriledi. Otomatik kısmi ödeme tutulmadı. Farklı bitiş yıllarındaki kasalar doğrudan performans karşılaştırması değildir.
 
-Açık riskler arasında uzun süreli nakit açığı ve oyuncu süresinin henüz ölçülmemiş olması var. Sırada özel depo ve ticaret tahsilatlarında kesirli akçe kontrolü var.
+Açık riskler arasında uzun süreli nakit açığı ve oyuncu süresinin henüz ölçülmemiş olması var. Kesirli akçe incelemesi aşağıda tamamlandı.
+
+## Finans ve siyasetle uyum · 4662ddd
+
+- Özel ambar, gümrük, ithalat ve ihracat kesirlerini `StorageSystems`, `TradeSystem` ve `RevenueBook` üzerinden izliyoruz. `BillBook` yalnız tam akçeyi devrediyor. Alacağın kesri tahsilatta ilk ihracatçıya ödeniyor. Eski bloke kayıtlarında kesir bilinmediği için sıfır kabul ediliyor.
+- `CreditHistory` haftalık faiz yuvarlama farkını bir sonraki haftaya taşıyor. `TaxSystem` ve `FiscalObligations` eksik faizi kamu yükümlülüklerine kaydedip vakfa aktarıyor. Anapara kapansa da eksik faiz silinmiyor.
+- `TermCredit.Investable` kefilin açık yükümlülüğünü senet, iltizam, aşevi ve ortak proje tekliflerinde düşüyor. Bu hesap yeni taahhütler içindir. Ticari kayıplar hâlâ kefilin ödeme gücünü azaltabilir.
+- Bloke senetler ilgili finansörün güven indirimini azaltır. Mevcut sözleşme yeniden fiyatlanmaz. `FinancingExposureTests`, `SettlementPrecisionTests` ve `FoundationInterestTests` ilgili uç durumları kapsar.
+
+### Karşılaştırma
+
+```powershell
+dotnet test src/Sim.Tests -c Release -m:1
+dotnet run -c Release --project src/Sim.Cli -- balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional --output reports/regional-check
+dotnet run -c Release --project src/Sim.Cli -- balance --scenario full --years 100 --seed 1 --seeds 5 --policy finance --output reports/finance-check
+```
+
+`FinancePolicy` gerçek ihracat senetlerine avans yetkisi verir. İki hatta yeterli tahsilat ve serbest bütçe sağlanınca sicil açar. `FinanceReport` her çeyrekte finansör başına bir satır yazar. `registry`, `cleared_routes` ve `collected` ortak defteri gösterir, satırlar arasında toplanmaz. `annual_rate` yıllık oran, `term_claim` finansörün kalan alacağıdır.
+
+- Ekonomi dalı 381/381 test geçti. İki politika da 4/5 tamamlandı. İkinci koşu 1696'da azille bittiği için iki deneme komutu da 1 döndürdü. Finans politikasında beş koşunun hepsinde sicil ilk defa 65. haftanın raporunda göründü. Çeyrek sonlarında blokaj gözlenmedi. Blokaj testleri kontrollü koşullara dayanıyor.
+- 4662ddd ve siyaset dalındaki 7d9aeef geçici bir kopyada beraber sınandı. 393/393 test, regional 5/5 tamamlandı. Dallar ayrı duruyor. İlk koşuda Selanik için önceki sabit vergi indirimiyle ölçülen 52,3 ortalama destek 57,0 oldu. İlk kapasite artışı 715. haftadan 377. haftaya geldi. Yönetici vergi indirimini hizmet borcunda kilit biter bitmez, düşük destekte bir mevsim döngüsünden sonra gözden geçiriyor.
+- Entegrasyon sorumlusuna öneri: Ortak dala almadan önce yeni siyaset commitleri varsa denemeyi güncelle. Godot'ta kefalet rezervi ve faiz borcunun ayrı gösterimini ortak arayüz görevine ekle. İki dalın birleşik sürümünde finance politikasını ayrıca ölç. Yerel grafik dosyalarına dokunulmadı.
