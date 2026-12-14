@@ -145,6 +145,13 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Sorunlar ve açık ihtiyaçlar rapordaki listede; özetle: Amsterdam bot oyununda ölü, kriz eşiğine ulaşılmıyor, ruhsat/kira gelirleri cömert, tohumlar arası çeşitlilik düşük.
 - Testler `PoliticsReportTests` (3).
 
+## Denge ayarı (POL-20 sonrası)
+
+- Kriz eşiği 27, ruhsat kotası haftada 4 (`Diplomacy.LicenseQuota`), taahhüt 26, kira 100, düşük teslimat güveni artık "bekle". Ayrıntı ve tablo `DENGE_RAPORU.md` sonunda.
+- `PoliticsReport` içinde `active` test botu (krizleri ve zincirleri yanıtlar, ruhsat elçisi gönderir).
+- Ortak dosya: `TradeSystem` memnu meta satırı kota mantığıyla değişti.
+- 450/450 test. Sıradaki: rakip liman Sakız (kullanıcı onaylı, başlanmadı). Arayüz ayrı thread'de.
+
 ## Liste sonu
 
 POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına bağlı: rapordaki denge ayarları, ECO-18/19 bağlantıları ve INT onayları.
