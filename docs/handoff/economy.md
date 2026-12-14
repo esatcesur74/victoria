@@ -99,3 +99,9 @@ INT notu: CityEconomy.EnsureCities içinde yeni şehir başına siyasi katman a�
 src/Sim/Core/Entities.cs src/Sim/Economy/StorageSystems.cs src/Sim.Tests/SeasonalCropTests.cs
 
 Release filtresi SeasonalCrop, Settlement, Granary. İzmir'de 12. haftada diğer tahılın arzı talebinin %75 altındaysa, bir haftalık stoku yoksa ve asıl tahıl yeterliyse alanın dörtte biri alternatif ürüne gider. 25. haftada 2080 buğday yerine 1560 buğday ve 650 arpa. Haftalık %0,2 kayıp üretici lotlarına da yansıyor. Oranlar senaryo varsayımı. Kayıt kopyası ve sonraki yıl doğrulandı. ECO-13 sırada.
+
+## ECO-13 · Çıraklık, işgücü ve ücret testleri 27/27 geçti.
+
+src/Sim/Population/WorkforceTransitions.cs src/Sim.Tests/ApprenticePayrollTests.cs
+
+Release filtresi ApprenticePayroll, Training, GuildGate, District, Workforce, Wages. İki atölyede 103. hafta sıfır üretim, 104. hafta tek usta ile toplam 10 bez ve 30 akçe ücret ölçüldü. Grupların bağımsız yuvarlanmasıyla oluşan hayali işçiyi önlemek için yalnız kaynak ve hedefte aynı işçi sayısını aktaran gruplar mezun olur. 104 kişi ve %32 çalışan oranı regresyonu eklendi. Sırada ECO-14.
