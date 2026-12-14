@@ -129,3 +129,9 @@ Release filtresi TransferQueue, NetworkEconomy, CouncilEconomy, DeliveryCost, Po
 src/Sim/Core/Entities.cs src/Sim/Core/CommandHandler.cs src/Sim/Trade/TradeSystem.cs src/Sim/Trade/ImportDiversion.cs src/Sim.Tests/DiversionTests.cs
 
 Release filtresi Diversion, Trade, Bill, Istanbul, NetworkEconomy. reroute_import hedefi kapalı kaynak, Choice geçiş hattı, Value teklif bedeli. Gerçek ithalat yükü ve mülkiyet korunur, ilk hattın gümrüğü uygulanır. İran ipeği için İstanbul ve İskenderiye üzerinden transit senaryo varsayımı. Kiralık taşıma kapasitesi geçiş hattının etkin kapasitesiyle sınırlı. Ticaret ve komut dosyalarında INT birleştirmesi gerekli. ECO-18 sırada.
+
+## ECO-18 · 24/24 geçti. Pamuk teslimi, siyasi fiyat etkisi ve devredilen senet ayrı doğrulandı.
+
+src/Sim/Trade/AmsterdamMarket.cs src/Sim/Trade/TradeSystem.cs src/Sim.Tests/CottonLedgerTests.cs
+
+Release filtresi CottonLedger, PortNetwork, Amsterdam, Bill, FinanceStress. AmsterdamMarket.PolicyFactor POL-05 ile aynı alandır, birleşimde tek kez kalsın. 10 pamuk 27,5 teklif ve %8 navlunla 253 akçe getirdi. Yolda değişen katsayı eski ödemeyi değiştirmedi. Kapalı limanda 230 akçelik alacak BillBook üzerinde bloke kaldı. Birikimli sayaçlar eski kayıt yüklemesinden itibaren başlar. ECO-19 sırada.

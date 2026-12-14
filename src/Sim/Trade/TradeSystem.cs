@@ -13,12 +13,12 @@ public sealed class TradeSystem : ISimSystem
     }
     public static bool IsOpen(SimState s,TradeRoute r) => s.Year>=r.OpensYear && !(r.ClosedFrom is int from&&r.ClosedThrough is int through&&s.Year>=from&&s.Year<=through) && !(r.Id=="persia"&&(s.Year is >=1603 and <=1612 or >=1623 and <=1639));
 
-    private static void DeliverExport(SimState s, string route, string good, string ownerId, double quantity, double payment)
+    private static void DeliverExport(SimState s, string route, string good, string ownerId, double quantity, double payment, double assignedFace = 0)
     {
         var owner = s.Owners.First(o => o.Id == ownerId);
         RevenueBook.Credit(owner, payment);
         if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
-        if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity);
+        if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity, payment, assignedFace);
     }
 
     public void Step(SimState s)
@@ -30,7 +30,7 @@ public sealed class TradeSystem : ISimSystem
             // Goods already dispatched arrive even if the exchange cannot clear the assigned bill.
             if (cargo.Payee != "") s.Bills.Mature(s, cargo);
             DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity,
-                cargo.Payee == "" ? cargo.Payment : 0);
+                cargo.Payee == "" ? cargo.Payment : 0, cargo.Payee == "" ? 0 : cargo.Payment);
             if (cargo.ClothQuantity > 0) s.Cloth.Receive(s, cargo.RouteId, cargo.ClothDeadline, cargo.ClothQuantity);
             s.Cargoes.Remove(cargo);
         }
