@@ -30,7 +30,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-22 | Tamam. Vali'nin mirası (aynı belge). | 9175e70 |
 | POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | 600774e |
 | POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | f03e744 |
-| POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | bu dalın HEAD'i |
+| POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | 1bd3116 |
+| POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -222,5 +223,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Ortak dosya dokunuşları: `SimState.Agents` (Create'te siyaset açıksa etkin), `CommandHandler` `agent` komutu, `GovernanceSystem.Step` içinde `Agents.Step`, `EstateSystem` görüş terimi, `Diplomacy.Standing` duruş terimi, `PoliticalLayer.Disable`.
 - ECO sözleşme ihtiyacı: fiyat artıran simsar için tek yoldan okunan bir fiyat çarpanı (`price:<mal>` ya da hat fiyatı). Gelene kadar simsar kapasite çarpanı kullanır.
 - Test: 477/477. Bölgesel 5 tohum aynı (bot ajan tutmuyor).
-- Sıradaki: POL-26 rakip liman Sakız.
+
+## POL-26 · Rakip liman Sakız
+
+- Yeni: `src/Sim/Politics/RivalPort.cs`, `src/Sim.Tests/RivalPortTests.cs`, `docs/politics/SAKIZ.md`; İzmir ağacına `rakip_sakiz` odağı (sonlara sayılmaz).
+- Ortak dosya dokunuşları: `SimState.Sakiz` (Create'te yalnız İzmir'de etkin), `GovernanceSystem.Step` içinde `Sakiz.Weekly`, `PoliticalLayer.Disable`.
+- Denge: `Legacy.FadedReputation` 40 → 30; Sakız'da narh etkisi +2. Kol puanları 33 439 / 30 770 / 32 424 (%8.7).
+- Test: 482/482. Bölgesel 5 tohum aynı; politics odaksız satırlar aynı, devam kontrolü aynı.
+- POL-21–26 tamam. Açık bağımlılıklar: INT-17 başlangıç şehri seçimi; ECO fiyat çarpanı (simsar); ECO hasat artışının hazineyi eritmesi; bölgesel politikada 1630 sonrası hazine erimesi (azilleri birkaç tohumda şansa bırakıyor). Arayüz: `FocusTree.Blocker`, `Agents.Blocker`, `StanceLabel`, `Sakiz.Label` metin döndürür.
 
