@@ -3,7 +3,12 @@ using Sim.Core;
 namespace Sim.Trade;
 
 public sealed record BillQuote(string Route, int Count, long Face, long Advance, int LastWeek);
-public sealed record FrozenBill(string Route, string Holder, long Face);
+public sealed record FrozenBill(string Route, string Holder, long Face)
+{
+    // Assignment transfers whole coins only. The exporter retains the residual receivable.
+    public string Exporter { get; init; } = "";
+    public double Remainder { get; init; }
+}
 
 public sealed class BillBook
 {
@@ -62,7 +67,11 @@ public sealed class BillBook
 
     public void Mature(SimState s, Cargo cargo)
     {
-        var bill = new FrozenBill(cargo.RouteId, cargo.Payee, (long)cargo.Payment);
+        var face = checked((long)cargo.Payment);
+        var bill = new FrozenBill(cargo.RouteId, cargo.Payee, face)
+        {
+            Exporter = cargo.OwnerId, Remainder = cargo.Payment - face
+        };
         if (TradeSystem.IsOpen(s, s.Routes.Single(r => r.Id == bill.Route))) Pay(s, bill);
         else
         {
@@ -84,6 +93,8 @@ public sealed class BillBook
             var holder = s.Owners.Single(o => o.Id == bill.Holder);
             holder.Cash = checked(holder.Cash + bill.Face);
         }
+        if (bill.Remainder > 0)
+            Politics.RevenueBook.Credit(s.Owners.Single(o => o.Id == bill.Exporter), bill.Remainder);
         Collected = checked(Collected + bill.Face);
         if (ClearedRoutes.Add(bill.Route) && ClearedRoutes.Count == 2 && !Registry)
             s.Notify("İki hatta tahsilat yapıldı. Senet sicili için hazine defterini inceleyin.");
@@ -193,7 +204,7 @@ public sealed class BillBook
         if (!Available(s, route, lender)) return null;
         var bills = SelectBills(s, route, lender, budget).ToArray();
         if (bills.Length == 0) return null;
-        // Settlement credits each shipment in whole akçe. Never pool fractional payments.
+        // Only the whole face amount of each shipment may be assigned.
         var face = bills.Sum(c => (long)c.Payment);
         var advance = bills.Sum(c => Price(c, s, lender));
         return new(route.Id, bills.Length, face, advance, bills.Max(c => c.ArrivalWeek));

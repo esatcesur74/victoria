@@ -7,6 +7,31 @@ namespace Sim.Tests;
 
 public class SettlementPrecisionTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DiscountedFractionsStayWithTheExporterUntilClearance(bool publicPurchase)
+    {
+        var s = SimulationTests.City();
+        s.Week = 3 * 52;
+        var seller = Funds(s, "armenian");
+        var financier = Funds(s, "vakif");
+        for (var i = 0; i < 3; i++)
+            s.Bills.Mature(s, new Cargo { RouteId = "persia", OwnerId = "armenian", Payee = "vakif", Payment = 100.75 });
+        Assert.Equal(seller, Funds(s, "armenian"));
+        var treasury = s.Treasury;
+        if (publicPurchase) CommandHandler.Execute(s, new("purchase_claim", "persia", 240, "vakif"));
+        s = s.Copy();
+        s.Week = 13 * 52;
+        s.Bills.Resume(s);
+        s.Bills.Resume(s);
+        Assert.Equal(seller + 2.25, Funds(s, "armenian"));
+        Assert.Equal(financier + (publicPurchase ? 240 : 300), Funds(s, "vakif"));
+        Assert.Equal(treasury + (publicPurchase ? 60 : 0), s.Treasury);
+        Assert.Equal(300, s.Bills.Collected);
+        Assert.Empty(s.Bills.Frozen);
+    }
+
     [Fact]
     public void ImportedGoodsAndCustomsReconcileEvenForSmallOrders()
     {
