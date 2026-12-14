@@ -7,7 +7,7 @@ namespace Sim.Tests;
 
 public class BugHuntRegressionTests
 {
-    [Fact(Skip = "Known bug: BH1-04")]
+    [Fact]
     public void ResumedCommandLineBalanceRetainsCumulativeValueAdded()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
@@ -29,6 +29,8 @@ public class BugHuntRegressionTests
         Run("resumed", 30, "--load", Path.Combine(output, "year30.json"));
         Assert.Equal(File.ReadAllBytes(Path.Combine(output, "straight", "balance.csv")),
             File.ReadAllBytes(Path.Combine(output, "resumed", "balance.csv")));
+        Assert.Equal(File.ReadAllBytes(Path.Combine(output, "straight", "accounts-1.csv")),
+            File.ReadAllBytes(Path.Combine(output, "resumed", "accounts-1.csv")));
     }
 
     [Fact]

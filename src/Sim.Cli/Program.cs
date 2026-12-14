@@ -75,7 +75,9 @@ static int Run(string[] args)
         prices?.WriteLine("week,good,price,base_price,buy,sell,black_market");
         pops?.WriteLine("week,pop,profession,millet,size,wealth,income,expense,satisfaction");
         var bounds = true; var treasury = true; var survived = true;
-        var accounts = new BalanceAccounts();
+        if (s.Week > 0 && s.Accounts == null)
+            Console.WriteLine($"No prior account history. Totals start at week {s.Week}.");
+        var accounts = new BalanceAccounts(s.Accounts ??= new());
         while (s.Week < target && !s.GameOver)
         {
             var pending = s.PendingEvent;
@@ -86,7 +88,6 @@ static int Run(string[] args)
             s.Paused = false;
             if (!runner.Advance(s)) break;
             trace?.Week(s);
-            accounts.Record(s);
             if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
             foreach (var (id, m) in s.Market)
             {

@@ -32,6 +32,7 @@ public sealed class TickRunner
         if (s.Year >= s.EndYear && !s.FreePlay) { GovernanceSystem.FinishPeriod(s); return false; }
         foreach (var system in systems) system.Step(s);
         events.Step(s);
+        s.Accounts?.Record(s);
         s.Week++;
         if(s.LastReviewWeek==s.Week&&!s.GameOver)GovernanceSystem.Checkpoint(s);
         if(s.Year>=s.EndYear&&!s.FreePlay&&!s.GameOver)GovernanceSystem.FinishPeriod(s);
