@@ -21,8 +21,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-13 | Tamam. [Kayırma](../politics/KAYIRMA.md). | e42dae5 |
 | POL-14 | Tamam. [Göç](../politics/GOC.md). | 7e60a3f |
 | POL-15 | Tamam. [Venedik](../politics/VENEDIK.md). | e516774 |
-| POL-16 | Tamam. [Elçiler](../politics/ELCILER.md). | bu dalın HEAD'i |
-| POL-17 | Sıradaki: çatışan anlaşmalar. | – |
+| POL-16 | Tamam. [Elçiler](../politics/ELCILER.md). | 0531159 |
+| POL-17 | Tamam. [Çatışan anlaşmalar](../politics/CATISMA.md). | bu dalın HEAD'i |
+| POL-18 | Sıradaki: karşı tarafın bağımsız kararları. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -112,9 +113,16 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Ortak dosya: `SimState.Create` içinde `Diplomacy.Envoys = true`. Eski kayıt anlık haberle kalır.
 - UI notu (yalnız kayıt): yoldaki teklifler `Diplomacy.Pending(partner)` ile gösterilebilir; arayüze dokunulmadı.
 
-## Değişen yollar (POL-02–16)
+## POL-17 · Çatışan anlaşmalar
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `EnvoyTests.cs`, `docs/politics/`.
+- `Diplomacy.cs`: `Privilege`, `Holder`, `Conflict` (mevcut yükümlülük + ihlal maliyeti metni), `Renegotiate`/`Buyout`, `Withdraw`; yeni `venice_berth` antlaşması (+%15 hat, 150 akçe/çeyrek kira). `VeniceSenate` doyurulmuş ve dost iken iskele önceliği ister.
+- Komut: `diplomacy` + `renegotiate`. Vazgeçme mevcut `reject` ile.
+- Testler `TreatyConflictTests` (6): çatışma metni, vazgeç, yeniden müzakere (yaptırımsız), süresi dolanın engellememesi, farklı ayrıcalıkların bir arada olması, elçi varışında kayıp.
+- Risk: `venice_berth` çarpanı `route:venice` üzerinde; POL-07 yaptırımıyla çarpımsal birleşir (tasarım gereği).
+
+## Değişen yollar (POL-02–17)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `EnvoyTests.cs`, `TreatyConflictTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
   - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter`, `favor_review` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
@@ -124,8 +132,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 427/427 (POL-16).
-- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15 ve POL-16 sonrası bütün CSV dosyaları POL-14 ile aynı.
+- `dotnet test src/Sim.Tests -c Release -m:1` → 433/433 (POL-17).
+- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15, POL-16 ve POL-17 sonrası bütün CSV dosyaları POL-14 ile aynı.
 
 ## Açık riskler
 
