@@ -17,6 +17,9 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public int RoadUntil { get; set; }
+    public bool RoadComplete { get; set; }
+    public bool RoadOpen() => RoadComplete && ServiceDebt == 0;
     public long AdvanceDue { get; set; }
     public long ServiceDebt { get; set; }
     public long LastServiceCost { get; set; }
@@ -26,7 +29,7 @@ public sealed class CityEconomy
     {
         // Service contracts scale with normal demand, even during a bad trading week.
         var baseCost = Residents * NeedPerResident * s.Defs.Goods[Product].BasePrice;
-        LastServiceCost = (long)Math.Ceiling(baseCost * .012) + 2 * Expansions;
+        LastServiceCost = (long)Math.Ceiling(baseCost * .012) + 2 * Expansions + (RoadComplete ? 5 : 0);
         var due = checked(ServiceDebt + LastServiceCost);
         LastServicePayment = Math.Min(due, Math.Max(0, Treasury));
         Treasury -= LastServicePayment;

@@ -175,7 +175,8 @@ public sealed class CityNetwork
         var stock = city.Goods[good];
         var available = Math.Min(budget, toIzmir ? s.Treasury : city.Treasury);
         if (available < 1 || stock.Price <= 0) return null;
-        var lot = Math.Min(20, Math.Floor(available / stock.Price));
+        var lot = Math.Min(city.RoadOpen() ? 30 : 20, Math.Floor(available / stock.Price));
+        var arrival = s.Week + (id == "bursa" ? 2 : 3) - (city.RoadOpen() ? 1 : 0);
         if (!toIzmir)
         {
             if (s.Policies.ExportBans.Contains(good)) return null;
@@ -185,13 +186,13 @@ public sealed class CityNetwork
             var count = (int)Math.Floor(Math.Min(lot, Math.Min(publicStock, room)));
             if (count < 1) return null;
             return new(id, good, count, (long)Math.Floor(count * stock.Price),
-                s.Week + (id == "bursa" ? 2 : 3), false);
+                arrival, false);
         }
         var space = DepotSpace(s, depot);
         var units = (int)Math.Floor(Math.Min(lot, Math.Min(stock.Stock, space)));
         if (units < 1) return null;
         var price = (long)Math.Ceiling(units * stock.Price);
-        return new(id, good, units, price, s.Week + (id == "bursa" ? 2 : 3), true);
+        return new(id, good, units, price, arrival, true);
     }
 
     public void Dispatch(SimState s, PlayerCommand c)

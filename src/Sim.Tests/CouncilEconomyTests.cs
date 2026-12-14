@@ -7,6 +7,32 @@ namespace Sim.Tests;
 public class CouncilEconomyTests
 {
     [Fact]
+    public void AJointRoadChangesFutureTravelOnlyAndRequiresMaintenance()
+    {
+        var s = SimulationTests.City();
+        s.Council.Credit("izmir", 5000);
+        var town = s.Cities["bursa"];
+        town.Goods["silk_cloth"].Stock = 100;
+        var before = s.Network.Quote(s, "bursa", true)!;
+        Assert.Equal(2, before.Arrival);
+        Assert.Equal(20, before.Quantity);
+        CommandHandler.Execute(s, new("city_road", "bursa"));
+        Assert.Equal(800, town.Treasury);
+        Assert.Equal(3200, s.Council.Balance);
+        Assert.NotNull(s.Council.RoadBlocker(s, "selanik"));
+        s.Week = 25;
+        s.Council.Settle(s);
+        s.Week++;
+        Assert.Null(s.Council.RoadBlocker(s, "selanik"));
+        Assert.Equal(27, s.Network.Quote(s, "bursa", true)!.Arrival);
+        Assert.Equal(30, s.Network.Quote(s, "bursa", true)!.Quantity);
+        town.Treasury = 0;
+        town.PayServices(s);
+        Assert.Equal(28, s.Network.Quote(s, "bursa", true)!.Arrival);
+        Assert.Equal(20, s.Network.Quote(s, "bursa", true)!.Quantity);
+    }
+
+    [Fact]
     public void EmergencyAdvanceSettlesServicesAndReturnsOnlyActualReceipts()
     {
         var s = SimulationTests.City();

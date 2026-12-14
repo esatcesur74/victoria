@@ -4,6 +4,31 @@ namespace Sim.Politics;
 
 public sealed class ProvincialCouncil
 {
+    public const int RoadGrant = 1800;
+    public const int RoadMatch = 900;
+    public string? RoadBlocker(SimState s, string id)
+    {
+        if (!s.Features.Investment || !s.Features.Trade || !s.Features.Politics || s.GameOver ||
+            !s.Cities.TryGetValue(id, out var town)) return "Yol yatırımı yapılamıyor.";
+        if (town.RoadComplete) return "Yol tamamlandı.";
+        if (town.RoadUntil > 0) return $"Yol inşaatı · {town.RoadUntil - s.Week} hafta kaldı";
+        if (s.Cities.Values.Any(c => c.RoadUntil > 0)) return "Başka bir yol yapım aşamasında.";
+        if (town.ServiceDebt + town.Arrears + town.AdvanceDue > 0) return "Önce yerel borçları kapat.";
+        if (Balance < RoadGrant || town.Treasury < RoadMatch) return "Merkezden 1.800 ve şehirden 900 akçe gerekir.";
+        return null;
+    }
+
+    public void ImproveRoad(SimState s, string id)
+    {
+        if (RoadBlocker(s, id) is string reason) throw new InvalidOperationException(reason);
+        var town = s.Cities[id];
+        Balance -= RoadGrant;
+        Disbursed += RoadGrant;
+        town.Treasury -= RoadMatch;
+        town.RoadUntil = s.Week + 26;
+        s.Notify($"İzmir – {town.Name} yolunun yapımı başladı.");
+    }
+
     public long LoansIssued { get; set; }
     public long LoansRepaid { get; set; }
 
@@ -143,6 +168,12 @@ public sealed class ProvincialCouncil
         LastWeek = s.Week;
         foreach (var (id, city) in s.Cities)
         {
+            if (city.RoadUntil > 0 && s.Week + 1 >= city.RoadUntil)
+            {
+                city.RoadComplete = true;
+                city.RoadUntil = 0;
+                s.Notify($"İzmir – {city.Name} yolu tamamlandı.");
+            }
             RecoverAdvance(city);
             city.AssessedTax += city.LastTax;
             var rate = s.Week < city.ResistanceUntil ? city.CentralShare / 2 : city.CentralShare;
