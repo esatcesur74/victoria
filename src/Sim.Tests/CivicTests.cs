@@ -91,6 +91,8 @@ public class CivicTests
     public void AppointmentUsesActualResultsForOneYear(string patron, int weeks, int delta)
     {
         var s = SimulationTests.City();
+        // The immediate POL-11 judgement; POL-32 decisions are covered in StewardDecisionTests.
+        s.Steward.Decisions = false;
         var before = s.Treasury;
         var reputation = s.Reputation;
         CommandHandler.Execute(s, new("appoint_steward", patron));

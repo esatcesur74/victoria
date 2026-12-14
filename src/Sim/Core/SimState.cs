@@ -158,7 +158,7 @@ public sealed class SimState
         if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; }
         s.Petitions.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
         s.Chains.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
-        if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; s.Sakiz = Politics.RivalPort.Create(s.CityId); s.Pledge.Enabled = true; }
+        if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; s.Sakiz = Politics.RivalPort.Create(s.CityId); s.Pledge.Enabled = true; s.Steward.Decisions = true; }
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }

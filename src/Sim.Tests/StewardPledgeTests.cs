@@ -9,6 +9,7 @@ public class StewardPledgeTests
     private static SimState Term(string pledge, double volume)
     {
         var s = SimulationTests.City();
+        s.Steward.Decisions = false;
         s.Treasury = 5000;
         s.Reputation = 50;
         CommandHandler.Execute(s, new("appoint_steward", "tuccarlar", Choice: pledge));

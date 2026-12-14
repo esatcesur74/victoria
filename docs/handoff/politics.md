@@ -264,3 +264,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Yeni `GuildMediation.cs`; `LocalEstates.Dispute`; hedefe tek terim; `guild_mediation` komutu.
 - Bölgesel değişti (bot anlaşmazlığı yanıtlamıyor): t1 hazine 9 083 → 45 485, t2 azil 1677 → 1678, t4 717 933 → 1 445 820 (POL-27 dokuma duyarlılığı); 4/5 geçer korunur. Tam takım 498/498.
 
+
+## POL-32 · Temsilci değişimi
+
+- `Stewardship.cs`: başarısız dönemde tut/değiştir kararı (8 hafta, varsayılan değiştir), `Trust` terimi `EstateSystem` hedefinde, `steward_decision` komutu (`CommandHandler`), `SimState.Create` içinde `Decisions=true`. Ayrıntı `docs/politics/TEMSILCI.md`.
+- Test: `StewardDecisionTests` 5/5; eski temsilci testleri `Decisions=false` ile aynı. Kayıt sürekliliği doğrulandı.
+- Arayüz: karar bekleyen temsilci `Steward.Failed`, son tarih `DecisionUntil`.

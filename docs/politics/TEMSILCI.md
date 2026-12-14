@@ -15,3 +15,19 @@ Oyun dengesi varsayımıdır.
 - Eski komut (seçimsiz) olağan vaattir; davranış POL-10 ile aynı (mevcut `CivicTests` geçiyor).
 
 402/402 test; bölgesel `balance.csv` POL-10 ile birebir aynı.
+
+## Başarısız temsilci kararı (POL-32)
+
+Vaat tutulmazsa ceza hemen kesilmez. Vali 8 hafta içinde karar verir (`steward_decision`, Choice `keep` ya da `replace`):
+
+| Karar | Merkez itibarı | Yerel güven | Sonrası |
+|---|---|---|---|
+| Tut | −(ödül + 3) | zümre +4, 52 hafta | Aynı zümre yeni dönem, olağan vaat, başarılı hafta sıfırdan |
+| Değiştir | −ödül | zümre −4, 52 hafta | Zümre 52 hafta temsilci veremez |
+| Karar yok | 8 hafta sonra "değiştir" uygulanır | | |
+
+- Her dönem bir kez yargılanır (`Term`, `LastJudgedTerm`). Tutulan temsilcinin eski başarısızlığı yeni dönemde tekrar ödenmez.
+- Karar beklerken yeni atama yapılamaz.
+- Güven terimi `EstateSystem` hedefinde tek kez eklenir (`Steward.Trust`).
+- Eski kayıtlarda `Decisions` kapalıdır; başarısızlık eskisi gibi hemen cezalanır.
+- Oyun varsayımı: rakamlar denge içindir, tarihsel kayda dayanmaz.
