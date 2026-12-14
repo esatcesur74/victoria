@@ -167,6 +167,7 @@ public partial class Main : Control
                         if (selectedCity != id)
                         { GD.PushError($"Missing regional market {id}"); GetTree().Quit(2); return; }
                     }
+                    market.GetNode<Button>("RegionTabs/Local").EmitSignal(BaseButton.SignalName.Pressed);
                     var izmirCash = state.Treasury;
                     market.GetNode<Button>("Rates/Tax_relief").EmitSignal(BaseButton.SignalName.Pressed);
                     market.GetNode<Button>("InvestCity").EmitSignal(BaseButton.SignalName.Pressed);
@@ -178,6 +179,9 @@ public partial class Main : Control
                     state.Relief.InlandShortage = 0;
                     state.Treasury = 2000;
                     Refresh();
+                    market.GetNode<Button>("RegionTabs/Trade").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (!market.GetNode<Button>("Trade_buy").Visible || market.GetNode<Button>("InvestCity").Visible)
+                    { GD.PushError("Market section visibility failed"); GetTree().Quit(2); return; }
                     foreach (var key in new[] { "Trade_buy", "Invite_inland" })
                     {
                         var control = market.GetNodeOrNull<Button>(key);
@@ -190,6 +194,7 @@ public partial class Main : Control
                     selectedCity = "bursa";
                     state.Council.Credit("izmir", 600);
                     Refresh();
+                    market.GetNode<Button>("RegionTabs/Central").EmitSignal(BaseButton.SignalName.Pressed);
                     foreach (var key in new[] { "Shares/Share_30", "CentralGrant" })
                     {
                         var item = market.GetNodeOrNull<Button>(key);
@@ -199,6 +204,7 @@ public partial class Main : Control
                     }
                     if (state.Cities["bursa"].CentralShare != 30 || state.Council.Disbursed != 600)
                     { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
+                    market.GetNode<Button>("RegionTabs/Trade").EmitSignal(BaseButton.SignalName.Pressed);
                     foreach (var path in new[] { "Buffer", "BuyPlan/Limit500", "StopOrder", "ReleaseGoods" })
                     {
                         var command = market.GetNodeOrNull<Button>(path);
@@ -219,6 +225,22 @@ public partial class Main : Control
                     fairButton.EmitSignal(BaseButton.SignalName.Pressed);
                     if (state.Fairs.Order?.Buyer != "istanbul" || market.HasNode("AcceptFair"))
                     { GD.PushError("Fair reservation failed"); GetTree().Quit(2); return; }
+                    state.Council.Credit("izmir", 3000);
+                    state.Cities["bursa"].Treasury = 2000;
+                    state.Cities["bursa"].ServiceDebt = 60;
+                    state.Cities["bursa"].LastServiceCost = 10;
+                    Refresh();
+                    market.GetNode<Button>("RegionTabs/Central").EmitSignal(BaseButton.SignalName.Pressed);
+                    market.GetNode<Button>("AdvanceCity").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Cities["bursa"].AdvanceDue != 100)
+                    { GD.PushError("Emergency advance failed"); GetTree().Quit(2); return; }
+                    selectedCity = "selanik";
+                    state.Cities["selanik"].Treasury = 2000;
+                    Refresh();
+                    market.GetNode<Button>("RoadCity").EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Cities["selanik"].RoadUntil != state.Week + 26)
+                    { GD.PushError("Road funding failed"); GetTree().Quit(2); return; }
+                    regionTab = "Local";
                     selectedCity = "";
                     state = original;
                     Refresh();
@@ -334,6 +356,7 @@ public partial class Main : Control
         ShowEnding();
     }
 
+    private string regionTab = "Local";
     private string selectedCity = "";
 
     private void RefreshFair()
@@ -418,6 +441,27 @@ public partial class Main : Control
             market.AddChild(new Sparkline { Values = city.History.Select(w => w.Price).ToArray(), CustomMinimumSize = new(0, 28) });
         Line($"Üretim {output.Output:N1} · Satış {output.Sold:N1}/{output.Demand:N1} · Açık {city.Shortfall:N1}");
         Line($"Son {city.History.Count} hafta · Ciro {city.History.Sum(w => w.Sales):N0} · Vergi {city.History.Sum(w => w.Taxes):N0}");
+        var tabs = new HBoxContainer { Name = "RegionTabs" };
+        market.AddChild(tabs);
+        foreach (var (key, title) in new[] { ("Local", "Yerel"), ("Central", "Merkez"), ("Trade", "Ticaret ve göç") })
+        {
+            if (key == "Central" && !state.Features.Politics) continue;
+            var tab = Button(title, () => { regionTab = key; Refresh(); });
+            tab.Name = key;
+            tab.ToggleMode = true;
+            tab.ButtonPressed = key == regionTab;
+            tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            tabs.AddChild(tab);
+        }
+        var sectionStart = market.GetChildCount();
+        void FinishSection(string key)
+        {
+            var end = market.GetChildCount();
+            if (regionTab != key)
+                for (var i = sectionStart; i < end; i++) market.GetChild<Control>(i).Hide();
+            sectionStart = end;
+        }
+        Line($"Hizmet gideri {city.LastServiceCost:N0} · Ödenen {city.LastServicePayment:N0} · Borç {city.ServiceDebt:N0}");
         var rates = new HBoxContainer { Name = "Rates" };
         market.AddChild(rates);
         foreach (var (key, title) in new[] { ("relief", "%2"), ("balanced", "%5"), ("levy", "%8") })
@@ -441,6 +485,7 @@ public partial class Main : Control
         market.AddChild(new HSeparator());
         if (state.Features.Politics)
         {
+            FinishSection("Local");
             var council = state.Council;
             Line($"Merkez hazinesi · {council.Balance:N0} akçe", 16);
             Line($"Yılın vergi geliri {city.AssessedTax:N0} · Merkez alacağı {city.AccruedHundredths / 100:N0} · Eski borç {city.Arrears:N0}");
@@ -479,10 +524,26 @@ public partial class Main : Control
             var grant = Button("Ortak yatırım · Merkezden 600", () => Act(new("city_grant", target)));
             grant.Name = "CentralGrant";
             grant.Disabled = hold != null;
+            if (city.AdvanceDue > 0) Line($"Merkez avansı · Kalan {city.AdvanceDue:N0} akçe · Haftalık verginin %10’u tahsil edilir.");
+            if (council.EmergencyOffer(state, target) is > 0 and var amount)
+            {
+                var advance = Button($"Hizmet avansı · {amount:N0}", () => Act(new("city_advance", target, amount)));
+                advance.Name = "AdvanceCity";
+                advance.TooltipText = "Merkez hizmet borcunu kapatır. Şehir haftalık vergisinin %10’u ile geri öder.";
+                market.AddChild(advance);
+            }
+            var roadBlock = council.RoadBlocker(state, target);
+            var road = Button("İzmir yolunu iyileştir", () => Act(new("city_road", target)));
+            road.Name = "RoadCity";
+            road.Disabled = roadBlock != null;
+            market.AddChild(road);
+            Line(city.RoadComplete && !city.RoadOpen() ? "Yol bakımı hizmet borcu yüzünden aksıyor."
+                : roadBlock ?? "Merkez 1.800, şehir 900 akçe · 26 hafta · Haftalık bakım 5 · Yük 30 birim, yol 1 hafta kısalır.");
             market.AddChild(grant);
             Line(hold ?? $"Yerel katkı {city.ExpansionCost() - 600:N0} akçe. Diğer şehirler bir yıl ödenek alamaz.");
             market.AddChild(new HSeparator());
         }
+        FinishSection(state.Features.Politics ? "Central" : "Local");
         Line("Şehirler arası ticaret", 16);
         foreach (var buy in new[] { true, false })
         {
@@ -579,6 +640,7 @@ public partial class Main : Control
         foreach (var flow in state.Network.Moves.Where(m => m.From == target || m.To == target).TakeLast(3).Reverse())
             Line($"{Place(flow.From)} → {Place(flow.To)} · {flow.Count} kişi · {state.Week - flow.Week} hafta önce");
         market.AddChild(new HSeparator());
+        FinishSection("Trade");
         Line("İzmir", 16);
     }
 
