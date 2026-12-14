@@ -26,6 +26,40 @@ public static class Districts
         return new(residents, workers, residents == 0 ? 0 : satisfaction / residents, capacity);
     }
 
+    // Relative rent index, not an additional withdrawal from household income.
+    public static double Rent(DistrictReport area, int arrivals = 0) =>
+        1 + Math.Pow((area.Residents + arrivals) / (double)area.Capacity, 2);
+
+    public static void ReviewHousing(SimState s)
+    {
+        if (s.CityId != "izmir_1600" || !s.Features.Politics || s.GameOver ||
+            (s.Week + 1) % 13 != 0 || s.Week < s.NextRelocationWeek) return;
+        foreach (var p in s.Pops.Where(p => p.UnhappyWeeks >= 13 && p.Workers > 0)
+                     .OrderByDescending(p => p.UnhappyWeeks).ThenBy(p => p.Id, StringComparer.Ordinal))
+        {
+            var destination = p.District == "port" ? "inland" : "port";
+            var target = Census(s, destination);
+            if (target.Residents + p.Size > target.Capacity ||
+                (destination == "port" ? s.Relief.PortShortage : s.Relief.InlandShortage) >= 4 ||
+                Rent(target, p.Size) >= Rent(Census(s, p.District))) continue;
+
+            var jobs = 0d;
+            foreach (var b in s.Buildings.Where(b => b.ConstructionWeeks == 0))
+            {
+                var district = b.DefId is "port" or "fishing_boat" or "ropewalk" or "sailmaker" ? "port" : "inland";
+                if (district != destination) continue;
+                var factor = b.MethodId == "" ? 1 : s.Defs.Methods[b.MethodId].WorkforceMult;
+                jobs += s.Defs.Buildings[b.DefId].Workforce.GetValueOrDefault(p.Profession) * b.Level * factor;
+            }
+            var local = s.Pops.Where(x => x.District == destination && x.Profession == p.Profession).Sum(x => x.Workers);
+            if (jobs - local < p.Workers) continue;
+            p.District = destination;
+            s.NextRelocationWeek = s.Week + 13;
+            s.Notify($"{p.Size} kişi iş ve düşük kira için taşındı. Yeni mahalle · {DistrictRelief.Name(destination)}");
+            return;
+        }
+    }
+
     public static long Cost(Pop group) => 2L * group.Size;
 
     public static string? Blocker(SimState s, Pop group, string destination)

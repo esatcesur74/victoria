@@ -105,3 +105,9 @@ Release filtresi SeasonalCrop, Settlement, Granary. İzmir'de 12. haftada diğer
 src/Sim/Population/WorkforceTransitions.cs src/Sim.Tests/ApprenticePayrollTests.cs
 
 Release filtresi ApprenticePayroll, Training, GuildGate, District, Workforce, Wages. İki atölyede 103. hafta sıfır üretim, 104. hafta tek usta ile toplam 10 bez ve 30 akçe ücret ölçüldü. Grupların bağımsız yuvarlanmasıyla oluşan hayali işçiyi önlemek için yalnız kaynak ve hedefte aynı işçi sayısını aktaran gruplar mezun olur. 104 kişi ve %32 çalışan oranı regresyonu eklendi. Sırada ECO-14.
+
+## ECO-14 · 23/23 geçti. Kira, boş iş, konut, gıda ve grup bütünlüğü doğrulandı.
+
+src/Sim/Population/Districts.cs src/Sim/Population/PopulationSystem.cs src/Sim.Tests/HousingTests.cs
+
+Release filtresi Housing, District, BreadDistribution, Migration, Population. İzmir'de 13 hafta düşük memnuniyette olan bir grup çeyrek sonunda tüm çalışanlarına yerel iş ve herkese konut varsa daha düşük kira endeksine taşınabilir. Kira doluluk endeksidir, haneden ikinci kez para çekilmez. Mevcut nüfus grubu adres değiştirir. Senaryo varsayımı liman, balıkçı, halat ve yelken işleri kıyıda. Sırada ECO-15.
