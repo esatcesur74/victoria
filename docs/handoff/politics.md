@@ -10,8 +10,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-02 | Tamam. [Yerel zümreler](../politics/YEREL_ZUMRELER.md), himaye, ayaklanma. | 74ec644–7d9aeef |
 | POL-03 | Tamam. Yerel kriz karar olayı. | 2dd493d |
 | POL-04 | Tamam. [Yönetim biçimleri](../politics/YONETIM_BICIMLERI.md). | 55afde4 |
-| POL-05 | Tamam. [Amsterdam naip meclisi](../politics/AMSTERDAM.md). | bu dalın HEAD'i |
-| POL-06 | Sıradaki: diplomasi ve ticari ayrıcalıklar. | – |
+| POL-05 | Tamam. [Amsterdam naip meclisi](../politics/AMSTERDAM.md). | a1aaee0 |
+| POL-06 | Tamam. [Diplomasi](../politics/DIPLOMASI.md). | bu dalın HEAD'i |
+| POL-07 | Sıradaki: nüfuz ve yaptırımlar. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -35,17 +36,24 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Ortak / ekonomi dosyalarına asgari bağlantı: `SimState.Dutch` alanı ve `Create` kurulumu; `AmsterdamMarket.PolicyFactor` ve `Bid` çarpanı; `GovernanceSystem` içinde `s.Dutch.Step(s)`. ECO-18 (Amsterdam piyasası) stok ve ödeme sözleşmesini kurarsa çarpan oraya taşınmalı.
 - Regional 4/5; yalnız 4 numaralı koşu küçük farkla değişti.
 
-## Değişen yollar (POL-02–05)
+## POL-06 · Diplomasi
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `docs/politics/`.
+- `Diplomacy.cs`: genel süreli anlaşma kaydı (teklif, kabul, ret, düşme, bitiş, bekleme süreleri). İlk anlaşma `dutch_berth`.
+- Kabulde mevcut `PortCharter` 104 hafta `dutch` kurulur; liman imtiyazı sürerken kabul engellenir. Böylece kapasite, güven ve zümre etkisi tek kez uygulanır.
+- Bağlantılar: `SimState.Diplomacy`, `AmsterdamMarket.LastReceived`, `CommandHandler` `diplomacy`, `GovernanceSystem` adımı.
+- Ekonomi notu: tahmini prim (`PremiumValue`) rapor içindir, deftere yazılmaz; gerçek para `TradeSystem` üzerinden akar.
+
+## Değişen yollar (POL-02–06)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
-  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance` case'leri.
+  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 376/376 (POL-05).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 381/381 (POL-06).
 - `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ve POL-03 ile birebir aynı.
 
 ## Açık riskler
