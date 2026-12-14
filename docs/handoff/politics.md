@@ -287,3 +287,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - `RivalPort.cs`: `Rivalry` (eski `Factor`), `Effective(week)` pakt bandı, `Pact`/`PactBlocker`, süre bitiminde bildirim ve 52 hafta bekleme; tek `Apply` değiştiricisi. `sakiz_pact` komutu.
 - Test: `SakizPactTests` 4/4, `RivalPortTests` aynı. Tam takım 516/516.
+
+## POL-36 · Mali krizde siyasi tepki
+
+- Yeni `FiscalReactions.cs` (`FiscalEvent` salt okunur kayıt, `SimState.Fiscal`, yeni oyunda açık); `EstateSystem` hedefine tek terim; `GovernanceSystem` süresi biteni siler; `PoliticalLayer` kapatır. Ayrıntı `docs/politics/MALI_KRIZ_TEPKI.md`.
+- Test: `FiscalReactionTests` 5/5 (gecikme, kefil kaybı, mükerrer engeli, yeniden yükleme, salt okunur / eski kayıt). Henüz olay üreten yok, koşular değişmez.
+- **INT için defter bağlantısı:** gerçek borç defteri (ECO) her gecikmede ve kefil çekilmesinde bir kez `s.Fiscal.React(s, new FiscalEvent(...))` çağırmalı. `DebtId` borç başına kalıcı olmalı (kayıtta değişmemeli). Mevcut `TermCredit` için uyarlama noktaları: `TermCredit.Pay` içinde `Overdue` true olduğu an (`late`, `WeeksLate = s.Week - DueWeek`) ve `CreditHistory.Default` içinde `GuarantorClaim > 0` (`guarantor_lost`). Bu bağlantı ortak dosya değil ama ekonomi defterine dokunduğu için INT sorumlusu yapmalı; tepki çift sayılmasın diye `TermCredit.Pressure` ile birlikte değerlendirilmeli.
