@@ -1,0 +1,123 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using Sim.Core;
+using Sim.Data;
+using Sim.Politics;
+using Sim.Save;
+
+namespace Sim.Cli;
+
+/// <summary>POL-20: the same starts with the political decision layer on and off.</summary>
+public static class PoliticsReport
+{
+    public const string Header = "seed,politics,weeks,dismissed_year,reputation,treasury,support_mean,support_min,support_final," +
+        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak";
+
+    public sealed class Tally
+    {
+        public double SupportSum; public int SupportSamples; public double SupportMin = 100; public int Crises; public int UnrestWeeks;
+        public readonly HashSet<string> Open = [];
+
+        public void Observe(SimState s)
+        {
+            foreach (var (id, c) in s.Cities)
+            {
+                SupportSum += c.Support; SupportSamples++; SupportMin = Math.Min(SupportMin, c.Support);
+                if (c.Estates?.Crisis != null) { if (Open.Add(id)) Crises++; } else Open.Remove(id);
+                if (c.Estates?.Members.Values.Any(m => m.UnrestWeeks > 0) == true) UnrestWeeks++;
+            }
+        }
+    }
+
+    // A minimal diplomatic responder for the "on" runs: it accepts any offer that can be accepted.
+    public static void Respond(SimState s)
+    {
+        foreach (var partner in new[] { "amsterdam", "venice" })
+            if (s.Diplomacy.Offer(partner) != null && s.Diplomacy.AcceptBlocker(s, partner) == null)
+                CommandHandler.Execute(s, new("diplomacy", partner, Choice: "accept"));
+    }
+
+    public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally)
+    {
+        policy.BeforeWeek(s);
+        if (politics) Respond(s);
+        s.Paused = false;
+        if (runner.Advance(s)) tally.Observe(s);
+    }
+
+    public static SimState Start(Definitions defs, ulong seed, bool politics, HeadlessPolicy policy)
+    {
+        var s = SimState.Create(defs, seed);
+        if (!politics) PoliticalLayer.Disable(s);
+        policy.Initialize(s);
+        return s;
+    }
+
+    public static string Row(SimState s, ulong seed, bool politics, Tally t)
+    {
+        var d = s.Diplomacy;
+        var started = d.Treaties.Where(x => x.Start > 0 || x.State is "active" or "ended" or "revoked" or "renegotiated").ToList();
+        var weeks = started.Sum(x => Math.Max(0, Math.Min(x.Until, s.Week) - x.Start));
+        var commands = s.CommandLog.Select(c => $"{c.Command.Type}:{c.Command.Target}:{c.Command.Choice}").ToList();
+        var top = commands.GroupBy(c => c).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).FirstOrDefault();
+        int streak = 0, run = 0;
+        for (var i = 0; i < commands.Count; i++) { run = i > 0 && commands[i] == commands[i - 1] ? run + 1 : 1; streak = Math.Max(streak, run); }
+        var dismissed = s.Dismissed ? (s.StartYear + s.Week / 52).ToString(CultureInfo.InvariantCulture) : "";
+        var final = s.Cities.Values.Select(c => c.Support).DefaultIfEmpty(0).Average();
+        string F(double v) => v.ToString("F2", CultureInfo.InvariantCulture);
+        string I(long v) => v.ToString(CultureInfo.InvariantCulture);
+        return string.Join(",",
+            seed.ToString(CultureInfo.InvariantCulture), politics ? "on" : "off", I(s.Week), dismissed, F(s.Reputation), I(s.Treasury),
+            F(t.SupportSum / Math.Max(1, t.SupportSamples)), F(t.SupportMin), F(final),
+            I(t.Crises), I(t.UnrestWeeks), I(d.Treaties.Count(x => x.Initiator != "izmir")), I(started.Count), I(weeks),
+            I(d.Treaties.Count(x => x.State == "revoked")), I(d.Refusals.GetValueOrDefault("amsterdam")), I(d.Refusals.GetValueOrDefault("venice")),
+            I(s.Chains.Chains.Values.Count(c => c.Done)), I(commands.Count), top?.Key ?? "", I(top?.Count() ?? 0), I(streak));
+    }
+
+    public static int Run(string[] args)
+    {
+        var options = new Dictionary<string, string>();
+        for (var i = 1; i + 1 < args.Length; i += 2) options[args[i].TrimStart('-')] = args[i + 1];
+        var seed = ulong.Parse(options.GetValueOrDefault("seed", "1"), CultureInfo.InvariantCulture);
+        var seeds = int.Parse(options.GetValueOrDefault("seeds", "5"), CultureInfo.InvariantCulture);
+        var resumeYear = int.Parse(options.GetValueOrDefault("resume-year", "1650"), CultureInfo.InvariantCulture);
+        var root = options.GetValueOrDefault("data", Directory.Exists("data") ? "data" : Path.Combine(AppContext.BaseDirectory, "data"));
+        var defs = Definitions.Load(root, "izmir_1600");
+        var output = Path.GetFullPath(options.GetValueOrDefault("output", "reports")); Directory.CreateDirectory(output);
+        using var csv = new StreamWriter(Path.Combine(output, "politics.csv"), false, new UTF8Encoding(false));
+        csv.WriteLine(Header);
+        foreach (var politics in new[] { true, false })
+            for (var i = 0; i < seeds; i++)
+            {
+                var id = seed + (ulong)i;
+                var policy = new HeadlessPolicy("regional");
+                var s = Start(defs, id, politics, policy);
+                var tally = new Tally();
+                var runner = new TickRunner();
+                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally);
+                var row = Row(s, id, politics, tally);
+                csv.WriteLine(row);
+                Console.WriteLine(row);
+            }
+        // Resume check: save in the middle of the first "on" run and continue from the file.
+        var straight = Start(defs, seed, true, new HeadlessPolicy("regional"));
+        var resumed = Start(defs, seed, true, new HeadlessPolicy("regional"));
+        var r = new TickRunner(); var p = new HeadlessPolicy("regional"); var tally0 = new Tally();
+        var cut = (resumeYear - resumed.StartYear) * 52;
+        while (!resumed.GameOver && resumed.Week < cut) Week(resumed, r, p, true, tally0);
+        var file = Path.Combine(output, "politics-resume.json");
+        SaveGame.Write(resumed, file);
+        resumed = SaveGame.Read(defs, file);
+        var end = (resumed.EndYear - resumed.StartYear) * 52;
+        r = new TickRunner();
+        while (!resumed.GameOver && resumed.Week < end) Week(resumed, r, p, true, tally0);
+        r = new TickRunner(); var t1 = new Tally();
+        while (!straight.GameOver && straight.Week < end) Week(straight, r, p, true, t1);
+        var same = JsonSerializer.Serialize(straight, Definitions.Json) == JsonSerializer.Serialize(resumed, Definitions.Json);
+        var line = $"resume,{resumeYear},{(same ? "identical" : "different")},{straight.Week},{resumed.Week},{straight.Treasury},{resumed.Treasury}";
+        File.WriteAllText(Path.Combine(output, "politics-resume.csv"), "check,year,result,weeks_straight,weeks_resumed,treasury_straight,treasury_resumed\n" + line + "\n");
+        Console.WriteLine(line);
+        return same ? 0 : 1;
+    }
+}

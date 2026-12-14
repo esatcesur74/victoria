@@ -65,6 +65,7 @@ public static class Counterparts
         if (d.Decisions.Count > LogSize) d.Decisions.RemoveAt(0);
         if (choice == "refuse")
         {
+            d.Refusals[partner] = d.Refusals.GetValueOrDefault(partner) + 1;
             if (s.Week >= d.RefusingUntil.GetValueOrDefault(partner))
                 s.Notify($"{partner} İzmir'le yeni görüşmeleri {RefuseWeeks} hafta askıya aldı: {reason}.");
             d.RefusingUntil[partner] = s.Week + RefuseWeeks;

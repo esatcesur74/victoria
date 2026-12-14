@@ -57,6 +57,8 @@ public sealed class Diplomacy
     // POL-18: each partner's recent decisions, and how long it refuses new talks.
     public List<PartnerDecision> Decisions { get; set; } = [];
     public Dictionary<string, int> RefusingUntil { get; set; } = [];
+    // POL-20: whole-game count of refusals per partner (the decision log keeps only the last 60).
+    public Dictionary<string, int> Refusals { get; set; } = [];
     // New games only. Older saves keep instant news.
     public bool Envoys { get; set; }
 
