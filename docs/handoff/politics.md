@@ -29,7 +29,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | 5f62184 |
 | POL-22 | Tamam. Vali'nin mirası (aynı belge). | 9175e70 |
 | POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | 600774e |
-| POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | bu dalın HEAD'i |
+| POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | f03e744 |
+| POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -214,5 +215,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `FocusTree.Stance/StanceLabel`, `Focus.Stance` alanı; `Diplomacy.Standing(s, partner)` nüfuz + duruş. `Counterparts.View`, `Diplomacy.CanOffer`, Venedik `Weigh` ve `VeniceSenate` bunu okur. Kayıtlı `Influence` değişmez.
 - Amsterdam'ın teslim güveni (`Amsterdam.Trust`) ekonomi ölçüsü olarak bırakıldı; duruş yalnız nüfuza eklenir.
 - Test: 472/472. Bölgesel 5 tohum aynı. Politics: odaksız satırlar aynı; kol puanları 32 054 / 29 333 / 31 922 (%9).
-- Sıradaki: POL-25 ajanlar (fiyat etkisi için ECO ile tek yol sözleşmesi gerekecek).
+
+## POL-25 · Ajanlar
+
+- Yeni: `src/Sim/Politics/Agents.cs`, `src/Sim.Tests/AgentTests.cs`, `docs/politics/AJANLAR.md`.
+- Ortak dosya dokunuşları: `SimState.Agents` (Create'te siyaset açıksa etkin), `CommandHandler` `agent` komutu, `GovernanceSystem.Step` içinde `Agents.Step`, `EstateSystem` görüş terimi, `Diplomacy.Standing` duruş terimi, `PoliticalLayer.Disable`.
+- ECO sözleşme ihtiyacı: fiyat artıran simsar için tek yoldan okunan bir fiyat çarpanı (`price:<mal>` ya da hat fiyatı). Gelene kadar simsar kapasite çarpanı kullanır.
+- Test: 477/477. Bölgesel 5 tohum aynı (bot ajan tutmuyor).
+- Sıradaki: POL-26 rakip liman Sakız.
 
