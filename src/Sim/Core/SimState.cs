@@ -100,6 +100,8 @@ public sealed class SimState
     public Trade.PortCharter Charter { get; set; } = new();
     public Trade.ClothOrder Cloth { get; set; } = new();
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
+    // Empty for older saves, which keep the fixed Amsterdam bid.
+    public Politics.AmsterdamCouncil Dutch { get; set; } = new();
     public int NextRelocationWeek { get; set; }
     public Politics.DistrictRelief Relief { get; set; } = new();
     public BreadReport PortBread { get; set; } = new();
@@ -138,6 +140,7 @@ public sealed class SimState
         if (s.CityId == "izmir_1600")
             foreach (var pop in s.Pops) pop.EnsureResidence();
         Economy.CityEconomy.EnsureCities(s);
+        if (s.Features.Politics && s.Features.Trade) s.Dutch = Politics.AmsterdamCouncil.Create();
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }

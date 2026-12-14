@@ -22,11 +22,13 @@ public sealed class AmsterdamMarket
     public double Shortfall { get; set; }
     public int Trust { get; set; } = 50;
     public double ReceivedThisWeek { get; set; }
+    // Set by Amsterdam's council (POL-05); 1 for older saves and when politics is off.
+    public double PolicyFactor { get; set; } = 1;
 
     public double Bid(TradeRoute route)
     {
         var cover = Cotton / WeeklyNeed;
-        return route.Prices["cotton"] * Math.Clamp(1.20 - cover * .05, .40, 1.20);
+        return route.Prices["cotton"] * Math.Clamp(1.20 - cover * .05, .40, 1.20) * PolicyFactor;
     }
 
     public void Receive(double qty)
