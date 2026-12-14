@@ -13,6 +13,8 @@ public sealed class LocalEstates
     public const double Gain = 1.2;
     public const double Discontent = 30;
     public const double BlockingWeight = .2;
+    public const double Unrest = 15;
+    public const int UnrestWeeks = 13;
 
     public Dictionary<string, LocalEstate> Members { get; set; } = [];
     public string Patron { get; set; } = "";
@@ -128,6 +130,13 @@ public sealed class LocalEstates
             member.Satisfaction = Math.Clamp(before + Math.Clamp(target - before, -2, 2), 0, 100);
             if (before >= Discontent && member.Satisfaction < Discontent)
                 s.Notify($"{city.Name} · {EstateName(s, id)} hoşnutsuz ({member.Satisfaction:F0}/100).");
+            member.UnrestWeeks = member.Weight >= BlockingWeight && member.Satisfaction < Unrest
+                ? member.UnrestWeeks + 1 : 0;
+            if (member.UnrestWeeks < UnrestWeeks) continue;
+            // A heavy estate in open unrest stalls central collections like a failed petition.
+            member.UnrestWeeks = 0;
+            city.ResistanceUntil = Math.Max(city.ResistanceUntil, s.Week + UnrestWeeks);
+            s.Notify($"{city.Name} · {EstateName(s, id)} ayaklandı. Merkez payı {UnrestWeeks} hafta yarıya düştü.");
         }
     }
 
@@ -182,4 +191,5 @@ public sealed class LocalEstate
 {
     public double Weight { get; set; }
     public double Satisfaction { get; set; }
+    public int UnrestWeeks { get; set; }
 }

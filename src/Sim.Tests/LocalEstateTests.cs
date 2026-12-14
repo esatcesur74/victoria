@@ -188,4 +188,28 @@ public class LocalEstateTests
         city.Treasury = 10;
         Assert.Equal("Yerel hazine yetersiz.", city.Estates!.PatronageBlocker(s, city, "tuccarlar"));
     }
+
+    [Fact]
+    public void LongUnrestOfAHeavyEstateHalvesCentralCollections()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["selanik"];
+        city.Policy = "relief";
+        city.ServiceDebt = 1;
+        city.Goods[city.Product].Demand = 100;
+        city.Shortfall = 50;
+        city.Estates!.Members["yeniceri"].Satisfaction = 0;
+        for (var i = 0; i < LocalEstates.UnrestWeeks - 1; i++, s.Week++) city.Estates.Step(s, city);
+        Assert.True(s.Week >= city.ResistanceUntil);
+        city.Estates.Step(s, city);
+        Assert.Equal(s.Week + LocalEstates.UnrestWeeks, city.ResistanceUntil);
+        Assert.Equal(0, city.Estates.Members["yeniceri"].UnrestWeeks);
+        // A light estate's anger never stalls collections.
+        var bursa = s.Cities["bursa"];
+        bursa.Policy = "relief";
+        bursa.ServiceDebt = 1;
+        bursa.Estates!.Members["yeniceri"].Satisfaction = 0;
+        for (var i = 0; i < 30; i++) bursa.Estates.Step(s, bursa);
+        Assert.Equal(0, bursa.ResistanceUntil);
+    }
 }
