@@ -7,6 +7,25 @@ namespace Sim.Tests;
 public class CouncilEconomyTests
 {
     [Fact]
+    public void ChangingTheShareCannotRepricePreviousWeeks()
+    {
+        var s = SimulationTests.City();
+        var town = s.Cities["bursa"];
+        town.LastTax = 100;
+        s.Week = 50;
+        s.Council.Settle(s);
+        CommandHandler.Execute(s, new("central_share", "bursa", 10));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("central_share", "bursa", 30)));
+        s.Week++;
+        s.Council.Settle(s);
+        Assert.Equal(30, s.Council.Balance);
+        s.Week = 102;
+        CommandHandler.Execute(s, new("central_share", "bursa", 30));
+        town.SettleTaxes();
+        Assert.Equal(59, town.Support);
+    }
+
+    [Fact]
     public void RemittanceCollectsOnlyAvailableCashAndCarriesDebtOnce()
     {
         var s = SimulationTests.City();

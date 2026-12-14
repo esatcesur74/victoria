@@ -115,6 +115,9 @@ public sealed class CityEconomy
     public string Policy { get; set; } = "balanced";
     public int PolicyUntil { get; set; }
     public double TaxRemainder { get; set; }
+    public int CentralShare { get; set; } = 20;
+    public int ShareLockedUntil { get; set; }
+    public long AccruedHundredths { get; set; }
     public long AssessedTax { get; set; }
     public long Arrears { get; set; }
     public long LastTax { get; set; }
@@ -138,7 +141,7 @@ public sealed class CityEconomy
         TaxRemainder = amount - LastTax;
         Treasury = checked(Treasury + LastTax);
         var shortage = Shortfall / Math.Max(1, Goods[Product].Demand);
-        var target = Math.Clamp(75 - rate * 300 - 40 * shortage, 0, 100);
+        var target = Math.Clamp(75 - rate * 300 - 40 * shortage + (20 - CentralShare) * .8, 0, 100);
         Support += Math.Clamp(target - Support, -1, 1);
     }
 
