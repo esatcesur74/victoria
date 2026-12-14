@@ -36,7 +36,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-14 | Dalda | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | f62edd322c0b | 23/23 geçti. Kira, boş iş, konut, gıda ve grup bütünlüğü doğrulandı. |
 | ECO-15 | Dalda | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | c85e872e41ba | 49/49 geçti. Altı tekstil tarifinde yarım girdi, istihdam ve fiyat etkisi sınandı. |
 | ECO-16 | Dalda | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | b0cc531960ad | 30/30 geçti. 35 birim aktarma sınırı, öncelik ve ücret tekilliği doğrulandı. |
-| ECO-17 | Açık | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | — | — |
+| ECO-17 | Sürüyor | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | b0cc531960ad | CommandHandler yalnız reroute_import komutu, TradeSystem yalnız ithalat varış koşulu ECO-17 sorumluluğunda. |
 | ECO-18 | Açık | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | — | — |
 | ECO-19 | Açık | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | — | — |
 | ECO-20 | Açık | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | — | — |
