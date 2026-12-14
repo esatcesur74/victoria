@@ -22,6 +22,12 @@ public sealed class LocalEstates
     public GovernanceForm Form() => GovernanceForm.Get(Governance);
 
     public HashSet<string> Institutions { get; set; } = [];
+
+    // POL-14: temporary mood from recorded migration (CityNetwork.Moves); decays when moves stop.
+    public Dictionary<string, double> Migration { get; set; } = [];
+    public int SeenMigration { get; set; } = -1;
+    public const int SmallMove = 5;
+    public const double MigrationDecay = .95;
     public int BacklashUntil { get; set; }
 
     public string Patron { get; set; } = "";
@@ -116,7 +122,8 @@ public sealed class LocalEstates
             _ => 0
         };
         return GovernanceForm.Get(city.Estates?.Governance).Adjust(estate, tax * Institution.TaxScale(city.Estates, estate),
-            rest + Institution.Bias(city.Estates, estate, city.Estates?.Week ?? -1));
+            rest + Institution.Bias(city.Estates, estate, city.Estates?.Week ?? -1)
+                + (city.Estates?.Migration.GetValueOrDefault(estate) ?? 0));
 
         static double Tax(string policy, double levy, double relief) =>
             policy switch { "levy" => levy, "relief" => relief, _ => 0 };
@@ -145,6 +152,7 @@ public sealed class LocalEstates
     {
         Week = s.Week;
         Shift(city, s);
+        Migrate(s, city);
         Institution.ChargeUpkeep(city);
         foreach (var (id, member) in Members)
         {
@@ -181,6 +189,29 @@ public sealed class LocalEstates
             SeenRoad = true;
             Grow("tuccarlar", .08, city, s);
         }
+    }
+
+    private void Migrate(SimState s, CityEconomy city)
+    {
+        foreach (var key in Migration.Keys.ToArray())
+        {
+            Migration[key] *= MigrationDecay;
+            if (Math.Abs(Migration[key]) < .05) Migration.Remove(key);
+        }
+        var id = s.Cities.FirstOrDefault(p => ReferenceEquals(p.Value, city)).Key;
+        if (id is null) return;
+        foreach (var move in s.Network.Moves.Where(m => m.Week > SeenMigration))
+        {
+            if (move.Count < SmallMove || (move.From != id && move.To != id)) continue;
+            var arriving = move.To == id;
+            var effects = arriving
+                ? new[] { ("loncalar", -Math.Min(10, .4 * move.Count)), ("tuccarlar", Math.Min(5, .2 * move.Count)) }
+                : new[] { ("ulema", -Math.Min(10, .4 * move.Count)), ("loncalar", -Math.Min(6, .25 * move.Count)) };
+            foreach (var (estate, amount) in effects)
+                if (Members.ContainsKey(estate)) Migration[estate] = Math.Clamp(Migration.GetValueOrDefault(estate) + amount, -15, 15);
+            s.Notify($"{city.Name} · {move.Count} kişi {(arriving ? "geldi: loncalar rekabetten, tüccarlar ucuz emekten söz ediyor" : "ayrıldı: ulema ve loncalar boşalan mahallelerden yakınıyor")}.");
+        }
+        if (s.Network.Moves.Count > 0) SeenMigration = Math.Max(SeenMigration, s.Network.Moves.Max(m => m.Week));
     }
 
     public void Weaken(string id, double amount)
