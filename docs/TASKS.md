@@ -32,7 +32,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-10 | Dalda | Şehir ve ülke kaynakları | Yerel ve ithal girdileri bölge verisine bağla. Yeni şehir eklenince eski fiyatları koru. | 21619a8bbf07 | 25/25 geçti. Bursa ipeği %40 ithal, bölgesel stoklar ve eski kayıt fiyatları korundu. |
 | ECO-11 | Dalda | Teslim maliyeti | Aynı ürün için girdi, ücret, vergi, navlun ve aracı payını iki şehirde uzlaştır. Coğrafya avantajını tek kez uygula. | e6cf14b9af13 | Release 393/393 geçti. Aynı ürün için iki rotada tahmini marj 360 ve 320. Yol iyileşince fark sıfırlandı. |
 | ECO-12 | Dalda | Mevsimsel üretim | Hasat, stok kaybı ve kıtlıkta üreticinin alternatif ürün seçimini ölç. Negatif stoğu engelle. | 8ab3bc05cb03 | Hasat ve stok testleri 26/26 geçti. Kıtlıkta çeyrek tarla ayrıldı. |
-| ECO-13 | Açık | İşgücü ve çıraklık | Eğitim süresi, usta maliyeti ve işgücü açığının üretim etkisini sınayıp aynı işçiyi iki kez sayma. | — | — |
+| ECO-13 | Sürüyor | İşgücü ve çıraklık | Eğitim süresi, usta maliyeti ve işgücü açığının üretim etkisini sınayıp aynı işçiyi iki kez sayma. | 8ab3bc05cb03 | Usta ve çırak açıkları, ücretler ve üretim aynı işletmelerde ölçülüyor. |
 | ECO-14 | Açık | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | — | — |
 | ECO-15 | Açık | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | — | — |
 | ECO-16 | Açık | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | — | — |
