@@ -7,6 +7,34 @@ namespace Sim.Tests;
 public class RegionalRunTests
 {
     [Fact]
+    public void AuditSeparatesCommandsFromQuarterlyPenaltiesWithoutChangingState()
+    {
+        var s = SimulationTests.City();
+        s.Week = 51;
+        s.Reputation = 32;
+        var audit = new ReputationTrace();
+        audit.Begin(s);
+        s.Reputation -= 6;
+        audit.Commands(s);
+        s.Treasury = 0;
+        Sim.Politics.FiscalObligations.CloseYear(s);
+        foreach (var e in s.Estates.Values) e.Satisfaction = 100;
+        s.Estates["koyluler"].Satisfaction = 0;
+        new Sim.Politics.GovernanceSystem().Step(s);
+        s.Week++;
+        var before = s.Random.State;
+        using var output = new StringWriter(new System.Globalization.CultureInfo("tr-TR"));
+        audit.Write(output, s);
+        var row = output.ToString().Trim().Split(',');
+        Assert.Equal(ReputationTrace.Header.Split(',').Length, row.Length);
+        Assert.Equal(new[] { "52", "1601", "32", "-6", "-15", "-2" }, row[..6]);
+        Assert.Equal("9", row[8]);
+        Assert.Equal("koyluler", row[^1]);
+        Assert.Equal(before, s.Random.State);
+        Assert.Equal(9, s.Reputation);
+    }
+
+    [Fact]
     public void ReportsKeepOneStableRowPerTownUnderDecimalCommaCultures()
     {
         var s = SimulationTests.City();
