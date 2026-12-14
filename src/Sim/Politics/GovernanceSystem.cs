@@ -58,7 +58,7 @@ public sealed class GovernanceSystem : ISimSystem
     }
 
     private static void Dismiss(SimState s,string reason)
-    {s.GameOver=true;s.Dismissed=true;s.Paused=true;s.EndReason=reason;s.FinalScore=Score(s);}
+    {s.GameOver=true;s.Dismissed=true;s.Paused=true;s.EndReason=reason;s.FinalScore=Legacy.Apply(s,Score(s));}
 
     public static ScoreCard Score(SimState s)
     {
@@ -70,7 +70,7 @@ public sealed class GovernanceSystem : ISimSystem
     }
 
     public static void FinishPeriod(SimState s)
-    {s.PeriodFinished=true;s.GameOver=true;s.Paused=true;s.EndReason="1700: şehir defteri kapandı.";s.FinalScore=Score(s);}
+    {s.PeriodFinished=true;s.GameOver=true;s.Paused=true;s.EndReason="1700: şehir defteri kapandı.";s.FinalScore=Legacy.Apply(s,Score(s));}
 
     public static void Checkpoint(SimState s)
     {

@@ -1,0 +1,87 @@
+using Sim.Cli;
+using Sim.Core;
+using Sim.Politics;
+using Xunit;
+
+namespace Sim.Tests;
+
+public class LegacyTests
+{
+    private static SimState With(params string[] completed)
+    {
+        var s = SimulationTests.City();
+        s.Reputation = 60;
+        s.Focus.Completed.AddRange(completed);
+        return s;
+    }
+
+    [Fact]
+    public void EachCapstoneGivesItsOwnEnding()
+    {
+        foreach (var (capstone, id) in new[] { ("liman_levant", "liman"), ("iase_ambari", "iase"), ("lonca_zanaat", "lonca") })
+        {
+            var e = Legacy.Decide(With(capstone))!;
+            Assert.Equal(id, e.Id);
+            Assert.Equal(Legacy.CapstoneMultiplier, e.Multiplier);
+        }
+    }
+
+    [Fact]
+    public void LowReputationDimsTheCapstone()
+    {
+        var s = With("liman_levant");
+        s.Reputation = 30;
+        var e = Legacy.Decide(s)!;
+        Assert.Equal("liman_golge", e.Id);
+        Assert.Equal(Legacy.FadedMultiplier, e.Multiplier);
+    }
+
+    [Fact]
+    public void ALeaningNeedsThreeFocusesAndAClearLead()
+    {
+        Assert.Equal("iase_egilim", Legacy.Decide(With("iase_ambar", "iase_narh", "iase_asevi"))!.Id);
+        Assert.Equal("siradan", Legacy.Decide(With("iase_ambar", "iase_narh"))!.Id);
+        Assert.Equal("siradan", Legacy.Decide(With("iase_ambar", "iase_narh", "iase_asevi", "lonca_usta", "lonca_gedik", "lonca_esnaf"))!.Id);
+    }
+
+    [Fact]
+    public void TheEndingIsAppliedOnceAtTheEndOfTheTerm()
+    {
+        var s = With("lonca_zanaat");
+        var raw = GovernanceSystem.Score(s).Total;
+        GovernanceSystem.FinishPeriod(s);
+        Assert.Equal("lonca", s.Focus.Ending!.Id);
+        Assert.Equal((long)Math.Round(raw * 1.25), s.FinalScore!.Total);
+        Assert.Contains("Zanaatkârlar şehri", s.FinalScore.Story);
+        s.Focus.Completed.Clear();
+        GovernanceSystem.FinishPeriod(s);
+        Assert.Equal("lonca", s.Focus.Ending!.Id);
+        Assert.Equal((long)Math.Round(raw * 1.25), s.FinalScore!.Total);
+    }
+
+    [Fact]
+    public void DismissalAndADisabledAgendaKeepTheScore()
+    {
+        var s = With("liman_levant");
+        s.Dismissed = true;
+        Assert.Equal(1, Legacy.Decide(s)!.Multiplier);
+        var off = SimulationTests.City();
+        PoliticalLayer.Disable(off);
+        Assert.Null(Legacy.Decide(off));
+        var score = GovernanceSystem.Score(off);
+        Assert.Equal(score, Legacy.Apply(off, score));
+    }
+
+    [Fact]
+    public void TheAgendaPlayerFollowsItsBranchAndKeepsAReserve()
+    {
+        var s = SimulationTests.City();
+        s.Treasury = 2300;
+        PoliticsReport.Agenda(s, "lonca");
+        Assert.Equal("lonca_gedik", s.Focus.Active);
+        s.Focus.Active = null;
+        s.Treasury = 2100;
+        PoliticsReport.Agenda(s, "lonca");
+        Assert.Null(s.Focus.Active);
+    }
+}

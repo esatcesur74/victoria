@@ -12,7 +12,7 @@ namespace Sim.Cli;
 public static class PoliticsReport
 {
     public const string Header = "seed,politics,weeks,dismissed_year,reputation,treasury,support_mean,support_min,support_final," +
-        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak";
+        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak,focuses,ending,score";
 
     public sealed class Tally
     {
@@ -60,9 +60,21 @@ public static class PoliticsReport
             CommandHandler.Execute(s, new("diplomacy", "venice", Choice: "offer:grain_license"));
     }
 
-    public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally, bool active = false)
+    // POL-22 agenda player: runs the first open focus of its branch, then fills in with the
+    // other branches' non-final focuses, keeping a 2000 akçe reserve.
+    public const long AgendaReserve = 2000;
+    public static void Agenda(SimState s, string branch)
+    {
+        if (!s.Focus.Enabled || s.Focus.Active != null) return;
+        var pick = s.Focus.All.OrderBy(f => f.Branch == branch ? 0 : 1)
+            .FirstOrDefault(f => (f.Branch == branch || !f.Capstone) && s.Focus.Blocker(s, f) == null && s.Treasury >= f.Cost + AgendaReserve);
+        if (pick != null) CommandHandler.Execute(s, new("focus", pick.Id));
+    }
+
+    public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally, bool active = false, string? branch = null)
     {
         policy.BeforeWeek(s);
+        if (politics && branch != null) Agenda(s, branch);
         if (politics && active) Act(s);
         else if (politics) Respond(s);
         s.Paused = false;
@@ -77,7 +89,7 @@ public static class PoliticsReport
         return s;
     }
 
-    public static string Row(SimState s, ulong seed, bool politics, Tally t, bool active = false)
+    public static string Row(SimState s, ulong seed, bool politics, Tally t, bool active = false, string? branch = null)
     {
         var d = s.Diplomacy;
         var started = d.Treaties.Where(x => x.Start > 0 || x.State is "active" or "ended" or "revoked" or "renegotiated").ToList();
@@ -88,14 +100,17 @@ public static class PoliticsReport
         for (var i = 0; i < commands.Count; i++) { run = i > 0 && commands[i] == commands[i - 1] ? run + 1 : 1; streak = Math.Max(streak, run); }
         var dismissed = s.Dismissed ? (s.StartYear + s.Week / 52).ToString(CultureInfo.InvariantCulture) : "";
         var final = s.Cities.Values.Select(c => c.Support).DefaultIfEmpty(0).Average();
+        var ending = s.Focus.Ending ?? Legacy.Decide(s);
+        var score = s.FinalScore?.Total ?? (long)Math.Round(GovernanceSystem.Score(s).Total * (ending?.Multiplier ?? 1));
         string F(double v) => v.ToString("F2", CultureInfo.InvariantCulture);
         string I(long v) => v.ToString(CultureInfo.InvariantCulture);
         return string.Join(",",
-            seed.ToString(CultureInfo.InvariantCulture), !politics ? "off" : active ? "active" : "on", I(s.Week), dismissed, F(s.Reputation), I(s.Treasury),
+            seed.ToString(CultureInfo.InvariantCulture), !politics ? "off" : branch != null ? $"focus_{branch}" : active ? "active" : "on", I(s.Week), dismissed, F(s.Reputation), I(s.Treasury),
             F(t.SupportSum / Math.Max(1, t.SupportSamples)), F(t.SupportMin), F(final),
             I(t.Crises), I(t.UnrestWeeks), I(d.Treaties.Count(x => x.Initiator != "izmir")), I(started.Count), I(weeks),
             I(d.Treaties.Count(x => x.State == "revoked")), I(d.Refusals.GetValueOrDefault("amsterdam")), I(d.Refusals.GetValueOrDefault("venice")),
-            I(s.Chains.Chains.Values.Count(c => c.Done)), I(commands.Count), top?.Key ?? "", I(top?.Count() ?? 0), I(streak));
+            I(s.Chains.Chains.Values.Count(c => c.Done)), I(commands.Count), top?.Key ?? "", I(top?.Count() ?? 0), I(streak),
+            I(s.Focus.Completed.Count), ending?.Id ?? "", I(score));
     }
 
     public static int Run(string[] args)
@@ -110,7 +125,9 @@ public static class PoliticsReport
         var output = Path.GetFullPath(options.GetValueOrDefault("output", "reports")); Directory.CreateDirectory(output);
         using var csv = new StreamWriter(Path.Combine(output, "politics.csv"), false, new UTF8Encoding(false));
         csv.WriteLine(Header);
-        foreach (var (politics, active) in new[] { (true, false), (true, true), (false, false) })
+        var modes = new (bool Politics, bool Active, string? Branch)[]
+            { (true, false, null), (true, true, null), (false, false, null), (true, true, "liman"), (true, true, "iase"), (true, true, "lonca") };
+        foreach (var (politics, active, branch) in modes)
             for (var i = 0; i < seeds; i++)
             {
                 var id = seed + (ulong)i;
@@ -118,8 +135,8 @@ public static class PoliticsReport
                 var s = Start(defs, id, politics, policy);
                 var tally = new Tally();
                 var runner = new TickRunner();
-                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally, active);
-                var row = Row(s, id, politics, tally, active);
+                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally, active, branch);
+                var row = Row(s, id, politics, tally, active, branch);
                 csv.WriteLine(row);
                 Console.WriteLine(row);
             }

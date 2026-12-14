@@ -35,12 +35,12 @@ public sealed class FocusTree
         new("liman_hollanda", "liman", "Hollanda'ya yaslan", 300, 26, ["liman_konsolos"], [], ["liman_venedik"],
             [new("route:amsterdam", 1.10), new("route:venice", 0.95)], O(("frenk_konsolosluklari", 2))),
         new("liman_levant", "liman", "Levant'ın kapısı", 1200, 52, ["liman_kadirga"], ["liman_venedik", "liman_hollanda"], [],
-            [new("trade", 1.10)], O(("tuccarlar", 5), ("frenk_konsolosluklari", 5), ("loncalar", -6), ("ulema", -4)),
+            [new("trade", 1.07)], O(("tuccarlar", 5), ("frenk_konsolosluklari", 5), ("loncalar", -6), ("ulema", -4)),
             FromYear: 1620, Capstone: true),
 
         // İaşe ve Halk
         new("iase_ambar", "iase", "Ambar defteri", 300, 13, [], [], [],
-            [new("harvest", 1.05)], O(("koyluler", 3), ("tuccarlar", -2))),
+            [new("production:flour", 1.05)], O(("koyluler", 3), ("tuccarlar", -2))),
         new("iase_narh", "iase", "Narhı sıkılaştır", 200, 26, ["iase_ambar"], [], [],
             [], O(("koyluler", 5), ("ulema", 3), ("tuccarlar", -5))),
         new("iase_asevi", "iase", "Vakıf aşevleri", 500, 26, ["iase_ambar"], [], [],
@@ -50,7 +50,7 @@ public sealed class FocusTree
         new("iase_kethuda", "iase", "Mahalle kethüdaları", 300, 26, ["iase_asevi"], [], [],
             [], O(("loncalar", 2), ("frenk_konsolosluklari", -2)), Reputation: 4),
         new("iase_ambari", "iase", "İstanbul'un ambarı", 1000, 52, ["iase_narh", "iase_tarla"], [], [],
-            [new("production:wheat", 1.10), new("harvest", 1.05), new("trade", 0.95)],
+            [new("production:wheat", 1.10), new("production:barley", 1.05), new("trade", 0.95)],
             O(("koyluler", 5), ("tuccarlar", -5)), Reputation: 5, FromYear: 1620, Capstone: true),
 
         // Lonca ve Zanaat
@@ -65,7 +65,7 @@ public sealed class FocusTree
         new("lonca_esnaf", "lonca", "Esnaf vergisi uzlaşması", 300, 26, ["lonca_gedik"], [], [],
             [], O(("loncalar", 4), ("tuccarlar", -3)), Reputation: 2),
         new("lonca_zanaat", "lonca", "Zanaatkârlar şehri", 1200, 52, ["lonca_boyahane", "lonca_ipek", "lonca_esnaf"], [], [],
-            [new("production", 1.05), new("trade", 0.97)], O(("loncalar", 6), ("frenk_konsolosluklari", -5)),
+            [new("production", 1.06)], O(("loncalar", 6), ("frenk_konsolosluklari", -5)),
             FromYear: 1620, Capstone: true),
     ];
 
@@ -78,6 +78,8 @@ public sealed class FocusTree
     public int DoneWeek { get; set; }
     public int CooldownUntil { get; set; }
     public List<string> Completed { get; set; } = [];
+    // Set once when the term ends (POL-22).
+    public Legacy.Ending? Ending { get; set; }
 
     public static bool Has(string city) => Trees.ContainsKey(city);
     public IReadOnlyList<Focus> All => Trees.TryGetValue(City, out var tree) ? tree : [];
