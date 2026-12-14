@@ -130,6 +130,7 @@ public sealed class HeadlessPolicy(string name)
 
     private static void ManageRegions(SimState s)
     {
+        RegionalBudget.ReviewTithe(s);
         // Preserve a season of payroll before committing cash to old remittances or new works.
         if (s.MissedRemittances > 0 && s.DeferredRemittance > 0)
         {

@@ -7,6 +7,43 @@ namespace Sim.Tests;
 public class RegionalRunTests
 {
     [Fact]
+    public void RegionalTitheRespondsToDistressAndReturnsToNormalAfterRecovery()
+    {
+        var s = SimulationTests.City();
+        var policy = new HeadlessPolicy("regional");
+        s.Week = 13;
+        s.PublicPayrollArrears = 3000;
+        s.Treasury = 500;
+        s.Market["bread"].Price = s.Defs.Goods["bread"].BasePrice;
+        policy.BeforeWeek(s);
+        Assert.Equal(.12, s.Policies.TitheRate);
+        s = s.Copy();
+        s.Week = 26;
+        s.PublicPayrollArrears = 0;
+        s.Treasury = 100000;
+        policy.BeforeWeek(s);
+        Assert.Equal(.10, s.Policies.TitheRate);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void RegionalTitheRespectsBreadStressAndExistingConcessions(bool shortage, bool pledged)
+    {
+        var s = SimulationTests.City();
+        s.Week = 13;
+        s.PublicPayrollArrears = 3000;
+        s.Market["bread"].Price = s.Defs.Goods["bread"].BasePrice * (shortage ? 1.5 : 1);
+        if (pledged)
+        {
+            s.Compact.Concession = "tithe";
+            s.Compact.ConcessionUntil = 52;
+        }
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Equal(.10, s.Policies.TitheRate);
+    }
+
+    [Fact]
     public void CollectedHarvestCannotBeSpentTwiceBeforePayrollSettles()
     {
         var s = SimulationTests.City();
