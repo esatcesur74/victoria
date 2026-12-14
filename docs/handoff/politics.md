@@ -32,7 +32,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | f03e744 |
 | POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | 1bd3116 |
 | POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | 6bd139c |
-| POL-27 | Tamam. [Hazinedeki sapma](../politics/HAZINE_SAPMA.md). | bu dalın HEAD'i |
+| POL-27 | Tamam. [Hazinedeki sapma](../politics/HAZINE_SAPMA.md). | 4c4ec5a |
+| POL-28 | Tamam. [Strateji botu](../politics/STRATEJI_BOTU.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -238,4 +239,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Tohum 4 açık/kapalı yan yana: ilk ayrışma hafta 21 (Venedik tahıl ruhsatı gümrüğü). Asıl fark: ilk dokuma tezgâhı açıkta 1666, kapalıda 1683; tek tezgâh haftada ~24 bin hasılat, bez 300 → 525, lonca resmi ~100 kat. 1660–1690 vergi farkı +787 bin.
 - **ECO için kanıt:** tezgâh hasılatı ve bez fiyat sıçraması, yatırım eşiğinin duyarlılığı. Ayrıntı `docs/politics/HAZINE_SAPMA.md`. Siyaset kodu değişmedi.
 - Test: `SeedFourFirstDivergesWhenTheVeniceLicenceArrives`.
+
+## POL-28 · Strateji botları
+
+- `PoliticsReport.Agenda` stratejiye göre ajan tutar (`AgentsFor`); rapora `agent_wages, agents_caught, sakiz_pull`; `Resume` yardımcı yöntemi düz ve `focus_liman` için 1650 devamını doğrular (ikisi de aynı).
+- Sonuç: Liman 33 113, İaşe 25 812 (2 azil), Lonca 33 398. Ajan ücreti 104–140 bin/yüzyıl.
+- Test 484/484.
 
