@@ -7,6 +7,36 @@ namespace Sim.Tests;
 public class RegionalRunTests
 {
     [Fact]
+    public void CollectedHarvestCannotBeSpentTwiceBeforePayrollSettles()
+    {
+        var s = SimulationTests.City();
+        s.Week = 5;
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Treasury = 6000;
+        s.PublicPayrollArrears = 4000;
+        s.ObligationArrears["rebuilding"] = 501;
+        s.MissedRemittances = 1;
+        s.DeferredRemittance = 5000;
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Equal(6000, s.Treasury);
+        Assert.Equal(5000, s.DeferredRemittance);
+        Assert.Equal(0, s.Remittance.Balance);
+    }
+
+    [Fact]
+    public void QuarterOrdersShareOneCashEnvelopeAndSalesDoNotReserveCash()
+    {
+        var s = SimulationTests.City();
+        s.Week = 13;
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Treasury = 5500 + s.Policies.AnnualRemittance;
+        CommandHandler.Execute(s, new("city_order", "bursa", 1500, "sell"));
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Single(s.Network.Orders.Values, order => order.ToIzmir);
+        Assert.Equal(0, RegionalBudget.PurchasingRoom(s));
+    }
+
+    [Fact]
     public void ThreeYearReviewRecordsAllThreeConcurrentLosses()
     {
         var s = SimulationTests.City();
