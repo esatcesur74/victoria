@@ -211,6 +211,14 @@ public partial class Main : Control
                     if (!state.Network.Replenish.Contains("raw_silk") || state.Network.Orders.Count != 0 ||
                         state.Warehouses.Single(w => w.Id == "state_granary").SellOrders["silk_cloth"] != 10)
                     { GD.PushError("Supply plan failed"); GetTree().Quit(2); return; }
+                    state.Cities["istanbul"].Treasury = 3000;
+                    Refresh();
+                    var fairButton = market.GetNodeOrNull<Button>("AcceptFair");
+                    if (fairButton == null || fairButton.Disabled)
+                    { GD.PushError("Missing regional fair"); GetTree().Quit(2); return; }
+                    fairButton.EmitSignal(BaseButton.SignalName.Pressed);
+                    if (state.Fairs.Order?.Buyer != "istanbul" || market.HasNode("AcceptFair"))
+                    { GD.PushError("Fair reservation failed"); GetTree().Quit(2); return; }
                     selectedCity = "";
                     state = original;
                     Refresh();
@@ -328,6 +336,50 @@ public partial class Main : Control
 
     private string selectedCity = "";
 
+    private void RefreshFair()
+    {
+        var fairs = state.Fairs;
+        var order = fairs.Order ?? Sim.Trade.RegionalFairs.Opportunity(state);
+        void Line(string message)
+        {
+            var label = Text(message, 13);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            market.AddChild(label);
+        }
+        if (order != null)
+        {
+            var buyer = state.Cities[order.Buyer];
+            var supplier = state.Cities[order.Seller];
+            var stock = supplier.Goods[order.Good];
+            var name = state.Defs.Goods[order.Good].Name;
+            Line($"{buyer.Name} panayırı · {supplier.Name} → {buyer.Name} · {order.Deadline - state.Week} hafta kaldı");
+            if (fairs.Order == null)
+            {
+                Line($"{order.Target} {name} · Yerel stok {stock.Stock:N1} · Yol {fairs.TransitWeeks(order)} hafta · Haftada en çok 8 birim");
+                var accept = Button($"{buyer.Name} bütçesinden {order.Budget} ayır", () =>
+                    Act(new("fair_accept", order.Buyer, order.Budget, order.Seller)));
+                accept.Name = "AcceptFair";
+                accept.TooltipText = "Yerel tüketimden kalan mal gönderilir. Tam teslim +1 itibar, yarıdan az teslim −1 itibar. Artan para geri döner.";
+                market.AddChild(accept);
+            }
+            else
+            {
+                Line($"{name} · Teslim {order.Delivered}/{order.Target} · Yolda {fairs.InTransit.Sum(x => x.Units)} · Ödenen {order.Spent}/{order.Budget}");
+                if (fairs.Remaining() > 0)
+                {
+                    var remaining = order.Deadline - state.Week - fairs.TransitWeeks(order);
+                    if (remaining * 8 < fairs.Remaining()) Line("Kalan sürede tam teslim mümkün değil.");
+                    else if (state.Policies.BannedGoods.Contains(order.Good) || state.Policies.ExportBans.Contains(order.Good))
+                        Line("Yasak nedeniyle sevkiyat durdu.");
+                    else if (stock.Stock < 1) Line("Yerel tüketim sonrası stok bekleniyor.");
+                }
+            }
+        }
+        if (fairs.Results.LastOrDefault() is { } last)
+            Line($"Son panayır · {state.Cities[last.Buyer].Name} · Teslim {last.Delivered}/{last.Target} · İade {last.Budget - last.Spent}");
+    }
+
     private void RefreshRegionalMarkets()
     {
         if (state.Cities.Count == 0) return;
@@ -343,6 +395,7 @@ public partial class Main : Control
             tab.TooltipText = "Şehir hesabını aç veya kapat";
             cities.AddChild(tab);
         }
+        RefreshFair();
         if (!state.Cities.TryGetValue(selectedCity, out var city)) return;
         var target = selectedCity;
         void Line(string message, int size = 14)
