@@ -48,6 +48,7 @@ public sealed class StatisticsSystem : ISimSystem
         foreach (var (id, city) in s.Cities)
             city.Step(s, id == "istanbul" ? s.IstanbulWheatShortfall : 0);
         s.Council.Settle(s);
+        s.Network.Supply(s);
         s.Network.Migrate(s);
         new GovernanceSystem().Step(s);
         s.Milling.EndWeek(s);

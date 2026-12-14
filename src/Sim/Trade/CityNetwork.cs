@@ -3,12 +3,62 @@ using Sim.Economy;
 
 namespace Sim.Trade;
 
+public sealed class SupplyOrder
+{
+    public bool ToIzmir { get; set; }
+    public long Limit { get; set; }
+    public long Spent { get; set; }
+    public int Units { get; set; }
+    public int Until { get; set; }
+    public int LastWeek { get; set; } = -1;
+}
+
 public sealed record Migration(int Week, string From, string To, int Count);
 
 public sealed record CityShipment(string City, string Good, int Quantity, long Price, int Arrival, bool ToIzmir);
 
 public sealed class CityNetwork
 {
+    public Dictionary<string, SupplyOrder> Orders { get; set; } = [];
+
+    public void SetOrder(SimState s, PlayerCommand c)
+    {
+        if (!s.Features.Trade || !s.Features.Storage || s.GameOver || !s.Cities.ContainsKey(c.Target))
+            throw new InvalidOperationException("Geçersiz ikmal hattı.");
+        if (c.Choice == "stop" && Orders.Remove(c.Target)) return;
+        if (c.Choice is not ("buy" or "sell") || Orders.ContainsKey(c.Target) || c.Value is not (500 or 1500))
+            throw new InvalidOperationException("İkmal emri geçersiz.");
+        Orders.Add(c.Target, new() { ToIzmir = c.Choice == "buy", Limit = (long)c.Value, Until = s.Week + 13 });
+    }
+
+    public void Supply(SimState s)
+    {
+        if (Orders.Count == 0) return;
+        foreach (var (id, order) in Orders.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToArray())
+        {
+            if (order.Until > s.Week && order.LastWeek != s.Week)
+            {
+                order.LastWeek = s.Week;
+                var buyer = order.ToIzmir ? s.Treasury : s.Cities[id].Treasury;
+                var budget = Math.Min(order.Limit - order.Spent, Math.Max(0, buyer - 500));
+                var offer = Quote(s, id, order.ToIzmir, budget);
+                if (offer != null)
+                {
+                    var reference = s.Market[offer.Good].Price * offer.Quantity;
+                    if (order.ToIzmir ? offer.Price <= reference : offer.Price >= reference)
+                    {
+                        Transfer(s, offer);
+                        order.Spent += offer.Price;
+                        order.Units += offer.Quantity;
+                    }
+                }
+            }
+            if (s.Week + 1 < order.Until && order.Spent < order.Limit) continue;
+            Orders.Remove(id);
+            s.Notify($"{s.Cities[id].Name} ikmali sona erdi · {order.Units} birim, {order.Spent} akçe.");
+        }
+    }
+
     public double DepotSpace(SimState s, Warehouse depot)
     {
         var reserved = depot.Id == "state_granary" && depot.OwnerId == "state"
@@ -122,7 +172,12 @@ public sealed class CityNetwork
         if (c.Choice is not ("buy" or "sell") || Quote(s, c.Target, c.Choice == "buy") is not { } offer
             || offer.Price != c.Value || (offer.ToIzmir ? s.Treasury : s.Cities[c.Target].Treasury) < offer.Price)
             throw new InvalidOperationException("Teklif değişti veya hazine yetersiz.");
-        var city = s.Cities[c.Target];
+        Transfer(s, offer);
+    }
+
+    private void Transfer(SimState s, CityShipment offer)
+    {
+        var city = s.Cities[offer.City];
         var transfer = offer.ToIzmir ? offer.Price : -offer.Price;
         var balance = checked(city.Treasury + transfer);
         s.Treasury = checked(s.Treasury - transfer);

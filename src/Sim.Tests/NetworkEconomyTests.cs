@@ -6,6 +6,35 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void StandingOrdersHonorLocalPricesCashBufferAndCumulativeBudget()
+    {
+        var s = SimulationTests.City();
+        var goods = s.Cities["bursa"].Goods["silk_cloth"];
+        goods.Stock = 100;
+        s.Treasury = 900;
+        goods.Price = 50;
+        CommandHandler.Execute(s, new("city_order", "bursa", 500, "buy"));
+        s.Network.Supply(s);
+        Assert.Empty(s.Network.Shipments);
+        s.Week++;
+        goods.Price = 40;
+        s.Network.Supply(s);
+        Assert.Equal(500, s.Treasury);
+        Assert.Equal(10, s.Network.Orders["bursa"].Units);
+        s = s.Copy();
+        s.Week = 3;
+        s.Treasury += 2000;
+        s.Network.Arrive(s);
+        s.Network.Supply(s);
+        Assert.Equal(480, s.Network.Orders["bursa"].Spent);
+        Assert.Equal(2, s.Network.Shipments.Single().Quantity);
+        s.Week = 12;
+        s.Network.Supply(s);
+        Assert.Empty(s.Network.Orders);
+        Assert.Equal(2420, s.Treasury);
+    }
+
+    [Fact]
     public void BuyersCanTakeAffordableLotsButCannotRepriceAtDispatch()
     {
         var s = SimulationTests.City();

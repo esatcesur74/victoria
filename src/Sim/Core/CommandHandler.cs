@@ -50,6 +50,7 @@ public static class CommandHandler
                 if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
                 break;
             case "invite_city": s.Network.Invite(s, c.Target, c.Choice); break;
+            case "city_order": s.Network.SetOrder(s, c); break;
             case "city_trade": s.Network.Dispatch(s, c); break;
             case "city_concede": s.Council.Concede(s, c.Target); break;
             case "city_grant": s.Council.CoFund(s, c.Target); break;
