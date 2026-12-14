@@ -82,7 +82,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-23 | Dalda | Şehre ve döneme özel odaklar | Bursa, Selanik ve İstanbul için ayrı odaklar ve dönem pencereleri (1620'ler, Girit, 1683–99 vb.) ekle. Alternatif olay kipinde pencerenin tek kez kaydığını ve yanlış şehirde açılmadığını sına. | 600774eb968d | Bursa/Selanik/İstanbul kolları, 7 dönem odağı, alternatif kipte tek kayma; kol puanları 32.1k/28.0k/31.9k (%12.5); 469/469; bölgesel aynı |
 | POL-24 | Dalda | Odakların diplomatik duruşu | Seçilen odakların Amsterdam ve Venedik tutumunu (dost, tarafsız, rakip) değiştirmesini mevcut güven ve karşı taraf kararlarına bağla. Aynı etkinin iki kez uygulanmadığını göster. | f03e7440acbf | Odak duruşu (dost/tarafsız/rakip) nüfuza tek yoldan eklenir, saklanmaz; Girit Venediği rakip yapar ve teklif reddedilir; 472/472; bölgesel aynı |
 | POL-25 | Dalda | Ajanlar | Simsar, kervanbaşı, tercüman, kapı kethüdası ve kaçakçı ağı için tutma bedeli, fiyat veya iş etkisi ve yakalanma riskini tanımla. Fiyat etkisini ekonomi hesabıyla tek yoldan uygula (ECO bağlantısı devir notunda). | 1bd31168b428 | 5 ajan, haftalık ücret, tek yol etki, kaçakçı %1 risk tek ceza; fiyat çarpanı ECO sözleşmesi bekliyor; 477/477; bölgesel aynı |
-| POL-26 | Açık | Rakip liman Sakız | Sakız'ı ticaret ve diplomasi rakibi olarak ekle. İzmir'in hat payını ve odak seçimlerini etkilediğini, mevcut Venedik ve Amsterdam hesaplarını bozmadığını sına. | — | — |
+| POL-26 | Sürüyor | Rakip liman Sakız | Sakız'ı ticaret ve diplomasi rakibi olarak ekle. İzmir'in hat payını ve odak seçimlerini etkilediğini, mevcut Venedik ve Amsterdam hesaplarını bozmadığını sına. | 1bd31168b428 | Sakız rakip limanı yazılıyor |
 
 ## Ortak altyapı ve entegrasyon
 
