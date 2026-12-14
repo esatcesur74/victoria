@@ -7,6 +7,30 @@ namespace Sim.Tests;
 public class RegionalRunTests
 {
     [Fact]
+    public void ThreeYearReviewRecordsAllThreeConcurrentLosses()
+    {
+        var s = SimulationTests.City();
+        s.Week = 3899;
+        s.Reputation = 59;
+        s.Treasury = 2364;
+        s.TaxableRevenueYear = 81130;
+        s.PublicPayrollArrears = 16838;
+        foreach (var estate in s.Estates.Values) estate.Satisfaction = 100;
+        s.Estates["koyluler"].Satisfaction = 0;
+        var audit = new ReputationTrace();
+        audit.Begin(s);
+        Sim.Politics.FiscalObligations.CloseYear(s);
+        new Sim.Politics.GovernanceSystem().Step(s);
+        s.Week++;
+        using var output = new StringWriter();
+        audit.Write(output, s);
+        var row = output.ToString().Trim().Split(',');
+        Assert.Equal(new[] { "3900", "1675", "59", "0", "-15", "-2", "-10", "0", "32" }, row[..9]);
+        Assert.Equal(8113, s.DeferredRemittance);
+        Assert.False(s.Dismissed);
+    }
+
+    [Fact]
     public void AuditSeparatesCommandsFromQuarterlyPenaltiesWithoutChangingState()
     {
         var s = SimulationTests.City();
