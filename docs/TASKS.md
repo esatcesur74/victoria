@@ -34,7 +34,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-12 | Dalda | Mevsimsel üretim | Hasat, stok kaybı ve kıtlıkta üreticinin alternatif ürün seçimini ölç. Negatif stoğu engelle. | 8ab3bc05cb03 | Hasat ve stok testleri 26/26 geçti. Kıtlıkta çeyrek tarla ayrıldı. |
 | ECO-13 | Dalda | İşgücü ve çıraklık | Eğitim süresi, usta maliyeti ve işgücü açığının üretim etkisini sınayıp aynı işçiyi iki kez sayma. | f0f2cfd15c73 | Çıraklık, işgücü ve ücret testleri 27/27 geçti. |
 | ECO-14 | Dalda | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | f62edd322c0b | 23/23 geçti. Kira, boş iş, konut, gıda ve grup bütünlüğü doğrulandı. |
-| ECO-15 | Açık | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | — | — |
+| ECO-15 | Sürüyor | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | f62edd322c0b | Yün, ipek ve pamuk işletmelerinde stok, ücret, fiyat ve POL-27 dokuma hasılatı sınanıyor. |
 | ECO-16 | Açık | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | — | — |
 | ECO-17 | Açık | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | — | — |
 | ECO-18 | Açık | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | — | — |
