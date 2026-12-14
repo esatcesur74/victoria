@@ -10,7 +10,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-02 | Tamam. [Yerel zümreler](../politics/YEREL_ZUMRELER.md), himaye, ayaklanma. | 74ec644–7d9aeef |
 | POL-03 | Tamam. Yerel kriz karar olayı. | 2dd493d |
 | POL-04 | Tamam. [Yönetim biçimleri](../politics/YONETIM_BICIMLERI.md). | 55afde4 |
-| POL-05 | Sıradaki: Amsterdam yerel yönetimi. | – |
+| POL-05 | Tamam. [Amsterdam naip meclisi](../politics/AMSTERDAM.md). | bu dalın HEAD'i |
+| POL-06 | Sıradaki: diplomasi ve ticari ayrıcalıklar. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -27,9 +28,16 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Eski kayıt `eyalet` ile açılır, önceki tepkiler ve fiyatlar aynı (test). Bölgesel `balance.csv` POL-03 ile birebir aynı.
 - INT-03 bağlantısı: yönetim değişince yetkilerin yenilenmesi için sözleşme `GovernanceForm.Change` üzerinden kurulabilir.
 
-## Değişen yollar (POL-02–04)
+## POL-05 · Amsterdam
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `docs/politics/`.
+- `AmsterdamCouncil.cs`: naip yönetimli üç zümre, 13 haftalık tutum kararı (olağan, prim, yönelme). İzmir'den arz kesilince prim; güven de düşükse yönelme (testler).
+- Mal ve para çift sayılmaz: meclis yalnız teklif çarpanını değiştirir.
+- Ortak / ekonomi dosyalarına asgari bağlantı: `SimState.Dutch` alanı ve `Create` kurulumu; `AmsterdamMarket.PolicyFactor` ve `Bid` çarpanı; `GovernanceSystem` içinde `s.Dutch.Step(s)`. ECO-18 (Amsterdam piyasası) stok ve ödeme sözleşmesini kurarsa çarpan oraya taşınmalı.
+- Regional 4/5; yalnız 4 numaralı koşu küçük farkla değişti.
+
+## Değişen yollar (POL-02–05)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
   - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
@@ -37,7 +45,7 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 369/369 (POL-04).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 376/376 (POL-05).
 - `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ve POL-03 ile birebir aynı.
 
 ## Açık riskler
