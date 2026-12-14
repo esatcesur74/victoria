@@ -41,7 +41,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-19 | Açık | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | — | — |
 | ECO-20 | Açık | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | — | — |
 | ECO-21 | Açık | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | — | — |
-| ECO-22 | Açık | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | — | — |
+| ECO-22 | Sürüyor | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | d27b96b07277 | TermCredit ve CommandHandler içindeki yalnız term_credit satırı ECO-22 sorumluluğunda. Vade ve kefalet seçenekleri sınanıyor. |
 | ECO-23 | Açık | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | — | — |
 | ECO-24 | Açık | İflas ve alacak sırası | Temerrütte kefil, çalışan ve finansör alacaklarını sırala. Aynı borcu iki kez tahsil etme. | — | — |
 | ECO-25 | Açık | Para ve kur | Değer kaybının ithalata, maaşa ve mevcut sözleşmelere etkisini ayrı ölç. Çevrimle sınırsız kazancı engelle. | — | — |
