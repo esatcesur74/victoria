@@ -108,6 +108,14 @@ public partial class Main : Control
                         joint.EmitSignal(BaseButton.SignalName.Pressed);
                         if (state.Compact.Shares.Count != 1 || state.Compact.Building != "grain")
                         { GD.PushError("Joint investment failed"); GetTree().Quit(2); return; }
+                        state.Treasury = 1500;
+                        state.DeferredRemittance = 1500;
+                        state.MissedRemittances = 1;
+                        RefreshDecisions();
+                        decisions.GetNode<Button>("PayPart").EmitSignal(BaseButton.SignalName.Pressed);
+                        decisions.GetNode<Button>("ScheduleRemittance").EmitSignal(BaseButton.SignalName.Pressed);
+                        if (state.Remittance.Balance != 800 || state.DeferredRemittance != 0)
+                        { GD.PushError("Remittance schedule failed"); GetTree().Quit(2); return; }
                         state = beforeVote;
                         if (state.Steward.Patron != "loncalar" || !state.Milling.TeacherHired)
                         { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
@@ -1021,6 +1029,12 @@ public partial class Main : Control
                         foreach (var tax in new[] { "tithe", "customs" })
                         {
                             if (tax == "customs" && !state.Features.Trade) continue;
+                            if (works.CanPledge(state, tax))
+                            {
+                                var projected = works.Support(state, id, tax);
+                                var source = tax == "tithe" ? "Öşür" : "Gümrük";
+                                Line($"{source} sözüyle tahmini destek {projected:F1}/100 · {(projected >= 60 ? "Eşik aşılabilir" : "Şu an yetersiz")}");
+                            }
                             Choice("Pledge_" + tax, tax == "tithe" ? "Öşür tavanı %5 · Köylüler ve loncalar +15"
                                 : "Gümrük tavanı %3 · Tüccarlar ve konsolosluklar +15", new("compact_pledge", tax),
                                 state.TaxFarms.Any(f => f.Tax == tax) ? "İltizam yürürlükte." : null);
@@ -1033,6 +1047,32 @@ public partial class Main : Control
                     Choice("Compact_" + id, $"{title} · 4 hafta görüş", new("compact", id),
                         state.Week < works.NextProposal ? $"{works.NextProposal - state.Week} hafta bekle." : null);
                 }
+            }
+            decisions.AddChild(new HSeparator());
+        }
+        var plan = state.Remittance;
+        if (plan.Balance > 0 || state.DeferredRemittance > 0)
+        {
+            Line("Merkezle ödeme takvimi", 17);
+            if (plan.Balance > 0)
+                Line($"Taksite bağlı {plan.Balance:N0} akçe · {plan.Remaining} taksit kaldı. {plan.NextWeek - state.Week} hafta sonra {plan.NextAmount():N0} akçe.");
+            if (state.DeferredRemittance > 0)
+            {
+                Line($"Yıl sonuna devreden {state.DeferredRemittance:N0} akçe · Yeni yıllık yükümlülük ayrıca tahsil edilir.");
+                var payment = Math.Min(state.DeferredRemittance, state.Treasury);
+                if (payment > 500)
+                    Choice("PayPart", "500 akçe öde", new("pay_deferred", Value: 500), null);
+                if (payment > 0)
+                    Choice("PayAvailable", $"Şimdi {payment:N0} akçe öde", new("pay_deferred", Value: payment), null);
+                var deposit = plan.Deposit(state);
+                if (deposit > 0)
+                {
+                    Line("Kalan borç 13 haftada bir dört taksitte alınır. Taksit aksarsa kalan borç yıl sonuna döner ve itibar 5 azalır.");
+                    Choice("ScheduleRemittance", $"Yapılandır · {deposit:N0} akçe peşin", new("schedule_remittance", Value: deposit),
+                        state.Treasury < deposit ? "Peşinat için hazine yetersiz." : null);
+                }
+                else if (plan.EligibleWeek > state.Week) Line($"Yeni takvim için {plan.EligibleWeek - state.Week} hafta kaldı.");
+                else Line("Yapılandırma için aksayan ödeme, en az 500 akçe borç, 30 itibar ve bir yıllık süre gerekir.");
             }
             decisions.AddChild(new HSeparator());
         }
