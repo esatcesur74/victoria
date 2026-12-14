@@ -89,7 +89,7 @@ public sealed class RegionalFairs
         if (!s.Cities.TryGetValue(buyer, out var city) || !s.Cities.TryGetValue(seller, out var producer)) return null;
         var product = producer.Product;
         var budget = (long)Math.Ceiling(units * s.Defs.Goods[product].BasePrice * 1.15);
-        if (city.Treasury < budget || city.Arrears > 0 || s.Policies.BannedGoods.Contains(product)) return null;
+        if (city.Treasury < budget || city.Arrears > 0 || city.ServiceDebt > 0 || s.Policies.BannedGoods.Contains(product)) return null;
         return new(buyer, seller, product, units, budget, s.Week + 13 - s.WeekOfYear % 13);
     }
 

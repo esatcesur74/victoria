@@ -49,7 +49,7 @@ public sealed class ProvincialCouncil
         if (!s.Features.Politics || s.GameOver || !s.Cities.TryGetValue(id, out var city)) return "Şehir bulunamadı.";
         if (s.Week < NextGrantWeek) return $"Yeni ödenek için {NextGrantWeek - s.Week} hafta kaldı.";
         if (Balance < Grant) return "Merkez hazinesinde 600 akçe gerekiyor.";
-        if (city.Arrears > 0) return "Önce birikmiş merkez borcu ödenmeli.";
+        if (city.Arrears > 0 || city.ServiceDebt > 0) return "Önce merkez ve hizmet borçları ödenmeli.";
         if (city.Treasury < city.ExpansionCost() - Grant) return "Yerel katkı yetersiz.";
         if (city.Support < 55 || city.CompletionWeek > 0 || city.Expansions >= 3 || !s.Features.Investment)
             return "Şehir şu an yatırım yapamıyor.";

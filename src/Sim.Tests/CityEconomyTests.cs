@@ -7,6 +7,26 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void LocalServicesCarryUnpaidCostsAndRecoverWhenReceiptsReturn()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["istanbul"];
+        city.Treasury = 5;
+        city.PayServices(s);
+        Assert.Equal(36, city.LastServiceCost);
+        Assert.Equal(31, city.ServiceDebt);
+        Assert.Equal(0, city.Treasury);
+        Assert.Equal(58, city.Support);
+        city = s.Copy().Cities["istanbul"];
+        city.Treasury = 100;
+        Assert.NotNull(city.ExpansionBlocker(s));
+        city.PayServices(s);
+        Assert.Equal(33, city.Treasury);
+        Assert.Equal(0, city.ServiceDebt);
+        Assert.Equal(67, city.LastServicePayment);
+    }
+
+    [Fact]
     public void EvenFullyExpandedBakeriesFaceSeasonalReplacementCosts()
     {
         var s = SimulationTests.City();

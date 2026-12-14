@@ -17,6 +17,28 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public long ServiceDebt { get; set; }
+    public long LastServiceCost { get; set; }
+    public long LastServicePayment { get; set; }
+
+    public void PayServices(SimState s)
+    {
+        // Service contracts scale with normal demand, even during a bad trading week.
+        var baseCost = Residents * NeedPerResident * s.Defs.Goods[Product].BasePrice;
+        LastServiceCost = (long)Math.Ceiling(baseCost * .012) + 2 * Expansions;
+        var due = checked(ServiceDebt + LastServiceCost);
+        LastServicePayment = Math.Min(due, Math.Max(0, Treasury));
+        Treasury -= LastServicePayment;
+        var wasCurrent = ServiceDebt == 0;
+        ServiceDebt = due - LastServicePayment;
+        if (ServiceDebt > 0)
+        {
+            Support = Math.Max(0, Support - 2);
+            if (wasCurrent) s.Notify($"{Name} · Yerel hizmetler için ödeme aksadı.");
+        }
+        else if (!wasCurrent) s.Notify($"{Name} · Yerel hizmet borcu kapandı.");
+    }
+
     public List<CityWeek> History { get; set; } = [];
 
     private void RecordWeek(int week)
@@ -84,6 +106,7 @@ public sealed class CityEconomy
         if (s.GameOver || !s.Features.Investment) return "Yatırım kapalı.";
         if (CompletionWeek > 0) return $"İnşaat sürüyor · {CompletionWeek - s.Week} hafta";
         if (Expansions >= 3) return "Azami kapasiteye ulaşıldı.";
+        if (ServiceDebt > 0) return "Yerel hizmet borcu kapanmalı.";
         if (Support < 55) return "En az 55 yerel destek gerekiyor.";
         return Treasury < ExpansionCost() ? "Yerel hazine yetersiz." : null;
     }
@@ -101,6 +124,7 @@ public sealed class CityEconomy
         Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
         ClearMarket(s, extraDemand);
         SettleTaxes();
+        if (s.Features.Politics) PayServices(s);
         RecordWeek(s.Week);
         if (CompletionWeek > 0 && s.Week + 1 >= CompletionWeek)
         {
