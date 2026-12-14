@@ -50,7 +50,8 @@ public sealed class TradeSystem : ISimSystem
             r.SettledVolumes.Clear();
             foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.ArrivalWeek<=s.Week))
             {
-                if(!cargo.Landed&&IsOpen(s,r))cargo.Landed=true;
+                if (!cargo.Landed && (cargo.TransitRoute == "" ? IsOpen(s, r) :
+                    s.Routes.Any(via => via.Id == cargo.TransitRoute && IsOpen(s, via)))) cargo.Landed = true;
                 if(cargo.Landed)r.ImportOffers[cargo.GoodId]=r.ImportOffers.GetValueOrDefault(cargo.GoodId)+cargo.Quantity;
             }
             if(IsOpen(s,r))Dispatch(s,r);

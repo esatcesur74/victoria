@@ -174,6 +174,7 @@ public sealed class Features
 
 public sealed class Cargo
 {
+    public string TransitRoute { get; set; } = "";
     public bool Documented { get; set; }
     public string Payee { get; set; } = "";
     public long DiscountAdvance { get; set; }

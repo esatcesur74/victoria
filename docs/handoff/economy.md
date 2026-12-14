@@ -123,3 +123,9 @@ Release filtresi Textile, Production, ApprenticePayroll, PathPolicy, Settlement.
 src/Sim/Trade/CityNetwork.cs src/Sim.Tests/TransferQueueTests.cs
 
 Release filtresi TransferQueue, NetworkEconomy, CouncilEconomy, DeliveryCost, PortNetwork. Yolun etkisi mevcut yolculuk süresi ve sevkiyat boyu üzerinden gider. Bölgesel aktarmada haftada 35 birim. Depo veya nakit engeli olan yük bekler. Teslimde her 10 birim için geçen hafta başına 1 akçe, en çok sevkiyat bedeli. Ödeyemeyen alıcı teslim alamaz. İki 20 birimlik yükte kayıt dönüşü dahil toplam 4 akçe. ECO-17 sırada.
+
+## ECO-17 · 32/32 geçti. Kapalı hattan aktarma, nakit, kapasite ve tek satış doğrulandı.
+
+src/Sim/Core/Entities.cs src/Sim/Core/CommandHandler.cs src/Sim/Trade/TradeSystem.cs src/Sim/Trade/ImportDiversion.cs src/Sim.Tests/DiversionTests.cs
+
+Release filtresi Diversion, Trade, Bill, Istanbul, NetworkEconomy. reroute_import hedefi kapalı kaynak, Choice geçiş hattı, Value teklif bedeli. Gerçek ithalat yükü ve mülkiyet korunur, ilk hattın gümrüğü uygulanır. İran ipeği için İstanbul ve İskenderiye üzerinden transit senaryo varsayımı. Kiralık taşıma kapasitesi geçiş hattının etkin kapasitesiyle sınırlı. Ticaret ve komut dosyalarında INT birleştirmesi gerekli. ECO-18 sırada.
