@@ -84,4 +84,19 @@ public class LegacyTests
         PoliticsReport.Agenda(s, "lonca");
         Assert.Null(s.Focus.Active);
     }
+
+    [Fact]
+    public void EachStrategyKeepsItsOwnAgents()
+    {
+        var s = SimulationTests.City();
+        s.Treasury = 10000;
+        PoliticsReport.Agenda(s, "liman");
+        Assert.Equal(["simsar", "tercuman"], s.Agents.Hired);
+        Assert.Equal("liman_iskele", s.Focus.Active);
+        Assert.DoesNotContain("kacakci", PoliticsReport.AgentsFor("liman").Concat(PoliticsReport.AgentsFor("iase")).Concat(PoliticsReport.AgentsFor("lonca")));
+        var poor = SimulationTests.City();
+        poor.Treasury = 2100;
+        PoliticsReport.Agenda(poor, "iase");
+        Assert.Empty(poor.Agents.Hired);
+    }
 }

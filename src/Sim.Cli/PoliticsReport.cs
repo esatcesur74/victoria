@@ -12,7 +12,7 @@ namespace Sim.Cli;
 public static class PoliticsReport
 {
     public const string Header = "seed,politics,weeks,dismissed_year,reputation,treasury,support_mean,support_min,support_final," +
-        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak,focuses,ending,score";
+        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak,focuses,ending,score,agent_wages,agents_caught,sakiz_pull";
 
     public sealed class Tally
     {
@@ -69,7 +69,20 @@ public static class PoliticsReport
         var pick = s.Focus.All.OrderBy(f => f.Branch == branch ? 0 : 1)
             .FirstOrDefault(f => (f.Branch == branch || !f.Capstone) && s.Focus.Blocker(s, f) == null && s.Treasury >= f.Cost + AgendaReserve);
         if (pick != null) CommandHandler.Execute(s, new("focus", pick.Id));
+        if (!s.Agents.Enabled) return;
+        foreach (var id in AgentsFor(branch))
+            if (s.Agents.Blocker(s, id) == null && s.Treasury >= Agents.Get(id).Hire + AgendaReserve)
+                CommandHandler.Execute(s, new("agent", id));
     }
+
+    // POL-28: each strategy keeps the agents that serve it; none runs the smuggling ring.
+    public static string[] AgentsFor(string branch) => branch switch
+    {
+        "liman" => ["simsar", "tercuman"],
+        "iase" => ["kapi_kethudasi"],
+        "lonca" => ["kervanbasi"],
+        _ => []
+    };
 
     public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally, bool active = false, string? branch = null)
     {
@@ -110,7 +123,8 @@ public static class PoliticsReport
             I(t.Crises), I(t.UnrestWeeks), I(d.Treaties.Count(x => x.Initiator != "izmir")), I(started.Count), I(weeks),
             I(d.Treaties.Count(x => x.State == "revoked")), I(d.Refusals.GetValueOrDefault("amsterdam")), I(d.Refusals.GetValueOrDefault("venice")),
             I(s.Chains.Chains.Values.Count(c => c.Done)), I(commands.Count), top?.Key ?? "", I(top?.Count() ?? 0), I(streak),
-            I(s.Focus.Completed.Count), ending?.Id ?? "", I(score));
+            I(s.Focus.Completed.Count), ending?.Id ?? "", I(score),
+            I(s.Agents.WagesPaid), s.Flags.Contains("smuggling_caught") ? "1" : "0", I(s.Sakiz.Pull));
     }
 
     public static int Run(string[] args)
@@ -140,24 +154,37 @@ public static class PoliticsReport
                 csv.WriteLine(row);
                 Console.WriteLine(row);
             }
-        // Resume check: save in the middle of the first "on" run and continue from the file.
-        var straight = Start(defs, seed, true, new HeadlessPolicy("regional"));
-        var resumed = Start(defs, seed, true, new HeadlessPolicy("regional"));
-        var r = new TickRunner(); var p = new HeadlessPolicy("regional"); var tally0 = new Tally();
-        var cut = (resumeYear - resumed.StartYear) * 52;
-        while (!resumed.GameOver && resumed.Week < cut) Week(resumed, r, p, true, tally0);
-        var file = Path.Combine(output, "politics-resume.json");
+        // Resume checks: save in the middle and continue from the file, for the plain "on" run
+        // and for one agenda strategy (POL-28).
+        var lines = new List<string>();
+        var same = true;
+        foreach (var branch in new string?[] { null, "liman" })
+        {
+            var (ok, line) = Resume(defs, seed, resumeYear, branch, Path.Combine(output, $"politics-resume{(branch is null ? "" : "-" + branch)}.json"));
+            same &= ok; lines.Add(line); Console.WriteLine(line);
+        }
+        File.WriteAllText(Path.Combine(output, "politics-resume.csv"),
+            "check,year,result,weeks_straight,weeks_resumed,treasury_straight,treasury_resumed\n" + string.Join("\n", lines) + "\n");
+        return same ? 0 : 1;
+    }
+
+    public static (bool Same, string Line) Resume(Definitions defs, ulong seed, int year, string? branch, string file)
+    {
+        bool active = branch != null;
+        var ps = new HeadlessPolicy("regional"); var pr = new HeadlessPolicy("regional");
+        var straight = Start(defs, seed, true, ps);
+        var resumed = Start(defs, seed, true, pr);
+        var r = new TickRunner(); var tally = new Tally();
+        var cut = (year - resumed.StartYear) * 52;
+        while (!resumed.GameOver && resumed.Week < cut) Week(resumed, r, pr, true, tally, active, branch);
         SaveGame.Write(resumed, file);
         resumed = SaveGame.Read(defs, file);
         var end = (resumed.EndYear - resumed.StartYear) * 52;
         r = new TickRunner();
-        while (!resumed.GameOver && resumed.Week < end) Week(resumed, r, p, true, tally0);
-        r = new TickRunner(); var t1 = new Tally();
-        while (!straight.GameOver && straight.Week < end) Week(straight, r, p, true, t1);
+        while (!resumed.GameOver && resumed.Week < end) Week(resumed, r, pr, true, tally, active, branch);
+        r = new TickRunner();
+        while (!straight.GameOver && straight.Week < end) Week(straight, r, ps, true, tally, active, branch);
         var same = JsonSerializer.Serialize(straight, Definitions.Json) == JsonSerializer.Serialize(resumed, Definitions.Json);
-        var line = $"resume,{resumeYear},{(same ? "identical" : "different")},{straight.Week},{resumed.Week},{straight.Treasury},{resumed.Treasury}";
-        File.WriteAllText(Path.Combine(output, "politics-resume.csv"), "check,year,result,weeks_straight,weeks_resumed,treasury_straight,treasury_resumed\n" + line + "\n");
-        Console.WriteLine(line);
-        return same ? 0 : 1;
+        return (same, $"resume{(branch is null ? "" : "_" + branch)},{year},{(same ? "identical" : "different")},{straight.Week},{resumed.Week},{straight.Treasury},{resumed.Treasury}");
     }
 }
