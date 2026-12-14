@@ -102,6 +102,7 @@ public sealed class SimState
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
     // Empty for older saves, which keep the fixed Amsterdam bid.
     public Politics.AmsterdamCouncil Dutch { get; set; } = new();
+    public Politics.Diplomacy Diplomacy { get; set; } = new();
     public int NextRelocationWeek { get; set; }
     public Politics.DistrictRelief Relief { get; set; } = new();
     public BreadReport PortBread { get; set; } = new();

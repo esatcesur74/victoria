@@ -79,6 +79,10 @@ public static class CommandHandler
                 if (!s.Cities.TryGetValue(c.Target, out var governed)) throw new InvalidOperationException("Şehir bulunamadı.");
                 GovernanceForm.Change(s, governed, c.Choice);
                 break;
+            case "diplomacy":
+                if (c.Choice is not ("accept" or "reject")) throw new InvalidOperationException("Geçersiz yanıt.");
+                s.Diplomacy.Respond(s, c.Target, c.Choice == "accept");
+                break;
             case "city_crisis":
                 if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
                 LocalCrisis.Resolve(s, crisisCity, c.Choice);

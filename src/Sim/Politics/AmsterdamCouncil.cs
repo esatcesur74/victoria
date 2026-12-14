@@ -16,6 +16,7 @@ public sealed class AmsterdamCouncil
     public int NextReview { get; set; }
     public int ShortWeeks { get; set; }
     public string LastOffer { get; set; } = "";
+    public bool Privileged { get; set; }
 
     public static AmsterdamCouncil Create()
     {
@@ -37,7 +38,7 @@ public sealed class AmsterdamCouncil
         {
             "premium" => Math.Min(12, ShortWeeks), "diversify" => Math.Min(6, ShortWeeks / 2.0), _ => 0
         },
-        "tuccarlar" => (trust - 50) / 2.0 + stance switch
+        "tuccarlar" => (trust - 50) / 2.0 + (Privileged ? 8 : 0) + stance switch
         {
             "premium" => -6, "diversify" => Math.Max(0, 50 - trust) / 2.0, _ => 0
         },
@@ -63,18 +64,23 @@ public sealed class AmsterdamCouncil
         if (port == null || s.Year < port.OpensYear) return;
         var market = s.Amsterdam;
         ShortWeeks = market.Shortfall > 0 ? Math.Min(26, ShortWeeks + 1) : Math.Max(0, ShortWeeks - 1);
+        Privileged = s.Diplomacy.Active("amsterdam", s.Week) is not null;
         foreach (var (id, member) in Estates.Members)
         {
             var target = Math.Clamp(LocalEstates.Neutral + Estates.Form().Adjust(id, 0, Reaction(id, Stance, market.Trust)), 0, 100);
             member.Satisfaction = Math.Clamp(member.Satisfaction + Math.Clamp(target - member.Satisfaction, -2, 2), 0, 100);
         }
-        market.PolicyFactor = BidFactor(Stance);
+        market.PolicyFactor = BidFactor(Stance) * s.Diplomacy.BidFactor(s);
         if (s.Week + 1 < NextReview) return;
         NextReview = s.Week + 1 + Review;
         var next = Choose(market.Trust);
+        // A council short of cotton that still trusts Izmir asks for a standing berth privilege.
+        if (next == "premium" && market.Trust >= 40 && s.Diplomacy.CanOffer(s, "amsterdam"))
+            s.Diplomacy.Propose(s, "amsterdam", "dutch_berth",
+                $"Amsterdam, {Diplomacy.Term} hafta iskele önceliği karşılığında pamuğa %8 ek fiyat öneriyor. Kabul edilirse lonca pamuk önceliği verilemez.");
         if (next == Stance) return;
         Stance = next;
-        market.PolicyFactor = BidFactor(Stance);
+        market.PolicyFactor = BidFactor(Stance) * s.Diplomacy.BidFactor(s);
         LastOffer = Stance switch
         {
             "premium" => "Amsterdam naipleri pamuk açığı yüzünden alış fiyatını %10 artırdı.",
