@@ -74,6 +74,8 @@ static int Run(string[] args)
         using var pops = args[0] == "run" ? new StreamWriter(Path.Combine(output, "pops.csv"), false, new UTF8Encoding(false)) : null;
         prices?.WriteLine("week,good,price,base_price,buy,sell,black_market");
         pops?.WriteLine("week,pop,profession,millet,size,wealth,income,expense,satisfaction");
+        using var regional = new StreamWriter(Path.Combine(output, $"regions-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false));
+        regional.WriteLine(RegionalReport.Header);
         var bounds = true; var treasury = true; var survived = true;
         if (s.Week > 0 && s.Accounts == null)
             Console.WriteLine($"No prior account history. Totals start at week {s.Week}.");
@@ -88,6 +90,7 @@ static int Run(string[] args)
             s.Paused = false;
             if (!runner.Advance(s)) break;
             trace?.Week(s);
+            if (s.Week % 13 == 0) RegionalReport.Write(regional, s);
             if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
             foreach (var (id, m) in s.Market)
             {

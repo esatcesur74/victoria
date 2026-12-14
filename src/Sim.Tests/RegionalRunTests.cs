@@ -7,6 +7,20 @@ namespace Sim.Tests;
 public class RegionalRunTests
 {
     [Fact]
+    public void ReportsKeepOneStableRowPerTownUnderDecimalCommaCultures()
+    {
+        var s = SimulationTests.City();
+        s.Cities["bursa"].Support = 57.25;
+        using var output = new StringWriter(new System.Globalization.CultureInfo("tr-TR"));
+        RegionalReport.Write(output, s);
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(3, lines.Length);
+        Assert.All(lines, line => Assert.Equal(RegionalReport.Header.Split(',').Length, line.Split(',').Length));
+        Assert.Equal("bursa", lines[0].Split(',')[1]);
+        Assert.Equal("57.25", lines[0].Split(',')[4]);
+    }
+
+    [Fact]
     public void RegionalAdministratorRunsAcrossAnAnnualReviewAndMidQuarterReload()
     {
         var s = SimState.Create(SimulationTests.Data(), 1);
