@@ -146,7 +146,7 @@ public static class CommandHandler
                 if (!s.Defs.Buildings[b.DefId].ProductionMethods.Contains(c.Choice)) throw new InvalidOperationException("Geçersiz üretim yöntemi.");
                 if (method.Requires.TryGetValue("slot_type", out var type) && s.Defs.Slots.First(sl => sl.Id == b.SlotId).Type != type) throw new InvalidOperationException("Yöntem slotla uyumsuz.");
                 b.MethodId = c.Choice; break;
-            case "term_credit": Politics.TermCredit.Sign(s, c.Target); break;
+            case "term_credit": Politics.TermCredit.Sign(s, c.Target, c.Value, c.Choice); break;
             case "restore_credit": s.CreditHistory.Restore(s); break;
             case "appoint_steward": s.Steward.Appoint(s, c.Target); break;
             case "milling": s.Milling.Start(s, c.Target); break;

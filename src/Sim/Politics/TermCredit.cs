@@ -10,6 +10,7 @@ public sealed class TermCredit
     public string LenderId { get; init; } = "";
     public string GuarantorId { get; init; } = "";
     public int DueWeek { get; init; }
+    public long GuaranteedAmount { get; init; } = GuaranteeLimit;
     public long Fee { get; init; }
     public long LenderClaim { get; set; }
     public long GuarantorClaim { get; set; }
@@ -35,18 +36,36 @@ public sealed class TermCredit
         };
     }
 
-    public static TermCredit Quote(SimState s, string lender)
+    public static TermCredit Quote(SimState s, string lender, double term = 0, string security = "")
     {
         if (!s.Features.Politics || s.CityId != "izmir_1600" || lender is not ("vakif" or "merchant"))
             throw new InvalidOperationException("Bu sözleşme kullanılamıyor.");
         var foundation = lender == "vakif";
-        var weeks = foundation ? 26 : 52;
-        var rate = s.CreditHistory.AnnualRate(s, lender);
-        var fee = (long)Math.Ceiling(Principal * (decimal)rate * weeks / 52);
+        var weeks = term switch
+        {
+            0 => foundation ? 26 : 52,
+            26 => 26,
+            52 => 52,
+            _ => throw new InvalidOperationException("Vade 26 veya 52 hafta olmalı.")
+        };
+        // Scenario terms: trade a quarter of principal in surety for one annual percentage point.
+        var (guarantee, premium) = security switch
+        {
+            "" or "standard" => (GuaranteeLimit, 0m),
+            "limited" => (Principal / 4, .01m),
+            "extended" => (Principal * 3 / 4, -.01m),
+            _ => throw new InvalidOperationException("Geçersiz kefalet düzeyi.")
+        };
+        var rule = s.Defs.Rules["para_vakfi_faiz"];
+        var floor = (decimal)rule.MinimumInterest;
+        var ceiling = foundation && s.Enforcement["para_vakfi_faiz"] == "strict"
+            ? floor : (decimal)rule.MaximumInterest;
+        var rate = Math.Clamp((decimal)s.CreditHistory.AnnualRate(s, lender) + premium, floor, ceiling);
+        var fee = (long)Math.Ceiling(Principal * rate * weeks / 52);
         return new()
         {
             LenderId = lender, GuarantorId = foundation ? "merchant" : "vakif",
-            DueWeek = s.Week + weeks, Fee = fee, LenderClaim = Principal + fee
+            GuaranteedAmount = guarantee, DueWeek = checked(s.Week + weeks), Fee = fee, LenderClaim = Principal + fee
         };
     }
 
@@ -54,18 +73,18 @@ public sealed class TermCredit
     public static long Investable(SimState s, Owner owner)
     {
         var held = s.Credit is { Overdue: false } loan && loan.GuarantorId == owner.Id
-            ? Math.Min(GuaranteeLimit, loan.LenderClaim) : 0;
+            ? Math.Min(loan.GuaranteedAmount, loan.LenderClaim) : 0;
         return Math.Max(0, owner.Cash - held);
     }
 
     public bool Funded(SimState s) =>
         s.Owners.Any(o => o.Id == LenderId && o.Cash >= Principal) &&
-        s.Owners.Any(o => o.Id == GuarantorId && o.Cash >= GuaranteeLimit);
+        s.Owners.Any(o => o.Id == GuarantorId && o.Cash >= GuaranteedAmount);
 
-    public static void Sign(SimState s, string lenderId)
+    public static void Sign(SimState s, string lenderId, double term = 0, string security = "")
     {
         if (s.Credit != null) throw new InvalidOperationException("Önce mevcut senedi kapatın.");
-        var credit = Quote(s, lenderId);
+        var credit = Quote(s, lenderId, term, security);
         var lender = s.Owners.Single(o => o.Id == credit.LenderId);
         var guarantor = s.Owners.Single(o => o.Id == credit.GuarantorId);
         if (!credit.Funded(s))
@@ -73,7 +92,7 @@ public sealed class TermCredit
         s.Treasury = checked(s.Treasury + Principal);
         lender.Cash -= Principal;
         s.Credit = credit;
-        s.Notify($"{lender.Name} hazineye {Principal} akçe verdi. Kefil {guarantor.Name}. Yeni finansman için kullanılabilir nakdi en fazla {GuaranteeLimit} akçe azalır.");
+        s.Notify($"{lender.Name} hazineye {Principal} akçe verdi. Kefil {guarantor.Name}. Yeni finansman için kullanılabilir nakdi en fazla {credit.GuaranteedAmount} akçe azalır.");
     }
 
     public static void Pay(SimState s)
@@ -111,7 +130,7 @@ public sealed class TermCredit
         // The guarantor acquires a claim against the city only for cash actually paid.
         var guarantor = s.Owners.Single(o => o.Id == credit.GuarantorId);
         var lender = s.Owners.Single(o => o.Id == credit.LenderId);
-        var covered = Math.Min(Math.Min(GuaranteeLimit, credit.LenderClaim), Math.Max(0, guarantor.Cash));
+        var covered = Math.Min(Math.Min(credit.GuaranteedAmount, credit.LenderClaim), Math.Max(0, guarantor.Cash));
         lender.Cash = checked(lender.Cash + covered);
         guarantor.Cash -= covered;
         credit.LenderClaim -= covered;

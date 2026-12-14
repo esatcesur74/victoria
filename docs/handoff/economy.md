@@ -73,3 +73,9 @@ Vakıftan alınan 5.000 akçe harcanır. Tüccarın ihracatçıya 972 ödediği 
 | Kefilli ambar yatırımı | 18959,04 | 1097,70 | 49,63 | 582933 | 0 |
 
 İlk hafta yerel ekmek açığı üçünde de sıfır. İstanbul'a sırasıyla 0,53 / 46,28 / 46,28 ulaştı. 5375 akçelik kefilli borç yıl içinde kapandı. Tek başlangıçtan çıkan sonuçlar genellenmemeli. Bankacılık önceliğiyle ECO-22, kaynak zincirinde ECO-10 sırada.
+
+## ECO-22 · Vadeli kredi piyasası
+
+`src/Sim/Politics/TermCredit.cs`, `src/Sim/Core/CommandHandler.cs` (yalnız term_credit), `src/Sim.Tests/CreditMarketTests.cs`. INT birleştirmesinde siyasi komutları koru. Yeni sözleşme komutunda Value 26 veya 52 haftadır, sıfır eski vadeyi seçer. Choice limited, standard veya extended sırasıyla 1250, 2500 veya 3750 akçe kefalet ister. Boş seçim eski standarttır. Fiyat farkı +1, 0 veya −1 yıllık yüzde puanı, senaryo varsayımıdır. Vakfın sıkı uygulaması ve yerel sınırlar önceliklidir. Kefalet tutarı vade ve bedelle birlikte saklanır. Eski kayıtta 2500 varsayılır. Godot seçimleri henüz bağlanmadı.
+
+Release test filtresi `FullyQualifiedName~Credit|FullyQualifiedName~Financ|FullyQualifiedName~Bill|FullyQualifiedName~Granary|FullyQualifiedName~HarvestComparison` 43/43 geçti. Aynı güven seviyesinde 52 haftalık vakıf bedelleri 675/625/575. Kayıt dönüşü ve temerrütte tek ödeme doğrulandı. Sırada ECO-10.
