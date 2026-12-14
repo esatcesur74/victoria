@@ -63,6 +63,24 @@ public class RegionalRunTests
         Assert.Equal(expected, s.Compact.Concession);
     }
 
+    [Theory]
+    [InlineData(2499, 5000, 0)]
+    [InlineData(3500, 0, 4000)]
+    [InlineData(6000, 0, 0)]
+    public void RegionalTreasuryReservesPayrollBeforeChoosingSettlement(long cash, long deferred, long plan)
+    {
+        var s = SimulationTests.City();
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Week = 5;
+        s.Treasury = cash;
+        s.MissedRemittances = 1;
+        s.DeferredRemittance = 5000;
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Equal(deferred, s.DeferredRemittance);
+        Assert.Equal(plan, s.Remittance.Balance);
+        Assert.Equal(5000, deferred + plan + s.Council.Balance);
+    }
+
     [Fact]
     public void RegionalAdministratorRunsAcrossAnAnnualReviewAndMidQuarterReload()
     {

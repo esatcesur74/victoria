@@ -130,7 +130,20 @@ public sealed class HeadlessPolicy(string name)
 
     private static void ManageRegions(SimState s)
     {
-        ManageWorks(s);
+        // Preserve a season of payroll before committing cash to old remittances or new works.
+        if (s.MissedRemittances > 0 && s.DeferredRemittance > 0)
+        {
+            var reserve = 500 + (long)Math.Ceiling(s.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks)
+                .Sum(b => b.Employment.Values.Sum() * b.Wage / s.CurrencyValue) * 13);
+            var available = s.Treasury - reserve;
+            var deposit = s.Remittance.Deposit(s);
+            if (available >= s.DeferredRemittance)
+                CommandHandler.Execute(s, new("pay_deferred", Value: s.DeferredRemittance));
+            else if (deposit > 0 && available >= deposit * 2)
+                CommandHandler.Execute(s, new("schedule_remittance", Value: deposit));
+        }
+        var solvent = s.DeferredRemittance == 0 && s.Remittance.Balance == 0 && s.PublicArrears < 1;
+        if (solvent) ManageWorks(s);
         foreach (var (id, town) in s.Cities)
         {
             var advance = s.Council.EmergencyOffer(s, id);
@@ -152,7 +165,8 @@ public sealed class HeadlessPolicy(string name)
                 CommandHandler.Execute(s, new("city_grant", id));
             if (s.Week == 0 && id == "bursa") CommandHandler.Execute(s, new("central_share", id, 30));
             if (s.Week == 0 && id == "selanik") CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
-            if (!s.Features.Storage || s.Network.Orders.ContainsKey(id) || s.Treasury < 5000) continue;
+            if (!solvent || !s.Features.Storage || s.Network.Orders.ContainsKey(id) ||
+                s.Treasury < 5000 + s.Policies.AnnualRemittance) continue;
             if (s.Warehouses.Any(w => w.Id == "state_granary"))
             {
                 CommandHandler.Execute(s, new("city_order", id, 500, "buy"));
