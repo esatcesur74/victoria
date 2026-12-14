@@ -111,6 +111,8 @@ public sealed class SimState
     public Politics.FocusTree Focus { get; set; } = new();
     // Disabled for older saves.
     public Politics.Agents Agents { get; set; } = new();
+    // Disabled for older saves and outside Izmir.
+    public Politics.RivalPort Sakiz { get; set; } = new();
     public Politics.Petitions Petitions { get; set; } = new();
     public Politics.Favoritism Favors { get; set; } = new();
     public int NextRelocationWeek { get; set; }
@@ -154,7 +156,7 @@ public sealed class SimState
         if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; }
         s.Petitions.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
         s.Chains.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
-        if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; }
+        if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; s.Sakiz = Politics.RivalPort.Create(s.CityId); }
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }

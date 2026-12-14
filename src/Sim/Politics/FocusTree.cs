@@ -37,6 +37,9 @@ public sealed class FocusTree
         new("liman_levant", "liman", "Levant'ın kapısı", 1200, 52, ["liman_kadirga"], ["liman_venedik", "liman_hollanda"], [],
             [new("trade", 1.07)], O(("tuccarlar", 5), ("frenk_konsolosluklari", 5), ("loncalar", -6), ("ulema", -4)),
             FromYear: 1620, Capstone: true, Stance: O(("amsterdam", 5), ("venice", 5))),
+        // POL-26: İzmir only, outside the three ending branches.
+        new("rakip_sakiz", "rakip", "Sakız tüccarlarını çek", 300, 26, ["liman_iskele"], [], [],
+            [], O(("frenk_konsolosluklari", 2), ("ulema", -2)), Stance: O(("venice", -3))),
     ];
 
     private static readonly Focus[] Iase =

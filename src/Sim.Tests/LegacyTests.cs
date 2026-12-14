@@ -30,7 +30,7 @@ public class LegacyTests
     public void LowReputationDimsTheCapstone()
     {
         var s = With("liman_levant");
-        s.Reputation = 30;
+        s.Reputation = 25;
         var e = Legacy.Decide(s)!;
         Assert.Equal("liman_golge", e.Id);
         Assert.Equal(Legacy.FadedMultiplier, e.Multiplier);

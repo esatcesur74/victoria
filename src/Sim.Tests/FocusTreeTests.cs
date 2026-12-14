@@ -36,7 +36,7 @@ public class FocusTreeTests
     {
         var s = At(1600);
         var tree = s.Focus.All;
-        Assert.Equal(25, tree.Count);
+        Assert.Equal(26, tree.Count);
         Assert.Equal(7, tree.Count(f => f.Branch == "donem" && !f.Capstone && f.ToYear > 0));
         foreach (var branch in new[] { "liman", "iase", "lonca" })
         {

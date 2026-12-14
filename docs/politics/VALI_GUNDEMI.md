@@ -60,8 +60,8 @@ Görev 1700'de veya azille bitince tek bir son seçilir ve puan çarpanı bir ke
 | Durum | Son | Çarpan |
 |---|---|---|
 | Azil | Azledilen vali | ×1.00 |
-| Kol sonu alındı, itibar ≥ 40 | Levant'ın kapısı / İstanbul'un ambarı / Zanaatkârlar şehri | ×1.25 |
-| Kol sonu alındı, itibar < 40 | Aynı son "gölgede" | ×0.90 |
+| Kol sonu alındı, itibar ≥ 30 | Levant'ın kapısı / İstanbul'un ambarı / Zanaatkârlar şehri | ×1.25 |
+| Kol sonu alındı, itibar < 30 | Aynı son "gölgede" | ×0.90 |
 | Kol sonu yok, bir kolda en az 3 odak ve açık önde | İskele valisi / Halkın valisi / Esnafın valisi | ×1.10 |
 | Diğer | Sıradan bir görev | ×1.00 |
 

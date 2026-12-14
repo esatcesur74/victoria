@@ -11,7 +11,7 @@ public static class Legacy
 
     public const double CapstoneMultiplier = 1.25, LeaningMultiplier = 1.10, FadedMultiplier = 0.90;
     public const int LeaningFocuses = 3;
-    public const double FadedReputation = 40;
+    public const double FadedReputation = 30;
 
     private static readonly Dictionary<string, (string Title, string Text, string Leaning, string LeaningText)> Branches = new()
     {
