@@ -25,7 +25,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-17 | Tamam. [Çatışan anlaşmalar](../politics/CATISMA.md). | 7b7aeab |
 | POL-18 | Tamam. [Karşı taraf kararları](../politics/KARSI_TARAF.md). | aa5cee9 |
 | POL-19 | Tamam. [Olay zincirleri](../politics/OLAY_ZINCIRLERI.md). | 1afea57 |
-| POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | bu dalın HEAD'i |
+| POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | 06568e7 |
+| POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -177,3 +178,14 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Ekonomi dalı (4662ddd) ile 7d9aeef birleşik denemesi 393/393 ve regional 5/5 verdi; POL-03 sonrası tekrar denenmeli.
 - Godot arayüzü zümreleri, himayeyi ve kriz seçeneklerini göstermiyor. `LocalCrisis.Options` arayüz için hazır.
 - Ağırlıklar kodda; `data/` altına taşınırsa parmak izi ve `SaveGame` geçişi gerekir.
+
+## POL-21 · Vali Gündemi çekirdeği
+
+- Yeni: `src/Sim/Politics/FocusTree.cs`, `src/Sim.Tests/FocusTreeTests.cs`, `docs/politics/VALI_GUNDEMI.md`.
+- Ortak dosya dokunuşları (INT bilgisine): `SimState.Focus` özelliği ve `Create` içinde `FocusTree.Create(CityId)`; `CommandHandler` `focus` komutu; `GovernanceSystem.Step` içinde `Focus.Step`; `EstateSystem` görüş terimi; `PoliticalLayer.Disable` ağacı kapatır.
+- Kayıt: eski kayıtta `focus` yok, ağaç kapalı. Etkiler `focus:<id>:<n>` kimlikli kalıcı modifier olarak kayıtta durur; tamamlanan liste ikinci uygulamayı engeller.
+- Ağaç şimdilik kodda; INT-05 veri doğrulaması gelince `data/focus/<şehir>.json` dosyasına taşınabilir.
+- Test: `dotnet test src/Sim.Tests -c Release -m:1` 458/458. Bölgesel 5 tohum POL-20 ile aynı.
+- INT-17 için sözleşme: başka şehir seçilince `FocusTree.Create(cityId)` ağaç bulamazsa kapalı kalır; şehir ağacı POL-23'te eklenecek. Arayüz için `Blocker(s, focus)` gerekçe metni verir.
+- Sıradaki: POL-22 sonlar (Vali'nin mirası) ve `politics` raporunda kol seçen bot.
+
