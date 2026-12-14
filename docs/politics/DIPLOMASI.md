@@ -23,3 +23,12 @@ Liman imtiyazı (lonca veya Hollanda) sürerken teklif kabul edilemez: "aynı et
 ## Kayıt ve ölçüm
 
 `SimState.Diplomacy` ve `AmsterdamMarket.LastReceived` yeni alanlar. Eski kayıtta Amsterdam meclisi boş olduğu için teklif gelmez. 381/381 test. Bölgesel koşu `balance.csv` POL-05 ile birebir aynı (bot teklife yanıt vermiyor, teklif düşüyor).
+
+# Nüfuz ve yaptırımlar (POL-07)
+
+- **Taahhüt.** Hollanda ayrıcalığı sürerken İzmir her 13 haftada en az 78 birim pamuk teslim eder (haftada 6).
+- **Nüfuz.** Ortak başına 0–100, başlangıç 50. Tutulan çeyrek +3, bozulan −8. Nüfuz 40'ın altındaysa yeni teklif gelmez.
+- **Yaptırım.** Aynı anlaşmada ikinci ihlal anlaşmayı iptal eder, liman imtiyazını o hafta bitirir ve 26 hafta `route:amsterdam` kapasitesini yarıya indirir (mevcut `Modifier` sistemi). Başka hatlar etkilenmez.
+- **İki tarafın bedeli.** İzmir ihracat kapasitesini kaybeder. Amsterdam daha az pamuk alır; tüccar zümresi yaptırım sürerken −10.
+- **Kaldırılma.** 26 hafta sonunda kendiliğinden biter, ya da 600 akçe tazminatla (`diplomacy`, seçim `compensate`) hemen kalkar ve nüfuz +5 olur.
+- Ölçüm: 386/386 test; bölgesel `balance.csv` POL-06 ile birebir aynı.
