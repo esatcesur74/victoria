@@ -199,6 +199,18 @@ public partial class Main : Control
                     }
                     if (state.Cities["bursa"].CentralShare != 30 || state.Council.Disbursed != 600)
                     { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
+                    foreach (var path in new[] { "Buffer", "BuyPlan/Limit500", "StopOrder", "ReleaseGoods" })
+                    {
+                        var command = market.GetNodeOrNull<Button>(path);
+                        if (command == null || command.Disabled)
+                        { GD.PushError($"Missing supply action {path}"); GetTree().Quit(2); return; }
+                        command.EmitSignal(BaseButton.SignalName.Pressed);
+                        if (path == "BuyPlan/Limit500" && state.Network.Orders["bursa"].Limit != 500)
+                        { GD.PushError("Incorrect order limit"); GetTree().Quit(2); return; }
+                    }
+                    if (!state.Network.Replenish.Contains("raw_silk") || state.Network.Orders.Count != 0 ||
+                        state.Warehouses.Single(w => w.Id == "state_granary").SellOrders["silk_cloth"] != 10)
+                    { GD.PushError("Supply plan failed"); GetTree().Quit(2); return; }
                     selectedCity = "";
                     state = original;
                     Refresh();
@@ -444,6 +456,60 @@ public partial class Main : Control
             trade.Disabled = (buy ? state.Treasury : city.Treasury) < quote.Price;
             trade.TooltipText = trade.Disabled ? "Alıcının hazinesi yetersiz." : "Bedel hemen ödenir. Mal varışta ambara girer.";
             market.AddChild(trade);
+        }
+        if (state.Features.Storage && state.Warehouses.FirstOrDefault(w => w.Id == "state_granary" && w.OwnerId == "state") is { } depot)
+        {
+            Line("İzmir ambarı", 16);
+            double PublicStock(string good) => Math.Max(0, depot.Stock.GetValueOrDefault(good) -
+                depot.ProducerLots.Where(l => l.GoodId == good).Sum(l => l.Quantity));
+            var material = state.Defs.Goods[city.Material].Name;
+            var product = state.Defs.Goods[city.Product].Name;
+            Line($"{material} {PublicStock(city.Material):N1} · {product} {PublicStock(city.Product):N1}");
+            if (city.Material is "wool" or "raw_silk")
+            {
+                var active = state.Network.Replenish.Contains(city.Material);
+                var buffer = Button(active ? "Stok alımını durdur" : $"{material} · 40 birime tamamla",
+                    () => Act(new("city_buffer", target, active ? 0 : 1)));
+                buffer.Name = "Buffer";
+                buffer.TooltipText = "İzmir pazarından haftada en fazla 10 birim alır. Stok azaldığında yeniden başlar.";
+                buffer.Disabled = state.GameOver;
+                market.AddChild(buffer);
+            }
+            var releasing = depot.SellOrders.GetValueOrDefault(city.Product) > 0;
+            var release = Button(releasing ? $"{product} satışını durdur" : $"{product} · Haftada 10 sat",
+                () => Act(new("warehouse_sell", depot.Id, releasing ? 0 : 10, city.Product)));
+            release.Name = "ReleaseGoods";
+            release.Disabled = state.GameOver;
+            release.TooltipText = "Ambar stoklarından İzmir pazarına haftalık satış emri verir.";
+            market.AddChild(release);
+            Line("13 haftalık ikmal", 16);
+            if (state.Network.Orders.TryGetValue(target, out var plan))
+            {
+                Line($"{(plan.ToIzmir ? product : material)} · {plan.Units} birim · {plan.Spent}/{plan.Limit} akçe · {plan.Until - state.Week} hafta");
+                var stop = Button("İkmali durdur", () => Act(new("city_order", target, Choice: "stop")));
+                stop.Name = "StopOrder";
+                stop.Disabled = state.GameOver;
+                market.AddChild(stop);
+            }
+            else
+            {
+                Line("Alıcı 500 akçe yedek tutar. İzmir kendi pazar fiyatının üstünde almaz, altında satmaz.");
+                foreach (var buying in new[] { true, false })
+                {
+                    var row = new HBoxContainer { Name = buying ? "BuyPlan" : "SellPlan" };
+                    market.AddChild(row);
+                    row.AddChild(Text(buying ? $"{product} al" : $"{material} sat", 13));
+                    foreach (var limit in new[] { 500, 1500 })
+                    {
+                        var planButton = Button($"{limit}", () => Act(new("city_order", target, limit, buying ? "buy" : "sell")));
+                        planButton.Name = $"Limit{limit}";
+                        planButton.Disabled = state.GameOver;
+                        planButton.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                        row.AddChild(planButton);
+                    }
+                }
+            }
+            market.AddChild(new HSeparator());
         }
         Line("İzmir’e yerleşim", 16);
         foreach (var district in new[] { "port", "inland" })
