@@ -14,8 +14,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-06 | Tamam. [Diplomasi](../politics/DIPLOMASI.md). | 8c96f1b |
 | POL-07 | Tamam. Nüfuz ve yaptırım (aynı belge). | 605ca09 |
 | POL-08 | Tamam. [Kurumlar](../politics/KURUMLAR.md). | 243f5c7 |
-| POL-09 | Tamam. [Dilekçeler](../politics/DILEKCELER.md). | bu dalın HEAD'i |
-| POL-10 | Sıradaki: zümreler arası ittifaklar. | – |
+| POL-09 | Tamam. [Dilekçeler](../politics/DILEKCELER.md). | c759f53 |
+| POL-10 | Tamam. [İttifaklar](../politics/ITTIFAKLAR.md). | bu dalın HEAD'i |
+| POL-11 | Sıradaki: şehir temsilcisinin hesabı. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -64,17 +65,22 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Ortak dosya bağlantıları: `SimState.Petitions` ve `Create`, `EstateSystem` hedefi, `GovernanceSystem` adımı, `CommandHandler` `petition`.
 - Arayüz ihtiyacı: açık dilekçe listesi ve iki düğme (söz, reddet).
 
-## Değişen yollar (POL-02–09)
+## POL-10 · İttifak
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `docs/politics/`.
+- `EstateAlliance.cs`, `CityCompact.Alliance`: tek istişarelik ittifak, ortaklardan biri 35 altına düşünce dağılır. Güç bir kez sayılır.
+- Arayüz ihtiyacı: istişare panelinde destekleyen/karşı çıkan zümre seçimi.
+
+## Değişen yollar (POL-02–10)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
-  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition` case'leri.
+  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 395/395 (POL-09).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 399/399 (POL-10).
 - `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ve POL-03 ile birebir aynı.
 
 ## Açık riskler
