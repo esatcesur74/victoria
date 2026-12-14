@@ -125,7 +125,7 @@ public sealed class BillBook
     public static long Capacity(SimState s, string lender)
     {
         if (lender is not ("vakif" or "merchant") || s.Bills.Frozen.Any(b => b.Holder == lender)) return 0;
-        var cash = s.Owners.Single(o => o.Id == lender).Cash;
+        var cash = Politics.TermCredit.Investable(s, s.Owners.Single(o => o.Id == lender));
         var exposed = Outstanding(s, lender);
         // One portfolio limit across all routes, including advances already committed.
         return Math.Max(0, checked(cash + exposed) / (lender == "vakif" ? 4 : 2) - exposed);

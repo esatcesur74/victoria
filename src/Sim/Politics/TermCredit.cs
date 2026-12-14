@@ -50,6 +50,14 @@ public sealed class TermCredit
         };
     }
 
+    // Reserve for voluntary commitments only. Trading losses can still exhaust a guarantor.
+    public static long Investable(SimState s, Owner owner)
+    {
+        var held = s.Credit is { Overdue: false } loan && loan.GuarantorId == owner.Id
+            ? Math.Min(GuaranteeLimit, loan.LenderClaim) : 0;
+        return Math.Max(0, owner.Cash - held);
+    }
+
     public bool Funded(SimState s) =>
         s.Owners.Any(o => o.Id == LenderId && o.Cash >= Principal) &&
         s.Owners.Any(o => o.Id == GuarantorId && o.Cash >= GuaranteeLimit);
@@ -65,7 +73,7 @@ public sealed class TermCredit
         s.Treasury = checked(s.Treasury + Principal);
         lender.Cash -= Principal;
         s.Credit = credit;
-        s.Notify($"{lender.Name} hazineye {Principal} akçe verdi. Kefil {guarantor.Name}.");
+        s.Notify($"{lender.Name} hazineye {Principal} akçe verdi. Kefil {guarantor.Name}. Yeni finansman için kullanılabilir nakdi en fazla {GuaranteeLimit} akçe azalır.");
     }
 
     public static void Pay(SimState s)

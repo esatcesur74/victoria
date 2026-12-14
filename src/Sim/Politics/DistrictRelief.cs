@@ -33,7 +33,7 @@ public sealed class DistrictRelief
         if (sponsor == "") return null;
         if ((district == "port" ? PortShortage : InlandShortage) < 4) return "Dört haftalık mahalle talebi gerekiyor.";
         if (s.Bills.Frozen.Any(b => b.Holder == sponsor)) return "Destekçinin alacakları bloke.";
-        if (!s.Owners.Any(o => o.Id == sponsor && o.Cash >= Contribution)) return "Destekçinin nakdi yetersiz.";
+        if (!s.Owners.Any(o => o.Id == sponsor && TermCredit.Investable(s, o) >= Contribution)) return "Destekçinin nakdi yetersiz.";
         return null;
     }
 

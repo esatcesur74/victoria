@@ -107,7 +107,7 @@ public sealed class RevenueBook
             var years = specialist ? 3 : 1;
             if (!s.FreePlay && s.Week + years * 52 > (s.EndYear - s.StartYear) * 52) continue;
             var estimate = annual * years;
-            var budget = specialist ? owner.Cash : owner.Cash / 2;
+            var budget = specialist ? owner.Cash : TermCredit.Investable(s, owner) / 2;
             var advance = Math.Min(budget, (long)Math.Max(3000, estimate * (specialist ? .65 : .85)));
             if (advance >= 3000) yield return new(owner.Id, years * 52, advance, estimate);
         }
