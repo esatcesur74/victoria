@@ -19,6 +19,33 @@ public sealed record CityShipment(string City, string Good, int Quantity, long P
 
 public sealed class CityNetwork
 {
+    public HashSet<string> Replenish { get; set; } = [];
+
+    public void SetBuffer(SimState s, PlayerCommand command)
+    {
+        if (!s.Features.Storage || !s.Features.Trade || s.GameOver || Depot(s) is not { } store ||
+            !s.Cities.TryGetValue(command.Target, out var city) || command.Value is not (0 or 1) ||
+            city.Material is not ("wool" or "raw_silk"))
+            throw new InvalidOperationException("Bu şehir için stok hedefi belirlenemiyor.");
+        if (command.Value == 0) Replenish.Remove(city.Material);
+        else if (store.BuyOrders.GetValueOrDefault(city.Material) > 0 || store.SellOrders.GetValueOrDefault(city.Material) > 0)
+            throw new InvalidOperationException("Önce mevcut ambar emrini kapat.");
+        else Replenish.Add(city.Material);
+    }
+
+    public IEnumerable<KeyValuePair<string, double>> Purchases(Warehouse store)
+    {
+        foreach (var order in store.BuyOrders) yield return order;
+        if (store.Id != "state_granary" || store.OwnerId != "state") yield break;
+        foreach (var good in Replenish.Order(StringComparer.Ordinal))
+        {
+            if (store.BuyOrders.GetValueOrDefault(good) > 0 || store.SellOrders.GetValueOrDefault(good) > 0) continue;
+            var stock = store.Stock.GetValueOrDefault(good) -
+                store.ProducerLots.Where(l => l.GoodId == good).Sum(l => l.Quantity);
+            if (stock < 40) yield return new(good, Math.Min(10, 40 - stock));
+        }
+    }
+
     public Dictionary<string, SupplyOrder> Orders { get; set; } = [];
 
     public void SetOrder(SimState s, PlayerCommand c)

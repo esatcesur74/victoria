@@ -6,6 +6,31 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void ProcurementStopsAtThePublicStockTargetAndHonorsManualOrders()
+    {
+        var s = SimulationTests.City();
+        var w = s.Warehouses.Single(x => x.Id == "state_granary");
+        var system = new Sim.Economy.WarehouseSystem();
+        w.Stock["raw_silk"] = 50;
+        w.ProducerLots.Add(new() { GoodId = "raw_silk", Quantity = 12 });
+        CommandHandler.Execute(s, new("city_buffer", "bursa", 1));
+        system.Step(s);
+        Assert.Equal(2, w.PostedBuys["raw_silk"]);
+        w.Stock["raw_silk"] += 2;
+        system.Step(s);
+        Assert.Equal(0, w.PostedBuys.GetValueOrDefault("raw_silk"));
+        w.Stock["raw_silk"] = 20;
+        w.BuyOrders["raw_silk"] = 3;
+        system.Step(s);
+        Assert.Equal(3, w.PostedBuys["raw_silk"]);
+        w.BuyOrders["raw_silk"] = 0;
+        system.Step(s);
+        Assert.Equal(10, w.PostedBuys["raw_silk"]);
+        CommandHandler.Execute(s, new("city_buffer", "bursa", 0));
+        Assert.Empty(s.Network.Replenish);
+    }
+
+    [Fact]
     public void StandingOrdersHonorLocalPricesCashBufferAndCumulativeBudget()
     {
         var s = SimulationTests.City();

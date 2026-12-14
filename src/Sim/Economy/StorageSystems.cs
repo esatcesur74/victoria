@@ -88,7 +88,7 @@ public sealed class WarehouseSystem : ISimSystem
             var remaining = s.Network.DepotSpace(s, w);
             var owner = s.Owners.First(o => o.Id == w.OwnerId);
             var budget = Math.Max(0, (owner.Type == "state" ? s.Treasury : owner.Cash)-s.ReservedCash.GetValueOrDefault(owner.Id));
-            foreach (var (id, requested) in w.BuyOrders)
+            foreach (var (id, requested) in s.Network.Purchases(w))
             {
                 if (s.Policies.BannedGoods.Contains(id)) continue;
                 var maximumPrice = s.Defs.Goods[id].BasePrice * 1.75;
