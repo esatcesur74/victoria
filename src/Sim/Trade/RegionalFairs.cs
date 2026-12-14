@@ -12,6 +12,32 @@ public sealed record FairOrder(string Buyer, string Seller, string Good, int Tar
 
 public sealed class RegionalFairs
 {
+    public List<FairOrder> Results { get; set; } = [];
+    public Dictionary<string, int> Trust { get; set; } = [];
+
+    public int TransitWeeks(FairOrder order)
+    {
+        var weeks = order.Buyer == "istanbul" ? 2 : 3;
+        return weeks - (Trust.GetValueOrDefault(order.Seller) >= 2 ? 1 : 0);
+    }
+
+    private void Review(SimState s, FairOrder order)
+    {
+        var met = order.Delivered >= order.Target;
+        var delta = met ? 1 : order.Delivered * 2 < order.Target ? -1 : 0;
+        Trust[order.Seller] = Math.Clamp(Trust.GetValueOrDefault(order.Seller) + delta, -2, 3);
+        var buyer = s.Cities[order.Buyer];
+        buyer.Support = Math.Clamp(buyer.Support + 4 * delta, 0, 100);
+        if (s.Features.Politics)
+        {
+            if (delta > 0) Politics.FiscalObligations.Recover(s, 1);
+            if (delta < 0) s.Reputation = Math.Max(0, s.Reputation - 1);
+        }
+        Results.Add(order);
+        if (Results.Count > 8) Results.RemoveAt(0);
+        s.Notify($"{buyer.Name} panayırı · Teslim {order.Delivered}/{order.Target} · İade {order.Budget - order.Spent} akçe");
+    }
+
     public List<FairLoad> InTransit { get; set; } = [];
     public int LastDispatch { get; set; } = -1;
     public int Remaining() => Order is not { } order ? 0 :
@@ -34,7 +60,7 @@ public sealed class RegionalFairs
     {
         if (Order is not { } order || LastDispatch == s.Week || !s.Features.Trade ||
             s.Policies.BannedGoods.Contains(order.Good) || s.Policies.ExportBans.Contains(order.Good)) return;
-        var delay = order.Buyer == "istanbul" ? 2 : 3;
+        var delay = TransitWeeks(order);
         if (s.Week + delay >= order.Deadline) return;
         var goods = s.Cities[order.Seller].Goods[order.Good];
         var funds = order.Budget - order.Spent - InTransit.Sum(x => x.Payment);
@@ -81,6 +107,7 @@ public sealed class RegionalFairs
     {
         if (Order is not { } order || s.Week + 1 < order.Deadline) return;
         s.Cities[order.Buyer].Treasury += order.Budget - order.Spent;
+        Review(s, order);
         Order = null;
     }
 }

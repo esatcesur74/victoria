@@ -7,6 +7,41 @@ namespace Sim.Tests;
 public class FairTests
 {
     [Fact]
+    public void CompletedFairsConserveFundsAndBuildFasterConnections()
+    {
+        var s = SimulationTests.City();
+        var before = s.Cities.Values.Sum(c => c.Treasury);
+        var rep = s.Reputation;
+        for (var i = 0; i < 2; i++)
+        {
+            s.Week = 52 * i;
+            var order = Accept(s);
+            s.Cities[order.Seller].Goods[order.Good].Stock = 100;
+            for (var week = 0; week < 13; week++, s.Week++)
+            {
+                s.Fairs.Deliver(s);
+                s.Fairs.Dispatch(s);
+                s.Fairs.Close(s);
+            }
+            Assert.Equal(30, order.Delivered);
+            Assert.Equal(before, s.Cities.Values.Sum(c => c.Treasury));
+            Assert.Empty(s.Fairs.InTransit);
+        }
+        Assert.Equal(rep + 2, s.Reputation);
+        s = s.Copy();
+        s.Week = 104;
+        Assert.Null(RegionalFairs.Opportunity(s));
+        s.Cities["istanbul"].Treasury += 500;
+        var failed = Accept(s);
+        Assert.Equal(1, s.Fairs.TransitWeeks(failed));
+        s.Week += 12;
+        s.Fairs.Close(s);
+        Assert.Equal(2, s.Fairs.TransitWeeks(failed));
+        Assert.Equal(rep + 1, s.Reputation);
+        Assert.Equal(3, s.Fairs.Results.Count);
+    }
+
+    [Fact]
     public void FairLoadsLockThePriceAndPayOnlyOnArrival()
     {
         var s = SimulationTests.City();
@@ -36,7 +71,7 @@ public class FairTests
 
     private static FairOrder Accept(SimState s)
     {
-        var bid = RegionalFairs.Opportunity(s)!;
+        var bid = Assert.IsType<FairOrder>(RegionalFairs.Opportunity(s));
         CommandHandler.Execute(s, new("fair_accept", bid.Buyer, bid.Budget, bid.Seller));
         return s.Fairs.Order!;
     }
