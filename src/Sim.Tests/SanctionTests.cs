@@ -16,6 +16,7 @@ public class SanctionTests
         var s = SimulationTests.City();
         s.Week = (1612 - s.StartYear) * 52;
         s.Treasury = 5000;
+        s.Diplomacy.Envoys = false; // instant news; envoy travel is covered in EnvoyTests
         for (var i = 0; i < 26 && s.Diplomacy.Offer("amsterdam") is null; i++) Week(s, 0);
         CommandHandler.Execute(s, new("diplomacy", "amsterdam", Choice: "accept"));
         return s;

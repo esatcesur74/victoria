@@ -17,6 +17,10 @@ public sealed class Treaty
     public int Start { get; set; }
     public double QuarterDelivered { get; set; }
     public int Breaches { get; set; }
+    // POL-16: the week the news in flight reaches the other side, and the terms it carries.
+    public int Arrives { get; set; }
+    public string Terms { get; set; } = "";
+    public bool Answer { get; set; }
 }
 
 public sealed class Diplomacy
@@ -39,7 +43,19 @@ public sealed class Diplomacy
     public const double GrainCommitment = 52;
     public static readonly string[] Pitches = ["grain_license"];
 
+    // States in flight (POL-16): travelling (partner's offer on its way to Izmir),
+    // accepting (Izmir's yes on its way back), pitched (Izmir's envoy on the way out),
+    // answering (the partner's answer on its way home).
+    public static readonly string[] InFlight = ["travelling", "accepting", "pitched", "answering"];
+
     public List<Treaty> Treaties { get; set; } = [];
+    // New games only. Older saves keep instant news.
+    public bool Envoys { get; set; }
+
+    // Sailing time for an envoy or a letter, one way. Game-balance assumptions.
+    public static int TravelWeeks(string partner) => partner switch { "venice" => 4, "amsterdam" => 8, _ => 6 };
+    public int Travel(string partner) => Envoys ? TravelWeeks(partner) : 0;
+    public Treaty? Pending(string partner) => Treaties.LastOrDefault(t => t.Partner == partner && InFlight.Contains(t.State));
     public Dictionary<string, int> Influence { get; set; } = [];
     public Dictionary<string, int> SanctionUntil { get; set; } = [];
 
@@ -63,15 +79,23 @@ public sealed class Diplomacy
     };
 
     public bool CanOffer(SimState s, string partner) =>
-        RouteOpen(s, partner) && Offer(partner) is null && Active(partner, s.Week) is null && s.Week >= CooldownUntil.GetValueOrDefault(partner) &&
+        RouteOpen(s, partner) && Offer(partner) is null && Pending(partner) is null && Active(partner, s.Week) is null && s.Week >= CooldownUntil.GetValueOrDefault(partner) &&
         !Sanctioned(partner, s.Week) && InfluenceWith(partner) >= OfferInfluence;
 
     public void Propose(SimState s, string partner, string kind, string terms)
     {
         if (!CanOffer(s, partner)) return;
-        Treaties.Add(new() { Partner = partner, Kind = kind, Offered = s.Week, Deadline = s.Week + ResponseWeeks });
-        s.Notify($"{Name(kind)} teklifi: {terms} {ResponseWeeks} hafta içinde yanıt ver.");
+        var travel = Travel(partner);
+        // Izmir hears nothing until the envoy lands; the response window opens on arrival.
+        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Terms = terms,
+            Arrives = s.Week + travel, Deadline = s.Week + travel + ResponseWeeks, State = travel > 0 ? "travelling" : "offered" };
+        Treaties.Add(treaty);
+        if (travel == 0) Announce(s, treaty);
     }
+
+    private void Announce(SimState s, Treaty t) =>
+        s.Notify($"{Name(t.Kind)} teklifi: {t.Terms} {ResponseWeeks} hafta içinde yanıt ver." +
+                 (Travel(t.Partner) > 0 ? $" Yanıt {Travel(t.Partner)} haftada ulaşır." : ""));
 
     private static bool RouteOpen(SimState s, string partner) =>
         s.Routes.FirstOrDefault(r => r.Id == partner) is { } route && Trade.TradeSystem.IsOpen(s, route);
@@ -102,28 +126,61 @@ public sealed class Diplomacy
         if (!Pitches.Contains(kind)) return "Bu teklif önerilemez.";
         if (!RouteOpen(s, partner)) return "Bu hat kapalı.";
         if (Sanctioned(partner, s.Week)) return "Yaptırım sürerken teklif götürülemez.";
-        if (Offer(partner) is not null || Active(partner, s.Week) is not null) return "Bu tarafla açık bir teklif ya da antlaşma var.";
+        if (Offer(partner) is not null || Pending(partner) is not null || Active(partner, s.Week) is not null) return "Bu tarafla açık bir teklif ya da antlaşma var.";
         if (s.Week < CooldownUntil.GetValueOrDefault(partner)) return "Karşı taraf henüz yeni teklif dinlemiyor.";
         return null;
     }
 
     // Izmir makes the offer; the partner's own estates decide. The same terms can be welcome in
     // one capital and refused in another.
-    public bool Pitch(SimState s, string partner, string kind)
+    // With envoys, the partner decides when the envoy arrives, on its state at that time,
+    // and the answer takes the same time to come home. Returns the treaty in its current state.
+    public Treaty Pitch(SimState s, string partner, string kind)
     {
         if (PitchBlocker(s, partner, kind) is string reason) throw new InvalidOperationException(reason);
-        var score = Weigh(s, partner, kind);
-        if (score <= 0)
-        {
-            CooldownUntil[partner] = s.Week + LapseCooldown;
-            s.Notify($"{partner} {Name(kind)} teklifini reddetti (zümre puanı {score:F1}). {LapseCooldown} hafta yeni teklif dinlemeyecek.");
-            return false;
-        }
-        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Deadline = s.Week };
+        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Deadline = s.Week, State = "pitched", Arrives = s.Week + Travel(partner) };
         Treaties.Add(treaty);
-        Activate(s, treaty);
-        s.Notify($"{partner} {Name(kind)} teklifini kabul etti (zümre puanı {score:F1}). {Term} hafta sürecek.");
-        return true;
+        if (Travel(partner) == 0) { Decide(s, treaty); Conclude(s, treaty, s.Week); }
+        else s.Notify($"{partner} için elçi yola çıktı: {Name(kind)}. Yanıt en erken {2 * Travel(partner)} haftada gelir.");
+        return treaty;
+    }
+
+    private void Decide(SimState s, Treaty t)
+    {
+        var score = Weigh(s, t.Partner, t.Kind);
+        t.Answer = score > 0;
+        t.Terms = $"zümre puanı {score:F1}";
+        t.State = "answering";
+        t.Arrives += Travel(t.Partner);
+    }
+
+    private void Conclude(SimState s, Treaty t, int start)
+    {
+        if (!t.Answer)
+        {
+            t.State = "rejected";
+            CooldownUntil[t.Partner] = start + LapseCooldown;
+            s.Notify($"{t.Partner} {Name(t.Kind)} teklifini reddetti ({t.Terms}). {LapseCooldown} hafta yeni teklif dinlemeyecek.");
+            return;
+        }
+        if (ActivationBlocker(s, t) is string reason) { Lose(s, t, start, reason); return; }
+        Activate(s, t, start);
+        s.Notify($"{t.Partner} {Name(t.Kind)} teklifini kabul etti ({t.Terms}). {Term} hafta sürecek.");
+    }
+
+    // Conditions that must still hold when the news arrives.
+    private static string? ActivationBlocker(SimState s, Treaty t)
+    {
+        if (!RouteOpen(s, t.Partner)) return "hat kapandı";
+        if (t.Kind == "dutch_berth" && s.Week < s.Charter.UntilWeek) return "liman imtiyazı başka bir yere verildi";
+        return null;
+    }
+
+    private void Lose(SimState s, Treaty t, int week, string reason)
+    {
+        t.State = "lost";
+        CooldownUntil[t.Partner] = week + LapseCooldown;
+        s.Notify($"{Name(t.Kind)} yürürlüğe giremedi: {reason}.");
     }
 
     public string? AcceptBlocker(SimState s, string partner)
@@ -152,15 +209,23 @@ public sealed class Diplomacy
             return;
         }
         if (AcceptBlocker(s, partner) is string reason) throw new InvalidOperationException(reason);
-        Activate(s, offer);
+        if (Travel(partner) > 0)
+        {
+            // An answer sent inside the window counts even if it lands after the deadline.
+            offer.State = "accepting";
+            offer.Arrives = s.Week + Travel(partner);
+            s.Notify($"{Name(offer.Kind)} kabul mektubu yola çıktı. {Travel(partner)} hafta sonra yürürlüğe girer.");
+            return;
+        }
+        Activate(s, offer, s.Week);
         s.Notify($"{Name(offer.Kind)} {Term} hafta için kabul edildi.");
     }
 
-    private static void Activate(SimState s, Treaty treaty)
+    private static void Activate(SimState s, Treaty treaty, int start)
     {
         treaty.State = "active";
-        treaty.Start = s.Week;
-        treaty.Until = s.Week + Term;
+        treaty.Start = start;
+        treaty.Until = start + Term;
         if (treaty.Kind == "dutch_berth")
         {
             s.Charter.Policy = "dutch";
@@ -169,6 +234,39 @@ public sealed class Diplomacy
     }
 
     public void Step(SimState s)
+    {
+        Settle(s);
+        Deliver(s);
+    }
+
+    // News in flight lands at the end of its week and takes effect from the next one.
+    // Each state moves forward once, so arrival effects apply exactly once.
+    private void Deliver(SimState s)
+    {
+        var next = s.Week + 1;
+        foreach (var t in Treaties.Where(t => InFlight.Contains(t.State)).ToArray())
+        {
+            if (!RouteOpen(s, t.Partner))
+            {
+                if (t.State == "travelling") { t.State = "lost"; CooldownUntil[t.Partner] = next + LapseCooldown; }
+                else Lose(s, t, next, "hat kapandı, haber ulaşmadı");
+                continue;
+            }
+            if (next < t.Arrives) continue;
+            switch (t.State)
+            {
+                case "travelling": t.State = "offered"; Announce(s, t); break;
+                case "pitched": Decide(s, t); break;
+                case "answering": Conclude(s, t, next); break;
+                case "accepting":
+                    if (ActivationBlocker(s, t) is string reason) Lose(s, t, next, reason);
+                    else { Activate(s, t, next); s.Notify($"{Name(t.Kind)} karşı tarafa ulaştı ve {Term} hafta için yürürlükte."); }
+                    break;
+            }
+        }
+    }
+
+    private void Settle(SimState s)
     {
         foreach (var t in Treaties)
         {

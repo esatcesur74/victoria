@@ -14,6 +14,7 @@ public class VeniceTests
     {
         var s = SimulationTests.City();
         s.Week = (1612 - s.StartYear) * 52;
+        s.Diplomacy.Envoys = false; // instant news; envoy travel is covered in EnvoyTests
         return s;
     }
 
@@ -45,11 +46,11 @@ public class VeniceTests
     {
         var s = At1612();
         s.Diplomacy.Influence["venice"] = 25;
-        Assert.False(s.Diplomacy.Pitch(s, "venice", "grain_license"));
+        Assert.Equal("rejected", s.Diplomacy.Pitch(s, "venice", "grain_license").State);
         var hungry = At1612();
         hungry.Diplomacy.Influence["venice"] = 25;
         hungry.Venice.ShortWeeks = 14;
-        Assert.True(hungry.Diplomacy.Pitch(hungry, "venice", "grain_license"));
+        Assert.Equal("active", hungry.Diplomacy.Pitch(hungry, "venice", "grain_license").State);
     }
 
     [Fact]
