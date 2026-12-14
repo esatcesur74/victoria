@@ -38,7 +38,7 @@ public static class Counterparts
         var since = own.Count == 0 ? int.MaxValue : s.Week - own.Max(t => t.Offered);
         var bound = d.Offer(partner) is not null || d.Pending(partner) is not null || d.Active(partner, s.Week) is not null ||
                     s.Week < d.CooldownUntil.GetValueOrDefault(partner);
-        return new(partner, kind, need, trust, d.InfluenceWith(partner), d.Sanctioned(partner, s.Week), bound, recent, since, support);
+        return new(partner, kind, need, trust, Diplomacy.Standing(s, partner), d.Sanctioned(partner, s.Week), bound, recent, since, support);
     }
 
     // Pure: the same view always gives the same answer.

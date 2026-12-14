@@ -72,6 +72,10 @@ public sealed class Diplomacy
     public Dictionary<string, int> SanctionUntil { get; set; } = [];
 
     public int InfluenceWith(string partner) => Influence.GetValueOrDefault(partner, 50);
+    // POL-24: what the partner weighs in its decisions. The agenda's stance is added here
+    // only, never stored in Influence, so it is counted once and vanishes with the tree.
+    public static int Standing(SimState s, string partner) =>
+        Math.Clamp(s.Diplomacy.InfluenceWith(partner) + s.Focus.Stance(partner), 0, 100);
     public bool Sanctioned(string partner, int week) => week < SanctionUntil.GetValueOrDefault(partner);
     private static string SanctionId(string partner) => $"sanction_{partner}";
 
@@ -95,7 +99,7 @@ public sealed class Diplomacy
 
     public bool CanOffer(SimState s, string partner) =>
         RouteOpen(s, partner) && Offer(partner) is null && Pending(partner) is null && Active(partner, s.Week) is null && s.Week >= CooldownUntil.GetValueOrDefault(partner) &&
-        !Sanctioned(partner, s.Week) && InfluenceWith(partner) >= OfferInfluence;
+        !Sanctioned(partner, s.Week) && Standing(s, partner) >= OfferInfluence;
 
     public void Propose(SimState s, string partner, string kind, string terms)
     {
@@ -186,7 +190,7 @@ public sealed class Diplomacy
 
     private static double Weigh(SimState s, string partner, string kind) => partner switch
     {
-        "venice" => s.Venice.Weigh(kind, s.Diplomacy.InfluenceWith(partner)),
+        "venice" => s.Venice.Weigh(kind, Standing(s, partner)),
         "amsterdam" => s.Dutch.Weigh(kind, s.Amsterdam.Trust),
         _ => -1
     };

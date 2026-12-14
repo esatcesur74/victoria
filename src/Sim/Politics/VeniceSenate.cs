@@ -70,7 +70,7 @@ public sealed class VeniceSenate
         ShortWeeks = LastReceived < GrainNeed ? Math.Min(26, ShortWeeks + 1) : Math.Max(0, ShortWeeks - 1);
         Licensed = s.Diplomacy.Active("venice", s.Week)?.Kind == "grain_license";
         Sanctioning = s.Diplomacy.Sanctioned("venice", s.Week);
-        var influence = s.Diplomacy.InfluenceWith("venice");
+        var influence = Diplomacy.Standing(s, "venice");
         foreach (var (id, member) in Estates.Members)
         {
             var target = Math.Clamp(LocalEstates.Neutral + Estates.Form().Adjust(id, 0, Reaction(id, influence)), 0, 100);

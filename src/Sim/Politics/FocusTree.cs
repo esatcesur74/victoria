@@ -14,9 +14,10 @@ public sealed class FocusTree
         string Id, string Branch, string Title, long Cost, int Weeks,
         string[] After, string[] AnyOf, string[] Excludes,
         Effect[] Effects, Dictionary<string, int> Opinion, double Reputation = 0,
-        int FromYear = 0, bool Capstone = false, int ToYear = 0);
+        int FromYear = 0, bool Capstone = false, int ToYear = 0, Dictionary<string, int>? Stance = null);
 
     public const int CancelCooldown = 13;
+    public const int Friendly = 10, Rival = -10;
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] terms) =>
         terms.ToDictionary(t => t.Estate, t => t.Amount);
@@ -26,16 +27,16 @@ public sealed class FocusTree
         new("liman_iskele", "liman", "İskeleyi genişlet", 400, 26, [], [], [],
             [new("trade", 1.05)], O(("tuccarlar", 3), ("koyluler", -2))),
         new("liman_konsolos", "liman", "Konsoloslara kapı aç", 300, 26, ["liman_iskele"], [], ["lonca_gedik"],
-            [], O(("frenk_konsolosluklari", 6), ("tuccarlar", 3), ("ulema", -4))),
+            [], O(("frenk_konsolosluklari", 6), ("tuccarlar", 3), ("ulema", -4)), Stance: O(("amsterdam", 5), ("venice", 5))),
         new("liman_kadirga", "liman", "Korsana karşı kadırga", 600, 26, ["liman_iskele"], [], [],
             [new("corsair_defense", 1.25)], O(("yeniceri", 3), ("tuccarlar", 2))),
         new("liman_venedik", "liman", "Venedik hattını kolla", 300, 26, ["liman_konsolos"], [], ["liman_hollanda"],
-            [new("route:venice", 1.10), new("route:amsterdam", 0.95)], O(("frenk_konsolosluklari", 2))),
+            [new("route:venice", 1.10), new("route:amsterdam", 0.95)], O(("frenk_konsolosluklari", 2)), Stance: O(("venice", 12), ("amsterdam", -8))),
         new("liman_hollanda", "liman", "Hollanda'ya yaslan", 300, 26, ["liman_konsolos"], [], ["liman_venedik"],
-            [new("route:amsterdam", 1.10), new("route:venice", 0.95)], O(("frenk_konsolosluklari", 2))),
+            [new("route:amsterdam", 1.10), new("route:venice", 0.95)], O(("frenk_konsolosluklari", 2)), Stance: O(("amsterdam", 12), ("venice", -8))),
         new("liman_levant", "liman", "Levant'ın kapısı", 1200, 52, ["liman_kadirga"], ["liman_venedik", "liman_hollanda"], [],
             [new("trade", 1.07)], O(("tuccarlar", 5), ("frenk_konsolosluklari", 5), ("loncalar", -6), ("ulema", -4)),
-            FromYear: 1620, Capstone: true),
+            FromYear: 1620, Capstone: true, Stance: O(("amsterdam", 5), ("venice", 5))),
     ];
 
     private static readonly Focus[] Iase =
@@ -43,7 +44,7 @@ public sealed class FocusTree
         new("iase_ambar", "iase", "Ambar defteri", 300, 13, [], [], [],
             [new("production:flour", 1.05)], O(("koyluler", 3), ("tuccarlar", -2))),
         new("iase_narh", "iase", "Narhı sıkılaştır", 200, 26, ["iase_ambar"], [], [],
-            [], O(("koyluler", 5), ("ulema", 3), ("tuccarlar", -5))),
+            [], O(("koyluler", 5), ("ulema", 3), ("tuccarlar", -5)), Stance: O(("amsterdam", -3), ("venice", -3))),
         new("iase_asevi", "iase", "Vakıf aşevleri", 500, 26, ["iase_ambar"], [], [],
             [], O(("ulema", 5), ("koyluler", 3)), Reputation: 3),
         new("iase_tarla", "iase", "Ova tarlalarını aç", 600, 52, ["iase_ambar"], [], [],
@@ -58,7 +59,7 @@ public sealed class FocusTree
     private static readonly Focus[] Lonca =
     [
         new("lonca_gedik", "lonca", "Gedikleri tanı", 300, 26, [], [], ["liman_konsolos"],
-            [], O(("loncalar", 6), ("tuccarlar", -3))),
+            [], O(("loncalar", 6), ("tuccarlar", -3)), Stance: O(("amsterdam", -4), ("venice", -4))),
         new("lonca_usta", "lonca", "Usta-çırak nizamı", 200, 13, [], [], [],
             [new("production:cloth", 1.05), new("production:cotton_yarn", 1.05)], O(("loncalar", 3))),
         new("lonca_boyahane", "lonca", "Boyahane imtiyazı", 500, 26, ["lonca_usta"], [], [],
@@ -69,7 +70,7 @@ public sealed class FocusTree
             [], O(("loncalar", 4), ("tuccarlar", -3)), Reputation: 2),
         new("lonca_zanaat", "lonca", "Zanaatkârlar şehri", 1200, 52, ["lonca_boyahane", "lonca_ipek", "lonca_esnaf"], [], [],
             [new("production", 1.06)], O(("loncalar", 6), ("frenk_konsolosluklari", -5)),
-            FromYear: 1620, Capstone: true),
+            FromYear: 1620, Capstone: true, Stance: O(("amsterdam", -6), ("venice", -6))),
     ];
 
     // POL-23: open in every city, only inside their (possibly shifted) historical window.
@@ -82,11 +83,11 @@ public sealed class FocusTree
         new("donem_tutun_goz", "donem", "Tütüne göz yum", 100, 13, [], [], ["donem_tutun_sik"],
             [new("production:tobacco", 1.10)], O(("tuccarlar", 4), ("ulema", -6)), FromYear: 1633, ToYear: 1640),
         new("donem_girit", "donem", "Girit ordusuna erzak", 800, 26, [], [], [],
-            [], O(("yeniceri", 4), ("tuccarlar", -2)), Reputation: 6, FromYear: 1645, ToYear: 1669),
+            [], O(("yeniceri", 4), ("tuccarlar", -2)), Reputation: 6, FromYear: 1645, ToYear: 1669, Stance: O(("venice", -15))),
         new("donem_koprulu", "donem", "Köprülü teftişine hazırlan", 500, 26, [], [], [],
             [], O(("tuccarlar", -2), ("loncalar", -2)), Reputation: 4, FromYear: 1656, ToYear: 1676),
         new("donem_viyana", "donem", "Sefer imdadını topla", 1000, 26, [], [], [],
-            [], O(("yeniceri", 4), ("koyluler", -3)), Reputation: 5, FromYear: 1683, ToYear: 1699),
+            [], O(("yeniceri", 4), ("koyluler", -3)), Reputation: 5, FromYear: 1683, ToYear: 1699, Stance: O(("venice", -10))),
         new("donem_malikane", "donem", "Malikâne mukataasına gir", 600, 26, [], [], [],
             [], O(("tuccarlar", 5), ("koyluler", -2)), FromYear: 1695, ToYear: 1700),
     ];
@@ -97,7 +98,7 @@ public sealed class FocusTree
         new("ipek_kozahan", "ipek", "Koza Han'ı düzenle", 400, 26, [], [], [],
             [new("production:silk_cloth", 1.05)], O(("tuccarlar", 3))),
         new("ipek_iran", "ipek", "İran ipeğine yol aç", 500, 26, ["ipek_kozahan"], [], [],
-            [new("route:persia", 1.10)], O(("tuccarlar", 3), ("yeniceri", -2))),
+            [new("route:persia", 1.10)], O(("tuccarlar", 3), ("yeniceri", -2)), Stance: O(("venice", 6))),
         new("ipek_kemha", "ipek", "Kemha tezgâhları", 600, 26, ["ipek_kozahan"], [], [],
             [new("production:silk_cloth", 1.08)], O(("loncalar", 4), ("tuccarlar", -2))),
         new("ipek_sehir", "ipek", "İpek yolunun şehri", 1200, 52, ["ipek_iran", "ipek_kemha"], [], [],
@@ -158,6 +159,13 @@ public sealed class FocusTree
 
     public int Opinion(string estate) =>
         !Enabled ? 0 : Completed.Sum(id => Get(id).Opinion.GetValueOrDefault(estate));
+
+    // POL-24: the agenda's lean towards a foreign partner, from completed focuses only.
+    public int Stance(string partner) =>
+        !Enabled ? 0 : Completed.Sum(id => Get(id).Stance?.GetValueOrDefault(partner) ?? 0);
+
+    public string StanceLabel(string partner) =>
+        Stance(partner) switch { >= Friendly => "dost", <= Rival => "rakip", _ => "tarafsız" };
 
     public bool Blocked(Focus f) =>
         All.Any(o => (Completed.Contains(o.Id) || Active == o.Id) &&
@@ -220,7 +228,11 @@ public sealed class FocusTree
         var f = Get(Active);
         Active = null;
         if (Completed.Contains(f.Id)) return;
+        var before = f.Stance?.Keys.ToDictionary(p => p, StanceLabel) ?? [];
         Completed.Add(f.Id);
+        foreach (var (partner, label) in before)
+            if (StanceLabel(partner) != label)
+                s.Notify($"{(partner == "venice" ? "Venedik" : "Amsterdam")} artık İzmir'e {StanceLabel(partner)} gözüyle bakıyor.");
         foreach (var (e, i) in f.Effects.Select((e, i) => (e, i)))
             s.Modifiers.Add(new() { Id = $"focus:{f.Id}:{i}", Target = e.Target, Multiplier = e.Multiplier, ExpiresWeek = int.MaxValue });
         if (f.Reputation != 0) s.Reputation = Math.Clamp(s.Reputation + f.Reputation, 0, 100);

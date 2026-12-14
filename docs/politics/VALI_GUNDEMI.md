@@ -79,6 +79,25 @@ POL-23'te fark %12.5 (hedef %15). Sonuç birkaç tohumda hazinenin sıfıra inip
 
 **Bulgu (ECO için):** İaşe kolunun ilk sürümündeki genel hasat çarpanı (×1.05 × 1.05) beş tohumun beşinde 1645–1668 arası hazineyi eritip azle yol açtı. Hasat artışı bölgesel politikada gelir yerine kayıp üretiyor; nedeni ekonomi kolunda incelenmeli. Odaklar bu yüzden hasat yerine un ve arpa üretimine bağlandı.
 
+## Diplomatik duruş (POL-24)
+
+Tamamlanan odaklar Amsterdam ve Venedik'in İzmir'e bakışını değiştirir. Duruş toplamı +10 ve üstü **dost**, −10 ve altı **rakip**, arası **tarafsız**. Duruş saklanmaz; `Diplomacy.Standing` = kayıtlı nüfuz + duruş, yalnız karşı tarafın karar verdiği yerlerde (karşı taraf görünümü, Venedik meclisi tartısı, teklif açılabilirliği) okunur. Böylece bir kez sayılır, ağaç kapanınca kendiliğinden düşer. Duruş etiketi değişince oyuncuya bildirim gelir.
+
+| Odak | Amsterdam | Venedik |
+|---|---|---|
+| Konsoloslara kapı aç | +5 | +5 |
+| Venedik hattını kolla | −8 | +12 |
+| Hollanda'ya yaslan | +12 | −8 |
+| Levant'ın kapısı | +5 | +5 |
+| Narhı sıkılaştır | −3 | −3 |
+| Gedikleri tanı | −4 | −4 |
+| Zanaatkârlar şehri | −6 | −6 |
+| İran ipeğine yol aç (Bursa) | – | +6 |
+| Girit ordusuna erzak | – | −15 |
+| Sefer imdadını topla | – | −10 |
+
+Etki: Venedik'le nüfuz 42 iken Girit erzakı onu 27'ye çeker; meclis teklif vermek yerine reddeder (nüfuz < 30). Politics raporunda Lonca botunda Venedik retleri 73'ten 88'e çıktı, İaşe botunda 46'dan 32'ye indi. Kol puanları: Liman 32 054, İaşe 29 333, Lonca 31 922 (%9).
+
 ## Tarih ve varsayım
 
 - Tarihsel dayanak: İzmir 17. yüzyılın başında Sakız'ın yerini alarak Batılı tüccar ve konsoloslar için ana Levant limanı oldu (Goffman 1990); İstanbul'un iaşesi ve narh düzeni Osmanlı şehir yönetiminin temel görevleriydi (İnalcık 1980); gedik ve lonca tekelleri 17. yüzyılda yaygınlaştı.
@@ -86,4 +105,4 @@ POL-23'te fark %12.5 (hedef %15). Sonuç birkaç tohumda hazinenin sıfıra inip
 
 ## Doğrulama
 
-`FocusTreeTests` (8): ağaç bütünlüğü, tek ücret ve tek etki, önkoşul/yıl/hazine, dışlama, tek kol sonu, bırakma, kayıt ortasında devam, eski kayıt ve başka şehir kapalı. `LegacyTests` (6): üç son, gölgede son, eğilim eşiği, tek uygulama, azil ve kapalı ağaç, gündem botu. `FocusTreeTests` POL-23 ile 13: üç şehir kolu, dönem penceresi, alternatif kayma. Tam takım 469/469. Bölgesel 5 tohum `balance.csv` POL-20 ile aynı (bot odak seçmiyor).
+`FocusTreeTests` (8): ağaç bütünlüğü, tek ücret ve tek etki, önkoşul/yıl/hazine, dışlama, tek kol sonu, bırakma, kayıt ortasında devam, eski kayıt ve başka şehir kapalı. `LegacyTests` (6): üç son, gölgede son, eğilim eşiği, tek uygulama, azil ve kapalı ağaç, gündem botu. `FocusTreeTests` POL-23 ile 13: üç şehir kolu, dönem penceresi, alternatif kayma. `DiplomaticStanceTests` (3): iki tarafa tek etki, karar değişimi, kayıt ve kapalı ağaç. Tam takım 472/472. Bölgesel 5 tohum `balance.csv` POL-20 ile aynı (bot odak seçmiyor).
