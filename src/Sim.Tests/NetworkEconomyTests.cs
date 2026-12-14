@@ -6,6 +6,33 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void RegionalMigrationIsQuarterlyConservativeAndAvoidsShortages()
+    {
+        var s = SimulationTests.City();
+        var origin = s.Cities["bursa"];
+        var target = s.Cities["selanik"];
+        origin.Support = 40;
+        target.Support = 80;
+        var total = s.Cities.Values.Sum(c => c.Residents);
+        s.Network.Migrate(s);
+        Assert.Empty(s.Network.Moves);
+        s.Week = 12;
+        target.Shortfall = 1;
+        s.Network.Migrate(s);
+        Assert.Empty(s.Network.Moves);
+        target.Shortfall = 0;
+        s.Week = 25;
+        s.Network.Migrate(s);
+        s = s.Copy();
+        s.Network.Migrate(s);
+        var move = Assert.Single(s.Network.Moves);
+        Assert.Equal("bursa", move.From);
+        Assert.Equal("selanik", move.To);
+        Assert.Equal(total, s.Cities.Values.Sum(c => c.Residents));
+        Assert.Equal(3000 + move.Count, s.Cities["selanik"].Residents);
+    }
+
+    [Fact]
     public void OutboundSilkHonorsOwnershipBansAndTravelTime()
     {
         var s = SimulationTests.City();

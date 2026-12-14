@@ -3,10 +3,39 @@ using Sim.Economy;
 
 namespace Sim.Trade;
 
+public sealed record Migration(int Week, string From, string To, int Count);
+
 public sealed record CityShipment(string City, string Good, int Quantity, long Price, int Arrival, bool ToIzmir);
 
 public sealed class CityNetwork
 {
+    public List<Migration> Moves { get; set; } = [];
+    public int LastMoveWeek { get; set; } = -1;
+
+    public void Migrate(SimState s)
+    {
+        if (!s.Features.Politics || !s.Features.Trade || s.Cities.Count < 2 ||
+            (s.Week + 1) % 13 != 0 || LastMoveWeek == s.Week) return;
+        LastMoveWeek = s.Week;
+        var ranked = s.Cities.OrderBy(pair => pair.Value.Support)
+            .ThenBy(pair => pair.Key, StringComparer.Ordinal).ToArray();
+        var origin = ranked.First();
+        var destination = ranked.Last();
+        var gap = destination.Value.Support - origin.Value.Support;
+        if (gap < 10 || origin.Value.Residents < 100 || destination.Value.Shortfall > 0) return;
+        var people = Math.Min(25, (int)(origin.Value.Residents * .0002 * gap));
+        if (people <= 0) return;
+        origin.Value.Residents -= people;
+        destination.Value.Residents += people;
+        RecordMove(s.Week, origin.Key, destination.Key, people);
+    }
+
+    private void RecordMove(int week, string from, string to, int count)
+    {
+        Moves.Add(new(week, from, to, count));
+        if (Moves.Count > 8) Moves.RemoveAt(0);
+    }
+
     public List<CityShipment> Shipments { get; set; } = [];
 
     private static Warehouse? Depot(SimState s) => s.Warehouses.FirstOrDefault(w =>
