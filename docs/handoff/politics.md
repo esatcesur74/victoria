@@ -12,8 +12,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-04 | Tamam. [Yönetim biçimleri](../politics/YONETIM_BICIMLERI.md). | 55afde4 |
 | POL-05 | Tamam. [Amsterdam naip meclisi](../politics/AMSTERDAM.md). | a1aaee0 |
 | POL-06 | Tamam. [Diplomasi](../politics/DIPLOMASI.md). | 8c96f1b |
-| POL-07 | Tamam. Nüfuz ve yaptırım (aynı belge). | bu dalın HEAD'i |
-| POL-08 | Sıradaki: tarihsel kurumlar. | – |
+| POL-07 | Tamam. Nüfuz ve yaptırım (aynı belge). | 605ca09 |
+| POL-08 | Tamam. [Kurumlar](../politics/KURUMLAR.md). | bu dalın HEAD'i |
+| POL-09 | Sıradaki: mahalle dilekçeleri. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -50,17 +51,23 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - İlgisiz hatların kapasitesi değişmiyor ve yaptırım tam süresinde bitiyor (testler `SanctionTests`).
 - Risk: yaptırım `Modifier` listesinde; ekonomi kolu `route:` çarpanını başka amaçla kullanırsa çarpımsal birleşir.
 
-## Değişen yollar (POL-02–07)
+## POL-08 · Kurumlar
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `docs/politics/`.
+- `Institutions.cs`: avarız vakfı (1620) ve malikâne (1695). Hazırlık, erken benimseme primi ve ulema tepkisi; komut `city_institution`.
+- Senet sicili ve İzmir hazinesi değişmiyor. ECO-27 (bölgesel finans kurumları) aynı `Institution` kaydını kredi kurumları için kullanabilir.
+- Risk: tarihsel yıllar birincil kaynakla doğrulanmadı (belgede ayrı).
+
+## Değişen yollar (POL-02–08)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
-  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy` case'leri.
+  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 386/386 (POL-07).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 390/390 (POL-08).
 - `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ve POL-03 ile birebir aynı.
 
 ## Açık riskler
