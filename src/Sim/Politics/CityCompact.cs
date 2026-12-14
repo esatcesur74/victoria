@@ -70,6 +70,7 @@ public sealed class CityCompact
     };
 
     public string Project { get; set; } = "";
+    public EstateAlliance? Alliance { get; set; }
     public int DecisionWeek { get; set; }
     public int NextProposal { get; set; }
     public string Outcome { get; set; } = "";
@@ -95,7 +96,8 @@ public sealed class CityCompact
         foreach (var (id, estate) in s.Estates)
         {
             var weight = Math.Max(1, estate.Power > 0 ? estate.Power : s.Defs.Estates[id].InstitutionalPower);
-            var position = estate.Satisfaction + Interest(project, id) + PledgeSupport(tax, id);
+            var position = estate.Satisfaction + Interest(project, id) + PledgeSupport(tax, id)
+                + (Alliance?.Project == project ? Alliance.Position(id) : 0);
             support += weight * Math.Clamp(position, 0, 100);
             total += weight;
         }
@@ -129,6 +131,11 @@ public sealed class CityCompact
             Approved = "";
             s.Notify(Outcome);
         }
+        if (Alliance != null && Alliance.Breaks(s))
+        {
+            s.Notify($"{s.Defs.Estates[Alliance.Leader].Name}–{s.Defs.Estates[Alliance.Partner].Name} ittifakı dağıldı.");
+            Alliance = null;
+        }
         if (Project == "" || s.Week + 1 < DecisionWeek) return;
         var score = Support(s, Project);
         if (score >= 60)
@@ -140,5 +147,6 @@ public sealed class CityCompact
         Outcome = $"{Name(Project)} · Destek {score:F1}/100 · {(Approved == "" ? "Ertelendi" : "Kabul edildi")}";
         s.Notify(Outcome);
         Project = "";
+        Alliance = null;
     }
 }

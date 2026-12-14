@@ -88,6 +88,7 @@ public static class CommandHandler
                 if (!s.Cities.TryGetValue(c.Target, out var host)) throw new InvalidOperationException("Şehir bulunamadı.");
                 Institution.Get(c.Choice).Adopt(s, host);
                 break;
+            case "estate_alliance": EstateAlliance.Broker(s, c.Target, c.Choice); break;
             case "petition": s.Petitions.Answer(s, c.Target, c.Choice); break;
             case "city_crisis":
                 if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
