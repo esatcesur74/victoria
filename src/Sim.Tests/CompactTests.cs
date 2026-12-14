@@ -117,6 +117,39 @@ public class CompactTests
         Assert.Null(s.Credit);
     }
 
+    [Fact]
+    public void PoliticalInfluenceTracksExposedCapitalAndEndsAtExpiry()
+    {
+        var s = Approved("caravan");
+        var system = new Sim.Politics.EstateSystem();
+        system.Step(s);
+        var baseline = s.Estates["tuccarlar"].Power;
+        CommandHandler.Execute(s, new("compact_build", "caravan", Choice: "merchant"));
+        var share = Assert.Single(s.Compact.Shares);
+        system.Step(s);
+        Assert.Equal(baseline + 120, s.Estates["tuccarlar"].Power, 6);
+        share.Paid = 600;
+        system.Step(s);
+        Assert.Equal(baseline + 60, s.Estates["tuccarlar"].Power, 6);
+        s.Week = share.Expires - 1;
+        s.Compact.Review(s);
+        Assert.True(share.Closed);
+        s.Week++;
+        system.Step(s);
+        Assert.Equal(baseline, s.Estates["tuccarlar"].Power, 6);
+    }
+
+    [Fact]
+    public void UnfinishablePartnershipRequiresFreePlay()
+    {
+        var s = Approved("grain");
+        s.Week = (s.EndYear - s.StartYear) * 52 - 116;
+        s.Compact.ApprovalUntil = s.Week + 13;
+        Assert.Null(Sim.Politics.WorksShare.Offer(s));
+        s.FreePlay = true;
+        Assert.NotNull(Sim.Politics.WorksShare.Offer(s));
+    }
+
     private static SimState Approved(string id)
     {
         var s = SimulationTests.City();

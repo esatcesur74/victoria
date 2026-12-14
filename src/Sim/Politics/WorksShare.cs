@@ -13,8 +13,24 @@ public sealed class WorksShare
     public int Capital { get; init; }
     public int Limit { get; init; }
     public double Paid { get; set; }
+    public bool Closed { get; set; }
 
-    public bool Reserved(int week) => week < Expires && Paid < Limit;
+    public double Influence(int week, string estate)
+    {
+        if (!Reserved(week) || estate != (Partner == "vakif" ? "ulema" : "tuccarlar")) return 0;
+        return Math.Max(0, Capital - Paid) / 10;
+    }
+
+    public void CloseWeek(SimState s)
+    {
+        if (Closed || Reserved(s.Week + 1)) return;
+        Closed = true;
+        var result = Paid - Capital;
+        var owner = s.Owners.Single(o => o.Id == Partner);
+        s.Notify($"{CityCompact.Name(Project)} · {owner.Name} ortaklığı sona erdi. Net sonuç {result:+0.##;-0.##;0} akçe.");
+    }
+
+    public bool Reserved(int week) => !Closed && week < Expires && Paid < Limit;
 
     public static WorksShare? Offer(SimState s)
     {
@@ -29,6 +45,7 @@ public sealed class WorksShare
             !s.Owners.Any(o => o.Id == partner && o.Cash >= capital) ||
             s.CreditHistory.Standing(partner) < 40) return null;
         var opens = s.Week + CityCompact.Duration(id);
+        if (!s.FreePlay && opens + 104 > (s.EndYear - s.StartYear) * 52) return null;
         return new() { Project = id, Partner = partner, Tax = tax, Capital = capital,
             Limit = capital * 115 / 100, Opens = opens, Expires = opens + 104 };
     }

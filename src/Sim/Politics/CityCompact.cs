@@ -109,6 +109,7 @@ public sealed class CityCompact
 
     public void Review(SimState s)
     {
+        foreach (var share in Shares) share.CloseWeek(s);
         if (Building != "" && s.Week + 1 >= FinishWeek)
         {
             Built.Add(Building);
