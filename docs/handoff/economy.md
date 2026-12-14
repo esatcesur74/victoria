@@ -111,3 +111,9 @@ Release filtresi ApprenticePayroll, Training, GuildGate, District, Workforce, Wa
 src/Sim/Population/Districts.cs src/Sim/Population/PopulationSystem.cs src/Sim.Tests/HousingTests.cs
 
 Release filtresi Housing, District, BreadDistribution, Migration, Population. İzmir'de 13 hafta düşük memnuniyette olan bir grup çeyrek sonunda tüm çalışanlarına yerel iş ve herkese konut varsa daha düşük kira endeksine taşınabilir. Kira doluluk endeksidir, haneden ikinci kez para çekilmez. Mevcut nüfus grubu adres değiştirir. Senaryo varsayımı liman, balıkçı, halat ve yelken işleri kıyıda. Sırada ECO-15.
+
+## ECO-15 · 49/49 geçti. Altı tekstil tarifinde yarım girdi, istihdam ve fiyat etkisi sınandı.
+
+src/Sim/Economy/Textiles.cs src/Sim/Economy/ProductionSystem.cs src/Sim.Tests/TextileSupplyTests.cs
+
+Release filtresi Textile, Production, ApprenticePayroll, PathPolicy, Settlement. Textiles.Consume her malı en kıt girdi oranında çeker, kalan stok gelecek haftaya kalır. Sipariş planlanan kapasitede, ücret gerçekleşen vardiyada. Eski stoksuz atölyeler ilk hafta girdi siparişi verir. POL-27 için kontrollü tek tezgâh 80 iplikten 70 bez sattı. Fiyat üst sınırında 70 × 525 = 36.750 brüt akçe, çift tahsilat yok. 300 taban fiyatı docs/BALANCE_PATHS.md içindeki geçici kalibrasyondur. Tohum 4 birleşik karşılaştırması INT sırasında tekrarlanmalı. Sırada ECO-16.

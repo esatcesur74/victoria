@@ -62,24 +62,30 @@ public static class Textiles
         return slot == null ? new("", cost, "Uygun boş arazi yok.") : new(slot.Id, cost, null);
     }
 
-    public static bool UsesStock(Building b) => b.MethodId is "cotton_spinner_method" or "weaver_method";
+    public static bool UsesStock(Building b) => b.MethodId is "cotton_spinner_method" or "weaver_method"
+        or "wool_spinner_method" or "aba_weaver_method" or "silk_workshop_method" or "carpet_weaver_method";
 
-    // Spinning and weaving each use one material. Purchases settle after production.
+    // Match inputs before taking any stock. Purchases settle after production.
     public static double Consume(SimState s, Building b, double scale)
     {
         var recipe = s.Defs.Methods[b.MethodId];
-        var (id, quantity) = recipe.Inputs.Single();
-        if (scale <= 0 || s.Policies.BannedGoods.Contains(id) ||
+        if (scale <= 0 || recipe.Inputs.Keys.Any(s.Policies.BannedGoods.Contains) ||
             recipe.Outputs.Keys.Any(g => s.Policies.BannedGoods.Contains(g) || s.Year < s.Defs.Goods[g].AvailableFrom))
             return 0;
-        var required = quantity * scale * MaterialFactor(s, b.DefId);
-        var held = b.Materials.GetValueOrDefault(id);
-        var used = Math.Min(held, required);
-        b.Materials[id] = held - used;
-        var order = Math.Max(0, required - b.Materials[id]);
-        b.Inputs[id] = order;
-        s.Market[id].Buy += order;
-        return used / required;
+        var factor = scale * MaterialFactor(s, b.DefId);
+        var fraction = 1d;
+        foreach (var (id, quantity) in recipe.Inputs)
+            fraction = Math.Min(fraction, b.Materials.GetValueOrDefault(id) / (quantity * factor));
+
+        foreach (var (id, quantity) in recipe.Inputs)
+        {
+            var required = quantity * factor;
+            b.Materials[id] = Math.Max(0, b.Materials.GetValueOrDefault(id) - required * fraction);
+            var order = Math.Max(0, required - b.Materials[id]);
+            b.Inputs[id] = order;
+            s.Market[id].Buy += order;
+        }
+        return fraction;
     }
 
     public static void Receive(SimState s, Building b)

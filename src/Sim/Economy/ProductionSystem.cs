@@ -30,6 +30,12 @@ public sealed class ProductionSystem : ISimSystem
             if (Textiles.UsesStock(b))
             {
                 shortage = Textiles.Consume(s, b, scale);
+                // Keep orders at planned capacity. Pay only the shifts actually worked.
+                if (shortage < 1)
+                {
+                    b.Occupancy *= shortage;
+                    foreach (var job in b.Employment.Keys.ToArray()) b.Employment[job] *= shortage;
+                }
                 if (shortage <= 0) continue;
             }
             else
