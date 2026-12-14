@@ -17,7 +17,7 @@ static int Run(string[] args)
 {
     if (args.Length == 0 || args[0] is "help" or "--help")
     {
-        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
+        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler|regional --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
         return 0;
     }
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");

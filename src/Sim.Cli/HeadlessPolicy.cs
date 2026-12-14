@@ -5,7 +5,7 @@ namespace Sim.Cli;
 /// <summary>A repeatable administrator for balance runs, using only player commands.</summary>
 public sealed class HeadlessPolicy(string name)
 {
-    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler"];
+    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional"];
     private bool Managed => name != "baseline";
 
     public void Initialize(SimState s)
@@ -64,6 +64,7 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s,new("permit",a.Id,Choice:approve?"approve":"reject"));
         }
         if (!Managed) return;
+        if (name == "regional" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
         if (s.Week % 13 == 0 && name != "caretaker")
         {
             if (name == "grain")
@@ -96,6 +97,34 @@ public sealed class HeadlessPolicy(string name)
             var weeks=harvests.Min(h=>{var until=(h-s.WeekOfYear+52)%52;return until==0?52:until;});
             var release=stock/Math.Max(1,weeks);
             CommandHandler.Execute(s,new("warehouse_sell",warehouse.Id,release,id));
+        }
+    }
+
+    private static void ManageRegions(SimState s)
+    {
+        foreach (var (id, town) in s.Cities)
+        {
+            if (town.PetitionDeadline > s.Week)
+                CommandHandler.Execute(s, new("city_concede", id));
+            if (town.Arrears > 0 && town.Treasury > 0)
+                CommandHandler.Execute(s, new("city_repay", id));
+        }
+        if (s.Week % 13 != 0) return;
+        if (s.Fairs.Order == null && Trade.RegionalFairs.Opportunity(s) is { } bid &&
+            s.Cities[bid.Seller].Goods[bid.Good].Stock >= bid.Target)
+            CommandHandler.Execute(s, new("fair_accept", bid.Buyer, bid.Budget, bid.Seller));
+        foreach (var (id, town) in s.Cities.OrderByDescending(x => x.Value.Shortfall).ThenBy(x => x.Key, StringComparer.Ordinal))
+        {
+            if (s.Council.GrantBlocker(s, id) == null)
+                CommandHandler.Execute(s, new("city_grant", id));
+            if (s.Week == 0 && id == "bursa") CommandHandler.Execute(s, new("central_share", id, 30));
+            if (s.Week == 0 && id == "selanik") CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            if (!s.Features.Storage || s.Network.Orders.ContainsKey(id) || s.Treasury < 5000) continue;
+            if (s.Warehouses.Any(w => w.Id == "state_granary"))
+            {
+                CommandHandler.Execute(s, new("city_order", id, 500, "buy"));
+                CommandHandler.Execute(s, new("warehouse_sell", "state_granary", 10, town.Product));
+            }
         }
     }
 
