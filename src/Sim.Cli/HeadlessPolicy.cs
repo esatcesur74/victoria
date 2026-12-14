@@ -100,10 +100,39 @@ public sealed class HeadlessPolicy(string name)
         }
     }
 
+    private static void ManageWorks(SimState s)
+    {
+        if (!s.Features.Investment || !s.Features.Storage || s.CityId != "izmir_1600") return;
+        var works = s.Compact;
+        if (works.Approved != "")
+        {
+            var partner = Politics.WorksShare.Offer(s);
+            var cost = Politics.CityCompact.Cost(works.Approved) - (partner?.Capital ?? 0);
+            if (s.Treasury >= cost + 5000)
+                CommandHandler.Execute(s, new("compact_build", works.Approved, Choice: partner?.Partner ?? ""));
+            return;
+        }
+        if (works.Project != "")
+        {
+            var tax = works.Project == "grain" ? "tithe" : "customs";
+            if (works.DecisionWeek == s.Week + 1 && s.Week >= works.ConcessionUntil &&
+                works.Support(s, works.Project) is >= 52 and < 60 && !s.TaxFarms.Any(f => f.Tax == tax))
+                CommandHandler.Execute(s, new("compact_pledge", tax));
+            return;
+        }
+        if (s.Week % 52 != 0 || works.Building != "" || s.Week < works.NextProposal || s.Treasury < 7500) return;
+        var next = new[] { "grain", "caravan" }.Where(id => !works.Built.Contains(id))
+            .OrderByDescending(id => works.Support(s, id)).FirstOrDefault();
+        if (next != null) CommandHandler.Execute(s, new("compact", next));
+    }
+
     private static void ManageRegions(SimState s)
     {
+        ManageWorks(s);
         foreach (var (id, town) in s.Cities)
         {
+            var advance = s.Council.EmergencyOffer(s, id);
+            if (advance > 0) CommandHandler.Execute(s, new("city_advance", id, advance));
             if (town.PetitionDeadline > s.Week)
                 CommandHandler.Execute(s, new("city_concede", id));
             if (town.Arrears > 0 && town.Treasury > 0)
@@ -115,6 +144,8 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s, new("fair_accept", bid.Buyer, bid.Budget, bid.Seller));
         foreach (var (id, town) in s.Cities.OrderByDescending(x => x.Value.Shortfall).ThenBy(x => x.Key, StringComparer.Ordinal))
         {
+            if (s.Council.RoadBlocker(s, id) == null && town.Treasury >= Politics.ProvincialCouncil.RoadMatch + town.LastServiceCost * 13)
+                CommandHandler.Execute(s, new("city_road", id));
             if (s.Council.GrantBlocker(s, id) == null)
                 CommandHandler.Execute(s, new("city_grant", id));
             if (s.Week == 0 && id == "bursa") CommandHandler.Execute(s, new("central_share", id, 30));

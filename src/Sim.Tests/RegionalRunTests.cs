@@ -21,6 +21,28 @@ public class RegionalRunTests
     }
 
     [Fact]
+    public void RegionalAdministratorCanFundAConsentedProjectAndPrioritizesServices()
+    {
+        var s = SimulationTests.City();
+        var policy = new HeadlessPolicy("regional");
+        var town = s.Cities["bursa"];
+        s.Council.Credit("istanbul", 5000);
+        town.ServiceDebt = 500;
+        s.Treasury = 20000;
+        policy.BeforeWeek(s);
+        Assert.Equal(0, town.ServiceDebt);
+        Assert.True(town.AdvanceDue > 0);
+        Assert.NotEmpty(s.Compact.Project);
+        foreach (var estate in s.Estates.Values) estate.Satisfaction = 80;
+        s.Week = 3;
+        s.Compact.Review(s);
+        s.Week++;
+        policy.BeforeWeek(s);
+        Assert.NotEmpty(s.Compact.Building);
+        Assert.Single(s.Compact.Shares);
+    }
+
+    [Fact]
     public void RegionalAdministratorRunsAcrossAnAnnualReviewAndMidQuarterReload()
     {
         var s = SimState.Create(SimulationTests.Data(), 1);
