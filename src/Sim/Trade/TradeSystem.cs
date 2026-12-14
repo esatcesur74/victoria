@@ -4,7 +4,7 @@ namespace Sim.Trade;
 
 public sealed class TradeSystem : ISimSystem
 {
-    public static double CustomsRate(SimState s, TradeRoute route) => s.Defs.Millets[route.Millet].CustomsRateOverride ?? s.Policies.CustomsRate;
+    public static double CustomsRate(SimState s, TradeRoute route) => s.Defs.Millets[route.Millet].CustomsRateOverride ?? s.Compact.Customs(s);
     public static double Volume(double capacity,double external,double local,double freight,double customs)
     {
         if(capacity<=0||local<=0)return 0;

@@ -95,7 +95,7 @@ public sealed class RevenueBook
     public IEnumerable<RevenueBid> Bids(SimState s, string tax)
     {
         if (!s.Features.Politics || s.GameOver || tax is not ("customs" or "guild" or "tithe")
-            || s.TaxFarms.Any(f => f.Tax == tax)) yield break;
+            || s.Compact.Active(s.Week, tax) || s.TaxFarms.Any(f => f.Tax == tax)) yield break;
         // Leave unobserved weeks at zero instead of extrapolating a single harvest.
         var annual = LastYear(tax);
         foreach (var owner in s.Owners.OrderBy(o => o.Id, StringComparer.Ordinal))

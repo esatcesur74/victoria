@@ -46,7 +46,7 @@ public sealed class HarvestSystem : ISimSystem
             {
                 if (s.Policies.BannedGoods.Contains(id)) continue;
                 var amount = qty * b.Level * b.Occupancy * d.HarvestMultiplier * s.Multiplier("harvest") * s.Multiplier($"harvest:{id}");
-                var tithe = s.Features.Politics ? amount * s.Policies.TitheRate : 0;
+                var tithe = s.Features.Politics ? amount * s.Compact.Tithe(s) : 0;
                 s.TaxIncome["tithe"] = s.TaxIncome.GetValueOrDefault("tithe") + tithe * s.Market[id].Price;
                 amount -= tithe;
                 foreach (var w in s.Warehouses.OrderBy(w => w.OwnerId == b.OwnerId ? 0 : 1))

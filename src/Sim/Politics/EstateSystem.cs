@@ -44,11 +44,11 @@ public sealed class EstateSystem : ISimSystem
         "price_caps" => s.Policies.PriceCaps.Count > 0,
         "free_exports" => s.Policies.ExportBans.Count == 0,
         "export_bans" => s.Policies.ExportBans.Count > 0,
-        "low_customs" => s.Policies.CustomsRate <= .05,
+        "low_customs" => s.Compact.Customs(s) <= .05,
         "guild_protection" => s.Flags.Contains("guild_protection"),
         "guild_competition" => s.Flags.Contains("guild_competition"),
         "coffee_trade" => s.Market.TryGetValue("coffeehouse", out var m) && m.Sell > 0,
-        "high_tithe" => s.Policies.TitheRate > .15,
+        "high_tithe" => s.Compact.Tithe(s) > .15,
         _ => s.Flags.Contains(id)
     };
 }

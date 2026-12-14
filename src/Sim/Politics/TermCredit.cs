@@ -30,7 +30,7 @@ public sealed class TermCredit
         return estate switch
         {
             "ulema" when s.Enforcement["para_vakfi_faiz"] == "lax" => 12,
-            "tuccarlar" when s.Policies.CustomsRate > .05 || s.Policies.ExportBans.Count > 0 => 12,
+            "tuccarlar" when s.Compact.Customs(s) > .05 || s.Policies.ExportBans.Count > 0 => 12,
             _ => 0
         };
     }

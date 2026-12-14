@@ -6,6 +6,31 @@ namespace Sim.Tests;
 public class CompactTests
 {
     [Theory]
+    [InlineData("tithe", "koyluler")]
+    [InlineData("customs", "tuccarlar")]
+    public void PledgesApplyForOneYearEvenAfterTheConsultationEnds(string tax, string bloc)
+    {
+        var s = SimulationTests.City();
+        s.Estates[bloc].Power = 100000;
+        CommandHandler.Execute(s, new("compact", "grain"));
+        var before = s.Compact.Support(s, "grain");
+        CommandHandler.Execute(s, new("compact_pledge", tax));
+        Assert.True(s.Compact.Support(s, "grain") > before);
+        Assert.Empty(s.Revenue.Bids(s, tax));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("compact_pledge", "customs")));
+        s.Week = 3;
+        s.Compact.Review(s);
+        s = s.Copy();
+        s.Week = 51;
+        Assert.Equal(tax == "tithe" ? .05 : .1, s.Compact.Tithe(s));
+        Assert.Equal(tax == "customs" ? .03 : .05, s.Compact.Customs(s));
+        s.Week++;
+        Assert.Equal(.1, s.Compact.Tithe(s));
+        Assert.Equal(.05, s.Compact.Customs(s));
+        Assert.NotEmpty(s.Revenue.Bids(s, tax));
+    }
+
+    [Theory]
     [InlineData("grain", "koyluler", true)]
     [InlineData("caravan", "koyluler", false)]
     [InlineData("grain", "tuccarlar", false)]

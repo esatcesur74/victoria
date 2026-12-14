@@ -5,6 +5,28 @@ namespace Sim.Politics;
 // Informal support for a public work, not an elected assembly.
 public sealed class CityCompact
 {
+    public string Concession { get; set; } = "";
+    public int ConcessionUntil { get; set; }
+
+    public bool Active(int week, string tax) => week < ConcessionUntil && Concession == tax;
+    public double Tithe(SimState s) => Active(s.Week, "tithe") ? Math.Min(.05, s.Policies.TitheRate) : s.Policies.TitheRate;
+    public double Customs(SimState s) => Active(s.Week, "customs") ? Math.Min(.03, s.Policies.CustomsRate) : s.Policies.CustomsRate;
+
+    public void Pledge(SimState s, string tax)
+    {
+        if (s.GameOver || !s.Features.Politics || Project == "" || s.Week >= DecisionWeek ||
+            s.Week < ConcessionUntil || tax is not ("tithe" or "customs") ||
+            (tax == "customs" && !s.Features.Trade) || s.TaxFarms.Any(f => f.Tax == tax))
+            throw new InvalidOperationException("Bu vergi için taahhüt verilemiyor.");
+        Concession = tax;
+        ConcessionUntil = s.Week + 52;
+        s.Notify("Vergi taahhüdü bir yıl geçerli. Proje ertelense de söz tutulacak.");
+    }
+
+    private double PledgeSupport(SimState s, string id) =>
+        Active(s.Week, "tithe") && id is "koyluler" or "loncalar" ? 15 :
+        Active(s.Week, "customs") && id is "tuccarlar" or "frenk_konsolosluklari" ? 15 : 0;
+
     public string Project { get; set; } = "";
     public int DecisionWeek { get; set; }
     public int NextProposal { get; set; }
@@ -30,7 +52,7 @@ public sealed class CityCompact
         foreach (var (id, estate) in s.Estates)
         {
             var weight = Math.Max(1, estate.Power > 0 ? estate.Power : s.Defs.Estates[id].InstitutionalPower);
-            var position = estate.Satisfaction + Interest(project, id);
+            var position = estate.Satisfaction + Interest(project, id) + PledgeSupport(s, id);
             support += weight * Math.Clamp(position, 0, 100);
             total += weight;
         }
