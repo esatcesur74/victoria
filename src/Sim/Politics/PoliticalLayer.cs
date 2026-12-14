@@ -19,8 +19,9 @@ public static class PoliticalLayer
         s.Focus = new();
         s.Agents = new();
         s.Sakiz = new();
+        s.Pledge = new();
     }
 
     public static bool Enabled(SimState s) =>
-        s.Petitions.Enabled || s.Chains.Enabled || s.Focus.Enabled || s.Agents.Enabled || s.Sakiz.Enabled || s.Dutch.Estates != null || s.Cities.Values.Any(c => c.Estates != null);
+        s.Petitions.Enabled || s.Chains.Enabled || s.Focus.Enabled || s.Agents.Enabled || s.Sakiz.Enabled || s.Pledge.Enabled || s.Dutch.Estates != null || s.Cities.Values.Any(c => c.Estates != null);
 }
