@@ -33,7 +33,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-11 | Dalda | Teslim maliyeti | Aynı ürün için girdi, ücret, vergi, navlun ve aracı payını iki şehirde uzlaştır. Coğrafya avantajını tek kez uygula. | e6cf14b9af13 | Release 393/393 geçti. Aynı ürün için iki rotada tahmini marj 360 ve 320. Yol iyileşince fark sıfırlandı. |
 | ECO-12 | Dalda | Mevsimsel üretim | Hasat, stok kaybı ve kıtlıkta üreticinin alternatif ürün seçimini ölç. Negatif stoğu engelle. | 8ab3bc05cb03 | Hasat ve stok testleri 26/26 geçti. Kıtlıkta çeyrek tarla ayrıldı. |
 | ECO-13 | Dalda | İşgücü ve çıraklık | Eğitim süresi, usta maliyeti ve işgücü açığının üretim etkisini sınayıp aynı işçiyi iki kez sayma. | f0f2cfd15c73 | Çıraklık, işgücü ve ücret testleri 27/27 geçti. |
-| ECO-14 | Açık | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | — | — |
+| ECO-14 | Sürüyor | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | f0f2cfd15c73 | Konut doluluğu, kira ve mesleki iş talebiyle gönüllü mahalle taşınması ölçülüyor. |
 | ECO-15 | Açık | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | — | — |
 | ECO-16 | Açık | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | — | — |
 | ECO-17 | Açık | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | — | — |
