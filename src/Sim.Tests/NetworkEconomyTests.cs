@@ -6,6 +6,29 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void OutboundSilkHonorsOwnershipBansAndTravelTime()
+    {
+        var s = SimulationTests.City();
+        var w = s.Warehouses.Single(x => x.Id == "state_granary");
+        w.Stock["raw_silk"] = 50;
+        w.ProducerLots.Add(new() { GoodId = "raw_silk", Quantity = 38 });
+        var bursa = s.Cities["bursa"];
+        var cash = s.Treasury + bursa.Treasury;
+        s.Policies.ExportBans.Add("raw_silk");
+        Assert.Null(s.Network.Quote(s, "bursa", false));
+        s.Policies.ExportBans.Clear();
+        var order = new PlayerCommand("city_trade", "bursa", 360, "sell");
+        CommandHandler.Execute(s, order);
+        Assert.Equal(38, w.Stock["raw_silk"]);
+        Assert.Equal(cash, s.Treasury + bursa.Treasury);
+        Assert.Equal(60, bursa.Goods["raw_silk"].Stock);
+        s.Week = 2;
+        s.Network.Arrive(s);
+        Assert.Equal(72, bursa.Goods["raw_silk"].Stock);
+        Assert.Equal(12, s.TotalTradeVolume);
+    }
+
+    [Fact]
     public void ImportsPayOnceAndWaitForSpaceAfterArrival()
     {
         var s = SimulationTests.City();
