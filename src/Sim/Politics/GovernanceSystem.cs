@@ -18,6 +18,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Venice.Step(s);
         s.Chains.Step(s);
         s.Focus.Step(s);
+        s.Agents.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

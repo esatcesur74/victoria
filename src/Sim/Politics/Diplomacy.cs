@@ -75,7 +75,7 @@ public sealed class Diplomacy
     // POL-24: what the partner weighs in its decisions. The agenda's stance is added here
     // only, never stored in Influence, so it is counted once and vanishes with the tree.
     public static int Standing(SimState s, string partner) =>
-        Math.Clamp(s.Diplomacy.InfluenceWith(partner) + s.Focus.Stance(partner), 0, 100);
+        Math.Clamp(s.Diplomacy.InfluenceWith(partner) + s.Focus.Stance(partner) + s.Agents.Stance(partner), 0, 100);
     public bool Sanctioned(string partner, int week) => week < SanctionUntil.GetValueOrDefault(partner);
     private static string SanctionId(string partner) => $"sanction_{partner}";
 

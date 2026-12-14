@@ -19,6 +19,7 @@ public sealed class EstateSystem : ISimSystem
             target += s.Chains.Opinion(s.Week, id);
             target += s.Compact.Opinion(id);
             target += s.Focus.Opinion(id);
+            target += s.Agents.Opinion(s.Week, id);
             if (s.Credit is { } credit)
             {
                 estate.Power += credit.Influence(id);
