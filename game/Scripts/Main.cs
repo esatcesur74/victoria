@@ -187,6 +187,18 @@ public partial class Main : Control
                     }
                     if (state.Network.Shipments.Count != 1 || state.Network.Moves.Last().To != "izmir")
                     { GD.PushError("City network failed"); GetTree().Quit(2); return; }
+                    selectedCity = "bursa";
+                    state.Council.Credit("izmir", 600);
+                    Refresh();
+                    foreach (var key in new[] { "Shares/Share_30", "CentralGrant" })
+                    {
+                        var item = market.GetNodeOrNull<Button>(key);
+                        if (item == null || item.Disabled)
+                        { GD.PushError($"Missing council action {key}"); GetTree().Quit(2); return; }
+                        item.EmitSignal(BaseButton.SignalName.Pressed);
+                    }
+                    if (state.Cities["bursa"].CentralShare != 30 || state.Council.Disbursed != 600)
+                    { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
                     selectedCity = "";
                     state = original;
                     Refresh();
@@ -362,6 +374,50 @@ public partial class Main : Control
         market.AddChild(invest);
         Line(blocker ?? $"Yerel hazineden {city.ExpansionCost():N0} akçe · 13 haftada tedarik ve kapasite +%10");
         market.AddChild(new HSeparator());
+        if (state.Features.Politics)
+        {
+            var council = state.Council;
+            Line($"Merkez hazinesi · {council.Balance:N0} akçe", 16);
+            Line($"Yılın vergi geliri {city.AssessedTax:N0} · Merkez alacağı {city.AccruedHundredths / 100:N0} · Eski borç {city.Arrears:N0}");
+            if (city.Arrears > 0)
+            {
+                var pay = Button($"Borcu öde · {Math.Min(city.Arrears, city.Treasury):N0}", () => Act(new("city_repay", target)));
+                pay.Disabled = state.GameOver || city.Treasury <= 0;
+                market.AddChild(pay);
+            }
+            var shares = new HBoxContainer { Name = "Shares" };
+            market.AddChild(shares);
+            foreach (var share in new[] { 10, 20, 30 })
+            {
+                var choice = Button($"%{share}", () => Act(new("central_share", target, share)));
+                choice.Name = $"Share_{share}";
+                choice.ToggleMode = true;
+                choice.ButtonPressed = city.CentralShare == share;
+                choice.Disabled = state.GameOver || choice.ButtonPressed || state.Week < city.ShareLockedUntil ||
+                    city.PetitionDeadline > state.Week;
+                choice.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+                shares.AddChild(choice);
+            }
+            if (city.PetitionDeadline > state.Week)
+            {
+                Line($"İtiraz için {city.PetitionDeadline - state.Week} hafta · Desteği 55’e çıkar veya payı düşür. Aksi halde 2 itibar kaybı ve 26 hafta yarım tahsilat.");
+                var compromise = Button("İtirazı kabul et · %20", () => Act(new("city_concede", target)));
+                compromise.Disabled = state.GameOver;
+                market.AddChild(compromise);
+            }
+            else if (city.ResistanceUntil > state.Week)
+                Line($"Yerel direniş · {city.ResistanceUntil - state.Week} hafta boyunca merkez payının yarısı tahsil edilir.");
+            else if (city.ShareLockedUntil > state.Week)
+                Line($"Merkez payı {city.ShareLockedUntil - state.Week} hafta sabit · İtiraz eşiği {city.DissentWeeks}/13 hafta");
+            else Line("Merkez payı bir yıl sabit kalır. %30 pay ve 13 hafta boyunca 50 altında destek itiraz doğurur.");
+            var hold = council.GrantBlocker(state, target);
+            var grant = Button("Ortak yatırım · Merkezden 600", () => Act(new("city_grant", target)));
+            grant.Name = "CentralGrant";
+            grant.Disabled = hold != null;
+            market.AddChild(grant);
+            Line(hold ?? $"Yerel katkı {city.ExpansionCost() - 600:N0} akçe. Diğer şehirler bir yıl ödenek alamaz.");
+            market.AddChild(new HSeparator());
+        }
         Line("Şehirler arası ticaret", 16);
         foreach (var buy in new[] { true, false })
         {
