@@ -7,6 +7,30 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void ProducersSlowDownBeforeExcessInventoryPermanentlyDepressesPrices()
+    {
+        var s = SimulationTests.City();
+        var town = Town(s);
+        town.NeedPerResident = .1;
+        town.Supply = 80;
+        town.WorkshopCapacity = 30;
+        for (; s.Week < 104; s.Week++) town.Step(s);
+        var good = town.Goods["bread"];
+        Assert.InRange(good.Stock, 10, 20);
+        Assert.InRange(good.Price, 6, 10);
+        Assert.Equal(0, town.Shortfall);
+        Assert.True(good.Output < town.WorkshopCapacity);
+        var prior = good.Price;
+        town.Supply = 0;
+        town.Goods["wheat"].Stock = 0;
+        town.Step(s);
+        Assert.Equal(10, good.Sold);
+        town.Step(s);
+        Assert.True(good.Price > prior);
+        Assert.True(town.Shortfall > 0);
+    }
+
+    [Fact]
     public void RegionalAccountsResumeMidProjectAndKeepOnlyThirteenWeeks()
     {
         var s = SimulationTests.City();

@@ -159,8 +159,15 @@ public sealed class CityEconomy
         raw.Demand = WorkshopCapacity * InputPerUnit;
         var seasonalNeed = s.Season switch { "winter" => 1 + WinterPremium, "summer" => 1 - WinterPremium, _ => 1 };
         finished.Demand = Residents * NeedPerResident * seasonalNeed + extraDemand;
-        static double Quote(double basis, LocalGood good, double offered) =>
-            Pricing.Smooth(good.Price, Pricing.Target(basis, good.Demand, offered));
+        static double Quote(double basis, LocalGood good, double available)
+        {
+            // Only a fraction of carryover above one week of demand enters this week's quote.
+            // Stocks remain fully available to fill orders during a production shortfall.
+            var opening = Math.Max(0, available - good.Output);
+            var release = .4 * Math.Max(0, opening - good.Demand);
+            var offered = Math.Min(available, Math.Max(good.Demand, good.Output + release));
+            return Pricing.Smooth(good.Price, Pricing.Target(basis, good.Demand, offered));
+        }
         raw.Price = Quote(s.Defs.Goods[Material].BasePrice, raw, raw.Stock + raw.Used);
         finished.Price = Quote(s.Defs.Goods[Product].BasePrice, finished, finished.Stock);
         finished.Sold = Math.Min(finished.Demand, finished.Stock);
@@ -189,7 +196,12 @@ public sealed class CityEconomy
         var seasonal = season switch { "winter" => .75, "summer" => 1.25, _ => 1 };
         raw.Output = Supply * seasonal * availability;
         raw.Stock += raw.Output;
-        finished.Output = Math.Min(WorkshopCapacity, raw.Stock / InputPerUnit);
+        // Producers reduce shifts as finished stocks rise. Preserve a reserve for seasonal peaks.
+        var planned = WorkshopCapacity;
+        var weeklyNeed = Residents * NeedPerResident;
+        if (weeklyNeed > 0 && finished.Stock > weeklyNeed)
+            planned = Math.Clamp(weeklyNeed * 1.25 - (finished.Stock - weeklyNeed) * .5, 0, WorkshopCapacity);
+        finished.Output = Math.Min(planned, raw.Stock / InputPerUnit);
         raw.Used = finished.Output * InputPerUnit;
         raw.Stock = Math.Max(0, raw.Stock - raw.Used);
         finished.Stock += finished.Output;
