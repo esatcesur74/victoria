@@ -34,7 +34,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | 6bd139c |
 | POL-27 | Tamam. [Hazinedeki sapma](../politics/HAZINE_SAPMA.md). | 4c4ec5a |
 | POL-28 | Tamam. [Strateji botu](../politics/STRATEJI_BOTU.md). | 9f78a5f |
-| POL-29 | Tamam. [Taahhüt](../politics/TAAHHUT.md). | bu dalın HEAD'i |
+| POL-29 | Tamam. [Taahhüt](../politics/TAAHHUT.md). | 6b0ca0b |
+| POL-30 | Tamam. [Ortak dilekçe](../politics/DILEKCELER.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -251,4 +252,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - Yeni `Pledge.cs`, `pledge` komutu, `SimState.Pledge` (Create'te etkin), `GovernanceSystem` adımı, `EstateSystem` terimi, `PoliticalLayer`.
 - Test: `PledgeTests` 5/5. Söz verilmezse etki yok (bölgesel bot söz vermiyor).
+
+## POL-30 · Mahallelerin ortak talebi
+
+- `Petitions.cs`: iki mahalle aynı sıkıntıda tek ortak dilekçe ("both"), açık mahalle dilekçesi cezasız birleşir, sonuç ×1.5, kapanışta iki mahalle sessiz.
+- Bölgesel: tohum 5 küçük fark (hazine 159 574 → 159 481), diğerleri aynı. `PetitionTests` 8/8.
 
