@@ -30,13 +30,19 @@ Her hafta her zümrenin memnuniyeti hedefe doğru en çok 2 puan kayar. Hedef 50
 - Ağırlığı en az 0,20 olan ve memnuniyeti 30'un altına düşen loncalar veya tüccarlar merkezin ortak yatırım ödeneğini veto eder.
 - Ağırlıklar kalıcı değil. Tamamlanan her genişleme loncalara +0,05, tamamlanan yol tüccarlara +0,08 ekler (sonra toplam 1'e normalleşir). Oyuncu yatırımla şehrin siyasi karakterini değiştirir.
 
+## Himaye komutu
+
+`city_patron` (hedef şehir, seçim zümre). Şehir hazinesinden `150 + 300 × ağırlık` akçe ödenir. Zümre 26 hafta +15 tepki alır. Rakip zümre aynı süre −6 alır: tüccarlar ↔ loncalar, yeniçeri ↔ ulema (oyun varsayımı). Bir şehirde aynı anda tek himaye olur. Yerel hizmet borcu varken verilemez.
+
+Örnek: Selanik'te hafif vergi tutup yeniçeriyi himayeyle yatıştırmak mümkün. Bedeli yerel hazine ve küsen ulema.
+
 ## Kayıt uyumluluğu
 
 `CityEconomy.Estates` yeni alan. Yeni oyunlarda `EnsureCities` doldurur. Eski kayıtlarda boş kalır ve şehir eski tekdüze kuralla devam eder. Kayıt sürümü ve içerik parmak izi değişmedi; ağırlıklar bu yüzden şimdilik kodda (`LocalEstates.ForCity`). `data/` altına taşınması INT-01 kararıdır.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1`: 359/359 geçti. Yeni testler `LocalEstateTests` (9).
+- `dotnet test src/Sim.Tests -c Release -m:1`: 361/361 geçti. Yeni testler `LocalEstateTests` (11).
 - Bölgesel koşu (`balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional`), 100 yıl ortalama şehir desteği:
 
 | | İstanbul | Bursa | Selanik | Sonuç |
