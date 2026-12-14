@@ -6,6 +6,30 @@ namespace Sim.Tests;
 
 public class RegionalRunTests
 {
+    [Theory]
+    [InlineData(54, 0, "balanced")]
+    [InlineData(55, 0, "relief")]
+    [InlineData(65, 10, "balanced")]
+    public void EndReliefWhenItFailsTheGrantThresholdOrServicesFallBehind(int support, int debt, string expected)
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["selanik"];
+        city.Support = support;
+        city.ServiceDebt = debt;
+        s.Week = 1;
+        CommandHandler.Execute(s, new("city_tax", "selanik", Choice: "relief"));
+        var policy = new HeadlessPolicy("regional");
+        s.Week = 13;
+        policy.BeforeWeek(s);
+        Assert.Equal("relief", city.Policy);
+        s.Week = 26;
+        policy.BeforeWeek(s);
+        Assert.Equal(debt > 0 ? "balanced" : "relief", city.Policy);
+        s.Week = 65;
+        policy.BeforeWeek(s);
+        Assert.Equal(expected, city.Policy);
+    }
+
     [Fact]
     public void UnavailableScheduleKeepsCashWhenPartialPaymentCannotClearArrears()
     {

@@ -163,7 +163,13 @@ public sealed class HeadlessPolicy(string name)
             if (s.Council.GrantBlocker(s, id) == null)
                 CommandHandler.Execute(s, new("city_grant", id));
             if (s.Week == 0 && id == "bursa") CommandHandler.Execute(s, new("central_share", id, 30));
-            if (s.Week == 0 && id == "selanik") CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            if (s.Week == 0 && id == "selanik" && town.Policy == "balanced" && town.PolicyUntil <= s.Week)
+                CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            // Distinguish seasonal unrest from sustained discontent. Wait a full year
+            // before reversing relief for support, but act on unpaid services immediately.
+            if (town.Policy == "relief" && s.Week >= town.PolicyUntil &&
+                ((town.Support < 55 && s.Week >= town.PolicyUntil + 39) || town.ServiceDebt > 0 || town.AdvanceDue > 0))
+                CommandHandler.Execute(s, new("city_tax", id, Choice: "balanced"));
             if (!solvent || !s.Features.Storage || s.Network.Orders.ContainsKey(id) ||
                 RegionalBudget.PurchasingRoom(s) < 500) continue;
             if (s.Warehouses.Any(w => w.Id == "state_granary"))
