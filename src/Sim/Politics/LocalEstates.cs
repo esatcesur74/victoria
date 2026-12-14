@@ -13,7 +13,8 @@ public sealed class LocalEstates
     public const double Gain = 1.2;
     public const double Discontent = 30;
     public const double BlockingWeight = .2;
-    public const double Unrest = 15;
+    // Balance pass after the POL-20 report: at 15 no town ever reached a crisis in bot play.
+    public const double Unrest = 27;
     public const int UnrestWeeks = 13;
 
     public Dictionary<string, LocalEstate> Members { get; set; } = [];

@@ -38,10 +38,33 @@ public static class PoliticsReport
                 CommandHandler.Execute(s, new("diplomacy", partner, Choice: "accept"));
     }
 
-    public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally)
+    // The "active" player for the report: besides accepting offers it settles town crises
+    // (concede when the town can pay, otherwise suppress where that works), takes the first
+    // option of each event chain and sends Venice a grain licence envoy when Venice can listen.
+    public static void Act(SimState s)
+    {
+        Respond(s);
+        foreach (var (id, city) in s.Cities)
+        {
+            if (city.Estates?.Crisis is not { } crisis || s.Week >= crisis.Deadline) continue;
+            var pick = LocalCrisis.Options(s, city).FirstOrDefault(o => o.Id != "ignore" && o.Blocker == null);
+            if (pick != null) CommandHandler.Execute(s, new("city_crisis", id, Choice: pick.Id));
+        }
+        foreach (var chain in EventChains.All)
+        {
+            if (!s.Chains.Chains.TryGetValue(chain.Id, out var state) || state.Deadline == 0) continue;
+            var first = chain.Stages.First(x => x.Id == state.Stage).Options[0].Id;
+            if (s.Chains.AnswerBlocker(s, chain.Id, first) == null) CommandHandler.Execute(s, new("event_chain", chain.Id, Choice: first));
+        }
+        if (s.Diplomacy.PitchBlocker(s, "venice", "grain_license") == null && s.Venice.ShortWeeks >= 4)
+            CommandHandler.Execute(s, new("diplomacy", "venice", Choice: "offer:grain_license"));
+    }
+
+    public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally, bool active = false)
     {
         policy.BeforeWeek(s);
-        if (politics) Respond(s);
+        if (politics && active) Act(s);
+        else if (politics) Respond(s);
         s.Paused = false;
         if (runner.Advance(s)) tally.Observe(s);
     }
@@ -54,7 +77,7 @@ public static class PoliticsReport
         return s;
     }
 
-    public static string Row(SimState s, ulong seed, bool politics, Tally t)
+    public static string Row(SimState s, ulong seed, bool politics, Tally t, bool active = false)
     {
         var d = s.Diplomacy;
         var started = d.Treaties.Where(x => x.Start > 0 || x.State is "active" or "ended" or "revoked" or "renegotiated").ToList();
@@ -68,7 +91,7 @@ public static class PoliticsReport
         string F(double v) => v.ToString("F2", CultureInfo.InvariantCulture);
         string I(long v) => v.ToString(CultureInfo.InvariantCulture);
         return string.Join(",",
-            seed.ToString(CultureInfo.InvariantCulture), politics ? "on" : "off", I(s.Week), dismissed, F(s.Reputation), I(s.Treasury),
+            seed.ToString(CultureInfo.InvariantCulture), !politics ? "off" : active ? "active" : "on", I(s.Week), dismissed, F(s.Reputation), I(s.Treasury),
             F(t.SupportSum / Math.Max(1, t.SupportSamples)), F(t.SupportMin), F(final),
             I(t.Crises), I(t.UnrestWeeks), I(d.Treaties.Count(x => x.Initiator != "izmir")), I(started.Count), I(weeks),
             I(d.Treaties.Count(x => x.State == "revoked")), I(d.Refusals.GetValueOrDefault("amsterdam")), I(d.Refusals.GetValueOrDefault("venice")),
@@ -87,7 +110,7 @@ public static class PoliticsReport
         var output = Path.GetFullPath(options.GetValueOrDefault("output", "reports")); Directory.CreateDirectory(output);
         using var csv = new StreamWriter(Path.Combine(output, "politics.csv"), false, new UTF8Encoding(false));
         csv.WriteLine(Header);
-        foreach (var politics in new[] { true, false })
+        foreach (var (politics, active) in new[] { (true, false), (true, true), (false, false) })
             for (var i = 0; i < seeds; i++)
             {
                 var id = seed + (ulong)i;
@@ -95,8 +118,8 @@ public static class PoliticsReport
                 var s = Start(defs, id, politics, policy);
                 var tally = new Tally();
                 var runner = new TickRunner();
-                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally);
-                var row = Row(s, id, politics, tally);
+                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally, active);
+                var row = Row(s, id, politics, tally, active);
                 csv.WriteLine(row);
                 Console.WriteLine(row);
             }

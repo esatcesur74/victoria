@@ -46,11 +46,12 @@ public static class Counterparts
     {
         if (v.Sanctioning) return ("refuse", "yaptırım sürüyor");
         if (v.Influence < RefuseInfluence) return ("refuse", "İzmir'e nüfuz çok düşük");
-        if (v.Trust < RefuseTrust) return ("refuse", "İzmir'e güven çok düşük");
         if (v.Bound) return ("wait", "mevcut teklif, antlaşma ya da bekleme süresi");
         if (!v.Need) return ("wait", "ihtiyaç yok");
         if (v.OffersInWindow >= MaxOffers) return ("wait", $"{Window} haftada en çok {MaxOffers} teklif");
         if (v.WeeksSinceOffer < MinGap) return ("wait", $"son tekliften bu yana {MinGap} hafta geçmedi");
+        // Low delivery trust makes a council look elsewhere, not break off talks (POL-20 report).
+        if (v.Trust < RefuseTrust) return ("wait", "teslimata güven çok düşük");
         if (v.Trust < Diplomacy.OfferInfluence || v.Influence < Diplomacy.OfferInfluence) return ("wait", "güven yetersiz");
         if (v.Support < DividedSupport) return ("wait", "meclis bölünmüş");
         return ("offer", "ihtiyaç ve güven yeterli");

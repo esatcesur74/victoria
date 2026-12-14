@@ -42,9 +42,11 @@ public sealed class Diplomacy
     public const long Indemnity = 600;
     public const int OfferInfluence = 40;
     public const long LicenseFee = 2;
-    public const double GrainCommitment = 52;
+    // Weekly licensed quantity per grain (POL-21 balance pass). Above it the memnu meta rule applies as usual.
+    public const double LicenseQuota = 4;
+    public const double GrainCommitment = 26;
     public static readonly string[] Pitches = ["grain_license", "venice_berth"];
-    public const long BerthRent = 150;
+    public const long BerthRent = 100;
     public const int RenegotiationInfluence = 4;
     public const long MinimumBuyout = 150;
 

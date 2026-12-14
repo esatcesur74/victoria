@@ -46,3 +46,31 @@ Olay zincirleri açık kipte beş koşuda da tamamlandı (2/2). Yerel ayaklanma 
 - INT: `Program.cs` içindeki `politics` alt komutu ve `TradeSystem` memnu meta koşulu ortak dosya değişikliği; onay gerekir.
 - Veri: Kutsal İttifak yıllarında (1684–1699) Venedik hattı veride açık.
 - Denge: kriz eşiği, ruhsat resmi ve kira değerleri oyuncu testinden sonra ayarlanmalı.
+
+## Denge ayarı ve etkin bot (POL-20 sonrası, 2026-12-14)
+
+Kullanıcı onayıyla rapordaki sorunlara göre ayar yapıldı (oyun varsayımı):
+
+| Ayar | Önce | Sonra | Neden |
+|---|---|---|---|
+| Yerel ayaklanma eşiği | 15 | 27 (13 hafta) | Kriz hiç açılmıyordu; bot oyununda zümre memnuniyeti en düşük ~23–25. |
+| Tahıl ruhsatı | sınırsız | haftada mal başına 4 birim | Ruhsat ihracatı serbest bırakıp hazineyi şişiriyordu. Kaçak akış kotayı aşıyorsa ruhsat bir şey değiştirmez. |
+| Ruhsat çeyrek taahhüdü | 52 | 26 | Kotayla 52'ye ulaşılamıyor, her ruhsat iptal oluyordu. |
+| Venedik iskele kirası | 150 | 100 / çeyrek | Gelir cömertti. |
+| Düşük teslimat güveni | reddet | bekle | Amsterdam pamuk gelmediği için 347 kez "görüşmeyi kesiyordu". Yaptırım ve düşük nüfuz hâlâ reddettirir. |
+
+Rapor üç kip koşuyor: `on` (teklifleri kabul eder), `active` (yeni test botu: kabul eder, krizlerde taviz ya da bastırma seçer, olay zincirlerinde ilk seçeneği alır, Venedik açken ruhsat elçisi gönderir), `off`.
+
+| Tohum | on hazine | active hazine | off hazine | Kriz (on/active) | İptal (on/active) |
+|---|---|---|---|---|---|
+| 1 | 54681 | 84725 | 19665 | 20 / 19 | 1 / 1 |
+| 2 | azil 1680 | azil 1681 | azil 1676 | 20 / 19 | 5 / 6 |
+| 3 | 173646 | 180907 | 2738 | 12 / 10 | 1 / 1 |
+| 4 | 1054207 | 1211318 | 519538 | 20 / 19 | 6 / 5 |
+| 5 | 49706 | 48912 | 54131 | 20 / 19 | 1 / 1 |
+
+- Amsterdam reddi 347'den 2'ye indi; Venedik reddi 0–10.
+- Kriz yüzyılda üç kasabada ~20 (beş yılda bir karar). Destek açıkken 55, kapalıyken 63.
+- 2 numara üç kipte de azilde bitiyor; siyaset açıkken 4–5 yıl geç.
+- 1650 kaydından devam hâlâ birebir aynı. Bölgesel `balance` koşusu POL-19 ile aynı (4/5).
+- Kalan sorun: 4 numaranın hazinesi açıkken iki katı. Kaynağı ayrıca incelenmeli.

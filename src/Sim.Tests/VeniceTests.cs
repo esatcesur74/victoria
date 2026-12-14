@@ -59,6 +59,7 @@ public class VeniceTests
         var s = At1612();
         var customs = TradeSystem.CustomsRate(s, Route(s, "venice"));
         Assert.Equal(.03, customs, 9);
+        s.Enforcement["memnu_meta"] = "strict"; // as the regional bot plays; under lax rules contraband outruns the quota
         var plain = s.Copy();
         s.Diplomacy.Pitch(s, "venice", "grain_license");
         Assert.True(s.Diplomacy.Licensed(s, "venice", "wheat"));
@@ -90,11 +91,11 @@ public class VeniceTests
         Assert.Equal("grain_license", s.Diplomacy.Offer("venice")!.Kind);
         CommandHandler.Execute(s, new("diplomacy", "venice", Choice: "accept"));
         var treasury = s.Treasury;
-        for (var i = 0; i < Diplomacy.Quarter; i++) Week(s, 2);
+        for (var i = 0; i < Diplomacy.Quarter; i++) Week(s, 1);
         var treaty = s.Diplomacy.Active("venice", s.Week)!;
         Assert.Equal(1, treaty.Breaches);
         Assert.Equal(42, s.Diplomacy.InfluenceWith("venice"));
-        Assert.Equal(treasury + 2 * Diplomacy.Quarter * Diplomacy.LicenseFee, s.Treasury);
+        Assert.Equal(treasury + Diplomacy.Quarter * Diplomacy.LicenseFee, s.Treasury);
     }
 
     [Fact]

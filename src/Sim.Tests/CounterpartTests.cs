@@ -25,7 +25,7 @@ public class CounterpartTests
         Assert.Equal("wait", Counterparts.Decide(View(support: 30)).Choice);
         Assert.Equal("refuse", Counterparts.Decide(View(sanctioning: true)).Choice);
         Assert.Equal("refuse", Counterparts.Decide(View(influence: 20)).Choice);
-        Assert.Equal("refuse", Counterparts.Decide(View(trust: 20, need: false)).Choice);
+        Assert.Equal("wait", Counterparts.Decide(View(trust: 20)).Choice);
     }
 
     private static SimState At1612()
