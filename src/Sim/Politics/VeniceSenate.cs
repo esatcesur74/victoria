@@ -45,6 +45,9 @@ public sealed class VeniceSenate
             ("patrizi", "grain_license") => Math.Min(20, 6 + ShortWeeks),
             ("mercanti", "grain_license") => 4 + (influence - 50) / 2.0 - (Sanctioning ? 10 : 0),
             ("arsenale", "grain_license") => -4 + (influence - 50) / 5.0,
+            ("patrizi", "venice_berth") => (influence - 50) / 5.0,
+            ("mercanti", "venice_berth") => 8 + (influence - 50) / 2.0 - (Sanctioning ? 10 : 0),
+            ("arsenale", "venice_berth") => 6,
             _ => -10
         };
         return terms + mood;
@@ -73,7 +76,12 @@ public sealed class VeniceSenate
         }
         if (s.Week + 1 < NextReview) return;
         NextReview = s.Week + 1 + Review;
-        if (ShortWeeks >= 8 && Weigh("grain_license", influence) > 0 && s.Diplomacy.CanOffer(s, "venice"))
+        // A fed and friendly Senate wants its galleys first at the quay instead.
+        if (ShortWeeks == 0 && influence >= 55 && Weigh("venice_berth", influence) > 0 && s.Diplomacy.CanOffer(s, "venice"))
+            s.Diplomacy.Propose(s, "venice", "venice_berth",
+                $"Venedik Senatosu {Diplomacy.Term} hafta iskele önceliği istiyor. Karşılığında çeyrek başına {Diplomacy.BerthRent} akçe kira öder; " +
+                "Venedik hattı kapasitesi %15 artar. Aynı öncelik Amsterdam'a verilemez.");
+        else if (ShortWeeks >= 8 && Weigh("grain_license", influence) > 0 && s.Diplomacy.CanOffer(s, "venice"))
             s.Diplomacy.Propose(s, "venice", "grain_license",
                 $"Venedik Senatosu {Diplomacy.Term} hafta buğday ve arpa için ihraç ruhsatı istiyor. Karşılığında birim başına " +
                 $"{Diplomacy.LicenseFee} akçe ruhsat resmi öder; Frenk gümrüğü %3 kalır. Çeyrekte {Diplomacy.GrainCommitment:F0} birim bekler.");

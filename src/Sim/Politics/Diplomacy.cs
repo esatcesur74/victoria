@@ -41,7 +41,10 @@ public sealed class Diplomacy
     public const int OfferInfluence = 40;
     public const long LicenseFee = 2;
     public const double GrainCommitment = 52;
-    public static readonly string[] Pitches = ["grain_license"];
+    public static readonly string[] Pitches = ["grain_license", "venice_berth"];
+    public const long BerthRent = 150;
+    public const int RenegotiationInfluence = 4;
+    public const long MinimumBuyout = 150;
 
     // States in flight (POL-16): travelling (partner's offer on its way to Izmir),
     // accepting (Izmir's yes on its way back), pitched (Izmir's envoy on the way out),
@@ -75,6 +78,7 @@ public sealed class Diplomacy
     {
         "dutch_berth" => "Hollanda iskele ayrıcalığı",
         "grain_license" => "Venedik tahıl ruhsatı",
+        "venice_berth" => "Venedik iskele önceliği",
         _ => kind
     };
 
@@ -111,7 +115,63 @@ public sealed class Diplomacy
         "ulema" => -4, "koyluler" => 3, "frenk_konsolosluklari" => 4, _ => 0
     };
 
-    public static double Commitment(string kind) => kind == "grain_license" ? GrainCommitment : QuarterCommitment;
+    public static double Commitment(string kind) => kind switch
+    {
+        "grain_license" => GrainCommitment, "venice_berth" => 0, _ => QuarterCommitment
+    };
+
+    // POL-17: what Izmir actually grants. The quay can give berth priority to one partner only.
+    public static string Privilege(string kind) => kind switch
+    {
+        "dutch_berth" or "venice_berth" => "berth", "grain_license" => "grain", _ => kind
+    };
+
+    // Another partner already holding, or about to hold, the same privilege.
+    public Treaty? Holder(SimState s, string kind, string partner) => Treaties.LastOrDefault(t =>
+        t.Partner != partner && Privilege(t.Kind) == Privilege(kind) &&
+        (t.State == "active" && s.Week < t.Until || t.State == "accepting"));
+
+    public long Buyout(SimState s, Treaty t) =>
+        Math.Max(MinimumBuyout, Indemnity * Math.Max(0, t.Until - s.Week) / Term);
+
+    // The existing obligation and what breaking it would cost, shown before the player chooses.
+    public string Conflict(SimState s, Treaty holder) => holder.State == "accepting"
+        ? $"{Name(holder.Kind)} kabulü {holder.Partner} yolunda; aynı ayrıcalık ikinci kez verilemez."
+        : $"{Name(holder.Kind)} {holder.Partner} ile {holder.Until - s.Week} hafta daha sürüyor" +
+          (Commitment(holder.Kind) > 0 ? $", çeyrek taahhüdü {Commitment(holder.Kind):F0} birim" : "") +
+          $". Bozmak: nüfuz −{BreachInfluence}, {SanctionWeeks} hafta %{(1 - SanctionCapacity) * 100:F0} hat yaptırımı. " +
+          $"Seçenekler: vazgeç (yeni teklifi reddet) ya da yeniden müzakere ({Buyout(s, holder)} akçe, nüfuz −{RenegotiationInfluence}).";
+
+    public string? RenegotiateBlocker(SimState s, string partner)
+    {
+        if (s.GameOver || !s.Features.Politics) return "Diplomasi kapalı.";
+        if (Active(partner, s.Week) is not { } t) return "Yeniden müzakere edilecek antlaşma yok.";
+        return s.Treasury < Buyout(s, t) ? "Hazine yetersiz." : null;
+    }
+
+    // Mutual early end: Izmir buys the partner out, no breach and no sanction.
+    public void Renegotiate(SimState s, string partner)
+    {
+        if (RenegotiateBlocker(s, partner) is string reason) throw new InvalidOperationException(reason);
+        var t = Active(partner, s.Week)!;
+        var price = Buyout(s, t);
+        s.Treasury -= price;
+        t.State = "renegotiated";
+        t.Until = s.Week;
+        Withdraw(s, t);
+        Shift(partner, -RenegotiationInfluence);
+        CooldownUntil[partner] = s.Week + LapseCooldown;
+        s.Notify($"{Name(t.Kind)} {price} akçe karşılığında karşılıklı sona erdi. {partner} nüfuzu −{RenegotiationInfluence}.");
+    }
+
+    // Removes a treaty's standing effects when it ends early.
+    private static void Withdraw(SimState s, Treaty t)
+    {
+        if (t.Kind == "dutch_berth") s.Charter.UntilWeek = Math.Min(s.Charter.UntilWeek, s.Week + 1);
+        if (t.Kind == "venice_berth") s.Modifiers.RemoveAll(m => m.Id == BerthId(t.Partner));
+    }
+
+    private static string BerthId(string partner) => $"berth_{partner}";
 
     private static double Weigh(SimState s, string partner, string kind) => partner switch
     {
@@ -128,6 +188,7 @@ public sealed class Diplomacy
         if (Sanctioned(partner, s.Week)) return "Yaptırım sürerken teklif götürülemez.";
         if (Offer(partner) is not null || Pending(partner) is not null || Active(partner, s.Week) is not null) return "Bu tarafla açık bir teklif ya da antlaşma var.";
         if (s.Week < CooldownUntil.GetValueOrDefault(partner)) return "Karşı taraf henüz yeni teklif dinlemiyor.";
+        if (Holder(s, kind, partner) is { } holder) return Conflict(s, holder);
         return null;
     }
 
@@ -169,9 +230,10 @@ public sealed class Diplomacy
     }
 
     // Conditions that must still hold when the news arrives.
-    private static string? ActivationBlocker(SimState s, Treaty t)
+    private string? ActivationBlocker(SimState s, Treaty t)
     {
         if (!RouteOpen(s, t.Partner)) return "hat kapandı";
+        if (Holder(s, t.Kind, t.Partner) is { } holder) return $"ayrıcalık {holder.Partner} tarafına verildi";
         if (t.Kind == "dutch_berth" && s.Week < s.Charter.UntilWeek) return "liman imtiyazı başka bir yere verildi";
         return null;
     }
@@ -194,6 +256,7 @@ public sealed class Diplomacy
             if (!s.Routes.Any(r => r.Id == "amsterdam" && Trade.TradeSystem.IsOpen(s, r))) return "Amsterdam hattı kapalı.";
         }
         if (!RouteOpen(s, partner)) return "Bu hat kapalı.";
+        if (Holder(s, offer.Kind, partner) is { } holder) return Conflict(s, holder);
         return null;
     }
 
@@ -231,6 +294,9 @@ public sealed class Diplomacy
             s.Charter.Policy = "dutch";
             s.Charter.UntilWeek = treaty.Until;
         }
+        // Venetian ships load first at the quay. Game-balance assumption: +15% route capacity.
+        if (treaty.Kind == "venice_berth")
+            s.Modifiers.Add(new() { Id = BerthId(treaty.Partner), Target = $"route:{treaty.Partner}", Multiplier = 1.15, ExpiresWeek = treaty.Until });
     }
 
     public void Step(SimState s)
@@ -288,6 +354,23 @@ public sealed class Diplomacy
                     t.QuarterDelivered += received;
                     if ((s.Week + 1 - t.Start) % Quarter == 0 && Review(s, t)) continue;
                 }
+                else if (t.Kind == "venice_berth")
+                {
+                    if (!RouteOpen(s, t.Partner))
+                    {
+                        t.State = "ended";
+                        Withdraw(s, t);
+                        CooldownUntil[t.Partner] = s.Week + 1 + LapseCooldown;
+                        s.Notify($"{Name(t.Kind)} hat kapandığı için askıya alındı.");
+                        continue;
+                    }
+                    if ((s.Week + 1 - t.Start) % Quarter == 0)
+                    {
+                        s.AddTreasury(BerthRent);
+                        t.PremiumValue += BerthRent;
+                        Review(s, t);
+                    }
+                }
                 else if (t.Kind == "grain_license")
                 {
                     // The Cretan war closes the route; the licence ends without a breach.
@@ -310,9 +393,12 @@ public sealed class Diplomacy
                 {
                     t.State = "ended";
                     CooldownUntil[t.Partner] = s.Week + 1 + LapseCooldown;
-                    s.Notify(t.Kind == "grain_license"
-                        ? $"{Name(t.Kind)} sona erdi. {t.Delivered:F0} birim tahıl, {t.PremiumValue:F0} akçe ruhsat resmi."
-                        : $"{Name(t.Kind)} sona erdi. {t.Delivered:F0} birim pamuk, tahmini prim {t.PremiumValue:F0} akçe.");
+                    s.Notify(t.Kind switch
+                    {
+                        "grain_license" => $"{Name(t.Kind)} sona erdi. {t.Delivered:F0} birim tahıl, {t.PremiumValue:F0} akçe ruhsat resmi.",
+                        "venice_berth" => $"{Name(t.Kind)} sona erdi. {t.PremiumValue:F0} akçe iskele kirası.",
+                        _ => $"{Name(t.Kind)} sona erdi. {t.Delivered:F0} birim pamuk, tahmini prim {t.PremiumValue:F0} akçe."
+                    });
                 }
             }
         }
@@ -338,7 +424,7 @@ public sealed class Diplomacy
         }
         t.State = "revoked";
         CooldownUntil[t.Partner] = s.Week + 1 + SanctionWeeks + LapseCooldown;
-        if (t.Kind == "dutch_berth") s.Charter.UntilWeek = Math.Min(s.Charter.UntilWeek, s.Week + 1);
+        Withdraw(s, t);
         Impose(s, t.Partner);
         return true;
     }
