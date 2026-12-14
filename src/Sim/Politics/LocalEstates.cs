@@ -34,6 +34,10 @@ public sealed class LocalEstates
     // POL-31: open or recent guild-merchant dispute; null for older saves.
     public GuildDispute? Dispute { get; set; }
 
+    // POL-37: new games only; older saves open institutions at once.
+    public bool Objections { get; set; }
+    public InstitutionObjection? Objection { get; set; }
+
     public string Patron { get; set; } = "";
     public int PatronUntil { get; set; }
 
@@ -95,7 +99,7 @@ public sealed class LocalEstates
         var total = members.Sum(m => m.Weight);
         if (members.Length == 0 || total <= 0 || members.Any(m => m.Weight < 0))
             throw new ArgumentException("Local estates need positive weights.");
-        var result = new LocalEstates();
+        var result = new LocalEstates { Objections = true };
         foreach (var (id, weight) in members)
             result.Members.Add(id, new() { Weight = weight / total, Satisfaction = Neutral });
         return result;
@@ -161,7 +165,7 @@ public sealed class LocalEstates
         foreach (var (id, member) in Members)
         {
             var target = Math.Clamp(Neutral + Reaction(id, city, city.Policy, city.CentralShare)
-                + Patronage(id, s.Week) + GuildMediation.Term(this, id, s.Week), 0, 100);
+                + Patronage(id, s.Week) + GuildMediation.Term(this, id, s.Week) + InstitutionObjection.Term(this, id, s.Week), 0, 100);
             var before = member.Satisfaction;
             member.Satisfaction = Math.Clamp(before + Math.Clamp(target - before, -2, 2), 0, 100);
             if (before >= Discontent && member.Satisfaction < Discontent)
@@ -177,6 +181,7 @@ public sealed class LocalEstates
         }
         LocalCrisis.Expire(s, city);
         GuildMediation.Review(s, city);
+        InstitutionObjection.Review(s, city);
     }
 
     public LocalCrisis? Crisis { get; set; }
@@ -255,7 +260,7 @@ public sealed class LocalEstates
             .ThenBy(m => m.Key, StringComparer.Ordinal)
             .Select(m => EstateName(s, m.Key)).FirstOrDefault() ?? "";
 
-    private static string EstateName(SimState s, string id) =>
+    internal static string EstateName(SimState s, string id) =>
         s.Defs?.Estates.TryGetValue(id, out var d) == true ? d.Name : id;
 }
 

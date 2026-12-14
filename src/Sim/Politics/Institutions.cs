@@ -7,7 +7,7 @@ namespace Sim.Politics;
 // estate whose weight and mood measure local readiness, and an adoption cost. Adopting up to
 // EarlyYears before the historical year is allowed at a higher price and a backlash.
 // Historical notes are in docs/politics/KURUMLAR.md; numbers are game-balance assumptions.
-public sealed record Institution(string Id, string Name, int Year, string Sponsor, long BaseCost, long Upkeep, string Effect)
+public sealed record Institution(string Id, string Name, int Year, string Sponsor, long BaseCost, long Upkeep, string Effect, string Loser)
 {
     public const int EarlyYears = 20;
     public const double EarlyPerYear = .05;
@@ -15,9 +15,9 @@ public sealed record Institution(string Id, string Name, int Year, string Sponso
     public const double Backlash = 8;
 
     public static readonly Institution AvarizVakfi = new("avariz_vakfi", "Avarız vakfı", 1620, "ulema", 500, 4,
-        "Yeniçerinin hizmet borcu tepkisi −15 yerine −5, ulema +5. Haftalık 4 akçe gider.");
+        "Yeniçerinin hizmet borcu tepkisi −15 yerine −5, ulema +5. Haftalık 4 akçe gider.", "yeniceri");
     public static readonly Institution Malikane = new("malikane", "Malikâne", 1695, "tuccarlar", 900, 0,
-        "Tüccarların ağır vergi tepkisi yarıya iner, tüccar +6, lonca −6.");
+        "Tüccarların ağır vergi tepkisi yarıya iner, tüccar +6, lonca −6.", "loncalar");
 
     public static IReadOnlyList<Institution> All { get; } = [AvarizVakfi, Malikane];
 
@@ -40,6 +40,7 @@ public sealed record Institution(string Id, string Name, int Year, string Sponso
         if (estates.Institutions.Contains(Id)) return "Kurum zaten var.";
         if (YearsEarly(s) > EarlyYears) return $"{Name} en erken {Year - EarlyYears} yılında denenebilir.";
         if (estates.Crisis != null) return "Açık kriz varken kurum kurulmaz.";
+        if (estates.Objection is { Opened: false }) return "Önceki kurumun itirazı sürüyor.";
         return city.Treasury < Cost(s, estates) ? "Yerel hazine yetersiz." : null;
     }
 
@@ -50,9 +51,24 @@ public sealed record Institution(string Id, string Name, int Year, string Sponso
         var cost = Cost(s, estates);
         var early = YearsEarly(s);
         city.Treasury -= cost;
+        // POL-37: the loser objects first; the institution opens only after the objection.
+        if (estates.Objections && estates.Members.ContainsKey(Loser))
+        {
+            estates.Objection = new() { Id = Id, Loser = Loser, Sponsor = Sponsor, Deadline = s.Week + InstitutionObjection.Window, Early = early > 0, Paid = cost };
+            s.Notify($"{city.Name} · {Name} için {cost} akçe ayrıldı. {LocalEstates.EstateName(s, Loser)} itiraz ediyor: " +
+                     $"{InstitutionObjection.Window} hafta içinde müzakere ({InstitutionObjection.Compensation(cost)} akçe, {InstitutionObjection.NegotiateWeeks} haftada açılır) " +
+                     $"ya da erteleme ({InstitutionObjection.PostponeWeeks} hafta). Yanıt yoksa dayatılır.");
+            return;
+        }
+        Open(s, city, early > 0);
+    }
+
+    public void Open(SimState s, CityEconomy city, bool early)
+    {
+        var estates = city.Estates!;
         estates.Institutions.Add(Id);
-        if (early > 0) estates.BacklashUntil = Math.Max(estates.BacklashUntil, s.Week + BacklashWeeks);
-        s.Notify($"{city.Name} · {Name} kuruldu ({cost} akçe{(early > 0 ? $", {early} yıl erken: ulema {BacklashWeeks} hafta −{Backlash}" : "")}). {Effect}");
+        if (early) estates.BacklashUntil = Math.Max(estates.BacklashUntil, s.Week + BacklashWeeks);
+        s.Notify($"{city.Name} · {Name} kuruldu{(early ? $" (erken: ulema {BacklashWeeks} hafta −{Backlash})" : "")}. {Effect}");
     }
 
     public static double TaxScale(LocalEstates? estates, string estate) =>

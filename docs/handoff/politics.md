@@ -293,3 +293,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Yeni `FiscalReactions.cs` (`FiscalEvent` salt okunur kayıt, `SimState.Fiscal`, yeni oyunda açık); `EstateSystem` hedefine tek terim; `GovernanceSystem` süresi biteni siler; `PoliticalLayer` kapatır. Ayrıntı `docs/politics/MALI_KRIZ_TEPKI.md`.
 - Test: `FiscalReactionTests` 5/5 (gecikme, kefil kaybı, mükerrer engeli, yeniden yükleme, salt okunur / eski kayıt). Henüz olay üreten yok, koşular değişmez.
 - **INT için defter bağlantısı:** gerçek borç defteri (ECO) her gecikmede ve kefil çekilmesinde bir kez `s.Fiscal.React(s, new FiscalEvent(...))` çağırmalı. `DebtId` borç başına kalıcı olmalı (kayıtta değişmemeli). Mevcut `TermCredit` için uyarlama noktaları: `TermCredit.Pay` içinde `Overdue` true olduğu an (`late`, `WeeksLate = s.Week - DueWeek`) ve `CreditHistory.Default` içinde `GuarantorClaim > 0` (`guarantor_lost`). Bu bağlantı ortak dosya değil ama ekonomi defterine dokunduğu için INT sorumlusu yapmalı; tepki çift sayılmasın diye `TermCredit.Pressure` ile birlikte değerlendirilmeli.
+
+## POL-37 · Kurumlara yerel itiraz
+
+- Yeni `InstitutionObjection.cs`; `Institution` kaydına `Loser`, `Adopt` itirazı açar, `Open` tek açılış noktası; `LocalEstates.Objections` (yeni oyunda açık) ve `Objection`, hedefe tek terim, haftalık `Review`; `institution_objection` komutu. `EstateName` internal oldu.
+- Test: `InstitutionObjectionTests` 4/4 (kaybeden ve açılış öncesi etkisizlik, müzakere/erteleme süre ve destek farkı, dayatma, kayıt). `InstitutionTests` itirazsız kurgu ile aynı. Bölgesel 5 tohum aynı (bot kurum kurmuyor).

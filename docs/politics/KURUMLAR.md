@@ -33,3 +33,21 @@
 ## Senet sicili
 
 Kurumlar `BillBook` ve İzmir hazinesine dokunmaz (test `FoundingLeavesTheBillRegistryAndIzmirAlone`). 390/390 test; bölgesel `balance.csv` POL-07 ile aynı.
+
+## Yerel itiraz (POL-37)
+
+Kurum parası ayrılınca çıkarı zarar gören zümre itiraz eder; kurum itiraz çözülmeden açılmaz ve etkisi (vergi ölçeği, zümre eğilimi, hizmet borcu tepkisi, bakım gideri, erken kuruluş tepkisi) açılış haftasına kadar yoktur.
+
+| Kurum | Kaybeden | Neden (oyun varsayımı) |
+|---|---|---|
+| Avarız vakfı | Yeniçeri | Hizmet borcu üzerinden baskı aracını yitirir |
+| Malikâne | Loncalar | Vergi kaynakları tüccar mültezimlere geçer |
+
+| Seçim (`institution_objection`) | Açılış | Maliyet | Destek |
+|---|---|---|---|
+| Müzakere | 8 hafta | +%25 tazmin | Kaybeden −2, açılıştan sonra 26 hafta |
+| Erteleme | 26 hafta | yok | Kaybeden 0, kurucu zümre açılana dek −4 |
+| Yanıt yok (6 hafta) | hemen | yok | Kaybeden −8, 52 hafta |
+
+- Bir itiraz sürerken yeni kurum kurulamaz. Kaybeden zümre şehirde yoksa kurum hemen açılır.
+- Eski kayıtlarda `Objections` kapalı: kurum eskisi gibi hemen açılır.

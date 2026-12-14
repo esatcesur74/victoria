@@ -8,10 +8,18 @@ namespace Sim.Tests;
 
 public class InstitutionTests
 {
+    // These tests cover the institutions themselves; objections are in InstitutionObjectionTests.
+    private static SimState City()
+    {
+        var s = SimulationTests.City();
+        foreach (var c in s.Cities.Values) if (c.Estates != null) c.Estates.Objections = false;
+        return s;
+    }
+
     [Fact]
     public void ReadinessMakesTheSameFoundationCheaperInIstanbulThanInSelanik()
     {
-        var s = SimulationTests.City();
+        var s = City();
         var vakif = Institution.AvarizVakfi;
         Assert.Equal(20, vakif.YearsEarly(s));
         Assert.Equal(1000, vakif.Cost(s, s.Cities["istanbul"].Estates!));
@@ -23,7 +31,7 @@ public class InstitutionTests
     [Fact]
     public void EarlyFoundationCalmsTheGarrisonButAngersTheUlemaForAYear()
     {
-        var s = SimulationTests.City();
+        var s = City();
         var early = s.Copy();
         foreach (var x in new[] { s, early })
         {
@@ -47,7 +55,7 @@ public class InstitutionTests
     [Fact]
     public void MalikaneOpensOnlyTwentyYearsBeforeItsTimeAndHalvesMerchantTaxAnger()
     {
-        var s = SimulationTests.City();
+        var s = City();
         var bursa = s.Cities["bursa"];
         bursa.Treasury = 5000;
         Assert.Contains("1675", Institution.Malikane.Blocker(s, bursa));
@@ -62,7 +70,7 @@ public class InstitutionTests
     [Fact]
     public void FoundingLeavesTheBillRegistryAndIzmirAlone()
     {
-        var s = SimulationTests.City();
+        var s = City();
         s.Cities["istanbul"].Treasury = 5000;
         var bills = JsonSerializer.Serialize(s.Bills, Definitions.Json);
         var treasury = s.Treasury;
