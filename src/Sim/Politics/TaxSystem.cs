@@ -34,6 +34,7 @@ public sealed class TaxSystem : ISimSystem
         if (!s.Features.Politics) return;
         s.TaxableRevenueYear += s.TaxIncome.Values.Sum();
         FiscalObligations.Weekly(s);
+        s.Remittance.CloseWeek(s);
         if (s.Debt > 0)
         {
             var interest=Math.Min(Math.Max(0,s.Treasury),(long)Math.Ceiling(s.Debt*s.WeeklyInterest));

@@ -9,6 +9,49 @@ namespace Sim.Tests;
 public class FiscalDifficultyTests
 {
     [Fact]
+    public void QuarterlyPlanPreservesDebtAndCreditsEveryOddAkceOnce()
+    {
+        var s = SimulationTests.City();
+        s.DeferredRemittance = s.Treasury = 1003;
+        s.MissedRemittances = 1;
+        var before = s.TotalDebt;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("schedule_remittance", Value: 200)));
+        CommandHandler.Execute(s, new("schedule_remittance", Value: 201));
+        Assert.Equal(before - 201, s.TotalDebt);
+        Assert.Equal(0, s.DeferredRemittance);
+        for (var i = 1; i <= 52; i++)
+        {
+            if (i == 22) s = s.Copy();
+            s.Remittance.CloseWeek(s);
+            s.Week++;
+            Assert.Equal(4 - i / 13, s.Remittance.Remaining);
+            Assert.Equal(1003, s.Remittance.Balance + s.Council.Balance);
+        }
+        Assert.Equal(0, s.Treasury);
+        Assert.Equal(1003, s.Council.Balance);
+    }
+
+    [Fact]
+    public void FailedPlanRestoresOnlyUnpaidPrincipalAlongsideNewDebt()
+    {
+        var s = SimulationTests.City();
+        s.DeferredRemittance = 1000;
+        s.MissedRemittances = 1;
+        s.Treasury = 400;
+        CommandHandler.Execute(s, new("schedule_remittance", Value: 200));
+        s.Week = 12;
+        s.Remittance.CloseWeek(s);
+        s.DeferredRemittance = 500;
+        s.Week = 25;
+        s.Remittance.CloseWeek(s);
+        Assert.Equal(1100, s.DeferredRemittance);
+        Assert.Equal(400, s.Council.Balance);
+        Assert.Equal(0, s.Remittance.Balance);
+        Assert.Equal(0, s.Remittance.Deposit(s));
+        Assert.Contains("remittance_unpaid", s.Flags);
+    }
+
+    [Fact]
     public void PartialRemittancesCreditTheCenterOnceAndDoNotForgiveUnpaidBalances()
     {
         var s = SimulationTests.City();

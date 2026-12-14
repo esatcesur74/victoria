@@ -27,7 +27,9 @@ public sealed class SimState
     public Politics.Stewardship Steward { get; set; } = new();
     public Economy.MillingPractice Milling { get; set; } = new();
     public Dictionary<string, int> TextileTraining { get; set; } = [];
-    [JsonIgnore] public long TotalDebt => checked(Debt + (Credit?.LenderClaim ?? 0) + (Credit?.GuarantorClaim ?? 0));
+    public Politics.RemittancePlan Remittance { get; set; } = new();
+    [JsonIgnore] public long TotalDebt => checked(Debt + (Credit?.LenderClaim ?? 0) + (Credit?.GuarantorClaim ?? 0)
+        + DeferredRemittance + Remittance.Balance);
     public double WeeklyInterest { get; set; } = .001;
     public int MissedRemittances { get; set; }
     public double TaxableRevenueYear { get; set; }
