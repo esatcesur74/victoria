@@ -24,8 +24,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-16 | Tamam. [Elçiler](../politics/ELCILER.md). | 0531159 |
 | POL-17 | Tamam. [Çatışan anlaşmalar](../politics/CATISMA.md). | 7b7aeab |
 | POL-18 | Tamam. [Karşı taraf kararları](../politics/KARSI_TARAF.md). | aa5cee9 |
-| POL-19 | Tamam. [Olay zincirleri](../politics/OLAY_ZINCIRLERI.md). | bu dalın HEAD'i |
-| POL-20 | Sıradaki: yüzyıllık siyasi denge raporu. | – |
+| POL-19 | Tamam. [Olay zincirleri](../politics/OLAY_ZINCIRLERI.md). | 1afea57 |
+| POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -124,7 +124,7 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 
 ## POL-18 · Karşı tarafın kararları
 
-- `Counterparts.cs`, `EventChains.cs`: `PartnerView` (yalnız karşı tarafın gördükleri), saf `Decide` (teklif / bekle / reddet), `Consider` (kayıt, askıya alma, teklif). Amsterdam ve Venedik teklifleri artık buradan geçer.
+- `Counterparts.cs`, `EventChains.cs`, `PoliticalLayer.cs`: `PartnerView` (yalnız karşı tarafın gördükleri), saf `Decide` (teklif / bekle / reddet), `Consider` (kayıt, askıya alma, teklif). Amsterdam ve Venedik teklifleri artık buradan geçer.
 - `Diplomacy.cs`: `Decisions` (son 60), `RefusingUntil`, `Treaty.Initiator`; askıdaki taraf İzmir elçisini reddeder.
 - Sıklık: 104 haftada en çok 2 teklif, aralarında en az 26 hafta.
 - Testler `CounterpartTests` (5).
@@ -138,19 +138,31 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Bölgesel koşu değişti (bot varsayılanları alıyor): 1 numara hazine 31662 → 9083 (geçiyor), 3 numara itibar 56 → 75. Ayrıntı belgede.
 - Ortak dosya notu: zincirler `data/events` katalogunu kullanmıyor; veri katalogu sahibi isterse INT aşamasında JSON'a taşınabilir. Kutsal İttifak yıllarında Venedik hattı veride açık; ECO/veri sahibi isterse kapanış eklenebilir.
 
-## Değişen yollar (POL-02–19)
+## POL-20 · Yüzyıllık denge raporu
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `Counterparts.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `EnvoyTests.cs`, `TreatyConflictTests.cs`, `CounterpartTests.cs`, `EventChainTests.cs`, `docs/politics/`.
+- `PoliticalLayer.cs` (katmanı kapatır), `src/Sim.Cli/PoliticsReport.cs` (açık/kapalı beş başlangıç ve kayıttan devam), `Program.cs` içinde `politics` alt komutu (ortak dosya, tek satır). `Diplomacy.Refusals` tam oyun sayacı.
+- Sonuç: açık kipte 5/5, kapalıda 4/5 (2 numara 1676 azil). Açıkken ortalama destek 55, kapalıda 63. Kriz 0. Antlaşmaların hepsi Venedik'ten; Amsterdam güveni düşük kaldığı için 347 kez reddediyor. 1650 kaydından devam kesintisiz koşuyla aynı.
+- Sorunlar ve açık ihtiyaçlar rapordaki listede; özetle: Amsterdam bot oyununda ölü, kriz eşiğine ulaşılmıyor, ruhsat/kira gelirleri cömert, tohumlar arası çeşitlilik düşük.
+- Testler `PoliticsReportTests` (3).
+
+## Liste sonu
+
+POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına bağlı: rapordaki denge ayarları, ECO-18/19 bağlantıları ve INT onayları.
+
+## Değişen yollar (POL-02–20)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `Counterparts.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `EnvoyTests.cs`, `TreatyConflictTests.cs`, `CounterpartTests.cs`, `EventChainTests.cs`, `PoliticsReportTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
   - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter`, `favor_review` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
+  - `src/Sim.Cli/Program.cs`: `politics` alt komutu; `src/Sim.Cli/PoliticsReport.cs` yeni (POL-20).
   - `src/Sim/Trade/TradeSystem.cs`: memnu meta koşulunda `Diplomacy.Licensed` (POL-15).
   - `src/Sim/Core/SimState.cs`: `Venice` alanı ve `Create` kurulumu (POL-15).
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 447/447 (POL-19).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 450/450 (POL-20).
 - `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15–18 sonrası bütün CSV dosyaları POL-14 ile aynı. POL-19 zincir varsayılanları sonuçları değiştirdi (OLAY_ZINCIRLERI.md).
 
 ## Açık riskler
