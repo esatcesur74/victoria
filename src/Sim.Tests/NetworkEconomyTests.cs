@@ -6,6 +6,32 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void BuyersCanTakeAffordableLotsButCannotRepriceAtDispatch()
+    {
+        var s = SimulationTests.City();
+        var town = s.Cities["selanik"];
+        town.Goods["aba"].Stock = 20;
+        s.Treasury = 100;
+        var affordable = s.Network.Quote(s, "selanik", true)!;
+        Assert.Equal(3, affordable.Quantity);
+        Assert.Equal(81, affordable.Price);
+        var command = new PlayerCommand("city_trade", "selanik", 81, "buy");
+        town.Goods["aba"].Price = 31;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, command));
+        Assert.Equal(100, s.Treasury);
+        town.Goods["aba"].Price = 27;
+        CommandHandler.Execute(s, command);
+        Assert.Equal(19, s.Treasury);
+        Assert.Equal(17, town.Goods["aba"].Stock);
+        var w = s.Warehouses.Single(x => x.Id == "state_granary");
+        w.Stock["wool"] = 30;
+        town.Treasury = 15;
+        Assert.Equal(1, s.Network.Quote(s, "selanik", false)!.Quantity);
+        town.Treasury = 0;
+        Assert.Null(s.Network.Quote(s, "selanik", false));
+    }
+
+    [Fact]
     public void PaidShipmentsReserveSpaceBeforeWeeklyPurchases()
     {
         var s = SimulationTests.City();

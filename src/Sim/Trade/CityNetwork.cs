@@ -88,7 +88,7 @@ public sealed class CityNetwork
     private static Warehouse? Depot(SimState s) => s.Warehouses.FirstOrDefault(w =>
         w.Id == "state_granary" && w.OwnerId == "state" && WarehouseSystem.Operational(s, w));
 
-    public CityShipment? Quote(SimState s, string id, bool toIzmir)
+    public CityShipment? Quote(SimState s, string id, bool toIzmir, long budget = long.MaxValue)
     {
         if (!s.Features.Trade || !s.Features.Storage || s.GameOver ||
             !s.Cities.TryGetValue(id, out var city) || Depot(s) is not { } depot ||
@@ -96,19 +96,22 @@ public sealed class CityNetwork
         var good = toIzmir ? city.Product : city.Material;
         if (s.Policies.BannedGoods.Contains(good) || !s.Defs.Goods[good].Storable) return null;
         var stock = city.Goods[good];
+        var available = Math.Min(budget, toIzmir ? s.Treasury : city.Treasury);
+        if (available < 1 || stock.Price <= 0) return null;
+        var lot = Math.Min(20, Math.Floor(available / stock.Price));
         if (!toIzmir)
         {
             if (s.Policies.ExportBans.Contains(good)) return null;
             var publicStock = depot.Stock.GetValueOrDefault(good) -
                 depot.ProducerLots.Where(l => l.GoodId == good).Sum(l => l.Quantity);
             var room = city.WorkshopCapacity * city.InputPerUnit * 8 - stock.Stock;
-            var count = (int)Math.Floor(Math.Min(20, Math.Min(publicStock, room)));
+            var count = (int)Math.Floor(Math.Min(lot, Math.Min(publicStock, room)));
             if (count < 1) return null;
             return new(id, good, count, (long)Math.Floor(count * stock.Price),
                 s.Week + (id == "bursa" ? 2 : 3), false);
         }
         var space = DepotSpace(s, depot);
-        var units = (int)Math.Floor(Math.Min(20, Math.Min(stock.Stock, space)));
+        var units = (int)Math.Floor(Math.Min(lot, Math.Min(stock.Stock, space)));
         if (units < 1) return null;
         var price = (long)Math.Ceiling(units * stock.Price);
         return new(id, good, units, price, s.Week + (id == "bursa" ? 2 : 3), true);
