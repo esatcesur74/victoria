@@ -77,6 +77,12 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-18 | Dalda | Karşı tarafın bağımsız kararları | Amsterdam ve Venedik'in ihtiyaç, güven ve taahhütlerine göre teklif vermesini, beklemesini veya reddetmesini sağla. Aynı başlangıçta kararların tekrarlanabildiğini, gizli oyuncu bilgisinin kullanılmadığını ve teklif sıklığının sınırlandığını göster. | 2caa42eee1a0 | PartnerView + saf Decide (teklif/bekle/reddet), 104 haftada en cok 2 teklif, gizli Izmir bilgisi kullanilmaz, ayni baslangic ayni kararlar. 438/438, bolgesel CSV ayni. aa5cee9 |
 | POL-19 | Dalda | Döneme bağlı olay zincirleri | 1600–1700 içinde farklı dönemlere ait iki olay zinciri kur. Her zincirde en az iki oyuncu seçimi ve gecikmeli bir sonuç olsun. Tarihsel kaynakları belirt. Alternatif olay zamanlamasında çifte tetiklenmeyi önle. | a37c33c1d79c | Iki zincir (1619-24 konsoloslar, 1683-86 Kutsal Ittifak), ikiser secim + gecikmeli sonuc, kaynaklar belgede, alternatif kipte tek tetiklenme. 447/447; bolgesel 4/5, seed1 hazine 31662->9083. 1afea57 |
 | POL-20 | Dalda | Yüzyıllık siyasi denge ve devir | Aynı beş başlangıçta siyasi kararları açık ve kapalı karşılaştır. Şehir desteği, kriz sıklığı, anlaşma süreleri, azil ve tekrarlanan kararları raporla. En az bir ara kayıttan devamı kesintisiz koşuyla karşılaştır. Sorunları ve açık simülasyon ihtiyaçlarını devir notuna ekle. | a92eea7e7b87 | politics alt komutu: acik 5/5, kapali 4/5; destek 55/63; kriz 0; Amsterdam bot oyununda reddediyor; 1650 kaydindan devam ayni. Sorunlar devir notunda. 450/450. 06568e7 |
+| POL-21 | Açık | Vali Gündemi çekirdeği | Şehre göre yüklenen odak ağacı verisini (koşul, maliyet, süre, kazanç, bedel, dışlama) işle. İzmir için Liman ve Ticaret, İaşe ve Halk, Lonca ve Zanaat kollarını kur. Aynı odağın iki kez etki vermediğini, dışlanan kolun kapandığını, kayıt ortasında devamı ve eski kayıtta kapalı kaldığını sına. | — | — |
+| POL-22 | Açık | Vali'nin mirası | 1700'de veya azilde baskın kola ve göstergelere göre tek bir son belirle. Puan çarpanını bir kez uygula. Üç kolun bot oyununda birbirine %15 yakın sonuç verdiğini raporla. | — | — |
+| POL-23 | Açık | Şehre ve döneme özel odaklar | Bursa, Selanik ve İstanbul için ayrı odaklar ve dönem pencereleri (1620'ler, Girit, 1683–99 vb.) ekle. Alternatif olay kipinde pencerenin tek kez kaydığını ve yanlış şehirde açılmadığını sına. | — | — |
+| POL-24 | Açık | Odakların diplomatik duruşu | Seçilen odakların Amsterdam ve Venedik tutumunu (dost, tarafsız, rakip) değiştirmesini mevcut güven ve karşı taraf kararlarına bağla. Aynı etkinin iki kez uygulanmadığını göster. | — | — |
+| POL-25 | Açık | Ajanlar | Simsar, kervanbaşı, tercüman, kapı kethüdası ve kaçakçı ağı için tutma bedeli, fiyat veya iş etkisi ve yakalanma riskini tanımla. Fiyat etkisini ekonomi hesabıyla tek yoldan uygula (ECO bağlantısı devir notunda). | — | — |
+| POL-26 | Açık | Rakip liman Sakız | Sakız'ı ticaret ve diplomasi rakibi olarak ekle. İzmir'in hat payını ve odak seçimlerini etkilediğini, mevcut Venedik ve Amsterdam hesaplarını bozmadığını sına. | — | — |
 
 ## Ortak altyapı ve entegrasyon
 
@@ -98,6 +104,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-14 | Açık | Uzun koşu testleri | Ekonomi ve siyaset bir aradayken regional ile finance için en az 20 ortak tohum kullan. Teknik arızayı oyun içi kayıptan ayır. | — | — |
 | INT-15 | Açık | Sürekli doğrulama | Kısa senaryoları, kayıt devamını ve uzun koşu raporlarını CI'da tekrarla. Başarısız tohumları sakla. | — | — |
 | INT-16 | Açık | Sürüm adayı | Temiz kurulumdan derle, veri dosyaları, kayıt yolları, çevrimdışı açılış ve ilk 10 yılı doğrula. | — | — |
+| INT-17 | Açık | Başlangıç şehri seçimi | Oyuncu yeni oyunda İzmir, Bursa, Selanik veya İstanbul'u seçebilsin. `data/cities/<şehir>_1600`, `SimState.Create` şehir parametresi ve yeni oyun menüsünü bağla. İzmir'e özel sistemlerin başka şehirde kapalı kaldığını, odak ağacının (POL-21) şehre göre yüklendiğini ve eski kayıtların İzmir olarak açıldığını sına. INT-02 ve INT-09'a bağlı. | — | — |
 
 ## Oynanış ölçümü ve yayın
 
