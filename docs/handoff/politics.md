@@ -282,3 +282,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Yeni `DiplomaticRepair.cs` (`Repair`, `Diplomacy.Repairs`, `RepairOffers` yeni oyunda açık); bozulmada `Offer`, haftalık `Weekly` (Diplomacy.Step içinde), `diplomacy` komutunda `repair`; `PoliticalLayer` kapatır.
 - Test: `DiplomaticRepairTests` 4/4 (süreli teklif, taraf bağımsızlığı, yeniden yüklemede tek taksit, eski kayıt). Bölgesel 5 tohum aynı.
 - Arayüz: `DiplomaticRepair.Open(s, partner)` ve `Blocker` metin döndürür.
+
+## POL-35 · Sakız ile geçici mutabakat
+
+- `RivalPort.cs`: `Rivalry` (eski `Factor`), `Effective(week)` pakt bandı, `Pact`/`PactBlocker`, süre bitiminde bildirim ve 52 hafta bekleme; tek `Apply` değiştiricisi. `sakiz_pact` komutu.
+- Test: `SakizPactTests` 4/4, `RivalPortTests` aynı. Tam takım 516/516.

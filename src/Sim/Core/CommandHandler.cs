@@ -93,6 +93,7 @@ public static class CommandHandler
                 Institution.Get(c.Choice).Adopt(s, host);
                 break;
             case "pledge": s.Pledge.Give(s, c.Choice); break;
+            case "sakiz_pact": s.Sakiz.Pact(s, c.Choice); break;
             case "agent":
                 if (c.Choice == "dismiss") s.Agents.Dismiss(s, c.Target); else s.Agents.Hire(s, c.Target);
                 break;
