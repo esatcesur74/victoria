@@ -23,6 +23,11 @@ public sealed class Treaty
     public bool Answer { get; set; }
     // "izmir" for Izmir's own offers; empty for offers a partner sent.
     public string Initiator { get; set; } = "";
+    // POL-33: the envoy's papers. One-way sailing time and the agents' stance are fixed when the
+    // envoy leaves, so hiring or dismissing a tercüman later changes only new assignments.
+    // Zero and null mean an older save: the live values are used, as before.
+    public int Leg { get; set; }
+    public int? Credentials { get; set; }
 }
 
 public sealed class Diplomacy
@@ -67,6 +72,12 @@ public sealed class Diplomacy
     // Sailing time for an envoy or a letter, one way. Game-balance assumptions.
     public static int TravelWeeks(string partner) => partner switch { "venice" => 4, "amsterdam" => 8, _ => 6 };
     public int Travel(string partner) => Envoys ? TravelWeeks(partner) : 0;
+    // POL-33: a tercüman handles protocol at the other end, so new envoys and letters are
+    // received a week sooner. Game-balance assumption.
+    public const int InterpreterWeeks = 1;
+    public int Travel(SimState s, string partner) =>
+        Travel(partner) is var t && t > 0 && s.Agents.Enabled && s.Agents.Hired.Contains("tercuman") ? Math.Max(1, t - InterpreterWeeks) : Travel(partner);
+    private int Leg(Treaty t) => t.Leg > 0 ? t.Leg : Travel(t.Partner);
     public Treaty? Pending(string partner) => Treaties.LastOrDefault(t => t.Partner == partner && InFlight.Contains(t.State));
     public Dictionary<string, int> Influence { get; set; } = [];
     public Dictionary<string, int> SanctionUntil { get; set; } = [];
@@ -74,8 +85,8 @@ public sealed class Diplomacy
     public int InfluenceWith(string partner) => Influence.GetValueOrDefault(partner, 50);
     // POL-24: what the partner weighs in its decisions. The agenda's stance is added here
     // only, never stored in Influence, so it is counted once and vanishes with the tree.
-    public static int Standing(SimState s, string partner) =>
-        Math.Clamp(s.Diplomacy.InfluenceWith(partner) + s.Focus.Stance(partner) + s.Agents.Stance(partner), 0, 100);
+    public static int Standing(SimState s, string partner, int? credentials = null) =>
+        Math.Clamp(s.Diplomacy.InfluenceWith(partner) + s.Focus.Stance(partner) + (credentials ?? s.Agents.Stance(partner)), 0, 100);
     public bool Sanctioned(string partner, int week) => week < SanctionUntil.GetValueOrDefault(partner);
     private static string SanctionId(string partner) => $"sanction_{partner}";
 
@@ -106,7 +117,7 @@ public sealed class Diplomacy
         if (!CanOffer(s, partner)) return;
         var travel = Travel(partner);
         // Izmir hears nothing until the envoy lands; the response window opens on arrival.
-        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Terms = terms,
+        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Terms = terms, Leg = travel,
             Arrives = s.Week + travel, Deadline = s.Week + travel + ResponseWeeks, State = travel > 0 ? "travelling" : "offered" };
         Treaties.Add(treaty);
         if (travel == 0) Announce(s, treaty);
@@ -114,7 +125,7 @@ public sealed class Diplomacy
 
     private void Announce(SimState s, Treaty t) =>
         s.Notify($"{Name(t.Kind)} teklifi: {t.Terms} {ResponseWeeks} hafta içinde yanıt ver." +
-                 (Travel(t.Partner) > 0 ? $" Yanıt {Travel(t.Partner)} haftada ulaşır." : ""));
+                 (Travel(s, t.Partner) > 0 ? $" Yanıt {Travel(s, t.Partner)} haftada ulaşır." : ""));
 
     private static bool RouteOpen(SimState s, string partner) =>
         s.Routes.FirstOrDefault(r => r.Id == partner) is { } route && Trade.TradeSystem.IsOpen(s, route);
@@ -188,10 +199,10 @@ public sealed class Diplomacy
 
     private static string BerthId(string partner) => $"berth_{partner}";
 
-    private static double Weigh(SimState s, string partner, string kind) => partner switch
+    private static double Weigh(SimState s, Treaty t) => t.Partner switch
     {
-        "venice" => s.Venice.Weigh(kind, Standing(s, partner)),
-        "amsterdam" => s.Dutch.Weigh(kind, s.Amsterdam.Trust),
+        "venice" => s.Venice.Weigh(t.Kind, Standing(s, t.Partner, t.Credentials)),
+        "amsterdam" => s.Dutch.Weigh(t.Kind, s.Amsterdam.Trust),
         _ => -1
     };
 
@@ -214,22 +225,23 @@ public sealed class Diplomacy
     public Treaty Pitch(SimState s, string partner, string kind)
     {
         if (PitchBlocker(s, partner, kind) is string reason) throw new InvalidOperationException(reason);
+        var leg = Travel(s, partner);
         var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Deadline = s.Week, State = "pitched",
-            Arrives = s.Week + Travel(partner), Initiator = "izmir" };
+            Arrives = s.Week + leg, Initiator = "izmir", Leg = leg, Credentials = s.Agents.Stance(partner) };
         Treaties.Add(treaty);
-        if (Travel(partner) == 0) { Decide(s, treaty); Conclude(s, treaty, s.Week); }
-        else s.Notify($"{partner} için elçi yola çıktı: {Name(kind)}. Yanıt en erken {2 * Travel(partner)} haftada gelir.");
+        if (leg == 0) { Decide(s, treaty); Conclude(s, treaty, s.Week); }
+        else s.Notify($"{partner} için elçi yola çıktı: {Name(kind)}. Yanıt en erken {2 * leg} haftada gelir.");
         return treaty;
     }
 
     private void Decide(SimState s, Treaty t)
     {
-        var score = Weigh(s, t.Partner, t.Kind);
+        var score = Weigh(s, t);
         var refusing = s.Week < RefusingUntil.GetValueOrDefault(t.Partner);
         t.Answer = score > 0 && !refusing;
         t.Terms = refusing ? "görüşmeler askıda" : $"zümre puanı {score:F1}";
         t.State = "answering";
-        t.Arrives += Travel(t.Partner);
+        t.Arrives += Leg(t);
     }
 
     private void Conclude(SimState s, Treaty t, int start)
@@ -289,12 +301,13 @@ public sealed class Diplomacy
             return;
         }
         if (AcceptBlocker(s, partner) is string reason) throw new InvalidOperationException(reason);
-        if (Travel(partner) > 0)
+        if (Travel(s, partner) is var leg && leg > 0)
         {
             // An answer sent inside the window counts even if it lands after the deadline.
             offer.State = "accepting";
-            offer.Arrives = s.Week + Travel(partner);
-            s.Notify($"{Name(offer.Kind)} kabul mektubu yola çıktı. {Travel(partner)} hafta sonra yürürlüğe girer.");
+            offer.Leg = leg;
+            offer.Arrives = s.Week + leg;
+            s.Notify($"{Name(offer.Kind)} kabul mektubu yola çıktı. {leg} hafta sonra yürürlüğe girer.");
             return;
         }
         Activate(s, offer, s.Week);

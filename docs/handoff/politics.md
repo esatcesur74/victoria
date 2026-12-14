@@ -270,3 +270,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `Stewardship.cs`: başarısız dönemde tut/değiştir kararı (8 hafta, varsayılan değiştir), `Trust` terimi `EstateSystem` hedefinde, `steward_decision` komutu (`CommandHandler`), `SimState.Create` içinde `Decisions=true`. Ayrıntı `docs/politics/TEMSILCI.md`.
 - Test: `StewardDecisionTests` 5/5; eski temsilci testleri `Decisions=false` ile aynı. Kayıt sürekliliği doğrulandı.
 - Arayüz: karar bekleyen temsilci `Steward.Failed`, son tarih `DecisionUntil`.
+
+## POL-33 · Elçi vekâleti
+
+- `Diplomacy.cs`: `Treaty.Leg` ve `Treaty.Credentials` gidişte sabit; `Travel(s, partner)` tercümanla −1 hafta (yalnız yeni görev); `Standing(s, partner, credentials)`. `Agents.cs` tercüman metni.
+- Test: `EnvoyCredentialTests` 5/5 (yolda tutma, yolda çıkarma, yeni görev farkı, süresi dolan teklif, kayıt). Eski elçi testleri aynı.
+- Politics raporundaki liman stratejisi tercüman tutar; sonuçları POL-38'de yeniden ölçülecek.

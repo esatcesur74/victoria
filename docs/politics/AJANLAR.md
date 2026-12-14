@@ -24,3 +24,12 @@ Kullanıcının istediği "fiyat artıran ajan" için bugün okunan bir fiyat ç
 ## Doğrulama
 
 `AgentTests` (5): tek kurulum ve haftalık ücret, iki ajan sınırı ve ücretsiz ayrılma, tercümanın saklanmayan duruşu, kaçakçının bir kez yakalanması ve cezanın süresi, kayıt devamı ve eski kayıt. Tam takım 477/477. Bölgesel 5 tohum POL-20 ile aynı.
+
+## Elçi vekâleti (POL-33)
+
+- Elçi yola çıkarken kâğıtlarını yanında taşır: tek yön yol süresi (`Treaty.Leg`) ve ajanların duruşu (`Treaty.Credentials`) o anda sabitlenir.
+- Yoldaki elçi için tercüman tutmak ya da çıkarmak hiçbir şeyi değiştirmez: varış haftası, dönüş süresi ve karşı tarafın gördüğü duruş aynı kalır.
+- Fark yalnız yeni görevlerde: tercüman varken yeni elçi ve kabul mektupları bir hafta erken ulaşır (en az 1 hafta), duruş +5.
+- Karşı tarafın teklif süresi (son tarih) tercümandan etkilenmez; süresi geçen teklif eskisi gibi düşer, geç kabul reddedilir.
+- Eski kayıtlarda `Leg=0`, `Credentials=null`: canlı değerler kullanılır, davranış aynı.
+- Oyun varsayımı: bir haftalık kazanç tarihsel kayda dayanmaz.

@@ -23,7 +23,7 @@ public sealed class Agents
             [new("trade", 1.03)], O(("tuccarlar", 2)), []),
         new("kervanbasi", "Kervanbaşı", 200, 20, "İran ve İstanbul kervanlarını düzene sokar: iki hat ×1.08.",
             [new("route:persia", 1.08), new("route:istanbul", 1.08)], O(("yeniceri", -1)), []),
-        new("tercuman", "Tercüman", 120, 12, "Konsoloslarla dili ve teşrifatı yürütür: iki tarafla duruş +5.",
+        new("tercuman", "Tercüman", 120, 12, "Konsoloslarla dili ve teşrifatı yürütür: iki tarafla duruş +5, yeni elçiler bir hafta erken kabul edilir.",
             [], O(("frenk_konsolosluklari", 3), ("ulema", -1)), O(("amsterdam", 5), ("venice", 5))),
         new("kapi_kethudasi", "Kapı kethüdası", 300, 25, "İstanbul'da valinin işini takip eder: ulema ve yeniçeri gönlü.",
             [], O(("ulema", 3), ("yeniceri", 3)), []),
