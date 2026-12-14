@@ -58,6 +58,7 @@ public static class CommandHandler
             case "fair_accept": s.Fairs.Accept(s, c); break;
             case "city_trade": s.Network.Dispatch(s, c); break;
             case "city_concede": s.Council.Concede(s, c.Target); break;
+            case "city_counter": s.Council.Counter(s, c.Target); break;
             case "city_road": s.Council.ImproveRoad(s, c.Target); break;
             case "city_advance": s.Council.Advance(s, c); break;
             case "city_grant": s.Council.CoFund(s, c.Target); break;
