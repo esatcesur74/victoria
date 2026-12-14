@@ -159,17 +159,23 @@ public sealed class CityEconomy
         raw.Demand = WorkshopCapacity * InputPerUnit;
         var seasonalNeed = s.Season switch { "winter" => 1 + WinterPremium, "summer" => 1 - WinterPremium, _ => 1 };
         finished.Demand = Residents * NeedPerResident * seasonalNeed + extraDemand;
-        static double Quote(double basis, LocalGood good, double available)
+        static double Quote(double basis, LocalGood good, double available, double costFactor = 1)
         {
             // Only a fraction of carryover above one week of demand enters this week's quote.
             // Stocks remain fully available to fill orders during a production shortfall.
             var opening = Math.Max(0, available - good.Output);
             var release = .4 * Math.Max(0, opening - good.Demand);
             var offered = Math.Min(available, Math.Max(good.Demand, good.Output + release));
-            return Pricing.Smooth(good.Price, Pricing.Target(basis, good.Demand, offered));
+            var target = Pricing.Target(basis, good.Demand, offered) * costFactor;
+            return Pricing.Smooth(good.Price, Math.Clamp(target, .25 * basis, 1.75 * basis));
         }
-        raw.Price = Quote(s.Defs.Goods[Material].BasePrice, raw, raw.Stock + raw.Used);
-        finished.Price = Quote(s.Defs.Goods[Product].BasePrice, finished, finished.Stock);
+        var rawBasis = s.Defs.Goods[Material].BasePrice;
+        // Long-term stores cushion shortages, but replacing inputs still costs more in lean seasons.
+        var replacement = Pricing.Target(rawBasis, raw.Demand, raw.Output);
+        var stored = Quote(rawBasis, raw, raw.Stock + raw.Used);
+        raw.Price = Pricing.Smooth(raw.Price, .75 * stored + .25 * replacement);
+        var factor = .75 + .25 * raw.Price / rawBasis;
+        finished.Price = Quote(s.Defs.Goods[Product].BasePrice, finished, finished.Stock, factor);
         finished.Sold = Math.Min(finished.Demand, finished.Stock);
         finished.Stock -= finished.Sold;
         Shortfall = finished.Demand - finished.Sold;

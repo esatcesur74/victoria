@@ -7,6 +7,23 @@ namespace Sim.Tests;
 public class CityEconomyTests
 {
     [Fact]
+    public void EvenFullyExpandedBakeriesFaceSeasonalReplacementCosts()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["istanbul"];
+        city.Supply *= 1.331;
+        city.WorkshopCapacity *= 1.331;
+        var prices = new List<double>();
+        for (; s.Week < 520; s.Week++)
+        {
+            city.Step(s);
+            if (s.Week >= 468) prices.Add(city.Goods["bread"].Price);
+        }
+        Assert.True(prices[12] > prices[38]);
+        Assert.All(prices, price => Assert.InRange(price, 2.5, 17.5));
+    }
+
+    [Fact]
     public void ProducersSlowDownBeforeExcessInventoryPermanentlyDepressesPrices()
     {
         var s = SimulationTests.City();
@@ -183,7 +200,8 @@ public class CityEconomyTests
         Assert.Equal(82.5, a.Turnover, 6);
         Assert.Equal(0, b.Shortfall);
         Assert.Equal(17.5, b.Goods["bread"].Stock);
-        Assert.Equal(9, b.Goods["bread"].Price);
+        // Carryover releases 4 units alongside 7.5 fresh loaves. Wheat rose 10%, passing 2.5% through.
+        Assert.Equal(Pricing.Target(10, 10, 11.5) * 1.025, b.Goods["bread"].Price, 8);
         Assert.Equal(10, s.Market["bread"].Price);
     }
 
