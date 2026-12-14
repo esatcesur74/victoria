@@ -2,8 +2,8 @@
 
 @AGENTS.md
 
-Bu projede `feature/politics` dalını kullan. Başlangıçta [görev panosunu](docs/TASKS.md), [siyasi devir notunu](docs/handoff/politics.md) ve [kampanya hedeflerini](docs/KAMPANYA.md) oku. Ortak kurallar içe aktarılmadıysa AGENTS.md dosyasını doğrudan oku.
+`feature/politics` dalında çalış. Kurallar içe aktarılmadıysa AGENTS.md dosyasını oku. Her oturumun başında `.\scripts\Coordination.ps1 -Refresh` çalıştır. Ortak panodaki POL satırlarını ve [siyasi devir notunu](docs/handoff/politics.md) karşılaştır. Yerel pano eskiyse `git show origin/balance/fixes-v1:docs/TASKS.md` esas alınır.
 
-İlk görev POL-01 bağımsız incelemedir. Önce bulguları ve önerini Türkçe sun. Uygulama talimatı gelene kadar oyun kodunu değiştirme. Varsayımları tarihsel gerçek gibi sunma. Finans ve çekirdek değişiklik taleplerini ilgili dosya ve beklenen davranışla kendi devir notuna yaz.
+İlk uygun açık veya kısmi POL görevine devam et. Kabul ölçütleri karşılandığında test sonucunu ve sıradaki işi devir notuna yaz. İlgili değişiklikleri commit edip kendi dalına gönderdikten sonra [pano güncelleme adımını](docs/HANDOFF.md) uygula. Her görev sonunda ortak dosyadaki satırını doğrula. Liste bitene kadar güncellemeyi erteleme.
 
-Başka dalı kendi dalına otomatik birleştirme. Ekonomi dalının son durumunu koordinasyon komutundan veya `git show origin/feature/economy:docs/handoff/economy.md` ile oku.
+Tarihsel bilgileri oyun varsayımlarından ayır. Diğer dalın kodunu otomatik birleştirme. Beklenen ekonomi bağlantılarını ve ortak dosya ihtiyaçlarını devir notuna yaz.

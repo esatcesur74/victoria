@@ -1,58 +1,123 @@
-# Görev panosu
+# Ortak geliştirme panosu
 
-Ortak planı entegrasyon sorumlusu günceller. Canlı durum her dalın kendi devir notunda tutulur. [İki notu birlikte oku](HANDOFF.md).
+Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma alanında önce `.\scripts\Coordination.ps1 -Refresh` çalıştır. Yerel kopya eski olabilir. Görevin sahibi durumunu [devir akışına](HANDOFF.md) göre günceller. Her satır bir teslim hedefidir, birden fazla commit içerebilir.
 
-## Siyaset kolunun görev sırası
-
-**Claude · `feature/politics` · İlk açık görev POL-03.** POL-01 ve POL-02'nin ilk sürümü 7d9aeef itibarıyla hazır. POL-03–20 arasındaki 18 görevi sırayla yürüt. Her görev sonunda ilgili testleri çalıştır, değişiklikleri kendi dalına gönder ve `docs/handoff/politics.md` içinde sonuçları, açık riskleri ve sıradaki görevi yaz. Kabul ölçütleri karşılanınca sonraki göreve geç. Devir notunda tamamlanmış görünen işleri tekrarlama. Ortak dosya bekleyen bir iş varsa bağımsız görevlere devam et.
-
-### Yerel krizlerden uluslararası kurumlara
-
-| Görev | Kapsam | Kabul ölçütü |
+| Grup | Sorumlu dal | Kapsam |
 |---|---|---|
-| POL-03 | Yerel zümreler ve siyasi krizler | Mevcut 13 haftalık huzursuzluk kuralına bir karar olayı bağla. En az iki seçeneğin mali ve siyasi bedellerini göster. İki şehirde farklı tepkiyi, aynı krizin iki kez ceza vermediğini ve kayıt sonrası sonucu sına. |
-| POL-04 | Yönetim biçimleri | En az iki yönetim biçiminde aynı kararın maliyetini ve siyasi etkisini karşılaştır. Her biçime bir avantaj ve bir dezavantaj ver. Eski kayıtlarda varsayılan yönetimin önceki davranışı koruduğunu doğrula. |
-| POL-05 | Amsterdam'ın yerel yönetimi ve ekonomisi | POL-04'ü kullanarak Amsterdam'a kendi zümrelerini ve yerel kararlarını ver. Mevcut pamuk pazarı ve güven hesabıyla bağlantı kur. İzmir'deki arz kesintisinin Amsterdam'daki kararı ve sonraki ticari teklifi değiştirdiğini, mal ve paranın iki kez sayılmadığını sına. |
-| POL-06 | Diplomasi ve ticari ayrıcalıklar | İzmir ve Amsterdam arasında süreli bir ayrıcalığın teklif, kabul, ret ve sona erme aşamalarını işle. Mevcut liman imtiyazıyla aynı etkinin iki kez uygulanmasını önle. Tarafların kazancını ve yerel tepkiyi göster. |
-| POL-07 | Devletler arası nüfuz ve yaptırımlar | POL-06'daki taahhütlerin tutulması veya ihlalini nüfuza bağla. Bir ekonomik yaptırımın iki tarafa maliyetini ve kaldırılma koşulunu tanımla. İlgisiz ticaret hatlarının etkilenmediğini ve yaptırımın doğru zamanda bittiğini doğrula. |
-| POL-08 | Tarihsel kurumların açılması | En az iki kurum için dönem, yerel hazırlık ve benimseme maliyeti belirle. Erken benimsemenin faydasını ve bedelini iki şehirde karşılaştır. Mevcut senet sicilini koru. Tarihsel dayanakları ve oyun dengesi varsayımlarını ayrı belgele. |
+| ECO | feature/economy | Ekonomi ve finans |
+| POL | feature/politics | Siyaset ve diplomasi |
+| INT | balance/fixes-v1 | Ortak dosyalar ve sürüm birleştirme |
+| QA | balance/fixes-v1 | Test koordinasyonu ve oyuncu ölçümleri |
+| EXT | balance/fixes-v1 | Kapsam kararı ve dönem geçişleri |
 
-### Mahalle, şehir ve merkez
+**Sıra** · Kendi grubunda ilk uygun açık veya kısmi görevden başla. Bağımlılığı eksikse engeli kaydet ve bağımsız işe geç. Bir görevi bitirince durumunu, kanıt commitini ve test sonucunu panoya işle. Sonra devir notlarını kontrol edip sıradaki işe geç.
 
-| Görev | Kapsam | Kabul ölçütü |
-|---|---|---|
-| POL-09 | Mahalle dilekçeleri | İzmir'in liman ve iç mahallelerinde ekmek açığı veya iş kaybından doğan talepleri mevcut göstergelerle oluştur. Aynı talebin her hafta tekrarlanmadığını ve sorunun kendiliğinden çözülmesiyle kapandığını sına. |
-| POL-10 | Zümreler arası ittifaklar | İki zümrenin tek bir meselede geçici iş birliği yapmasını sağla. Bir grubun desteğini çekmesinin sonucu değiştirdiği bir örnek kur. Ortakların nüfuzunu iki kez sayma. |
-| POL-11 | Şehir temsilcisinin hesabı | Mevcut temsilcilik sistemine görev başında seçilen ölçülebilir bir vaat bağla. Başarı ve başarısızlığın yeniden atanma koşullarına etkisini göster. Görev bitiminde tek değerlendirme yapıldığını sına. |
-| POL-12 | Merkezle pazarlık | Mevcut merkez payı itirazında süreli bir karşı teklif seçeneği kur. Kabul, ret ve sürenin dolması durumlarını sına. Önceki haftalarda tahakkuk eden verginin değişmediğini doğrula. |
-| POL-13 | Teftiş ve kayırmacılık | Mevcut himaye ve teftiş kayıtlarını kullanarak aynı gruba tekrarlı ayrıcalık vermenin siyasi riskini modelle. Şeffaf inceleme ve örtbas seçeneklerinin maliyetlerini karşılaştır. Bir bulguya iki kez ceza yazılmadığını göster. |
-| POL-14 | Göç ve yerel temsil | Göç alan ve veren şehirlerde yerel zümrelerin tepkisini gerçek göç kayıtlarına bağla. Nüfus taşımayı tekrar uygulama. Göç durunca geçici tepkinin azaldığını ve küçük hareketlerin sürekli olay üretmediğini sına. |
+**Durumlar** · Açık, Sürüyor, Kısmi, Bekliyor, Dalda, Bitti, Koşullu. Dalda, özellik dalında doğrulanmış işi belirtir. Bitti, ortak sürümde doğrulanan işi belirtir. İnsan ölçümleri için gerçek deneme kaydı gerekir. Görsel tasarım, arayüz estetiği, 3D ve çizim işleri bu panonun dışında.
 
-### Dış ilişkiler ve kampanya derinliği
+**Ortak dosyalar** · `SimState.cs`, `CommandHandler.cs`, `TickRunner.cs`, kayıt ve içerik şemaları, Godot bağlantıları ve proje dosyalarını INT sorumlusu koordine eder. Devir notunda dosya, beklenen sözleşme ve bağlı görevleri belirt. ECO ve POL birbirinin hesaplarını çoğaltmaz. Ortak dala görev kaydı dışında yalnız entegrasyon sorumlusu kod taşır.
 
-| Görev | Kapsam | Kabul ölçütü |
-|---|---|---|
-| POL-15 | Venedik ile ikinci diplomatik ilişki | Mevcut Venedik ticaret hattını kullan. Amsterdam'dan farklı bir ayrıcalık talebi ve karşılık tanımla. Aynı teklife iki karşı tarafın farklı yanıt verdiğini ve mevcut gümrük istisnasının korunduğunu göster. |
-| POL-16 | Elçiler ve haber gecikmesi | Uzak pazarlardan gelen diplomatik tekliflere yol süresi ve yanıt penceresi ekle. Hat kapanması, geciken yanıt ve teklif yoldayken kayıt yükleme durumlarında sonucun yalnız bir kez uygulandığını sına. |
-| POL-17 | Çatışan anlaşmalar | Aynı ayrıcalığı iki tarafa verme girişiminde mevcut yükümlülüğü ve ihlal maliyetini göster. Oyuncuya vazgeçme veya yeniden müzakere seçeneği sun. Süresi dolmuş anlaşmaların yeni teklifleri engellemediğini doğrula. |
-| POL-18 | Karşı tarafın bağımsız kararları | Amsterdam ve Venedik'in ihtiyaç, güven ve taahhütlerine göre teklif vermesini, beklemesini veya reddetmesini sağla. Aynı başlangıçta kararların tekrarlanabildiğini, gizli oyuncu bilgisinin kullanılmadığını ve teklif sıklığının sınırlandığını göster. |
-| POL-19 | Döneme bağlı olay zincirleri | 1600–1700 içinde farklı dönemlere ait iki olay zinciri kur. Her zincirde en az iki oyuncu seçimi ve gecikmeli bir sonuç olsun. Tarihsel kaynakları belirt. Alternatif olay zamanlamasında çifte tetiklenmeyi önle. |
-| POL-20 | Yüzyıllık siyasi denge ve devir | Aynı beş başlangıçta siyasi kararları açık ve kapalı karşılaştır. Şehir desteği, kriz sıklığı, anlaşma süreleri, azil ve tekrarlanan kararları raporla. En az bir ara kayıttan devamı kesintisiz koşuyla karşılaştır. Sorunları ve açık arayüz ihtiyaçlarını devir notuna ekle. |
+## Ekonomi, üretim ve finans
 
-Her görevde aynı başlangıç koşullarıyla kayıt öncesi ve sonrası sonuçları karşılaştır. Ortak dosya gereksinimlerini aşağıdaki yazma sınırlarına göre devir notuna ekle. Ekonomi kolunun hesaplarını yeniden oluşturmadan önce ilgili veri ve komutları karşılaştır.
+| Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
+|---|---|---|---|---|---|
+| ECO-01 | Dalda | 1676 azlini yeniden üret | 1 ve 3 ile karşılaştır, itibar kaybını nedenlere ayır. | 93530c3 | 1676 azli yeniden üretildi |
+| ECO-02 | Dalda | Ödeme ve alım öncelikleri | Maaş ve sipariş rezervini beş koşuda karşılaştır. | 0df3e1f | Beş koşu karşılaştırıldı |
+| ECO-03 | Dalda | Kesirli akçe | Depo, ithalat, ihracat ve senet devirlerinde toplam bakiyeyi koru. | 05893ef | Kesirli tahsilat testleri geçti |
+| ECO-04 | Dalda | Vakıf faizi | Küçük borç, kısmi ödeme ve gecikmede yıllık tahakkuku doğrula. | e576ac0 | Faiz ve gecikme testleri geçti |
+| ECO-05 | Dalda | Kefil ve liman riski | Aynı sermayeyi iki kez bağlama, blokajda yalnız ilgili yeni teklifi değiştir. | a26424a | Bloke alacak ve kefil testleri geçti |
+| ECO-06 | Dalda | Finans yöneticisi ve raporu | Sicili gerçek tahsilatla aç, finansör riskini ayrı ölç. | 4662ddd | Finans raporu beş koşuda üretildi |
+| ECO-07 | Dalda | Selanik vergi tepkisi | İndirimi siyasi destek ve hizmet borcuna göre tekrar değerlendir. | 6559f6f | Geçici birleşimde Selanik desteği 57 |
+| ECO-08 | Açık | Finans stres testi | Dış hat kapanması, kefil sıkışması ve yeniden açılışı aynı kayıtta çalıştır. Kim ne kadar kaybetti, defterle doğrula. | — | — |
+| ECO-09 | Açık | Kötü hasat açılışı | Aynı koşulda yerel ekmek, İstanbul teslimi ve kefilli yatırım yollarının haftalık ve yıllık sonuçlarını karşılaştır. | — | — |
+| ECO-10 | Açık | Şehir ve ülke kaynakları | Yerel ve ithal girdileri bölge verisine bağla. Yeni şehir eklenince eski fiyatları koru. | — | — |
+| ECO-11 | Açık | Teslim maliyeti | Aynı ürün için girdi, ücret, vergi, navlun ve aracı payını iki şehirde uzlaştır. Coğrafya avantajını tek kez uygula. | — | — |
+| ECO-12 | Açık | Mevsimsel üretim | Hasat, stok kaybı ve kıtlıkta üreticinin alternatif ürün seçimini ölç. Negatif stoğu engelle. | — | — |
+| ECO-13 | Açık | İşgücü ve çıraklık | Eğitim süresi, usta maliyeti ve işgücü açığının üretim etkisini sınayıp aynı işçiyi iki kez sayma. | — | — |
+| ECO-14 | Açık | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | — | — |
+| ECO-15 | Açık | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | — | — |
+| ECO-16 | Açık | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | — | — |
+| ECO-17 | Açık | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | — | — |
+| ECO-18 | Açık | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | — | — |
+| ECO-19 | Açık | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | — | — |
+| ECO-20 | Açık | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | — | — |
+| ECO-21 | Açık | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | — | — |
+| ECO-22 | Açık | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | — | — |
+| ECO-23 | Açık | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | — | — |
+| ECO-24 | Açık | İflas ve alacak sırası | Temerrütte kefil, çalışan ve finansör alacaklarını sırala. Aynı borcu iki kez tahsil etme. | — | — |
+| ECO-25 | Açık | Para ve kur | Değer kaybının ithalata, maaşa ve mevcut sözleşmelere etkisini ayrı ölç. Çevrimle sınırsız kazancı engelle. | — | — |
+| ECO-26 | Açık | Merkez bütçesi | Şehir katkısı, hizmet, borç ve yatırımları yıllık uzlaştır. Biriken merkez fazlasını ve alternatif kullanımını ölç. | — | — |
+| ECO-27 | Açık | Bölgesel finans kurumları | POL-08 koşullarına bağlanan en az iki farklı kredi kurumu için maliyet, kapasite ve kriz riskini karşılaştır. | — | — |
+| ECO-28 | Açık | Bilgi yayılımı | Buluş, haber, yerel deneme ve yaygınlaşmayı ayır. Hat kapanmasının bilgi gecikmesini ölç. | — | — |
+| ECO-29 | Açık | Erken benimseme | Yatırım ve eğitim masrafı nedeniyle öncünün hem kazandığı hem kaybettiği iki senaryo kur. | — | — |
+| ECO-30 | Açık | Rakip ekonomi yönetimi | Farklı şehirlerin bütçe, üretim ve ticaret tercihlerini yerel bilgiyle belirle. Aynı tohumla aynı kararı üret. | — | — |
+| ECO-31 | Açık | Otomasyon ve istisnalar | Rutin sipariş ve ödemelere limit ile durdurma koşulu ekle. Krizde manuel karar önceliğini sına. | — | — |
+| ECO-32 | Açık | Ekonomi dayanıklılığı | En az 20 tohumda kıtlık, fiyat sınırları, iflas, gelir dağılımı ve tek baskın stratejiyi raporla. | — | — |
 
-## İlk görevler ve entegrasyon
+## Siyaset, yönetim ve diplomasi
 
-| Sıra | Dal | Görev ve kabul ölçütü |
-|---|---|---|
-| ECO-01 | feature/economy | 2 numaralı bölgesel koşuda 1676 azlini yeniden üret. İtibar kayıplarını yıl ve neden bazında ayır. 1 ve 3 ile karşılaştır. Oyun kuralını değiştirmeden kanıt ve regresyon testi hazırla. |
-| POL-01 | feature/politics | Mevcut zümre, temsilci ve merkez ilişkilerini incele. Aynı kararın iki şehirde farklı sonuç vermesi için iki özgün öneri sun. Veri gereksinimini ve kayıt riskini belirt. İlk aşama yalnız analiz. |
-| ECO-02 | feature/economy | ECO-01 sonuçlarına göre ödeme ve alım politikasını değerlendir. Beş koşunun öncesini ve sonrasını karşılaştır. Her koşunun kazanmasını zorunlu tutma. |
-| POL-02 | feature/politics | Seçilen siyasi öneriyi ayrı bir kural sınıfında ve testlerde dene. Kabul şartları iki şehir, iki zıt sonuç ve kayıt sonrası aynı davranış. POL-01 seçimine bağlı. |
-| INT-01 | balance/fixes-v1 | İki incelemeyi karşılaştır, ortak veri sözleşmesini kararlaştır ve çakışmaları çöz. Birleşik sürümü temiz alanda test et. |
+| Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
+|---|---|---|---|---|---|
+| POL-01 | Dalda | Siyasi inceleme | İki yaklaşımı karşılaştır ve seçimi kaydet. | 74ec644 | Yerel zümreler seçildi |
+| POL-02 | Dalda | Yerel zümreler ve himaye | İki şehirde zıt tepkileri, veto, himaye ve kayıt devamını doğrula. | 3057716 | Himaye ve yerel tepkiler test edildi |
+| POL-03 | Dalda | Yerel zümreler ve siyasi krizler | Mevcut 13 haftalık huzursuzluk kuralına bir karar olayı bağla. En az iki seçeneğin mali ve siyasi bedellerini göster. İki şehirde farklı tepkiyi, aynı krizin iki kez ceza vermediğini ve kayıt sonrası sonucu sına. | 2dd493d | İki şehir, tek ceza ve kayıt devamı testleri devir notunda doğrulandı (40d66e9). |
+| POL-04 | Açık | Yönetim biçimleri | En az iki yönetim biçiminde aynı kararın maliyetini ve siyasi etkisini karşılaştır. Her biçime bir avantaj ve bir dezavantaj ver. Eski kayıtlarda varsayılan yönetimin önceki davranışı koruduğunu doğrula. | — | — |
+| POL-05 | Açık | Amsterdam'ın yerel yönetimi ve ekonomisi | POL-04'ü kullanarak Amsterdam'a kendi zümrelerini ve yerel kararlarını ver. Mevcut pamuk pazarı ve güven hesabıyla bağlantı kur. İzmir'deki arz kesintisinin Amsterdam'daki kararı ve sonraki ticari teklifi değiştirdiğini, mal ve paranın iki kez sayılmadığını sına. | — | — |
+| POL-06 | Açık | Diplomasi ve ticari ayrıcalıklar | İzmir ve Amsterdam arasında süreli bir ayrıcalığın teklif, kabul, ret ve sona erme aşamalarını işle. Mevcut liman imtiyazıyla aynı etkinin iki kez uygulanmasını önle. Tarafların kazancını ve yerel tepkiyi göster. | — | — |
+| POL-07 | Açık | Devletler arası nüfuz ve yaptırımlar | POL-06'daki taahhütlerin tutulması veya ihlalini nüfuza bağla. Bir ekonomik yaptırımın iki tarafa maliyetini ve kaldırılma koşulunu tanımla. İlgisiz ticaret hatlarının etkilenmediğini ve yaptırımın doğru zamanda bittiğini doğrula. | — | — |
+| POL-08 | Açık | Tarihsel kurumların açılması | En az iki kurum için dönem, yerel hazırlık ve benimseme maliyeti belirle. Erken benimsemenin faydasını ve bedelini iki şehirde karşılaştır. Mevcut senet sicilini koru. Tarihsel dayanakları ve oyun dengesi varsayımlarını ayrı belgele. | — | — |
+| POL-09 | Açık | Mahalle dilekçeleri | İzmir'in liman ve iç mahallelerinde ekmek açığı veya iş kaybından doğan talepleri mevcut göstergelerle oluştur. Aynı talebin her hafta tekrarlanmadığını ve sorunun kendiliğinden çözülmesiyle kapandığını sına. | — | — |
+| POL-10 | Açık | Zümreler arası ittifaklar | İki zümrenin tek bir meselede geçici iş birliği yapmasını sağla. Bir grubun desteğini çekmesinin sonucu değiştirdiği bir örnek kur. Ortakların nüfuzunu iki kez sayma. | — | — |
+| POL-11 | Açık | Şehir temsilcisinin hesabı | Mevcut temsilcilik sistemine görev başında seçilen ölçülebilir bir vaat bağla. Başarı ve başarısızlığın yeniden atanma koşullarına etkisini göster. Görev bitiminde tek değerlendirme yapıldığını sına. | — | — |
+| POL-12 | Açık | Merkezle pazarlık | Mevcut merkez payı itirazında süreli bir karşı teklif seçeneği kur. Kabul, ret ve sürenin dolması durumlarını sına. Önceki haftalarda tahakkuk eden verginin değişmediğini doğrula. | — | — |
+| POL-13 | Açık | Teftiş ve kayırmacılık | Mevcut himaye ve teftiş kayıtlarını kullanarak aynı gruba tekrarlı ayrıcalık vermenin siyasi riskini modelle. Şeffaf inceleme ve örtbas seçeneklerinin maliyetlerini karşılaştır. Bir bulguya iki kez ceza yazılmadığını göster. | — | — |
+| POL-14 | Açık | Göç ve yerel temsil | Göç alan ve veren şehirlerde yerel zümrelerin tepkisini gerçek göç kayıtlarına bağla. Nüfus taşımayı tekrar uygulama. Göç durunca geçici tepkinin azaldığını ve küçük hareketlerin sürekli olay üretmediğini sına. | — | — |
+| POL-15 | Açık | Venedik ile ikinci diplomatik ilişki | Mevcut Venedik ticaret hattını kullan. Amsterdam'dan farklı bir ayrıcalık talebi ve karşılık tanımla. Aynı teklife iki karşı tarafın farklı yanıt verdiğini ve mevcut gümrük istisnasının korunduğunu göster. | — | — |
+| POL-16 | Açık | Elçiler ve haber gecikmesi | Uzak pazarlardan gelen diplomatik tekliflere yol süresi ve yanıt penceresi ekle. Hat kapanması, geciken yanıt ve teklif yoldayken kayıt yükleme durumlarında sonucun yalnız bir kez uygulandığını sına. | — | — |
+| POL-17 | Açık | Çatışan anlaşmalar | Aynı ayrıcalığı iki tarafa verme girişiminde mevcut yükümlülüğü ve ihlal maliyetini göster. Oyuncuya vazgeçme veya yeniden müzakere seçeneği sun. Süresi dolmuş anlaşmaların yeni teklifleri engellemediğini doğrula. | — | — |
+| POL-18 | Açık | Karşı tarafın bağımsız kararları | Amsterdam ve Venedik'in ihtiyaç, güven ve taahhütlerine göre teklif vermesini, beklemesini veya reddetmesini sağla. Aynı başlangıçta kararların tekrarlanabildiğini, gizli oyuncu bilgisinin kullanılmadığını ve teklif sıklığının sınırlandığını göster. | — | — |
+| POL-19 | Açık | Döneme bağlı olay zincirleri | 1600–1700 içinde farklı dönemlere ait iki olay zinciri kur. Her zincirde en az iki oyuncu seçimi ve gecikmeli bir sonuç olsun. Tarihsel kaynakları belirt. Alternatif olay zamanlamasında çifte tetiklenmeyi önle. | — | — |
+| POL-20 | Açık | Yüzyıllık siyasi denge ve devir | Aynı beş başlangıçta siyasi kararları açık ve kapalı karşılaştır. Şehir desteği, kriz sıklığı, anlaşma süreleri, azil ve tekrarlanan kararları raporla. En az bir ara kayıttan devamı kesintisiz koşuyla karşılaştır. Sorunları ve açık simülasyon ihtiyaçlarını devir notuna ekle. | — | — |
 
-## Yazma sınırları
+## Ortak altyapı ve entegrasyon
 
-- Ekonomi kolu finans, ticaret, ekonomik simülasyon ve CLI raporlarından sorumlu. İlk incelemede `src/Sim.Cli/`, `src/Sim.Tests/RegionalRunTests.cs` ve `docs/handoff/economy.md` kullanılır.
-- Siyaset kolu yeni siyasi kurallar, diplomasi, olay tasarımı ve ülke farklılıklarından sorumlu. İlk yazılı çıktı `docs/handoff/politics.md` veya `docs/politics/` altında tutulur. `src/Sim/Politics/` içinde finans sınıfları da bulunduğundan klasörün tamamı bu kola ait değildir.
-- Ortak noktalar `SimState.cs`, `CommandHandler.cs`, `TickRunner.cs`, kayıt biçimi, veri kataloğu, proje dosyaları ve Godot arayüzüdür. Bunlara dokunmadan önce ilgili dosyaya bir sorumlu ata. Ortak plan, mimari ve karar kayıtlarını aynı anda iki dalda düzenleme.
+| Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
+|---|---|---|---|---|---|
+| INT-01 | Kısmi | İlk entegrasyon | İki dalın güncel farklarını incele. Temiz birleşik testleri ve ortak dala alınan sürümü ayrı kaydet. | 8c9ca2c | 4662ddd ve 7d9aeef geçici birleşiminde 393 test geçti. Kalıcı birleştirme açık. |
+| INT-02 | Açık | Ülke ve şehir kimliği | Sabit İzmir varsayımlarını envanterle. Yönetim, bölge ve dış pazar kimliklerini doğrula. | — | — |
+| INT-03 | Açık | Hukuk ve yetki sözleşmesi | POL-04 ile ECO-10 için yönetim değiştiğinde yetkileri yenile, yerel kaynakları koru. | — | — |
+| INT-04 | Açık | Ortak olay ve komut sırası | Çakışan karar, süre sonu ve olayları bir kez uygula. Duraklatma ve yeniden yüklemede sıra aynı kalsın. | — | — |
+| INT-05 | Açık | Veri doğrulama | Mal, zümre, ülke, şehir, tarih ve rota referanslarındaki geçersiz girdileri anlaşılır hatalarla reddet. | — | — |
+| INT-06 | Açık | Kayıt geçişleri | Eski ve yeni şehirli kayıtları sürüm ve içerik parmak iziyle doğrula. Eksik alanlar için güvenli varsayılanları sına. | — | — |
+| INT-07 | Açık | Kayıt güvenilirliği | Yarım yazma, bozuk kayıt, yedek geri dönüşü ve normal/demir mod sınırlarını test et. | — | — |
+| INT-08 | Açık | Deterministik tekrar | Aynı komutlarla hızlar, kesintisiz koşu ve ara kayıttan devamın sonuçlarını karşılaştır. | — | — |
+| INT-09 | Açık | Çok şehirli kampanya | İkinci yönetim ve başlangıç şehriyle uçtan uca koşu yap. İzmir'e özel olayların yanlış kentte çalışmasını engelle. | — | — |
+| INT-10 | Açık | Oynanabilir komut kapsamı | Her yeni kararın oyuncu komutunu, koşulunu, maliyetini ve sonucunu simülasyonla eşleştir. Yalnız işlevsel erişimi doğrula. | — | — |
+| INT-11 | Açık | Hedefler ve puanlama | Ticaret, mali dayanıklılık ve siyasi güven yollarını karşılaştır. Ödülleri tek sefer ver. | — | — |
+| INT-12 | Açık | Dönem sonu | Azil, normal bitiş, serbest oyun ve kayıt devamında süreli anlaşmaların ve borçların sonucunu sınayıp raporla. | — | — |
+| INT-13 | Açık | Performans | Şehir ve nüfus sayısını artırarak haftalık işlem süresi, bellek ve kayıt boyutunu ölç. Eski ölçümle kıyasla. | — | — |
+| INT-14 | Açık | Uzun koşu testleri | Ekonomi ve siyaset bir aradayken regional ile finance için en az 20 ortak tohum kullan. Teknik arızayı oyun içi kayıptan ayır. | — | — |
+| INT-15 | Açık | Sürekli doğrulama | Kısa senaryoları, kayıt devamını ve uzun koşu raporlarını CI'da tekrarla. Başarısız tohumları sakla. | — | — |
+| INT-16 | Açık | Sürüm adayı | Temiz kurulumdan derle, veri dosyaları, kayıt yolları, çevrimdışı açılış ve ilk 10 yılı doğrula. | — | — |
+
+## Oynanış ölçümü ve yayın
+
+| Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
+|---|---|---|---|---|---|
+| QA-01 | Açık | Tempo ölçümü | Arka plan, bekleme ve tekrar oynanan süreyi ayır. Yerel kayıt verisini doğrula. | — | — |
+| QA-02 | Açık | İlk 10 yıl | 1600–1610 için altı oyuncuyla iki hız dene. İlk karar, boş bekleme, 40–55 dakika ve 10–20 anlamlı seçim hedeflerini ölç. | — | — |
+| QA-03 | Açık | Orta ve geç dönem | 1650 ve 1690 başlangıçlarında 10 yıllık kesitlerle karar çeşitliliğini ve tekrarları ölç. | — | — |
+| QA-04 | Açık | Tarihsel denetim | Kurum ve olayların dönem, bölge, kaynak ve denge varsayımlarını ayır. Alternatif tarihte önkoşulları test et. | — | — |
+| QA-05 | Açık | Tam kampanya | En az 20 bağımsız tamamlanmış insan kaydında 10–35 saat oranını ve 18–22 saat medyan hedefini ölç. Terk ve azilleri ayrıca say. | — | — |
+| QA-06 | Açık | Yayın kararı | Kritik hataları, açık denge risklerini, kayıt geçiş sonuçlarını ve sürüm kapsamını tek raporda değerlendir. | — | — |
+
+## Koşullu genişleme
+
+1600–1700 varsayılan dönemdir. EXT-01 kararı olumlu olmadan sonraki dönemlere başlama. Her dönem önceki dönemin ölçümlerine bağlıdır.
+
+| Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
+|---|---|---|---|---|---|
+| EXT-01 | Koşullu | 1700 sonrası kapsam kararı | QA-03 ve QA-05 verileriyle dönem uzatmanın karar yoğunluğu ve süreye etkisini değerlendir. | — | — |
+| EXT-02 | Koşullu | 1700–1750 | Ödeme ağları, kurum rekabeti ve liman krizlerinin devrini ayrı deneme kaydında sına. | — | — |
+| EXT-03 | Koşullu | 1750–1800 | Usta, su gücü ve ithal makine maliyetlerini karşılaştır. Lonca ve göç etkilerini doğrula. | — | — |
+| EXT-04 | Koşullu | 1800–1850 | Kömür, buhar, konut ve dışa bağımlılığı birbirine bağla. Erken ve geç sanayileşme yollarını karşılaştır. | — | — |
+| EXT-05 | Koşullu | Dönem geçişi | 13.000 haftalık koşuda kurum, kayıt, fiyat, nüfus ve performans sınırlarını sına. İnsan süresi ölçülmeden varsayılan bitişi değiştirme. | — | — |

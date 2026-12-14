@@ -1,9 +1,8 @@
 # Geliştirme sırası
 
-1. Bölgesel kampanyanın mali sonuçlarını ve siyasi kararların şehirler arasında nasıl farklılaştığını incele. [Görevler](TASKS.md).
-2. Ülke ve yönetim biçimlerini, hammadde erişimini ve kurumların erken benimsenmesini sınırlı bir karşılaştırmada dene. Yeni mekaniklerin maliyeti, kazananı ve kaybedeni görünür olsun.
-3. Diplomasi, karşı pazarlar ve rakip kararlarını birleştir. Mahalle, şehir ve bölge sonuçlarını aynı kayıt üzerinde sına.
-4. Görsel çalışmaları ayrı incele. Haritaya öncelik veren, döneme uygun ve birden fazla şehre uyarlanabilir arayüz hedefleniyor.
-5. [Kampanya ölçüm planını](KAMPANYA.md) uygula. 10–35 saat tek kayıt hedefidir. Dönemi genişletmeden önce oyuncu testlerinde anlamlı karar sıklığını ölç.
+Tüm teknik görevler ve kabul ölçütleri [ortak panoda](TASKS.md) tutulur. PowerShell 7 ile `.\scripts\Coordination.ps1 -Refresh` komutu son yayımlanan listeyi getirir.
 
-Bunlar çalışma önerileridir. 1850 bitişi ve sanayileşme kapsamı kararlaştırılmadı.
+1. ECO ve POL kolları kendi açık görevlerine paralel devam eder.
+2. INT sorumlusu ortak veri ve kayıt sözleşmelerini, entegrasyonları ve teknik doğrulamayı yürütür.
+3. QA görevleri [kampanya ölçüm planını](KAMPANYA.md) izler. Gerçek oynanış hedefi tek kayıt için 10–35 saattir.
+4. EXT kararından önce 1600–1700 korunur. Daha sonraki dönemler ayrı denemelerle değerlendirilir.
