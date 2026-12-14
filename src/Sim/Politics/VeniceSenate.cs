@@ -56,6 +56,8 @@ public sealed class VeniceSenate
     public double Weigh(string kind, int influence) =>
         Estates is null ? -1 : Estates.Members.Sum(m => m.Value.Weight * Judge(m.Key, kind, influence));
 
+    public double Support() => Estates is null ? 0 : Estates.Members.Values.Sum(m => m.Weight * m.Satisfaction);
+
     public static double Received(SimState s) =>
         s.Routes.FirstOrDefault(r => r.Id == "venice") is { } route ? Grains.Sum(g => Math.Max(0, route.SettledVolumes.GetValueOrDefault(g))) : 0;
 
@@ -76,13 +78,15 @@ public sealed class VeniceSenate
         }
         if (s.Week + 1 < NextReview) return;
         NextReview = s.Week + 1 + Review;
-        // A fed and friendly Senate wants its galleys first at the quay instead.
-        if (ShortWeeks == 0 && influence >= 55 && Weigh("venice_berth", influence) > 0 && s.Diplomacy.CanOffer(s, "venice"))
-            s.Diplomacy.Propose(s, "venice", "venice_berth",
+        // A fed and friendly Senate wants its galleys first at the quay; a hungry one wants grain.
+        var berth = ShortWeeks == 0 && influence >= 55 && Weigh("venice_berth", influence) > 0;
+        var grain = ShortWeeks >= 8 && Weigh("grain_license", influence) > 0;
+        if (berth)
+            Counterparts.Consider(s, "venice", "venice_berth", true, influence, Support(),
                 $"Venedik Senatosu {Diplomacy.Term} hafta iskele önceliği istiyor. Karşılığında çeyrek başına {Diplomacy.BerthRent} akçe kira öder; " +
                 "Venedik hattı kapasitesi %15 artar. Aynı öncelik Amsterdam'a verilemez.");
-        else if (ShortWeeks >= 8 && Weigh("grain_license", influence) > 0 && s.Diplomacy.CanOffer(s, "venice"))
-            s.Diplomacy.Propose(s, "venice", "grain_license",
+        else
+            Counterparts.Consider(s, "venice", "grain_license", grain, influence, Support(),
                 $"Venedik Senatosu {Diplomacy.Term} hafta buğday ve arpa için ihraç ruhsatı istiyor. Karşılığında birim başına " +
                 $"{Diplomacy.LicenseFee} akçe ruhsat resmi öder; Frenk gümrüğü %3 kalır. Çeyrekte {Diplomacy.GrainCommitment:F0} birim bekler.");
     }

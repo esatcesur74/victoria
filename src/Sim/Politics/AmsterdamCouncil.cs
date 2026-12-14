@@ -60,6 +60,8 @@ public sealed class AmsterdamCouncil
         _ => -10
     });
 
+    public double Support() => Estates is null ? 0 : Estates.Members.Values.Sum(m => m.Weight * m.Satisfaction);
+
     public string Choose(int trust)
     {
         var best = "open";
@@ -87,8 +89,7 @@ public sealed class AmsterdamCouncil
         NextReview = s.Week + 1 + Review;
         var next = Choose(market.Trust);
         // A council short of cotton that still trusts Izmir asks for a standing berth privilege.
-        if (next == "premium" && market.Trust >= 40 && s.Diplomacy.CanOffer(s, "amsterdam"))
-            s.Diplomacy.Propose(s, "amsterdam", "dutch_berth",
+        Counterparts.Consider(s, "amsterdam", "dutch_berth", next == "premium", market.Trust, Support(),
                 $"Amsterdam, {Diplomacy.Term} hafta iskele önceliği karşılığında pamuğa %8 ek fiyat öneriyor. Kabul edilirse lonca pamuk önceliği verilemez.");
         if (next == Stance) return;
         Stance = next;

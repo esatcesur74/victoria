@@ -21,6 +21,8 @@ public sealed class Treaty
     public int Arrives { get; set; }
     public string Terms { get; set; } = "";
     public bool Answer { get; set; }
+    // "izmir" for Izmir's own offers; empty for offers a partner sent.
+    public string Initiator { get; set; } = "";
 }
 
 public sealed class Diplomacy
@@ -52,6 +54,9 @@ public sealed class Diplomacy
     public static readonly string[] InFlight = ["travelling", "accepting", "pitched", "answering"];
 
     public List<Treaty> Treaties { get; set; } = [];
+    // POL-18: each partner's recent decisions, and how long it refuses new talks.
+    public List<PartnerDecision> Decisions { get; set; } = [];
+    public Dictionary<string, int> RefusingUntil { get; set; } = [];
     // New games only. Older saves keep instant news.
     public bool Envoys { get; set; }
 
@@ -199,7 +204,8 @@ public sealed class Diplomacy
     public Treaty Pitch(SimState s, string partner, string kind)
     {
         if (PitchBlocker(s, partner, kind) is string reason) throw new InvalidOperationException(reason);
-        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Deadline = s.Week, State = "pitched", Arrives = s.Week + Travel(partner) };
+        var treaty = new Treaty { Partner = partner, Kind = kind, Offered = s.Week, Deadline = s.Week, State = "pitched",
+            Arrives = s.Week + Travel(partner), Initiator = "izmir" };
         Treaties.Add(treaty);
         if (Travel(partner) == 0) { Decide(s, treaty); Conclude(s, treaty, s.Week); }
         else s.Notify($"{partner} için elçi yola çıktı: {Name(kind)}. Yanıt en erken {2 * Travel(partner)} haftada gelir.");
@@ -209,8 +215,9 @@ public sealed class Diplomacy
     private void Decide(SimState s, Treaty t)
     {
         var score = Weigh(s, t.Partner, t.Kind);
-        t.Answer = score > 0;
-        t.Terms = $"zümre puanı {score:F1}";
+        var refusing = s.Week < RefusingUntil.GetValueOrDefault(t.Partner);
+        t.Answer = score > 0 && !refusing;
+        t.Terms = refusing ? "görüşmeler askıda" : $"zümre puanı {score:F1}";
         t.State = "answering";
         t.Arrives += Travel(t.Partner);
     }
