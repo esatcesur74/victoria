@@ -7,6 +7,29 @@ namespace Sim.Tests;
 public class RegionalRunTests
 {
     [Fact]
+    public void UnavailableScheduleKeepsCashWhenPartialPaymentCannotClearArrears()
+    {
+        var s = SimulationTests.City();
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Week = 26;
+        s.Remittance.EligibleWeek = 52;
+        s.Policies.AnnualRemittance = 1000;
+        s.Treasury = 4000;
+        s.DeferredRemittance = 7000;
+        s.MissedRemittances = 1;
+        var policy = new HeadlessPolicy("regional");
+        policy.BeforeWeek(s);
+        Assert.Equal(4000, s.Treasury);
+        Assert.Equal(7000, s.DeferredRemittance);
+        Assert.Equal(0, s.Council.Contributions.GetValueOrDefault("izmir"));
+        Assert.Empty(s.Network.Orders);
+        s.Week++;
+        s.Treasury += 100;
+        policy.BeforeWeek(s);
+        Assert.Equal(7000, s.DeferredRemittance);
+    }
+
+    [Fact]
     public void RegionalTitheRespondsToDistressAndReturnsToNormalAfterRecovery()
     {
         var s = SimulationTests.City();
