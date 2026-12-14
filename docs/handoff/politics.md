@@ -1,6 +1,6 @@
 # Siyaset devri
 
-Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md` (POL-03–20). Bu dal o commiti içermiyor; otomatik birleştirme yapılmadı.
+Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scripts/Update-Task.ps1` ile güncellenir.
 
 ## Durum
 
@@ -8,8 +8,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md` (POL-03–20). Bu dal o 
 |---|---|---|
 | POL-01 | Tamam. Kullanıcı A önerisini seçti. | – |
 | POL-02 | Tamam. [Yerel zümreler](../politics/YEREL_ZUMRELER.md), himaye, ayaklanma. | 74ec644–7d9aeef |
-| POL-03 | Tamam. Yerel kriz karar olayı. | bu commit |
-| POL-04 | Sıradaki: yönetim biçimleri. | – |
+| POL-03 | Tamam. Yerel kriz karar olayı. | 2dd493d |
+| POL-04 | Tamam. [Yönetim biçimleri](../politics/YONETIM_BICIMLERI.md). | 55afde4 |
+| POL-05 | Sıradaki: Amsterdam yerel yönetimi. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -19,18 +20,25 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md` (POL-03–20). Bu dal o 
 - Açık kriz varken ikinci kriz açılmaz ve ceza yazılmaz. Kriz bir kez kapanır; süre dolunca tek bir 13 haftalık direniş uygulanır (test).
 - Açık kriz kayda girer; kayıttan sonra aynı seçim aynı sonucu verir (test).
 
-## Değişen yollar (POL-02/03)
+## POL-04 · Yönetim biçimleri
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `docs/politics/`.
+- `GovernanceForm.cs`: eyalet (varsayılan), muhafız, tüccar naipleri. Her biçimin bir avantajı ve bir dezavantajı var. Vergi tepkisi, zümre eğilimi, himaye/taviz fiyatı ve bastırma kuralını değiştirir.
+- Komut `city_governance`: 800 akçe, 156 hafta kilit, açık krizde kapalı, naipler Osmanlı şehrine seçilemez.
+- Eski kayıt `eyalet` ile açılır, önceki tepkiler ve fiyatlar aynı (test). Bölgesel `balance.csv` POL-03 ile birebir aynı.
+- INT-03 bağlantısı: yönetim değişince yetkilerin yenilenmesi için sözleşme `GovernanceForm.Change` üzerinden kurulabilir.
+
+## Değişen yollar (POL-02–04)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
-  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis` case'leri.
+  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 365/365.
-- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ile aynı (kriz bot koşularında tetiklenmedi).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 369/369 (POL-04).
+- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ve POL-03 ile birebir aynı.
 
 ## Açık riskler
 
