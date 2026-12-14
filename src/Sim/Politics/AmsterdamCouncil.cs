@@ -17,6 +17,7 @@ public sealed class AmsterdamCouncil
     public int ShortWeeks { get; set; }
     public string LastOffer { get; set; } = "";
     public bool Privileged { get; set; }
+    public bool Sanctioning { get; set; }
 
     public static AmsterdamCouncil Create()
     {
@@ -38,7 +39,7 @@ public sealed class AmsterdamCouncil
         {
             "premium" => Math.Min(12, ShortWeeks), "diversify" => Math.Min(6, ShortWeeks / 2.0), _ => 0
         },
-        "tuccarlar" => (trust - 50) / 2.0 + (Privileged ? 8 : 0) + stance switch
+        "tuccarlar" => (trust - 50) / 2.0 + (Privileged ? 8 : 0) - (Sanctioning ? 10 : 0) + stance switch
         {
             "premium" => -6, "diversify" => Math.Max(0, 50 - trust) / 2.0, _ => 0
         },
@@ -65,6 +66,7 @@ public sealed class AmsterdamCouncil
         var market = s.Amsterdam;
         ShortWeeks = market.Shortfall > 0 ? Math.Min(26, ShortWeeks + 1) : Math.Max(0, ShortWeeks - 1);
         Privileged = s.Diplomacy.Active("amsterdam", s.Week) is not null;
+        Sanctioning = s.Diplomacy.Sanctioned("amsterdam", s.Week);
         foreach (var (id, member) in Estates.Members)
         {
             var target = Math.Clamp(LocalEstates.Neutral + Estates.Form().Adjust(id, 0, Reaction(id, Stance, market.Trust)), 0, 100);
