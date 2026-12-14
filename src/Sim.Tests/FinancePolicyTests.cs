@@ -8,6 +8,27 @@ namespace Sim.Tests;
 public class FinancePolicyTests
 {
     [Fact]
+    public void QuarterlyExposureSeparatesGuarantorFromFrozenHolderAndBorrower()
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("term_credit", "vakif"));
+        s.Bills.Frozen.Add(new("persia", "merchant", 750));
+        using var output = new StringWriter(new System.Globalization.CultureInfo("tr-TR"));
+        FinanceReport.Write(output, s);
+        var rows = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
+            .Select(line => line.Split(',')).ToArray();
+        Assert.Equal(2, rows.Length);
+        Assert.All(rows, row => Assert.Equal(FinanceReport.Header.Split(',').Length, row.Length));
+        Assert.Equal("merchant", rows[0][1]);
+        Assert.Equal("2500", rows[0][3]);
+        Assert.Equal("750", rows[0][5]);
+        Assert.Equal("0", rows[0][6]);
+        Assert.Equal("0", rows[0][9]);
+        Assert.Equal("5375", rows[1][9]);
+        Assert.Equal("0.150000", rows[1][8]);
+    }
+
+    [Fact]
     public void MandatesRequireRealCargoAndFavorNewCounterpartiesUntilRegistration()
     {
         var s = SimulationTests.City();
