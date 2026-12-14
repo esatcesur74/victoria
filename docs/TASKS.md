@@ -37,7 +37,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-15 | Dalda | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | c85e872e41ba | 49/49 geçti. Altı tekstil tarifinde yarım girdi, istihdam ve fiyat etkisi sınandı. |
 | ECO-16 | Dalda | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | b0cc531960ad | 30/30 geçti. 35 birim aktarma sınırı, öncelik ve ücret tekilliği doğrulandı. |
 | ECO-17 | Dalda | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | 2be7eb874b34 | 32/32 geçti. Kapalı hattan aktarma, nakit, kapasite ve tek satış doğrulandı. |
-| ECO-18 | Sürüyor | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | 2be7eb874b34 | AmsterdamMarket ve TradeSystem pamuk teslimatı ECO-18 sorumluluğunda. POL-05 çarpanı tek kez uygulanacak. |
+| ECO-18 | Dalda | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | 5becb5641bf9 | 24/24 geçti. Pamuk teslimi, siyasi fiyat etkisi ve devredilen senet ayrı doğrulandı. |
 | ECO-19 | Açık | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | — | — |
 | ECO-20 | Açık | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | — | — |
 | ECO-21 | Açık | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | — | — |
