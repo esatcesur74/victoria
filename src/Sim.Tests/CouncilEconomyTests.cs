@@ -7,6 +7,30 @@ namespace Sim.Tests;
 public class CouncilEconomyTests
 {
     [Fact]
+    public void AGrantRequiresActualLocalMatchingFundsAndCompetesAcrossCities()
+    {
+        var s = SimulationTests.City();
+        var town = s.Cities["bursa"];
+        town.Treasury = 650;
+        town.Arrears = 51;
+        s.Council.Credit("izmir", 1200);
+        var order = new PlayerCommand("city_grant", "bursa");
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        CommandHandler.Execute(s, new("city_repay", "bursa"));
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        Assert.Equal(1251, s.Council.Balance);
+        town.Treasury++;
+        CommandHandler.Execute(s, order);
+        Assert.Equal(0, town.Treasury);
+        Assert.Equal(13, town.CompletionWeek);
+        Assert.Equal(651, s.Council.Balance);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("city_grant", "selanik")));
+        s.Week = 52;
+        CommandHandler.Execute(s, new("city_grant", "selanik"));
+        Assert.Equal(s.Council.Received, s.Council.Balance + s.Council.Disbursed);
+    }
+
+    [Fact]
     public void ChangingTheShareCannotRepricePreviousWeeks()
     {
         var s = SimulationTests.City();

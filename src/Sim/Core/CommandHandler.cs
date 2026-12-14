@@ -51,6 +51,8 @@ public static class CommandHandler
                 break;
             case "invite_city": s.Network.Invite(s, c.Target, c.Choice); break;
             case "city_trade": s.Network.Dispatch(s, c); break;
+            case "city_grant": s.Council.CoFund(s, c.Target); break;
+            case "city_repay": s.Council.Repay(s, c.Target); break;
             case "central_share": s.Council.SetShare(s, c); break;
             case "city_expand":
                 if (!s.Cities.TryGetValue(c.Target, out var town)) throw new InvalidOperationException("Şehir bulunamadı.");

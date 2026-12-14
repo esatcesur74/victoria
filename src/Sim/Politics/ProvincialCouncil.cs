@@ -4,6 +4,45 @@ namespace Sim.Politics;
 
 public sealed class ProvincialCouncil
 {
+    public const long Grant = 600;
+    public long Disbursed { get; set; }
+    public int NextGrantWeek { get; set; }
+
+    public string? GrantBlocker(SimState s, string id)
+    {
+        if (!s.Features.Politics || s.GameOver || !s.Cities.TryGetValue(id, out var city)) return "Şehir bulunamadı.";
+        if (s.Week < NextGrantWeek) return $"Yeni ödenek için {NextGrantWeek - s.Week} hafta kaldı.";
+        if (Balance < Grant) return "Merkez hazinesinde 600 akçe gerekiyor.";
+        if (city.Arrears > 0) return "Önce birikmiş merkez borcu ödenmeli.";
+        if (city.Treasury < city.ExpansionCost() - Grant) return "Yerel katkı yetersiz.";
+        if (city.Support < 55 || city.CompletionWeek > 0 || city.Expansions >= 3 || !s.Features.Investment)
+            return "Şehir şu an yatırım yapamıyor.";
+        return null;
+    }
+
+    public void CoFund(SimState s, string id)
+    {
+        if (GrantBlocker(s, id) is string reason) throw new InvalidOperationException(reason);
+        var city = s.Cities[id];
+        city.Treasury = checked(city.Treasury + Grant);
+        city.Expand(s);
+        Balance -= Grant;
+        Disbursed += Grant;
+        NextGrantWeek = s.Week + 52;
+        s.Notify($"{city.Name} yatırımı için merkezden {Grant} akçe ayrıldı.");
+    }
+
+    public void Repay(SimState s, string id)
+    {
+        if (!s.Features.Politics || s.GameOver || !s.Cities.TryGetValue(id, out var city)
+            || city.Arrears <= 0 || city.Treasury <= 0) throw new InvalidOperationException("Ödeme yapılamıyor.");
+        var amount = Math.Min(city.Arrears, city.Treasury);
+        city.Arrears -= amount;
+        city.Treasury -= amount;
+        Credit(id, amount);
+        s.Notify($"{city.Name} · Merkez borcunun {amount} akçesi ödendi.");
+    }
+
     public void SetShare(SimState s, PlayerCommand c)
     {
         if (s.GameOver || !s.Features.Politics || c.Value is not (10 or 20 or 30) ||
