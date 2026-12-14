@@ -38,7 +38,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-16 | Dalda | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | b0cc531960ad | 30/30 geçti. 35 birim aktarma sınırı, öncelik ve ücret tekilliği doğrulandı. |
 | ECO-17 | Dalda | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | 2be7eb874b34 | 32/32 geçti. Kapalı hattan aktarma, nakit, kapasite ve tek satış doğrulandı. |
 | ECO-18 | Dalda | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | 5becb5641bf9 | 24/24 geçti. Pamuk teslimi, siyasi fiyat etkisi ve devredilen senet ayrı doğrulandı. |
-| ECO-19 | Açık | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | — | — |
+| ECO-19 | Sürüyor | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | 5becb5641bf9 | SimState yalnız Venedik tahıl hesabı ve TradeSystem teslimi ECO-19 sorumluluğunda. Ruhsat miktarı POL-15 tarafından belirlenir. |
 | ECO-20 | Açık | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | — | — |
 | ECO-21 | Açık | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | — | — |
 | ECO-22 | Dalda | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | 8d4ed02b3bf1 | 43/43 geçti. 26/52 hafta, üç kefalet düzeyi, sıkı vakıf sınırı, kayıt ve temerrüt doğrulandı. |
