@@ -43,6 +43,7 @@ public sealed class StatisticsSystem : ISimSystem
 {
     public void Step(SimState s)
     {
+        s.Network.Arrive(s);
         foreach (var (id, city) in s.Cities)
             city.Step(s, id == "istanbul" ? s.IstanbulWheatShortfall : 0);
         new GovernanceSystem().Step(s);
