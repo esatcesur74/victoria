@@ -26,7 +26,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-18 | Tamam. [Karşı taraf kararları](../politics/KARSI_TARAF.md). | aa5cee9 |
 | POL-19 | Tamam. [Olay zincirleri](../politics/OLAY_ZINCIRLERI.md). | 1afea57 |
 | POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | 06568e7 |
-| POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | bu dalın HEAD'i |
+| POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | 5f62184 |
+| POL-22 | Tamam. Vali'nin mirası (aynı belge). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -187,5 +188,14 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Ağaç şimdilik kodda; INT-05 veri doğrulaması gelince `data/focus/<şehir>.json` dosyasına taşınabilir.
 - Test: `dotnet test src/Sim.Tests -c Release -m:1` 458/458. Bölgesel 5 tohum POL-20 ile aynı.
 - INT-17 için sözleşme: başka şehir seçilince `FocusTree.Create(cityId)` ağaç bulamazsa kapalı kalır; şehir ağacı POL-23'te eklenecek. Arayüz için `Blocker(s, focus)` gerekçe metni verir.
-- Sıradaki: POL-22 sonlar (Vali'nin mirası) ve `politics` raporunda kol seçen bot.
 
+
+## POL-22 · Vali'nin mirası
+
+- Yeni: `src/Sim/Politics/Legacy.cs`, `src/Sim.Tests/LegacyTests.cs`. `FocusTree.Ending` kayıtta durur.
+- Ortak dosya dokunuşu: `GovernanceSystem.Dismiss/FinishPeriod` puanı `Legacy.Apply` ile çarpar. Ağaç kapalıysa veya odak yoksa puan aynı; bölgesel 5 tohum POL-20 ile aynı.
+- `politics` raporuna `focus_liman/iase/lonca` kipleri ve `focuses,ending,score` sütunları eklendi (6 kip × 5 tohum, ~5 dk).
+- Sonuç: kol puan ortalamaları 30 940 / 33 055 / 33 015 (%7 fark). Denge için İaşe hasat çarpanı un/arpa üretimine, Levant ticareti ×1.07'ye, Zanaatkârlar ticaret bedeli kaldırılıp üretim ×1.06'ya çekildi.
+- ECO açık soru: genel hasat artışı bölgesel politikada hazineyi eritiyor (ayrıntı belgede).
+- Test: 464/464. Kayıttan devam aynı.
+- Sıradaki: POL-23 şehir ve dönem odakları (Bursa, Selanik, İstanbul).
