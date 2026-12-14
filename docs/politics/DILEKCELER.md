@@ -12,3 +12,9 @@ Sayılar oyun dengesi varsayımıdır.
 ## Kayıt ve ölçüm
 
 `SimState.Petitions` yeni alan; eski kayıtta kapalı (`Enabled = false`). 395/395 test. Bölgesel koşu: 1 numaranın kasası 31.703 → 31.731; diğer dördü aynı.
+
+## Ortak dilekçe (POL-30)
+
+İskele ve İç Mahalle aynı hafta aynı sıkıntıyla (ekmek ya da iş) eşiği aşarsa iki ayrı dilekçe yerine tek **ortak dilekçe** açılır (`District = "both"`). Zaten açık olan mahalle dilekçesi cezasız olarak ortak dilekçeye katılır ("merged"); verilmiş söz korunur. Ortak dilekçenin süresi 12 hafta, sonucu ×1.5 ağır basar: söz verilip çözülürse ulema/lonca +5, söz tutulmazsa −9, yanıtsız ya da reddedilirse −6 (26 hafta). Ortak dilekçe kapanınca iki mahalle de 13 hafta sessiz kalır; aynı hafta ikinci ceza oluşmaz. Ortak dilekçe herhangi bir mahallede sorun sürdükçe açık kalır.
+
+Doğrulama: `PetitionTests` 3 yeni test (tek ortak dilekçe, cezasız birleşme ve korunan söz, erken çözüm +5 ile süresi dolan −6 karşılaştırması ve tek ceza). Bölgesel koşuda tohum 5 nüfus 2288 → 2289, hazine 159 574 → 159 481; diğer tohumlar aynı, 5/5 geçer durumu değişmedi.

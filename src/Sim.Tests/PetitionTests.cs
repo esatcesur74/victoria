@@ -93,4 +93,53 @@ public class PetitionTests
         }
         finally { File.Delete(path); }
     }
+
+    private static void Both(SimState s, int port, int inland)
+    {
+        s.Relief.PortShortage = port; s.Relief.InlandShortage = inland;
+        s.Petitions.Step(s); s.Week++;
+    }
+
+    [Fact]
+    public void TwoDistrictsWithTheSameShortageSendOneJointPetition()
+    {
+        var s = SimulationTests.City();
+        for (var i = 1; i <= 6; i++) Both(s, i, i);
+        var open = s.Petitions.Items.Where(p => p.State == "open").ToList();
+        Assert.Equal(("both", "bread"), (open.Single().District, open.Single().Kind));
+        Assert.Contains(s.Notifications, n => n.Contains("ortak dilekçe"));
+    }
+
+    [Fact]
+    public void AnOpenDistrictPetitionFoldsIntoTheJointOneWithoutAPenalty()
+    {
+        var s = SimulationTests.City();
+        for (var i = 1; i <= 4; i++) Both(s, i, 0);
+        CommandHandler.Execute(s, new("petition", "port:bread", Choice: "promise"));
+        for (var i = 1; i <= 4; i++) Both(s, 4 + i, i);
+        Assert.Equal("merged", s.Petitions.Items.Single(p => p.District == "port").State);
+        var joint = s.Petitions.Open("both", "bread")!;
+        Assert.True(joint.Promised);
+        Assert.Equal(0, s.Petitions.Opinion(s.Week, "ulema"));
+    }
+
+    [Fact]
+    public void EarlyReliefAndALapsedJointPetitionDifferAndPenaliseOnce()
+    {
+        var early = SimulationTests.City();
+        for (var i = 1; i <= 4; i++) Both(early, i, i);
+        var late = early.Copy();
+        CommandHandler.Execute(early, new("petition", "both:bread", Choice: "promise"));
+        Both(early, 0, 0); Both(early, 0, 0);
+        Assert.Equal("resolved", early.Petitions.Items.Single(p => p.District == "both").State);
+        Assert.Equal(5, early.Petitions.Opinion(early.Week, "ulema"));
+
+        for (var i = 0; i < Petitions.JointWindow; i++) Both(late, 5 + i, 5 + i);
+        Assert.Equal("lapsed", late.Petitions.Items.Single(p => p.District == "both").State);
+        Assert.Equal(-6, late.Petitions.Opinion(late.Week, "ulema"));
+        Assert.Single(late.Petitions.Effects);
+        // The districts stay quiet after the joint petition, so no second penalty follows.
+        Both(late, 20, 20);
+        Assert.DoesNotContain(late.Petitions.Items, p => p.State == "open");
+    }
 }

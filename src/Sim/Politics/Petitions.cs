@@ -26,6 +26,10 @@ public sealed class Petitions
     public const double JobDrop = .08;
     public const double JobRecovered = .03;
     public const int CalmToClose = 2;
+    // POL-30: both districts with the same grievance send one joint petition instead of two.
+    public const string Joint = "both";
+    public const int JointWindow = 12;
+    public static string Place(string district) => district == Joint ? "İki mahalle" : DistrictRelief.Name(district);
 
     public bool Enabled { get; set; }
     public List<Petition> Items { get; set; } = [];
@@ -56,7 +60,9 @@ public sealed class Petitions
         return census.Residents == 0 ? 0 : (double)census.Workers / census.Residents;
     }
 
-    private bool Problem(SimState s, string district, string kind) => kind == "bread"
+    private bool Problem(SimState s, string district, string kind) => district == Joint
+        ? Problem(s, "port", kind) || Problem(s, "inland", kind)
+        : kind == "bread"
         ? (district == "port" ? s.Relief.PortShortage : s.Relief.InlandShortage) >= 1
         : WorkShare(s, district) < WorkBaseline.GetValueOrDefault(district) - JobRecovered;
 
@@ -64,6 +70,7 @@ public sealed class Petitions
     {
         if (!Enabled || !s.Features.Politics || s.CityId != "izmir_1600") return;
         Effects.RemoveAll(e => s.Week >= e.Until);
+        var triggers = new Dictionary<(string, string), bool>();
         foreach (var district in new[] { "port", "inland" })
         {
             var share = WorkShare(s, district);
@@ -72,8 +79,15 @@ public sealed class Petitions
             // The baseline follows employment slowly, so a lasting change becomes the new normal.
             WorkBaseline[district] = baseline + (share - baseline) / 13;
             var shortage = district == "port" ? s.Relief.PortShortage : s.Relief.InlandShortage;
-            Raise(s, district, "bread", shortage >= ShortageWeeks);
-            Raise(s, district, "jobs", JobWeeks[district] >= ShortageWeeks);
+            triggers[(district, "bread")] = shortage >= ShortageWeeks;
+            triggers[(district, "jobs")] = JobWeeks[district] >= ShortageWeeks;
+        }
+        foreach (var kind in new[] { "bread", "jobs" })
+        {
+            bool port = triggers[("port", kind)], inland = triggers[("inland", kind)];
+            if (port && inland && Merge(s, kind)) continue;
+            Raise(s, "port", kind, port);
+            Raise(s, "inland", kind, inland);
         }
         foreach (var p in Items.Where(p => p.State == "open"))
         {
@@ -83,19 +97,36 @@ public sealed class Petitions
         }
     }
 
+    // Both districts suffer the same grievance: open one joint petition, folding in a district
+    // petition that is already open (it closes without a penalty). Returns false when the joint
+    // petition is quiet or already open, so nothing new is raised.
+    private bool Merge(SimState s, string kind)
+    {
+        if (Open(Joint, kind) != null) return true;
+        if (s.Week < QuietUntil.GetValueOrDefault(Key(Joint, kind))) return true;
+        var promised = false;
+        foreach (var d in new[] { "port", "inland" })
+            if (Open(d, kind) is { } p) { p.State = "merged"; promised |= p.Promised; }
+        Items.Add(new() { District = Joint, Kind = kind, Opened = s.Week, Deadline = s.Week + JointWindow, Promised = promised });
+        s.Notify($"İki mahalle ortak dilekçe verdi: {(kind == "bread" ? "ekmek yetmiyor" : "iş kaybı artıyor")}. " +
+                 $"{JointWindow} hafta içinde söz ver veya reddet. Sonucu iki kat ağır basar.");
+        return true;
+    }
+
     private void Raise(SimState s, string district, string kind, bool trigger)
     {
-        if (!trigger || Open(district, kind) != null || s.Week < QuietUntil.GetValueOrDefault(Key(district, kind))) return;
+        if (!trigger || Open(district, kind) != null || Open(Joint, kind) != null || s.Week < QuietUntil.GetValueOrDefault(Key(district, kind))) return;
         Items.Add(new() { District = district, Kind = kind, Opened = s.Week, Deadline = s.Week + Window });
         if (Items.Count > 40 && Items.FindIndex(p => p.State != "open") is var oldest and >= 0) Items.RemoveAt(oldest);
-        s.Notify($"{DistrictRelief.Name(district)} dilekçesi: {(kind == "bread" ? "ekmek yetmiyor" : "iş kaybı artıyor")}. " +
+        s.Notify($"{Place(district)} dilekçesi: {(kind == "bread" ? "ekmek yetmiyor" : "iş kaybı artıyor")}. " +
                  $"{Window} hafta içinde söz ver veya reddet.");
     }
 
     private void Close(SimState s, Petition p, string state)
     {
         p.State = state;
-        QuietUntil[Key(p.District, p.Kind)] = s.Week + 1 + Cooldown;
+        foreach (var place in p.District == Joint ? new[] { Joint, "port", "inland" } : [p.District])
+            QuietUntil[Key(place, p.Kind)] = s.Week + 1 + Cooldown;
         var amount = state switch
         {
             "resolved" when p.Promised => 3,
@@ -103,9 +134,10 @@ public sealed class Petitions
             "lapsed" or "dismissed" => -4,
             _ => 0
         };
+        if (p.District == Joint) amount = (int)Math.Round(amount * 1.5, MidpointRounding.AwayFromZero);
         if (amount != 0) Effects.Add(new() { Estate = Estate(p.Kind), Amount = amount, Until = s.Week + 1 + Memory });
         var name = s.Defs.Estates.TryGetValue(Estate(p.Kind), out var d) ? d.Name : Estate(p.Kind);
-        s.Notify($"{DistrictRelief.Name(p.District)} dilekçesi {state switch { "resolved" => "çözüldü", "broken" => "sözü tutulmadı", "dismissed" => "reddedildi", _ => "yanıtsız kaldı" }}" +
+        s.Notify($"{Place(p.District)} dilekçesi {state switch { "resolved" => "çözüldü", "broken" => "sözü tutulmadı", "dismissed" => "reddedildi", _ => "yanıtsız kaldı" }}" +
                  (amount == 0 ? "." : $". {name} {amount:+0;-0} ({Memory} hafta)."));
     }
 
@@ -117,7 +149,7 @@ public sealed class Petitions
         if (choice == "promise")
         {
             p.Promised = true;
-            s.Notify($"{DistrictRelief.Name(p.District)} dilekçesine söz verildi. Süre: {p.Deadline - s.Week} hafta.");
+            s.Notify($"{Place(p.District)} dilekçesine söz verildi. Süre: {p.Deadline - s.Week} hafta.");
         }
         else Close(s, p, "dismissed");
     }
