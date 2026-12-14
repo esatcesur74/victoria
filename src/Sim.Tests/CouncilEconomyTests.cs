@@ -7,6 +7,33 @@ namespace Sim.Tests;
 public class CouncilEconomyTests
 {
     [Fact]
+    public void EmergencyAdvanceSettlesServicesAndReturnsOnlyActualReceipts()
+    {
+        var s = SimulationTests.City();
+        var town = s.Cities["bursa"];
+        town.Treasury = 0;
+        town.ServiceDebt = 160;
+        town.LastServiceCost = 10;
+        var aid = new PlayerCommand("city_advance", "bursa", 200);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, aid));
+        s.Council.Credit("izmir", 250);
+        CommandHandler.Execute(s, aid);
+        Assert.Equal(40, town.Treasury);
+        Assert.Equal(0, town.ServiceDebt);
+        Assert.Equal(200, town.AdvanceDue);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, aid));
+        town.LastTax = 75;
+        s.Council.Settle(s);
+        Assert.Equal(192, town.AdvanceDue);
+        Assert.Equal(58, s.Council.Balance);
+        s.Week++;
+        town.LastTax = 0;
+        s.Council.Settle(s);
+        Assert.Equal(8, s.Council.LoansRepaid);
+        Assert.Equal(s.Council.Received + s.Council.LoansRepaid, s.Council.Balance + s.Council.LoansIssued);
+    }
+
+    [Fact]
     public void DissentCanBeSettledOrTemporarilyCutsFutureCentralReceipts()
     {
         var s = SimulationTests.City();

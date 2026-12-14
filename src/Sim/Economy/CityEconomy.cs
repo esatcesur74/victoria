@@ -17,6 +17,7 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public long AdvanceDue { get; set; }
     public long ServiceDebt { get; set; }
     public long LastServiceCost { get; set; }
     public long LastServicePayment { get; set; }

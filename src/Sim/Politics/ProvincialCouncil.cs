@@ -4,6 +4,40 @@ namespace Sim.Politics;
 
 public sealed class ProvincialCouncil
 {
+    public long LoansIssued { get; set; }
+    public long LoansRepaid { get; set; }
+
+    public long EmergencyOffer(SimState s, string id)
+    {
+        if (s.GameOver || !s.Features.Politics || !s.Cities.TryGetValue(id, out var town) ||
+            town.AdvanceDue > 0 || town.ServiceDebt <= 0 || town.ServiceDebt > 1500) return 0;
+        var amount = Math.Min(1500, town.ServiceDebt + 4 * town.LastServiceCost);
+        return Balance >= amount ? amount : 0;
+    }
+
+    public void Advance(SimState s, PlayerCommand c)
+    {
+        var amount = EmergencyOffer(s, c.Target);
+        if (amount == 0 || c.Value != amount) throw new InvalidOperationException("Yardım tutarı değişti veya şartlar sağlanmadı.");
+        var town = s.Cities[c.Target];
+        Balance -= amount;
+        LoansIssued += amount;
+        town.AdvanceDue = amount;
+        town.Treasury += amount - town.ServiceDebt;
+        town.ServiceDebt = 0;
+        s.Notify($"{town.Name} · {amount} akçe avansla hizmet borçları ödendi. Haftalık verginin %10 kadarı geri ödemeye ayrıldı.");
+    }
+
+    private void RecoverAdvance(Economy.CityEconomy city)
+    {
+        if (city.AdvanceDue <= 0 || city.LastTax <= 0 || city.Treasury <= 0) return;
+        var payment = Math.Min(Math.Min(city.AdvanceDue, city.Treasury), (city.LastTax + 9) / 10);
+        city.Treasury -= payment;
+        city.AdvanceDue -= payment;
+        Balance += payment;
+        LoansRepaid += payment;
+    }
+
     public void Concede(SimState s, string id)
     {
         if (s.GameOver || !s.Features.Politics || !s.Cities.TryGetValue(id, out var city) ||
@@ -109,6 +143,7 @@ public sealed class ProvincialCouncil
         LastWeek = s.Week;
         foreach (var (id, city) in s.Cities)
         {
+            RecoverAdvance(city);
             city.AssessedTax += city.LastTax;
             var rate = s.Week < city.ResistanceUntil ? city.CentralShare / 2 : city.CentralShare;
             city.AccruedHundredths = checked(city.AccruedHundredths + city.LastTax * rate);

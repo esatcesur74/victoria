@@ -33,7 +33,7 @@ public class RegionalRunTests
             policy.BeforeWeek(s);
             s.Paused = false;
             Assert.True(runner.Advance(s));
-            Assert.Equal(s.Council.Received, s.Council.Balance + s.Council.Disbursed);
+            Assert.Equal(s.Council.Received + s.Council.LoansRepaid, s.Council.Balance + s.Council.Disbursed + s.Council.LoansIssued);
             Assert.All(s.Cities.Values, town => Assert.True(town.Treasury >= 0 && town.Goods.Values.All(g => g.Stock >= 0)));
         }
         Assert.NotEmpty(s.Network.Moves);
