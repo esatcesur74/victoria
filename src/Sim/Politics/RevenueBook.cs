@@ -133,7 +133,8 @@ public sealed class RevenueBook
     public static void Credit(Owner owner, double amount)
     {
         var balance = owner.MoneyRemainder + amount;
-        var whole = checked((long)Math.Truncate(balance));
+        // For a fractional debit only the remaining whole coins can be committed again.
+        var whole = checked((long)Math.Floor(balance));
         owner.Cash = checked(owner.Cash + whole);
         owner.MoneyRemainder = balance - whole;
     }

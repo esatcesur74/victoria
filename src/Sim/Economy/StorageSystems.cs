@@ -135,7 +135,7 @@ public sealed class WarehouseSystem : ISimSystem
                     else if(s.Owners.FirstOrDefault(o=>o.Id==lot.OwnerId) is Owner survivingOwner)
                     {
                         var revenue=proceeds*share;
-                        survivingOwner.Cash=checked(survivingOwner.Cash+(long)revenue);
+                        Politics.RevenueBook.Credit(survivingOwner, revenue);
                         producerProceeds+=revenue;
                     }
                     lot.Quantity=Math.Max(0,lot.Quantity-qty*share);
@@ -152,7 +152,7 @@ public sealed class WarehouseSystem : ISimSystem
                 income -= order * (m.Fulfillment * m.Price + blackFraction * m.FreePrice);
             }
             var owner = s.Owners.First(o => o.Id == w.OwnerId);
-            if (owner.Type == "state") s.AddTreasury(income); else owner.Cash = checked(owner.Cash + (long)income);
+            if (owner.Type == "state") s.AddTreasury(income); else Politics.RevenueBook.Credit(owner, income);
             w.ProducerLots.RemoveAll(l=>l.Quantity<=1e-9);
         }
     }
