@@ -114,10 +114,12 @@ public sealed class HeadlessPolicy(string name)
         }
         if (works.Project != "")
         {
-            var tax = works.Project == "grain" ? "tithe" : "customs";
-            if (works.DecisionWeek == s.Week + 1 && s.Week >= works.ConcessionUntil &&
-                works.Support(s, works.Project) is >= 52 and < 60 && !s.TaxFarms.Any(f => f.Tax == tax))
-                CommandHandler.Execute(s, new("compact_pledge", tax));
+            if (works.DecisionWeek != s.Week + 1 || works.Support(s, works.Project) >= 60) return;
+            var tax = new[] { "tithe", "customs" }
+                .Where(t => works.CanPledge(s, t) && works.Support(s, works.Project, t) >= 60)
+                .OrderBy(t => s.Revenue.LastYear(t) * (t == "tithe" ? .5 : .4))
+                .FirstOrDefault();
+            if (tax != null) CommandHandler.Execute(s, new("compact_pledge", tax));
             return;
         }
         if (s.Week % 52 != 0 || works.Building != "" || s.Week < works.NextProposal || s.Treasury < 7500) return;

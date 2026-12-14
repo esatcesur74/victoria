@@ -49,20 +49,25 @@ public sealed class CityCompact
     public double Tithe(SimState s) => Active(s.Week, "tithe") ? Math.Min(.05, s.Policies.TitheRate) : s.Policies.TitheRate;
     public double Customs(SimState s) => Active(s.Week, "customs") ? Math.Min(.03, s.Policies.CustomsRate) : s.Policies.CustomsRate;
 
+    public bool CanPledge(SimState s, string tax) =>
+        !s.GameOver && s.Features.Politics && Project != "" && s.Week < DecisionWeek &&
+        s.Week >= ConcessionUntil && (tax == "tithe" || tax == "customs" && s.Features.Trade) &&
+        !s.TaxFarms.Any(f => f.Tax == tax);
+
     public void Pledge(SimState s, string tax)
     {
-        if (s.GameOver || !s.Features.Politics || Project == "" || s.Week >= DecisionWeek ||
-            s.Week < ConcessionUntil || tax is not ("tithe" or "customs") ||
-            (tax == "customs" && !s.Features.Trade) || s.TaxFarms.Any(f => f.Tax == tax))
+        if (!CanPledge(s, tax))
             throw new InvalidOperationException("Bu vergi için taahhüt verilemiyor.");
         Concession = tax;
         ConcessionUntil = s.Week + 52;
         s.Notify("Vergi taahhüdü bir yıl geçerli. Proje ertelense de söz tutulacak.");
     }
 
-    private double PledgeSupport(SimState s, string id) =>
-        Active(s.Week, "tithe") && id is "koyluler" or "loncalar" ? 15 :
-        Active(s.Week, "customs") && id is "tuccarlar" or "frenk_konsolosluklari" ? 15 : 0;
+    private static double PledgeSupport(string tax, string id) => (tax, id) switch
+    {
+        ("tithe", "koyluler" or "loncalar") or ("customs", "tuccarlar" or "frenk_konsolosluklari") => 15,
+        _ => 0
+    };
 
     public string Project { get; set; } = "";
     public int DecisionWeek { get; set; }
@@ -83,13 +88,14 @@ public sealed class CityCompact
         _ => 0
     };
 
-    public double Support(SimState s, string project)
+    public double Support(SimState s, string project, string preview = "")
     {
+        var tax = s.Week < ConcessionUntil ? Concession : CanPledge(s, preview) ? preview : "";
         double total = 0, support = 0;
         foreach (var (id, estate) in s.Estates)
         {
             var weight = Math.Max(1, estate.Power > 0 ? estate.Power : s.Defs.Estates[id].InstitutionalPower);
-            var position = estate.Satisfaction + Interest(project, id) + PledgeSupport(s, id);
+            var position = estate.Satisfaction + Interest(project, id) + PledgeSupport(tax, id);
             support += weight * Math.Clamp(position, 0, 100);
             total += weight;
         }

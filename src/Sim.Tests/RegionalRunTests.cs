@@ -48,6 +48,21 @@ public class RegionalRunTests
         Assert.Contains(",0.00,", records.Single(row => row.Contains(",building,")));
     }
 
+    [Theory]
+    [InlineData(30, "")]
+    [InlineData(60, "tithe")]
+    [InlineData(90, "")]
+    public void OnlyConcedeWhenTheAvailableBlocCanSwingConsent(int satisfaction, string expected)
+    {
+        var s = SimulationTests.City();
+        s.Estates["koyluler"].Power = 100000;
+        s.Estates["koyluler"].Satisfaction = satisfaction;
+        CommandHandler.Execute(s, new("compact", "caravan"));
+        s.Week = 3;
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Equal(expected, s.Compact.Concession);
+    }
+
     [Fact]
     public void RegionalAdministratorRunsAcrossAnAnnualReviewAndMidQuarterReload()
     {

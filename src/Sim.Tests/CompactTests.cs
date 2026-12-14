@@ -170,7 +170,10 @@ public class CompactTests
         s.Estates[bloc].Power = 100000;
         CommandHandler.Execute(s, new("compact", "grain"));
         var before = s.Compact.Support(s, "grain");
+        var estimate = s.Compact.Support(s, "grain", tax);
+        Assert.Empty(s.Compact.Concession);
         CommandHandler.Execute(s, new("compact_pledge", tax));
+        Assert.Equal(estimate, s.Compact.Support(s, "grain"));
         Assert.True(s.Compact.Support(s, "grain") > before);
         Assert.Empty(s.Revenue.Bids(s, tax));
         Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("compact_pledge", "customs")));
