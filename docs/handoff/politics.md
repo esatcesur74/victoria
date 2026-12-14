@@ -33,7 +33,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | 1bd3116 |
 | POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | 6bd139c |
 | POL-27 | Tamam. [Hazinedeki sapma](../politics/HAZINE_SAPMA.md). | 4c4ec5a |
-| POL-28 | Tamam. [Strateji botu](../politics/STRATEJI_BOTU.md). | bu dalın HEAD'i |
+| POL-28 | Tamam. [Strateji botu](../politics/STRATEJI_BOTU.md). | 9f78a5f |
+| POL-29 | Tamam. [Taahhüt](../politics/TAAHHUT.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -245,4 +246,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `PoliticsReport.Agenda` stratejiye göre ajan tutar (`AgentsFor`); rapora `agent_wages, agents_caught, sakiz_pull`; `Resume` yardımcı yöntemi düz ve `focus_liman` için 1650 devamını doğrular (ikisi de aynı).
 - Sonuç: Liman 33 113, İaşe 25 812 (2 azil), Lonca 33 398. Ajan ücreti 104–140 bin/yüzyıl.
 - Test 484/484.
+
+## POL-29 · Görev başında taahhüt
+
+- Yeni `Pledge.cs`, `pledge` komutu, `SimState.Pledge` (Create'te etkin), `GovernanceSystem` adımı, `EstateSystem` terimi, `PoliticalLayer`.
+- Test: `PledgeTests` 5/5. Söz verilmezse etki yok (bölgesel bot söz vermiyor).
 
