@@ -60,6 +60,7 @@ public sealed class SimState
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BalanceLedger? Accounts { get; set; }
     public Politics.ProvincialCouncil Council { get; set; } = new();
+    public Trade.RegionalFairs Fairs { get; set; } = new();
     public Trade.CityNetwork Network { get; set; } = new();
     public Dictionary<string, Economy.CityEconomy> Cities { get; set; } = [];
     public Dictionary<string, MarketGood> Market { get; set; } = [];
