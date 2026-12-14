@@ -135,3 +135,9 @@ Release filtresi Diversion, Trade, Bill, Istanbul, NetworkEconomy. reroute_impor
 src/Sim/Trade/AmsterdamMarket.cs src/Sim/Trade/TradeSystem.cs src/Sim.Tests/CottonLedgerTests.cs
 
 Release filtresi CottonLedger, PortNetwork, Amsterdam, Bill, FinanceStress. AmsterdamMarket.PolicyFactor POL-05 ile aynı alandır, birleşimde tek kez kalsın. 10 pamuk 27,5 teklif ve %8 navlunla 253 akçe getirdi. Yolda değişen katsayı eski ödemeyi değiştirmedi. Kapalı limanda 230 akçelik alacak BillBook üzerinde bloke kaldı. Birikimli sayaçlar eski kayıt yüklemesinden itibaren başlar. ECO-19 sırada.
+
+## ECO-19 · 27/27 ekonomi, geçici birleşimde 26/26 liman ve ruhsat testi geçti.
+
+src/Sim/Core/SimState.cs src/Sim/Trade/TradeSystem.cs src/Sim/Trade/LagoonMarket.cs src/Sim.Tests/LagoonTests.cs
+
+Release filtresi Lagoon, Trade, RevisedSpec, CottonLedger. POL dalı 89a3f79 ile geçici birleşimde Venice, Lagoon, Amsterdam, CottonLedger geçti. INT için CityEconomy kuruluş döngüsünde siyasi zümreleri kur, AmsterdamMarket.PolicyFactor alanını tek kez tanımla, LastReceived kalsın. Venedik Senatosu kotası sevkte kalır. Lagoon 6 birim haftalık tüketir, tahıl fiyatını stokla ayarlar, ödeme navlun sonrası net tutardır. Yeni oyun dengesi varsayımları kampanya testi gerektirir. ECO-20 sırada.

@@ -99,6 +99,7 @@ public sealed class SimState
     public Trade.BillBook Bills { get; set; } = new();
     public Trade.PortCharter Charter { get; set; } = new();
     public Trade.ClothOrder Cloth { get; set; } = new();
+    public Trade.LagoonMarket Lagoon { get; set; } = new();
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
     public int NextRelocationWeek { get; set; }
     public Politics.DistrictRelief Relief { get; set; } = new();

@@ -18,6 +18,8 @@ public sealed class TradeSystem : ISimSystem
         var owner = s.Owners.First(o => o.Id == ownerId);
         RevenueBook.Credit(owner, payment);
         if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
+        if (route == "venice" && good is "wheat" or "barley")
+            s.Lagoon.Receive(quantity, payment, assignedFace);
         if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity, payment, assignedFace);
     }
 
@@ -76,6 +78,7 @@ public sealed class TradeSystem : ISimSystem
     public static double Quote(SimState s, TradeRoute r, string id) => (r.Id, id) switch
     {
         ("istanbul", "wheat") => IstanbulMarket.Price(s),
+        ("venice", "wheat" or "barley") => s.Lagoon.Bid(r, id),
         ("amsterdam", "cotton") => s.Amsterdam.Bid(r),
         _ => r.CurrentPrices.GetValueOrDefault(id, r.Prices[id])
     };
@@ -228,6 +231,7 @@ public sealed class TradeSystem : ISimSystem
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
         s.Bills.EndWeek(s);
         s.Amsterdam.EndWeek(s);
+        s.Lagoon.EndWeek(s);
         s.Cloth.Review(s);
         // Model only the share of Istanbul's weekly demand assigned to Izmir.
         if (s.Defs.Rules.ContainsKey("istanbul_iase"))
