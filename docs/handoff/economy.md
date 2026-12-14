@@ -61,3 +61,15 @@ dotnet run -c Release --project src/Sim.Cli -- balance --scenario full --years 1
 `dotnet test src/Sim.Tests -c Release --filter FullyQualifiedName~FinanceStressTests` geçti. Yeni dosya `src/Sim.Tests/FinanceStressTests.cs`. Kontrollü defter deneyi seçili haftalara atlar, arada başka gelir veya gider işletmez. İki kayıt kopyası üzerinden devam eder.
 
 Vakıftan alınan 5.000 akçe harcanır. Tüccarın ihracatçıya 972 ödediği 1.000 akçelik senet 156. haftada bloke olur. 157. haftada tüccar 2.500 kefalet öder, nakdi 1.528'e düşer. Vakfın kalan alacağı 2.875, kefilinki 2.500. 676. haftada hat açılınca bir defa 1.000 tahsil edilir. Ayrı 5.375 gelirle borç kapanınca vakıf +375, tüccar +28, ihracatçı +972, şehir finansman maliyeti 375 akçe. Blokaj kalıcı zarar yaratmadı. Sırada ECO-09.
+
+## ECO-09 · Kötü hasattan sonraki 52 hafta
+
+`src/Sim.Cli/HarvestComparison.cs` ve `src/Sim.Tests/HarvestComparisonTests.cs`. `dotnet test src/Sim.Tests -c Release --filter FullyQualifiedName~HarvestComparisonTests --logger "console;verbosity=detailed"` geçti. ECO-08 sonrası tam paket de 382/382 geçti. Tohum 42, İzmir açılış durumu 30. haftaya ayarlı, aynı olayı bekleyen üç kopya. Sonraki olaylarda ilk seçenek. İkinci çalıştırmada 156 satır birebir aynı. İstanbul teslimi stok farkı artı gerçek tüketimdir.
+
+| Tercih | Yerel ekmek açığı | İstanbul teslimi | İstanbul açığı | Son hazine | Son borç |
+|---|---:|---:|---:|---:|---:|
+| Kota ve ambardan yerel satış | 18257,42 | 31,01 | 968,99 | 462539 | 0 |
+| İstanbul ve alım desteği | 19269,86 | 1095,21 | 52,37 | 585054 | 0 |
+| Kefilli ambar yatırımı | 18959,04 | 1097,70 | 49,63 | 582933 | 0 |
+
+İlk hafta yerel ekmek açığı üçünde de sıfır. İstanbul'a sırasıyla 0,53 / 46,28 / 46,28 ulaştı. 5375 akçelik kefilli borç yıl içinde kapandı. Tek başlangıçtan çıkan sonuçlar genellenmemeli. Bankacılık önceliğiyle ECO-22, kaynak zincirinde ECO-10 sırada.
