@@ -5,6 +5,18 @@ namespace Sim.Politics;
 // Individual counterparties remember the city's conduct, including guarantees they paid.
 public sealed class CreditHistory
 {
+    // Carry over the prepaid fraction in 52nds of an akçe, so a year at a fixed
+    // annual rate closes exactly even when its weekly share is recurring.
+    public decimal InterestCredit52 { get; set; }
+
+    public long AccrueInterest(SimState s)
+    {
+        var charge = s.Debt * (decimal)(s.WeeklyInterest * 52) - InterestCredit52;
+        var due = checked((long)Math.Ceiling(charge / 52m));
+        InterestCredit52 = due * 52m - charge;
+        return due;
+    }
+
     public Dictionary<string, int> Trust { get; set; } = [];
     public int Standing(string owner) => Trust.GetValueOrDefault(owner, 50);
     private void Change(string owner, int delta) =>
