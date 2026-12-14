@@ -14,6 +14,7 @@ public sealed class EstateSystem : ISimSystem
             foreach (var share in s.Compact.Shares) estate.Power += share.Influence(s.Week, id);
             var target = 60 + estate.EventOpinion + s.Charter.Opinion(s.Week, id);
             target += s.Steward.Opinion(id);
+            target += s.Petitions.Opinion(s.Week, id);
             target += s.Compact.Opinion(id);
             if (s.Credit is { } credit)
             {
