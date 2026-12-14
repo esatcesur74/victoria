@@ -59,4 +59,25 @@ public class PoliticsReportTests
         for (var i = 0; i < 104; i++) PoliticsReport.Week(straight, runner, policy, true, tally);
         Assert.Equal(JsonSerializer.Serialize(straight, Definitions.Json), JsonSerializer.Serialize(resumed, Definitions.Json));
     }
+
+    // POL-27: seed 4 of the POL-20 report. The political layer first moves the treasury in
+    // week 21, when Venice's grain licence arrives and licensed grain pays customs.
+    [Fact]
+    public void SeedFourFirstDivergesWhenTheVeniceLicenceArrives()
+    {
+        var defs = SimulationTests.City().Defs;
+        var pa = new HeadlessPolicy("regional"); var pb = new HeadlessPolicy("regional");
+        var on = PoliticsReport.Start(defs, 4, true, pa); var off = PoliticsReport.Start(defs, 4, false, pb);
+        var ra = new TickRunner(); var rb = new TickRunner(); var tally = new PoliticsReport.Tally();
+        while (on.Treasury == off.Treasury && on.Week < 60)
+        {
+            PoliticsReport.Week(on, ra, pa, true, tally);
+            PoliticsReport.Week(off, rb, pb, false, tally);
+        }
+        Assert.Equal(21, on.Week);
+        Assert.True(on.Treasury > off.Treasury);
+        Assert.True(on.TaxIncome["customs"] > off.TaxIncome["customs"]);
+        Assert.Contains(on.Diplomacy.Treaties, x => x.Partner == "venice" && x.Kind == "grain_license" && x.State == "active");
+        Assert.DoesNotContain(off.Diplomacy.Treaties, x => x.State == "active");
+    }
 }
