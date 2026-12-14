@@ -37,6 +37,23 @@ public static class FiscalObligations
         }
     }
 
+    public static void PayDeferred(SimState s, double amount)
+    {
+        if (s.GameOver || !s.Features.Politics || !double.IsFinite(amount) || amount <= 0 ||
+            amount != Math.Truncate(amount) || amount > s.Treasury || amount > s.DeferredRemittance)
+            throw new InvalidOperationException("Ödeme tutarı ertelenen borç ve hazine bakiyesini aşamaz.");
+        var paid = checked((long)amount);
+        s.Treasury -= paid;
+        s.DeferredRemittance -= paid;
+        s.Council.Credit("izmir", paid);
+        if (s.DeferredRemittance == 0)
+        {
+            s.MissedRemittances = 0;
+            s.Flags.Remove("remittance_unpaid");
+        }
+        s.Notify($"Merkeze {paid} akçe ödendi. Kalan ertelenmiş borç {s.DeferredRemittance} akçe.");
+    }
+
     public static void CloseYear(SimState s)
     {
         s.LastTaxableRevenue = s.TaxableRevenueYear;

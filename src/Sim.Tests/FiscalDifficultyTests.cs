@@ -9,6 +9,33 @@ namespace Sim.Tests;
 public class FiscalDifficultyTests
 {
     [Fact]
+    public void PartialRemittancesCreditTheCenterOnceAndDoNotForgiveUnpaidBalances()
+    {
+        var s = SimulationTests.City();
+        s.Treasury = 20;
+        s.TaxableRevenueYear = 10000;
+        FiscalObligations.CloseYear(s);
+        var reputation = s.Reputation;
+        foreach (var amount in new[] { -1, 0, .99, 21 })
+            Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("pay_deferred", Value: amount)));
+        CommandHandler.Execute(s, new("pay_deferred", Value: 20));
+        s = s.Copy();
+        Assert.Equal(980, s.DeferredRemittance);
+        Assert.Equal(1, s.MissedRemittances);
+        Assert.Contains("remittance_unpaid", s.Flags);
+        Assert.Equal(20, s.Council.Balance);
+        s.Treasury = 2000;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("pay_deferred", Value: 1000)));
+        CommandHandler.Execute(s, new("pay_deferred", Value: 980));
+        Assert.DoesNotContain("remittance_unpaid", s.Flags);
+        Assert.Equal(0, s.MissedRemittances);
+        Assert.Equal(reputation, s.Reputation);
+        FiscalObligations.CloseYear(s);
+        Assert.Equal(1500, s.Council.Contributions["izmir"]);
+        Assert.Equal(520, s.Treasury);
+    }
+
+    [Fact]
     public void WarYearPaysCashAndUsesOnlyUnencumberedPublicGrain()
     {
         var s = SimulationTests.City(); s.Week = 45 * 52 + 51; s.Treasury = 100000; s.TaxableRevenueYear = 10000;

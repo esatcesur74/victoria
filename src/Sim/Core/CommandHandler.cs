@@ -9,6 +9,7 @@ public static class CommandHandler
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
         switch (c.Type)
         {
+            case "pay_deferred": Politics.FiscalObligations.PayDeferred(s, c.Value); break;
             case "remittance_relief":
                 if (s.Week >= s.DisasterReliefUntil || s.RemittanceRelief > 0 || s.PostponeRemittance || c.Choice is not ("reduce" or "postpone"))
                     throw new InvalidOperationException("No disaster relief negotiation available.");
