@@ -8,6 +8,38 @@ namespace Sim.Tests;
 public class FinancingExposureTests
 {
     [Fact]
+    public void FrozenBillsReduceOnlyTheExposedHousesDiscountWithoutRepricingExistingDebt()
+    {
+        var s = SimulationTests.City();
+        s.Week = 156;
+        s.CreditHistory.Trust["merchant"] = 100;
+        s.CreditHistory.Trust["vakif"] = 100;
+        var initial = TermCredit.Quote(s, "merchant");
+        TermCredit.Sign(s, "merchant");
+        s.Bills.Frozen.Add(new("persia", "merchant", 2500));
+        Assert.Equal(500, initial.Fee);
+        Assert.Equal(initial.Fee, s.Credit!.Fee);
+        Assert.Equal(625, TermCredit.Quote(s, "merchant").Fee);
+        Assert.Equal(250, TermCredit.Quote(s, "vakif").Fee);
+        s = s.Copy();
+        CommandHandler.Execute(s, new("purchase_claim", "persia", 2000, "merchant"));
+        Assert.Equal(initial.Fee, TermCredit.Quote(s, "merchant").Fee);
+        Assert.Equal(100, s.CreditHistory.Standing("merchant"));
+        Assert.Equal(initial.Fee, s.Credit!.Fee);
+    }
+
+    [Fact]
+    public void LiquidityShockCannotExceedTheLegalCeilingOrOverrideFoundationRules()
+    {
+        var s = SimulationTests.City();
+        s.CreditHistory.Trust["vakif"] = 90;
+        s.Bills.Frozen.Add(new("persia", "vakif", 10000));
+        Assert.Equal(375, TermCredit.Quote(s, "vakif").Fee);
+        CommandHandler.Execute(s, new("enforcement", "para_vakfi_faiz", Choice: "strict"));
+        Assert.Equal(250, TermCredit.Quote(s, "vakif").Fee);
+    }
+
+    [Fact]
     public void GuaranteeReducesNewCommitmentsWithoutRemovingCash()
     {
         var s = SimulationTests.City();

@@ -76,7 +76,7 @@ public sealed class BillBook
         else
         {
             if (!Frozen.Any(b => b.Holder == bill.Holder))
-                s.Notify("Hat kapalı. Alacaklının yeni senet işlemleri tahsilata kadar durdu.");
+                s.Notify("Hat kapalı. Alacaklı yeni senet alamıyor. Bloke tutar yeni kredilerde güven indirimini azaltabilir.");
             Frozen.Add(bill);
         }
     }

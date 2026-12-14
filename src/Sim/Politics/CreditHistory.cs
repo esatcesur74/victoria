@@ -65,7 +65,11 @@ public sealed class CreditHistory
     {
         var rule = s.Defs.Rules["para_vakfi_faiz"];
         if (lender == "vakif" && s.Enforcement["para_vakfi_faiz"] == "strict") return rule.MinimumInterest;
-        var discount = Math.Max(0, Standing(lender) - 50) / 50.0;
-        return rule.MaximumInterest - discount * (rule.MaximumInterest - rule.MinimumInterest);
+        // A blocked portfolio worth one municipal loan absorbs the full loyalty discount.
+        // The borrower's history itself survives the liquidity shock.
+        var frozen = s.Bills.Frozen.Where(b => b.Holder == lender).Sum(b => (decimal)b.Face);
+        var discount = Math.Max(0m, (Standing(lender) - 50) / 50m - frozen / TermCredit.Principal);
+        var range = (decimal)rule.MaximumInterest - (decimal)rule.MinimumInterest;
+        return (double)((decimal)rule.MaximumInterest - discount * range);
     }
 }
