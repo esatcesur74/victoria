@@ -71,6 +71,8 @@ public sealed class Diplomacy
     public bool Sanctioned(string partner, int week) => week < SanctionUntil.GetValueOrDefault(partner);
     private static string SanctionId(string partner) => $"sanction_{partner}";
 
+    public void Adjust(string partner, int delta) => Shift(partner, delta);
+
     private void Shift(string partner, int delta) =>
         Influence[partner] = Math.Clamp(InfluenceWith(partner) + delta, 0, 100);
     public Dictionary<string, int> CooldownUntil { get; set; } = [];

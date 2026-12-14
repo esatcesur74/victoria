@@ -16,6 +16,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);
         s.Venice.Step(s);
+        s.Chains.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

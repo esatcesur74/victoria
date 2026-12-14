@@ -105,6 +105,8 @@ public sealed class SimState
     public Politics.Diplomacy Diplomacy { get; set; } = new();
     // Empty for older saves: Venice makes no requests there.
     public Politics.VeniceSenate Venice { get; set; } = new();
+    // Disabled for older saves.
+    public Politics.EventChains Chains { get; set; } = new();
     public Politics.Petitions Petitions { get; set; } = new();
     public Politics.Favoritism Favors { get; set; } = new();
     public int NextRelocationWeek { get; set; }
@@ -147,6 +149,7 @@ public sealed class SimState
         Economy.CityEconomy.EnsureCities(s);
         if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; }
         s.Petitions.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
+        s.Chains.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }
