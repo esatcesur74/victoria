@@ -6,6 +6,50 @@ namespace Sim.Tests;
 
 public class FoundationInterestTests
 {
+    [Fact]
+    public void InterestShortfallRemainsPayableAfterPrincipalClosesAndReloads()
+    {
+        var s = Borrow(5000);
+        var before = Cash(s);
+        var reputation = s.Reputation;
+        s.Treasury = 4;
+        new TaxSystem().Step(s);
+        Assert.Equal(0, s.Treasury);
+        Assert.Equal(before + 4, Cash(s));
+        Assert.Equal(11, s.PublicArrears);
+        Assert.Equal(reputation - .1, s.Reputation, 6);
+        Assert.Contains("interest_arrears", s.Flags);
+        s.Treasury = 5000;
+        CommandHandler.Execute(s, new("repay", Value: 5000));
+        s = s.Copy();
+        s.Treasury = 7;
+        FiscalObligations.Repay(s);
+        Assert.Equal(4, s.PublicArrears);
+        Assert.Equal(before + 5011, Cash(s));
+        s.Treasury = 10;
+        FiscalObligations.Repay(s);
+        FiscalObligations.Repay(s);
+        Assert.Equal(6, s.Treasury);
+        Assert.Equal(before + 5015, Cash(s));
+        Assert.Equal(0, s.PublicArrears);
+        Assert.DoesNotContain("interest_arrears", s.Flags);
+    }
+
+    [Fact]
+    public void ClearingUnpaidInterestDoesNotCreditOrdinaryPublicExpensesToTheLender()
+    {
+        var s = Borrow(100);
+        var before = Cash(s);
+        s.Treasury = 0;
+        new TaxSystem().Step(s);
+        s.ObligationArrears["rebuilding"] = 6;
+        s.Treasury = 7;
+        FiscalObligations.Repay(s);
+        Assert.Equal(before + 1, Cash(s));
+        Assert.Equal(0, s.Treasury);
+        Assert.Equal(0, s.PublicArrears);
+    }
+
     private static SimState Borrow(long principal)
     {
         var s = SimulationTests.City();

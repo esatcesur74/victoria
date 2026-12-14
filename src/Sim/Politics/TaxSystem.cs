@@ -35,14 +35,7 @@ public sealed class TaxSystem : ISimSystem
         s.TaxableRevenueYear += s.TaxIncome.Values.Sum();
         FiscalObligations.Weekly(s);
         s.Remittance.CloseWeek(s);
-        if (s.Debt > 0)
-        {
-            var dueInterest = s.CreditHistory.AccrueInterest(s);
-            var interest = Math.Min(Math.Max(0, s.Treasury), dueInterest);
-            s.AddTreasury(-interest);
-            s.Owners.First(o=>o.Type=="vakif").Cash=checked(s.Owners.First(o=>o.Type=="vakif").Cash+interest);
-            if(interest < dueInterest){s.Flags.Add("interest_arrears");s.Reputation=Math.Max(0,s.Reputation-.1);}
-        }
+        if (s.Debt > 0) FiscalObligations.PayInterest(s, s.CreditHistory.AccrueInterest(s));
         if ((s.Week + 1) % 52 == 0)
         {
             FiscalObligations.CloseYear(s);

@@ -17,10 +17,32 @@ public static class FiscalObligations
         if (s.Week < s.RebuildingUntil) Pay(s, "rebuilding", s.RebuildingWeeklyCost);
     }
 
-    public static void Pay(SimState s, string obligation, double due)
+    private const string FoundationInterest = "foundation_interest";
+
+    public static void PayInterest(SimState s, long due)
+    {
+        if (due == 0) return;
+        var prior = s.ObligationArrears.GetValueOrDefault(FoundationInterest);
+        Pay(s, FoundationInterest, due);
+        var unpaid = s.ObligationArrears.GetValueOrDefault(FoundationInterest) - prior;
+        if (unpaid <= 0) return;
+        if (s.Flags.Add("interest_arrears"))
+            s.Notify("Vakıf faizi eksik ödendi. Kalan tutar kamu borçlarıyla tahsil edilecek.");
+        s.Reputation = Math.Max(0, s.Reputation - .1);
+    }
+
+    private static double Transfer(SimState s, string obligation, double due)
     {
         var paid = Math.Min(due, Math.Max(0, Math.Min(s.Treasury, s.Treasury + s.TreasuryRemainder)));
+        if (obligation == FoundationInterest)
+            RevenueBook.Credit(s.Owners.First(o => o.Type == "vakif"), paid);
         s.AddTreasury(-paid);
+        return paid;
+    }
+
+    public static void Pay(SimState s, string obligation, double due)
+    {
+        var paid = Transfer(s, obligation, due);
         if (due > paid)
             s.ObligationArrears[obligation] = s.ObligationArrears.GetValueOrDefault(obligation) + due - paid;
     }
@@ -30,9 +52,16 @@ public static class FiscalObligations
         foreach (var obligation in s.ObligationArrears.Keys.ToArray())
         {
             var due = s.ObligationArrears[obligation];
-            var paid = Math.Min(due, Math.Max(0, Math.Min(s.Treasury, s.Treasury + s.TreasuryRemainder)));
-            s.AddTreasury(-paid);
-            if (paid == due) s.ObligationArrears.Remove(obligation);
+            var paid = Transfer(s, obligation, due);
+            if (paid == due)
+            {
+                s.ObligationArrears.Remove(obligation);
+                if (obligation == FoundationInterest)
+                {
+                    s.Flags.Remove("interest_arrears");
+                    s.Notify("Vakıf faizinin geciken kısmı ödendi.");
+                }
+            }
             else s.ObligationArrears[obligation] = due - paid;
         }
     }
