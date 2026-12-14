@@ -2,6 +2,8 @@ using Sim.Core;
 
 namespace Sim.Trade;
 
+public sealed record FairLoad(int Arrival, int Units, long Payment);
+
 public sealed record FairOrder(string Buyer, string Seller, string Good, int Target, long Budget, int Deadline)
 {
     public int Delivered { get; set; }
@@ -10,6 +12,41 @@ public sealed record FairOrder(string Buyer, string Seller, string Good, int Tar
 
 public sealed class RegionalFairs
 {
+    public List<FairLoad> InTransit { get; set; } = [];
+    public int LastDispatch { get; set; } = -1;
+    public int Remaining() => Order is not { } order ? 0 :
+        order.Target - order.Delivered - InTransit.Sum(x => x.Units);
+
+    public void Deliver(SimState s)
+    {
+        if (Order is not { } order) return;
+        foreach (var load in InTransit.Where(x => x.Arrival <= s.Week).ToArray())
+        {
+            s.Cities[order.Seller].Treasury += load.Payment;
+            order.Delivered += load.Units;
+            order.Spent += load.Payment;
+            s.TotalTradeVolume += load.Units;
+            InTransit.Remove(load);
+        }
+    }
+
+    public void Dispatch(SimState s)
+    {
+        if (Order is not { } order || LastDispatch == s.Week || !s.Features.Trade ||
+            s.Policies.BannedGoods.Contains(order.Good) || s.Policies.ExportBans.Contains(order.Good)) return;
+        var delay = order.Buyer == "istanbul" ? 2 : 3;
+        if (s.Week + delay >= order.Deadline) return;
+        var goods = s.Cities[order.Seller].Goods[order.Good];
+        var funds = order.Budget - order.Spent - InTransit.Sum(x => x.Payment);
+        var units = (int)Math.Min(8, Math.Min(Remaining(), Math.Floor(Math.Min(goods.Stock, funds / goods.Price))));
+        if (units <= 0) return;
+        var price = (long)Math.Ceiling(units * goods.Price);
+        if (price > funds) return;
+        goods.Stock -= units;
+        LastDispatch = s.Week;
+        InTransit.Add(new(s.Week + delay, units, price));
+    }
+
     public FairOrder? Order { get; set; }
 
     // Rotating civic demand. The buyer uses local funds, not the Izmir budget.
