@@ -154,4 +154,38 @@ public class LocalEstateTests
         foreach (var (_, city) in s.Cities) city.Estates!.Step(s, city);
         Assert.Equal(before, JsonSerializer.Serialize(s.Estates, Definitions.Json));
     }
+
+    [Fact]
+    public void PatronageWinsAnEstateAndOffendsItsRival()
+    {
+        var s = Start();
+        CommandHandler.Execute(s, new("city_tax", "selanik", Choice: "relief"));
+        var courted = s.Copy();
+        var city = courted.Cities["selanik"];
+        var cash = city.Treasury;
+        CommandHandler.Execute(courted, new("city_patron", "selanik", Choice: "yeniceri"));
+        Assert.Equal(cash - LocalEstates.PatronageCost(.5), city.Treasury);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(courted, new("city_patron", "selanik", Choice: "loncalar")));
+        Run(s, 20);
+        Run(courted, 20);
+        var plain = s.Cities["selanik"].Estates!.Members;
+        var favored = city.Estates!.Members;
+        Assert.True(favored["yeniceri"].Satisfaction > plain["yeniceri"].Satisfaction + 10);
+        Assert.True(favored["ulema"].Satisfaction < plain["ulema"].Satisfaction);
+        Assert.Equal(plain["loncalar"].Satisfaction, favored["loncalar"].Satisfaction, 9);
+        // The favour lapses after 26 weeks and a new patron can be chosen.
+        Run(courted, 6);
+        Assert.Equal(0, city.Estates.Patronage("yeniceri", courted.Week));
+        Assert.Null(city.Estates.PatronageBlocker(courted, city, "loncalar"));
+    }
+
+    [Fact]
+    public void PatronageNeedsALocalEstateAndCash()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["bursa"];
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("city_patron", "bursa", Choice: "koyluler")));
+        city.Treasury = 10;
+        Assert.Equal("Yerel hazine yetersiz.", city.Estates!.PatronageBlocker(s, city, "tuccarlar"));
+    }
 }

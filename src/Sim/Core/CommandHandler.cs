@@ -69,6 +69,11 @@ public static class CommandHandler
                 if (!s.Cities.TryGetValue(c.Target, out var town)) throw new InvalidOperationException("Şehir bulunamadı.");
                 town.Expand(s);
                 break;
+            case "city_patron":
+                if (!s.Cities.TryGetValue(c.Target, out var patronCity) || patronCity.Estates is null)
+                    throw new InvalidOperationException("Bu şehirde yerel zümre yok.");
+                patronCity.Estates.Patronize(s, patronCity, c.Choice);
+                break;
             case "city_tax":
                 if (!s.Cities.TryGetValue(c.Target, out var city)) throw new InvalidOperationException("Şehir bulunamadı.");
                 city.SetPolicy(s, c.Choice);

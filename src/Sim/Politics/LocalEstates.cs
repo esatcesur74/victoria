@@ -15,6 +15,49 @@ public sealed class LocalEstates
     public const double BlockingWeight = .2;
 
     public Dictionary<string, LocalEstate> Members { get; set; } = [];
+    public string Patron { get; set; } = "";
+    public int PatronUntil { get; set; }
+
+    public const int PatronageWeeks = 26;
+    public const double Favor = 15;
+    public const double Envy = 6;
+
+    public static long PatronageCost(double weight) => 150 + (long)Math.Round(300 * weight);
+
+    // Courting one estate offends its local rival. Game assumption, not a historical claim.
+    public static string Rival(string estate) => estate switch
+    {
+        "tuccarlar" => "loncalar", "loncalar" => "tuccarlar",
+        "yeniceri" => "ulema", "ulema" => "yeniceri",
+        _ => ""
+    };
+
+    public double Patronage(string estate, int week)
+    {
+        if (Patron == "" || week < 0 || week >= PatronUntil) return 0;
+        return estate == Patron ? Favor : estate == Rival(Patron) ? -Envy : 0;
+    }
+
+    public string? PatronageBlocker(SimState s, CityEconomy city, string estate)
+    {
+        if (s.GameOver || !s.Features.Politics) return "Himaye verilemiyor.";
+        if (!Members.TryGetValue(estate, out var member)) return "Bu zümre şehirde temsil edilmiyor.";
+        if (s.Week < PatronUntil) return $"Mevcut himaye için {PatronUntil - s.Week} hafta kaldı.";
+        if (city.ServiceDebt > 0) return "Önce yerel hizmet borcu kapanmalı.";
+        return city.Treasury < PatronageCost(member.Weight) ? "Yerel hazine yetersiz." : null;
+    }
+
+    public void Patronize(SimState s, CityEconomy city, string estate)
+    {
+        if (PatronageBlocker(s, city, estate) is string reason) throw new InvalidOperationException(reason);
+        var cost = PatronageCost(Members[estate].Weight);
+        city.Treasury -= cost;
+        Patron = estate;
+        PatronUntil = s.Week + PatronageWeeks;
+        var rival = Rival(estate);
+        var envy = Members.ContainsKey(rival) ? $" {EstateName(s, rival)} kıskanıyor." : "";
+        s.Notify($"{city.Name} · {EstateName(s, estate)} {PatronageWeeks} hafta himaye görecek ({cost} akçe).{envy}");
+    }
     public int SeenExpansions { get; set; }
     public bool SeenRoad { get; set; }
 
@@ -70,16 +113,17 @@ public sealed class LocalEstates
         60 + Gain * Members.Values.Sum(m => m.Weight * (m.Satisfaction - Neutral));
 
     // Long-run political target if the given decisions were held, for previews and tests.
-    public double Preview(CityEconomy city, string policy, int centralShare) =>
+    public double Preview(CityEconomy city, string policy, int centralShare, int week = -1) =>
         60 + Gain * Members.Sum(m => m.Value.Weight *
-            Math.Clamp(Reaction(m.Key, city, policy, centralShare), -Neutral, Neutral));
+            Math.Clamp(Reaction(m.Key, city, policy, centralShare) + Patronage(m.Key, week), -Neutral, Neutral));
 
     public void Step(SimState s, CityEconomy city)
     {
         Shift(city, s);
         foreach (var (id, member) in Members)
         {
-            var target = Math.Clamp(Neutral + Reaction(id, city, city.Policy, city.CentralShare), 0, 100);
+            var target = Math.Clamp(Neutral + Reaction(id, city, city.Policy, city.CentralShare)
+                + Patronage(id, s.Week), 0, 100);
             var before = member.Satisfaction;
             member.Satisfaction = Math.Clamp(before + Math.Clamp(target - before, -2, 2), 0, 100);
             if (before >= Discontent && member.Satisfaction < Discontent)
