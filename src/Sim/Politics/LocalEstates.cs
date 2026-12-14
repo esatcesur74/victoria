@@ -132,13 +132,17 @@ public sealed class LocalEstates
                 s.Notify($"{city.Name} · {EstateName(s, id)} hoşnutsuz ({member.Satisfaction:F0}/100).");
             member.UnrestWeeks = member.Weight >= BlockingWeight && member.Satisfaction < Unrest
                 ? member.UnrestWeeks + 1 : 0;
-            if (member.UnrestWeeks < UnrestWeeks) continue;
-            // A heavy estate in open unrest stalls central collections like a failed petition.
+            if (member.UnrestWeeks < UnrestWeeks || Crisis != null) continue;
+            // Thirteen weeks of anger open one decision; the counter restarts only after it.
             member.UnrestWeeks = 0;
-            city.ResistanceUntil = Math.Max(city.ResistanceUntil, s.Week + UnrestWeeks);
-            s.Notify($"{city.Name} · {EstateName(s, id)} ayaklandı. Merkez payı {UnrestWeeks} hafta yarıya düştü.");
+            Crisis = new() { Estate = id, Deadline = s.Week + LocalCrisis.Window };
+            s.Notify($"{city.Name} · {EstateName(s, id)} ayaklanmanın eşiğinde. {LocalCrisis.Window} hafta içinde karar ver: " +
+                string.Join(" · ", LocalCrisis.Options(s, city).Select(o => o.Summary)));
         }
+        LocalCrisis.Expire(s, city);
     }
+
+    public LocalCrisis? Crisis { get; set; }
 
     // Completed works change who holds local weight: workshops strengthen guilds, roads merchants.
     private void Shift(CityEconomy city, SimState s)
@@ -153,6 +157,14 @@ public sealed class LocalEstates
             SeenRoad = true;
             Grow("tuccarlar", .08, city, s);
         }
+    }
+
+    public void Weaken(string id, double amount)
+    {
+        if (!Members.TryGetValue(id, out var member)) return;
+        member.Weight = Math.Max(0, member.Weight - amount);
+        var total = Members.Values.Sum(m => m.Weight);
+        foreach (var m in Members.Values) m.Weight /= total;
     }
 
     private void Grow(string id, double amount, CityEconomy city, SimState s)

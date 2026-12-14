@@ -189,27 +189,87 @@ public class LocalEstateTests
         Assert.Equal("Yerel hazine yetersiz.", city.Estates!.PatronageBlocker(s, city, "tuccarlar"));
     }
 
-    [Fact]
-    public void LongUnrestOfAHeavyEstateHalvesCentralCollections()
+    private static (SimState S, Sim.Economy.CityEconomy City) Angry(string cityId, string estate)
     {
         var s = SimulationTests.City();
-        var city = s.Cities["selanik"];
-        city.Policy = "relief";
-        city.ServiceDebt = 1;
+        var city = s.Cities[cityId];
+        city.Treasury = 5000;
+        foreach (var m in city.Estates!.Members.Values) m.Satisfaction = 50;
+        city.Estates.Members[estate].Satisfaction = 0;
+        city.Estates.Members[estate].UnrestWeeks = LocalEstates.UnrestWeeks - 1;
+        // Keep the estate angry: relief and a shortage push guilds and the garrison down.
         city.Goods[city.Product].Demand = 100;
         city.Shortfall = 50;
-        city.Estates!.Members["yeniceri"].Satisfaction = 0;
-        for (var i = 0; i < LocalEstates.UnrestWeeks - 1; i++, s.Week++) city.Estates.Step(s, city);
-        Assert.True(s.Week >= city.ResistanceUntil);
+        city.Policy = estate == "yeniceri" ? "relief" : "levy";
         city.Estates.Step(s, city);
-        Assert.Equal(s.Week + LocalEstates.UnrestWeeks, city.ResistanceUntil);
-        Assert.Equal(0, city.Estates.Members["yeniceri"].UnrestWeeks);
-        // A light estate's anger never stalls collections.
-        var bursa = s.Cities["bursa"];
-        bursa.Policy = "relief";
-        bursa.ServiceDebt = 1;
-        bursa.Estates!.Members["yeniceri"].Satisfaction = 0;
-        for (var i = 0; i < 30; i++) bursa.Estates.Step(s, bursa);
-        Assert.Equal(0, bursa.ResistanceUntil);
+        Assert.NotNull(city.Estates.Crisis);
+        return (s, city);
+    }
+
+    [Fact]
+    public void ThirteenWeeksOfUnrestOpenOneCrisisThatExpiresIntoResistanceOnce()
+    {
+        var (s, city) = Angry("selanik", "yeniceri");
+        Assert.Equal("yeniceri", city.Estates!.Crisis!.Estate);
+        Assert.Equal(3, LocalCrisis.Options(s, city).Count);
+        var deadline = city.Estates.Crisis.Deadline;
+        // No second crisis and no penalty while the first one is open.
+        city.Estates.Members["loncalar"].Satisfaction = 0;
+        city.Estates.Members["loncalar"].UnrestWeeks = LocalEstates.UnrestWeeks;
+        for (s.Week++; s.Week + 1 < deadline; s.Week++) city.Estates.Step(s, city);
+        Assert.Equal("yeniceri", city.Estates.Crisis!.Estate);
+        Assert.Equal(0, city.ResistanceUntil);
+        city.Estates.Step(s, city);
+        Assert.Null(city.Estates.Crisis);
+        Assert.Equal(s.Week + LocalCrisis.Resistance, city.ResistanceUntil);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("city_crisis", "selanik", Choice: "ignore")));
+    }
+
+    [Fact]
+    public void SameSuppressionWorksInSelanikAndFailsInBursa()
+    {
+        var (a, selanik) = Angry("selanik", "loncalar");
+        var (b, bursa) = Angry("bursa", "loncalar");
+        var weight = selanik.Estates!.Members["loncalar"].Weight;
+        CommandHandler.Execute(a, new("city_crisis", "selanik", Choice: "suppress"));
+        CommandHandler.Execute(b, new("city_crisis", "bursa", Choice: "suppress"));
+        Assert.Equal(59, a.Reputation);
+        Assert.Equal(0, selanik.ResistanceUntil);
+        Assert.True(selanik.Estates.Members["loncalar"].Weight < weight);
+        Assert.Equal(57, b.Reputation);
+        Assert.Equal(b.Week + 2 * LocalCrisis.Resistance, bursa.ResistanceUntil);
+        Assert.Equal(5000 - LocalCrisis.SuppressionCost, bursa.Treasury);
+        Assert.Null(bursa.Estates!.Crisis);
+    }
+
+    [Fact]
+    public void ConcessionCostsTreasuryAndCalmsTheEstate()
+    {
+        var (s, city) = Angry("bursa", "tuccarlar");
+        var cost = LocalCrisis.ConcessionCost(city.Estates!.Members["tuccarlar"].Weight);
+        var guilds = city.Estates.Members["loncalar"].Satisfaction;
+        CommandHandler.Execute(s, new("city_crisis", "bursa", Choice: "concede"));
+        Assert.Equal(5000 - cost, city.Treasury);
+        Assert.Equal(45, city.Estates.Members["tuccarlar"].Satisfaction);
+        Assert.Equal(guilds - 5, city.Estates.Members["loncalar"].Satisfaction);
+        Assert.Equal(0, city.ResistanceUntil);
+        var (y, garrison) = Angry("selanik", "yeniceri");
+        Assert.Contains(LocalCrisis.Options(y, garrison), o => o.Id == "suppress" && o.Blocker != null);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(y, new("city_crisis", "selanik", Choice: "suppress")));
+    }
+
+    [Fact]
+    public void OpenCrisisSurvivesSaveAndResolvesTheSameWay()
+    {
+        var (a, _) = Angry("bursa", "loncalar");
+        var path = Path.Combine(Path.GetTempPath(), "local-crisis-" + Guid.NewGuid() + ".json");
+        try
+        {
+            SaveGame.Write(a, path);
+            var b = SaveGame.Read(a.Defs, path);
+            foreach (var s in new[] { a, b }) CommandHandler.Execute(s, new("city_crisis", "bursa", Choice: "suppress"));
+            Assert.Equal(JsonSerializer.Serialize(a, Definitions.Json), JsonSerializer.Serialize(b, Definitions.Json));
+        }
+        finally { File.Delete(path); }
     }
 }

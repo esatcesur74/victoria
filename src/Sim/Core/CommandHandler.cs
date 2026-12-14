@@ -1,3 +1,4 @@
+using Sim.Politics;
 using Sim.Economy;
 using Sim.Events;
 namespace Sim.Core;
@@ -73,6 +74,10 @@ public static class CommandHandler
                 if (!s.Cities.TryGetValue(c.Target, out var patronCity) || patronCity.Estates is null)
                     throw new InvalidOperationException("Bu şehirde yerel zümre yok.");
                 patronCity.Estates.Patronize(s, patronCity, c.Choice);
+                break;
+            case "city_crisis":
+                if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
+                LocalCrisis.Resolve(s, crisisCity, c.Choice);
                 break;
             case "city_tax":
                 if (!s.Cities.TryGetValue(c.Target, out var city)) throw new InvalidOperationException("Şehir bulunamadı.");
