@@ -21,6 +21,9 @@ public sealed class LocalEstates
     public int GovernanceLockedUntil { get; set; }
     public GovernanceForm Form() => GovernanceForm.Get(Governance);
 
+    public HashSet<string> Institutions { get; set; } = [];
+    public int BacklashUntil { get; set; }
+
     public string Patron { get; set; } = "";
     public int PatronUntil { get; set; }
 
@@ -105,12 +108,14 @@ public sealed class LocalEstates
         {
             "tuccarlar" => Share(centralShare, -8, 6) + (city.RoadComplete ? 8 : 0),
             "loncalar" => -Math.Min(10, 100 * shortage) - 4 * city.Expansions,
-            "yeniceri" => Share(centralShare, 8, -8) - (city.ServiceDebt > 0 ? 15 : 0) - Math.Min(10, 100 * shortage),
+            "yeniceri" => Share(centralShare, 8, -8) - (city.ServiceDebt > 0 ? Institution.ServiceDebtPenalty(city.Estates) : 0)
+                - Math.Min(10, 100 * shortage),
             "ulema" => -Math.Min(15, 150 * shortage) - (city.AdvanceDue > 0 ? 6 : 0),
             "frenk_konsolosluklari" => city.RoadComplete ? 6 : 0,
             _ => 0
         };
-        return GovernanceForm.Get(city.Estates?.Governance).Adjust(estate, tax, rest);
+        return GovernanceForm.Get(city.Estates?.Governance).Adjust(estate, tax * Institution.TaxScale(city.Estates, estate),
+            rest + Institution.Bias(city.Estates, estate, city.Estates?.Week ?? -1));
 
         static double Tax(string policy, double levy, double relief) =>
             policy switch { "levy" => levy, "relief" => relief, _ => 0 };
@@ -132,9 +137,14 @@ public sealed class LocalEstates
         60 + Gain * Members.Sum(m => m.Value.Weight *
             Math.Clamp(Reaction(m.Key, city, policy, centralShare) + Patronage(m.Key, week), -Neutral, Neutral));
 
+    // Week of the last Step, so reactions can see timed effects without a SimState.
+    public int Week { get; set; } = -1;
+
     public void Step(SimState s, CityEconomy city)
     {
+        Week = s.Week;
         Shift(city, s);
+        Institution.ChargeUpkeep(city);
         foreach (var (id, member) in Members)
         {
             var target = Math.Clamp(Neutral + Reaction(id, city, city.Policy, city.CentralShare)

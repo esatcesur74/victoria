@@ -84,6 +84,10 @@ public static class CommandHandler
                 if (c.Choice is not ("accept" or "reject")) throw new InvalidOperationException("Geçersiz yanıt.");
                 s.Diplomacy.Respond(s, c.Target, c.Choice == "accept");
                 break;
+            case "city_institution":
+                if (!s.Cities.TryGetValue(c.Target, out var host)) throw new InvalidOperationException("Şehir bulunamadı.");
+                Institution.Get(c.Choice).Adopt(s, host);
+                break;
             case "city_crisis":
                 if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
                 LocalCrisis.Resolve(s, crisisCity, c.Choice);
