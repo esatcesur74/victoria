@@ -95,7 +95,8 @@ public sealed class RevenueBook
     public IEnumerable<RevenueBid> Bids(SimState s, string tax)
     {
         if (!s.Features.Politics || s.GameOver || tax is not ("customs" or "guild" or "tithe")
-            || s.Compact.Active(s.Week, tax) || s.TaxFarms.Any(f => f.Tax == tax)) yield break;
+            || s.Compact.Active(s.Week, tax) || s.Compact.Reserved(s.Week, tax)
+            || s.TaxFarms.Any(f => f.Tax == tax)) yield break;
         // Leave unobserved weeks at zero instead of extrapolating a single harvest.
         var annual = LastYear(tax);
         foreach (var owner in s.Owners.OrderBy(o => o.Id, StringComparer.Ordinal))
@@ -147,7 +148,11 @@ public sealed class RevenueBook
         foreach (var (tax, amount) in taxes)
         {
             var farm = s.TaxFarms.FirstOrDefault(f => f.Tax == tax && s.Week < f.ExpiresWeek);
-            if (farm == null) s.AddTreasury(amount);
+            if (farm == null)
+            {
+                var contract = s.Compact.Shares.FirstOrDefault(x => x.Tax == tax);
+                s.AddTreasury(amount - (contract?.Distribute(s, amount) ?? 0));
+            }
             else
             {
                 Credit(s.Owners.Single(o => o.Id == farm.OwnerId), amount);

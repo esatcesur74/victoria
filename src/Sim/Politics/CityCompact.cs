@@ -17,16 +17,29 @@ public sealed class CityCompact
         _ => throw new InvalidOperationException("Geçersiz proje.")
     };
 
-    public void Build(SimState s, string id)
+    public List<WorksShare> Shares { get; set; } = [];
+    public bool Reserved(int week, string tax) => Shares.Any(x => x.Tax == tax && x.Reserved(week));
+    public static int Duration(string id) => id == "grain" ? 13 : 26;
+
+    public void Build(SimState s, string id, string partner = "")
     {
+        var offer = partner == "" ? null : WorksShare.Offer(s);
+        if (partner != "" && offer?.Partner != partner)
+            throw new InvalidOperationException("Ortaklık teklifi artık geçerli değil.");
+        var contribution = offer?.Capital ?? 0;
         if (s.GameOver || Approved == "" || Approved != id || s.Week >= ApprovalUntil ||
-            Built.Contains(id) || Building != "" || s.Treasury < Cost(id))
+            Built.Contains(id) || Building != "" || s.Treasury < Cost(id) - contribution)
             throw new InvalidOperationException("Geçerli onay veya yeterli ödenek yok.");
-        s.Treasury -= Cost(id);
+        if (offer != null)
+        {
+            s.Owners.Single(o => o.Id == partner).Cash -= contribution;
+            Shares.Add(offer);
+        }
+        s.Treasury -= Cost(id) - contribution;
         Building = id;
-        FinishWeek = s.Week + (id == "grain" ? 13 : 26);
+        FinishWeek = s.Week + Duration(id);
         Approved = "";
-        s.Notify($"{Name(id)} · İnşaat başladı. Bedel {Cost(id)} akçe.");
+        s.Notify($"{Name(id)} · İnşaat başladı. Hazine payı {Cost(id) - contribution} akçe.");
     }
 
     public string Concession { get; set; } = "";

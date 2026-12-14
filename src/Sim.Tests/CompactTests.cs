@@ -63,6 +63,60 @@ public class CompactTests
         CommandHandler.Execute(s, new("compact", "grain"));
     }
 
+    [Theory]
+    [InlineData("grain", "vakif", "tithe", 900)]
+    [InlineData("caravan", "merchant", "customs", 1200)]
+    public void PartnerSharesRealReceiptsOnlyAfterOpeningAndWithinTheLimit(string id, string owner, string tax, int capital)
+    {
+        var s = Approved(id);
+        s.Treasury = capital;
+        var partner = s.Owners.Single(o => o.Id == owner);
+        partner.Cash = capital;
+        CommandHandler.Execute(s, new("compact_build", id, Choice: owner));
+        Assert.Equal(0, s.Treasury);
+        Assert.Equal(0, partner.Cash);
+        Assert.Empty(s.Revenue.Bids(s, tax));
+        s.TaxIncome[tax] = 100;
+        s.Revenue.Collect(s);
+        Assert.Equal(100, s.Treasury);
+        s.Week = s.Compact.FinishWeek - 1;
+        s.Compact.Review(s);
+        s.Week++;
+        s = s.Copy();
+        partner = s.Owners.Single(o => o.Id == owner);
+        s.TaxIncome[tax] = 101;
+        s.Revenue.Collect(s);
+        Assert.Equal(20.2, partner.Cash + partner.MoneyRemainder, 6);
+        Assert.Equal(180.8, s.Treasury + s.TreasuryRemainder, 6);
+        s.Week++;
+        s.TaxIncome[tax] = 10000;
+        s.Revenue.Collect(s);
+        Assert.Equal(capital * 1.15, partner.Cash + partner.MoneyRemainder, 6);
+        Assert.Equal(10201, s.Treasury + s.TreasuryRemainder + partner.Cash + partner.MoneyRemainder, 6);
+        Assert.NotEmpty(s.Revenue.Bids(s, tax));
+    }
+
+    [Fact]
+    public void PartnerCannotForcePaymentAfterTwoEmptyYearsOrSignWithoutCash()
+    {
+        var s = Approved("grain");
+        var partner = s.Owners.Single(o => o.Id == "vakif");
+        partner.Cash = 899;
+        s.Treasury = 900;
+        var command = new PlayerCommand("compact_build", "grain", Choice: "vakif");
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, command));
+        Assert.Equal(900, s.Treasury);
+        partner.Cash++;
+        CommandHandler.Execute(s, command);
+        s.Week = s.Compact.FinishWeek + 104;
+        s.Compact.Review(s);
+        s.TaxIncome["tithe"] = 1000;
+        s.Revenue.Collect(s);
+        Assert.Equal(1000, s.Treasury);
+        Assert.Equal(0, partner.Cash);
+        Assert.Null(s.Credit);
+    }
+
     private static SimState Approved(string id)
     {
         var s = SimulationTests.City();
