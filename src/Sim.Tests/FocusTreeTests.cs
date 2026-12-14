@@ -36,7 +36,8 @@ public class FocusTreeTests
     {
         var s = At(1600);
         var tree = s.Focus.All;
-        Assert.Equal(18, tree.Count);
+        Assert.Equal(25, tree.Count);
+        Assert.Equal(7, tree.Count(f => f.Branch == "donem" && !f.Capstone && f.ToYear > 0));
         foreach (var branch in new[] { "liman", "iase", "lonca" })
         {
             Assert.Equal(6, tree.Count(f => f.Branch == branch));
@@ -158,12 +159,81 @@ public class FocusTreeTests
         Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(old, new("focus", "liman_iskele")));
         Assert.Equal(0, old.Focus.Opinion("tuccarlar"));
 
-        var other = FocusTree.Create("bursa_1600");
+        var other = FocusTree.Create("kudus_1600");
         Assert.False(other.Enabled);
         Assert.Empty(other.All);
 
         var off = At(1600);
         PoliticalLayer.Disable(off);
         Assert.False(off.Focus.Enabled);
+    }
+
+    [Theory]
+    [InlineData("bursa_1600", "ipek")]
+    [InlineData("selanik_1600", "cuha")]
+    [InlineData("istanbul_1600", "payitaht")]
+    public void EachStartingCityHasItsOwnBranch(string city, string branch)
+    {
+        var s = At(1625);
+        s.CityId = city;
+        s.Focus = FocusTree.Create(city);
+        Assert.True(s.Focus.Enabled);
+        var tree = s.Focus.All;
+        var ids = tree.Select(f => f.Id).ToHashSet();
+        Assert.Equal(ids.Count, tree.Count);
+        Assert.DoesNotContain(tree, f => f.Branch == "liman");
+        Assert.All(tree, f => Assert.All(f.After.Concat(f.AnyOf), r => Assert.Contains(r, ids)));
+        foreach (var e in tree.SelectMany(f => f.Effects))
+            if (e.Target.StartsWith("production:")) Assert.Contains(e.Target["production:".Length..], s.Defs.Goods.Keys);
+        Assert.All(tree.SelectMany(f => f.Opinion.Keys), e => Assert.Contains(e, s.Defs.Estates.Keys));
+        var own = tree.Where(f => f.Branch == branch).ToList();
+        Assert.Single(own, f => f.Capstone);
+        foreach (var f in own.OrderBy(f => f.Capstone)) Run(s, f.Id);
+        Assert.Contains("dışlıyor", s.Focus.Blocker(s, s.Focus.Get("lonca_zanaat")));
+        s.Reputation = 60;
+        Assert.Equal(branch, Legacy.Decide(s)!.Id);
+    }
+
+    [Fact]
+    public void PeriodFocusesOpenOnlyInTheirWindow()
+    {
+        var s = At(1630);
+        var tobacco = s.Focus.Get("donem_tutun_sik");
+        Assert.Contains("1633", s.Focus.Blocker(s, tobacco));
+        s.Week = (1641 - s.StartYear) * 52;
+        Assert.Contains("kapandı", s.Focus.Blocker(s, tobacco));
+        s.Week = (1635 - s.StartYear) * 52;
+        Run(s, "donem_tutun_goz");
+        Assert.Contains("dışlıyor", s.Focus.Blocker(s, tobacco));
+        Assert.Equal(1.10, s.Multiplier("production:tobacco"), 6);
+        Assert.Equal(new Dictionary<string, int> { ["donem"] = 1 }, s.Focus.BranchCounts());
+        Assert.Equal("siradan", Legacy.Decide(s)!.Id);
+    }
+
+    [Fact]
+    public void AlternativeModeShiftsEachWindowOnceInsideTheCampaign()
+    {
+        var a = At(1600);
+        a.EventMode = "alternative";
+        a.HistoricalShiftYears = 5;
+        Step(a, 1);
+        var shifts = new Dictionary<string, int>(a.Focus.Shifts);
+        Assert.Equal(7, shifts.Count);
+        Assert.All(shifts, x => Assert.InRange(x.Value, -5, 5));
+        Assert.InRange(shifts["donem_sekban"], 0, 5);
+        Assert.InRange(shifts["donem_malikane"], -5, 0);
+        var path = Path.GetTempFileName();
+        try
+        {
+            SaveGame.Write(a, path);
+            var b = SaveGame.Read(a.Defs, path);
+            Step(a, 60); Step(b, 60);
+            Assert.Equal(shifts, b.Focus.Shifts);
+            Assert.Equal(JsonSerializer.Serialize(a, Definitions.Json), JsonSerializer.Serialize(b, Definitions.Json));
+        }
+        finally { File.Delete(path); }
+        var h = At(1600);
+        Step(h, 5);
+        Assert.Empty(h.Focus.Shifts);
     }
 }

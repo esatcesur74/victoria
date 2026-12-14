@@ -21,13 +21,19 @@ public static class Legacy
             "Halkın valisi", "Vali ekmeği ucuz tuttu; halk onu hayırla andı."),
         ["lonca"] = ("Zanaatkârlar şehri", "Şehrin boyaları, bezleri ve ipeklileri uzak çarşılarda arandı.",
             "Esnafın valisi", "Vali loncaları korudu; çarşı onun adını yaşattı."),
+        ["ipek"] = ("İpek yolunun şehri", "Tebriz'den Venedik'e ipek, şehrin hanlarından geçti.",
+            "Hanların valisi", "Vali ipek hanlarını canlandırdı."),
+        ["cuha"] = ("Çuha tezgâhı", "Ordunun ve çarşının çuhası şehrin tezgâhlarından çıktı.",
+            "Tezgâhların valisi", "Vali dokumacıları ayakta tuttu."),
+        ["payitaht"] = ("Payitahtın kalbi", "Payitahtın ekmeği ve vakıfları hiç aksamadı.",
+            "Kapının valisi", "Vali payitahtta sözü dinlenen biri oldu."),
     };
 
     public static Ending? Decide(SimState s)
     {
         var f = s.Focus;
         if (!f.Enabled) return null;
-        var counts = f.BranchCounts();
+        var counts = f.BranchCounts().Where(c => Branches.ContainsKey(c.Key)).ToDictionary(c => c.Key, c => c.Value);
         var capstone = f.Completed.Select(f.Get).FirstOrDefault(x => x.Capstone);
         if (s.Dismissed)
             return new("azil", "Azledilen vali", 1, "Vali görev bitmeden azledildi; gündemi yarım kaldı.");

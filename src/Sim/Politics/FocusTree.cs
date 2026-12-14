@@ -14,16 +14,15 @@ public sealed class FocusTree
         string Id, string Branch, string Title, long Cost, int Weeks,
         string[] After, string[] AnyOf, string[] Excludes,
         Effect[] Effects, Dictionary<string, int> Opinion, double Reputation = 0,
-        int FromYear = 0, bool Capstone = false);
+        int FromYear = 0, bool Capstone = false, int ToYear = 0);
 
     public const int CancelCooldown = 13;
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] terms) =>
         terms.ToDictionary(t => t.Estate, t => t.Amount);
 
-    private static readonly Focus[] Izmir =
+    private static readonly Focus[] Liman =
     [
-        // Liman ve Ticaret
         new("liman_iskele", "liman", "İskeleyi genişlet", 400, 26, [], [], [],
             [new("trade", 1.05)], O(("tuccarlar", 3), ("koyluler", -2))),
         new("liman_konsolos", "liman", "Konsoloslara kapı aç", 300, 26, ["liman_iskele"], [], ["lonca_gedik"],
@@ -37,8 +36,10 @@ public sealed class FocusTree
         new("liman_levant", "liman", "Levant'ın kapısı", 1200, 52, ["liman_kadirga"], ["liman_venedik", "liman_hollanda"], [],
             [new("trade", 1.07)], O(("tuccarlar", 5), ("frenk_konsolosluklari", 5), ("loncalar", -6), ("ulema", -4)),
             FromYear: 1620, Capstone: true),
+    ];
 
-        // İaşe ve Halk
+    private static readonly Focus[] Iase =
+    [
         new("iase_ambar", "iase", "Ambar defteri", 300, 13, [], [], [],
             [new("production:flour", 1.05)], O(("koyluler", 3), ("tuccarlar", -2))),
         new("iase_narh", "iase", "Narhı sıkılaştır", 200, 26, ["iase_ambar"], [], [],
@@ -50,10 +51,12 @@ public sealed class FocusTree
         new("iase_kethuda", "iase", "Mahalle kethüdaları", 300, 26, ["iase_asevi"], [], [],
             [], O(("loncalar", 2), ("frenk_konsolosluklari", -2)), Reputation: 4),
         new("iase_ambari", "iase", "İstanbul'un ambarı", 1000, 52, ["iase_narh", "iase_tarla"], [], [],
-            [new("production:wheat", 1.10), new("production:barley", 1.05), new("trade", 0.95)],
-            O(("koyluler", 5), ("tuccarlar", -5)), Reputation: 5, FromYear: 1620, Capstone: true),
+            [new("production:wheat", 1.10), new("production:barley", 1.05)],
+            O(("koyluler", 5), ("tuccarlar", -6), ("frenk_konsolosluklari", -3)), Reputation: 5, FromYear: 1620, Capstone: true),
+    ];
 
-        // Lonca ve Zanaat
+    private static readonly Focus[] Lonca =
+    [
         new("lonca_gedik", "lonca", "Gedikleri tanı", 300, 26, [], [], ["liman_konsolos"],
             [], O(("loncalar", 6), ("tuccarlar", -3))),
         new("lonca_usta", "lonca", "Usta-çırak nizamı", 200, 13, [], [], [],
@@ -69,7 +72,71 @@ public sealed class FocusTree
             FromYear: 1620, Capstone: true),
     ];
 
-    public static readonly Dictionary<string, Focus[]> Trees = new() { ["izmir_1600"] = Izmir };
+    // POL-23: open in every city, only inside their (possibly shifted) historical window.
+    private static readonly Focus[] Period =
+    [
+        new("donem_sekban", "donem", "Kervan yollarına sekban", 400, 26, [], [], [],
+            [new("route:istanbul", 1.05)], O(("yeniceri", 3), ("koyluler", 3)), Reputation: 2, FromYear: 1600, ToYear: 1610),
+        new("donem_tutun_sik", "donem", "Tütün yasağını sıkı uygula", 200, 13, [], [], ["donem_tutun_goz"],
+            [], O(("ulema", 6), ("tuccarlar", -4)), Reputation: 2, FromYear: 1633, ToYear: 1640),
+        new("donem_tutun_goz", "donem", "Tütüne göz yum", 100, 13, [], [], ["donem_tutun_sik"],
+            [new("production:tobacco", 1.10)], O(("tuccarlar", 4), ("ulema", -6)), FromYear: 1633, ToYear: 1640),
+        new("donem_girit", "donem", "Girit ordusuna erzak", 800, 26, [], [], [],
+            [], O(("yeniceri", 4), ("tuccarlar", -2)), Reputation: 6, FromYear: 1645, ToYear: 1669),
+        new("donem_koprulu", "donem", "Köprülü teftişine hazırlan", 500, 26, [], [], [],
+            [], O(("tuccarlar", -2), ("loncalar", -2)), Reputation: 4, FromYear: 1656, ToYear: 1676),
+        new("donem_viyana", "donem", "Sefer imdadını topla", 1000, 26, [], [], [],
+            [], O(("yeniceri", 4), ("koyluler", -3)), Reputation: 5, FromYear: 1683, ToYear: 1699),
+        new("donem_malikane", "donem", "Malikâne mukataasına gir", 600, 26, [], [], [],
+            [], O(("tuccarlar", 5), ("koyluler", -2)), FromYear: 1695, ToYear: 1700),
+    ];
+
+    // POL-23: one city branch for each other starting city (INT-17).
+    private static readonly Focus[] Bursa =
+    [
+        new("ipek_kozahan", "ipek", "Koza Han'ı düzenle", 400, 26, [], [], [],
+            [new("production:silk_cloth", 1.05)], O(("tuccarlar", 3))),
+        new("ipek_iran", "ipek", "İran ipeğine yol aç", 500, 26, ["ipek_kozahan"], [], [],
+            [new("route:persia", 1.10)], O(("tuccarlar", 3), ("yeniceri", -2))),
+        new("ipek_kemha", "ipek", "Kemha tezgâhları", 600, 26, ["ipek_kozahan"], [], [],
+            [new("production:silk_cloth", 1.08)], O(("loncalar", 4), ("tuccarlar", -2))),
+        new("ipek_sehir", "ipek", "İpek yolunun şehri", 1200, 52, ["ipek_iran", "ipek_kemha"], [], [],
+            [new("production:silk_cloth", 1.10), new("trade", 1.03)], O(("tuccarlar", 5), ("koyluler", -4)),
+            FromYear: 1620, Capstone: true),
+    ];
+
+    private static readonly Focus[] Selanik =
+    [
+        new("cuha_yun", "cuha", "Yün kotası", 300, 26, [], [], [],
+            [new("production:wool_yarn", 1.05)], O(("loncalar", 3), ("koyluler", -2))),
+        new("cuha_usta", "cuha", "Sefarad ustalarını kolla", 400, 26, ["cuha_yun"], [], [],
+            [new("production:aba", 1.08)], O(("tuccarlar", 3), ("ulema", -3))),
+        new("cuha_teslim", "cuha", "Yeniçeri çuhası teslimi", 500, 26, ["cuha_yun"], [], [],
+            [], O(("yeniceri", 6), ("tuccarlar", -3)), Reputation: 3),
+        new("cuha_tezgah", "cuha", "Çuha tezgâhı", 1200, 52, ["cuha_usta", "cuha_teslim"], [], [],
+            [new("production:aba", 1.10), new("production:wool_yarn", 1.05)], O(("loncalar", 5), ("frenk_konsolosluklari", -4)),
+            FromYear: 1620, Capstone: true),
+    ];
+
+    private static readonly Focus[] Istanbul =
+    [
+        new("payitaht_kapan", "payitaht", "Kapan hanını denetle", 400, 26, [], [], [],
+            [new("production:flour", 1.05)], O(("koyluler", 2), ("tuccarlar", -3))),
+        new("payitaht_kapi", "payitaht", "Kapı halkına yakınlaş", 600, 26, ["payitaht_kapan"], [], [],
+            [], O(("yeniceri", 3), ("ulema", -2)), Reputation: 4),
+        new("payitaht_vakif", "payitaht", "Selâtin vakıfları", 500, 26, ["payitaht_kapan"], [], [],
+            [], O(("ulema", 6), ("koyluler", 2))),
+        new("payitaht_kalp", "payitaht", "Payitahtın kalbi", 1200, 52, ["payitaht_kapi", "payitaht_vakif"], [], [],
+            [new("production:bread", 1.05)], O(("tuccarlar", -4)), Reputation: 6, FromYear: 1620, Capstone: true),
+    ];
+
+    public static readonly Dictionary<string, Focus[]> Trees = new()
+    {
+        ["izmir_1600"] = [.. Liman, .. Iase, .. Lonca, .. Period],
+        ["bursa_1600"] = [.. Bursa, .. Iase, .. Lonca, .. Period],
+        ["selanik_1600"] = [.. Selanik, .. Iase, .. Lonca, .. Period],
+        ["istanbul_1600"] = [.. Istanbul, .. Iase, .. Lonca, .. Period],
+    };
 
     public bool Enabled { get; set; }
     public string City { get; set; } = "";
@@ -78,6 +145,8 @@ public sealed class FocusTree
     public int DoneWeek { get; set; }
     public int CooldownUntil { get; set; }
     public List<string> Completed { get; set; } = [];
+    // Alternative event mode: years each period focus moved, drawn once.
+    public Dictionary<string, int> Shifts { get; set; } = [];
     // Set once when the term ends (POL-22).
     public Legacy.Ending? Ending { get; set; }
 
@@ -107,7 +176,9 @@ public sealed class FocusTree
         if (missing.Length > 0) return $"Önce tamamlanmalı: {string.Join(", ", missing.Select(m => Get(m).Title))}.";
         if (f.AnyOf.Length > 0 && !f.AnyOf.Any(Completed.Contains))
             return $"Şunlardan biri gerekli: {string.Join(" / ", f.AnyOf.Select(m => Get(m).Title))}.";
-        if (s.Year < f.FromYear) return $"{f.FromYear} yılından önce açılmaz.";
+        var shift = Shifts.GetValueOrDefault(f.Id);
+        if (s.Year < f.FromYear + shift) return $"{f.FromYear + shift} yılından önce açılmaz.";
+        if (f.ToYear > 0 && s.Year > f.ToYear + shift) return $"Bu odağın dönemi {f.ToYear + shift} yılında kapandı.";
         if (s.Treasury < f.Cost) return $"Hazine yetersiz: {f.Cost} akçe gerekir.";
         return null;
     }
@@ -129,9 +200,23 @@ public sealed class FocusTree
         Active = null; CooldownUntil = s.Week + CancelCooldown;
     }
 
+    // Period windows move once in alternative event mode and stay inside the campaign.
+    private void Schedule(SimState s)
+    {
+        if (s.EventMode != "alternative" || s.HistoricalShiftYears <= 0) return;
+        var n = s.HistoricalShiftYears;
+        foreach (var f in All.Where(f => f.ToYear > 0 && !Shifts.ContainsKey(f.Id)))
+        {
+            var shift = (int)(s.Random.NextDouble() * (2 * n + 1)) - n;
+            Shifts[f.Id] = Math.Clamp(shift, s.StartYear - f.FromYear, s.EndYear - f.ToYear);
+        }
+    }
+
     public void Step(SimState s)
     {
-        if (!Enabled || !s.Features.Politics || Active is null || s.Week < DoneWeek) return;
+        if (!Enabled || !s.Features.Politics) return;
+        Schedule(s);
+        if (Active is null || s.Week < DoneWeek) return;
         var f = Get(Active);
         Active = null;
         if (Completed.Contains(f.Id)) return;
