@@ -35,7 +35,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-13 | Dalda | İşgücü ve çıraklık | Eğitim süresi, usta maliyeti ve işgücü açığının üretim etkisini sınayıp aynı işçiyi iki kez sayma. | f0f2cfd15c73 | Çıraklık, işgücü ve ücret testleri 27/27 geçti. |
 | ECO-14 | Dalda | Konut ve göç | Kira, iş ve kapasiteyle mahalleler arası hareketi bağla. Hane ve nüfus toplamlarını koru. | f62edd322c0b | 23/23 geçti. Kira, boş iş, konut, gıda ve grup bütünlüğü doğrulandı. |
 | ECO-15 | Dalda | Tedarik zinciri | Yün, ipek ve pamuk hatlarında bir eksik girdinin fiyat ve istihdama yayılmasını izle. | c85e872e41ba | 49/49 geçti. Altı tekstil tarifinde yarım girdi, istihdam ve fiyat etkisi sınandı. |
-| ECO-16 | Açık | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | — | — |
+| ECO-16 | Sürüyor | Liman ve kervan kapasitesi | Yol, depolama ve aktarma darboğazlarında bekleme maliyeti ve teslim sırasını doğrula. | c85e872e41ba | Bölgesel sevkiyat kuyruğu, aktarma kapasitesi, depo ve bekleme ücreti testleri. |
 | ECO-17 | Açık | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | — | — |
 | ECO-18 | Açık | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | — | — |
 | ECO-19 | Açık | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | — | — |
