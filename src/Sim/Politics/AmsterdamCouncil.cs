@@ -50,6 +50,16 @@ public sealed class AmsterdamCouncil
     public double Score(string stance, int trust) =>
         Estates!.Members.Sum(m => m.Value.Weight * Reaction(m.Key, stance, trust));
 
+    // How the council answers an offer Izmir makes (POL-15). Amsterdam buys Baltic grain,
+    // so a Levant grain licence serves none of its estates.
+    public double Weigh(string kind, int trust) => Estates is null ? -1 : Estates.Members.Sum(m => m.Value.Weight * (m.Key, kind) switch
+    {
+        ("regentler", "grain_license") => -8 + (trust - 50) / 10.0,
+        ("tuccarlar", "grain_license") => -6 + (trust - 50) / 5.0,
+        ("loncalar", "grain_license") => -2,
+        _ => -10
+    });
+
     public string Choose(int trust)
     {
         var best = "open";

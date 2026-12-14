@@ -124,7 +124,7 @@ public sealed class TradeSystem : ISimSystem
             if(qty>0)
             {
                 if(s.Policies.ExportBans.Contains(id)||(r.ExportGoods.Length>0&&!r.ExportGoods.Contains(id)))continue;
-                if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet))
+                if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet)&&!s.Diplomacy.Licensed(s,r.Id,id))
                 {restricted=true;qty*=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;}
                 qty=Math.Min(qty,Math.Min(s.Charter.Exportable(s,id),budget/(s.Defs.Goods[id].BasePrice*1.75)));
                 mandatory=Math.Min(mandatory,qty);

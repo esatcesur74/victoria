@@ -82,6 +82,7 @@ public static class CommandHandler
                 break;
             case "diplomacy":
                 if (c.Choice == "compensate") { s.Diplomacy.Compensate(s, c.Target); break; }
+                if (c.Choice.StartsWith("offer:")) { s.Diplomacy.Pitch(s, c.Target, c.Choice["offer:".Length..]); break; }
                 if (c.Choice is not ("accept" or "reject")) throw new InvalidOperationException("Geçersiz yanıt.");
                 s.Diplomacy.Respond(s, c.Target, c.Choice == "accept");
                 break;

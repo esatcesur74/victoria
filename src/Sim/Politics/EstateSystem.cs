@@ -15,6 +15,7 @@ public sealed class EstateSystem : ISimSystem
             var target = 60 + estate.EventOpinion + s.Charter.Opinion(s.Week, id);
             target += s.Steward.Opinion(id);
             target += s.Petitions.Opinion(s.Week, id);
+            target += s.Diplomacy.Opinion(s.Week, id);
             target += s.Compact.Opinion(id);
             if (s.Credit is { } credit)
             {

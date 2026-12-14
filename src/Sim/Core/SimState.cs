@@ -103,6 +103,8 @@ public sealed class SimState
     // Empty for older saves, which keep the fixed Amsterdam bid.
     public Politics.AmsterdamCouncil Dutch { get; set; } = new();
     public Politics.Diplomacy Diplomacy { get; set; } = new();
+    // Empty for older saves: Venice makes no requests there.
+    public Politics.VeniceSenate Venice { get; set; } = new();
     public Politics.Petitions Petitions { get; set; } = new();
     public Politics.Favoritism Favors { get; set; } = new();
     public int NextRelocationWeek { get; set; }
@@ -143,7 +145,7 @@ public sealed class SimState
         if (s.CityId == "izmir_1600")
             foreach (var pop in s.Pops) pop.EnsureResidence();
         Economy.CityEconomy.EnsureCities(s);
-        if (s.Features.Politics && s.Features.Trade) s.Dutch = Politics.AmsterdamCouncil.Create();
+        if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); }
         s.Petitions.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
