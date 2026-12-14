@@ -66,6 +66,7 @@ public static class FiscalObligations
         if (s.Treasury >= due)
         {
             s.AddTreasury(-due); s.MissedRemittances = 0;
+            s.Council.Credit("izmir", due);
             s.Flags.Remove("remittance_unpaid"); Recover(s, 2);
         }
         else
