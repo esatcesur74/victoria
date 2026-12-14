@@ -20,8 +20,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-12 | Tamam. [Merkezle pazarlık](../politics/MERKEZ_PAZARLIK.md). | 13fda41 |
 | POL-13 | Tamam. [Kayırma](../politics/KAYIRMA.md). | e42dae5 |
 | POL-14 | Tamam. [Göç](../politics/GOC.md). | 7e60a3f |
-| POL-15 | Tamam. [Venedik](../politics/VENEDIK.md). | bu dalın HEAD'i |
-| POL-16 | Sıradaki: elçiler ve haber gecikmesi. | – |
+| POL-15 | Tamam. [Venedik](../politics/VENEDIK.md). | e516774 |
+| POL-16 | Tamam. [Elçiler](../politics/ELCILER.md). | bu dalın HEAD'i |
+| POL-17 | Sıradaki: çatışan anlaşmalar. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -104,9 +105,16 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - Ortak dosya bağlantıları: `TradeSystem.Dispatch` memnu meta koşuluna `!s.Diplomacy.Licensed(...)`; `SimState.Venice` ve `Create` kurulumu; `GovernanceSystem` içinde `s.Venice.Step`; `EstateSystem` içinde `s.Diplomacy.Opinion`; `CommandHandler` `offer:` seçimi. INT onayı gerekir.
 - Ekonomi notu: ruhsat İstanbul iaşesiyle aynı buğdaya talip olur. ECO tarafı tahıl dengesi kurarsa ruhsatlı ihracat oraya bağlanmalı.
 
-## Değişen yollar (POL-02–15)
+## POL-16 · Elçiler
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `docs/politics/`.
+- `Diplomacy.cs`: `Envoys`, `TravelWeeks` (Venedik 4, Amsterdam 8), yoldaki durumlar (`travelling`, `accepting`, `pitched`, `answering`), varışta yeniden denetim ve `lost`. `Pitch` artık antlaşma kaydını döndürür.
+- Karşı taraf elçi vardığında karar verir; yanıt penceresi varıştan açılır; geç ulaşan kabul bir kez uygulanır; yoldayken kayıt/yükleme aynı sonuca varır (testler `EnvoyTests`, 6).
+- Ortak dosya: `SimState.Create` içinde `Diplomacy.Envoys = true`. Eski kayıt anlık haberle kalır.
+- UI notu (yalnız kayıt): yoldaki teklifler `Diplomacy.Pending(partner)` ile gösterilebilir; arayüze dokunulmadı.
+
+## Değişen yollar (POL-02–16)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `EnvoyTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
   - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter`, `favor_review` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
@@ -116,8 +124,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 421/421 (POL-15).
-- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15 sonrası bütün CSV dosyaları POL-14 ile aynı.
+- `dotnet test src/Sim.Tests -c Release -m:1` → 427/427 (POL-16).
+- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15 ve POL-16 sonrası bütün CSV dosyaları POL-14 ile aynı.
 
 ## Açık riskler
 
