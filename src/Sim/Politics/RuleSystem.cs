@@ -28,6 +28,7 @@ public sealed class RuleSystem : ISimSystem
             s.InspectionRestitution += 1000 * Math.Min(3, s.InspectionFindings) + s.LastTaxableRevenue * .025;
             s.InspectionProbationUntil = s.Week + 26;
             s.InspectionRisk*=.25;
+            s.Favors.Expose(s);
             s.Flags.Add("inspection_report");s.Notify("Müfettiş raporu: gevşek uygulamalar itibarınızı düşürdü.");
         }
         if(s.Enforcement.GetValueOrDefault("lonca_izni")=="strict") s.Flags.Add("guild_protection");

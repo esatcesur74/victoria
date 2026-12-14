@@ -104,6 +104,7 @@ public sealed class SimState
     public Politics.AmsterdamCouncil Dutch { get; set; } = new();
     public Politics.Diplomacy Diplomacy { get; set; } = new();
     public Politics.Petitions Petitions { get; set; } = new();
+    public Politics.Favoritism Favors { get; set; } = new();
     public int NextRelocationWeek { get; set; }
     public Politics.DistrictRelief Relief { get; set; } = new();
     public BreadReport PortBread { get; set; } = new();

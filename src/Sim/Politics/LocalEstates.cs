@@ -67,6 +67,7 @@ public sealed class LocalEstates
         var rival = Rival(estate);
         var envy = Members.ContainsKey(rival) ? $" {EstateName(s, rival)} kıskanıyor." : "";
         s.Notify($"{city.Name} · {EstateName(s, estate)} {PatronageWeeks} hafta himaye görecek ({cost} akçe).{envy}");
+        s.Favors.Record(s, $"{city.Name}:{estate}", $"{city.Name} {EstateName(s, estate)}");
     }
     public int SeenExpansions { get; set; }
     public bool SeenRoad { get; set; }

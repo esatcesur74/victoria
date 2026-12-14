@@ -56,6 +56,7 @@ public sealed class Stewardship
         RenewalPatron = "";
         s.Treasury -= cost;
         s.Notify($"{s.Defs.Estates[patron].Name} temsilcisi bir yıllığına atandı ({cost} akçe). Vaat: {Describe(patron, Pledge)}.");
+        s.Favors.Record(s, $"İzmir:{patron}", $"İzmir {s.Defs.Estates[patron].Name}");
     }
 
     public int Opinion(string id) => Patron == "" ? 0 : id == Patron ? 5 :

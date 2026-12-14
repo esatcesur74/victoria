@@ -12,6 +12,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Steward.Review(s);
         s.Relief.Review(s);
         s.Petitions.Step(s);
+        s.Favors.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
