@@ -5,6 +5,27 @@ namespace Sim.Tests;
 
 public class CompactTests
 {
+    [Fact]
+    public void DeliveredWorksChangeActualLossesAndAffordableLoads()
+    {
+        var s = SimulationTests.City();
+        var depot = s.Warehouses.Single(w => w.Id == "state_granary");
+        depot.Stock["wheat"] = 100;
+        depot.ProducerLots.Add(new() { GoodId = "wheat", Quantity = 50 });
+        s.Cities["selanik"].Goods["aba"].Stock = 50;
+        s.Treasury = 5000;
+        Assert.Equal(20, s.Network.Quote(s, "selanik", true)!.Quantity);
+        s.Compact.Built.UnionWith(new[] { "grain", "caravan" });
+        new Sim.Economy.ModifierSystem().Step(s);
+        var expected = 100 - 75 * s.Defs.Goods["wheat"].SpoilRateWeekly;
+        Assert.Equal(expected, depot.Stock["wheat"], 6);
+        Assert.Equal(expected / 2, depot.ProducerLots.Last().Quantity, 6);
+        Assert.Equal(25, s.Network.Quote(s, "selanik", true)!.Quantity);
+        Assert.Equal(3, s.Network.Quote(s, "selanik", true, 100)!.Quantity);
+        Assert.Equal(4, s.Compact.Opinion("loncalar"));
+        Assert.Equal(0, s.Compact.Opinion("tuccarlar"));
+    }
+
     [Theory]
     [InlineData("grain", 1800, 13)]
     [InlineData("caravan", 2400, 26)]

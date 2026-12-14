@@ -5,6 +5,8 @@ namespace Sim.Politics;
 // Informal support for a public work, not an elected assembly.
 public sealed class CityCompact
 {
+    public int Opinion(string estate) => Built.Sum(id => Interest(id, estate) / 3);
+
     public HashSet<string> Built { get; set; } = new();
     public string Building { get; set; } = "";
     public int FinishWeek { get; set; }

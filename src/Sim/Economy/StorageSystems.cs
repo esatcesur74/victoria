@@ -24,8 +24,13 @@ public sealed class ModifierSystem : ISimSystem
                 if (w.GrainUpgradeWeek == s.Week) s.Notify("Şehir ambarı yenilendi. Buğday ve arpa kaybı yarıya indi.");
                 double Retained(string id)
                 {
-                    var improved = w.GrainUpgradeWeek <= s.Week && id is "wheat" or "barley";
-                    return 1 - s.Defs.Goods[id].SpoilRateWeekly * (improved ? .5 : 1);
+                    var loss = s.Defs.Goods[id].SpoilRateWeekly;
+                    if (id is "wheat" or "barley")
+                    {
+                        if (w.GrainUpgradeWeek <= s.Week) loss *= .5;
+                        if (w.Id == "state_granary" && s.Compact.Built.Contains("grain")) loss *= .75;
+                    }
+                    return 1 - loss;
                 }
                 foreach (var id in w.Stock.Keys.ToArray()) w.Stock[id] *= Retained(id);
                 foreach (var lot in w.ProducerLots) lot.Quantity *= Retained(lot.GoodId);

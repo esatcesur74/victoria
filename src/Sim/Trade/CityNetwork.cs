@@ -175,7 +175,8 @@ public sealed class CityNetwork
         var stock = city.Goods[good];
         var available = Math.Min(budget, toIzmir ? s.Treasury : city.Treasury);
         if (available < 1 || stock.Price <= 0) return null;
-        var lot = Math.Min(city.RoadOpen() ? 30 : 20, Math.Floor(available / stock.Price));
+        var capacity = (city.RoadOpen() ? 30 : 20) + (s.Compact.Built.Contains("caravan") ? 5 : 0);
+        var lot = Math.Min(capacity, Math.Floor(available / stock.Price));
         var arrival = s.Week + (id == "bursa" ? 2 : 3) - (city.RoadOpen() ? 1 : 0);
         if (!toIzmir)
         {
