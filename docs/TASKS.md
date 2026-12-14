@@ -28,7 +28,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-06 | Dalda | Finans yöneticisi ve raporu | Sicili gerçek tahsilatla aç, finansör riskini ayrı ölç. | 4662ddd | Finans raporu beş koşuda üretildi |
 | ECO-07 | Dalda | Selanik vergi tepkisi | İndirimi siyasi destek ve hizmet borcuna göre tekrar değerlendir. | 6559f6f | Geçici birleşimde Selanik desteği 57 |
 | ECO-08 | Dalda | Finans stres testi | Dış hat kapanması, kefil sıkışması ve yeniden açılışı aynı kayıtta çalıştır. Kim ne kadar kaybetti, defterle doğrula. | 131dd12dd3c5 | FinanceStressTests geçti. 2500 kefalet, 2875 kalan vakıf alacağı ve açılışta tek tahsilat doğrulandı. |
-| ECO-09 | Sürüyor | Kötü hasat açılışı | Aynı koşulda yerel ekmek, İstanbul teslimi ve kefilli yatırım yollarının haftalık ve yıllık sonuçlarını karşılaştır. | 131dd12dd3c5 | Aynı hasat kararından üç 52 haftalık yol karşılaştırılıyor |
+| ECO-09 | Dalda | Kötü hasat açılışı | Aynı koşulda yerel ekmek, İstanbul teslimi ve kefilli yatırım yollarının haftalık ve yıllık sonuçlarını karşılaştır. | d27b96b07277 | Üç yolun 156 haftalık satırı tekrarda aynı. Yerel ekmek açığı ve İstanbul teslimi ayrıştı, kefilli borç kapandı. |
 | ECO-10 | Açık | Şehir ve ülke kaynakları | Yerel ve ithal girdileri bölge verisine bağla. Yeni şehir eklenince eski fiyatları koru. | — | — |
 | ECO-11 | Açık | Teslim maliyeti | Aynı ürün için girdi, ücret, vergi, navlun ve aracı payını iki şehirde uzlaştır. Coğrafya avantajını tek kez uygula. | — | — |
 | ECO-12 | Açık | Mevsimsel üretim | Hasat, stok kaybı ve kıtlıkta üreticinin alternatif ürün seçimini ölç. Negatif stoğu engelle. | — | — |
