@@ -19,8 +19,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-11 | Tamam. [Temsilci](../politics/TEMSILCI.md). | 7dbadc7 |
 | POL-12 | Tamam. [Merkezle pazarlık](../politics/MERKEZ_PAZARLIK.md). | 13fda41 |
 | POL-13 | Tamam. [Kayırma](../politics/KAYIRMA.md). | e42dae5 |
-| POL-14 | Tamam. [Göç](../politics/GOC.md). | bu dalın HEAD'i |
-| POL-15 | Sıradaki: Venedik ile ikinci diplomatik ilişki. | – |
+| POL-14 | Tamam. [Göç](../politics/GOC.md). | 7e60a3f |
+| POL-15 | Tamam. [Venedik](../politics/VENEDIK.md). | bu dalın HEAD'i |
+| POL-16 | Sıradaki: elçiler ve haber gecikmesi. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -95,18 +96,28 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - `LocalEstates.Migrate`: `CityNetwork.Moves` kayıtlarından geçici zümre tepkisi; küçük hareket sessiz, tek okuma, yavaş sönüm.
 - Regional: 2 numaralı koşunun azli 1675 → 1677 (destek farkı göç yönünü etkiliyor). ECO kolu göç kuralını değiştirirse bu tepki kendiliğinden uyar.
 
-## Değişen yollar (POL-02–14)
+## POL-15 · Venedik
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `docs/politics/`.
+- `VeniceSenate.cs`: patrizi, mercanti, arsenale. Venedik hattına giden tahılı izler; 8 hafta açıkta tahıl ruhsatı ister.
+- `Diplomacy.cs`: `grain_license` türü, İzmir'in kendi teklifi (`Pitch`, komut `diplomacy` + `offer:<tür>`), karşı tarafın zümre puanı (`VeniceSenate.Weigh`, `AmsterdamCouncil.Weigh`), ruhsat resmi, Girit Savaşı'nda ihlalsiz askı.
+- Aynı teklifi Amsterdam reddeder, Venedik kabul eder; Venedik'in yanıtı nüfuza ve tahıl açığına bağlı. Frenk gümrüğü %3 korunur (testler `VeniceTests`, 7).
+- Ortak dosya bağlantıları: `TradeSystem.Dispatch` memnu meta koşuluna `!s.Diplomacy.Licensed(...)`; `SimState.Venice` ve `Create` kurulumu; `GovernanceSystem` içinde `s.Venice.Step`; `EstateSystem` içinde `s.Diplomacy.Opinion`; `CommandHandler` `offer:` seçimi. INT onayı gerekir.
+- Ekonomi notu: ruhsat İstanbul iaşesiyle aynı buğdaya talip olur. ECO tarafı tahıl dengesi kurarsa ruhsatlı ihracat oraya bağlanmalı.
+
+## Değişen yollar (POL-02–15)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
   - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter`, `favor_review` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
+  - `src/Sim/Trade/TradeSystem.cs`: memnu meta koşulunda `Diplomacy.Licensed` (POL-15).
+  - `src/Sim/Core/SimState.cs`: `Venice` alanı ve `Create` kurulumu (POL-15).
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 414/414 (POL-14).
-- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md.
+- `dotnet test src/Sim.Tests -c Release -m:1` → 421/421 (POL-15).
+- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15 sonrası bütün CSV dosyaları POL-14 ile aynı.
 
 ## Açık riskler
 
