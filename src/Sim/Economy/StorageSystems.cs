@@ -52,7 +52,7 @@ public sealed class HarvestSystem : ISimSystem
                 foreach (var w in s.Warehouses.OrderBy(w => w.OwnerId == b.OwnerId ? 0 : 1))
                 {
                     if (!WarehouseSystem.Operational(s, w)) continue;
-                    var accepted = Math.Min(amount, Math.Max(0, w.Capacity - w.Stock.Values.Sum()));
+                    var accepted = Math.Min(amount, s.Network.DepotSpace(s, w));
                     if (!s.Defs.Goods[id].Storable) break;
                     w.Stock[id] = w.Stock.GetValueOrDefault(id) + accepted;
                     amount -= accepted;
@@ -85,7 +85,7 @@ public sealed class WarehouseSystem : ISimSystem
                     var quantity = Math.Min(requested, w.Stock.GetValueOrDefault(id));
                     w.PostedSells[id] = quantity; s.Market[id].Sell += quantity;
                 }
-            var remaining = Math.Max(0, w.Capacity - w.Stock.Values.Sum());
+            var remaining = s.Network.DepotSpace(s, w);
             var owner = s.Owners.First(o => o.Id == w.OwnerId);
             var budget = Math.Max(0, (owner.Type == "state" ? s.Treasury : owner.Cash)-s.ReservedCash.GetValueOrDefault(owner.Id));
             foreach (var (id, requested) in w.BuyOrders)

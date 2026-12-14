@@ -9,6 +9,13 @@ public sealed record CityShipment(string City, string Good, int Quantity, long P
 
 public sealed class CityNetwork
 {
+    public double DepotSpace(SimState s, Warehouse depot)
+    {
+        var reserved = depot.Id == "state_granary" && depot.OwnerId == "state"
+            ? Shipments.Where(x => x.ToIzmir).Sum(x => x.Quantity) : 0;
+        return Math.Max(0, depot.Capacity - depot.Stock.Values.Sum() - reserved);
+    }
+
     public int InvitationUntil { get; set; }
     public const int Passage = 200;
     public const int Arrivals = 20;
@@ -100,7 +107,7 @@ public sealed class CityNetwork
             return new(id, good, count, (long)Math.Floor(count * stock.Price),
                 s.Week + (id == "bursa" ? 2 : 3), false);
         }
-        var space = depot.Capacity - depot.Stock.Values.Sum() - Shipments.Where(x => x.ToIzmir).Sum(x => x.Quantity);
+        var space = DepotSpace(s, depot);
         var units = (int)Math.Floor(Math.Min(20, Math.Min(stock.Stock, space)));
         if (units < 1) return null;
         var price = (long)Math.Ceiling(units * stock.Price);

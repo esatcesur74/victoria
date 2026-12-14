@@ -6,6 +6,23 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void PaidShipmentsReserveSpaceBeforeWeeklyPurchases()
+    {
+        var s = SimulationTests.City();
+        var w = s.Warehouses.Single(x => x.Id == "state_granary");
+        w.Capacity = w.Stock.Values.Sum() + 25;
+        s.Cities["bursa"].Goods["silk_cloth"].Stock = 20;
+        CommandHandler.Execute(s, new("city_trade", "bursa", 800, "buy"));
+        w.BuyOrders.Clear();
+        w.BuyOrders["wheat"] = 100;
+        new Sim.Economy.WarehouseSystem().Step(s);
+        Assert.Equal(5, w.PostedBuys["wheat"]);
+        s.Week = 2;
+        s.Network.Arrive(s);
+        Assert.Equal(5, s.Network.DepotSpace(s, w));
+    }
+
+    [Fact]
     public void InvitationsPayForPassageAndRespectTheReceivingDistrict()
     {
         var s = SimulationTests.City();
