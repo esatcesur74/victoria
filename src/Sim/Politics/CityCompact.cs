@@ -5,6 +5,28 @@ namespace Sim.Politics;
 // Informal support for a public work, not an elected assembly.
 public sealed class CityCompact
 {
+    public HashSet<string> Built { get; set; } = new();
+    public string Building { get; set; } = "";
+    public int FinishWeek { get; set; }
+    public int ApprovalUntil { get; set; }
+    public static int Cost(string id) => id switch
+    {
+        "grain" => 1800, "caravan" => 2400,
+        _ => throw new InvalidOperationException("Geçersiz proje.")
+    };
+
+    public void Build(SimState s, string id)
+    {
+        if (s.GameOver || Approved == "" || Approved != id || s.Week >= ApprovalUntil ||
+            Built.Contains(id) || Building != "" || s.Treasury < Cost(id))
+            throw new InvalidOperationException("Geçerli onay veya yeterli ödenek yok.");
+        s.Treasury -= Cost(id);
+        Building = id;
+        FinishWeek = s.Week + (id == "grain" ? 13 : 26);
+        Approved = "";
+        s.Notify($"{Name(id)} · İnşaat başladı. Bedel {Cost(id)} akçe.");
+    }
+
     public string Concession { get; set; } = "";
     public int ConcessionUntil { get; set; }
 
@@ -63,7 +85,7 @@ public sealed class CityCompact
     {
         if (s.GameOver || s.CityId != "izmir_1600" || !s.Features.Politics || !s.Features.Investment ||
             id is not ("grain" or "caravan") || Project != "" || Approved != "" || s.Week < NextProposal ||
-            !s.Features.Storage || (id == "caravan" && !s.Features.Trade))
+            Building != "" || Built.Contains(id) || !s.Features.Storage || (id == "caravan" && !s.Features.Trade))
             throw new InvalidOperationException("Proje görüşmeye açılamıyor.");
         Project = id;
         DecisionWeek = s.Week + 4;
@@ -72,9 +94,26 @@ public sealed class CityCompact
 
     public void Review(SimState s)
     {
+        if (Building != "" && s.Week + 1 >= FinishWeek)
+        {
+            Built.Add(Building);
+            Outcome = $"{Name(Building)} hizmete girdi.";
+            Building = "";
+            s.Notify(Outcome);
+        }
+        if (Approved != "" && s.Week + 1 >= ApprovalUntil)
+        {
+            Outcome = $"{Name(Approved)} · Ödenek ayrılmadığı için onay süresi doldu.";
+            Approved = "";
+            s.Notify(Outcome);
+        }
         if (Project == "" || s.Week + 1 < DecisionWeek) return;
         var score = Support(s, Project);
-        if (score >= 60) Approved = Project;
+        if (score >= 60)
+        {
+            Approved = Project;
+            ApprovalUntil = s.Week + 14;
+        }
         NextProposal = s.Week + 14;
         Outcome = $"{Name(Project)} · Destek {score:F1}/100 · {(Approved == "" ? "Ertelendi" : "Kabul edildi")}";
         s.Notify(Outcome);

@@ -6,6 +6,54 @@ namespace Sim.Tests;
 public class CompactTests
 {
     [Theory]
+    [InlineData("grain", 1800, 13)]
+    [InlineData("caravan", 2400, 26)]
+    public void ConstructionChargesOnceAndSurvivesReload(string id, int cost, int weeks)
+    {
+        var s = Approved(id);
+        s.Treasury = cost - 1;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("compact_build", id)));
+        s.Treasury++;
+        CommandHandler.Execute(s, new("compact_build", id));
+        Assert.Equal(0, s.Treasury);
+        s = s.Copy();
+        s.Treasury = cost;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("compact_build", id)));
+        s.Week += weeks - 2;
+        s.Compact.Review(s);
+        Assert.Empty(s.Compact.Built);
+        s.Week++;
+        s.Compact.Review(s);
+        Assert.Contains(id, s.Compact.Built);
+        s.Week++;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("compact", id)));
+        CommandHandler.Execute(s, new("compact", id == "grain" ? "caravan" : "grain"));
+    }
+
+    [Fact]
+    public void UnfundedApprovalLapsesAfterOneQuarter()
+    {
+        var s = Approved("grain");
+        s.Week += 12;
+        s.Compact.Review(s);
+        s.Week++;
+        Assert.Empty(s.Compact.Approved);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("compact_build", "grain")));
+        CommandHandler.Execute(s, new("compact", "grain"));
+    }
+
+    private static SimState Approved(string id)
+    {
+        var s = SimulationTests.City();
+        CommandHandler.Execute(s, new("compact", id));
+        foreach (var estate in s.Estates.Values) estate.Satisfaction = 90;
+        s.Week = 3;
+        s.Compact.Review(s);
+        s.Week++;
+        return s;
+    }
+
+    [Theory]
     [InlineData("tithe", "koyluler")]
     [InlineData("customs", "tuccarlar")]
     public void PledgesApplyForOneYearEvenAfterTheConsultationEnds(string tax, string bloc)
