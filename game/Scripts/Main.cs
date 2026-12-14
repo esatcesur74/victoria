@@ -173,6 +173,20 @@ public partial class Main : Control
                     if (state.Cities["selanik"].CompletionWeek != state.Week + 13 ||
                         state.Cities["selanik"].Policy != "relief" || state.Treasury != izmirCash)
                     { GD.PushError("Regional decisions failed"); GetTree().Quit(2); return; }
+                    state.Cities["selanik"].Goods["aba"].Stock = 10;
+                    state.Cities["selanik"].Support = 48;
+                    state.Relief.InlandShortage = 0;
+                    state.Treasury = 2000;
+                    Refresh();
+                    foreach (var key in new[] { "Trade_buy", "Invite_inland" })
+                    {
+                        var control = market.GetNodeOrNull<Button>(key);
+                        if (control == null || control.Disabled)
+                        { GD.PushError($"Missing city action {key}"); GetTree().Quit(2); return; }
+                        control.EmitSignal(BaseButton.SignalName.Pressed);
+                    }
+                    if (state.Network.Shipments.Count != 1 || state.Network.Moves.Last().To != "izmir")
+                    { GD.PushError("City network failed"); GetTree().Quit(2); return; }
                     selectedCity = "";
                     state = original;
                     Refresh();
@@ -347,6 +361,48 @@ public partial class Main : Control
         invest.Disabled = blocker != null;
         market.AddChild(invest);
         Line(blocker ?? $"Yerel hazineden {city.ExpansionCost():N0} akçe · 13 haftada tedarik ve kapasite +%10");
+        market.AddChild(new HSeparator());
+        Line("Şehirler arası ticaret", 16);
+        foreach (var buy in new[] { true, false })
+        {
+            var direction = buy ? "buy" : "sell";
+            var good = state.Defs.Goods[buy ? city.Product : city.Material].Name;
+            var shipment = state.Network.Shipments.FirstOrDefault(x => x.City == target && x.ToIzmir == buy);
+            if (shipment != null)
+            {
+                var left = shipment.Arrival - state.Week;
+                var eta = left > 0 ? $"{left} hafta" : "Teslimat bekliyor";
+                Line($"{shipment.Quantity} {good} → {(buy ? "İzmir" : city.Name)} · {eta}");
+                continue;
+            }
+            var quote = state.Network.Quote(state, target, buy);
+            if (quote == null)
+            {
+                Line($"{good} · {(buy ? city.Name : "İzmir")} stoklarını, alıcı kapasitesini ve yasakları kontrol et.");
+                continue;
+            }
+            var title = buy ? $"İzmir’e al · −{quote.Price}" : $"İzmir’den sat · +{quote.Price}";
+            Line($"{quote.Quantity} {good} · {quote.Arrival - state.Week} hafta");
+            var trade = Button(title, () => Act(new("city_trade", target, quote.Price, direction)));
+            trade.Name = $"Trade_{direction}";
+            trade.Disabled = (buy ? state.Treasury : city.Treasury) < quote.Price;
+            trade.TooltipText = trade.Disabled ? "Alıcının hazinesi yetersiz." : "Bedel hemen ödenir. Mal varışta ambara girer.";
+            market.AddChild(trade);
+        }
+        Line("İzmir’e yerleşim", 16);
+        foreach (var district in new[] { "port", "inland" })
+        {
+            var reason = state.Network.InvitationBlocker(state, target, district);
+            var invite = Button($"{Sim.Politics.DistrictRelief.Name(district)} · 20 kişi · −200", () =>
+                Act(new("invite_city", target, Choice: district)));
+            invite.Name = $"Invite_{district}";
+            invite.Disabled = reason != null;
+            invite.TooltipText = reason ?? "İzmir hazinesi yol masrafını öder. Yeni davet 26 hafta sonra yapılabilir.";
+            market.AddChild(invite);
+        }
+        string Place(string id) => id == "izmir" ? "İzmir" : state.Cities[id].Name;
+        foreach (var flow in state.Network.Moves.Where(m => m.From == target || m.To == target).TakeLast(3).Reverse())
+            Line($"{Place(flow.From)} → {Place(flow.To)} · {flow.Count} kişi · {state.Week - flow.Week} hafta önce");
         market.AddChild(new HSeparator());
         Line("İzmir", 16);
     }
