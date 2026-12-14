@@ -40,6 +40,12 @@ public class RegionalRunTests
         policy.BeforeWeek(s);
         Assert.NotEmpty(s.Compact.Building);
         Assert.Single(s.Compact.Shares);
+        using var output = new StringWriter(new System.Globalization.CultureInfo("tr-TR"));
+        RegionalReport.WriteWorks(output, s);
+        var records = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(2, records.Length);
+        Assert.All(records, row => Assert.Equal(RegionalReport.WorksHeader.Split(',').Length, row.Split(',').Length));
+        Assert.Contains(",0.00,", records.Single(row => row.Contains(",building,")));
     }
 
     [Fact]
