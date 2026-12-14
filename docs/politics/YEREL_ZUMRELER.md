@@ -30,9 +30,18 @@ Her hafta her zümrenin memnuniyeti hedefe doğru en çok 2 puan kayar. Hedef 50
 - Ağırlığı en az 0,20 olan ve memnuniyeti 30'un altına düşen loncalar veya tüccarlar merkezin ortak yatırım ödeneğini veto eder.
 - Ağırlıklar kalıcı değil. Tamamlanan her genişleme loncalara +0,05, tamamlanan yol tüccarlara +0,08 ekler (sonra toplam 1'e normalleşir). Oyuncu yatırımla şehrin siyasi karakterini değiştirir.
 
-## Yerel ayaklanma
+## Yerel kriz (POL-03)
 
-Ağırlığı en az 0,20 olan bir zümrenin memnuniyeti 13 hafta üst üste 15'in altında kalırsa ayaklanır. Merkez payı 13 hafta yarıya düşer (başarısız itirazla aynı `ResistanceUntil` mekanizması). İtibar doğrudan düşmez. Bölgesel bot koşularında tetiklenmedi; sonuçlar değişmedi.
+Ağırlığı en az 0,20 olan bir zümrenin memnuniyeti 13 hafta üst üste 15'in altında kalırsa 4 haftalık karar açılır (`city_crisis`):
+
+| Seçenek | Bedel | Sonuç |
+|---|---|---|
+| Taviz | 200 + 600 × ağırlık akçe | Zümre 45'e çıkar, rakibi −5 |
+| Bastır (yeniçeri ≥ 0,30 ve ≥ 40) | 150 akçe | İtibar −1, şehir desteği −5, isyancı zümre ağırlığı −0,05 |
+| Bastır (garnizon zayıf) | 150 akçe | İtibar −3, merkez payı 26 hafta yarıda |
+| Bekle / süre dolar | – | Merkez payı 13 hafta yarıda |
+
+Yeniçeri ayaklanması bastırılamaz. Açık kriz varken yeni kriz açılmaz.
 
 ## Himaye komutu
 
@@ -46,7 +55,7 @@ Ağırlığı en az 0,20 olan bir zümrenin memnuniyeti 13 hafta üst üste 15'i
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1`: 362/362 geçti. Yeni testler `LocalEstateTests` (12).
+- `dotnet test src/Sim.Tests -c Release -m:1`: 365/365 geçti. Yeni testler `LocalEstateTests` (15).
 - Bölgesel koşu (`balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional`), 100 yıl ortalama şehir desteği:
 
 | | İstanbul | Bursa | Selanik | Sonuç |
