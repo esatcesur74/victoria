@@ -1,0 +1,141 @@
+using Sim.Core;
+using Sim.Economy;
+
+namespace Sim.Politics;
+
+// Local estate balance of a satellite city. The same council decision is judged by a
+// different mix of estates in each city, so it can raise support in one city and lower it
+// in another. Weights and reactions are game-balance assumptions, not historical figures.
+// Kept separate from İzmir's EstateSystem: nothing here changes s.Estates.
+public sealed class LocalEstates
+{
+    public const double Neutral = 50;
+    public const double Gain = 1.2;
+    public const double Discontent = 30;
+    public const double BlockingWeight = .2;
+
+    public Dictionary<string, LocalEstate> Members { get; set; } = [];
+    public int SeenExpansions { get; set; }
+    public bool SeenRoad { get; set; }
+
+    public static LocalEstates? ForCity(string cityId) => cityId switch
+    {
+        "istanbul" => Create(("yeniceri", .40), ("ulema", .30), ("loncalar", .20), ("tuccarlar", .10)),
+        "bursa" => Create(("tuccarlar", .45), ("loncalar", .35), ("ulema", .15), ("yeniceri", .05)),
+        "selanik" => Create(("yeniceri", .50), ("loncalar", .30), ("tuccarlar", .10), ("ulema", .10)),
+        _ => null
+    };
+
+    public static LocalEstates Create(params (string Id, double Weight)[] members)
+    {
+        var total = members.Sum(m => m.Weight);
+        if (members.Length == 0 || total <= 0 || members.Any(m => m.Weight < 0))
+            throw new ArgumentException("Local estates need positive weights.");
+        var result = new LocalEstates();
+        foreach (var (id, weight) in members)
+            result.Members.Add(id, new() { Weight = weight / total, Satisfaction = Neutral });
+        return result;
+    }
+
+    // Weekly reaction of one estate to the city's standing decisions and conditions.
+    public static double Reaction(string estate, CityEconomy city, string policy, int centralShare)
+    {
+        var shortage = Shortage(city);
+        double r = estate switch
+        {
+            "tuccarlar" => Tax(policy, -15, 10) + Share(centralShare, -8, 6) + (city.RoadComplete ? 8 : 0),
+            "loncalar" => Tax(policy, -8, 6) - Math.Min(10, 100 * shortage) - 4 * city.Expansions,
+            "yeniceri" => Tax(policy, 20, -20) + Share(centralShare, 8, -8)
+                - (city.ServiceDebt > 0 ? 15 : 0) - Math.Min(10, 100 * shortage),
+            "ulema" => Tax(policy, 0, 4) - Math.Min(15, 150 * shortage) - (city.AdvanceDue > 0 ? 6 : 0),
+            "koyluler" => Tax(policy, -12, 10),
+            "frenk_konsolosluklari" => Tax(policy, -10, 0) + (city.RoadComplete ? 6 : 0),
+            _ => 0
+        };
+        return r;
+
+        static double Tax(string policy, double levy, double relief) =>
+            policy switch { "levy" => levy, "relief" => relief, _ => 0 };
+        static double Share(int share, double high, double low) =>
+            share switch { 30 => high, 10 => low, _ => 0 };
+    }
+
+    public static double Shortage(CityEconomy city) =>
+        city.Goods.TryGetValue(city.Product, out var good) && good.Demand > 0
+            ? Math.Clamp(city.Shortfall / good.Demand, 0, 1) : 0;
+
+    // Political part of the city's support target. Replaces the uniform tax and central share
+    // terms; the economic shortage term stays in CityEconomy.
+    public double Target() =>
+        60 + Gain * Members.Values.Sum(m => m.Weight * (m.Satisfaction - Neutral));
+
+    // Long-run political target if the given decisions were held, for previews and tests.
+    public double Preview(CityEconomy city, string policy, int centralShare) =>
+        60 + Gain * Members.Sum(m => m.Value.Weight *
+            Math.Clamp(Reaction(m.Key, city, policy, centralShare), -Neutral, Neutral));
+
+    public void Step(SimState s, CityEconomy city)
+    {
+        Shift(city, s);
+        foreach (var (id, member) in Members)
+        {
+            var target = Math.Clamp(Neutral + Reaction(id, city, city.Policy, city.CentralShare), 0, 100);
+            var before = member.Satisfaction;
+            member.Satisfaction = Math.Clamp(before + Math.Clamp(target - before, -2, 2), 0, 100);
+            if (before >= Discontent && member.Satisfaction < Discontent)
+                s.Notify($"{city.Name} · {EstateName(s, id)} hoşnutsuz ({member.Satisfaction:F0}/100).");
+        }
+    }
+
+    // Completed works change who holds local weight: workshops strengthen guilds, roads merchants.
+    private void Shift(CityEconomy city, SimState s)
+    {
+        while (SeenExpansions < city.Expansions)
+        {
+            SeenExpansions++;
+            Grow("loncalar", .05, city, s);
+        }
+        if (city.RoadComplete && !SeenRoad)
+        {
+            SeenRoad = true;
+            Grow("tuccarlar", .08, city, s);
+        }
+    }
+
+    private void Grow(string id, double amount, CityEconomy city, SimState s)
+    {
+        if (!Members.ContainsKey(id)) Members.Add(id, new() { Weight = 0, Satisfaction = Neutral });
+        Members[id].Weight += amount;
+        var total = Members.Values.Sum(m => m.Weight);
+        foreach (var m in Members.Values) m.Weight /= total;
+        s.Notify($"{city.Name} · {EstateName(s, id)} yerel ağırlığı %{Members[id].Weight * 100:F0} oldu.");
+    }
+
+    // A heavy, discontented estate can veto central co-funding in its city.
+    public string? Veto(SimState s, string project) =>
+        Members.Where(m => m.Value.Weight >= BlockingWeight && m.Value.Satisfaction < Discontent &&
+                           Opposes(m.Key, project))
+            .OrderBy(m => m.Value.Satisfaction).ThenBy(m => m.Key, StringComparer.Ordinal)
+            .Select(m => $"{EstateName(s, m.Key)} karşı çıkıyor ({m.Value.Satisfaction:F0}/100).")
+            .FirstOrDefault();
+
+    private static bool Opposes(string estate, string project) => (project, estate) switch
+    {
+        ("expansion", "loncalar" or "tuccarlar") => true,
+        _ => false
+    };
+
+    public string MostAggrieved(SimState s) =>
+        Members.OrderBy(m => m.Value.Satisfaction - 50 * m.Value.Weight)
+            .ThenBy(m => m.Key, StringComparer.Ordinal)
+            .Select(m => EstateName(s, m.Key)).FirstOrDefault() ?? "";
+
+    private static string EstateName(SimState s, string id) =>
+        s.Defs?.Estates.TryGetValue(id, out var d) == true ? d.Name : id;
+}
+
+public sealed class LocalEstate
+{
+    public double Weight { get; set; }
+    public double Satisfaction { get; set; }
+}

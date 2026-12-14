@@ -72,6 +72,7 @@ public sealed class CityEconomy
             capital.WorkshopCapacity = 320;
             capital.NeedPerResident = .05;
             capital.Goods["wheat"].Stock = 450;
+            if (s.Features.Politics) capital.Estates = Politics.LocalEstates.ForCity("istanbul");
             s.Cities.Add("istanbul", capital);
         }
         if (!s.Cities.ContainsKey("bursa"))
@@ -85,6 +86,7 @@ public sealed class CityEconomy
             silk.SupplyRoute = "persia";
             silk.ImportedShare = .4;
             silk.Goods["raw_silk"].Stock = 60;
+            if (s.Features.Politics) silk.Estates = Politics.LocalEstates.ForCity("bursa");
             s.Cities.Add("bursa", silk);
         }
         if (!s.Cities.ContainsKey("selanik"))
@@ -97,6 +99,7 @@ public sealed class CityEconomy
             cloth.WorkshopCapacity = 40;
             cloth.NeedPerResident = .01;
             cloth.WinterPremium = .2;
+            if (s.Features.Politics) cloth.Estates = Politics.LocalEstates.ForCity("selanik");
             s.Cities.Add("selanik", cloth);
         }
     }
@@ -127,6 +130,7 @@ public sealed class CityEconomy
     {
         Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
         ClearMarket(s, extraDemand);
+        if (s.Features.Politics) Estates?.Step(s, this);
         SettleTaxes();
         if (s.Features.Politics) PayServices(s);
         RecordWeek(s.Week);
@@ -153,6 +157,8 @@ public sealed class CityEconomy
     public long Arrears { get; set; }
     public long LastTax { get; set; }
     public double Support { get; set; } = 60;
+    // Null for older saves and generic towns: they keep the uniform support rule.
+    public Politics.LocalEstates? Estates { get; set; }
 
     public void SetPolicy(SimState s, string policy)
     {
@@ -172,7 +178,9 @@ public sealed class CityEconomy
         TaxRemainder = amount - LastTax;
         Treasury = checked(Treasury + LastTax);
         var shortage = Shortfall / Math.Max(1, Goods[Product].Demand);
-        var target = Math.Clamp(75 - rate * 300 - 40 * shortage + (20 - CentralShare) * .8, 0, 100);
+        // Cities with local estates take the political part of the target from them.
+        var political = Estates?.Target() ?? 75 - rate * 300 + (20 - CentralShare) * .8;
+        var target = Math.Clamp(political - 40 * shortage, 0, 100);
         Support += Math.Clamp(target - Support, -1, 1);
     }
 

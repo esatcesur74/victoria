@@ -96,7 +96,8 @@ public sealed class ProvincialCouncil
             ? city.DissentWeeks + 1 : 0;
         if (city.DissentWeeks < 13) return;
         city.PetitionDeadline = s.Week + 14;
-        s.Notify($"{city.Name} merkez payına itiraz ediyor. 13 hafta içinde payı düşür veya desteği 55 seviyesine çıkar.");
+        var leader = city.Estates?.MostAggrieved(s) is { Length: > 0 } name ? $" İtirazın başını {name} çekiyor." : "";
+        s.Notify($"{city.Name} merkez payına itiraz ediyor.{leader} 13 hafta içinde payı düşür veya desteği 55 seviyesine çıkar.");
     }
 
     public const long Grant = 600;
@@ -112,7 +113,7 @@ public sealed class ProvincialCouncil
         if (city.Treasury < city.ExpansionCost() - Grant) return "Yerel katkı yetersiz.";
         if (city.Support < 55 || city.CompletionWeek > 0 || city.Expansions >= 3 || !s.Features.Investment)
             return "Şehir şu an yatırım yapamıyor.";
-        return null;
+        return city.Estates?.Veto(s, "expansion");
     }
 
     public void CoFund(SimState s, string id)
