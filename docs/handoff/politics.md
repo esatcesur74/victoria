@@ -17,8 +17,9 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-09 | Tamam. [Dilekçeler](../politics/DILEKCELER.md). | c759f53 |
 | POL-10 | Tamam. [İttifaklar](../politics/ITTIFAKLAR.md). | 9cd7c9d |
 | POL-11 | Tamam. [Temsilci](../politics/TEMSILCI.md). | 7dbadc7 |
-| POL-12 | Tamam. [Merkezle pazarlık](../politics/MERKEZ_PAZARLIK.md). | bu dalın HEAD'i |
-| POL-13 | Sıradaki: teftiş ve kayırmacılık. | – |
+| POL-12 | Tamam. [Merkezle pazarlık](../politics/MERKEZ_PAZARLIK.md). | 13fda41 |
+| POL-13 | Tamam. [Kayırma](../politics/KAYIRMA.md). | bu dalın HEAD'i |
+| POL-14 | Sıradaki: göç ve yerel temsil. | – |
 
 ## POL-03 · Yerel kriz
 
@@ -82,17 +83,23 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 - `ProvincialCouncil`: `Counters`, `Counter`, `Deliberate`, `EffectiveShare`. Komut `city_counter`. Tahakkuk eden haftalar değişmez.
 - Ekonomi notu: merkez geliri kabul süresince %25 ile tahsil edilir; regional bot karşı teklif vermediği için koşular değişmedi.
 
-## Değişen yollar (POL-02–12)
+## POL-13 · Kayırma
 
-- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `docs/politics/`.
+- `Favoritism.cs`: ayrıcalık defteri, şikâyet, şeffaf inceleme / örtbas, yıllık teftişte tek seferlik ifşa.
+- Bağlantılar: `SimState.Favors`, `RuleSystem` bulgu anı, `LocalEstates.Patronize`, `Stewardship.Appoint`, `CommandHandler` `favor_review`.
+- Risk: bot politikaları temsilciyi aynı zümreye tekrar atarsa teftiş riski artar; regional koşuda etkisi görülmedi.
+
+## Değişen yollar (POL-02–13)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `docs/politics/`.
 - Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
-  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter` case'leri.
+  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter`, `favor_review` case'leri.
   - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
   - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1` → 406/406 (POL-12).
+- `dotnet test src/Sim.Tests -c Release -m:1` → 411/411 (POL-13).
 - `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5, POL-02 ve POL-03 ile birebir aynı.
 
 ## Açık riskler
