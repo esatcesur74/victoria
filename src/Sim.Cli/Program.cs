@@ -17,7 +17,7 @@ static int Run(string[] args)
 {
     if (args.Length == 0 || args[0] is "help" or "--help")
     {
-        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler|regional --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
+        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler|regional|finance --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
         return 0;
     }
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");
@@ -76,7 +76,7 @@ static int Run(string[] args)
         pops?.WriteLine("week,pop,profession,millet,size,wealth,income,expense,satisfaction");
         using var regional = new StreamWriter(Path.Combine(output, $"regions-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false));
         regional.WriteLine(RegionalReport.Header);
-        using var works = policyName == "regional" ? new StreamWriter(Path.Combine(output, $"works-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false)) : null;
+        using var works = policyName is "regional" or "finance" ? new StreamWriter(Path.Combine(output, $"works-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false)) : null;
         works?.WriteLine(RegionalReport.WorksHeader);
         var bounds = true; var treasury = true; var survived = true;
         if (s.Week > 0 && s.Accounts == null)

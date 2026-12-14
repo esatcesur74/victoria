@@ -5,7 +5,7 @@ namespace Sim.Cli;
 /// <summary>A repeatable administrator for balance runs, using only player commands.</summary>
 public sealed class HeadlessPolicy(string name)
 {
-    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional"];
+    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional", "finance"];
     private bool Managed => name != "baseline";
 
     public void Initialize(SimState s)
@@ -64,7 +64,8 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s,new("permit",a.Id,Choice:approve?"approve":"reject"));
         }
         if (!Managed) return;
-        if (name == "regional" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
+        if (name is "regional" or "finance" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
+        if (name == "finance") FinancePolicy.Manage(s);
         if (s.Week % 13 == 0 && name != "caretaker")
         {
             if (name == "grain")
