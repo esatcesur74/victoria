@@ -30,6 +30,10 @@ Her hafta her zümrenin memnuniyeti hedefe doğru en çok 2 puan kayar. Hedef 50
 - Ağırlığı en az 0,20 olan ve memnuniyeti 30'un altına düşen loncalar veya tüccarlar merkezin ortak yatırım ödeneğini veto eder.
 - Ağırlıklar kalıcı değil. Tamamlanan her genişleme loncalara +0,05, tamamlanan yol tüccarlara +0,08 ekler (sonra toplam 1'e normalleşir). Oyuncu yatırımla şehrin siyasi karakterini değiştirir.
 
+## Yerel ayaklanma
+
+Ağırlığı en az 0,20 olan bir zümrenin memnuniyeti 13 hafta üst üste 15'in altında kalırsa ayaklanır. Merkez payı 13 hafta yarıya düşer (başarısız itirazla aynı `ResistanceUntil` mekanizması). İtibar doğrudan düşmez. Bölgesel bot koşularında tetiklenmedi; sonuçlar değişmedi.
+
 ## Himaye komutu
 
 `city_patron` (hedef şehir, seçim zümre). Şehir hazinesinden `150 + 300 × ağırlık` akçe ödenir. Zümre 26 hafta +15 tepki alır. Rakip zümre aynı süre −6 alır: tüccarlar ↔ loncalar, yeniçeri ↔ ulema (oyun varsayımı). Bir şehirde aynı anda tek himaye olur. Yerel hizmet borcu varken verilemez.
@@ -42,7 +46,7 @@ Her hafta her zümrenin memnuniyeti hedefe doğru en çok 2 puan kayar. Hedef 50
 
 ## Doğrulama
 
-- `dotnet test src/Sim.Tests -c Release -m:1`: 361/361 geçti. Yeni testler `LocalEstateTests` (11).
+- `dotnet test src/Sim.Tests -c Release -m:1`: 362/362 geçti. Yeni testler `LocalEstateTests` (12).
 - Bölgesel koşu (`balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional`), 100 yıl ortalama şehir desteği:
 
 | | İstanbul | Bursa | Selanik | Sonuç |
