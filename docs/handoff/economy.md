@@ -85,3 +85,11 @@ Release test filtresi `FullyQualifiedName~Credit|FullyQualifiedName~Financ|Fully
 `data/cities/izmir_1600/city.json`, `src/Sim/Data/Definitions.cs`, `src/Sim/Economy/CityEconomy.cs`, `src/Sim/Save/SaveGame.cs`, `src/Sim.Tests/RegionalResourceTests.cs`. İstanbul buğdayı ve Selanik yünü yerel, Bursa ipeğinin %40'ı İran hattından. Bunlar mevcut senaryo değerleri. Yeni kaynak profili mevcut stok ve fiyatların üzerine yazılmaz. İthalat hattı ilgili malı taşımalı.
 
 Tam koşuda dört eski içerik testi imza değişiminden etkilendi. INT için yalnız bilinen önceki katalogdan yeni imzaya geçiş eklendi, son katalogda fiyat düzeltmesi yok. Debug filtresi RegionalResource, PreviousContentSave, CityEconomy, CityNetwork, HarvestComparison ve CreditMarket 25/25 geçti. Tanımsız katalog reddi sürüyor. INT birleştirmesinde veri tekrar değişirse imzayı doğrula. Sırada ECO-11.
+
+## ECO-11 · Teslim teklifinin maliyet dökümü
+
+`src/Sim/Trade/DeliveryCost.cs`, `src/Sim/Economy/CityEconomy.cs`, `src/Sim.Tests/DeliveryCostTests.cs`. DeliveryCost.Estimate mevcut bölgesel alım teklifini çözümler. Girdi yerel piyasa fiyatından, vergi şehrin ciro oranından gelir. İşçilik, birim-hafta navlunu ve komisyon analiz varsayımlarıdır. Tahmini marj eksi olabilir. İkinci ödeme veya vergi tahakkuku yoktur.
+
+Bursa ile aynı ürünlü deneysel şehirde 20 birim ipekli, toplam 2000. Girdi 1200, ücret 200, vergi 100, aracı 60. İki haftalık navlun 80 ve marj 360. Üç haftalık navlun 120 ve marj 320. Yol iyileşince fark sıfırlandı. `dotnet test src/Sim.Tests -c Release --no-restore` 393/393 geçti. Bu sonuç ekonomi dalına aittir.
+
+INT notu: CityEconomy.EnsureCities içinde yeni şehir başına siyasi katman açıksa LocalEstates.ForCity(id) atamasını yeni döngüye taşı. Kayıttan gelen şehirleri yeniden kurma. CommandHandler içinde term_credit vade ve kefalet seçeneklerini koru. Program.cs ve TradeSystem.cs farklarını ayrıca incele. POL-27 bulgusu docs/politics/HAZINE_SAPMA.md içinde. ECO-15 sırasında tohum 4 için dokuma tezgâhı gelir ve fiyat sıçramasını araştır. Sıradaki açık görev ECO-12.

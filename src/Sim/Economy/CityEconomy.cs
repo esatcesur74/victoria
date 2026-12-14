@@ -143,9 +143,11 @@ public sealed class CityEconomy
         s.Notify($"{Name} vergi kararı 13 hafta boyunca değiştirilemez.");
     }
 
+    public double TurnoverTaxRate() => Policy switch { "relief" => .02, "levy" => .08, _ => .05 };
+
     public void SettleTaxes()
     {
-        var rate = Policy switch { "relief" => .02, "levy" => .08, _ => .05 };
+        var rate = TurnoverTaxRate();
         var amount = Turnover * rate + TaxRemainder;
         LastTax = checked((long)amount);
         TaxRemainder = amount - LastTax;
