@@ -91,6 +91,10 @@ public partial class Main : Control
                         RefreshDecisions();
                         decisions.GetNode<Button>("Appoint_loncalar").EmitSignal(BaseButton.SignalName.Pressed);
                         decisions.GetNode<Button>("Mill_teacher").EmitSignal(BaseButton.SignalName.Pressed);
+                        decisions.GetNode<Button>("Compact_grain").EmitSignal(BaseButton.SignalName.Pressed);
+                        decisions.GetNode<Button>("Pledge_tithe").EmitSignal(BaseButton.SignalName.Pressed);
+                        if (state.Compact.Project != "grain" || !state.Compact.Active(state.Week, "tithe"))
+                        { GD.PushError("Consultation failed"); GetTree().Quit(2); return; }
                         if (state.Steward.Patron != "loncalar" || !state.Milling.TeacherHired)
                         { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
                     }
@@ -950,6 +954,53 @@ public partial class Main : Control
         }
 
         decisions.AddChild(new HSeparator());
+        if (state.Features.Investment && state.Features.Storage)
+        {
+            var works = state.Compact;
+            Line("Şehir istişaresi", 17);
+            if (works.Outcome != "") Line(works.Outcome);
+            if (state.Week < works.ConcessionUntil)
+                Line($"{(works.Concession == "tithe" ? "Öşür en çok %5" : "Gümrük en çok %3")} · {works.ConcessionUntil - state.Week} hafta kaldı.");
+            foreach (var id in new[] { "grain", "caravan" })
+            {
+                if (id == "caravan" && !state.Features.Trade) continue;
+                var title = Sim.Politics.CityCompact.Name(id);
+                var cost = Sim.Politics.CityCompact.Cost(id);
+                var weeks = id == "grain" ? 13 : 26;
+                Line(id == "grain" ? "Zahire kapanı · Şehir ambarında buğday ve arpa kaybı −%25."
+                    : "Kervansaray · Şehirler arası sevkiyat başına kapasite +5.");
+                if (works.Built.Contains(id)) Line("Hizmette");
+                else if (works.Building == id) Line($"İnşaat · {works.FinishWeek - state.Week} hafta kaldı.");
+                else if (works.Approved == id)
+                {
+                    Line($"Onay {works.ApprovalUntil - state.Week} hafta daha geçerli.");
+                    Choice("Build_" + id, $"İnşa et · {cost} akçe · {weeks} hafta", new("compact_build", id),
+                        state.Treasury < cost ? "Hazine yetersiz." : null);
+                }
+                else if (works.Project == id)
+                {
+                    Line($"Destek {works.Support(state, id):F1}/100 · Gereken 60 · Karara {works.DecisionWeek - state.Week} hafta.");
+                    if (state.Week >= works.ConcessionUntil)
+                    {
+                        Line("Tek bir vergi sözü verebilirsin. Karar olumsuz olsa bile 52 hafta bağlayıcıdır.");
+                        foreach (var tax in new[] { "tithe", "customs" })
+                        {
+                            if (tax == "customs" && !state.Features.Trade) continue;
+                            Choice("Pledge_" + tax, tax == "tithe" ? "Öşür tavanı %5 · Köylüler ve loncalar +15"
+                                : "Gümrük tavanı %3 · Tüccarlar ve konsolosluklar +15", new("compact_pledge", tax),
+                                state.TaxFarms.Any(f => f.Tax == tax) ? "İltizam yürürlükte." : null);
+                        }
+                    }
+                }
+                else if (works.Project == "" && works.Approved == "" && works.Building == "")
+                {
+                    Line($"Tahmini destek {works.Support(state, id):F1}/100 · Onay sonrası {cost} akçe.");
+                    Choice("Compact_" + id, $"{title} · 4 hafta görüş", new("compact", id),
+                        state.Week < works.NextProposal ? $"{works.NextProposal - state.Week} hafta bekle." : null);
+                }
+            }
+            decisions.AddChild(new HSeparator());
+        }
         Line("Kredi sicili", 17);
         var history = state.CreditHistory;
         foreach (var id in new[] { "vakif", "merchant" })
