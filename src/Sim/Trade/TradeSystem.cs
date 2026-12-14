@@ -16,7 +16,7 @@ public sealed class TradeSystem : ISimSystem
     private static void DeliverExport(SimState s, string route, string good, string ownerId, double quantity, double payment)
     {
         var owner = s.Owners.First(o => o.Id == ownerId);
-        owner.Cash = checked(owner.Cash + (long)payment);
+        RevenueBook.Credit(owner, payment);
         if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
         if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity);
     }
@@ -158,7 +158,8 @@ public sealed class TradeSystem : ISimSystem
                 var price=r.CurrentPrices[id]*Math.Pow(1+r.Markup,r.Intermediaries.Length)*(1+r.Freight);
                 var quantity=Math.Min(-qty,budget/price);var cost=(long)Math.Ceiling(quantity*price);
                 if(cost>owner.Cash||cost>budget)continue;
-                owner.Cash-=cost;budget-=cost;
+                RevenueBook.Credit(owner, -quantity * price);
+                budget -= cost;
                 s.Cargoes.Add(new(){RouteId=r.Id,GoodId=id,OwnerId=r.OwnerId,Quantity=quantity,ArrivalWeek=s.Week+r.DelayWeeks,Landed=r.DelayWeeks==0});
                 if(r.DelayWeeks==0)r.ImportOffers[id]=r.ImportOffers.GetValueOrDefault(id)+quantity;
             }
@@ -178,7 +179,7 @@ public sealed class TradeSystem : ISimSystem
                 var revenue=offered*m.RevenuePerOfferedUnit;
                 var legal=m.Sell<=0?0:offered/m.Sell*m.LegalSold;
                 var tax=legal*m.Price*CustomsRate(s,r);
-                owner.Cash=checked(owner.Cash+(long)(revenue-tax));
+                RevenueBook.Credit(owner, revenue - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
                 r.SettledVolumes[id]=-sold;s.TotalTradeVolume+=sold;
                 var remaining=sold;
@@ -204,7 +205,7 @@ public sealed class TradeSystem : ISimSystem
                         : fixedPrice;
                     s.Provisioning[id] = sent + qty;
                 }
-                owner.Cash=checked(owner.Cash-(long)Math.Ceiling(cost+tax));
+                RevenueBook.Credit(owner, -cost - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
                 var payment=qty*external*(1-r.Freight);
                 var promised = id == "cloth" && !smuggled && s.Cloth.Route == r.Id &&

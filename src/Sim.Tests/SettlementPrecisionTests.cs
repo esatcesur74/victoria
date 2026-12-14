@@ -7,6 +7,59 @@ namespace Sim.Tests;
 
 public class SettlementPrecisionTests
 {
+    [Fact]
+    public void ImportedGoodsAndCustomsReconcileEvenForSmallOrders()
+    {
+        var s = SimulationTests.City();
+        var route = s.Routes.Single(r => r.Id == "venice");
+        var before = Funds(s, route.OwnerId);
+        var market = s.Market["wheat"];
+        market.Price = 3;
+        market.Sell = market.LegalSold = .125;
+        route.ImportOffers["wheat"] = .125;
+        for (var i = 0; i < 8; i++) TradeSystem.Settle(s);
+        Assert.Equal(.09, s.TaxIncome["customs"], 8);
+        Assert.Equal(before + 3, Funds(s, route.OwnerId) + s.TaxIncome["customs"], 8);
+    }
+
+    [Fact]
+    public void ExportProceedsAreIndependentOfShipmentSplittingAndSave()
+    {
+        var s = SimulationTests.City();
+        s.Features.Trade = false;
+        var before = Funds(s, "merchant");
+        for (var i = 0; i < 4; i++)
+            s.Cargoes.Add(new() { Export = true, RouteId = "persia", OwnerId = "merchant",
+                GoodId = "cloth", Quantity = 1, Payment = 5.25, ArrivalWeek = i });
+        for (var i = 0; i < 4; i++)
+        {
+            s.Week = i;
+            if (i == 2) s = s.Copy();
+            new TradeSystem().Step(s);
+        }
+        Assert.Empty(s.Cargoes);
+        Assert.Equal(before + 21, Funds(s, "merchant"));
+    }
+
+    [Fact]
+    public void ForeignPurchaseReservesWholeCashButPaysTheExactPrice()
+    {
+        var s = SimulationTests.City();
+        var r = s.Routes.Single(x => x.Id == "persia");
+        s.Routes.RemoveAll(x => x != r);
+        r.Prices.Clear();
+        r.Prices["wheat"] = 1.25;
+        r.CurrentPrices.Clear();
+        r.ImportGoods = ["wheat"];
+        r.Capacity = 5;
+        s.Market["wheat"].Price = 15;
+        var opening = Funds(s, r.OwnerId);
+        new TradeSystem().Step(s);
+        var cargo = Assert.Single(s.Cargoes);
+        var cost = cargo.Quantity * r.CurrentPrices["wheat"] * Math.Pow(1 + r.Markup, r.Intermediaries.Length) * (1 + r.Freight);
+        Assert.Equal(opening - cost, Funds(s, r.OwnerId), 7);
+    }
+
     private static double Funds(SimState s, string id)
     {
         var owner = s.Owners.Single(x => x.Id == id);
