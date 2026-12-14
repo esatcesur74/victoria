@@ -28,7 +28,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | 06568e7 |
 | POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | 5f62184 |
 | POL-22 | Tamam. Vali'nin mirası (aynı belge). | 9175e70 |
-| POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | bu dalın HEAD'i |
+| POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | 600774e |
+| POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -207,5 +208,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Kayıt: alternatif kipte dönem kaymaları bir kez çekilir ve saklanır; tarihsel kipte rastgele çekim yok (bölgesel 5 tohum aynı).
 - Denge: kol puanları 32 054 / 28 047 / 31 931 (%12.5). Tohum 4'te Liman ve İaşe 1693'te azil; hazine erimesi ECO sorusu olarak açık.
 - Test: 469/469 (sonraki küçük denge ayarından sonra odak testleri 23/23).
-- Sıradaki: POL-24 odakların diplomatik duruşu.
+
+## POL-24 · Odakların diplomatik duruşu
+
+- `FocusTree.Stance/StanceLabel`, `Focus.Stance` alanı; `Diplomacy.Standing(s, partner)` nüfuz + duruş. `Counterparts.View`, `Diplomacy.CanOffer`, Venedik `Weigh` ve `VeniceSenate` bunu okur. Kayıtlı `Influence` değişmez.
+- Amsterdam'ın teslim güveni (`Amsterdam.Trust`) ekonomi ölçüsü olarak bırakıldı; duruş yalnız nüfuza eklenir.
+- Test: 472/472. Bölgesel 5 tohum aynı. Politics: odaksız satırlar aynı; kol puanları 32 054 / 29 333 / 31 922 (%9).
+- Sıradaki: POL-25 ajanlar (fiyat etkisi için ECO ile tek yol sözleşmesi gerekecek).
 
