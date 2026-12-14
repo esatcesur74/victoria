@@ -61,43 +61,22 @@ public sealed class CityEconomy
 
     public static void EnsureCities(SimState s)
     {
-        if (s.CityId != "izmir_1600" || !s.Features.Trade) return;
-        // Scenario-scale populations and capacities, not historical census figures.
-        if (!s.Cities.ContainsKey("istanbul"))
+        if (!s.Features.Trade || s.CityId != s.Defs.City.Id) return;
+        foreach (var (id, p) in s.Defs.City.RegionalSources)
         {
-            var capital = Create(s, "İstanbul", 6000, 2400, "wheat", "bread");
-            capital.Material = "wheat";
-            capital.Product = "bread";
-            capital.Supply = 304;
-            capital.WorkshopCapacity = 320;
-            capital.NeedPerResident = .05;
-            capital.Goods["wheat"].Stock = 450;
-            s.Cities.Add("istanbul", capital);
-        }
-        if (!s.Cities.ContainsKey("bursa"))
-        {
-            var silk = Create(s, "Bursa", 2400, 1700, "raw_silk", "silk_cloth");
-            silk.Material = "raw_silk";
-            silk.Product = "silk_cloth";
-            silk.Supply = 26;
-            silk.WorkshopCapacity = 28;
-            silk.NeedPerResident = .01;
-            silk.SupplyRoute = "persia";
-            silk.ImportedShare = .4;
-            silk.Goods["raw_silk"].Stock = 60;
-            s.Cities.Add("bursa", silk);
-        }
-        if (!s.Cities.ContainsKey("selanik"))
-        {
-            var cloth = Create(s, "Selanik", 3000, 1500, "wool", "aba");
-            cloth.Material = "wool";
-            cloth.Product = "aba";
-            cloth.Supply = 48;
-            cloth.InputPerUnit = 1.5;
-            cloth.WorkshopCapacity = 40;
-            cloth.NeedPerResident = .01;
-            cloth.WinterPremium = .2;
-            s.Cities.Add("selanik", cloth);
+            if (s.Cities.ContainsKey(id)) continue;
+            var city = Create(s, p.Name, p.Residents, p.Treasury, p.Material, p.Product);
+            city.Material = p.Material;
+            city.Product = p.Product;
+            city.Supply = p.Supply;
+            city.WorkshopCapacity = p.WorkshopCapacity;
+            city.NeedPerResident = p.NeedPerResident;
+            city.InputPerUnit = p.InputPerUnit;
+            city.SupplyRoute = p.SupplyRoute;
+            city.ImportedShare = p.ImportedShare;
+            city.WinterPremium = p.WinterPremium;
+            city.Goods[p.Material].Stock = p.OpeningStock;
+            s.Cities.Add(id, city);
         }
     }
 

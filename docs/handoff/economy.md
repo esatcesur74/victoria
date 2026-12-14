@@ -79,3 +79,9 @@ Vakıftan alınan 5.000 akçe harcanır. Tüccarın ihracatçıya 972 ödediği 
 `src/Sim/Politics/TermCredit.cs`, `src/Sim/Core/CommandHandler.cs` (yalnız term_credit), `src/Sim.Tests/CreditMarketTests.cs`. INT birleştirmesinde siyasi komutları koru. Yeni sözleşme komutunda Value 26 veya 52 haftadır, sıfır eski vadeyi seçer. Choice limited, standard veya extended sırasıyla 1250, 2500 veya 3750 akçe kefalet ister. Boş seçim eski standarttır. Fiyat farkı +1, 0 veya −1 yıllık yüzde puanı, senaryo varsayımıdır. Vakfın sıkı uygulaması ve yerel sınırlar önceliklidir. Kefalet tutarı vade ve bedelle birlikte saklanır. Eski kayıtta 2500 varsayılır. Godot seçimleri henüz bağlanmadı.
 
 Release test filtresi `FullyQualifiedName~Credit|FullyQualifiedName~Financ|FullyQualifiedName~Bill|FullyQualifiedName~Granary|FullyQualifiedName~HarvestComparison` 43/43 geçti. Aynı güven seviyesinde 52 haftalık vakıf bedelleri 675/625/575. Kayıt dönüşü ve temerrütte tek ödeme doğrulandı. Sırada ECO-10.
+
+## ECO-10 · Bölgesel hammadde kaynakları
+
+`data/cities/izmir_1600/city.json`, `src/Sim/Data/Definitions.cs`, `src/Sim/Economy/CityEconomy.cs`, `src/Sim/Save/SaveGame.cs`, `src/Sim.Tests/RegionalResourceTests.cs`. İstanbul buğdayı ve Selanik yünü yerel, Bursa ipeğinin %40'ı İran hattından. Bunlar mevcut senaryo değerleri. Yeni kaynak profili mevcut stok ve fiyatların üzerine yazılmaz. İthalat hattı ilgili malı taşımalı.
+
+Tam koşuda dört eski içerik testi imza değişiminden etkilendi. INT için yalnız bilinen önceki katalogdan yeni imzaya geçiş eklendi, son katalogda fiyat düzeltmesi yok. Debug filtresi RegionalResource, PreviousContentSave, CityEconomy, CityNetwork, HarvestComparison ve CreditMarket 25/25 geçti. Tanımsız katalog reddi sürüyor. INT birleştirmesinde veri tekrar değişirse imzayı doğrula. Sırada ECO-11.

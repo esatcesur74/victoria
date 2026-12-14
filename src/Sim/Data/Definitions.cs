@@ -99,6 +99,10 @@ public sealed class EstateDef
     public double RevoltThreshold { get; set; } = 20;
 }
 
+public sealed record RegionalSource(string Name, int Residents, long Treasury, string Material, string Product,
+    double Supply, double WorkshopCapacity, double NeedPerResident, double InputPerUnit = 1,
+    string SupplyRoute = "", double ImportedShare = 0, double OpeningStock = 0, double WinterPremium = 0);
+
 public sealed class CityDef
 {
     public string Id { get; set; } = "";
@@ -109,6 +113,7 @@ public sealed class CityDef
     public long AnnualRemittance { get; set; } = 500;
     public string Background { get; set; } = "";
     public string Jurisdiction { get; set; } = "ottoman";
+    public Dictionary<string, RegionalSource> RegionalSources { get; set; } = [];
     public double AnnualInflation { get; set; } = .015;
     public List<Core.Pop> Pops { get; set; } = [];
     public List<Core.Building> Buildings { get; set; } = [];
@@ -205,6 +210,19 @@ public sealed class Definitions
     public void Validate()
     {
         void Require(bool valid, string error) { if (!valid) throw new InvalidDataException(error); }
+        foreach (var (id, profile) in City.RegionalSources)
+        {
+            Require(!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(profile.Name)
+                && profile.Residents > 0 && profile.Treasury >= 0 && profile.Material != profile.Product
+                && Goods.ContainsKey(profile.Material) && Goods.ContainsKey(profile.Product)
+                && profile.Supply >= 0 && profile.WorkshopCapacity > 0 && profile.InputPerUnit > 0
+                && profile.NeedPerResident > 0 && profile.OpeningStock >= 0 && profile.WinterPremium is >= 0 and <= 1,
+                $"Invalid regional source: {id}");
+            Require(profile.ImportedShare is >= 0 and <= 1 && (profile.ImportedShare == 0
+                ? profile.SupplyRoute == ""
+                : City.Routes.Any(r => r.Id == profile.SupplyRoute && r.ImportGoods.Contains(profile.Material))),
+                $"Invalid import origin: {id}");
+        }
         foreach (var g in Goods.Values)
             Require(double.IsFinite(g.BasePrice) && g.BasePrice > 0 && g.SpoilRateWeekly is >= 0 and <= 1 && g.SubstitutionWeight > 0, $"Invalid good: {g.Id}");
         foreach (var m in Methods.Values)
