@@ -155,7 +155,7 @@ public sealed class SimState
         if (s.CityId == "izmir_1600")
             foreach (var pop in s.Pops) pop.EnsureResidence();
         Economy.CityEconomy.EnsureCities(s);
-        if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; }
+        if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; s.Diplomacy.RepairOffers = true; }
         s.Petitions.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
         s.Chains.Enabled = s.Features.Politics && s.CityId == "izmir_1600";
         if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; s.Sakiz = Politics.RivalPort.Create(s.CityId); s.Pledge.Enabled = true; s.Steward.Decisions = true; }

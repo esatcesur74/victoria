@@ -276,3 +276,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `Diplomacy.cs`: `Treaty.Leg` ve `Treaty.Credentials` gidişte sabit; `Travel(s, partner)` tercümanla −1 hafta (yalnız yeni görev); `Standing(s, partner, credentials)`. `Agents.cs` tercüman metni.
 - Test: `EnvoyCredentialTests` 5/5 (yolda tutma, yolda çıkarma, yeni görev farkı, süresi dolan teklif, kayıt). Eski elçi testleri aynı.
 - Politics raporundaki liman stratejisi tercüman tutar; sonuçları POL-38'de yeniden ölçülecek.
+
+## POL-34 · Diplomatik itibarın onarımı
+
+- Yeni `DiplomaticRepair.cs` (`Repair`, `Diplomacy.Repairs`, `RepairOffers` yeni oyunda açık); bozulmada `Offer`, haftalık `Weekly` (Diplomacy.Step içinde), `diplomacy` komutunda `repair`; `PoliticalLayer` kapatır.
+- Test: `DiplomaticRepairTests` 4/4 (süreli teklif, taraf bağımsızlığı, yeniden yüklemede tek taksit, eski kayıt). Bölgesel 5 tohum aynı.
+- Arayüz: `DiplomaticRepair.Open(s, partner)` ve `Blocker` metin döndürür.

@@ -14,6 +14,7 @@ public static class PoliticalLayer
         s.Venice = new();
         s.Amsterdam.PolicyFactor = 1;
         s.Diplomacy.Envoys = false;
+        s.Diplomacy.RepairOffers = false;
         s.Petitions.Enabled = false;
         s.Chains.Enabled = false;
         s.Focus = new();

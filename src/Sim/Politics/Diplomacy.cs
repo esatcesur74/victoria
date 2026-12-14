@@ -68,6 +68,9 @@ public sealed class Diplomacy
     public Dictionary<string, int> Refusals { get; set; } = [];
     // New games only. Older saves keep instant news.
     public bool Envoys { get; set; }
+    // POL-34: new games only. Older saves revoke without a repair offer.
+    public bool RepairOffers { get; set; }
+    public List<Repair> Repairs { get; set; } = [];
 
     // Sailing time for an envoy or a letter, one way. Game-balance assumptions.
     public static int TravelWeeks(string partner) => partner switch { "venice" => 4, "amsterdam" => 8, _ => 6 };
@@ -333,6 +336,7 @@ public sealed class Diplomacy
     {
         Settle(s);
         Deliver(s);
+        DiplomaticRepair.Weekly(s);
     }
 
     // News in flight lands at the end of its week and takes effect from the next one.
@@ -456,6 +460,7 @@ public sealed class Diplomacy
         CooldownUntil[t.Partner] = s.Week + 1 + SanctionWeeks + LapseCooldown;
         Withdraw(s, t);
         Impose(s, t.Partner);
+        DiplomaticRepair.Offer(s, t);
         return true;
     }
 
