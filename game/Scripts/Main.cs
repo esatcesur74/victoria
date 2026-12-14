@@ -95,6 +95,20 @@ public partial class Main : Control
                         decisions.GetNode<Button>("Pledge_tithe").EmitSignal(BaseButton.SignalName.Pressed);
                         if (state.Compact.Project != "grain" || !state.Compact.Active(state.Week, "tithe"))
                         { GD.PushError("Consultation failed"); GetTree().Quit(2); return; }
+                        var beforeVote = state;
+                        state = state.Copy();
+                        state.Week = state.Compact.DecisionWeek - 1;
+                        foreach (var faction in state.Estates.Values) faction.Satisfaction = 85;
+                        state.Compact.Review(state);
+                        state.Week++;
+                        RefreshDecisions();
+                        var joint = decisions.GetNodeOrNull<Button>("Partner_grain");
+                        if (joint == null || joint.Disabled)
+                        { GD.PushError("Missing partner"); GetTree().Quit(2); return; }
+                        joint.EmitSignal(BaseButton.SignalName.Pressed);
+                        if (state.Compact.Shares.Count != 1 || state.Compact.Building != "grain")
+                        { GD.PushError("Joint investment failed"); GetTree().Quit(2); return; }
+                        state = beforeVote;
                         if (state.Steward.Patron != "loncalar" || !state.Milling.TeacherHired)
                         { GD.PushError("Council decisions failed"); GetTree().Quit(2); return; }
                     }
@@ -958,6 +972,16 @@ public partial class Main : Control
         {
             var works = state.Compact;
             Line("Şehir istişaresi", 17);
+            foreach (var share in works.Shares)
+            {
+                var source = share.Tax == "tithe" ? "Öşür" : "Gümrük";
+                var partner = state.Owners.Single(o => o.Id == share.Partner);
+                var status = share.Closed ? "Kapandı" : state.Week < share.Opens
+                    ? $"Başlamasına {share.Opens - state.Week} hafta" : $"Son {share.Expires - state.Week} hafta";
+                Line($"{partner.Name} · {source} payı {share.Paid:F1}/{share.Limit} · {status}");
+                if (!share.Closed)
+                    Line($"Tahsil edilmemiş sermaye {Math.Max(0, share.Capital - share.Paid):F1} akçe · Aynı vergi iltizama kapalı.");
+            }
             if (works.Outcome != "") Line(works.Outcome);
             if (state.Week < works.ConcessionUntil)
                 Line($"{(works.Concession == "tithe" ? "Öşür en çok %5" : "Gümrük en çok %3")} · {works.ConcessionUntil - state.Week} hafta kaldı.");
@@ -974,6 +998,17 @@ public partial class Main : Control
                 else if (works.Approved == id)
                 {
                     Line($"Onay {works.ApprovalUntil - state.Week} hafta daha geçerli.");
+                    if (Sim.Politics.WorksShare.Offer(state) is { } offer)
+                    {
+                        var partner = state.Owners.Single(o => o.Id == offer.Partner);
+                        var source = offer.Tax == "tithe" ? "öşür" : "gümrük";
+                        Line($"Ortak maliyetin yarısını öder. Açılıştan itibaren iki yıl {source} gelirinin %20’sini alır. Üst sınır {offer.Limit} akçe.");
+                        Line("Sermayesi geri dönene kadar ortağın nüfuzu artar. Eksik tahsilat borç doğurmaz.");
+                        Choice("Partner_" + id, $"{partner.Name} ile kur · {cost - offer.Capital} akçe",
+                            new("compact_build", id, Choice: offer.Partner),
+                            state.Treasury < cost - offer.Capital ? "Hazine yetersiz." : null);
+                    }
+                    else Line("Ortak bulunamadı. Nakit, güven, iltizam ve kalan kampanya süresini kontrol et.");
                     Choice("Build_" + id, $"İnşa et · {cost} akçe · {weeks} hafta", new("compact_build", id),
                         state.Treasury < cost ? "Hazine yetersiz." : null);
                 }
