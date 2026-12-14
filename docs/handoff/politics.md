@@ -31,7 +31,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | 600774e |
 | POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | f03e744 |
 | POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | 1bd3116 |
-| POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | bu dalın HEAD'i |
+| POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | 6bd139c |
+| POL-27 | Tamam. [Hazinedeki sapma](../politics/HAZINE_SAPMA.md). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -231,4 +232,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Denge: `Legacy.FadedReputation` 40 → 30; Sakız'da narh etkisi +2. Kol puanları 33 439 / 30 770 / 32 424 (%8.7).
 - Test: 482/482. Bölgesel 5 tohum aynı; politics odaksız satırlar aynı, devam kontrolü aynı.
 - POL-21–26 tamam. Açık bağımlılıklar: INT-17 başlangıç şehri seçimi; ECO fiyat çarpanı (simsar); ECO hasat artışının hazineyi eritmesi; bölgesel politikada 1630 sonrası hazine erimesi (azilleri birkaç tohumda şansa bırakıyor). Arayüz: `FocusTree.Blocker`, `Agents.Blocker`, `StanceLabel`, `Sakiz.Label` metin döndürür.
+
+## POL-27 · Hazinedeki sapma
+
+- Tohum 4 açık/kapalı yan yana: ilk ayrışma hafta 21 (Venedik tahıl ruhsatı gümrüğü). Asıl fark: ilk dokuma tezgâhı açıkta 1666, kapalıda 1683; tek tezgâh haftada ~24 bin hasılat, bez 300 → 525, lonca resmi ~100 kat. 1660–1690 vergi farkı +787 bin.
+- **ECO için kanıt:** tezgâh hasılatı ve bez fiyat sıçraması, yatırım eşiğinin duyarlılığı. Ayrıntı `docs/politics/HAZINE_SAPMA.md`. Siyaset kodu değişmedi.
+- Test: `SeedFourFirstDivergesWhenTheVeniceLicenceArrives`.
 
