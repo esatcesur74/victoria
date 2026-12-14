@@ -93,3 +93,9 @@ Tam koşuda dört eski içerik testi imza değişiminden etkilendi. INT için ya
 Bursa ile aynı ürünlü deneysel şehirde 20 birim ipekli, toplam 2000. Girdi 1200, ücret 200, vergi 100, aracı 60. İki haftalık navlun 80 ve marj 360. Üç haftalık navlun 120 ve marj 320. Yol iyileşince fark sıfırlandı. `dotnet test src/Sim.Tests -c Release --no-restore` 393/393 geçti. Bu sonuç ekonomi dalına aittir.
 
 INT notu: CityEconomy.EnsureCities içinde yeni şehir başına siyasi katman açıksa LocalEstates.ForCity(id) atamasını yeni döngüye taşı. Kayıttan gelen şehirleri yeniden kurma. CommandHandler içinde term_credit vade ve kefalet seçeneklerini koru. Program.cs ve TradeSystem.cs farklarını ayrıca incele. POL-27 bulgusu docs/politics/HAZINE_SAPMA.md içinde. ECO-15 sırasında tohum 4 için dokuma tezgâhı gelir ve fiyat sıçramasını araştır. Sıradaki açık görev ECO-12.
+
+## ECO-12 · Hasat ve stok testleri 26/26 geçti. Kıtlıkta çeyrek tarla ayrıldı.
+
+src/Sim/Core/Entities.cs src/Sim/Economy/StorageSystems.cs src/Sim.Tests/SeasonalCropTests.cs
+
+Release filtresi SeasonalCrop, Settlement, Granary. İzmir'de 12. haftada diğer tahılın arzı talebinin %75 altındaysa, bir haftalık stoku yoksa ve asıl tahıl yeterliyse alanın dörtte biri alternatif ürüne gider. 25. haftada 2080 buğday yerine 1560 buğday ve 650 arpa. Haftalık %0,2 kayıp üretici lotlarına da yansıyor. Oranlar senaryo varsayımı. Kayıt kopyası ve sonraki yıl doğrulandı. ECO-13 sırada.

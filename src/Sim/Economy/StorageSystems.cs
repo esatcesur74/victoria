@@ -40,14 +40,46 @@ public sealed class ModifierSystem : ISimSystem
 
 public sealed class HarvestSystem : ISimSystem
 {
+    // In this scenario both grains use the same labour and mature in week 25.
+    // Commit a quarter of the field at sowing, never switch a standing crop at harvest.
+    private static IEnumerable<(string Good, double Yield)> Crops(SimState s, Building b)
+    {
+        foreach (var (good, yieldPerLevel) in s.Defs.Methods[b.MethodId].Outputs)
+        {
+            if (b.AlternativeGrainWeek == s.Week && good is "wheat" or "barley")
+            {
+                var other = good == "wheat" ? "barley" : "wheat";
+                yield return (good, yieldPerLevel * .75);
+                yield return (other, s.Defs.Methods[other + "_farm_method"].Outputs[other] * .25);
+            }
+            else yield return (good, yieldPerLevel);
+        }
+    }
+
+    private static void Sow(SimState s, Building b)
+    {
+        b.AlternativeGrainWeek = null;
+        if (b.MethodId is not ("wheat_farm_method" or "barley_farm_method") || b.Occupancy <= 0) return;
+        var own = b.MethodId == "wheat_farm_method" ? "wheat" : "barley";
+        var other = own == "wheat" ? "barley" : "wheat";
+        var market = s.Market[other];
+        if (s.Policies.BannedGoods.Contains(other) || market.PreviousBuy <= 0 ||
+            market.PreviousSell >= market.PreviousBuy * .75 || s.Market[own].Fulfillment < .95) return;
+        var stores = s.Warehouses.Where(w => WarehouseSystem.Operational(s, w));
+        if (stores.Sum(w => w.Stock.GetValueOrDefault(other)) >= market.PreviousBuy) return;
+        if (stores.Sum(w => w.Stock.GetValueOrDefault(own)) < s.Market[own].PreviousBuy * 2) return;
+        b.AlternativeGrainWeek = s.Week + 13;
+    }
+
     public void Step(SimState s)
     {
         if (!s.Features.Storage) return;
         foreach (var b in s.Buildings.Where(b => b.ConstructionWeeks == 0))
         {
             var d = s.Defs.Buildings[b.DefId];
+            if (s.CityId == "izmir_1600" && s.WeekOfYear == 12 && d.HarvestWeeks.Contains(25)) Sow(s, b);
             if (!d.HarvestWeeks.Contains(s.WeekOfYear) || b.MethodId.Length == 0) continue;
-            foreach (var (id, qty) in s.Defs.Methods[b.MethodId].Outputs)
+            foreach (var (id, qty) in Crops(s, b))
             {
                 if (s.Policies.BannedGoods.Contains(id)) continue;
                 var amount = qty * b.Level * b.Occupancy * d.HarvestMultiplier * s.Multiplier("harvest") * s.Multiplier($"harvest:{id}");
@@ -58,6 +90,7 @@ public sealed class HarvestSystem : ISimSystem
                 {
                     if (!WarehouseSystem.Operational(s, w)) continue;
                     var accepted = Math.Min(amount, s.Network.DepotSpace(s, w));
+                    if (accepted <= 0) continue;
                     if (!s.Defs.Goods[id].Storable) break;
                     w.Stock[id] = w.Stock.GetValueOrDefault(id) + accepted;
                     amount -= accepted;
