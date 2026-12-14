@@ -75,6 +75,10 @@ public static class CommandHandler
                     throw new InvalidOperationException("Bu şehirde yerel zümre yok.");
                 patronCity.Estates.Patronize(s, patronCity, c.Choice);
                 break;
+            case "city_governance":
+                if (!s.Cities.TryGetValue(c.Target, out var governed)) throw new InvalidOperationException("Şehir bulunamadı.");
+                GovernanceForm.Change(s, governed, c.Choice);
+                break;
             case "city_crisis":
                 if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
                 LocalCrisis.Resolve(s, crisisCity, c.Choice);

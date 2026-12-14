@@ -17,6 +17,10 @@ public sealed class LocalEstates
     public const int UnrestWeeks = 13;
 
     public Dictionary<string, LocalEstate> Members { get; set; } = [];
+    public string Governance { get; set; } = GovernanceForm.Default;
+    public int GovernanceLockedUntil { get; set; }
+    public GovernanceForm Form() => GovernanceForm.Get(Governance);
+
     public string Patron { get; set; } = "";
     public int PatronUntil { get; set; }
 
@@ -25,6 +29,7 @@ public sealed class LocalEstates
     public const double Envy = 6;
 
     public static long PatronageCost(double weight) => 150 + (long)Math.Round(300 * weight);
+    public long PatronagePrice(string estate) => Form().Price(PatronageCost(Members[estate].Weight));
 
     // Courting one estate offends its local rival. Game assumption, not a historical claim.
     public static string Rival(string estate) => estate switch
@@ -46,13 +51,13 @@ public sealed class LocalEstates
         if (!Members.TryGetValue(estate, out var member)) return "Bu zümre şehirde temsil edilmiyor.";
         if (s.Week < PatronUntil) return $"Mevcut himaye için {PatronUntil - s.Week} hafta kaldı.";
         if (city.ServiceDebt > 0) return "Önce yerel hizmet borcu kapanmalı.";
-        return city.Treasury < PatronageCost(member.Weight) ? "Yerel hazine yetersiz." : null;
+        return city.Treasury < PatronagePrice(estate) ? "Yerel hazine yetersiz." : null;
     }
 
     public void Patronize(SimState s, CityEconomy city, string estate)
     {
         if (PatronageBlocker(s, city, estate) is string reason) throw new InvalidOperationException(reason);
-        var cost = PatronageCost(Members[estate].Weight);
+        var cost = PatronagePrice(estate);
         city.Treasury -= cost;
         Patron = estate;
         PatronUntil = s.Week + PatronageWeeks;
@@ -86,18 +91,26 @@ public sealed class LocalEstates
     public static double Reaction(string estate, CityEconomy city, string policy, int centralShare)
     {
         var shortage = Shortage(city);
-        double r = estate switch
+        var tax = estate switch
         {
-            "tuccarlar" => Tax(policy, -15, 10) + Share(centralShare, -8, 6) + (city.RoadComplete ? 8 : 0),
-            "loncalar" => Tax(policy, -8, 6) - Math.Min(10, 100 * shortage) - 4 * city.Expansions,
-            "yeniceri" => Tax(policy, 20, -20) + Share(centralShare, 8, -8)
-                - (city.ServiceDebt > 0 ? 15 : 0) - Math.Min(10, 100 * shortage),
-            "ulema" => Tax(policy, 0, 4) - Math.Min(15, 150 * shortage) - (city.AdvanceDue > 0 ? 6 : 0),
+            "tuccarlar" => Tax(policy, -15, 10),
+            "loncalar" => Tax(policy, -8, 6),
+            "yeniceri" => Tax(policy, 20, -20),
+            "ulema" => Tax(policy, 0, 4),
             "koyluler" => Tax(policy, -12, 10),
-            "frenk_konsolosluklari" => Tax(policy, -10, 0) + (city.RoadComplete ? 6 : 0),
+            "frenk_konsolosluklari" => Tax(policy, -10, 0),
             _ => 0
         };
-        return r;
+        double rest = estate switch
+        {
+            "tuccarlar" => Share(centralShare, -8, 6) + (city.RoadComplete ? 8 : 0),
+            "loncalar" => -Math.Min(10, 100 * shortage) - 4 * city.Expansions,
+            "yeniceri" => Share(centralShare, 8, -8) - (city.ServiceDebt > 0 ? 15 : 0) - Math.Min(10, 100 * shortage),
+            "ulema" => -Math.Min(15, 150 * shortage) - (city.AdvanceDue > 0 ? 6 : 0),
+            "frenk_konsolosluklari" => city.RoadComplete ? 6 : 0,
+            _ => 0
+        };
+        return GovernanceForm.Get(city.Estates?.Governance).Adjust(estate, tax, rest);
 
         static double Tax(string policy, double levy, double relief) =>
             policy switch { "levy" => levy, "relief" => relief, _ => 0 };

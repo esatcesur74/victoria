@@ -23,15 +23,16 @@ public sealed class LocalCrisis
     public const long SuppressionCost = 150;
 
     public static bool SuppressionHolds(LocalEstates estates, string rebel) =>
-        rebel != Enforcer && estates.Members.TryGetValue(Enforcer, out var garrison) &&
-        garrison.Weight >= EnforcerWeight && garrison.Satisfaction >= EnforcerSatisfaction;
+        rebel != Enforcer && estates.Form().Garrisoned && (estates.Form().CommandedSuppression ||
+        estates.Members.TryGetValue(Enforcer, out var garrison) &&
+        garrison.Weight >= EnforcerWeight && garrison.Satisfaction >= EnforcerSatisfaction);
 
     public static IReadOnlyList<Option> Options(SimState s, CityEconomy city)
     {
         var estates = city.Estates;
         if (estates?.Crisis is not { } crisis) return [];
         var weight = estates.Members[crisis.Estate].Weight;
-        var concession = ConcessionCost(weight);
+        var concession = estates.Form().Price(ConcessionCost(weight));
         var holds = SuppressionHolds(estates, crisis.Estate);
         return
         [
@@ -42,6 +43,7 @@ public sealed class LocalCrisis
                 holds ? $"Bastır: {SuppressionCost} akçe, itibar −1, şehir desteği −5, zümre ağırlığı azalır"
                       : $"Bastır: {SuppressionCost} akçe, garnizon zayıf, başarısız olur: itibar −3, merkez payı {2 * Resistance} hafta yarıda",
                 crisis.Estate == Enforcer ? "Yeniçeri kendini bastırmaz." :
+                !estates.Form().Garrisoned ? "Şehirde garnizon yok." :
                 city.Treasury < SuppressionCost ? "Yerel hazine yetersiz." : null),
             new("ignore", 0, 0, $"Bekle: merkez payı {Resistance} hafta yarıda", null)
         ];
