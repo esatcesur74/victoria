@@ -4,6 +4,42 @@ namespace Sim.Politics;
 
 public sealed class ProvincialCouncil
 {
+    public void Concede(SimState s, string id)
+    {
+        if (s.GameOver || !s.Features.Politics || !s.Cities.TryGetValue(id, out var city) ||
+            city.PetitionDeadline <= s.Week)
+            throw new InvalidOperationException("Açık bir itiraz yok.");
+        city.CentralShare = 20;
+        city.ShareLockedUntil = s.Week + 52;
+        city.PetitionDeadline = city.DissentWeeks = 0;
+        s.Notify($"{city.Name} itirazı kabul edildi. Merkez payı %20 oldu.");
+    }
+
+    private static void Review(SimState s, Economy.CityEconomy city)
+    {
+        if (city.PetitionDeadline > 0)
+        {
+            if (city.Support >= 55)
+            {
+                city.PetitionDeadline = city.DissentWeeks = 0;
+                s.Notify($"{city.Name} desteği toparlandı. İtiraz geri çekildi.");
+            }
+            else if (s.Week + 1 >= city.PetitionDeadline)
+            {
+                city.PetitionDeadline = city.DissentWeeks = 0;
+                city.ResistanceUntil = s.Week + 27;
+                s.Reputation = Math.Max(0, s.Reputation - 2);
+                s.Notify($"{city.Name} itirazı sonuçsuz kaldı. İtibar −2, merkez payı 26 hafta yarıya düştü.");
+            }
+            return;
+        }
+        city.DissentWeeks = city.CentralShare == 30 && city.Support < 50 && s.Week >= city.ResistanceUntil
+            ? city.DissentWeeks + 1 : 0;
+        if (city.DissentWeeks < 13) return;
+        city.PetitionDeadline = s.Week + 14;
+        s.Notify($"{city.Name} merkez payına itiraz ediyor. 13 hafta içinde payı düşür veya desteği 55 seviyesine çıkar.");
+    }
+
     public const long Grant = 600;
     public long Disbursed { get; set; }
     public int NextGrantWeek { get; set; }
@@ -47,7 +83,7 @@ public sealed class ProvincialCouncil
     {
         if (s.GameOver || !s.Features.Politics || c.Value is not (10 or 20 or 30) ||
             !s.Cities.TryGetValue(c.Target, out var town) || s.Week < town.ShareLockedUntil ||
-            c.Value == town.CentralShare)
+            town.PetitionDeadline > s.Week || c.Value == town.CentralShare)
             throw new InvalidOperationException("Merkez payı değiştirilemiyor.");
         town.CentralShare = (int)c.Value;
         town.ShareLockedUntil = s.Week + 52;
@@ -74,7 +110,9 @@ public sealed class ProvincialCouncil
         foreach (var (id, city) in s.Cities)
         {
             city.AssessedTax += city.LastTax;
-            city.AccruedHundredths = checked(city.AccruedHundredths + city.LastTax * city.CentralShare);
+            var rate = s.Week < city.ResistanceUntil ? city.CentralShare / 2 : city.CentralShare;
+            city.AccruedHundredths = checked(city.AccruedHundredths + city.LastTax * rate);
+            Review(s, city);
             if ((s.Week + 1) % 52 != 0) continue;
             var due = city.AccruedHundredths / 100 + city.Arrears;
             city.AccruedHundredths %= 100;

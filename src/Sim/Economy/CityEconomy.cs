@@ -115,6 +115,9 @@ public sealed class CityEconomy
     public string Policy { get; set; } = "balanced";
     public int PolicyUntil { get; set; }
     public double TaxRemainder { get; set; }
+    public int DissentWeeks { get; set; }
+    public int PetitionDeadline { get; set; }
+    public int ResistanceUntil { get; set; }
     public int CentralShare { get; set; } = 20;
     public int ShareLockedUntil { get; set; }
     public long AccruedHundredths { get; set; }

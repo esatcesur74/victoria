@@ -7,6 +7,29 @@ namespace Sim.Tests;
 public class CouncilEconomyTests
 {
     [Fact]
+    public void DissentCanBeSettledOrTemporarilyCutsFutureCentralReceipts()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["bursa"];
+        city.Support = 43;
+        city.LastTax = 100;
+        CommandHandler.Execute(s, new("central_share", "bursa", 30));
+        for (; s.Week < 13; s.Week++) s.Council.Settle(s);
+        Assert.Equal(26, city.PetitionDeadline);
+        var compromise = s.Copy();
+        CommandHandler.Execute(compromise, new("city_concede", "bursa"));
+        Assert.Equal(20, compromise.Cities["bursa"].CentralShare);
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(compromise, new("city_concede", "bursa")));
+        var rep = s.Reputation;
+        for (; s.Week < 26; s.Week++) s.Council.Settle(s);
+        Assert.Equal(rep - 2, s.Reputation);
+        Assert.Equal(52, city.ResistanceUntil);
+        var before = city.AccruedHundredths;
+        s.Council.Settle(s);
+        Assert.Equal(before + 1500, city.AccruedHundredths);
+    }
+
+    [Fact]
     public void AGrantRequiresActualLocalMatchingFundsAndCompetesAcrossCities()
     {
         var s = SimulationTests.City();
