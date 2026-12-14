@@ -59,6 +59,7 @@ public static class CommandHandler
             case "city_advance": s.Council.Advance(s, c); break;
             case "city_grant": s.Council.CoFund(s, c.Target); break;
             case "city_repay": s.Council.Repay(s, c.Target); break;
+            case "compact": s.Compact.Propose(s, c.Target); break;
             case "central_share": s.Council.SetShare(s, c); break;
             case "city_expand":
                 if (!s.Cities.TryGetValue(c.Target, out var town)) throw new InvalidOperationException("Şehir bulunamadı.");
