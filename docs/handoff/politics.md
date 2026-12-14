@@ -27,7 +27,8 @@ Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scrip
 | POL-19 | Tamam. [Olay zincirleri](../politics/OLAY_ZINCIRLERI.md). | 1afea57 |
 | POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | 06568e7 |
 | POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | 5f62184 |
-| POL-22 | Tamam. Vali'nin mirası (aynı belge). | bu dalın HEAD'i |
+| POL-22 | Tamam. Vali'nin mirası (aynı belge). | 9175e70 |
+| POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | bu dalın HEAD'i |
 
 ## POL-03 · Yerel kriz
 
@@ -198,4 +199,13 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Sonuç: kol puan ortalamaları 30 940 / 33 055 / 33 015 (%7 fark). Denge için İaşe hasat çarpanı un/arpa üretimine, Levant ticareti ×1.07'ye, Zanaatkârlar ticaret bedeli kaldırılıp üretim ×1.06'ya çekildi.
 - ECO açık soru: genel hasat artışı bölgesel politikada hazineyi eritiyor (ayrıntı belgede).
 - Test: 464/464. Kayıttan devam aynı.
-- Sıradaki: POL-23 şehir ve dönem odakları (Bursa, Selanik, İstanbul).
+
+## POL-23 · Şehir ve dönem odakları
+
+- `FocusTree.cs`: Bursa (İpek), Selanik (Çuha), İstanbul (Payitaht) kolları; ortak İaşe ve Lonca; 7 dönem odağı (`ToYear`, `Shifts`). `Legacy.cs` yeni kol sonlarını tanır, dönem odaklarını saymaz.
+- INT-17 sözleşmesi: `SimState.Create` yeni şehir kimliğiyle `FocusTree.Create("bursa_1600" | "selanik_1600" | "istanbul_1600")` çağırınca ağaç hazır. Hat çarpanları (`route:persia`, `route:istanbul`) o şehrin hat kimlikleri farklıysa etkisiz kalır; şehir verisi gelince eşleştirilmeli.
+- Kayıt: alternatif kipte dönem kaymaları bir kez çekilir ve saklanır; tarihsel kipte rastgele çekim yok (bölgesel 5 tohum aynı).
+- Denge: kol puanları 32 054 / 28 047 / 31 931 (%12.5). Tohum 4'te Liman ve İaşe 1693'te azil; hazine erimesi ECO sorusu olarak açık.
+- Test: 469/469 (sonraki küçük denge ayarından sonra odak testleri 23/23).
+- Sıradaki: POL-24 odakların diplomatik duruşu.
+
