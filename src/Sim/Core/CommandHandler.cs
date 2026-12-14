@@ -102,6 +102,7 @@ public static class CommandHandler
             case "estate_alliance": EstateAlliance.Broker(s, c.Target, c.Choice); break;
             case "favor_review": s.Favors.Answer(s, c.Target, c.Choice); break;
             case "petition": s.Petitions.Answer(s, c.Target, c.Choice); break;
+            case "guild_mediation": Politics.GuildMediation.Settle(s, c.Target, c.Choice); break;
             case "city_crisis":
                 if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
                 LocalCrisis.Resolve(s, crisisCity, c.Choice);

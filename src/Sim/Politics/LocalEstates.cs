@@ -31,6 +31,9 @@ public sealed class LocalEstates
     public const double MigrationDecay = .95;
     public int BacklashUntil { get; set; }
 
+    // POL-31: open or recent guild-merchant dispute; null for older saves.
+    public GuildDispute? Dispute { get; set; }
+
     public string Patron { get; set; } = "";
     public int PatronUntil { get; set; }
 
@@ -158,7 +161,7 @@ public sealed class LocalEstates
         foreach (var (id, member) in Members)
         {
             var target = Math.Clamp(Neutral + Reaction(id, city, city.Policy, city.CentralShare)
-                + Patronage(id, s.Week), 0, 100);
+                + Patronage(id, s.Week) + GuildMediation.Term(this, id, s.Week), 0, 100);
             var before = member.Satisfaction;
             member.Satisfaction = Math.Clamp(before + Math.Clamp(target - before, -2, 2), 0, 100);
             if (before >= Discontent && member.Satisfaction < Discontent)
@@ -173,6 +176,7 @@ public sealed class LocalEstates
                 string.Join(" · ", LocalCrisis.Options(s, city).Select(o => o.Summary)));
         }
         LocalCrisis.Expire(s, city);
+        GuildMediation.Review(s, city);
     }
 
     public LocalCrisis? Crisis { get; set; }
