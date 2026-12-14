@@ -9,6 +9,46 @@ public sealed record CityShipment(string City, string Good, int Quantity, long P
 
 public sealed class CityNetwork
 {
+    public int InvitationUntil { get; set; }
+    public const int Passage = 200;
+    public const int Arrivals = 20;
+
+    public string? InvitationBlocker(SimState s, string origin, string district)
+    {
+        if (!s.Features.Trade || !s.Features.Politics || s.GameOver || s.CityId != "izmir_1600" ||
+            !s.Cities.TryGetValue(origin, out var town) || district is not ("port" or "inland"))
+            return "Geçersiz göç daveti.";
+        if (s.Week < InvitationUntil) return $"Yeni davet için {InvitationUntil - s.Week} hafta kaldı.";
+        if (town.Residents < 120 || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
+        if (s.Treasury < Passage) return "İzmir hazinesi yetersiz.";
+        var census = Population.Districts.Census(s, district);
+        if (census.Capacity - census.Residents < Arrivals) return "Mahallede yeterli yer yok.";
+        if ((district == "port" ? s.Relief.PortShortage : s.Relief.InlandShortage) > 0)
+            return "Mahallede ekmek açığı var.";
+        return null;
+    }
+
+    public void Invite(SimState s, string origin, string district)
+    {
+        if (InvitationBlocker(s, origin, district) is string reason) throw new InvalidOperationException(reason);
+        var city = s.Cities[origin];
+        var job = origin == "istanbul" ? "hamal" : "kalfa_cirak";
+        var id = $"settlers_{origin}_{district}";
+        var group = s.Pops.SingleOrDefault(p => p.Id == id && p.District == district);
+        if (group == null)
+        {
+            group = new() { Id = s.Pops.Any(p => p.Id == id) ? $"{id}_{s.Week}" : id,
+                Profession = job, Millet = "muslim", District = district };
+            s.Pops.Add(group);
+        }
+        group.Size += Arrivals;
+        city.Residents -= Arrivals;
+        s.Treasury -= Passage;
+        InvitationUntil = s.Week + 26;
+        RecordMove(s.Week, origin, "izmir", Arrivals);
+        s.Notify($"{city.Name} şehrinden {Arrivals} kişi {Politics.DistrictRelief.Name(district)} mahallesine yerleşti.");
+    }
+
     public List<Migration> Moves { get; set; } = [];
     public int LastMoveWeek { get; set; } = -1;
 

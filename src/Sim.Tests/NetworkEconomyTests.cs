@@ -6,6 +6,30 @@ namespace Sim.Tests;
 public class NetworkEconomyTests
 {
     [Fact]
+    public void InvitationsPayForPassageAndRespectTheReceivingDistrict()
+    {
+        var s = SimulationTests.City();
+        var before = s.Population;
+        var order = new PlayerCommand("invite_city", "bursa", Choice: "port");
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Cities["bursa"].Support = 50;
+        s.Relief.PortShortage = 1;
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Relief.PortShortage = 0;
+        var cash = s.Treasury;
+        CommandHandler.Execute(s, order);
+        Assert.Equal(cash - 200, s.Treasury);
+        Assert.Equal(2380, s.Cities["bursa"].Residents);
+        Assert.Equal(before + 20, s.Population);
+        Assert.Equal("port", s.Pops.Last().District);
+        s = s.Copy();
+        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, order));
+        s.Week = 26;
+        CommandHandler.Execute(s, order);
+        Assert.Equal(40, s.Pops.Last().Size);
+    }
+
+    [Fact]
     public void RegionalMigrationIsQuarterlyConservativeAndAvoidsShortages()
     {
         var s = SimulationTests.City();
