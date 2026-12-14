@@ -217,12 +217,26 @@ public sealed class CityNetwork
         s.Notify($"{city.Name} · {offer.Quantity} birim {s.Defs.Goods[offer.Good].Name} yola çıktı.");
     }
 
+    public int HandlingWeek { get; set; } = -1;
+    public int HandledUnits { get; set; }
+    public long WaitingFees { get; set; }
+
+    // One akçe per started ten units per complete week. Never exceed cargo value.
+    public static long WaitingCost(CityShipment cargo, int week) =>
+        Math.Min(cargo.Price, Math.Max(0L, (long)week - cargo.Arrival) * ((cargo.Quantity + 9L) / 10));
+
     public void Arrive(SimState s)
     {
         if (Shipments.Count == 0 || Depot(s) is not { } depot) return;
-        foreach (var cargo in Shipments.Where(x => x.Arrival <= s.Week).ToArray())
+        if (HandlingWeek != s.Week) { HandledUnits = 0; HandlingWeek = s.Week; }
+        // One shared transfer point fits even the largest upgraded caravan.
+        // Stable arrival order breaks ties by dispatch order.
+        foreach (var cargo in Shipments.Where(x => x.Arrival <= s.Week).OrderBy(x => x.Arrival).ToArray())
         {
             if (s.Policies.BannedGoods.Contains(cargo.Good)) continue;
+            if (HandledUnits + cargo.Quantity > 35) break;
+            var fee = WaitingCost(cargo, s.Week);
+            if (fee > 0 && (cargo.ToIzmir ? s.Treasury : s.Cities[cargo.City].Treasury) < fee) continue;
             if (cargo.ToIzmir)
             {
                 if (depot.Capacity - depot.Stock.Values.Sum() < cargo.Quantity) continue;
@@ -235,6 +249,11 @@ public sealed class CityNetwork
                 if (stock.Stock + cargo.Quantity > city.WorkshopCapacity * city.InputPerUnit * 8) continue;
                 stock.Stock += cargo.Quantity;
             }
+            HandledUnits += cargo.Quantity;
+            if (cargo.ToIzmir) s.Treasury -= fee;
+            else s.Cities[cargo.City].Treasury -= fee;
+            WaitingFees += fee;
+            if (fee > 0) s.Notify($"Aktarma bekleme bedeli: {fee} akçe.");
             Shipments.Remove(cargo);
             s.TotalTradeVolume += cargo.Quantity;
             var destination = cargo.ToIzmir ? "İzmir" : s.Cities[cargo.City].Name;

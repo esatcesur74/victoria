@@ -117,3 +117,9 @@ Release filtresi Housing, District, BreadDistribution, Migration, Population. İ
 src/Sim/Economy/Textiles.cs src/Sim/Economy/ProductionSystem.cs src/Sim.Tests/TextileSupplyTests.cs
 
 Release filtresi Textile, Production, ApprenticePayroll, PathPolicy, Settlement. Textiles.Consume her malı en kıt girdi oranında çeker, kalan stok gelecek haftaya kalır. Sipariş planlanan kapasitede, ücret gerçekleşen vardiyada. Eski stoksuz atölyeler ilk hafta girdi siparişi verir. POL-27 için kontrollü tek tezgâh 80 iplikten 70 bez sattı. Fiyat üst sınırında 70 × 525 = 36.750 brüt akçe, çift tahsilat yok. 300 taban fiyatı docs/BALANCE_PATHS.md içindeki geçici kalibrasyondur. Tohum 4 birleşik karşılaştırması INT sırasında tekrarlanmalı. Sırada ECO-16.
+
+## ECO-16 · 30/30 geçti. 35 birim aktarma sınırı, öncelik ve ücret tekilliği doğrulandı.
+
+src/Sim/Trade/CityNetwork.cs src/Sim.Tests/TransferQueueTests.cs
+
+Release filtresi TransferQueue, NetworkEconomy, CouncilEconomy, DeliveryCost, PortNetwork. Yolun etkisi mevcut yolculuk süresi ve sevkiyat boyu üzerinden gider. Bölgesel aktarmada haftada 35 birim. Depo veya nakit engeli olan yük bekler. Teslimde her 10 birim için geçen hafta başına 1 akçe, en çok sevkiyat bedeli. Ödeyemeyen alıcı teslim alamaz. İki 20 birimlik yükte kayıt dönüşü dahil toplam 4 akçe. ECO-17 sırada.
