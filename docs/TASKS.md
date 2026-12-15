@@ -42,7 +42,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-20 | Dalda | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | f7097cc79546 | 15/15 geçti. İki hanede aynı şok, kefalet kısıtı ve kesirli alacak sınandı. |
 | ECO-21 | Dalda | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | 96ead4798900 | 24/24 geçti. Özel atölye çıkışı, yeniden yatırım, stok mülkiyeti ve giriş doğrulandı. |
 | ECO-22 | Dalda | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | 8d4ed02b3bf1 | 43/43 geçti. 26/52 hafta, üç kefalet düzeyi, sıkı vakıf sınırı, kayıt ve temerrüt doğrulandı. |
-| ECO-23 | Sürüyor | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | 96ead4798900 | Ortak tekstil atölyesinde sermaye, gerçekleşmiş satış, pay ve çıkış. CommandHandler yalnız ortaklık komutları. |
+| ECO-23 | Dalda | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | 5ec8019a54c7 | 27/27 geçti. Ortak kâr, zarar, yarım akçe ve ayni stok payı doğrulandı. |
 | ECO-24 | Açık | İflas ve alacak sırası | Temerrütte kefil, çalışan ve finansör alacaklarını sırala. Aynı borcu iki kez tahsil etme. | — | — |
 | ECO-25 | Açık | Para ve kur | Değer kaybının ithalata, maaşa ve mevcut sözleşmelere etkisini ayrı ölç. Çevrimle sınırsız kazancı engelle. | — | — |
 | ECO-26 | Açık | Merkez bütçesi | Şehir katkısı, hizmet, borç ve yatırımları yıllık uzlaştır. Biriken merkez fazlasını ve alternatif kullanımını ölç. | — | — |
