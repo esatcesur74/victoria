@@ -110,7 +110,11 @@ public sealed class TermCredit
 
     private static long Transfer(SimState s, string ownerId, long claim)
     {
-        var amount = Math.Min(claim, Math.Max(0, s.Treasury));
+        // WagesSystem alone pays wage arrears. Protect those funds even if a
+        // player orders repayment before the next payroll. Lender precedes surety.
+        if (claim <= 0 || s.Treasury <= 0 || s.PublicPayrollArrears >= s.Treasury) return 0;
+        var reserve = checked((long)Math.Ceiling(Math.Max(0, s.PublicPayrollArrears)));
+        var amount = Math.Min(claim, s.Treasury - reserve);
         if (amount == 0) return 0;
         var owner = s.Owners.Single(o => o.Id == ownerId);
         owner.Cash = checked(owner.Cash + amount);

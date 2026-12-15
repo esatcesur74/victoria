@@ -163,3 +163,9 @@ Release filtresi WorkshopExit, HouseBalance, Investor, Settlement. close_worksho
 src/Sim/Core/Entities.cs src/Sim/Core/CommandHandler.cs src/Sim/Economy/Textiles.cs src/Sim/Economy/MarketSystems.cs src/Sim/Events/EventEngine.cs src/Sim.Tests/JointWorkshopTests.cs
 
 Release filtresi JointWorkshop, Textile, WorkshopExit, BugHuntEvent, HouseBalance. Yeni ortaklıklarda çalışma sermayesine taraflar 5000'er katılır. İnşaat kamu gideridir. Satılmayan çıktıya gelir yoktur. leave_partnership komutu kamuya mevcut nakdin ve alınmış stokun yarısını verir. Diğer yarı özel işletmede kalır. Temettü çıkışa kadar işletmede tutulur. Eski kayıtta ortaklık bilgisi bulunmayan atölyeler önceki işleyişini korur. INT sırasında EventEngine yıkımındaki kamu payını ve CommandHandler bağlantısını koru. ECO-24 sırada.
+
+## ECO-24 · 44/44 geçti. Maaş, finansör, kefil sırası ve tek tahsilat doğrulandı.
+
+src/Sim/Politics/TermCredit.cs src/Sim.Tests/ClaimPriorityTests.cs
+
+Debug filtresi ClaimPriority, Credit, FinanceStress, FinancingExposure, Payroll, HouseBalance, JointWorkshop. Kamu maaşı borcu için tam akçe rezerv ayrılır. Ücreti yalnız WagesSystem öder, sonra kalan hazineyle önce finansör, sonra kefil tahsil eder. 125 akçeden 100 ücret korunurken 25 alacak ödendi. Kayıt dönüşü ve kısmi borçta kefil ikinci kez ödeme yapmadı. Sıra oyun varsayımı. POL-36 mali tepki bağlantısı INT işidir. ECO-25 sırada.
