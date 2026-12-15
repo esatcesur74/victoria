@@ -73,7 +73,7 @@ public class FiscalReactionTests
     [Fact]
     public void TheEventIsReadOnlyAndOlderSavesIgnoreIt()
     {
-        Assert.All(typeof(FiscalEvent).GetProperties(), p =>
+        Assert.All(typeof(FiscalEvent).GetProperties().Where(p => p.CanWrite), p =>
             Assert.Contains(p.SetMethod!.ReturnParameter.GetRequiredCustomModifiers(), m => m.Name == "IsExternalInit"));
         var s = City();
         var treasury = s.Treasury;

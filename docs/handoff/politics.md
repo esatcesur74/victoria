@@ -342,3 +342,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - Yeni `WorkforceReactions.cs` (`WorkforceEvent`, `SimState.Labour`, yeni oyunda açık), `EstateSystem` hedefine tek terim, `GovernanceSystem` süre sonu, `PoliticalLayer` kapatır. Ayrıntı ve INT bağlantısı `docs/politics/ISGUCU_TEPKISI.md`.
 - Test: `WorkforceReactionTests` 4/4 (mezuniyet ≠ göç, nüfus iki kez artmaz, küçük hareket/eski kayıt, yeniden yükleme). Ekonomi dalındaki `WorkforceTransitions` birleştirilmedi.
+
+## POL-47 · Borç sonrası güven
+
+- `FiscalReactions.cs`: `settled` aşaması, `FiscalEvent.GuarantorPaid` ve `Loss`; kesin kayıpta yalnız kimsenin ödemediği tutar sayılır (yarısından az → −4). Kapanış tek seferlik.
+- Test: `DebtTrustTests` 3/3; POL-36/40 testleri aynı.

@@ -42,3 +42,15 @@ s.Fiscal.React(s, new("merchant-1631-2", "guarantor_lost", "merchant", "vakif", 
 ```
 
 `DebtId` kalıcı olmalı (ör. alacaklı-yıl-sıra). Aynı haftada birden çok aşama gelebilir; sıra önemli değildir, yalnız `written_off` sonrası gelenler düşer.
+
+## Borç sonrası güven (POL-47)
+
+| Kapanış | Koşul | Alacaklı zümre |
+|---|---|---|
+| `settled` | Tamamı ödendi (kefil ödemesi dahil) | +2, 26 hafta; borçtaki eski küskünlük silinir |
+| `written_off`, kayıp ≤ yarı | `Loss = Amount − Collected − GuarantorPaid` | −4, 52 hafta |
+| `written_off`, kayıp > yarı | | −8, 52 hafta |
+| `written_off`, kayıp 0 | Kefil kalanı ödedi | `settled` gibi, +2 |
+
+- Kefilin ödediği tutar kesin zarar sayılmaz (`GuarantorPaid`).
+- Kapanış borcu kapatır: aynı kapanış ya da sonraki aşama ikinci kez ödül/ceza vermez.

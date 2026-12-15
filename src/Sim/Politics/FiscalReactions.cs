@@ -8,7 +8,12 @@ namespace Sim.Politics;
 // Kinds: "late" (a payment missed its due week), "guarantor_lost" (a guarantor paid and walked),
 // POL-40: "partial" (the lender recovered part of it: Collected), "written_off" (the rest is
 // lost for good). Stages of one debt share its DebtId and are answered once each.
-public sealed record FiscalEvent(string DebtId, string Kind, string Lender, string Guarantor, long Amount, int WeeksLate, long Collected = 0);
+// POL-47: "settled" (paid in full, counting what a guarantor paid). GuarantorPaid is never a loss.
+public sealed record FiscalEvent(string DebtId, string Kind, string Lender, string Guarantor, long Amount, int WeeksLate,
+    long Collected = 0, long GuarantorPaid = 0)
+{
+    public long Loss => Math.Max(0, Amount - Collected - GuarantorPaid);
+}
 
 public sealed class FiscalReaction
 {
@@ -23,7 +28,8 @@ public sealed class FiscalReactions
     public const int LateWeeks = 26, LostWeeks = 52, Late = -4, VeryLate = -6, LongDelay = 13, Lost = -6, Tightening = -3, Floor = -10;
     public const long LargeDebt = 3000;
     public const int PartialMost = -2, PartialLittle = -4, WrittenOff = -8, WrittenOffWeeks = 52;
-    public static readonly string[] Kinds = ["late", "guarantor_lost", "partial", "written_off"];
+    public const int SmallLoss = -4, Settled = 2, SettledWeeks = 26;
+    public static readonly string[] Kinds = ["late", "guarantor_lost", "partial", "written_off", "settled"];
     // Debts written off: the ledger is closed, later stages are ignored.
     public HashSet<string> Closed { get; set; } = [];
 
@@ -54,13 +60,22 @@ public sealed class FiscalReactions
             s.Notify($"Borcun {e.Collected}/{e.Amount} akçesi tahsil edildi: alacaklı zümre {hit}.");
             return true;
         }
-        if (e.Kind == "written_off")
+        if (e.Kind is "written_off" or "settled")
         {
-            // The final loss replaces the lender's earlier moods over this debt, so they never stack.
+            // Closing a debt replaces the lender's earlier moods over it, so they never stack, and
+            // closes it, so no later stage (or a repeated report) rewards or punishes it again.
             Active.RemoveAll(r => r.Estate == lender && r.Key.StartsWith(e.DebtId + ":"));
             Closed.Add(e.DebtId);
-            Add(s, lender, WrittenOff, WrittenOffWeeks, key);
-            s.Notify($"Borç kesin kayıp yazıldı ({e.Amount - e.Collected} akçe): alacaklı zümre {WrittenOff}.");
+            if (e.Kind == "settled" || e.Loss == 0)
+            {
+                Add(s, lender, Settled, SettledWeeks, key);
+                s.Notify($"Borç kapandı{(e.GuarantorPaid > 0 ? $" ({e.GuarantorPaid} akçesini kefil ödedi)" : "")}: alacaklının güveni toparlandı, +{Settled}.");
+                return true;
+            }
+            // Only what nobody paid is lost; a small remainder hurts less.
+            var hit = e.Loss * 2 <= e.Amount ? SmallLoss : WrittenOff;
+            Add(s, lender, hit, WrittenOffWeeks, key);
+            s.Notify($"Borç kesin kayıp yazıldı ({e.Loss} akçe): alacaklı zümre {hit}.");
             return true;
         }
         var big = e.Amount >= LargeDebt;
