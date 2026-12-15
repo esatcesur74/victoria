@@ -355,3 +355,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 ## POL-48 · Siyasi karar yükü
 
 - `PoliticsReport.Decades` ve `politics-decades.csv` (karar, tekrar, seyrek/yoğun). Bulgu `docs/politics/KARAR_YUKU.md`: 1645–1669 seyrek (7–11 karar/on yıl, Girit Savaşı), yoğun dönem yok. Test `LegacyTests.DecadeLoadCountsOnlyPoliticalDecisionsAndRepeats`. Tam takım 550/550.
+
+## Girit Savaşı olayları (kullanıcı onayı 15 Aralık, panoda satırı yok)
+
+- Yeni `WarYears.cs` (`SimState.War`, yeni oyunda İzmir için açık), `war_event` komutu, `EstateSystem` hedefine tek terim, `GovernanceSystem` adımı, `PoliticalLayer` kapatır, `TermEnd` devreder. Bot (`Decide`) stratejiye göre yanıtlar; `war_event` karar yükü sayımına eklendi.
+- Test: `WarYearsTests` 7/7, tam takım 557/557. Ölçüm ve tarih/varsayım ayrımı `docs/politics/GIRIT_SAVASI.md`: 1645–1669 karar yükü 7–13 → 14–22 / on yıl; bölgesel 4/5 korunur; pasif oyuncuda bir azil.

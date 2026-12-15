@@ -20,6 +20,10 @@ public static class TermEnd
         {
             s.Steward.Failed = ""; s.Steward.FailedPledge = ""; closed++;
         }
+        if (s.War.Pending is { } war)
+        {
+            s.War.Done.Add(war.Key); s.War.Pending = null; closed++;
+        }
         if (closed > 0) s.Notify($"Görev sona erdi: açık {closed} karar halefe devredildi.");
         return closed;
     }
