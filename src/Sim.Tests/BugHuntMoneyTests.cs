@@ -81,7 +81,11 @@ public class BugHuntMoneyTests
                 {
                     var m = s.Market[v.Key];
                     var quantity = v.Value * (m.Fulfillment + (m.Buy <= 0 ? 0 : m.BlackMarket / m.Buy));
-                    return quantity * r.CurrentPrices[v.Key] / Math.Pow(1 + r.Markup, r.Intermediaries.Length) * (1 - r.Freight) * RuleSystem.Settings(s, "memnu_meta").BribeIncomePct;
+                    // The lagoon quotes against opening stocks before the shipment arrives.
+                    var quote = r.Id == "venice" && v.Key is "wheat" or "barley"
+                        ? r.CurrentPrices[v.Key] * Math.Clamp(1.10 - .05 * s.Lagoon.Grain / LagoonMarket.WeeklyNeed, .8, 1.1)
+                        : r.CurrentPrices[v.Key];
+                    return quantity * quote / Math.Pow(1 + r.Markup, r.Intermediaries.Length) * (1 - r.Freight) * RuleSystem.Settings(s, "memnu_meta").BribeIncomePct;
                 }));
                 var prepaidInterest = s.CreditHistory.InterestCredit52;
                 var annual = (s.Week + 1) % 52 == 0;

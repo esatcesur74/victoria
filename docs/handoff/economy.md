@@ -147,3 +147,7 @@ Release filtresi Lagoon, Trade, RevisedSpec, CottonLedger. POL dalı 89a3f79 ile
 src/Sim/Economy/HouseBalance.cs src/Sim/Economy/InvestmentSystem.cs src/Sim/Core/CommandHandler.cs src/Sim.Tests/HouseBalanceTests.cs
 
 Release filtresi HouseBalance, Investor, FinancingExposure, CreditMarket, FinancePolicy. Nakit ve alacakları 7000 olan iki haneden kefilin yatırılabilir tutarı 3500, rakibinin 6000. 5000 için ikinci hane izin aldı. Teklif ve izin anında kefalet tekrar kontrol edilir. HouseBalance atölye varlıklarını içermez, devredilmiş senedin kesri ihracatçıda kalır. INT birleştirmesinde CommandHandler permit kontrolünü koru. Sırada ECO-21.
+
+### ECO-19 · Venedik fiyatı ve haftalık denetim
+
+`src/Sim.Tests/BugHuntMoneyTests.cs` smuggler 1 koşusunda ikinci hafta 0,330336 akçe fark bulundu. Testin bağımsız tahmini eski sabit dış fiyatı kullanıyordu. Açılış tahıl stoku etkisini ayrıca hesaplayan denetim tüm koşuyu geçti. Tolerans ve gerçek tahsilat değişmedi.
