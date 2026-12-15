@@ -39,7 +39,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-17 | Dalda | Yol değiştirme | Kapanan hat için alternatif güzergâh, gecikme ve ek maliyet sun. Yoldaki malı çoğaltma. | 2be7eb874b34 | 32/32 geçti. Kapalı hattan aktarma, nakit, kapasite ve tek satış doğrulandı. |
 | ECO-18 | Dalda | Amsterdam piyasası | POL-05 için yerel stok, talep, fiyat ve ödeme sözleşmesini sağla. Mevcut pamuk hesabını uzlaştır. | 5becb5641bf9 | 24/24 geçti. Pamuk teslimi, siyasi fiyat etkisi ve devredilen senet ayrı doğrulandı. |
 | ECO-19 | Dalda | Venedik piyasası | POL-15 için ayrı ürün ve maliyet yapısı kur. Anlaşma istisnasını iki kez uygulama. | 762b74352fe4 | 27/27 ekonomi, geçici birleşimde 26/26 liman ve ruhsat testi geçti. |
-| ECO-20 | Sürüyor | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | 762b74352fe4 | Hane alacakları, kefalet rezervi ve yatırım yeterliliği karşılaştırılıyor. |
+| ECO-20 | Dalda | Tüccar haneleri | İki bağımsız hanenin bilançosunu ve rakip yatırım kararlarını aynı şok altında karşılaştır. | f7097cc79546 | 15/15 geçti. İki hanede aynı şok, kefalet kısıtı ve kesirli alacak sınandı. |
 | ECO-21 | Açık | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | — | — |
 | ECO-22 | Dalda | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | 8d4ed02b3bf1 | 43/43 geçti. 26/52 hafta, üç kefalet düzeyi, sıkı vakıf sınırı, kayıt ve temerrüt doğrulandı. |
 | ECO-23 | Açık | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | — | — |
