@@ -1,0 +1,18 @@
+# İzmir’den dünya haritasına
+
+Şehirde tekerlekle kamera sınırını geçince Ege açılır. Birkaç kademe sonra arazi kâğıt haritaya dönüşür. M dünyaya geçer veya İzmir’e döner. Atlas açıkken Esc ve Home da geri döner. Sol veya orta tuşla sürükle, bir yer seçerek bilgilerini gör, çift tıklayarak odaklan. İzmir’e çift tıklamak yerel sahneyi açar.
+
+## Görsel çalışma devri
+
+- WorldAtlas.cs şehir girdisini dinler. Harita yalnızca simülasyonu okur. Yerel 3D liman ayrı bir çalışma olduğundan kamera bulunmayan sürümde ilk uzaklaşma adımı atlası açar.
+- Atlas.gdshader Ege’de yüksekliği araziye dönüştürür. Ascent.gdshader şehir geçişini yumuşatır. Chart.gdshader uzak ölçekte 2D haritayı çizer ve bu ölçekte 3D atlas çizimi durur.
+- Oyun verisindeki dört şehir ile ticaret noktaları ayrı gösterilir. Bölge konumları temsilidir. Yeni şehirler için Places listesine koordinat ekle. 1600 siyasi sınırları modellenmedi. Şehirdeki yerel kamera ile bölge ayrı sahnelerdir.
+- Godot 4.5.1 .NET ile derleme, --smoke-test, --city-preview ve --atlas-preview geçti. Görsel deneme için depo kökünde .tools klasörü oluştur ve grafik modunda Godot çalıştır. Örnek argümanlar `--path game --fixed-fps 30 --write-movie ../.tools/Izmir-Ege.avi -- --atlas-preview`. Deneme haritaya çıkışı, Bursa seçimini, tüm etiketlerin yerleşimini ve dönüşü kontrol eder.
+
+## Coğrafi veriler
+
+- Relief.jpg — [Natural Earth II, 1:50m](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/), NE2_50M_SR_W, 8192 × 4096, public domain.
+- Aegean.png — [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), 2026-12-15, AWS Open Data, elevation-tiles-prod/terrarium/8, x 143–150, y 94–101. RGB yükseklik verisi kayıpsız saklanmalıdır. [Kaynaklar](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
+- Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers.
+- Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
+- United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
