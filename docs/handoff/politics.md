@@ -327,3 +327,7 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - Yalnız doğrulama: `LocalRepresentationTests` 3/3 (kazanan/kaybeden şehir tutarlılığı, göçsüz tarafsızlık, yüklemede tek etki). Kod ve nüfus hesabı değişmedi; tutarsızlık bulunmadı.
 - Not (Trade/INT): `CityNetwork.Moves` son 8 kaydı tutar; çeyrekte bir göç olduğu için kayıp yok, ama göç sıklığı artarsa sınır gözden geçirilmeli.
+
+## POL-39 · Arabuluculuk sıklığı
+
+- 104 hafta korundu. 52/104 beş tohum karşılaştırması `docs/politics/ARABULUCULUK_SIKLIGI.md`: arabuluculuk −%30–40, kriz aktif modlarda arttı (lonca 1 → 7), toplam azil 10 → 7. Kod değişmedi.
