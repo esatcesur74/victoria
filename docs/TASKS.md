@@ -43,7 +43,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-21 | Dalda | Sermaye ve rekabet | Atölye kârı, yeniden yatırım, kapanma ve yeni giriş arasında mal ve nakit devamlılığını doğrula. | 96ead4798900 | 24/24 geçti. Özel atölye çıkışı, yeniden yatırım, stok mülkiyeti ve giriş doğrulandı. |
 | ECO-22 | Dalda | Kredi piyasası | Vadeyi, yerel hukuk sınırlarını ve teminatı fiyatla. İmzalanmış borcun koşullarını koru. | 8d4ed02b3bf1 | 43/43 geçti. 26/52 hafta, üç kefalet düzeyi, sıkı vakıf sınırı, kayıt ve temerrüt doğrulandı. |
 | ECO-23 | Dalda | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | 5ec8019a54c7 | 27/27 geçti. Ortak kâr, zarar, yarım akçe ve ayni stok payı doğrulandı. |
-| ECO-24 | Sürüyor | İflas ve alacak sırası | Temerrütte kefil, çalışan ve finansör alacaklarını sırala. Aynı borcu iki kez tahsil etme. | 5ec8019a54c7 | Kamu ücret borcu, finansör alacağı ve kefilin rücu hakkı için sıra ve tek ödeme denetleniyor. |
+| ECO-24 | Dalda | İflas ve alacak sırası | Temerrütte kefil, çalışan ve finansör alacaklarını sırala. Aynı borcu iki kez tahsil etme. | 0c5b1cda1ca9 | 44/44 geçti. Maaş, finansör, kefil sırası ve tek tahsilat doğrulandı. |
 | ECO-25 | Açık | Para ve kur | Değer kaybının ithalata, maaşa ve mevcut sözleşmelere etkisini ayrı ölç. Çevrimle sınırsız kazancı engelle. | — | — |
 | ECO-26 | Açık | Merkez bütçesi | Şehir katkısı, hizmet, borç ve yatırımları yıllık uzlaştır. Biriken merkez fazlasını ve alternatif kullanımını ölç. | — | — |
 | ECO-27 | Açık | Bölgesel finans kurumları | POL-08 koşullarına bağlanan en az iki farklı kredi kurumu için maliyet, kapasite ve kriz riskini karşılaştır. | — | — |
