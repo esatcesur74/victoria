@@ -33,3 +33,7 @@ Frenk milletinin `customs_rate_override` değeri (%3) değişmez. Ruhsatlı tah�
 
 - 421/421 test.
 - Bölgesel koşu (`balance … --seeds 5 --policy regional`): bütün CSV dosyaları POL-14 ile birebir aynı. Bot diplomasiye yanıt vermiyor, Senato teklifleri düşüyor.
+
+## Teslim haftası (POL-45)
+
+Senato, bağlantı açıkken (`ArrivalFeed`) tahılın İzmir'den çıktığı haftaya değil Venedik'e vardığı haftaya bakar. Yoldaki yük kıtlık sayacını düşürmez; vardığı hafta düşürür. Bağlantı INT-18'de; o zamana kadar eski davranış (haftalık sevkiyat) sürer.

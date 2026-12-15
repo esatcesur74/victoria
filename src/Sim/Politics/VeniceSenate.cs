@@ -20,6 +20,25 @@ public sealed class VeniceSenate
     public bool Licensed { get; set; }
     public bool Sanctioning { get; set; }
 
+    // POL-45: with sailing time, grain shipped from Izmir reaches the lagoon weeks later. When the
+    // ledger feeds arrivals (INT-18), the Senate reacts to what actually landed that week, not to
+    // what left Izmir. Without the feed it keeps reading the week's settled shipments, as before.
+    public bool ArrivalFeed { get; set; }
+    public List<GrainArrival> Arrivals { get; set; } = [];
+
+    // Read-only input from the trade side: grain that will land in Venice in a given week.
+    public void Expect(int week, double amount)
+    {
+        if (amount > 0) Arrivals.Add(new() { Week = week, Amount = amount });
+    }
+
+    private double Landed(int week)
+    {
+        var landed = Arrivals.Where(a => a.Week <= week).Sum(a => a.Amount);
+        Arrivals.RemoveAll(a => a.Week <= week);
+        return landed;
+    }
+
     public static VeniceSenate Create()
     {
         var estates = LocalEstates.Create(("patrizi", .45), ("mercanti", .35), ("arsenale", .20));
@@ -66,7 +85,7 @@ public sealed class VeniceSenate
         if (Estates is null || !s.Features.Politics || !s.Features.Trade) return;
         var route = s.Routes.FirstOrDefault(r => r.Id == "venice");
         if (route == null || !Trade.TradeSystem.IsOpen(s, route)) return;
-        LastReceived = Received(s);
+        LastReceived = ArrivalFeed ? Landed(s.Week) : Received(s);
         ShortWeeks = LastReceived < GrainNeed ? Math.Min(26, ShortWeeks + 1) : Math.Max(0, ShortWeeks - 1);
         Licensed = s.Diplomacy.Active("venice", s.Week)?.Kind == "grain_license";
         Sanctioning = s.Diplomacy.Sanctioned("venice", s.Week);
@@ -90,4 +109,10 @@ public sealed class VeniceSenate
                 $"Venedik Senatosu {Diplomacy.Term} hafta buğday ve arpa için ihraç ruhsatı istiyor. Karşılığında birim başına " +
                 $"{Diplomacy.LicenseFee} akçe ruhsat resmi öder; Frenk gümrüğü %3 kalır. Çeyrekte {Diplomacy.GrainCommitment:F0} birim bekler.");
     }
+}
+
+public sealed class GrainArrival
+{
+    public int Week { get; set; }
+    public double Amount { get; set; }
 }

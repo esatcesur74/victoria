@@ -331,3 +331,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 ## POL-39 · Arabuluculuk sıklığı
 
 - 104 hafta korundu. 52/104 beş tohum karşılaştırması `docs/politics/ARABULUCULUK_SIKLIGI.md`: arabuluculuk −%30–40, kriz aktif modlarda arttı (lonca 1 → 7), toplam azil 10 → 7. Kod değişmedi.
+
+## POL-45 · Venedik teslim zamanı
+
+- `VeniceSenate`: `ArrivalFeed` (kapalı), `Expect(week, amount)` salt okunur giriş, `Arrivals` kuyruğu; açıkken senato `LastReceived`'ı o hafta gerçekten varan tahıldan okur. Piyasa kodu değişmedi; varsayılan davranış aynı.
+- Test: `VeniceArrivalTests` 2/2 (sevkiyat değil teslim haftası, yolda yük kayıt sonrası bir kez iner).
+- **INT-18 için:** ticaret tarafı Venedik'e tahıl gönderirken `s.Venice.Expect(varış_haftası, miktar)` çağırmalı ve bağlantı kurulunca `s.Venice.ArrivalFeed = true` (yeni oyunlarda `SimState.Create`). Varış haftası, gemi süresiyle (`Diplomacy.TravelWeeks("venice")` = 4, ya da ekonominin gerçek yol süresi) hesaplanmalı.
