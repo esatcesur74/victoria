@@ -53,13 +53,44 @@ public static class Textiles
         var cost = InvestmentSystem.ConstructionCost(s, def) + PartnerCapital;
         if (s.Buildings.Any(b => b.DefId == kind)) return new("", cost, "Bu atölye zaten mevcut.");
         if (s.Estates["loncalar"].Satisfaction < 40) return new("", cost, "Lonca memnuniyeti en az 40 olmalı.");
-        if (!s.Owners.Any(o => o.Id == "merchant" && o.Cash >= PartnerCapital))
+        if (!s.Owners.Any(o => o.Id == "merchant" && Politics.TermCredit.Investable(s, o) >= PartnerCapital))
             return new("", cost, "Tüccar ortağın sermayesi yetersiz.");
         if (s.Treasury < cost) return new("", cost, "Hazine yetersiz.");
         var slot = s.Defs.Slots.Where(sl => def.SlotTypes.Contains(sl.Type) &&
                 !s.Buildings.Any(b => b.SlotId == sl.Id) && !s.Applications.Any(a => a.SlotId == sl.Id))
             .OrderBy(sl => sl.Type == "urban" ? 0 : 1).FirstOrDefault();
         return slot == null ? new("", cost, "Uygun boş arazi yok.") : new(slot.Id, cost, null);
+    }
+
+    // Construction is a sunk public cost. Both partners fund equal working
+    // capital and retain the operating result until liquidation or withdrawal.
+    internal static void ReturnPublicCash(SimState s, Building b)
+    {
+        var share = (b.Cash + b.MoneyRemainder) / 2;
+        SettlementSystem.Transfer(b, -share);
+        s.AddTreasury(share);
+    }
+
+    public static void Withdraw(SimState s, string id)
+    {
+        var b = s.Buildings.SingleOrDefault(x => x.Id == id);
+        if (s.GameOver || b == null || !b.JointTextile || b.ConstructionWeeks > 0 ||
+            b.UnpaidWages > 0 || b.Cash + b.MoneyRemainder < 0)
+            throw new InvalidOperationException("Ortaklıktan çıkış mümkün değil.");
+        var depot = s.Warehouses.FirstOrDefault(w => w.Id == "state_granary" && WarehouseSystem.Operational(s, w));
+        var stock = b.Materials.Where(x => x.Value > 0).ToArray();
+        if (stock.Length > 0 && (!s.Features.Storage || depot == null ||
+            stock.Any(x => !s.Defs.Goods[x.Key].Storable) ||
+            s.Network.DepotSpace(s, depot) < stock.Sum(x => x.Value) / 2))
+            throw new InvalidOperationException("Kamu payına depoda yer yok.");
+        ReturnPublicCash(s, b);
+        foreach (var (good, units) in stock)
+        {
+            b.Materials[good] = units / 2;
+            depot!.Stock[good] = depot.Stock.GetValueOrDefault(good) + units / 2;
+        }
+        b.JointTextile = false;
+        b.PrivatePermit = true;
     }
 
     public static bool UsesStock(Building b) => b.MethodId is "cotton_spinner_method" or "weaver_method"

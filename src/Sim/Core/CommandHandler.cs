@@ -86,6 +86,7 @@ public static class CommandHandler
             case "port_charter": s.Charter.Enact(s, c.Target); break;
             case "textile_training": Textiles.Train(s, c.Target); break;
             case "cloth_order": s.Cloth.Sign(s, c.Target); break;
+            case "leave_partnership": Textiles.Withdraw(s, c.Target); break;
             case "textile_partnership":
                 var offer = Textiles.Offer(s, c.Target);
                 if (offer.Refusal != null) throw new InvalidOperationException(offer.Refusal);
@@ -94,6 +95,7 @@ public static class CommandHandler
                 partner.Cash -= Textiles.PartnerCapital;
                 s.Treasury -= offer.TreasuryCost;
                 s.Buildings[^1].Cash = 2 * Textiles.PartnerCapital;
+                s.Buildings[^1].JointTextile = true;
                 break;
             case "cotton_grant":
                 var project = Trade.AmsterdamMarket.FarmProject(s);

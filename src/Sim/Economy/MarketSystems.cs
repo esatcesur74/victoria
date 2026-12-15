@@ -98,7 +98,7 @@ public sealed class WagesSystem : ISimSystem
             if (!isPublic && labor > 0)
                 b.Wage = Math.Clamp(b.Wage * (b.Profit > 0 ? 1.02 : .98), 1, 1000);
             var owner = s.Owners.First(o => o.Id == b.OwnerId);
-            if (!isPublic && b.Cash > 20000)
+            if (!isPublic && !b.JointTextile && b.Cash > 20000)
             {
                 var dividend = (b.Cash - 20000) / 4;
                 b.Cash -= dividend;

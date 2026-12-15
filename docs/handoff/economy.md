@@ -157,3 +157,9 @@ Release filtresi HouseBalance, Investor, FinancingExposure, CreditMarket, Financ
 src/Sim/Core/Entities.cs src/Sim/Core/CommandHandler.cs src/Sim/Economy/WorkshopExit.cs src/Sim.Tests/WorkshopExitTests.cs
 
 Release filtresi WorkshopExit, HouseBalance, Investor, Settlement. close_workshop yalnız yeni özel izinle açılmış, ücret borcu ve açığı olmayan zanaat işletmesinde kullanılabilir. Artan hammadde eski sahibine ait lot olarak depoya, nakit ve kesir sahibine geçer. Eski kayıtların sahiplik türü belirsiz olduğundan çıkışa kapalıdır. Ortak işletmeler ayrı ele alınacak. 900 akçe temettü ikinci izni finanse etti. ECO-23 sırada.
+
+## ECO-23 · 27/27 geçti. Ortak kâr, zarar, yarım akçe ve ayni stok payı doğrulandı.
+
+src/Sim/Core/Entities.cs src/Sim/Core/CommandHandler.cs src/Sim/Economy/Textiles.cs src/Sim/Economy/MarketSystems.cs src/Sim/Events/EventEngine.cs src/Sim.Tests/JointWorkshopTests.cs
+
+Release filtresi JointWorkshop, Textile, WorkshopExit, BugHuntEvent, HouseBalance. Yeni ortaklıklarda çalışma sermayesine taraflar 5000'er katılır. İnşaat kamu gideridir. Satılmayan çıktıya gelir yoktur. leave_partnership komutu kamuya mevcut nakdin ve alınmış stokun yarısını verir. Diğer yarı özel işletmede kalır. Temettü çıkışa kadar işletmede tutulur. Eski kayıtta ortaklık bilgisi bulunmayan atölyeler önceki işleyişini korur. INT sırasında EventEngine yıkımındaki kamu payını ve CommandHandler bağlantısını koru. ECO-24 sırada.
