@@ -55,6 +55,9 @@ public partial class CityView : Control
         land.Shader=GD.Load<Shader>("res://Art/port.gdshader");
         sea.Shader=GD.Load<Shader>("res://Art/gulf.gdshader");
         land.SetShaderParameter("atlas",GD.Load<Texture2D>("res://Art/materials.png"));
+        foreach(string surface in new[]{"aerial_grass_rock","brick_wall_02","clay_roof_tiles",
+            "grassy_cobblestone","rock_face_03","rough_plaster_03"})
+            land.SetShaderParameter(surface,GD.Load<Texture2D>($"res://Art/Surfaces/{surface}.jpg"));
         world.AddChild(new MeshInstance3D{ Mesh=new PlaneMesh{Size=new(500,500)},MaterialOverride=sea,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");

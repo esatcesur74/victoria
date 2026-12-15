@@ -25,6 +25,7 @@ internal sealed partial class Port
         if(Lagoon)
         {
             float edge=Min(21-z+1.9f*Sin(.19f*x),z+32+3*Sin(.24f*x));
+            edge+=.53f*Sin(.79f*x)+.28f*Cos(1.36f*x);
             float island=Min(edge,46-Abs(x)+2*Sin(z*.38f));
             float channels=Min(Abs(z-Grand(x))-3.4f,Abs(x+17+.26f*z)-1.53f);
             return Min(island,Min(channels,Abs(x-21-.19f*z)-1.61f));
@@ -34,17 +35,24 @@ internal sealed partial class Port
             float canals=Min(Abs(x+17),Min(Abs(x+2),Abs(x-15)))-2.18f;
             return Min(15+.06f*x-z,Min(canals,Abs(z+10)-1.78f));
         }
-        return Persian ? 40 : Abs(z-River(x))-7.7f;
+        return Persian ? 40 : Abs(z-River(x))-7.7f+.43f*Sin(.68f*x)+.19f*Sin(1.48f*x);
     }
 
     private float RegionalHeight(float x,float z)
     {
         float baseY=Flat?.76f:1.05f;
-        float hills=SmoothStep(30,88,Max(Abs(x),Abs(z)));
-        if(!Flat)baseY+=.25f*Sin(.23f*x)*Cos(.26f*z)+hills*(Persian?11:4)*(1+.37f*Sin(.18f*x)+.25f*Cos(.31f*z));
+        float edge=Max(Abs(x),Abs(z));
+        float hills=Mathf.SmoothStep(39,86,edge);
+        float folds=Sin(x*.31f+z*.19f)+.57f*Cos(z*.39f-x*.11f)+.19f*Sin(x*1.14f+.31f*z);
+        if(Dutch)baseY+=.14f*folds+hills*1.9f*(1+.42f*folds);
+        if(!Flat)
+        {
+            float ridge=1+.51f*Sin(.116f*x+.05f*z)+.32f*Cos(.23f*z)+.31f*folds;
+            baseY+=.22f*Sin(.23f*x)*Cos(.26f*z)+hills*(Persian?10:5)*Max(.19f,ridge);
+            baseY+=Mathf.SmoothStep(14,35,edge)*(.93f+.45f*folds);
+        }
         return Max(-3,Min(baseY,Inland(x,z)*(Flat?2.5f:.61f)));
     }
-    private static float SmoothStep(float low,float high,float value)=>Mathf.SmoothStep(low,high,value);
     private Vector3 Surface(float x,float z) => site==CitySite.Izmir ? Ground(x,z) : new(x,RegionalHeight(x,z),z);
     private void Reserve(float x,float z,float w,float d) => reserved.Add(new(x-w/2,z-d/2,w,d));
     private void Avenue(float radius,params Vector2[] points)
@@ -79,6 +87,7 @@ internal sealed partial class Port
         land.SetShaderParameter("paths",ImageTexture.CreateFromImage(field));
         land.SetShaderParameter("path_span",(float)MaskSize/SamplesPerUnit);
         land.SetShaderParameter("regional",true);
+        land.SetShaderParameter("region_id",(int)site);
         land.SetShaderParameter("city_tint",Persian?new Vector3(1.52f,1.13f,.88f):Dutch?new Vector3(.78f,1,.95f):Vector3.One);
         mesh.At(Vector3.Zero);
         for(int x=-144;x<144;x++)
@@ -142,17 +151,39 @@ internal sealed partial class Port
         float h=Dutch?R(2.5f,4.1f):R(2.15f,3.45f);
         Color wall=Dutch?new Color("99563e").Darkened(R(0,.42f)):Tints[random.Next(Tints.Length)];
         if(Dutch && x+z>0 && Sin(x*z)>.62f)wall=new("c39a78");
-        mesh.Box(0,-.55f,0,w,h+.55f,d,wall,Plaster);
+        mesh.Box(0,-.55f,0,w,h+.55f,d,wall,Dutch?10:Plaster);
+        mesh.Box(0,-.27f,0,w+.04f,.57f,d+.05f,Stone,Masonry);
+        mesh.Box(0,h-.16f,0,w+.17f,.15f,d+.21f,Dark);
         for(int i=0;i<3;i++)
         {
-            mesh.Box(0,h*(i+1)/3-.083f,0,w+.08f,.09f,d+.08f,Stone);
+            mesh.Box(0,h*(i+1)/3-.083f,0,w+.08f,.073f,d+.08f,Stone);
             for(int j=-1;j<=1;j++)
             foreach(int sign in new[]{-1,1})
             {
                 float u=w*.298f*j;
-                mesh.Box(u,i*h/3+.13f,sign*d/2,w*.17f,h*.19f,.08f,Dark);
+                float sill=i*h/3+.18f;
+                mesh.Box(u,sill,sign*d/2,w*.17f,h*.19f,.08f,Dark);
+                mesh.Box(u,sill-.05f,sign*(d/2+.04f),w*.22f,.068f,.14f,Stone);
+                mesh.Box(u,sill+h*.127f,sign*(d/2+.05f),w*.17f,.035f,.06f,Wood);
                 if(R()<.47f)mesh.Box(u,i*h/3+.15f,sign*(d/2+.04f),w*.12f,h*.14f,.03f,Wood,Lamp);
             }
+            foreach(int side in new[]{-1,1})
+            for(int j=-1;j<=1;j++)
+                mesh.Box(side*w/2,i*h/3+.19f,j*d*.31f,.04f,h*.18f,.36f,Dark);
+        }
+        mesh.Box(-w*.29f,-.07f,d/2+.06f,.49f,.94f,.11f,Wood);
+        mesh.Box(-w*.29f,.86f,d/2+.08f,.63f,.095f,.21f,Stone);
+        if(Cos(x*3+z)>.03f)
+        {
+            float side=Cos(x)>0?.24f:-.24f;
+            mesh.Box(w*side,h,d*.24f,.27f,1.18f,.28f,wall,10);
+            mesh.Box(w*side,h+1.16f,d*.24f,.36f,.13f,.35f,Stone);
+        }
+        if(!Dutch && Sin(x+z)>.08f)
+        {
+            mesh.Box(0,h/3+.05f,d/2+.21f,w*.84f,.09f,.45f,Stone);
+            mesh.Box(0,h/3+.47f,d/2+.41f,w*.84f,.05f,.06f,Dark);
+            for(int i=-4;i<=4;i++)mesh.Box(w*i*.1f,h/3+.09f,d/2+.41f,.046f,.39f,.052f,Dark);
         }
         if(Dutch)
         {
@@ -235,7 +266,8 @@ internal sealed partial class Port
         {
             float u=j/18f;
             mesh.Box(0,3.1f+u*1.68f,4,3.55f*Sqrt(1-u*u),.103f,.07f,Dark);
-            mesh.Box(0,.16f+j*.29f,4.03f,5.34f,.036f,.04f,new("b9a667"));
+            foreach(int sign in new[]{-1,1})
+                mesh.Box(sign*2.21f,.16f+j*.29f,4.03f,.83f,.036f,.04f,new("b9a667"));
         }
         foreach(int sign in new[]{-1,1})
         {
@@ -248,6 +280,18 @@ internal sealed partial class Port
             mesh.At(Surface(0,j*2));
             mesh.Box(0,-.12f,0,2.76f,.33f,2.1f,Stone);
             mesh.Box(0,.2f,0,2.36f,.06f,2.08f,blueTile);
+        }
+        for(int i=-4;i<=4;i++)
+        foreach(int sign in new[]{-1,1})
+        {
+            if(i==0)continue;
+            mesh.At(Surface(sign*4.1f,i*2.28f),sign*PI/2);
+            mesh.Box(0,0,0,1.51f,.54f,.81f,Wood);
+            foreach(int end in new[]{-1,1})
+                mesh.Box(end*.7f,0,0,.06f,1.4f,.06f,Wood);
+            mesh.Box(0,1.38f,0,1.68f,.085f,1.37f,i%3==0?new("99432d"):new("e9c794"));
+            for(int k=-2;k<=2;k++)
+                mesh.Ring(new(k*.26f,.54f,0),.113f,.14f,.21f,new("cc8f41"),7);
         }
         Avenue(4,new(-3.8f,-12),new(-3.8f,13));
         Avenue(4,new(3.8f,-12),new(3.8f,13));
@@ -303,7 +347,7 @@ internal sealed partial class Port
                 Crossing(-17-.26f*z,z,5.43f,PI/2);
                 Crossing(21+.19f*z,z,5.37f,PI/2);
             }
-            for(int i=-3;i<=3;i++)Wharf(i*8,4.3f,19.64f+1.9f*Sin(.19f*i*8));
+            foreach(float x in new[]{-36,-29,-17,-9,1,10,18,31})Wharf(x,4.3f,19.54f+1.9f*Sin(.19f*x));
         }
         else if(Dutch)
         {
@@ -313,7 +357,7 @@ internal sealed partial class Port
             Reserve(8,-5,8,5);
             House(9,-5,0,5.8f,3.72f,true,true);
             Mill(-29,-17); Mill(-39,-9); Mill(27,-21);
-            for(int i=-3;i<=3;i++)Wharf(i*9+3,6.8f,14+.06f*(i*9+3));
+            foreach(float x in new[]{-34,-24,-11,4,11,21,31})Wharf(x,6.8f,14+.06f*x);
         }
         else if(Persian)Square();
         else RiverFort();
@@ -326,6 +370,7 @@ internal sealed partial class Port
         for(int col=-17;col<=17;col++)
         {
             float x=col*width+R(-.12f,.12f),z=row*depth+R(-.24f,.24f);
+            if(Lagoon)z+=.68f*Sin(x*.2f);
             if(!Flat){x+=.6f*Sin(row*.76f);z+=.67f*Cos(col*.68f);}
             if(Abs(x)>43 || z>20 || (site==CitySite.Surat && z>River(x)-10))continue;
             var p=new Vector2(x,z);
@@ -337,12 +382,12 @@ internal sealed partial class Port
                 continue;
             }
             float yaw=Flat?R(-.065f,.065f):R(-.18f,.18f);
-            if(Flat)Facade(x,z,width-.24f,depth-.84f,yaw);
+            if(Flat)Facade(x,z,width-R(.21f,.43f),depth-R(.79f,1.15f),yaw);
             else if(Persian)
             {
                 mesh.At(Surface(x,z),yaw);
-                float h=R(1.21f,2.38f);
-                Color clay=sandstone.Darkened(R(0,.25f));
+                float h=R(1.15f,2.85f);
+                Color clay=sandstone.Darkened(R(0,.33f));
                 mesh.Box(0,-.51f,0,2.64f,h+.51f,2.69f,clay,Plaster);
                 mesh.Box(0,h,0,2.72f,.14f,2.78f,clay);
                 for(int j=-1;j<=1;j+=2)
@@ -351,6 +396,10 @@ internal sealed partial class Port
                     mesh.Box(j*1.3f,h+.11f,0,.12f,.21f,2.57f,clay);
                 }
                 mesh.Box(0,0,1.36f,.62f,1.12f,.05f,Dark);
+                mesh.Box(0,1.15f,1.45f,.98f,.083f,.46f,Wood);
+                if(h>1.92f)foreach(int side in new[]{-1,1})
+                    mesh.Box(side*1.33f,1.04f,0,.045f,.52f,.37f,Dark);
+                if(Sin(x+z)>.37f)mesh.Box(.78f,h+.08f,-.79f,.69f,.71f,.73f,clay,Plaster);
                 for(int i=-1;i<=1;i+=2)mesh.Box(i*.86f,.62f,1.36f,.36f,.51f,.06f,Wood,Lamp);
                 if(R()<.34f)Cupola(0,h+.11f,0,.87f,clay);
             }
@@ -361,7 +410,19 @@ internal sealed partial class Port
         for(int i=0;i<640;i++)
         {
             float x=R(-68,68),z=R(-56,37);
+            if(z< -34 && (x< -20 || x>14) || z>26 && !Flat)continue;
             if(Available(new(x,z),1.45f,1.45f) && (!Persian || R()<.51f))Tree(x,z,R(.52f,1.41f));
+        }
+        for(int i=0;i<28;i++)
+        {
+            float x=R(-63,63),z=R(-55,-14);
+            if(Abs(x)<36 && z> -31)continue;
+            for(int j=0;j<22;j++)
+            {
+                var p=new Vector2(x+R(-5,5),z+R(-3,3));
+                if(Available(p,1,1) && !(p.Y< -34 && p.X is >-37 and <34))
+                    Tree(p.X,p.Y,R(.47f,1.25f));
+            }
         }
     }
 
