@@ -317,3 +317,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - `RivalPort.Apply`: yaptırımlı hatta Sakız kesintisi atlanır (çifte yaptırım yok). Yalnız siyaset karar yolu değişti.
 - Test: `PortRivalryShortageTests` 3/3 (yaptırım + güçlü Sakız, pakt + tahıl ruhsatı aynı hafta, yaptırım kalkınca dönüş).
+
+## POL-42 · Vali devrinde bekleyen kararlar
+
+- Yeni `TermEnd.cs`, `Petitions.HandOver`; `GovernanceSystem.Dismiss/FinishPeriod` devri miras öncesi bir kez çağırır. Ayrıntı `docs/politics/GOREV_DEVRI.md`.
+- Test: `TermEndTests` 3/3 (azil, 1700 + serbest oyun + azil tek miras, yeniden yükleme).

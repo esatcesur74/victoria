@@ -122,6 +122,14 @@ public sealed class Petitions
                  $"{Window} hafta içinde söz ver veya reddet.");
     }
 
+    // POL-42: open petitions pass to the successor at the end of a term, with no effect.
+    public int HandOver(SimState s)
+    {
+        var open = Items.Where(p => p.State == "open").ToList();
+        foreach (var p in open) p.State = TermEnd.HandedOver;
+        return open.Count;
+    }
+
     private void Close(SimState s, Petition p, string state)
     {
         p.State = state;
