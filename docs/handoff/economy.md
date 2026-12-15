@@ -169,3 +169,9 @@ Release filtresi JointWorkshop, Textile, WorkshopExit, BugHuntEvent, HouseBalanc
 src/Sim/Politics/TermCredit.cs src/Sim.Tests/ClaimPriorityTests.cs
 
 Debug filtresi ClaimPriority, Credit, FinanceStress, FinancingExposure, Payroll, HouseBalance, JointWorkshop. Kamu maaşı borcu için tam akçe rezerv ayrılır. Ücreti yalnız WagesSystem öder, sonra kalan hazineyle önce finansör, sonra kefil tahsil eder. 125 akçeden 100 ücret korunurken 25 alacak ödendi. Kayıt dönüşü ve kısmi borçta kefil ikinci kez ödeme yapmadı. Sıra oyun varsayımı. POL-36 mali tepki bağlantısı INT işidir. ECO-25 sırada.
+
+## ECO-25 · 30/30 geçti. Değer kaybı, ücretler ve ödenmiş yüklerin tek tahsilatı doğrulandı.
+
+src/Sim/Trade/TradeSystem.cs src/Sim.Tests/CurrencyExposureTests.cs
+
+Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger. Para değeri 0,8 iken yeni dış teklif 100'den 125'e, işçi ücreti 20'den 25'e çıktı. İmzalı 5750 akçelik senet aynı kaldı. Kur teklifi dış fiyatı değiştirmez, pahalı ithalatı ters yönde satışa çeviremez. Politika varsayımı ihracat sözleşmeleri nominaldir. ECO-26 sırada.

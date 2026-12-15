@@ -83,6 +83,16 @@ public sealed class TradeSystem : ISimSystem
         _ => r.CurrentPrices.GetValueOrDefault(id, r.Prices[id])
     };
 
+    // Foreign suppliers require settlement at today's silver content. Existing
+    // domestic bills and export contracts are nominal akçe, not revalued.
+    public static double ImportQuote(SimState s, TradeRoute r, string good)
+    {
+        if (!double.IsFinite(s.CurrencyValue) || s.CurrencyValue <= 0)
+            throw new InvalidOperationException("Geçersiz para değeri.");
+        var world = r.CurrentPrices[good] * Math.Pow(1 + r.Markup, r.Intermediaries.Length);
+        return world / s.CurrencyValue;
+    }
+
     private static void Dispatch(SimState s,TradeRoute r)
     {
         var capacity = EffectiveCapacity(s, r);
@@ -99,6 +109,12 @@ public sealed class TradeSystem : ISimSystem
             var bid = Quote(s, r, id);
             var landedPrice=bid*Math.Pow(1+r.Markup,r.Intermediaries.Length);
             var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
+            if (qty < 0 && s.CurrencyValue != 1)
+            {
+                landedPrice = ImportQuote(s, r, id);
+                // A costlier import may be cancelled but cannot create an export order.
+                qty = Math.Min(0, Volume(capacity, landedPrice, s.Market[id].Price, r.Freight, CustomsRate(s, r)));
+            }
             double mandatory=0;
             if (id == "cloth" && s.Cloth.Reserve(s, r) is > 0 and var reserved)
             {
@@ -159,7 +175,7 @@ public sealed class TradeSystem : ISimSystem
             }
             else if(qty<0)
             {
-                var price=r.CurrentPrices[id]*Math.Pow(1+r.Markup,r.Intermediaries.Length)*(1+r.Freight);
+                var price=ImportQuote(s, r, id)*(1+r.Freight);
                 var quantity=Math.Min(-qty,budget/price);var cost=(long)Math.Ceiling(quantity*price);
                 if(cost>owner.Cash||cost>budget)continue;
                 RevenueBook.Credit(owner, -quantity * price);
