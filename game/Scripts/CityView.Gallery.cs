@@ -13,6 +13,7 @@ public partial class CityView
     private readonly ShaderMaterial regionalAtmosphere = new();
     private static readonly string[] PlaceNames = ["İzmir","Venedik","Amsterdam","İsfahan","Surat"];
     private Node3D? model;
+    private readonly List<MeshInstance3D> visitingBoats=[];
     private CitySite viewed;
     private float range, bearing, elevation;
     private Vector3 pivot;
@@ -61,6 +62,7 @@ public partial class CityView
     private void ShowRegion(CitySite id)
     {
         if(viewed==id)return;
+        visitingBoats.Clear();
         if(model!=null){previewWorld.RemoveChild(model);model.QueueFree();model=null;}
         viewed=id;
         gallery.Visible=id!=CitySite.Izmir;
@@ -71,14 +73,14 @@ public partial class CityView
         model.AddChild((DirectionalLight3D)sun.Duplicate());
         var ground=(ShaderMaterial)land.Duplicate();
         var water=(ShaderMaterial)sea.Duplicate();
-        new Port().BuildRegion(id,model,ground,water,foliage);
+        new Port().BuildRegion(id,model,ground,water,foliage,visitingBoats);
         if(id!=CitySite.Isfahan)
             model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         regionalAtmosphere.SetShaderParameter("twilight",night?1f:0f);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Önizleme";
-        pivot=new(0,1,-3);
-        range=105;
+        pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
+        range=id==CitySite.Amsterdam?113:105;
         elevation=.65f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         PlaceCamera();

@@ -3,6 +3,9 @@ shader_type spatial;
 uniform float twilight : hint_range(0,1);
 uniform sampler2D bay : filter_linear, repeat_disable;
 uniform bool regional;
+uniform bool canals;
+uniform int boat_count;
+uniform vec4 moorings[12];
 varying vec3 world;
 
 void vertex() {
@@ -27,10 +30,11 @@ void fragment(){
     vec3 sea=mix(deep,vec3(.086,.35,.334),clamp(shallows,0.,1.));
     sea*=.62+.24*swell+.51*v;
     // Intermittent breakers reach beyond the rock apron on exposed headlands.
-    float exposure=smoothstep(13.,25.,abs(p.x-5.));
+    float exposure=regional ? 0. : smoothstep(13.,25.,abs(p.x-5.));
     float edge=depth-.38-1.16*exposure-.24*sin(t*1.38+p.x*.81)-.57*(v-.5);
     float lace=smoothstep(.37,.74,chop*.49+fleck*.32+wave*.19);
     float foam=exp(-abs(edge)*2.34)*lace*(.42+.65*exposure);
+    if(regional)foam*=canals?.06:.29;
     float sparkle=smoothstep(.68,.91,.65*v+.35*fleck);
     float path=exp(-abs(p.x+11.+p.y*.36)*.08);
     float lamps=0.;
@@ -63,14 +67,30 @@ void fragment(){
         water+=vec3(.058,.055,.045)*(ripple-.5);
         water+=vec3(.021,.019,.014)*(drift-.5);
         water+=vec3(.059,.060,.057)*smoothstep(.46,.80,clouds);
-        float shelf=exp(-depth*.72)*(.57+.55*shoal);
+        float shelf=exp(-depth*(canals?1.56:.72))*(.57+.55*shoal);
+        if(canals)water=mix(water,vec3(.078,.184,.173),.39);
         water=mix(water,vec3(.09,.375,.335),shelf);
         water+=vec3(.64,.62,.53)*foam;
         // A soft broken reflection from the cloud bank travelling over the bay.
         float haze=coastal_noise(air*8.+drift*.75)*.25+clouds*.75;
         water+=vec3(.067,.069,.079)*smoothstep(.63,.83,haze);
         water+=vec3(.18,.19,.15)*sparkle*exp(-depth*.48);
-        ALBEDO*=twilight;
+        float reflection=0.;
+        float rim=0.;
+        for(int i=0;i<boat_count;i++){
+            vec4 boat=moorings[i];
+            vec2 rel=(p-boat.xy)/boat.w;
+            if(dot(rel,rel)>3.25)continue;
+            vec2 axis=vec2(sin(boat.z),cos(boat.z));
+            vec2 q=vec2(dot(rel,axis),dot(rel,vec2(axis.y,-axis.x)));
+            float shell=length(q*vec2(1.,3.1))+(ripple-.5)*.22;
+            reflection+=1.-smoothstep(.68,1.58,shell);
+            rim+=exp(-abs(shell-1.04)*14.)*lace;
+        }
+        water*=1.-.41*min(1.,reflection);
+        water+=rim*vec3(.19,.22,.21);
+        ALBEDO=mix(water*.30,ALBEDO,twilight);
+        water*=.79;
         SPECULAR*=twilight;
         EMISSION=mix(EMISSION,water,day);
     }

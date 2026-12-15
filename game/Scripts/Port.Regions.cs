@@ -426,7 +426,8 @@ internal sealed partial class Port
         }
     }
 
-    public void BuildRegion(CitySite id,Node parent,ShaderMaterial land,ShaderMaterial water,Material leaf)
+    public void BuildRegion(CitySite id,Node parent,ShaderMaterial land,ShaderMaterial water,Material leaf,
+        List<MeshInstance3D> visitingBoats)
     {
         site=id;
         Landmarks();
@@ -449,17 +450,48 @@ internal sealed partial class Port
         }
         if(!Persian)
         {
-            var ship=Vessel(parent,land);
-            for(int i=-3;i<=3;i++)
+            var contacts=new Vector4[12];
+            int count=0;
+            void Moor(BoatKind kind,float x,float z,float angle,float size)
             {
-                float x=i*10+2;
-                float z=Flat?R(27,31):River(x)+1;
-                var boat=i==0?ship:new MeshInstance3D{Mesh=ship.Mesh,MaterialOverride=land};
-                if(i!=0)parent.AddChild(boat);
+                var boat=MakeBoat(parent,land,kind);
+                visitingBoats.Add(boat);
                 boat.Position=new(x,0,z);
-                boat.Scale=Vector3.One*R(.66f,1.13f);
-                boat.Rotation=new(0,R(.7f,1.65f),0);
+                boat.Scale=Vector3.One*size;
+                boat.Rotation=new(0,angle,0);
+                contacts[count++]=WaterContact(boat,kind);
             }
+            if(Lagoon)
+            {
+                Moor(BoatKind.Fluyt,17,29,.79f,.84f);
+                Moor(BoatKind.Lateen,-9,28,1.8f,1);
+                Moor(BoatKind.Lighter,1,26,1.18f,.92f);
+                Moor(BoatKind.Gondola,-12,Grand(-12),1.42f,.87f);
+                Moor(BoatKind.Gondola,4,Grand(4),1.03f,1);
+                Moor(BoatKind.Gondola,25,Grand(25),2.05f,.78f);
+                Moor(BoatKind.Gondola,19.1f,-10,.17f,.8f);
+            }
+            else if(Dutch)
+            {
+                Moor(BoatKind.Fluyt,-14,23,1.03f,.95f);
+                Moor(BoatKind.Fluyt,9,27,.36f,.74f);
+                Moor(BoatKind.Lateen,-31,22,1.71f,.98f);
+                Moor(BoatKind.Lighter,-2,4,.04f,.85f);
+                Moor(BoatKind.Lighter,15,-5,.01f,.92f);
+                Moor(BoatKind.Lighter,-16,-14,0,.74f);
+            }
+            else
+            {
+                Moor(BoatKind.Dhow,-26,River(-26)+2.5f,1.49f,.77f);
+                Moor(BoatKind.Lighter,-17,River(-17)-1,1.65f,.84f);
+                Moor(BoatKind.Dhow,-4,River(-4)+2,1.14f,1.03f);
+                Moor(BoatKind.Lateen,9,River(9)+3,1.23f,.74f);
+                Moor(BoatKind.Lighter,19,River(19),.41f,.82f);
+                Moor(BoatKind.Dhow,32,River(32),1.93f,.85f);
+            }
+            water.SetShaderParameter("moorings",contacts);
+            water.SetShaderParameter("boat_count",count);
+            water.SetShaderParameter("canals",Flat);
         }
         mesh.Finish(parent,land,id.ToString());
         leaves.Finish(parent,leaf,"Trees");

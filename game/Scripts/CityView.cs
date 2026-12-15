@@ -70,15 +70,20 @@ public partial class CityView : Control
                 LightEnergy=2.6f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
-        var vessel=Port.Vessel(world,land);
-        foreach(var (x,z,angle) in new[]{(-7,14,.8f),(6,20,-.3f),(24,22,.83f),(-20,24,1.1f),(34,31,1.6f)})
+        BoatKind[] fleet=[BoatKind.Lighter,BoatKind.Lateen,BoatKind.Dhow,BoatKind.Fluyt,BoatKind.Lateen];
+        var contacts=new Vector4[12];
+        foreach(var (x,z,angle) in new[]{(-7,14,.8f),(6,20,-.3f),(25,26,.83f),(-20,24,1.1f),(34,31,1.6f)})
         {
-            var ship=boats.Count==0?vessel:new MeshInstance3D{Mesh=vessel.Mesh,MaterialOverride=land};
-            if(ship!=vessel)world.AddChild(ship);
+            var kind=fleet[boats.Count];
+            var ship=Port.MakeBoat(world,land,kind);
+            ship.Position=new(x,0,z);
             ship.Rotation=new(0,angle,0);
-            ship.Scale=Vector3.One*new[]{.77f,.66f,.89f,1.05f,.74f}[boats.Count];
+            ship.Scale=Vector3.One*new[]{.77f,.77f,.86f,.90f,.74f}[boats.Count];
+            contacts[boats.Count]=Port.WaterContact(ship,kind);
             boats.Add((ship,new(x,0,z)));
         }
+        sea.SetShaderParameter("moorings",contacts);
+        sea.SetShaderParameter("boat_count",boats.Count);
         Lighting();
         ResetView();
         Sync();
@@ -140,6 +145,16 @@ public partial class CityView : Control
     public override void _Process(double delta)
     {
         clock+=(float)delta;
+        if(gallery.Visible)
+        {
+            for(int i=0;i<visitingBoats.Count;i++)
+            {
+                var vessel=visitingBoats[i];
+                var wave=Mathf.Sin(clock*1.18f+i*1.73f);
+                vessel.Position=new(vessel.Position.X,.032f*wave,vessel.Position.Z);
+                vessel.Rotation=new(.009f*wave,vessel.Rotation.Y,.021f*Mathf.Cos(clock+i));
+            }
+        }
         for(int i=0;i<boats.Count;i++)
         {
             var (ship,origin)=boats[i];
