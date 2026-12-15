@@ -22,6 +22,7 @@ public static class PoliticalLayer
         s.Sakiz = new();
         s.Pledge = new();
         s.Fiscal = new();
+        s.Labour = new();
     }
 
     public static bool Enabled(SimState s) =>
