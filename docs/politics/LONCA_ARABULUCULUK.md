@@ -9,7 +9,7 @@ Yerel zümreleri olan bir şehirde loncalar ile tüccarların memnuniyeti 12 pua
 | kadi — kadı hakemliği | +3 | +3 | 78 hafta | 200 akçe |
 | yanıtsız | −4 | −4 | 26 hafta | – |
 
-Etki yerel zümre hedefine tek terim olarak eklenir (`LocalEstates.Step`). Taraflardan birinin memnuniyeti 25'in altına inerse uzlaşma erken bozulur. Bir anlaşmazlık bitince şehirde 52 hafta yenisi açılmaz.
+Etki yerel zümre hedefine tek terim olarak eklenir (`LocalEstates.Step`). Taraflardan birinin memnuniyeti 25'in altına inerse uzlaşma erken bozulur. Bir anlaşmazlık bitince şehirde 104 hafta yenisi açılmaz (POL-38 sonrası kullanıcı kararıyla 52 → 104).
 
 Ölçüm (20 hafta sonra yerel destek hedefi): Bursa'da (tüccar ağırlığı .45, lonca .35) ortaklık en yüksek desteği verir; Selanik'te (lonca .30, tüccar .10) narh. Kadı her iki şehirde dengeli ama pahalı ve uzun.
 

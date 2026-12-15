@@ -305,3 +305,4 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Sonuç ve bulgular `docs/politics/DENGE_POL38.md`. Krizler belirgin düştü; arabuluculuk çok sık (öneri: bekleme 104 hafta, karar bekliyor); kalan aziller hazine erimesine bağlı (ECO).
 - Test: `LegacyTests.EachStrategyAnswersTheNewDecisionsItsOwnWay`, `StewardDecisionTests.AKeptRepresentativeGetsOnlyOneSecondChance`. Tam takım 527/527. Devam kontrolleri aynı.
 - POL-27–38 tamam. Açık: INT-17, ECO fiyat çarpanı, ECO hazine erimesi/dokuma hasılatı, INT mali defter bağlantısı (POL-36).
+- Kullanıcı kararı: arabuluculuk bekleme süresi 52 → 104 hafta (`GuildMediation.Cooldown`). Bölgesel 4/5 geçer; t1 hazine 8 927, t4 717 963. Tam takım 527/527.

@@ -16,7 +16,7 @@ Kayıt tutarlılığı: 1650'de kaydedip sürdürme, düz ve liman stratejisinde
 ## Bulgular
 
 1. **Kriz sayısı belirgin düştü** (lonca 14 → 1, iaşe 14 → 4): arabuluculuk ve kurumlar yerel memnuniyeti yükseltiyor. Hedeflenen etki.
-2. **Arabuluculuk çok sık açılıyor.** Lonca–tüccar farkı neredeyse hep 12'nin üstünde; şehir başına ~2 yılda bir aynı karar. Oyuncu için tekrar eden iş. Öneri (karar bekliyor): bekleme süresi 52 → 104 hafta ya da eşik 12 → 15. Bölgesel sonuçları değiştireceği için ayrı görev.
+2. **Arabuluculuk çok sık açılıyor.** Lonca–tüccar farkı neredeyse hep 12'nin üstünde; şehir başına ~2 yılda bir aynı karar. Oyuncu için tekrar eden iş. Kullanıcı kararıyla bekleme süresi 52 → 104 hafta yapıldı. Bölgesel: tohum 1 hazine 45 485 → 8 927, tohum 4 1 445 820 → 717 963 (dokuma duyarlılığı), 4/5 geçer korunur.
 3. **Temsilci tutma döngüsü düzeltildi.** İlk ölçümde iaşe botu aynı başarısız temsilciyi yılda bir tutuyordu (tek koşuda 51 kez, her biri itibar −6). Artık tutulan temsilci yalnız bir dönem şans alır; ikinci başarısızlıkta eski ceza hemen uygulanır (`Stewardship.KeptTerm`).
 4. **Bot temsilci için gereksiz para harcıyordu.** İtibar 100'deyken ödül işe yaramıyor; bot artık itibar 80'in altındayken atıyor. Ayrıştırma koşusunda lonca tohum 2'nin azlini tek başına bu harcama belirliyordu.
 5. **Kalan azillerin kaynağı hazine erimesi.** Lonca ve iaşe azilleri 1688–1699 arası, hazine 2 600 akçe civarındayken kamu borcu ve üç yıllık değerlendirmeyle geliyor. Hiçbir yeni karar tek başına sebep değil; 1630 sonrası bölgesel hazine erimesi (ECO açık sorusu, POL-27) ile birleşiyor.

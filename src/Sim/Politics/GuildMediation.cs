@@ -28,7 +28,7 @@ public static class GuildMediation
     ];
 
     public const double Gap = 12, BreakBelow = 25;
-    public const int Window = 8, Cooldown = 52, LapsePenalty = -4, LapseWeeks = 26;
+    public const int Window = 8, Cooldown = 104, LapsePenalty = -4, LapseWeeks = 26;
 
     public static Option Get(string id) => Options.FirstOrDefault(o => o.Id == id) ?? throw new InvalidOperationException("Geçersiz uzlaşma.");
 
