@@ -306,3 +306,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Test: `LegacyTests.EachStrategyAnswersTheNewDecisionsItsOwnWay`, `StewardDecisionTests.AKeptRepresentativeGetsOnlyOneSecondChance`. Tam takım 527/527. Devam kontrolleri aynı.
 - POL-27–38 tamam. Açık: INT-17, ECO fiyat çarpanı, ECO hazine erimesi/dokuma hasılatı, INT mali defter bağlantısı (POL-36).
 - Kullanıcı kararı: arabuluculuk bekleme süresi 52 → 104 hafta (`GuildMediation.Cooldown`). Bölgesel 4/5 geçer; t1 hazine 8 927, t4 717 963. Tam takım 527/527.
+
+## POL-40 · Mali tepki sözleşmesi
+
+- `FiscalReactions.cs`: `FiscalEvent.Collected` (varsayılan 0), yeni aşamalar `partial` ve `written_off`, `Closed` kümesi. Kısmi tahsilat −2/−4, kesin kayıp −8 (52 hafta) ve önceki tepkileri değiştirir.
+- Test: `FiscalStageTests` 4/4; POL-36 testleri aynı. Örnek girişler `docs/politics/MALI_KRIZ_TEPKI.md`.
+- **INT:** `TermCredit` ve ekonomi dosyaları bilinçli olarak değiştirilmedi; bağlantı noktaları POL-36 notunda.
