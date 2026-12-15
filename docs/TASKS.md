@@ -16,6 +16,8 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 
 **Ortak dosyalar** · `SimState.cs`, `CommandHandler.cs`, `TickRunner.cs`, kayıt ve içerik şemaları, Godot bağlantıları ve proje dosyalarını INT sorumlusu koordine eder. Devir notunda dosya, beklenen sözleşme ve bağlı görevleri belirt. ECO ve POL birbirinin hesaplarını çoğaltmaz. Ortak dala görev kaydı dışında yalnız entegrasyon sorumlusu kod taşır.
 
+**15 Aralık devri** · Ekonomi ECO-26 ile devam eder, ardından ECO-34 ve ECO-33 bulgularını inceler. Siyaset POL-39 karşılaştırması ve POL-40–48 üzerinde çalışır. ECO-35 ile POL-40 paralel ilerler. Ortak dosyalardaki bağlantıları entegrasyon sorumlusu INT-18 ve INT-19 ile yapar. Kalıcı birleştirme tam testten sonra INT-01 üzerinden kaydedilir.
+
 ## Ekonomi, üretim ve finans
 
 | Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
@@ -52,6 +54,9 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-30 | Açık | Rakip ekonomi yönetimi | Farklı şehirlerin bütçe, üretim ve ticaret tercihlerini yerel bilgiyle belirle. Aynı tohumla aynı kararı üret. | — | — |
 | ECO-31 | Açık | Otomasyon ve istisnalar | Rutin sipariş ve ödemelere limit ile durdurma koşulu ekle. Krizde manuel karar önceliğini sına. | — | — |
 | ECO-32 | Açık | Ekonomi dayanıklılığı | En az 20 tohumda kıtlık, fiyat sınırları, iflas, gelir dağılımı ve tek baskın stratejiyi raporla. | — | — |
+| ECO-33 | Açık | Dokuma gelirinin dengesi | POL-27 tohum 4 için 3444 ve 4364. haftadaki yatırım koşullarıyla maliyet, ücret, satış ve lonca gelirini ayır. 300 taban fiyatı değiştirmeden en az iki alternatif senaryoyu karşılaştır. | — | — |
+| ECO-34 | Açık | Hazine erimesi | POL-38 azil koşularında nakdin ilk düştüğü haftayı ve en büyük üç gideri bul. ECO-26 defteriyle beş tohumda önce ve sonra raporu çıkar. | — | — |
+| ECO-35 | Açık | Mali olay kimlikleri | Her imzalı senede tekrarlanabilir kalıcı kimlik ver. Gecikme ve kefil ödemesi için iki ayrı kayıt üret. POL-40 ile aynı örnekte kayıt yükleme ve kısmi tahsilatı sına. | — | — |
 
 ## Siyaset, yönetim ve diplomasi
 
@@ -95,18 +100,22 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-36 | Dalda | Mali krizde siyasi tepki | Ödeme gecikmesi ve kefil kaybına zümre tepkisi için salt okunur olay girdisi ve örnek testler hazırla. Aynı borç için mükerrer tepkiyi engelle. Gerçek defter bağlantısını INT devrine yaz. | d9df0f24dfb3 | FiscalEvent salt okunur girdi, borç başına tek tepki; defter bağlantısı devir notunda INT için; FiscalReactionTests 5/5 |
 | POL-37 | Dalda | Kurumlara yerel itiraz | Yeni kurum açılışında çıkar kaybeden zümreyi belirle. Müzakere ve ertelemenin süre ve destek farkını, kurum açılmadan etki oluşmadığını doğrula. | 8f3ce91ea690 | Kaybeden zümre itirazı, müzakere 8 hf/erteleme 26 hf, açılış öncesi etki yok; InstitutionObjectionTests 4/4 |
 | POL-38 | Dalda | Yeni siyasi katmanların dengesi | POL-28 koşularını yeni kararlarla tekrarla. Beş tohum için kriz sayısı, tekrarlanan seçenekler, gelir, azil ve kayıt tutarlılığı farklarını paylaş. Tarihsel dayanakla oyun varsayımını ayır. | de5d50c19e64 | Decide botu, 5 tohum karşılaştırma docs/politics/DENGE_POL38.md; kriz düştü, arabuluculuk sık, aziller hazine erimesine bağlı; 527/527 |
-| POL-39 | Açık | Arabuluculuk sıklığı | POL-38 raporundaki sık tekrarı mevcut süre ve 104 hafta ile beş tohumda karşılaştır. Kriz ve karar sıklığını paylaş. Sonuç ölçülmeden varsayılanı değiştirme. | — | — |
+| POL-39 | Açık | Arabuluculuk sıklığı | f47073e ile seçilmiş 104 haftayı koru. Eski 52 hafta ve 104 haftayı beş tohumda karşılaştır. Kriz ve karar sıklığını paylaş. | — | — |
 | POL-40 | Açık | Mali tepki sözleşmesi | POL-36 olaylarını aynı borç kimliğiyle iki ayrı aşamada sına. Kısmi tahsilatı kesin kayıptan ayır. Gerçek bağlantı için örnek girişleri yaz. TermCredit ve ekonomi dosyalarını INT için bırak. | — | — |
 | POL-41 | Açık | Liman rekabeti ve kıtlık | Sakız paktıyla Venedik tahıl talebinin aynı haftada kesiştiği senaryoyu sınayıp çifte yaptırımı önle. Sadece siyaset dalındaki karar yollarını düzenle. | — | — |
 | POL-42 | Açık | Vali devrinde bekleyen kararlar | Azil ve 1700 sonrasında açık dilekçe ve taahhütlerin tek kez kapandığını sına. Serbest oyuna devamda aynı miras iki kez verilmesin. | — | — |
 | POL-43 | Açık | Yerel temsil ve göç | Nüfus kazanan ve kaybeden şehirlerde temsilci hesabının tutarlılığını, göç yokken tarafsızlığı ve tekrar yüklemeyi doğrula. Nüfus hesaplarını değiştirme. | — | — |
 | POL-44 | Açık | Siyasi regresyon raporu | POL-39–43 ile beş tohumdaki azil, kriz ve arabuluculuk sayılarını POL-38 ile karşılaştır. INT için her sorunu dosya ve test adıyla sırala. Ekonomi kodunu birleştirme. | — | — |
+| POL-45 | Açık | Venedik teslim zamanı | Geciken tahılda senatonun sevkiyat yerine gerçek teslim haftasına tepki vermesini sınayan örnek hazırla. Piyasa kodunu değiştirme. Bağlantı INT-18 içinde. | — | — |
+| POL-46 | Açık | Zümre ve meslek hareketi | Aynı mahalle içindeki çırak mezuniyetiyle dış göçün desteğe etkisini ayır. Yeni işçinin nüfusu iki kez artırmadığını siyasi testte doğrula. | — | — |
+| POL-47 | Açık | Borç sonrası güven | POL-40 sonrasında kısmen ve tamamen kapanan borçta güvenin toparlanmasını ayrı ölç. Kefilin ödediği tutarı kesin zarar sayma. Aynı olay ikinci kez ödül vermesin. | — | — |
+| POL-48 | Açık | Siyasi karar yükü | POL-44 raporunda on yıldaki karar ve tekrar sayılarını beş tohumda karşılaştır. 10–35 saat hedefine göre seyrek ve yoğun dönemleri işaretle, bot süresini insan süresi olarak kullanma. | — | — |
 
 ## Ortak altyapı ve entegrasyon
 
 | Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
 |---|---|---|---|---|---|
-| INT-01 | Kısmi | İlk entegrasyon | İki dalın güncel farklarını incele. Temiz birleşik testleri ve ortak dala alınan sürümü ayrı kaydet. | 8c9ca2c | 4662ddd ve 7d9aeef geçici birleşiminde 393 test geçti. Kalıcı birleştirme açık. |
+| INT-01 | Kısmi | İlk entegrasyon | İki dalın güncel farklarını incele. Temiz birleşik testleri ve ortak dala alınan sürümü ayrı kaydet. | 8c9ca2c | f0f16a7 ekonomi 435/435. f47073e ile geçici birleşimde INT-18 düzeltmeleri sonrası seçili 93/93. Tam birleşim ve kalıcı aktarım açık. |
 | INT-02 | Açık | Ülke ve şehir kimliği | Sabit İzmir varsayımlarını envanterle. Yönetim, bölge ve dış pazar kimliklerini doğrula. | — | — |
 | INT-03 | Açık | Hukuk ve yetki sözleşmesi | POL-04 ile ECO-10 için yönetim değiştiğinde yetkileri yenile, yerel kaynakları koru. | — | — |
 | INT-04 | Açık | Ortak olay ve komut sırası | Çakışan karar, süre sonu ve olayları bir kez uygula. Duraklatma ve yeniden yüklemede sıra aynı kalsın. | — | — |
@@ -123,6 +132,8 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-15 | Açık | Sürekli doğrulama | Kısa senaryoları, kayıt devamını ve uzun koşu raporlarını CI'da tekrarla. Başarısız tohumları sakla. | — | — |
 | INT-16 | Açık | Sürüm adayı | Temiz kurulumdan derle, veri dosyaları, kayıt yolları, çevrimdışı açılış ve ilk 10 yılı doğrula. | — | — |
 | INT-17 | Açık | Başlangıç şehri seçimi | Oyuncu yeni oyunda İzmir, Bursa, Selanik veya İstanbul'u seçebilsin. `data/cities/<şehir>_1600`, `SimState.Create` şehir parametresi ve yeni oyun menüsünü bağla. İzmir'e özel sistemlerin başka şehirde kapalı kaldığını, odak ağacının (POL-21) şehre göre yüklendiğini ve eski kayıtların İzmir olarak açıldığını sına. INT-02 ve INT-09'a bağlı. | — | — |
+| INT-18 | Açık | Liman ve şehir bağlantıları | CityEconomy.EnsureCities döngüsünde siyasi zümreleri her yeni şehir için bir kez kur. AmsterdamMarket.PolicyFactor alanı tek kalsın, LastReceived korunsun. POL-45 teslim zamanını doğrula. | — | — |
+| INT-19 | Açık | Mali tepki entegrasyonu | ECO-35 ile POL-40 olaylarını bağla. Tek borçta çalışan, finansör ve kefil sırasını, siyasi cezanın tek uygulanmasını ve kayıt devamını doğrula. | — | — |
 
 ## Oynanış ölçümü ve yayın
 
