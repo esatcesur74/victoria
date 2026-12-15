@@ -55,7 +55,7 @@ internal sealed partial class Port
 
     private void House(float x,float z,float yaw,float w,float d,bool tall,bool store=false)
     {
-        mesh.At(Ground(x,z),yaw);
+        mesh.At(Surface(x,z),yaw);
         var h=store?R(1.73f,2.12f):tall?R(1.59f,2.03f):R(.96f,1.24f);
         var tint=Tints[random.Next(Tints.Length)].Darkened(R(.0f,.08f));
         bool timber=tall && !store && Sin(x*37.8f+z*8.2f)>.15f;
@@ -138,7 +138,7 @@ internal sealed partial class Port
 
     private void Mosque(float x,float z)
     {
-        mesh.At(Ground(x,z),-.22f);
+        mesh.At(Surface(x,z),-.22f);
         var lead=new Color("637676");
         mesh.Box(0,-.9f,.5f,6,1.18f,6,Stone,Masonry);
         mesh.Box(0,.27f,0,4.5f,2.85f,4.5f,White,Masonry);
@@ -226,12 +226,12 @@ internal sealed partial class Port
 
     private void Tree(float x,float z,float scale)
     {
-        mesh.At(Ground(x,z),R(0,Tau));
+        mesh.At(Surface(x,z),R(0,Tau));
         mesh.Box(0,-.18f,0,.13f,1.43f*scale,.13f,Wood);
         bool cypress=R()<.26f;
         int cell=cypress?3:random.Next(3);
         var tint=White.Darkened(R(.03f,.24f));
-        leaves.At(Ground(x,z),R(0,Tau));
+        leaves.At(Surface(x,z),R(0,Tau));
         for(int j=0;j<9;j++)
         {
             var dir=Vector3.Right.Rotated(Vector3.Up,j*2.4f);
@@ -249,9 +249,9 @@ internal sealed partial class Port
         }
     }
 
-    private void Wharf(float x, float len)
+    private void Wharf(float x, float len,float? start=null,float yaw=0)
     {
-        mesh.At(new(x,.734f,Shore(x)-1.25f));
+        mesh.At(new(x,.734f,start ?? Shore(x)-1.25f),yaw);
         float width=R(1.18f,1.84f);
         mesh.Box(-width*.46f,.1f,len-.45f,.074f,1.08f,.074f,Dark);
         mesh.Box(-width*.46f,1.04f,len-.45f,.19f,.22f,.19f,Wood,Lamp);
@@ -465,7 +465,7 @@ internal sealed partial class Port
             float z=Mathf.Lerp(high,low,v)+.63f*Sin(2.6f*u+kind)+.61f*(u-.5f);
             if(right is <=-20 and >-21)x=Mathf.Lerp(x,Stream(z)-.78f,u*u*u);
             if(left is >-19 and <-18)x=Mathf.Lerp(x,Stream(z)+.78f,Pow(1-u,3));
-            return Ground(x,z)+Vector3.Up*.115f;
+            return Surface(x,z)+Vector3.Up*.115f;
         }
         for(int k=0;k<rows;k++)
         {

@@ -1,6 +1,8 @@
 shader_type spatial;
 #include "coast.gdshaderinc"
 uniform float twilight : hint_range(0,1);
+uniform sampler2D bay : filter_linear, repeat_disable;
+uniform bool regional;
 varying vec3 world;
 
 void vertex() {
@@ -18,7 +20,8 @@ void fragment(){
     float fleck=coastal_noise(wind*vec2(5.,13.)+vec2(t*.35,t*1.12));
     float v=.54*wave+.32*chop+.14*fleck;
     float shoal=coastal_noise(p*.58)+.38*coastal_noise(p*2.7);
-    float depth=max(0.,p.y-shoreline(p.x)+(shoal-.69)*1.3);
+    float distance_inland=regional ? (texture(bay,p/256.+.5).r-.5)*32. : shoreline(p.x)-p.y;
+    float depth=max(0.,-distance_inland+(shoal-.69)*1.3);
     float shallows=exp(-depth*.50)*(.68+.57*shoal);
     vec3 deep=mix(vec3(.079,.134,.162),vec3(.104,.179,.212),sun);
     vec3 sea=mix(deep,vec3(.086,.35,.334),clamp(shallows,0.,1.));

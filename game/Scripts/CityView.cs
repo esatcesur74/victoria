@@ -79,6 +79,7 @@ public partial class CityView : Control
         Lighting();
         ResetView();
         Sync();
+        InstallGallery();
     }
 
     public void Sync()

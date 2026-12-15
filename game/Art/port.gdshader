@@ -3,6 +3,8 @@ render_mode cull_disabled, diffuse_burley;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D paths : filter_linear_mipmap, repeat_disable;
 uniform float path_span;
+uniform bool regional;
+uniform vec3 city_tint=vec3(1.);
 uniform vec2 gardens[8];
 varying vec3 world;
 varying float slope;
@@ -74,9 +76,10 @@ void fragment(){
             garden_distance=min(garden_distance,dot(delta,delta));
         }
         street*=smoothstep(.84,4.8,garden_distance+wear*.75);
+        if(regional) street=0.;
         float sand=1.-smoothstep(.08,.98,world.y+wear*.63);
         vec3 stones=tile(vec2(.5),UV/2.7)*vec3(.66,.67,.73);
-        tint*=mix(greenery,stones,street);
+        tint*=mix(greenery*city_tint,stones,street);
         tint=mix(tint,base*vec3(1.29,1.14,.94),sand);
         float rocks=smoothstep(.09,.31,slope)*smoothstep(22.,32.,abs(world.x));
         vec3 outcrop=tile(vec2(.5),vec2(world.x+world.z,world.y)/3.);

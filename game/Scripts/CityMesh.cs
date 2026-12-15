@@ -43,14 +43,15 @@ internal sealed class CityMesh
     }
 
     // The heights are continuous between cells, including the steep headlands.
-    public void TerrainCell(float x,float z,float step)
+    public void TerrainCell(float x,float z,float step,Func<float,float,float>? sample=null)
     {
+        sample ??= Port.Height;
         int start=positions.Count;
         void Corner(float u,float v)
         {
-            var point=Port.Ground(u,v);
-            float dx=Port.Height(u-.25f,v)-Port.Height(u+.25f,v);
-            float dz=Port.Height(u,v-.25f)-Port.Height(u,v+.25f);
+            var point=new Vector3(u,sample(u,v),v);
+            float dx=sample(u-.25f,v)-sample(u+.25f,v);
+            float dz=sample(u,v-.25f)-sample(u,v+.25f);
             var normal=new Vector3(dx,.5f,dz).Normalized();
             Vertex(point,normal,new(u,v),Colors.White,Grass);
         }
