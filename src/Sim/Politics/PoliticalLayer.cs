@@ -24,6 +24,8 @@ public static class PoliticalLayer
         s.Fiscal = new();
         s.Labour = new();
         s.War = new();
+        s.Governor = new();
+        s.Modifiers.RemoveAll(m => m.Id.StartsWith("governor:"));
     }
 
     public static bool Enabled(SimState s) =>

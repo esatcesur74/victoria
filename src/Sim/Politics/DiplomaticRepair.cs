@@ -40,17 +40,18 @@ public static class DiplomaticRepair
     {
         if (s.GameOver || !s.Features.Politics) return "Diplomasi kapalı.";
         if (Open(s, partner) is not { } r || s.Week >= r.Deadline) return "Açık bir onarım teklifi yok.";
-        return s.Treasury < Cost ? "Nişane için hazine yetersiz." : null;
+        return s.Treasury < s.Governor.Price(Cost) ? "Nişane için hazine yetersiz." : null;
     }
 
     public static void Accept(SimState s, string partner)
     {
         if (Blocker(s, partner) is string reason) throw new InvalidOperationException(reason);
         var r = Open(s, partner)!;
-        s.Treasury -= Cost;
+        var cost = s.Governor.Price(Cost);
+        s.Treasury -= cost;
         r.State = "accepted";
         r.Accepted = s.Week;
-        s.Notify($"{partner} için {Cost} akçe nişane gönderildi. Nüfuz her çeyrek +{Step} geri gelecek.");
+        s.Notify($"{partner} için {cost} akçe nişane gönderildi. Nüfuz her çeyrek +{Step} geri gelecek.");
     }
 
     // Weekly, inside Diplomacy.Step. Each installment lands once, keyed by its due week.

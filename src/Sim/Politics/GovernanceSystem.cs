@@ -24,6 +24,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Fiscal.Expire(s.Week + 1);
         s.Labour.Expire(s.Week + 1);
         s.War.Step(s);
+        s.Governor.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

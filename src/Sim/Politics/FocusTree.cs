@@ -190,7 +190,7 @@ public sealed class FocusTree
         var shift = Shifts.GetValueOrDefault(f.Id);
         if (s.Year < f.FromYear + shift) return $"{f.FromYear + shift} yılından önce açılmaz.";
         if (f.ToYear > 0 && s.Year > f.ToYear + shift) return $"Bu odağın dönemi {f.ToYear + shift} yılında kapandı.";
-        if (s.Treasury < f.Cost) return $"Hazine yetersiz: {f.Cost} akçe gerekir.";
+        if (s.Treasury < s.Governor.Price(f.Cost)) return $"Hazine yetersiz: {s.Governor.Price(f.Cost)} akçe gerekir.";
         return null;
     }
 
@@ -198,9 +198,10 @@ public sealed class FocusTree
     {
         var f = Get(id);
         if (Blocker(s, f) is { } reason) throw new InvalidOperationException(reason);
-        s.Treasury -= f.Cost;
-        Active = f.Id; StartWeek = s.Week; DoneWeek = s.Week + f.Weeks;
-        s.Notify($"Vali Gündemi: {f.Title} başladı ({f.Weeks} hafta).");
+        s.Treasury -= s.Governor.Price(f.Cost);
+        var weeks = s.Governor.AgendaWeeks(f.Weeks);
+        Active = f.Id; StartWeek = s.Week; DoneWeek = s.Week + weeks;
+        s.Notify($"Vali Gündemi: {f.Title} başladı ({weeks} hafta).");
     }
 
     // Drops the running focus. The fee is not returned and the agenda waits a quarter.

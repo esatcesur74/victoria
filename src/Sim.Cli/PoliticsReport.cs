@@ -89,6 +89,14 @@ public static class PoliticsReport
     // The plain "active" player (no branch) uses the neutral choices.
     public static void Decide(SimState s, string? branch, IReadOnlySet<string>? skip = null)
     {
+        if (On(skip, "governor") && s.Governor.Enabled && !s.Governor.Locked && s.Week < Governor.SetupWeeks)
+        {
+            var (background, traits) = Character(branch);
+            CommandHandler.Execute(s, new("governor", "background", Choice: background));
+            CommandHandler.Execute(s, new("governor", "faith", Choice: branch == "liman" ? "muhtedi_rum" : "sunni"));
+            foreach (var t in traits) CommandHandler.Execute(s, new("governor", "add", Choice: t));
+            CommandHandler.Execute(s, new("governor", "confirm", Choice: ""));
+        }
         var pledge = branch switch { "liman" => "trade", "iase" => "bread", "lonca" => "guild_rate", _ => "pay" };
         if (On(skip, "pledge") && s.Pledge.Enabled && s.Pledge.Id is null && s.Pledge.Blocker(s, pledge) == null) CommandHandler.Execute(s, new("pledge", "", Choice: pledge));
 
@@ -129,6 +137,15 @@ public static class PoliticsReport
         if (On(skip, "pact") && s.Sakiz.PactBlocker(s, "sign") == null && s.Sakiz.Rivalry < 1 - RivalPort.Band * 1.5 && s.Treasury >= RivalPort.PactCost + AgendaReserve)
             CommandHandler.Execute(s, new("sakiz_pact", "", Choice: "sign"));
     }
+
+    // Each strategy's governor (3 points).
+    public static (string Background, string[] Traits) Character(string? branch) => branch switch
+    {
+        "liman" => ("tuccar_ailesi", ["diplomat", "tuccar_dostu"]),
+        "iase" => ("sipahi", ["halk_adami", "hesapli"]),
+        "lonca" => ("medrese", ["halk_adami", "isbilir"]),
+        _ => ("enderun", ["comert", "hesapli"]),
+    };
 
     // A representative's reward is reputation; at a full record it only costs money.
     public const double StewardBelow = 80;
@@ -186,7 +203,7 @@ public static class PoliticsReport
     public static readonly HashSet<string> Political =
     [
         "pledge", "appoint_steward", "steward_decision", "guild_mediation", "institution_objection", "city_institution",
-        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron", "war_event",
+        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron", "war_event", "governor",
     ];
 
     // One line per decade: decisions, and how many repeat the previous decision of the same type.

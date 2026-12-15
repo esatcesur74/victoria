@@ -360,3 +360,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - Yeni `WarYears.cs` (`SimState.War`, yeni oyunda İzmir için açık), `war_event` komutu, `EstateSystem` hedefine tek terim, `GovernanceSystem` adımı, `PoliticalLayer` kapatır, `TermEnd` devreder. Bot (`Decide`) stratejiye göre yanıtlar; `war_event` karar yükü sayımına eklendi.
 - Test: `WarYearsTests` 7/7, tam takım 557/557. Ölçüm ve tarih/varsayım ayrımı `docs/politics/GIRIT_SAVASI.md`: 1645–1669 karar yükü 7–13 → 14–22 / on yıl; bölgesel 4/5 korunur; pasif oyuncuda bir azil.
+
+## Vali karakteri ve din (2026-12-15, panoda satırı yok)
+
+- Ne: oyun başında vali oluşturma. Köken, 3 puanlık özellik, en çok 1 kusur, oyunda kazanılan sıfatlar, din. Din ülke kabulüne (Osmanlı: devlet/zimmî/müstemin/sapkın) ve şehrin nüfus payına bağlı. Mühtedi vali doğduğu cemaatin cizyesini ×1.10 toplar.
+- Dosyalar: `src/Sim/Politics/Governor.cs`, `src/Sim/Politics/Religion.cs`, testler `GovernorTests.cs`, `ReligionTests.cs`. Belge: [KARAKTER.md](../politics/KARAKTER.md), Codex ve arayüz için komut ve katalog tabloları içerir.
+- Ortak dosyalara tek satırlık bağlantılar: `SimState.Governor`, `CommandHandler` `governor` komutu, `TaxSystem` cizye çarpanı, `EstateSystem` görüş terimi, `Diplomacy.Standing`.
+- Testler: tam paket 569/569. Bölgesel koşu değişmedi (4/5, t1 5,887, t4 695,145). Siyaset raporu: devam kontrolleri aynı. Azil: on 1/5, active 1/5, liman 1/5, iaşe 3/5, lonca 3/5; iaşe ve lonca azilleri 1689–1699 arası, hazine sıfıra yakın (ECO hazine erimesi).
+- Sıradaki: arayüzde karakter ekranı bu kataloğa bağlanmalı (INT/UI). Başka ülke tablosu (ör. Venedik) eklenirse `Religion.Countries` genişletilir.

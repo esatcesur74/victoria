@@ -49,7 +49,7 @@ public sealed class Stewardship
     };
 
     private bool Renewal(SimState s, string patron) => patron == RenewalPatron && s.Week < RenewalUntil;
-    public long Price(SimState s, string patron) => Renewal(s, patron) ? RenewalCost : Cost;
+    public long Price(SimState s, string patron) => s.Governor.Price(Renewal(s, patron) ? RenewalCost : Cost);
 
     public string? Blocker(SimState s, string patron)
     {

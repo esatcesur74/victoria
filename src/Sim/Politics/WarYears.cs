@@ -68,7 +68,9 @@ public sealed class WarYears
     public static WarEvent Get(string id) => Events.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException("Bilinmeyen olay.");
 
     public long LevyCost => (long)Math.Round(LevyBase * (1 + LevyGrowth * Delayed));
-    public long Cost(WarOption o) => o.Id == "pay" ? LevyCost : o.Cost;
+    public long Cost(SimState s, WarOption o) => s.Governor.Price(o.Id == "pay" ? LevyCost : o.Cost);
+    // Levies paid from the treasury (for the "war veteran" trait).
+    public int Paid { get; set; }
 
     public int Opinion(int week, string estate) => Terms.Where(t => t.Estate == estate && week < t.Until).Sum(t => t.Amount);
 
@@ -90,7 +92,7 @@ public sealed class WarYears
                 if (Done.Contains(key) || s.Week < opens || s.Week >= opens + 52) continue;
                 Pending = new() { Key = key, Event = e.Id, Deadline = s.Week + Window, Cost = e.Id == "levy" ? LevyCost : 0 };
                 s.Notify($"Girit Savaşı · {e.Title} {Window} hafta içinde karar ver: " +
-                         string.Join(" · ", e.Options.Select(o => o.Title + (Cost(o) > 0 ? $" ({Cost(o)} akçe)" : ""))));
+                         string.Join(" · ", e.Options.Select(o => o.Title + (Cost(s, o) > 0 ? $" ({Cost(s, o)} akçe)" : ""))));
                 return;
             }
     }
@@ -100,7 +102,7 @@ public sealed class WarYears
         if (!Enabled || s.GameOver || Pending is not { } p) return "Bekleyen savaş kararı yok.";
         var o = Get(p.Event).Options.FirstOrDefault(x => x.Id == choice);
         if (o is null) return "Geçersiz seçim.";
-        return s.Treasury < Cost(o) ? "Hazine yetersiz." : null;
+        return s.Treasury < Cost(s, o) ? "Hazine yetersiz." : null;
     }
 
     public void Choose(SimState s, string choice)
@@ -116,8 +118,9 @@ public sealed class WarYears
         var key = Pending!.Key;
         Pending = null;
         Done.Add(key);
-        var cost = Cost(o);
+        var cost = Cost(s, o);
         if (!lapsed) s.Treasury -= cost;
+        if (!lapsed && o.Id == "pay") Paid++;
         // Without an answer the centre acts on its own: the burden falls, the credit does not.
         if (o.Reputation < 0 || o.Reputation > 0 && !lapsed) s.Reputation = Math.Clamp(s.Reputation + o.Reputation, 0, 100);
         foreach (var (estate, amount, weeks) in o.Opinion ?? [])

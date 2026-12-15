@@ -76,6 +76,7 @@ public static class GuildMediation
         if (s.Treasury < o.Cost) throw new InvalidOperationException("Hazine yetersiz.");
         s.Treasury -= o.Cost;
         d.Choice = choice; d.Until = s.Week + o.Weeks;
+        s.Governor.Mediations++;
         s.Notify($"{city.Name} · {o.Title}: {o.Weeks} hafta geçerli.");
     }
 }

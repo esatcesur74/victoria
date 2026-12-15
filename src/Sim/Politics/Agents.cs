@@ -51,7 +51,7 @@ public sealed class Agents
         if (Hired.Contains(id)) return "Bu ajan zaten çalışıyor.";
         if (Hired.Count >= MaxAgents) return $"Aynı anda en çok {MaxAgents} ajan tutulabilir.";
         if (s.Week < BannedUntil.GetValueOrDefault(id)) return $"{BannedUntil[id] - s.Week} hafta boyunca yeniden kurulamaz.";
-        if (s.Treasury < a.Hire + a.Wage) return $"Hazine yetersiz: {a.Hire + a.Wage} akçe gerekir.";
+        if (s.Treasury < s.Governor.Price(a.Hire) + a.Wage) return $"Hazine yetersiz: {s.Governor.Price(a.Hire) + a.Wage} akçe gerekir.";
         return null;
     }
 
@@ -59,7 +59,7 @@ public sealed class Agents
     {
         if (Blocker(s, id) is { } reason) throw new InvalidOperationException(reason);
         var a = Get(id);
-        s.Treasury -= a.Hire;
+        s.Treasury -= s.Governor.Price(a.Hire);
         Hired.Add(id);
         Renew(s, a);
         s.Notify($"{a.Title} tutuldu: {a.Summary}");
