@@ -127,7 +127,7 @@ public static class CommandHandler
                 if (c.Choice != "reject")
                 {
                     var owner = s.Owners.First(o => o.Id == application.OwnerId);
-                    if (owner.Cash < application.Cost || s.Buildings.Any(b => b.SlotId == application.SlotId)) throw new InvalidOperationException("Yatırım artık mümkün değil.");
+                    if (Politics.TermCredit.Investable(s, owner) < application.Cost || s.Buildings.Any(b => b.SlotId == application.SlotId)) throw new InvalidOperationException("Yatırım artık mümkün değil.");
                     owner.Cash -= application.Cost;
                     Construct(s, application.BuildingId, application.OwnerId, application.SlotId, c.Choice == "conditional" ? s.Week + 52 : 0);
                 }

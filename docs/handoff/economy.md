@@ -141,3 +141,9 @@ Release filtresi CottonLedger, PortNetwork, Amsterdam, Bill, FinanceStress. Amst
 src/Sim/Core/SimState.cs src/Sim/Trade/TradeSystem.cs src/Sim/Trade/LagoonMarket.cs src/Sim.Tests/LagoonTests.cs
 
 Release filtresi Lagoon, Trade, RevisedSpec, CottonLedger. POL dalı 89a3f79 ile geçici birleşimde Venice, Lagoon, Amsterdam, CottonLedger geçti. INT için CityEconomy kuruluş döngüsünde siyasi zümreleri kur, AmsterdamMarket.PolicyFactor alanını tek kez tanımla, LastReceived kalsın. Venedik Senatosu kotası sevkte kalır. Lagoon 6 birim haftalık tüketir, tahıl fiyatını stokla ayarlar, ödeme navlun sonrası net tutardır. Yeni oyun dengesi varsayımları kampanya testi gerektirir. ECO-20 sırada.
+
+## ECO-20 · 15/15 geçti. İki hanede aynı şok, kefalet kısıtı ve kesirli alacak sınandı.
+
+src/Sim/Economy/HouseBalance.cs src/Sim/Economy/InvestmentSystem.cs src/Sim/Core/CommandHandler.cs src/Sim.Tests/HouseBalanceTests.cs
+
+Release filtresi HouseBalance, Investor, FinancingExposure, CreditMarket, FinancePolicy. Nakit ve alacakları 7000 olan iki haneden kefilin yatırılabilir tutarı 3500, rakibinin 6000. 5000 için ikinci hane izin aldı. Teklif ve izin anında kefalet tekrar kontrol edilir. HouseBalance atölye varlıklarını içermez, devredilmiş senedin kesri ihracatçıda kalır. INT birleştirmesinde CommandHandler permit kontrolünü koru. Sırada ECO-21.
