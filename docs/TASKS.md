@@ -94,7 +94,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-35 | Dalda | Sakız ile geçici mutabakat | Rekabeti sınırlayan süreli pakt ve ihlal seçeneği ekle. Süre bitiminde normal rekabeti döndür. Hat etkisini mevcut Sakız hesabından bir kez geçir. | 7f6a01868c0f | Pakt bandı ±0.02 aynı Sakız değiştiricisinden, süre sonunda olağan rekabet, bozma; 516/516 |
 | POL-36 | Dalda | Mali krizde siyasi tepki | Ödeme gecikmesi ve kefil kaybına zümre tepkisi için salt okunur olay girdisi ve örnek testler hazırla. Aynı borç için mükerrer tepkiyi engelle. Gerçek defter bağlantısını INT devrine yaz. | d9df0f24dfb3 | FiscalEvent salt okunur girdi, borç başına tek tepki; defter bağlantısı devir notunda INT için; FiscalReactionTests 5/5 |
 | POL-37 | Dalda | Kurumlara yerel itiraz | Yeni kurum açılışında çıkar kaybeden zümreyi belirle. Müzakere ve ertelemenin süre ve destek farkını, kurum açılmadan etki oluşmadığını doğrula. | 8f3ce91ea690 | Kaybeden zümre itirazı, müzakere 8 hf/erteleme 26 hf, açılış öncesi etki yok; InstitutionObjectionTests 4/4 |
-| POL-38 | Sürüyor | Yeni siyasi katmanların dengesi | POL-28 koşularını yeni kararlarla tekrarla. Beş tohum için kriz sayısı, tekrarlanan seçenekler, gelir, azil ve kayıt tutarlılığı farklarını paylaş. Tarihsel dayanakla oyun varsayımını ayır. | 8f3ce91ea690 | Başladı |
+| POL-38 | Dalda | Yeni siyasi katmanların dengesi | POL-28 koşularını yeni kararlarla tekrarla. Beş tohum için kriz sayısı, tekrarlanan seçenekler, gelir, azil ve kayıt tutarlılığı farklarını paylaş. Tarihsel dayanakla oyun varsayımını ayır. | de5d50c19e64 | Decide botu, 5 tohum karşılaştırma docs/politics/DENGE_POL38.md; kriz düştü, arabuluculuk sık, aziller hazine erimesine bağlı; 527/527 |
 
 ## Ortak altyapı ve entegrasyon
 
