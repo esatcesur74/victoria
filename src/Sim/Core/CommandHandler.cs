@@ -122,6 +122,7 @@ public static class CommandHandler
                 break;
             case "granary_relief": GranaryRelief.Start(s, c.Target); break;
             case "event_option": EventEngine.Resolve(s, checked((int)c.Value)); break;
+            case "close_workshop": WorkshopExit.Close(s, c.Target); break;
             case "permit":
                 var application = s.Applications.First(a => a.Id == c.Target);
                 if (c.Choice != "reject")
@@ -130,6 +131,7 @@ public static class CommandHandler
                     if (Politics.TermCredit.Investable(s, owner) < application.Cost || s.Buildings.Any(b => b.SlotId == application.SlotId)) throw new InvalidOperationException("Yatırım artık mümkün değil.");
                     owner.Cash -= application.Cost;
                     Construct(s, application.BuildingId, application.OwnerId, application.SlotId, c.Choice == "conditional" ? s.Week + 52 : 0);
+                    s.Buildings[^1].PrivatePermit = true;
                 }
                 s.Applications.Remove(application); break;
             case "public_build":
@@ -181,7 +183,10 @@ public static class CommandHandler
     private static void Construct(SimState s, string id, string owner, string slot, int exemption)
     {
         var d = s.Defs.Buildings[id];
-        var newId = $"{id}_{s.Week}_{s.Buildings.Count}";
+        var suffix = s.Buildings.Count;
+        var newId = $"{id}_{s.Week}_{suffix}";
+        while (s.Buildings.Any(b => b.Id == newId) || s.Flags.Contains("retired:" + newId))
+            newId = $"{id}_{s.Week}_{++suffix}";
         s.Buildings.Add(new() { Id = newId, DefId = id, OwnerId = owner, SlotId = slot, MethodId = d.ProductionMethods.FirstOrDefault() ?? "", ConstructionWeeks = d.BuildWeeks, TaxExemptUntil = exemption, Cash = 0 });
         if (d.StorageCapacity > 0) s.Warehouses.Add(new() { Id = newId, BuildingId = newId, OwnerId = owner, Capacity = d.StorageCapacity });
     }

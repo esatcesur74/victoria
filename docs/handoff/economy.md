@@ -151,3 +151,9 @@ Release filtresi HouseBalance, Investor, FinancingExposure, CreditMarket, Financ
 ### ECO-19 · Venedik fiyatı ve haftalık denetim
 
 `src/Sim.Tests/BugHuntMoneyTests.cs` smuggler 1 koşusunda ikinci hafta 0,330336 akçe fark bulundu. Testin bağımsız tahmini eski sabit dış fiyatı kullanıyordu. Açılış tahıl stoku etkisini ayrıca hesaplayan denetim tüm koşuyu geçti. Tolerans ve gerçek tahsilat değişmedi.
+
+## ECO-21 · 24/24 geçti. Özel atölye çıkışı, yeniden yatırım, stok mülkiyeti ve giriş doğrulandı.
+
+src/Sim/Core/Entities.cs src/Sim/Core/CommandHandler.cs src/Sim/Economy/WorkshopExit.cs src/Sim.Tests/WorkshopExitTests.cs
+
+Release filtresi WorkshopExit, HouseBalance, Investor, Settlement. close_workshop yalnız yeni özel izinle açılmış, ücret borcu ve açığı olmayan zanaat işletmesinde kullanılabilir. Artan hammadde eski sahibine ait lot olarak depoya, nakit ve kesir sahibine geçer. Eski kayıtların sahiplik türü belirsiz olduğundan çıkışa kapalıdır. Ortak işletmeler ayrı ele alınacak. 900 akçe temettü ikinci izni finanse etti. ECO-23 sırada.

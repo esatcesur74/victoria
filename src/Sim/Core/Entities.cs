@@ -10,6 +10,7 @@ public sealed class Building
     public int Level { get; set; } = 1;
     public int ConstructionWeeks { get; set; }
     public int TaxExemptUntil { get; set; }
+    public bool PrivatePermit { get; set; }
     public int? AlternativeGrainWeek { get; set; }
     public double Wage { get; set; } = 24;
     public double Occupancy { get; set; }
