@@ -12,7 +12,8 @@ namespace Sim.Cli;
 public static class PoliticsReport
 {
     public const string Header = "seed,politics,weeks,dismissed_year,reputation,treasury,support_mean,support_min,support_final," +
-        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak,focuses,ending,score,agent_wages,agents_caught,sakiz_pull";
+        "crises,unrest_weeks,offers,treaties,treaty_weeks,revoked,refusals_amsterdam,refusals_venice,chains_done,commands,top_command,top_count,longest_streak,focuses,ending,score,agent_wages,agents_caught,sakiz_pull," +
+        "pledge,mediations,steward_keep,steward_replace,repairs,sakiz_pacts,institutions,objections_imposed";
 
     public sealed class Tally
     {
@@ -84,10 +85,49 @@ public static class PoliticsReport
         _ => []
     };
 
+    // POL-38: the decisions added in POL-29..37, answered the way each strategy would.
+    // The plain "active" player (no branch) uses the neutral choices.
+    public static void Decide(SimState s, string? branch, IReadOnlySet<string>? skip = null)
+    {
+        var pledge = branch switch { "liman" => "trade", "iase" => "bread", "lonca" => "guild_rate", _ => "pay" };
+        if (On(skip, "pledge") && s.Pledge.Enabled && s.Pledge.Id is null && s.Pledge.Blocker(s, pledge) == null) CommandHandler.Execute(s, new("pledge", "", Choice: pledge));
+
+        var patron = branch == "liman" ? "tuccarlar" : "loncalar";
+        if (On(skip, "steward") && branch != null && s.Reputation < StewardBelow && s.Steward.Blocker(s, patron) == null && s.Treasury >= s.Steward.Price(s, patron) + AgendaReserve)
+            CommandHandler.Execute(s, new("appoint_steward", patron, Choice: "standard"));
+        if (s.Steward.Failed != "")
+            CommandHandler.Execute(s, new("steward_decision", "", Choice: s.Reputation >= 45 ? "keep" : "replace"));
+
+        var settle = branch switch { "lonca" => "narh", "liman" => "ortaklik", _ => "kadi" };
+        foreach (var (id, city) in s.Cities)
+        {
+            if (city.Estates is not { } e) continue;
+            if (On(skip, "mediation") && e.Dispute is { Choice: "" } d && s.Week < d.Deadline && s.Treasury >= GuildMediation.Get(settle).Cost + AgendaReserve)
+                CommandHandler.Execute(s, new("guild_mediation", id, Choice: settle));
+            if (e.Objection is { Choice: "" } o && s.Week < o.Deadline)
+                CommandHandler.Execute(s, new("institution_objection", id,
+                    Choice: city.Treasury >= InstitutionObjection.Compensation(o.Paid) + 500 ? "negotiate" : "postpone"));
+            foreach (var inst in Institution.All)
+                if (On(skip, "institution") && inst.YearsEarly(s) == 0 && inst.Blocker(s, city) == null && city.Treasury >= inst.Cost(s, e) + 1000)
+                    CommandHandler.Execute(s, new("city_institution", id, Choice: inst.Id));
+        }
+
+        foreach (var partner in new[] { "amsterdam", "venice" })
+            if (On(skip, "repair") && DiplomaticRepair.Blocker(s, partner) == null && s.Treasury >= DiplomaticRepair.Cost + AgendaReserve)
+                CommandHandler.Execute(s, new("diplomacy", partner, Choice: "repair"));
+        if (On(skip, "pact") && s.Sakiz.PactBlocker(s, "sign") == null && s.Sakiz.Rivalry < 1 - RivalPort.Band * 1.5 && s.Treasury >= RivalPort.PactCost + AgendaReserve)
+            CommandHandler.Execute(s, new("sakiz_pact", "", Choice: "sign"));
+    }
+
+    // A representative's reward is reputation; at a full record it only costs money.
+    public const double StewardBelow = 80;
+    private static bool On(IReadOnlySet<string>? skip, string id) => skip?.Contains(id) != true;
+
     public static void Week(SimState s, TickRunner runner, HeadlessPolicy policy, bool politics, Tally tally, bool active = false, string? branch = null)
     {
         policy.BeforeWeek(s);
         if (politics && branch != null) Agenda(s, branch);
+        if (politics && active) Decide(s, branch);
         if (politics && active) Act(s);
         else if (politics) Respond(s);
         s.Paused = false;
@@ -124,8 +164,15 @@ public static class PoliticsReport
             I(d.Treaties.Count(x => x.State == "revoked")), I(d.Refusals.GetValueOrDefault("amsterdam")), I(d.Refusals.GetValueOrDefault("venice")),
             I(s.Chains.Chains.Values.Count(c => c.Done)), I(commands.Count), top?.Key ?? "", I(top?.Count() ?? 0), I(streak),
             I(s.Focus.Completed.Count), ending?.Id ?? "", I(score),
-            I(s.Agents.WagesPaid), s.Flags.Contains("smuggling_caught") ? "1" : "0", I(s.Sakiz.Pull));
+            I(s.Agents.WagesPaid), s.Flags.Contains("smuggling_caught") ? "1" : "0", I(s.Sakiz.Pull),
+            s.Pledge.Id is null ? "" : $"{s.Pledge.Id}:{s.Pledge.Result}", I(Count(s, "guild_mediation")),
+            I(Count(s, "steward_decision", "keep")), I(Count(s, "steward_decision", "replace")), I(Count(s, "diplomacy", "repair")),
+            I(Count(s, "sakiz_pact", "sign")), I(s.Cities.Values.Sum(c => c.Estates?.Institutions.Count ?? 0)),
+            I(s.Cities.Values.Count(c => c.Estates?.Objection?.Choice == "imposed")));
     }
+
+    private static int Count(SimState s, string type, string? choice = null) =>
+        s.CommandLog.Count(c => c.Command.Type == type && (choice == null || c.Command.Choice == choice));
 
     public static int Run(string[] args)
     {

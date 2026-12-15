@@ -32,6 +32,9 @@ public sealed class Stewardship
     public string LoyaltyEstate { get; set; } = "";
     public int LoyaltyAmount { get; set; }
     public int LoyaltyUntil { get; set; }
+    // POL-38: a kept representative gets one second chance. If that term fails too, the old
+    // immediate judgement applies; otherwise a weak patron could be kept year after year.
+    public int KeptTerm { get; set; }
     public const int DecisionWeeks = 8, KeepExtra = 3, LoyaltyWeeks = 52, Loyalty = 4;
 
     public int Trust(int week, string estate) => estate == LoyaltyEstate && week < LoyaltyUntil ? LoyaltyAmount : 0;
@@ -98,7 +101,7 @@ public sealed class Stewardship
         // A term is judged once; a kept representative's new term starts from zero.
         if (LastJudgedTerm == Term && Term > 0) { Patron = ""; Pledge = ""; return; }
         LastJudgedTerm = Term;
-        if (SuccessfulWeeks < Target && Decisions)
+        if (SuccessfulWeeks < Target && Decisions && KeptTerm != Term)
         {
             Failed = Patron; FailedPledge = Pledge; DecisionUntil = s.Week + 1 + DecisionWeeks;
             LastResult = $"{s.Defs.Estates[Patron].Name} · {SuccessfulWeeks}/{Duration} başarılı hafta · vaat tutulmadı";
@@ -138,7 +141,7 @@ public sealed class Stewardship
         s.Reputation = Math.Max(0, s.Reputation - Reward(FailedPledge) - KeepExtra);
         LoyaltyEstate = patron; LoyaltyAmount = Loyalty; LoyaltyUntil = s.Week + LoyaltyWeeks;
         Failed = ""; FailedPledge = "";
-        Patron = patron; Pledge = ""; EndWeek = s.Week + Duration; SuccessfulWeeks = 0; Term++;
+        Patron = patron; Pledge = ""; EndWeek = s.Week + Duration; SuccessfulWeeks = 0; Term++; KeptTerm = Term;
         s.Notify($"{s.Defs.Estates[patron].Name} temsilcisi görevde tutuldu: yeni dönem olağan vaatle başladı. Merkez bundan hoşnut değil.");
     }
 

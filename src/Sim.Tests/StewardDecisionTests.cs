@@ -83,6 +83,23 @@ public class StewardDecisionTests
     }
 
     [Fact]
+    public void AKeptRepresentativeGetsOnlyOneSecondChance()
+    {
+        var s = Failed();
+        CommandHandler.Execute(s, new("steward_decision", "", Choice: "keep"));
+        var after = s.Reputation;
+        var end = s.Steward.EndWeek;
+        for (; s.Week < end; s.Week++)
+        {
+            foreach (var r in s.Routes) r.SettledVolumes.Clear();
+            s.Steward.Review(s);
+        }
+        Assert.Equal("", s.Steward.Failed);
+        Assert.Equal(after - 3, s.Reputation);
+        Assert.NotNull(s.Steward.Blocker(s, "tuccarlar"));
+    }
+
+    [Fact]
     public void PendingDecisionSurvivesSave()
     {
         var a = Failed();

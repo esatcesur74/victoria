@@ -99,4 +99,30 @@ public class LegacyTests
         PoliticsReport.Agenda(poor, "iase");
         Assert.Empty(poor.Agents.Hired);
     }
+
+    [Fact]
+    public void EachStrategyAnswersTheNewDecisionsItsOwnWay()
+    {
+        var s = SimulationTests.City();
+        s.Treasury = 10000;
+        s.Reputation = 50;
+        PoliticsReport.Decide(s, "liman");
+        Assert.Equal("trade", s.Pledge.Id);
+        Assert.Equal("tuccarlar", s.Steward.Patron);
+        var lonca = SimulationTests.City();
+        lonca.Treasury = 10000;
+        lonca.Reputation = 50;
+        PoliticsReport.Decide(lonca, "lonca");
+        Assert.Equal("guild_rate", lonca.Pledge.Id);
+        Assert.Equal("loncalar", lonca.Steward.Patron);
+        var plain = SimulationTests.City();
+        plain.Treasury = 10000;
+        PoliticsReport.Decide(plain, null);
+        Assert.Equal("pay", plain.Pledge.Id);
+        Assert.Equal("", plain.Steward.Patron);
+        // A second call changes nothing: every choice is taken once.
+        var log = s.CommandLog.Count;
+        PoliticsReport.Decide(s, "liman");
+        Assert.Equal(log, s.CommandLog.Count);
+    }
 }

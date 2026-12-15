@@ -298,3 +298,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - Yeni `InstitutionObjection.cs`; `Institution` kaydına `Loser`, `Adopt` itirazı açar, `Open` tek açılış noktası; `LocalEstates.Objections` (yeni oyunda açık) ve `Objection`, hedefe tek terim, haftalık `Review`; `institution_objection` komutu. `EstateName` internal oldu.
 - Test: `InstitutionObjectionTests` 4/4 (kaybeden ve açılış öncesi etkisizlik, müzakere/erteleme süre ve destek farkı, dayatma, kayıt). `InstitutionTests` itirazsız kurgu ile aynı. Bölgesel 5 tohum aynı (bot kurum kurmuyor).
+
+## POL-38 · Yeni katmanların dengesi
+
+- `PoliticsReport.Decide(s, branch, skip)`: söz, temsilci (itibar < 80), temsilci kararı, arabuluculuk, kurum ve itiraz, onarım, Sakız paktı; rapora 8 yeni sütun. `Stewardship.KeptTerm`: tutulan temsilciye tek şans.
+- Sonuç ve bulgular `docs/politics/DENGE_POL38.md`. Krizler belirgin düştü; arabuluculuk çok sık (öneri: bekleme 104 hafta, karar bekliyor); kalan aziller hazine erimesine bağlı (ECO).
+- Test: `LegacyTests.EachStrategyAnswersTheNewDecisionsItsOwnWay`, `StewardDecisionTests.AKeptRepresentativeGetsOnlyOneSecondChance`. Tam takım 527/527. Devam kontrolleri aynı.
+- POL-27–38 tamam. Açık: INT-17, ECO fiyat çarpanı, ECO hazine erimesi/dokuma hasılatı, INT mali defter bağlantısı (POL-36).
