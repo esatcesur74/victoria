@@ -3,6 +3,7 @@ render_mode cull_disabled, diffuse_burley;
 uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
 uniform sampler2D paths : filter_linear_mipmap, repeat_disable;
 uniform float path_span;
+uniform vec2 gardens[8];
 varying vec3 world;
 varying float slope;
 void vertex(){slope=1.-NORMAL.y;world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
@@ -56,6 +57,12 @@ void fragment(){
         float west=max(abs(world.x+21.)-5.,abs(world.z)-5.);
         float east=max(abs(world.x-26.)-4.5,abs(world.z+2.)-5.);
         street=max(street,1.-smoothstep(-.2,1.1,min(block,min(west,east))+wear*.82));
+        float garden_distance=100.;
+        for (int i=0;i<8;i++){
+            vec2 delta=world.xz-gardens[i];
+            garden_distance=min(garden_distance,dot(delta,delta));
+        }
+        street*=smoothstep(.84,4.8,garden_distance+wear*.75);
         float sand=1.-smoothstep(.08,.98,world.y+wear*.63);
         vec3 stones=tile(vec2(.5),UV/2.7)*vec3(.66,.67,.73);
         tint*=mix(greenery,stones,street);
