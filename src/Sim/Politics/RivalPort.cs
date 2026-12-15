@@ -99,6 +99,9 @@ public sealed class RivalPort
         {
             var key = $"rival:sakiz:{route}";
             s.Modifiers.RemoveAll(m => m.Id == key);
+            // POL-41: a partner's sanction already stands for the trade lost on its route;
+            // Chios does not take a second cut of the same ships.
+            if (factor < 1 && s.Diplomacy.Sanctioned(route, s.Week)) continue;
             if (factor != 1)
                 s.Modifiers.Add(new() { Id = key, Target = $"route:{route}", Multiplier = factor, ExpiresWeek = s.Week + 2 });
         }

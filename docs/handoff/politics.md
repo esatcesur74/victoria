@@ -312,3 +312,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `FiscalReactions.cs`: `FiscalEvent.Collected` (varsayılan 0), yeni aşamalar `partial` ve `written_off`, `Closed` kümesi. Kısmi tahsilat −2/−4, kesin kayıp −8 (52 hafta) ve önceki tepkileri değiştirir.
 - Test: `FiscalStageTests` 4/4; POL-36 testleri aynı. Örnek girişler `docs/politics/MALI_KRIZ_TEPKI.md`.
 - **INT:** `TermCredit` ve ekonomi dosyaları bilinçli olarak değiştirilmedi; bağlantı noktaları POL-36 notunda.
+
+## POL-41 · Liman rekabeti ve kıtlık
+
+- `RivalPort.Apply`: yaptırımlı hatta Sakız kesintisi atlanır (çifte yaptırım yok). Yalnız siyaset karar yolu değişti.
+- Test: `PortRivalryShortageTests` 3/3 (yaptırım + güçlü Sakız, pakt + tahıl ruhsatı aynı hafta, yaptırım kalkınca dönüş).

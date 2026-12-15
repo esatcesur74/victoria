@@ -33,3 +33,9 @@ Durum etiketi: 40 ve üstü **güçlü**, 20 ve altı **sönük**; etiket deği�
 - Bozmak: çekim −5 (gemiler hemen döner), itibar −4, Sakız 156 hafta görüşmez.
 - Etki aynı `rival:sakiz:<hat>` değiştiricisinden bir kez geçer; ayrı katman yoktur.
 - Oyun varsayımı: limanlar arası resmî pakt tarihsel kayda dayanmaz; rakamlar denge içindir.
+
+## Yaptırımla kesişme (POL-41)
+
+- Bir hat ortağın yaptırımı altındaysa (×0.5) Sakız o hatta ek kesinti yapmaz: kayıp yaptırımda zaten sayılı. Sakız'ın İzmir lehine çarpanı (>1) yaptırımlı hatta da geçerlidir.
+- Yaptırım tazminatla kalkınca Sakız etkisi sonraki haftadan itibaren döner.
+- Pakt ve Venedik tahıl ruhsatı aynı hafta yürürlüğe girebilir; Venedik hattında tek Sakız değiştiricisi (pakt bandı) kalır.
