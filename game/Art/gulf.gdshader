@@ -56,7 +56,7 @@ void fragment(){
         float clouds=.53*coastal_noise(air)+.29*coastal_noise(air*2.4)+
                      .13*coastal_noise(air*5.8)+.05*coastal_noise(air*11.3);
         float warm=smoothstep(-20.,32.,p.x+18.*(clouds-.5));
-        vec3 water=mix(vec3(.100,.118,.141),vec3(.184,.180,.161),warm);
+        vec3 water=mix(vec3(.112,.130,.153),vec3(.196,.192,.173),warm);
         water+=vec3(.058,.055,.045)*(ripple-.5);
         water+=vec3(.021,.019,.014)*(drift-.5);
         water+=vec3(.059,.060,.057)*smoothstep(.46,.80,clouds);
