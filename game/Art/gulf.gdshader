@@ -42,24 +42,33 @@ void fragment(){
     ROUGHNESS=.54;
     SPECULAR=.115;
 
-    // Morning sky reflected in two crossing trains of short wind waves.
+    // At city scale the sea mostly reflects overcast sky. Keep wind streaks
+    // independent of the specular highlights used by the night material.
     if (twilight < 1.) {
         float day=1.-twilight;
-        float cloud=coastal_noise(p*.061+vec2(-t*.008,.008*t)+swell*.24);
-        float crosswind=coastal_noise(p*vec2(2.4,4.1)+vec2(.32,-.64)*t+wave*.67);
-        float facet=.54*wave+.29*crosswind+.17*chop;
-        float fresnel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
-        float sky=clamp(.34*cloud+.39*swell+.64*facet-.23,0.,1.);
-        vec3 offshore=mix(vec3(.028,.096,.155),vec3(.118,.235,.328),sky);
-        vec3 shelf=mix(vec3(.034,.244,.284),vec3(.081,.437,.413),shoal*.69);
-        vec3 water=mix(offshore,shelf,exp(-depth*(.24+.21*shoal)));
-        water*=.62+.26*sun+.41*facet+.14*chop;
-        ALBEDO=mix(ALBEDO,water+foam*vec3(.74,.82,.79),day);
-        NORMAL=normalize(NORMAL+day*vec3(.14*(crosswind-.5),.19*(wave-.5),0.));
-        vec3 reflection=mix(vec3(.025,.053,.086),vec3(.155,.187,.195),cloud);
-        float gleam=smoothstep(.655,.92,.43*facet+.32*chop+.25*fleck);
-        EMISSION+=day*(reflection*(.09+.42*fresnel+.21*sky)+
-                  vec3(1.,.91,.74)*gleam*(.095+.76*path)*(.61+.39*sun));
-        ROUGHNESS-=day*.115;
+        vec2 current=mat2(vec2(.81,-.586),vec2(.586,.81))*p;
+        float drift=coastal_noise(current*.18+vec2(.038,-.071)*t);
+        vec2 crest=current*vec2(1.29,4.75)+vec2(-t*.17,t*.56+drift*3.6);
+        float ridges=coastal_noise(crest);
+        float short_waves=coastal_noise(crest*vec2(1.91,1.68)-vec2(.38,1.43)*t+wave*.78);
+        float ripple=.67*ridges+.33*short_waves;
+        vec2 air=p*vec2(.032,.068)+vec2(.008,-.006)*t;
+        float clouds=.53*coastal_noise(air)+.29*coastal_noise(air*2.4)+
+                     .13*coastal_noise(air*5.8)+.05*coastal_noise(air*11.3);
+        float warm=smoothstep(-20.,32.,p.x+18.*(clouds-.5));
+        vec3 water=mix(vec3(.100,.118,.141),vec3(.184,.180,.161),warm);
+        water+=vec3(.058,.055,.045)*(ripple-.5);
+        water+=vec3(.021,.019,.014)*(drift-.5);
+        water+=vec3(.059,.060,.057)*smoothstep(.46,.80,clouds);
+        float shelf=exp(-depth*.72)*(.57+.55*shoal);
+        water=mix(water,vec3(.09,.375,.335),shelf);
+        water+=vec3(.64,.62,.53)*foam;
+        // A soft broken reflection from the cloud bank travelling over the bay.
+        float haze=coastal_noise(air*8.+drift*.75)*.25+clouds*.75;
+        water+=vec3(.067,.069,.079)*smoothstep(.63,.83,haze);
+        water+=vec3(.18,.19,.15)*sparkle*exp(-depth*.48);
+        ALBEDO*=twilight;
+        SPECULAR*=twilight;
+        EMISSION=mix(EMISSION,water,day);
     }
 }
