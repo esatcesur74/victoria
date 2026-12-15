@@ -15,7 +15,14 @@ vec3 tile(vec2 corner, vec2 p) {
 void fragment(){
     float layer = UV2.x;
     vec3 tint=COLOR.rgb;
-    if(layer>7.5){
+    if(layer>8.5){
+        vec2 uv=world.xz+world.y*vec2(.41,.93);
+        float stratum=coastal_noise(uv*3.6);
+        float wet=1.-smoothstep(.05,.38,world.y+.21*(stratum-.5));
+        vec3 grit=tile(vec2(0.),uv*.83);
+        tint*=mix(vec3(.32,.36,.39),vec3(.83,.81,.76),stratum*.58+grit.r*.62);
+        tint*=1.-.48*wet;
+    } else if(layer>7.5){
         tint*=.74+tile(vec2(0.),world.xz/1.37).r*.28;
     } else if(layer>6.5){
         tint *= tile(vec2(.5,.5), UV/2.25);
@@ -47,7 +54,11 @@ void fragment(){
         float grove=coastal_noise(world.xz*.155+scrub.r*.83);
         float dry=smoothstep(.32,.82,grove+wear*.39);
         greenery*=mix(vec3(.65,.72,.61),vec3(1.07,.95,.64),dry);
-        greenery*=.57+moss.g*.86;
+        float grass=coastal_noise(world.xz*1.73+scrub.g);
+        float herbs=coastal_noise(world.xz*5.6+grass);
+        greenery*=.43+moss.g*.85+grass*.33;
+        greenery+=vec3(.095,.082,.028)*smoothstep(.54,.85,herbs)*dry;
+        greenery=mix(greenery,vec3(.12,.18,.092),smoothstep(.57,.86,grass)*.42);
         float scree=smoothstep(.15,.51,slope+.15*wear);
         greenery=mix(greenery,tile(vec2(.5),UV/3.7)*vec3(.58,.53,.44),scree*.62);
         float plaza=max(max(-10.-world.x,world.x-23.),2.8-world.z);

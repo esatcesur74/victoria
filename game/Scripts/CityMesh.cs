@@ -80,14 +80,37 @@ internal sealed class CityMesh
     public void Branch(Vector3 center, Vector3 side, Vector3 up, int cell, Color tint)
     {
         var uv0=new Vector2(cell%2,cell/2)*.5f+Vector2.One*.009f;
-        var n=side.Cross(up).Normalized();
+        // Shade the crown as a volume, independently of the leaf card angle.
+        Vector3 Crown(Vector3 p) => new Vector3(p.X, .18f + .66f*p.Y, p.Z).Normalized();
         int start=positions.Count;
-        Vertex(center-side-up,n,uv0+new Vector2(0,.482f),tint,0);
-        Vertex(center+side-up,n,uv0+new Vector2(.482f,.482f),tint,0);
-        Vertex(center+side+up,n,uv0+new Vector2(.482f,0),tint,0);
-        Vertex(center-side+up,n,uv0,tint,0);
+        Vertex(center-side-up,Crown(center-side-up),uv0+new Vector2(0,.482f),tint,0);
+        Vertex(center+side-up,Crown(center+side-up),uv0+new Vector2(.482f,.482f),tint,0);
+        Vertex(center+side+up,Crown(center+side+up),uv0+new Vector2(.482f,0),tint,0);
+        Vertex(center-side+up,Crown(center-side+up),uv0,tint,0);
         indices.Add(start);indices.Add(start+2);indices.Add(start+1);
         indices.Add(start);indices.Add(start+3);indices.Add(start+2);
+    }
+
+    public void Boulder(float radius,float rise,float stretch,float phase,Color tint)
+    {
+        const int sides=8;
+        Vector3 Corner(int i,bool top)
+        {
+            float a=Tau*(i%sides)/sides;
+            float r=radius*(1+.19f*Sin(a*3+phase)+.13f*Cos(a*2-phase));
+            float y=top ? rise*(1+.31f*Cos(a+phase)+.22f*Sin(3*a-phase)) : -.14f;
+            if(top)r*=.68f+.17f*Sin(phase-2*a);
+            return new(r*Cos(a)+(top?.16f*radius:0),y,-r*Sin(a)*stretch);
+        }
+        var peak=new Vector3(radius*.13f,rise*1.35f,radius*.19f);
+        for(int i=0;i<sides;i++)
+        {
+            var a=Corner(i,false); var b=Corner(i+1,false);
+            var c=Corner(i+1,true); var d=Corner(i,true);
+            Face(a,b,c,c,tint,9);
+            Face(a,c,d,d,tint,9);
+            Face(d,c,peak,peak,tint,9);
+        }
     }
 
     public void Ring(Vector3 p, float bottom, float top, float height, Color tint, int sides=10, int layer=0, float stretch=1)

@@ -41,4 +41,25 @@ void fragment(){
     NORMAL=normalize(NORMAL+vec3((chop-.5)*.074,(v-.5)*.24,0.));
     ROUGHNESS=.54;
     SPECULAR=.115;
+
+    // Morning sky reflected in two crossing trains of short wind waves.
+    if (twilight < 1.) {
+        float day=1.-twilight;
+        float cloud=coastal_noise(p*.061+vec2(-t*.008,.008*t)+swell*.24);
+        float crosswind=coastal_noise(p*vec2(2.4,4.1)+vec2(.32,-.64)*t+wave*.67);
+        float facet=.54*wave+.29*crosswind+.17*chop;
+        float fresnel=pow(1.-clamp(dot(NORMAL,VIEW),0.,1.),3.);
+        float sky=clamp(.34*cloud+.39*swell+.64*facet-.23,0.,1.);
+        vec3 offshore=mix(vec3(.028,.096,.155),vec3(.118,.235,.328),sky);
+        vec3 shelf=mix(vec3(.034,.244,.284),vec3(.081,.437,.413),shoal*.69);
+        vec3 water=mix(offshore,shelf,exp(-depth*(.24+.21*shoal)));
+        water*=.62+.26*sun+.41*facet+.14*chop;
+        ALBEDO=mix(ALBEDO,water+foam*vec3(.74,.82,.79),day);
+        NORMAL=normalize(NORMAL+day*vec3(.14*(crosswind-.5),.19*(wave-.5),0.));
+        vec3 reflection=mix(vec3(.025,.053,.086),vec3(.155,.187,.195),cloud);
+        float gleam=smoothstep(.655,.92,.43*facet+.32*chop+.25*fleck);
+        EMISSION+=day*(reflection*(.09+.42*fresnel+.21*sky)+
+                  vec3(1.,.91,.74)*gleam*(.095+.76*path)*(.61+.39*sun));
+        ROUGHNESS-=day*.115;
+    }
 }

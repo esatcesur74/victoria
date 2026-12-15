@@ -236,12 +236,15 @@ internal sealed partial class Port
         {
             var dir=Vector3.Right.Rotated(Vector3.Up,j*2.4f);
             float height=cypress?1.16f+j*.285f:1.26f+R(-.32f,.69f);
-            var center=(dir*(cypress?.04f:.57f)+Vector3.Up*height)*scale;
+            float spread=cell==0?.69f:cell==1?.44f:.58f;
+            if(!cypress)height+=cell==1?.33f:cell==2?-.18f:0f;
+            var center=(dir*(cypress?.04f:spread)+Vector3.Up*height)*scale;
             var radius=(cypress?.56f-.041f*j:R(.77f,1.16f))*scale;
             var side=dir.Rotated(Vector3.Up,PI/2)*radius+Vector3.Up*R(-.15f,.15f);
             var up=(Vector3.Up*(cypress?1.1f:.77f)+dir*(cypress?.09f:.47f))*scale;
-            leaves.Branch(center,side,up,cell,tint);
-            if(j%2==0 && !cypress)leaves.Branch(center,side,dir*radius+Vector3.Up*.37f,cell,tint);
+            var shade=tint.Darkened(.31f*(1-Mathf.SmoothStep(.86f,2.18f,height)));
+            leaves.Branch(center,side,up,cell,shade);
+            if(j%2==0 && !cypress)leaves.Branch(center,side,dir*radius+Vector3.Up*.37f*scale,cell,shade);
             if(!cypress && j%2==0)mesh.Beam(Vector3.Up*.72f*scale,center,.086f,Wood);
         }
     }
@@ -385,8 +388,7 @@ internal sealed partial class Port
             float h=w*(.51f+Roll()*.83f);
             mesh.At(Ground(x,z)-Vector3.Up*h*.28f,Roll()*Tau);
             var tint=Stone.Darkened(.15f+Roll()*.32f);
-            mesh.Ring(Vector3.Zero,w,w*.74f,h*.67f,tint,6,Masonry);
-            mesh.Ring(new(0,h*.67f,0),w*.74f,.01f,h*.38f,tint,6,Masonry);
+            mesh.Boulder(w,h*.73f,1.09f+.36f*Cos(z*3),x+z,tint);
         }
         // Stone revetment follows the waterline beneath the market and warehouses.
         for(float x=-9;x<24;x+=.5f)
@@ -426,8 +428,12 @@ internal sealed partial class Port
             float rise=s*(.36f+.21f*Cos(x*7.2f));
             float stretch=1.12f+.48f*Sin(x*4.17f);
             Color rock=Stone.Darkened(.18f+.13f*Sin(2.54f*x));
-            mesh.Ring(Vector3.Zero,s,.57f*s,rise,rock,6,Masonry,stretch);
-            mesh.Ring(new(0,rise,0),.57f*s,0,s*.19f,rock,6,Masonry,stretch);
+            mesh.Boulder(s,rise,stretch,x*4.83f,rock);
+            if(Abs(x)>23)
+            {
+                mesh.At(new(x+.23f,-.045f,z+s*1.24f),x);
+                mesh.Boulder(s*.39f,rise*.51f,1.24f,x*1.68f,rock);
+            }
         }
         Waterfront();
         Bridge(-5.41f,-.14f);
