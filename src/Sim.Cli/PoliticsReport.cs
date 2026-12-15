@@ -171,6 +171,42 @@ public static class PoliticsReport
             I(s.Cities.Values.Count(c => c.Estates?.Objection?.Choice == "imposed")));
     }
 
+    // POL-48: player-facing political decisions (routine economic orders are left out).
+    public static readonly HashSet<string> Political =
+    [
+        "pledge", "appoint_steward", "steward_decision", "guild_mediation", "institution_objection", "city_institution",
+        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron",
+    ];
+
+    // One line per decade: decisions, and how many repeat the previous decision of the same type.
+    public static IEnumerable<string> Decades(SimState s, ulong seed, string mode)
+    {
+        var log = s.CommandLog.Where(c => Political.Contains(c.Command.Type)).ToList();
+        var last = new Dictionary<string, string>();
+        var rows = new SortedDictionary<int, (int Decisions, int Repeats)>();
+        foreach (var c in log)
+        {
+            var decade = (s.StartYear + c.Week / 52) / 10 * 10;
+            var key = $"{c.Command.Target}:{c.Command.Choice}";
+            var repeat = last.TryGetValue(c.Command.Type, out var prev) && prev == key;
+            last[c.Command.Type] = key;
+            var r = rows.GetValueOrDefault(decade);
+            rows[decade] = (r.Decisions + 1, r.Repeats + (repeat ? 1 : 0));
+        }
+        var end = s.StartYear + s.Week / 52;
+        for (var d = s.StartYear / 10 * 10; d <= end && d < s.EndYear; d += 10)
+        {
+            var (n, rpt) = rows.GetValueOrDefault(d);
+            yield return string.Join(",", seed.ToString(CultureInfo.InvariantCulture), mode, d.ToString(CultureInfo.InvariantCulture),
+                n.ToString(CultureInfo.InvariantCulture), rpt.ToString(CultureInfo.InvariantCulture),
+                n < SparseDecade ? "seyrek" : n > DenseDecade ? "yoğun" : "");
+        }
+    }
+
+    // Game assumptions for a 10–35 hour century: under one decision a year feels empty, over
+    // six a year piles up. Counts only; bot time is never read as human time.
+    public const int SparseDecade = 10, DenseDecade = 60;
+
     private static int Count(SimState s, string type, string? choice = null) =>
         s.CommandLog.Count(c => c.Command.Type == type && (choice == null || c.Command.Choice == choice));
 
@@ -186,6 +222,8 @@ public static class PoliticsReport
         var output = Path.GetFullPath(options.GetValueOrDefault("output", "reports")); Directory.CreateDirectory(output);
         using var csv = new StreamWriter(Path.Combine(output, "politics.csv"), false, new UTF8Encoding(false));
         csv.WriteLine(Header);
+        using var decades = new StreamWriter(Path.Combine(output, "politics-decades.csv"), false, new UTF8Encoding(false));
+        decades.WriteLine("seed,politics,decade,decisions,repeats,load");
         var modes = new (bool Politics, bool Active, string? Branch)[]
             { (true, false, null), (true, true, null), (false, false, null), (true, true, "liman"), (true, true, "iase"), (true, true, "lonca") };
         foreach (var (politics, active, branch) in modes)
@@ -199,6 +237,7 @@ public static class PoliticsReport
                 while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally, active, branch);
                 var row = Row(s, id, politics, tally, active, branch);
                 csv.WriteLine(row);
+                foreach (var line in Decades(s, id, row.Split(',')[1])) decades.WriteLine(line);
                 Console.WriteLine(row);
             }
         // Resume checks: save in the middle and continue from the file, for the plain "on" run

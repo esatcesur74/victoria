@@ -125,4 +125,18 @@ public class LegacyTests
         PoliticsReport.Decide(s, "liman");
         Assert.Equal(log, s.CommandLog.Count);
     }
+
+    [Fact]
+    public void DecadeLoadCountsOnlyPoliticalDecisionsAndRepeats()
+    {
+        var s = SimulationTests.City();
+        s.Treasury = 10000;
+        CommandHandler.Execute(s, new("pledge", "", Choice: "pay"));
+        CommandHandler.Execute(s, new("tithe", Value: 0.0995));
+        s.Week = 520;
+        var rows = PoliticsReport.Decades(s, 1, "active").ToList();
+        Assert.Equal("1,active,1600,1,0,seyrek", rows[0]);
+        Assert.Equal(2, rows.Count);
+        Assert.EndsWith(",0,0,seyrek", rows[1]);
+    }
 }

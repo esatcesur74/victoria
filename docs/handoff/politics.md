@@ -347,3 +347,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - `FiscalReactions.cs`: `settled` aşaması, `FiscalEvent.GuarantorPaid` ve `Loss`; kesin kayıpta yalnız kimsenin ödemediği tutar sayılır (yarısından az → −4). Kapanış tek seferlik.
 - Test: `DebtTrustTests` 3/3; POL-36/40 testleri aynı.
+
+## POL-44 · Siyasi regresyon raporu
+
+- `docs/politics/REGRESYON_POL44.md`: POL-40–47 koşuları değiştirmedi (girdiler beslenmedikçe); INT için 7 maddelik dosya/test listesi. Ekonomi birleştirilmedi.
+
+## POL-48 · Siyasi karar yükü
+
+- `PoliticsReport.Decades` ve `politics-decades.csv` (karar, tekrar, seyrek/yoğun). Bulgu `docs/politics/KARAR_YUKU.md`: 1645–1669 seyrek (7–11 karar/on yıl, Girit Savaşı), yoğun dönem yok. Test `LegacyTests.DecadeLoadCountsOnlyPoliticalDecisionsAndRepeats`. Tam takım 550/550.
