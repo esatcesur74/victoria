@@ -134,6 +134,8 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-17 | Açık | Başlangıç şehri seçimi | Oyuncu yeni oyunda İzmir, Bursa, Selanik veya İstanbul'u seçebilsin. `data/cities/<şehir>_1600`, `SimState.Create` şehir parametresi ve yeni oyun menüsünü bağla. İzmir'e özel sistemlerin başka şehirde kapalı kaldığını, odak ağacının (POL-21) şehre göre yüklendiğini ve eski kayıtların İzmir olarak açıldığını sına. INT-02 ve INT-09'a bağlı. | — | — |
 | INT-18 | Açık | Liman ve şehir bağlantıları | CityEconomy.EnsureCities döngüsünde siyasi zümreleri her yeni şehir için bir kez kur. AmsterdamMarket.PolicyFactor alanı tek kalsın, LastReceived korunsun. POL-45 teslim zamanını doğrula. | — | — |
 | INT-19 | Açık | Mali tepki entegrasyonu | ECO-35 ile POL-40 olaylarını bağla. Tek borçta çalışan, finansör ve kefil sırasını, siyasi cezanın tek uygulanmasını ve kayıt devamını doğrula. | — | — |
+| INT-20 | Açık | Avrupa'da oynanabilir başlangıçlar | INT-02, INT-09 ve INT-17 üzerinden Venedik ve Amsterdam için ayrı yerel yönetim, kredi, üretim, hedef ve olay verisi bağla. Yeni oyun, kendi pazarına satış engeli, kayıt dönüşü ve 1600–1700 koşularını doğrula. | — | — |
+| INT-21 | Açık | Asya'da oynanabilir başlangıçlar | INT-02, INT-09 ve INT-17 üzerinden İsfahan ve Surat için kervan ve liman ekonomilerini, yerel yönetim, finans, hedef ve olayları bağla. Yeni oyun, yerel kararlar, kayıt dönüşü ve 1600–1700 koşularını doğrula. | — | — |
 
 ## Oynanış ölçümü ve yayın
 

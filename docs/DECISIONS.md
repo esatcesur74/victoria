@@ -15,4 +15,12 @@
 - Dosyalar: ilk sürümde ağaç `FocusTree.cs` içinde şehir kimliğine göre tanımlıdır; veri doğrulama (INT-05) hazır olunca `data/focus/<şehir>.json` dosyasına taşınır. `src/Sim/Politics/FocusTree.cs`, `focus` komutu (`CommandHandler`), `SimState.Focus`. Kayıt uyumu: eski kayıtlarda ağaç kapalı. Doğrulama: birim testleri, bölgesel koşu ve `politics` raporu.
 - Tarihsel dayanak ile oyun varsayımı odak belgelerinde ayrı yazılır.
 
+## 2026-12-15 · Avrupa ve Asya'da oynanabilir şehirler
+
+- Oyuncu 1600'de farklı devletlerde şehir yönetebilecek. İlk sürümde bütün ülkeleri temsil etme şartı yok. Öncelik mevcut ticaret ağıyla bağlantılı, yönetim ve üretim açısından farklı kararlar sunan merkezlerde.
+- İlk dış şehirler için çalışma listesi Avrupa'da Venedik ve Amsterdam, Asya'da İsfahan ve Surat. İzmir mevcut başlangıç olarak korunur. INT-17 kapsamındaki diğer Osmanlı şehirleri planda kalır. Sonraki adaylar için ilk koşuların sonuçlarına bakılır.
+- Şehir seçimi yerel idareyi, yetkileri, vergileri, üretim maliyetlerini, ticaret bağlantılarını, kredi kurumlarını, olayları ve hedefleri belirler. Her başlangıçta aynı Osmanlı görev zincirini kullanma. Tarihî kaynakları ve oyun dengesi varsayımlarını ayrı belgele.
+- Her yeni şehir için `data/cities/<şehir>_1600` verisi, yönetim kuralları, `SimState.Create`, yeni oyun seçimi ve kayıt yükleme birlikte doğrulanır. Eski İzmir kayıtları korunur. Şehir kimliği ile dış pazar kimliği ayrılır, oyuncu kendi şehriyle dış ticaret yapamaz.
+- Görsel önizleme veya ticaret rotası oynanabilirlik kanıtı sayılmaz. INT-20 ve INT-21 için başlangıçtan dönem sonuna simülasyon, yerel kararlar ve kaydet/yükle denemesi gerekir.
+
 Yeni kararlarda tarih, gerekçe, kapsanan dosyalar, kayıt uyumluluğu ve doğrulama yöntemini belirt.
