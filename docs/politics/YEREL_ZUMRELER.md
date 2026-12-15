@@ -64,3 +64,10 @@ Yeniçeri ayaklanması bastırılamaz. Açık kriz varken yeni kriz açılmaz.
 | Sonra | 59,0 | 57,5 | 52,3 | 4/5 geçti, 2 numara 1675'te üç yıllık değerlendirmede itibar < 30 |
 
 Selanik düşüşünün nedeni: `HeadlessPolicy` 0. haftada Selanik için `relief` seçiyor (satır 167). Yeni kuralda bu, ağırlığın yarısını tutan yeniçeriyi küstürüyor. Otomatik oyuncu yeni kuralı bilmiyor; insan oyuncunun önündeki seçim tam olarak bu.
+
+## Göç ve yerel temsil doğrulaması (POL-43)
+
+- Nüfus kazanan şehirde tüccar olumlu, loncalar olumsuz; kaybeden şehirde ulema ve loncalar olumsuz etkilenir. Zümre ağırlıkları göçle değişmez, toplamı 1 kalır; göç etkisi ±15 ile sınırlı.
+- Göç yokken her zümrenin göç terimi 0'dır; tepki göçsüz kopyayla birebir aynıdır.
+- Kaydedilip henüz hissedilmemiş bir göç, yüklemeden sonra bir kez hissedilir (`SeenMigration` kayıtta).
+- Nüfus hesapları değiştirilmedi. Sıra: şehir zümreleri adımı göç kaydından önce koşar; kayıt bir sonraki hafta hissedilir.

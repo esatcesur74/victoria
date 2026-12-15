@@ -322,3 +322,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - Yeni `TermEnd.cs`, `Petitions.HandOver`; `GovernanceSystem.Dismiss/FinishPeriod` devri miras öncesi bir kez çağırır. Ayrıntı `docs/politics/GOREV_DEVRI.md`.
 - Test: `TermEndTests` 3/3 (azil, 1700 + serbest oyun + azil tek miras, yeniden yükleme).
+
+## POL-43 · Yerel temsil ve göç
+
+- Yalnız doğrulama: `LocalRepresentationTests` 3/3 (kazanan/kaybeden şehir tutarlılığı, göçsüz tarafsızlık, yüklemede tek etki). Kod ve nüfus hesabı değişmedi; tutarsızlık bulunmadı.
+- Not (Trade/INT): `CityNetwork.Moves` son 8 kaydı tutar; çeyrekte bir göç olduğu için kayıp yok, ama göç sıklığı artarsa sınır gözden geçirilmeli.
