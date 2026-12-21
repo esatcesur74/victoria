@@ -15,12 +15,7 @@ internal sealed partial class Port
     private void Cupola(float x,float y,float z,float radius,Color metal)
     {
         mesh.Ring(new(x,y,z),radius,radius,.22f,Stone,16,Masonry);
-        for(int k=0;k<6;k++)
-        {
-            float a=k*PI/12,b=(k+1)*PI/12;
-            mesh.Ring(new(x,y+.22f+radius*.86f*Sin(a),z),radius*Cos(a),radius*Cos(b),
-                radius*.86f*(Sin(b)-Sin(a)),metal,16,Lead);
-        }
+        mesh.Dome(new(x,y+.22f,z),radius,radius*.86f,metal);
         mesh.Ring(new(x,y+.22f+.84f*radius,z),.067f,.007f,.18f,Stone,8);
     }
 

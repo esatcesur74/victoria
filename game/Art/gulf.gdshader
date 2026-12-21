@@ -3,6 +3,7 @@ shader_type spatial;
 uniform float twilight : hint_range(0,1);
 uniform sampler2D bay : filter_linear, repeat_disable;
 uniform bool regional;
+uniform sampler2D lamp_map : filter_linear_mipmap, repeat_disable;
 uniform bool canals;
 uniform int boat_count;
 uniform vec4 moorings[12];
@@ -37,11 +38,8 @@ void fragment(){
     if(regional)foam*=canals?.06:.29;
     float sparkle=smoothstep(.68,.91,.65*v+.35*fleck);
     float path=exp(-abs(p.x+11.+p.y*.36)*.08);
-    float lamps=0.;
-    for(int i=0;i<5;i++){
-        float pier=i==0?-16.:float(i)*8.-12.;
-        lamps+=exp(-abs(p.x-pier+.67+(v-.5)*4.)*.86);
-    }
+    vec2 ghost=p+vec2((chop-.5)*1.36,-.58+wave*.61);
+    float lamps=texture(lamp_map,ghost/128.+.5).r;
     EMISSION=vec3(1.,.54,.23)*lamps*twilight*smoothstep(.42,.74,v)*exp(-depth*.11);
     EMISSION+=(vec3(.018,.031,.048)*(.62+.59*sun)+sparkle*vec3(.92,.84,.65)*(.08+.41*path))*(1.-twilight*.84);
     ALBEDO=sea+foam*vec3(.69,.76,.72);
@@ -63,7 +61,7 @@ void fragment(){
         float clouds=.53*coastal_noise(air)+.29*coastal_noise(air*2.4)+
                      .13*coastal_noise(air*5.8)+.05*coastal_noise(air*11.3);
         float warm=smoothstep(-20.,32.,p.x+18.*(clouds-.5));
-        vec3 water=mix(vec3(.112,.130,.153),vec3(.196,.192,.173),warm);
+        vec3 water=mix(vec3(.048,.157,.216),vec3(.105,.244,.267),warm);
         water+=vec3(.058,.055,.045)*(ripple-.5);
         water+=vec3(.021,.019,.014)*(drift-.5);
         water+=vec3(.059,.060,.057)*smoothstep(.46,.80,clouds);
@@ -87,11 +85,20 @@ void fragment(){
             reflection+=1.-smoothstep(.68,1.58,shell);
             rim+=exp(-abs(shell-1.04)*14.)*lace;
         }
-        water*=1.-.41*min(1.,reflection);
+        // Wind-broken bands of sky and bank colour, attenuated in sheltered canals.
+        float glint=smoothstep(.73,.93,ripple+.08*(chop-.5))*smoothstep(.26,.72,clouds);
+        float bank_shadow=exp(-depth*.85)*(.78+.22*wave);
+        water+=vec3(.067,.082,.098)*(wave-.46);
+        water+=vec3(.57,.55,.42)*glint*(.24+.76*sun)*(canals?.48:1.);
+        water=mix(water,vec3(.025,.077,.081),bank_shadow*.56);
+        water+=vec3(.65,.81,.74)*exp(-abs(depth-.23-.14*wave)*6.)*smoothstep(.46,.75,chop)*.44;
+        water*=1.-.48*min(1.,reflection);
         water+=rim*vec3(.19,.22,.21);
         ALBEDO=mix(water*.30,ALBEDO,twilight);
         water*=.79;
-        SPECULAR*=twilight;
+        float sunset=4.*twilight*(1.-twilight);
+        water+=vec3(.259,.094,.022)*sunset*(.38+wave)*(.37+sun);
+        SPECULAR=mix(.31,SPECULAR,twilight);
         EMISSION=mix(EMISSION,water,day);
     }
 }

@@ -114,6 +114,59 @@ internal sealed class CityMesh
         }
     }
 
+    // Normalized facade UVs keep the joinery proportionate on houses of different widths.
+    // Shared latitude rings with smooth normals for small, curved props.
+    public void Oval(Vector3 center,Vector3 radii,Color color,int sides=9,int rows=6)
+    {
+        int start=positions.Count;
+        for(int j=0;j<=rows;j++){
+            float lat=PI*(j/(float)rows-.5f);
+            for(int i=0;i<=sides;i++){
+                float lon=Tau*i/sides;
+                Vector3 q=new(Cos(lat)*Cos(lon),Sin(lat),-Cos(lat)*Sin(lon));
+                Vertex(center+q*radii,(q/radii).Normalized(),new(i/(float)sides,j/(float)rows),color,0);
+                if(i==0 || j==0)continue;
+                int c=start+j*(sides+1)+i,a=c-sides-2;
+                if(j!=1){indices.Add(a);indices.Add(c);indices.Add(a+1);}
+                if(j!=rows){indices.Add(a);indices.Add(c-1);indices.Add(c);}
+            }
+        }
+    }
+
+    public void Panel(Vector3 origin,Vector3 span,float height,Color tint,int material)
+    {
+        int start=positions.Count;
+        var up=Vector3.Up*height;
+        var normal=span.Cross(up).Normalized();
+        Vertex(origin,normal,new(0,0),tint,material);
+        Vertex(origin+span,normal,new(1,0),tint,material);
+        Vertex(origin+span+up,normal,new(1,1),tint,material);
+        Vertex(origin+up,normal,new(0,1),tint,material);
+        indices.Add(start);indices.Add(start+2);indices.Add(start+1);
+        indices.Add(start);indices.Add(start+3);indices.Add(start+2);
+    }
+
+    // Analytic profile normals give continuous highlights across the dome.
+    public void Dome(Vector3 center,float radius,float height,Color tint,bool bulb=false)
+    {
+        int segments=radius>1?48:24,rows=radius>1?16:9;
+        int first=positions.Count;
+        for(int j=0;j<=rows;j++){
+            float angle=Mathf.Lerp(bulb?-PI/6:0,PI/2,j/(float)rows);
+            for(int i=0;i<=segments;i++){
+                float t=Tau*i/segments;
+                var radial=new Vector3(Cos(t),0,-Sin(t));
+                var p=center+radial*(radius*Cos(angle))+Vector3.Up*(height*(Sin(angle)+(bulb?.5f:0)));
+                var normal=(radial*(height*Cos(angle))+Vector3.Up*(radius*Sin(angle))).Normalized();
+                Vertex(p,normal,new(i/(float)segments,j/(float)rows),tint,bulb?25:24);
+                if(i==0 || j==0)continue;
+                int c=first+j*(segments+1)+i,a=c-segments-2;
+                indices.Add(a);indices.Add(c);indices.Add(a+1);
+                if(j<rows){indices.Add(a);indices.Add(c-1);indices.Add(c);}
+            }
+        }
+    }
+
     public void Ring(Vector3 p, float bottom, float top, float height, Color tint, int sides=10, int layer=0, float stretch=1)
     {
         Vector3 Offset(int i) => new(Cos(Tau*i/sides),0,-Sin(Tau*i/sides)*stretch);

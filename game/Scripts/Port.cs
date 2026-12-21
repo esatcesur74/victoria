@@ -31,6 +31,9 @@ internal sealed partial class Port
         var bumps=(Sin(.17f*x+.1f*z)+Cos(.26f*z-.1f*x)+.4f*Sin(.49f*x-.41f*z));
         float headland=Mathf.SmoothStep(26,44,Abs(x))*Mathf.SmoothStep(8,21,z);
         float cliff=headland*(2.2f+1.15f*Sin(x*.37f)+.64f*Cos(z*.61f)+.2f*Sin(x*1.67f+z));
+        float rim=Mathf.SmoothStep(39,66,Max(Abs(x)-5,-z));
+        if(rim>0 && inland>0)
+            slope+=rim*RangeHeight(x,z)*.86f*Mathf.SmoothStep(1.55f,9,Abs(x-Stream(z)));
         return Min(inland*(.56f+headland*.56f), cliff+.7f+.028f*inland+slope+hill*6.5f+bumps*(.12f+.021f*slope)+Max(0,-z-45)*(.25f+.13f*Sin(x*.13f)));
     }
 
@@ -92,20 +95,15 @@ internal sealed partial class Port
                 var pane=R()<.62f?Lamp:0;
                 float y=h-.64f;
                 if((!tall || store) && i==0) continue;
-                mesh.Box(i*step,y,sign*d/2,.25f,.39f,.046f,Dark);
-                mesh.Box(i*step,y+.05f,sign*(d/2+.025f),.16f,.285f,.018f,pane==Lamp?new Color("cc7432"):new Color("28323a"),pane);
-                mesh.Box(i*step,y,sign*d/2,.31f,.044f,.115f,Wood);
+                Window(i*step,y,sign*(d/2+.009f),.32f,.408f,pane==Lamp);
             }
             for(int i=-1;i<=1;i+=2) mesh.Box(sign*(w/2+(tall?.056f:0)),h-.64f,i*d*.21f,.04f,.39f,.24f,Dark,tall&&sign==i?Lamp:0);
         }
         mesh.Box(0,-.14f,d/2,store?1.14f:.43f,store?1.21f:.88f,.085f,Dark);
-        mesh.Box(0,-.12f,d/2+.05f,store?1:.34f,store?1.13f:.82f,.04f,Wood);
+        Entry(0,d/2+.071f,store?1:.374f,store?1.03f:.73f,Wood);
         if(tall && !store && R()<.63f)
         {
-            mesh.Box(0,.81f,d/2+.17f,w*.73f,.075f,.45f,Wood);
-            for(int i=-1;i<=1;i++)mesh.Box(i*w*.33f,.87f,d/2+.33f,.048f,h-.94f,.048f,Dark);
-            mesh.Box(0,h-.12f,d/2+.16f,w*.79f,.09f,.5f,new("81432c"));
-            mesh.Box(0,1.15f,d/2+.34f,w*.72f,.06f,.06f,Wood);
+            Bay(w,d,h,tint);
         }
         if(!store && tall && w>1.7f && R()<.48f)
         {
@@ -128,10 +126,18 @@ internal sealed partial class Port
             mesh.Box(0,1.09f,d/2+.075f,1.52f,.14f,.21f,Stone,Masonry);
             for(int i=-1;i<=1;i++)mesh.Box(0,.12f+i*.34f+.31f,d/2+.089f,1,.051f,.028f,Dark);
         }
-        Roof(w+.26f,d+.27f,h);
+        Shopfront(x,z,w,d,h,false,store);
+        if(store){
+            // Keep subsequent procedural placement independent of the new roof profile.
+            random.Next(RoofPalette.Length);R();R();R();
+            Warehouse(w,d,h,Sin(x*1.37f+z),tint);
+        }
+        else Roof(w+.26f,d+.27f,h);
         if(!store && R()<.74f)
         {
             mesh.Box(.28f*w,h,.1f,w*.09f,.76f,.17f,Stone,Masonry);
+            if(fires.Count<16 && Cos(x*2+z)>.28f)
+                fires.Add(Surface(x,z)+new Vector3(.28f*w,h+.82f,.1f).Rotated(Vector3.Up,yaw));
             mesh.Box(.28f*w,h+.76f,.1f,w*.12f,.055f,.23f,Dark);
         }
     }
@@ -145,11 +151,7 @@ internal sealed partial class Port
         mesh.Box(0,3,0,4.75f,.17f,4.75f,Stone);
         mesh.Box(0,2.94f,0,4.72f,.07f,4.72f,Wood);
         mesh.Ring(new(0,3.17f,0),2.24f,2.24f,.44f,White,16,Masonry);
-        for(int i=0;i<9;i++)
-        {
-            float a=i*PI/18,b=a+PI/18;
-            mesh.Ring(new(0,3.61f+Sin(a)*1.82f,0),2.24f*Cos(a),2.24f*Cos(b),1.82f*(Sin(b)-Sin(a)),lead,32);
-        }
+        mesh.Dome(new(0,3.61f,0),2.24f,1.82f,lead);
         for(int j=0;j<16;j++)
         {
             Vector3 Rib(float t) => new(2.25f*Cos(t)*Cos(j*PI/8),3.61f+1.84f*Sin(t),2.25f*Cos(t)*Sin(j*PI/8));
@@ -165,15 +167,14 @@ internal sealed partial class Port
         for(int i=-2;i<=2;i++)
         {
             mesh.Box(i*.84f,1,2.248f,.34f,1,.05f,Dark);
-            mesh.Box(i*.84f,2.38f,2.248f,.25f,.39f,.05f,Dark);
+            Window(i*.84f,2.31f,2.263f,.283f,.362f,false,true);
             mesh.Box(i*.84f,2.38f,-2.248f,.25f,.39f,.05f,Dark);
             mesh.Box(i*.84f,1,-2.248f,.34f,1,.05f,Dark);
             mesh.Box(i*.84f,1.09f,-2.283f,.22f,.82f,.03f,Wood,Lamp);
             mesh.Box(i*.84f,1.09f,2.283f,.22f,.82f,.03f,Wood,Lamp);
             foreach(int side in new[]{-1,1})mesh.Box(side*2.25f,1.2f,i*.84f,.05f,1,.34f,Dark);
             mesh.Ring(new(i*1.13f,.27f,3.3f),.12f,.1f,1.94f,White,10,Masonry);
-            mesh.Ring(new(i*1.13f,2.28f,2.87f),.55f,.39f,.32f,lead,16);
-            mesh.Ring(new(i*1.13f,2.6f,2.87f),.39f,0,.15f,lead,16);
+            mesh.Dome(new(i*1.13f,2.28f,2.87f),.55f,.47f,lead);
         }
         for(int i=-2;i<2;i++)
         {
@@ -226,11 +227,17 @@ internal sealed partial class Port
 
     private void Tree(float x,float z,float scale)
     {
+        canopies.Add((new(x,z),scale));
         mesh.At(Surface(x,z),R(0,Tau));
         mesh.Box(0,-.18f,0,.13f,1.43f*scale,.13f,Wood);
+        if(Sin(x*3.1f+z)>.05f)
+            for(int i=0;i<5;i++){
+                float u=Cos(i*2.4f)*.48f,v=Sin(i*2.4f)*.48f;
+                mesh.Ring(new(u,-.14f,v),.29f,.12f,.34f+.18f*Abs(u),i%2==0?new("627c35"):new("87943e"),6);
+            }
         bool cypress=R()<.26f;
         int cell=cypress?3:random.Next(3);
-        var tint=White.Darkened(R(.03f,.24f));
+        var tint=White.Darkened(R(.03f,.24f))*new Color(.78f+.31f*Noise(x*.35f,z*.38f),1,.78f+.22f*Noise(z*.4f,x*.5f));
         leaves.At(Surface(x,z),R(0,Tau));
         for(int j=0;j<9;j++)
         {
@@ -253,16 +260,22 @@ internal sealed partial class Port
     {
         mesh.At(new(x,.734f,start ?? Shore(x)-1.25f),yaw);
         float width=R(1.18f,1.84f);
+        var startPoint=new Vector3(x,.74f,start ?? Shore(x)-1.25f);
+        var forward=Vector3.Back.Rotated(Vector3.Up,yaw);
+        if(len>2.1f)lanes.Add((startPoint+forward*.45f,startPoint+forward*(len-.65f),true));
+        Landing(width,len);
+        pools.Add((startPoint+forward*(len-.45f)+Vector3.Up*1.14f+Vector3.Left.Rotated(Vector3.Up,yaw)*width*.46f,2.68f));
+        Pennant(width*.44f,.29f,len-1);
         mesh.Box(-width*.46f,.1f,len-.45f,.074f,1.08f,.074f,Dark);
         mesh.Box(-width*.46f,1.04f,len-.45f,.19f,.22f,.19f,Wood,Lamp);
         mesh.Box(-width*.46f,1.27f,len-.45f,.25f,.056f,.25f,Dark);
-        for(float z=0;z<len;z+=.19f) mesh.Box(0,-.15f,z,width,.15f,.18f,new Color("946741").Darkened(R(0,.28f)));
+        for(float z=0;z<len;z+=.19f) mesh.Box(0,-.15f,z,width,.15f,.18f,new Color("946741").Darkened(R(0,.28f)),29);
         for(float z=0;z<len;z+=1.55f)
         foreach(int side in new[]{-1,1})
         {
-            mesh.Box(side*width*.46f,-1,z,.15f,1.36f,.15f,Wood);
+            mesh.Ring(new(side*width*.46f,-1,z),.104f,.09f,1.36f,Wood,10);
             mesh.Box(side*width*.46f,.27f,z,.17f,.052f,.17f,Stone);
-            if(R()<.42f)mesh.Box(side*width*.23f,0,z,.43f,R(.31f,.56f),.44f,new("9d744d"));
+            if(R()<.42f)Cargo(side*width*.23f,z,R(.31f,.56f));
         }
     }
 
@@ -349,7 +362,9 @@ internal sealed partial class Port
                 mesh.Face(a,b,b+h,a+h,col);
                 mesh.Face(a+h,b+h,b+back,a+back,col);
                 mesh.Box(a.X+.15f,.9f,.76f,.3f,.19f,.02f,col);
-                mesh.Box(a.X+.15f,.41f,.43f,.22f,R(.08f,.23f),.36f,cloth[random.Next(3)]);
+                float fill=R(.08f,.23f);
+                int kind=random.Next(3);
+                Wares(a.X+.15f,.405f,.47f,i+kind+k*3,fill);
             }
         }
     }
@@ -470,7 +485,7 @@ internal sealed partial class Port
         for(int k=0;k<rows;k++)
         {
             var tint=crops[kind].Darkened(R(0,.14f));
-            float u=k/(float)rows, end=(k+.95f)/rows;
+            float u=k/(float)rows, end=(k+1f)/rows;
             for(int i=0;i<24;i++)
             {
                 float v=i/24f,next=(i+1)/24f;
@@ -507,7 +522,7 @@ internal sealed partial class Port
         return new((float)slot.X*64-32,(float)slot.Y*36-24);
     }
 
-    public void Build(Node parent,ShaderMaterial material,Material foliage)
+    public void Build(Node parent,ShaderMaterial material,Material foliage,ShaderMaterial sea)
     {
         MakePaths(material);
         Land();
@@ -539,15 +554,7 @@ internal sealed partial class Port
             if(i>26){x=R(2.8f,12.6f);z=6.22f+random.Next(3)*2.46f+R(-.22f,.22f);}
             if(z>2 && z<6.4f && x<10.7f)continue;
             mesh.At(Ground(x,z),R(0,Tau));
-            var tint=i%3==0?new Color("803921"):i%3==1?new Color("335260"):Wood;
-            for(int sign=-1;sign<=1;sign+=2)
-            {
-                mesh.Box(sign*.04f,.04f,sign*.016f,.059f,.187f,.065f,Dark);
-                mesh.Beam(new(sign*.078f,.42f,0),new(sign*.117f,.26f,.04f),.057f,tint);
-            }
-            mesh.Ring(new(0,.17f,0),.12f,.089f,.29f,tint,6);
-            mesh.Box(0,.46f,0,.107f,.11f,.11f,new("bc8259"));
-            mesh.Ring(new(0,.55f,0),.085f,.041f,.072f,Stone,8);
+            Townsfolk.Body(mesh,i,false);
         }
         foreach(float x in new[]{-16f,-4f,4f,12f,20f})Wharf(x,R(5,9));
         House(15.36f,10,.04f,3.39f,4.18f,false,true);
@@ -564,8 +571,14 @@ internal sealed partial class Port
             float z=R(-38,-14);
             Tree(Stream(z)+(j%2==0?1:-1)*1.1f,z,R(.23f,.56f));
         }
+        Wildlands();
+        StreetLighting();
+        LampMap(material,sea);
         leaves.Finish(parent,foliage,"Korular");
         mesh.Finish(parent,material,"İzmir");
+        ApplyDistrictMap(material);
+        Traffic(parent,material);
+        Smoke(parent);
     }
 
     public MeshInstance3D? Businesses(Node parent,Material material,Material foliage,SimState state)

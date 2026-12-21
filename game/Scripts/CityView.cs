@@ -9,11 +9,11 @@ public partial class CityView : Control
     public string Overlay { get; set; } = "Şehir";
     public Action<string>? Selected;
     public string? Active { get; set; }
-    private readonly Camera3D camera = new() { Fov=35, Near=.2f, Far=350 };
+    private readonly Camera3D camera = new() { Fov=35, Near=.55f, Far=350 };
     private readonly DirectionalLight3D sun = new()
     {
         RotationDegrees=new(-33,-54,0), ShadowEnabled=true, DirectionalShadowMaxDistance=222,
-        ShadowBias=.036f, ShadowNormalBias=1.3f, LightColor=new("ffe0b1")
+        ShadowBias=.024f, ShadowNormalBias=.78f, LightAngularDistance=.62f, LightColor=new("ffe0b1")
     };
     private readonly Godot.Environment sky=new()
     {
@@ -24,6 +24,8 @@ public partial class CityView : Control
     };
     private readonly ShaderMaterial land=new(), sea=new(), foliage=new(), atmosphere=new();
     private readonly Node3D world=new();
+    private readonly SubViewport cityBuffer=new(){OwnWorld3D=true,Msaa3D=Viewport.Msaa.Msaa4X};
+    private Vector2 PixelRatio=Vector2.One;
     private readonly List<(MeshInstance3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
@@ -41,7 +43,25 @@ public partial class CityView : Control
         tag.SetBorderWidthAll(1);
         MouseFilter=MouseFilterEnum.Stop;
         MouseExited+=()=>{hover=null; QueueRedraw();};
-        AddChild(world);
+        var display=new TextureRect{ExpandMode=TextureRect.ExpandModeEnum.IgnoreSize,
+            TextureFilter=TextureFilterEnum.Linear,MouseFilter=MouseFilterEnum.Ignore,ShowBehindParent=true};
+        AddChild(display);
+        display.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        display.AddChild(cityBuffer);
+        cityBuffer.AddChild(world);
+        display.Texture=cityBuffer.GetTexture();
+        void FitCity()
+        {
+            if(Size.X<1 || Size.Y<1)return;
+            float scale=Mathf.Clamp(2320f/Size.X,1,2);
+            cityBuffer.Size=new(Mathf.RoundToInt(Size.X*scale),Mathf.RoundToInt(Size.Y*scale));
+            PixelRatio=(Vector2)cityBuffer.Size/Size;
+            float fraction=Size.Y/GetViewportRect().Size.Y;
+            camera.Fov=Mathf.RadToDeg(2*Mathf.Atan(Mathf.Tan(Mathf.DegToRad(17.5f))*fraction));
+            QueueRedraw();
+        }
+        Resized+=FitCity;
+        FitCity();
         world.AddChild(camera);
         world.AddChild(sun);
         atmosphere.Shader=GD.Load<Shader>("res://Art/atmosphere.gdshader");
@@ -51,7 +71,7 @@ public partial class CityView : Control
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin=500
         });
         world.AddChild(new WorldEnvironment{Environment=sky});
-        GetViewport().Msaa3D=Viewport.Msaa.Msaa4X;
+        // Only the 3D view needs multisampling.
         land.Shader=GD.Load<Shader>("res://Art/port.gdshader");
         sea.Shader=GD.Load<Shader>("res://Art/gulf.gdshader");
         land.SetShaderParameter("atlas",GD.Load<Texture2D>("res://Art/materials.png"));
@@ -62,7 +82,7 @@ public partial class CityView : Control
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");
         foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/foliage.png"));
-        new Port().Build(world,land,foliage);
+        new Port().Build(world,land,foliage,sea);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
@@ -102,17 +122,32 @@ public partial class CityView : Control
         QueueRedraw();
     }
 
-    public void ToggleNight(){night=!night;Lighting();}
+    private enum Ambience { Day, GoldenHour, Night }
+    private Ambience ambience;
+    private DirectionalLight3D? regionalSun;
+    private ShaderMaterial? regionalGround, regionalWater;
+    public void ToggleNight(){ambience=night?Ambience.Day:Ambience.Night;Lighting();}
     private void Lighting()
     {
-        atmosphere.SetShaderParameter("twilight",night?1f:0f);
+        night=ambience==Ambience.Night;
+        bool evening=ambience==Ambience.GoldenHour;
+        float darkness=night?1:evening?.36f:0;
+        foreach(var material in new[]{atmosphere,land,sea,regionalAtmosphere,regionalGround,regionalWater}){
+            if(material?.Shader==null)continue;
+            material.SetShaderParameter("twilight",darkness);
+        }
         lamps.Visible=night;
-        sun.LightEnergy=night?.21f:.91f;
-        sun.LightColor=night?new("88a6ee"):new("ffecd7");
-        sky.AmbientLightEnergy=night?.17f:.38f;
-        sky.FogLightColor=night?new("364463"):new("aeb7c0");
-        land.SetShaderParameter("twilight",night?1f:0f);
-        sea.SetShaderParameter("twilight",night?1f:0f);
+        foreach(var light in new[]{sun,regionalSun}){
+            if(!GodotObject.IsInstanceValid(light))continue;
+            light!.RotationDegrees=night?new(-49,36,0):evening?new(-18,-62,0):new(-33,-54,0);
+            light.LightEnergy=night?.315f:evening?1.19f:1.025f;
+            light.LightColor=night?new("94b2ea"):evening?new("ffb273"):new("ffe4bd");
+        }
+        sky.AmbientLightColor=night?new("97afdb"):evening?new("d9c2c1"):new("d2dbf8");
+        sky.AmbientLightEnergy=night?.22f:evening?.39f:.49f;
+        sky.FogLightColor=night?new("2f4365"):evening?new("dd9565"):new("aeb7c0");
+        sky.BackgroundColor=night?new("18263c"):evening?new("e7ad84"):new("a3b5c9");
+        sky.FogDensity=night?.00081f:evening?.00108f:.00055f;
     }
 
     private void MoveCamera()
@@ -167,7 +202,7 @@ public partial class CityView : Control
     {
         var point=Port.Plot(slot);
         var pos=Port.Ground(point.X,point.Y)+Vector3.Up*1.15f;
-        return camera.IsPositionBehind(pos)?new(-900,-900):camera.UnprojectPosition(pos)-GlobalPosition;
+        return camera.IsPositionBehind(pos)?new(-900,-900):camera.UnprojectPosition(pos)/PixelRatio;
     }
 
     private string? Hit(Vector2 point)
@@ -184,7 +219,7 @@ public partial class CityView : Control
         {
             var id=slot.Id;
             var pos=Screen(slot);
-            if(!GetRect().HasPoint(pos))continue;
+            if(!new Rect2(Vector2.Zero,Size).HasPoint(pos))continue;
             var b=State.Buildings.FirstOrDefault(b=>b.SlotId==id);
             bool highlight=id==hover || id==Active;
             if(!highlight && !showPlots && (b is null || Overlay=="Şehir"))continue;
@@ -252,8 +287,8 @@ public partial class CityView : Control
         if(e is not InputEventMouseButton {Pressed:true} mouse)return;
         if(mouse.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
-            float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),52,160);
-            var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
+            float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),26,160);
+            var ray=camera.ProjectRayNormal(mouse.Position*PixelRatio);
             if(ray.Y<-.05f)
             {
                 var target=camera.Position+ray*((focus.Y-camera.Position.Y)/ray.Y);
