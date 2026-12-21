@@ -12,19 +12,19 @@ public partial class CityView : Control
     private readonly Camera3D camera = new() { Fov=35, Near=.2f, Far=350 };
     private readonly DirectionalLight3D sun = new()
     {
-        RotationDegrees=new(-33,-54,0), ShadowEnabled=true, DirectionalShadowMaxDistance=222,
-        ShadowBias=.036f, ShadowNormalBias=1.3f, LightColor=new("ffe0b1")
+        RotationDegrees=new(-38,-58,0), ShadowEnabled=true, DirectionalShadowMaxDistance=230,
+        DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel2Splits,
+        ShadowBias=.05f, ShadowNormalBias=2.2f, ShadowBlur=1.2f, LightAngularDistance=.5f
     };
+    // The scene is lit at half exposure, atmosphere.gdshader restores it with a filmic curve.
     private readonly Godot.Environment sky=new()
     {
-        BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new("a3b5c9"),
-        AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=new("d2dbf8"),
-        FogEnabled=true, FogDensity=.00055f, FogLightColor=new("b3bac4"), FogSkyAffect=0,
-        TonemapMode=Godot.Environment.ToneMapper.Linear
+        BackgroundMode=Godot.Environment.BGMode.Sky, AmbientLightSource=Godot.Environment.AmbientSource.Sky,
+        ReflectedLightSource=Godot.Environment.ReflectionSource.Sky, TonemapMode=Godot.Environment.ToneMapper.Linear
     };
     private readonly ShaderMaterial land=new(), sea=new(), foliage=new(), atmosphere=new();
     private readonly Node3D world=new();
-    private readonly List<(MeshInstance3D ship,Vector3 origin)> boats=[];
+    private readonly List<(Node3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
     private Vector3 focus;
@@ -50,19 +50,25 @@ public partial class CityView : Control
             Mesh=new QuadMesh{Size=new(2,2)}, MaterialOverride=atmosphere,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin=500
         });
+        sky.Sky=new Sky{SkyMaterial=new PanoramaSkyMaterial{Panorama=GD.Load<Texture2D>("res://Art/City/sky.hdr")},RadianceSize=Sky.RadianceSizeEnum.Size256};
+        sky.SkyRotation=new(0,2.2f,0);
         world.AddChild(new WorldEnvironment{Environment=sky});
+        RenderingServer.DirectionalShadowAtlasSetSize(4096,true);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftMedium);
         GetViewport().Msaa3D=Viewport.Msaa.Msaa4X;
         land.Shader=GD.Load<Shader>("res://Art/port.gdshader");
         sea.Shader=GD.Load<Shader>("res://Art/gulf.gdshader");
-        land.SetShaderParameter("atlas",GD.Load<Texture2D>("res://Art/materials.png"));
-        foreach(string surface in new[]{"aerial_grass_rock","brick_wall_02","clay_roof_tiles",
-            "grassy_cobblestone","rock_face_03","rough_plaster_03"})
-            land.SetShaderParameter(surface,GD.Load<Texture2D>($"res://Art/Surfaces/{surface}.jpg"));
+        var waves=GD.Load<Texture2D>("res://Art/City/waves.png");
+        land.SetShaderParameter("surfaces",GD.Load<TextureLayered>("res://Art/City/surfaces.webp"));
+        land.SetShaderParameter("relief",GD.Load<TextureLayered>("res://Art/City/surface_relief.webp"));
+        land.SetShaderParameter("waves",waves);
+        sea.SetShaderParameter("waves",waves);
         world.AddChild(new MeshInstance3D{ Mesh=new PlaneMesh{Size=new(500,500)},MaterialOverride=sea,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");
-        foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/foliage.png"));
-        new Port().Build(world,land,foliage);
+        foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/City/trees.webp"));
+        foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
+        new Port().Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
@@ -70,15 +76,15 @@ public partial class CityView : Control
                 LightEnergy=2.6f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
-        BoatKind[] fleet=[BoatKind.Lighter,BoatKind.Lateen,BoatKind.Dhow,BoatKind.Fluyt,BoatKind.Lateen];
-        var contacts=new Vector4[12];
-        foreach(var (x,z,angle) in new[]{(-7,14,.8f),(6,20,-.3f),(25,26,.83f),(-20,24,1.1f),(34,31,1.6f)})
+        var contacts=new Vector4[16];
+        foreach(var (kind,x,z,angle,size) in new[]{(BoatKind.Lighter,-7f,14.6f,.8f,.77f),(BoatKind.Lateen,6.2f,20.5f,-.3f,.80f),(BoatKind.Dhow,25.5f,25,.83f,.84f),
+            (BoatKind.Fluyt,-20,25,1.15f,.92f),(BoatKind.Pinnace,13,33,-.75f,.96f),(BoatKind.Lateen,34,30,1.6f,.74f),(BoatKind.Lighter,17.2f,19,-.2f,.62f),
+            (BoatKind.Lighter,1.4f,17.2f,.1f,.6f),(BoatKind.Fluyt,-39,39,-2.1f,.86f)})
         {
-            var kind=fleet[boats.Count];
             var ship=Port.MakeBoat(world,land,kind);
             ship.Position=new(x,0,z);
             ship.Rotation=new(0,angle,0);
-            ship.Scale=Vector3.One*new[]{.77f,.77f,.86f,.90f,.74f}[boats.Count];
+            ship.Scale=Vector3.One*size;
             contacts[boats.Count]=Port.WaterContact(ship,kind);
             boats.Add((ship,new(x,0,z)));
         }
@@ -105,14 +111,11 @@ public partial class CityView : Control
     public void ToggleNight(){night=!night;Lighting();}
     private void Lighting()
     {
-        atmosphere.SetShaderParameter("twilight",night?1f:0f);
         lamps.Visible=night;
-        sun.LightEnergy=night?.21f:.91f;
-        sun.LightColor=night?new("88a6ee"):new("ffecd7");
-        sky.AmbientLightEnergy=night?.17f:.38f;
-        sky.FogLightColor=night?new("364463"):new("aeb7c0");
-        land.SetShaderParameter("twilight",night?1f:0f);
-        sea.SetShaderParameter("twilight",night?1f:0f);
+        sun.LightEnergy=night?.17f:.92f;
+        sun.LightColor=night?new("b4c4ee"):new("ffe9cd");
+        sky.BackgroundEnergyMultiplier=night?.075f:.42f;
+        foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
     }
 
     private void MoveCamera()

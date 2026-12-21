@@ -1,0 +1,734 @@
+using Godot;
+using static System.MathF;
+using static Victoria.CityMesh;
+
+namespace Victoria;
+
+// Plans of Venice, Amsterdam, Isfahan and Surat around 1600. Scale and position are interpreted, not surveyed.
+internal sealed partial class Port
+{
+    private IEnumerable<(BoatKind Kind,float X,float Z,float Angle,float Size)> Moorings()=>site switch
+    {
+        CitySite.Venice=>[(BoatKind.Fluyt,24,27.5f,1.1f,.62f),(BoatKind.Pinnace,-26,27,1.9f,.62f),(BoatKind.Lateen,8,27,1.7f,.8f),(BoatKind.Lateen,-9,29,.6f,.7f),(BoatKind.Lateen,39,21,2.4f,.75f),
+            (BoatKind.Gondola,-12.7f,4.4f,1.2f,.62f),(BoatKind.Gondola,1.4f,-5,.2f,.62f),(BoatKind.Gondola,-6,17.3f,1.3f,.62f),(BoatKind.Gondola,-22,-18.8f,1.5f,.62f),(BoatKind.Gondola,-14,-19,1.7f,.62f),
+            (BoatKind.Gondola,13.4f,20.9f,.2f,.62f),(BoatKind.Gondola,14.3f,21.1f,.1f,.62f),(BoatKind.Gondola,15.2f,21.3f,.15f,.62f),(BoatKind.Lighter,-40,-14.6f,1.6f,.6f),(BoatKind.Lighter,0,1.6f,.9f,.6f),(BoatKind.Lighter,3,23.6f,1.6f,.7f)],
+        CitySite.Amsterdam=>[(BoatKind.Fluyt,-12,21,1.35f,.78f),(BoatKind.Fluyt,9,23,1.7f,.82f),(BoatKind.Pinnace,-27,24,1.2f,.86f),(BoatKind.Pinnace,24,27,1.9f,.8f),(BoatKind.Fluyt,-3,31,1.5f,.86f),(BoatKind.Fluyt,38,22,1.6f,.76f),
+            (BoatKind.Pinnace,-42,31,1.1f,.8f),(BoatKind.Lateen,17,19.5f,1.4f,.62f),(BoatKind.Lateen,-20,18.6f,1.7f,.6f),
+            (BoatKind.Lighter,.4f,9.5f,.02f,.62f),(BoatKind.Lighter,-6.2f,8.4f,.75f,.6f),(BoatKind.Lighter,12.6f,2.1f,-.8f,.62f),(BoatKind.Lighter,-3,-2.8f,1.4f,.62f),(BoatKind.Lighter,19,-4,-.75f,.62f),(BoatKind.Lighter,-20.6f,-2.5f,.86f,.62f),(BoatKind.Lighter,5,-11.6f,-1.4f,.62f)],
+        CitySite.Surat=>[(BoatKind.Dhow,-29,Tapti(-29)+1,1.49f,.80f),(BoatKind.Lighter,-20,Tapti(-20)-3.6f,1.65f,.62f),(BoatKind.Dhow,-9,Tapti(-9)+.6f,1.24f,.95f),(BoatKind.Pinnace,8,Tapti(8)+2.4f,1.5f,.78f),
+            (BoatKind.Lateen,19,Tapti(19)-2.6f,1.23f,.66f),(BoatKind.Dhow,28,Tapti(28)+.4f,1.93f,.88f),(BoatKind.Lighter,-3,Tapti(-3)-4.4f,.3f,.6f),(BoatKind.Lighter,1.5f,Tapti(1.5f)-4.5f,.1f,.6f),
+            (BoatKind.Dhow,41,Tapti(41)+2,1.7f,.8f),(BoatKind.Lateen,-40,Tapti(-40)-1,1.5f,.7f),(BoatKind.Lighter,14,Tapti(14)-4.5f,1.3f,.6f)],
+        _=>[]
+    };
+
+    // Long civic range with arcades on every floor.
+    private void ArcadeRange(float x,float z,float yaw,float w,float d,int floors,float each,Color wall,Color rim,int layer,Color? roof,bool back=false)
+    {
+        mesh.At(Surface(x,z),yaw);
+        float h=floors*each;var s=new Shell(0,0,w,d);
+        mesh.Box(0,-.8f,0,w,h+.8f,d,wall,layer);
+        int n=Math.Max(2,(int)(w/.62f));
+        for(int f=0;f<floors;f++)
+        {
+            foreach(int side in back?new[]{0,1}:new[]{0})
+            {
+                for(int i=0;i<n;i++)Arch(s,side,((i+.5f)/n-.5f)*w,f*each+.02f,w/n*.70f,each*.80f,f==0?new("241e1a"):new("332c27"),.02f,rim);
+                Panel(s,side,0,(f+1)*each-.07f,w,.07f,.05f,rim);
+            }
+            for(int side=2;side<4;side++)Row(s,side,Math.Max(1,(int)(d/.7f)),f*each+.16f,.15f,.32f,rim,null,.1f);
+        }
+        if(!back)for(int f=0;f<floors;f++)Row(s,1,Math.Max(2,(int)(w/.8f)),f*each+.16f,.16f,.34f,rim,f>0?Pick(Shutter):null,.12f);
+        if(roof is Color c)HipRoof(s,h,.38f,.08f,c);
+        else
+        {
+            mesh.Box(0,h,0,w+.06f,.10f,d+.06f,layer==Clay?wall:rim,layer);
+        }
+        Stamp(mask,new(x,z),Max(d,2)*1.3f,2);
+    }
+
+    private void Campanile(float x,float z,float yaw,float height,float w,Color brick,Color cap,bool lead=false)
+    {
+        mesh.At(Surface(x,z),yaw);
+        var s=new Shell(0,0,w,w);float shaft=height*.66f;
+        mesh.Box(0,-.8f,0,w,shaft+.8f,w,brick,Brick);
+        foreach(int q in new[]{-1,1})foreach(int r in new[]{-1,1})mesh.Box(q*w*.46f,0,r*w*.46f,w*.16f,shaft,w*.16f,brick.Lightened(.05f),Brick);
+        for(int side=0;side<4;side++)for(int k=0;k<4;k++)Panel(s,side,0,shaft*(.14f+.21f*k),w*.07f,.26f,.02f,Dark);
+        mesh.Box(0,shaft,0,w*1.14f,.12f,w*1.14f,Marble,Masonry);
+        float bell=height*.13f;
+        mesh.Box(0,shaft+.12f,0,w*.62f,bell,w*.62f,new("2a2420"));
+        foreach(int q in new[]{-1,0,1})foreach(int r in new[]{-1,1}){mesh.Box(q*w*.42f,shaft+.12f,r*w*.42f,w*.13f,bell,w*.13f,Marble,Masonry);mesh.Box(r*w*.42f,shaft+.12f,q*w*.42f,w*.13f,bell,w*.13f,Marble,Masonry);}
+        mesh.Box(0,shaft+.12f+bell,0,w*1.10f,.13f,w*1.10f,Marble,Masonry);
+        float base2=shaft+.25f+bell;
+        mesh.Box(0,base2,0,w*.92f,height*.06f,w*.92f,brick,Brick);
+        HipRoof(new(0,0,w*.92f,w*.92f),base2+height*.06f,height*.15f/(w*.5f),.03f,cap,lead?Lead:Tile);
+        mesh.Beam(new(0,height*.99f,0),new(0,height*1.05f,0),.05f,new("c9a659"));
+    }
+
+    private void Church(float x,float z,float yaw,float size,Color wall,Color roof,int wallLayer,Color bell)
+    {
+        float w=2.3f*size,l=5.0f*size,h=1.9f*size;
+        Claim(x,z,yaw,w*2.0f+.3f,l+1.2f*size);
+        mesh.At(Surface(x,z),yaw);
+        var nave=new Shell(0,0,w,l);
+        mesh.Box(0,-.8f,0,w,h+.8f,l,wall,wallLayer);
+        GableRoof(nave,h,.62f,.08f,roof,wall,wallLayer,true);
+        foreach(int q in new[]{-1,1})
+        {
+            var aisle=new Shell(q*w*.74f,0,w*.5f,l*.92f);
+            mesh.Box(aisle.X,-.8f,0,aisle.W,h*.58f+.8f,aisle.D,wall,wallLayer);
+            float xo=aisle.X+q*(aisle.W/2+.06f),xi=q*w/2,y0=h*.58f,y1=h*.80f,e=l*.47f;
+            if(q>0)mesh.Face(new(xo,y0,e),new(xo,y0,-e),new(xi,y1,-e),new(xi,y1,e),roof,Tile);else mesh.Face(new(xo,y0,-e),new(xo,y0,e),new(xi,y1,e),new(xi,y1,-e),roof,Tile);
+            Row(aisle,q>0?2:3,5,h*.18f,.17f*size,.42f*size,Marble,null,0);
+            Row(nave,q>0?2:3,5,h*.76f,.14f*size,.24f*size,Marble,null,0);
+        }
+        mesh.Lathe(new(0,-.4f,-l/2),wall,wallLayer,16,new(w*.42f,0),new(w*.42f,h*.82f+.4f));
+        mesh.Lathe(new(0,h*.82f,-l/2),roof,Tile,16,new(w*.47f,0),new(.02f,h*.30f));
+        Arch(nave,0,0,-.05f,w*.26f,h*.50f,new("3a291d"),.04f,Marble);
+        mesh.Lathe(new(0,h*.98f,l/2+.03f),Dark,Lead,12,new(.02f,0),new(.02f,.01f));
+        Panel(nave,0,0,h*.80f,w*.22f,w*.22f,.03f,new("29303a"));
+        Stamp(mask,new(x,z),l*.9f,2);
+    }
+
+    private void Venice()
+    {
+        var istria=new Color("dfd8c9");var brick=new Color("a8674c");var tile=new Color("a5674a");
+        // Piazza San Marco with the piazzetta opening on the basin.
+        Claim(9.4f,10.2f,0,15.6f,6.2f,Way);Claim(14.8f,15.4f,0,4.4f,8,Way);
+        Claim(1.0f,10.3f,0,2.0f,8.4f);Claim(8,6.4f,0,14.6f,1.9f);Claim(6.4f,14.2f,0,12.6f,1.9f);
+        Claim(17.6f,9.6f,0,5.6f,6.4f);Claim(18.8f,15.6f,0,3.9f,5.0f);Claim(11.1f,17.0f,0,2.2f,4.4f);Claim(12.2f,12.0f,0,1.9f,1.9f);
+        for(float x=2.4f;x<16.5f;x+=.8f)for(float z=7.7f;z<13;z+=.8f){Stamp(mask,new(x,z),1.6f,0);Stamp(mask,new(x,z),2,2);}
+        for(float x=13;x<16.8f;x+=.8f)for(float z=13;z<19.4f;z+=.8f){Stamp(mask,new(x,z),1.6f,0);Stamp(mask,new(x,z),2,2);}
+        ArcadeRange(8,6.4f,0,14,1.7f,3,.66f,new("d9cbb0"),istria,Plaster,tile);
+        ArcadeRange(6.4f,14.2f,PI,12,1.7f,3,.66f,new("dccfb6"),istria,Plaster,tile);
+        ArcadeRange(1.1f,10.3f,PI/2,7.4f,1.7f,3,.66f,new("d6c6a8"),istria,Plaster,tile);
+        ArcadeRange(11.1f,17.0f,PI/2,4.2f,1.8f,2,.80f,istria,istria.Lightened(.1f),Plaster,tile);
+        Basilica(17.4f,9.7f);
+        Campanile(12.2f,12.0f,0,10.6f,1.35f,brick,new("5f8a7a"),true);
+        // Doge's Palace: two open storeys carry the rose diaper wall.
+        ArcadeRange(18.8f,15.6f,0,3.8f,4.8f,2,.62f,istria,istria.Lightened(.08f),Masonry,null,true);
+        mesh.At(Surface(18.8f,15.6f));
+        var palace=new Shell(0,0,3.8f,4.8f);
+        mesh.Box(0,1.24f,0,3.86f,1.35f,4.86f,new("d9b5a0"),Brick);
+        for(int side=0;side<4;side++)
+        {
+            float len=side<2?3.8f:4.8f;int n=side<2?5:6;
+            for(int i=0;i<n;i++)Arch(palace with{W=3.86f,D=4.86f},side,((i+.5f)/n-.5f)*len,1.52f,.36f,.66f,new("2b2623"),.03f,istria);
+            for(int i=0;i<12;i++)Panel(palace with{W=3.86f,D=4.86f},side,((i+.5f)/12-.5f)*len,2.59f,.10f,.20f,.0f,istria);
+        }
+        for(int i=0;i<8;i++){float u=.0f;foreach(int side in new[]{2,3}){int n=7;if(i<n){Arch(palace,side,((i+.5f)/n-.5f)*4.8f,.02f,.46f,.50f,new("241e1a"),.03f,istria);Arch(palace,side,((i+.5f)/n-.5f)*4.8f,.64f,.42f,.48f,new("2f2824"),.03f,istria);}}_=u;}
+        HipRoof(palace,2.60f,.34f,-.05f,tile);
+        // Columns of Saint Mark and Saint Theodore.
+        foreach(float x in new[]{14f,16f}){mesh.At(Surface(x,18.9f));mesh.Lathe(Vector3.Zero,istria,Masonry,10,new(.24f,0),new(.20f,.16f),new(.11f,.2f),new(.10f,1.9f),new(.2f,2.0f));mesh.Box(0,2.0f,0,.18f,.24f,.42f,new("5f6a5c"));}
+
+        // Churches of the parishes, San Giorgio and the Redentore.
+        foreach(var (x,z,a,s) in new[]{(-27f,-9f,.2f,1f),(-26.5f,5f,-.4f,.9f),(17f,-11f,.5f,1.15f),(29f,-9f,-.2f,1f),(-10f,-25f,.1f,.9f),(-3.4f,-24.3f,.4f,.8f),(29.4f,5.5f,.2f,.9f),(-38f,-4f,.3f,.85f),(-3.2f,9.8f,-1.2f,.85f),(9f,-3.4f,-.5f,.9f),(40f,-3f,.1f,.8f)})
+        {
+            if(!Fits(x,z,a,4.4f*s,5.6f*s,.1f)){var p=Settle(x,z,a,4.4f*s,5.6f*s);if(p is not Vector2 q)continue;Parish(q.X,q.Y,a,s);}
+            else Parish(x,z,a,s);
+        }
+        void Parish(float x,float z,float a,float s)
+        {
+            var c=R()<.5f?brick:new Color("d8cbb4");
+            Church(x,z,a,s,c,Pick(ClayRoof),R()<.6f&&c==brick?Brick:Plaster,brick);
+            float bx=x+Cos(a)*2.0f*s-Sin(a)*1.5f*s,bz=z-Sin(a)*2.0f*s-Cos(a)*1.5f*s;
+            Claim(bx,bz,a,1.1f*s,1.1f*s);Campanile(bx,bz,a,R(5.2f,7.2f)*s,.82f*s,brick.Darkened(R(0,.1f)),tile);
+        }
+        Church(27,33,PI/2,1.25f,istria,new("9d6248"),Plaster,brick);mesh.At(Surface(26,33));Cupola(0,2.6f,0,1.0f,new("8b979c"));Claim(29.6f,31.2f,0,1.2f,1.2f);Campanile(29.6f,31.2f,0,8,.9f,brick,new("a5674a"));
+        Church(-12,36.6f,0,1.2f,istria,new("9d6248"),Plaster,brick);mesh.At(Surface(-12,34.8f));Cupola(0,2.6f,0,1.05f,new("8b979c"));
+
+        // Rialto with its two rows of shops.
+        Span(new(-1.4f,-11.4f),new(6.2f,-7.2f),2.0f,1.5f,istria);
+        for(int i=-4;i<=4;i++)
+        {
+            float t=i/4.6f,y=1.5f*(1-t*t*.82f);
+            foreach(int q in new[]{-1,1}){mesh.Box(i*.62f,y-.25f,q*.62f,.58f,.62f,.42f,i==0?istria:istria.Darkened(.05f),Masonry);Arch(new(i*.62f,q*.62f,.58f,.42f),q>0?0:1,0,y-.02f,.34f,.32f,Dark);}
+            foreach(int q in new[]{-1,1})LeanTo(i*.62f,q*.62f,.62f,.50f,y+.37f,y+.45f,new("9b9d98"),Lead);
+        }
+
+        // Main streets hop from island to island.
+        var stone=new Color("cbbfa9");
+        Vector2[][] ways=[
+            [new(-42,-8),new(-34,-9),new(-26,-12),new(-18,-12),new(-8,-10),new(-1.4f,-11.4f)],
+            [new(6.2f,-7.2f),new(9,-1),new(9.5f,5.0f)],[new(6.2f,-7.2f),new(15,-6),new(24,-5),new(34,-5),new(43,-6)],
+            [new(-10,-28),new(-8,-23),new(-5,-20.6f)],[new(4,-16),new(12,-18),new(22,-17),new(32,-16)],
+            [new(-40,2),new(-31,3),new(-24,1),new(-17.4f,1)],[new(-35,9),new(-27,10),new(-20,9)],
+            [new(20.8f,19),new(25,17.6f),new(31,16),new(38,11.5f)],[new(22,3),new(29,2),new(36,1),new(44,-1)],
+            [new(-7.4f,1.6f),new(-5,6),new(-6,12)],[new(-1.4f,-11.4f),new(-4,-7),new(-6,-3)],[new(26,8),new(33,8),new(39,5)],
+            [new(-34,37),new(-22,36.4f),new(-8,38.2f),new(8,37)]];
+        foreach(var way in ways){var line=Curve(way);Street(.36f,way);BridgeAlong(line,.9f,stone,.55f);}
+        // Quays along the water carry palaces with their doors on the canal.
+        var palaces=new Fabric(Style.Venetian,new(1.55f,2.5f),new(1.7f,2.4f),new(0,.05f),.02f,true);
+        foreach(var bank in Contour(.62f))Frontage(bank,.12f,palaces,p=>Abs(p.X)<47&&p.Y>-33&&p.Y<22&&!(p.X is >1 and <21&&p.Y>5)?.90f:p.Y>30&&p.X<14?.8f:0);
+        var houses=new Fabric(Style.Venetian,new(1.25f,2.0f),new(1.35f,1.95f),new(0,.05f),.02f,true);
+        foreach(var way in ways)Frontage(Curve(way),.36f,houses,_=>1);
+        foreach(var (x,z,rx,rz,a) in new[]{(-38f,-3f,9f,10f,.1f),(-27f,-4f,8f,13f,-.15f),(-14f,-9f,9f,11f,.2f),(-14f,-24f,9f,6f,.1f),(4f,-22f,10f,8f,.05f),(18f,-14f,9f,12f,-.1f),(30f,-10f,8f,13f,.1f),(9f,-3f,9f,9f,.1f),(27f,7f,9f,12f,-.1f),(39f,-3f,7f,14f,.1f),(-29f,9f,9f,9f,-.2f),(-7f,7f,6f,9f,.3f),(20f,2f,7f,6f,0f),(-12f,37f,25f,4f,0f),(41f,8f,6f,8f,0f)})
+            Quarter(new(x,z),new(rx,rz),a,3.4f,6.2f,houses,1,.22f);
+        for(int i=0;i<900;i++)
+        {
+            float x=R(-46,46),z=R(-31,40),a=R(-.3f,.3f),w=R(1.0f,1.6f),d=R(1.0f,1.5f);
+            if(!Fits(x,z,a,w+.12f,d+.12f,.35f))continue;
+            Claim(x,z,a,w,d);Home(Style.Venetian,x,z,a,w,d,.1f);
+        }
+        // No bare turf inside the city: every campo is paved up to the quay.
+        for(float x=-47;x<47;x+=.5f)for(float z=-33;z<42;z+=.5f)if(Inland(x,z)>0){Stamp(mask,new(x,z),1.1f,2);if(Inland(x,z)<1.3f)Stamp(mask,new(x,z),.9f,0);}
+        Gardens(new(0,-4),new(47,28),420,(x,z)=>Plant(R()<.35f?Cypress:R()<.6f?Orchard:OakB,x,z,R(.8f,1.7f)));
+        Gardens(new(-12,37),new(26,4.2f),160,(x,z)=>Plant(R()<.4f?Cypress:Orchard,x,z,R(.8f,1.6f)));
+        Gardens(new(86,-44),new(19,8),260,(x,z)=>Plant(R()<.3f?Pine:OakA,x,z,R(1.1f,1.8f)));
+        Gardens(new(-18,-52),new(11,4.5f),160,(x,z)=>Plant(R()<.6f?Cypress:OakA,x,z,R(1.1f,2.2f)));
+        foreach(float x in new[]{-33f,-24f,2.5f,8f,23.5f,33f})
+        {
+            float z=22;while(z>5&&Inland(x,z)<.1f)z-=.25f;
+            Wharf(x,2.8f,z-.4f);
+        }
+        // Striped mooring poles before the palaces.
+        foreach(var bank in Contour(-.45f))
+            for(int i=3;i<bank.Length;i+=random.Next(3,9))
+                if(Distance(bank[i],channel)<3.4f||bank[i].Y>18){mesh.At(new(bank[i].X,0,bank[i].Y));mesh.Box(0,-.6f,0,.06f,R(1.0f,1.35f),.06f,R()<.3f?new("8a3f34"):new("5d4b3b"));}
+        for(int i=0;i<95;i++)Person(R(2.6f,16.4f),R(7.7f,13));
+        for(int i=0;i<40;i++)Person(R(13,16.8f),R(13,19.4f));
+        Crowd(.35f);
+    }
+
+    private void Basilica(float x,float z)
+    {
+        var marble=new Color("ddd3c0");
+        mesh.At(Surface(x,z),-PI/2);
+        var s=new Shell(0,0,5.2f,4.6f);
+        mesh.Box(0,-.8f,0,5.2f,2.4f,4.6f,marble.Darkened(.08f),Plaster);
+        mesh.Box(0,1.60f,0,5.3f,.10f,4.7f,marble,Masonry);
+        mesh.Box(0,1.68f,-.1f,4.0f,.62f,1.7f,marble.Darkened(.05f),Plaster);mesh.Box(0,1.68f,-.1f,1.7f,.62f,4.0f,marble.Darkened(.05f),Plaster);
+        for(int i=-2;i<=2;i++)
+        {
+            float u=i*1.0f,h=i==0?1.30f:1.02f;
+            Arch(s,0,u,-.04f,i==0?.84f:.68f,h,new("3b2c20"),.05f,new Color("c9a85e"));
+            // Ogee lunettes along the terrace.
+            mesh.Lathe(new(u,1.62f,2.16f),marble,Masonry,12,new(.44f,0),new(.40f,.20f),new(.22f,.42f),new(.03f,.62f));
+            mesh.Beam(new(u,2.2f,2.16f),new(u,2.5f,2.16f),.05f,marble);
+        }
+        foreach(var (cx,cz,r) in new[]{(0f,-.1f,.92f),(-1.55f,-.1f,.74f),(1.55f,-.1f,.74f),(0f,1.40f,.74f),(0f,-1.55f,.74f)})
+        {
+            mesh.Lathe(new(cx,2.26f,cz),marble,Masonry,20,new(r*.98f,0),new(r*.98f,.42f));
+            for(int i=0;i<12;i++){float a=Tau*i/12;var v=new Vector3(Cos(a),0,Sin(a))*r;mesh.Beam(new Vector3(cx,2.34f,cz)+v,new Vector3(cx,2.60f,cz)+v,.08f,Dark);}
+            mesh.Lathe(new(cx,2.66f,cz),new("8f999b"),Lead,24,new(r*1.04f,0),new(r*1.06f,.22f*r),new(r*.98f,.55f*r),new(r*.78f,.86f*r),new(r*.46f,1.10f*r),new(.02f,1.22f*r));
+            mesh.Lathe(new(cx,2.66f+1.18f*r,cz),new("8f999b"),Lead,10,new(.10f,0),new(.18f,.14f),new(.02f,.34f));
+            mesh.Beam(new(cx,2.95f+1.18f*r,cz),new(cx,3.22f+1.18f*r,cz),.04f,new("c9a659"));
+        }
+    }
+
+    // Looks for the nearest open spot for a fixed footprint.
+    private Vector2? Settle(float x,float z,float yaw,float w,float d)
+    {
+        for(float r=.6f;r<7;r+=.6f)for(int i=0;i<14;i++)
+        {
+            float a=Tau*i/14,u=x+r*Cos(a),v=z+r*Sin(a);
+            if(Fits(u,v,yaw,w,d,.15f))return new(u,v);
+        }
+        return null;
+    }
+
+    // Polylines at a fixed distance from the water, chained from grid cell cuts.
+    private List<Vector2[]> Contour(float level)
+    {
+        const float s=.5f;const int n=240;
+        var next=new Dictionary<(int,int),List<(int,int)>>();var at=new Dictionary<(int,int),Vector2>();
+        float V(int i,int j)=>Inland(i*s-60,j*s-60)-level;
+        for(int j=0;j<n;j++)for(int i=0;i<n;i++)
+        {
+            float a=V(i,j),b=V(i+1,j),c=V(i+1,j+1),d=V(i,j+1);
+            var cuts=new List<(int,int)>();
+            void Edge(float p,float q,(int,int) key,Vector2 from,Vector2 to){if(p>0==q>0)return;at[key]=from.Lerp(to,p/(p-q));cuts.Add(key);}
+            Vector2 G(int x,int z)=>new(x*s-60,z*s-60);
+            Edge(a,b,(2*i+1,2*j),G(i,j),G(i+1,j));Edge(b,c,(2*i+2,2*j+1),G(i+1,j),G(i+1,j+1));
+            Edge(d,c,(2*i+1,2*j+2),G(i,j+1),G(i+1,j+1));Edge(a,d,(2*i,2*j+1),G(i,j),G(i,j+1));
+            for(int k=0;k+1<cuts.Count;k+=2)
+            {
+                (next.TryGetValue(cuts[k],out var l)?l:next[cuts[k]]=[]).Add(cuts[k+1]);
+                (next.TryGetValue(cuts[k+1],out var m)?m:next[cuts[k+1]]=[]).Add(cuts[k]);
+            }
+        }
+        var lines=new List<Vector2[]>();var seen=new HashSet<(int,int)>();
+        foreach(var start in next.Keys.ToArray())
+        {
+            if(!seen.Add(start))continue;
+            var line=new List<Vector2>{at[start]};var here=start;
+            while(true)
+            {
+                var step=next[here].FirstOrDefault(k=>!seen.Contains(k),(int.MinValue,0));
+                if(step.Item1==int.MinValue)break;
+                seen.Add(step);line.Add(at[step]);here=step;
+            }
+            if(line.Count>4)lines.Add([.. line]);
+        }
+        return lines;
+    }
+
+    private void Crowd(float density)
+    {
+        foreach(var (line,half) in streets)
+            for(int i=1;i<line.Length-1;i++)
+                if(R()<density*.4f&&Abs(line[i].X)<48&&line[i].Y is >-34 and <42&&DryLand(line[i].X,line[i].Y)>0)
+                    Person(line[i].X+R(-half,half)*.8f,line[i].Y+R(-half,half)*.8f);
+    }
+
+    private void Amsterdam()
+    {
+        var hub=new Vector2(0,15);
+        Vector2[] Ring(float r,float from=-1.50f,float to=1.50f)
+        {
+            int n=(int)(r*(to-from)/.5f);var line=new Vector2[n+1];
+            for(int i=0;i<=n;i++){float a=Mathf.Lerp(from,to,i/(float)n);line[i]=hub+new Vector2(Sin(a),-Cos(a))*r;}
+            return line;
+        }
+        Vector2 Polar(float r,float a)=>hub+new Vector2(Sin(a),-Cos(a))*r;
+        var brick=new Color("8a513f");
+        // Dam square, town hall and weigh house.
+        Claim(0,2.0f,0,5.2f,3.0f,Way);
+        for(float x=-2.4f;x<2.8f;x+=.7f)for(float z=.7f;z<3.6f;z+=.7f){Stamp(mask,new(x,z),1.4f,0);Stamp(mask,new(x,z),1.6f,2);}
+        Claim(-4.0f,1.7f,PI/2,3.4f,2.5f);
+        ArcadeRange(-4.0f,1.7f,PI/2,3.3f,2.3f,4,.74f,new("c4b395"),new("ddd3bf"),Masonry,new("5a5450"),true);
+        mesh.At(Surface(-4.0f,1.7f));mesh.Lathe(new(0,3.1f,0),new("d6cbb4"),Masonry,8,new(.42f,0),new(.40f,.85f));mesh.Dome(new(0,3.95f,0),.46f,.42f,new("6f7f80"),Lead,12,5);mesh.Beam(new(0,4.3f,0),new(0,4.9f,0),.05f,new("c9a659"));
+        Claim(1.7f,2.1f,0,1.7f,1.5f);mesh.At(Surface(1.7f,2.1f));mesh.Box(0,-.5f,0,1.6f,1.9f,1.4f,new("b9ab92"),Masonry);
+        for(int side=0;side<4;side++)for(int q=-1;q<=1;q+=2)Arch(new(0,0,1.6f,1.4f),side,q*.36f,-.02f,.36f,.72f,Dark,.02f,Marble);
+        HipRoof(new(0,0,1.6f,1.4f),1.4f,.9f,.14f,new("56504c"),Slate);
+        // Churches with tall lead spires.
+        foreach(var (x,z,a,s,h) in new[]{(5.0f,8.2f,.3f,.95f,8.4f),(-14.0f,5.2f,-.5f,1.0f,7.8f),(13.0f,-3.4f,.8f,.95f,8.8f),(-9.5f,-9.6f,-.35f,1.0f,9.6f)})
+        {
+            var p=Fits(x,z,a,4.4f*s,6*s,.2f)?new Vector2(x,z):Settle(x,z,a,4.4f*s,6*s);
+            if(p is not Vector2 q)continue;
+            Church(q.X,q.Y,a,s,brick,new("5b5552"),Brick,brick);
+            Spire(q.X+Sin(a)*3.0f*s,q.Y+Cos(a)*3.0f*s,a,h,1.05f*s);
+        }
+        void Spire(float x,float z,float a,float h,float w)
+        {
+            Claim(x,z,a,w,w);mesh.At(Surface(x,z),a);
+            float shaft=h*.46f;var s=new Shell(0,0,w,w);
+            mesh.Box(0,-.5f,0,w,shaft+.5f,w,brick,Brick);
+            for(int side=0;side<4;side++)for(int k=0;k<3;k++)Arch(s,side,0,shaft*(.12f+.3f*k),w*.3f,shaft*.2f,Dark,.02f,Marble);
+            mesh.Box(0,shaft,0,w*1.14f,.12f,w*1.14f,Marble,Masonry);
+            foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(i*w*.5f,shaft+.1f,j*w*.5f),new(i*w*.5f,shaft+.5f,j*w*.5f),.07f,Marble);
+            mesh.Lathe(new(0,shaft+.1f,0),new("cfc3aa"),Masonry,8,new(w*.42f,0),new(w*.40f,h*.12f));
+            for(int i=0;i<8;i++){float t=Tau*(i+.5f)/8;var v=new Vector3(Cos(t),0,Sin(t))*w*.385f;mesh.Beam(new Vector3(0,shaft+.2f,0)+v,new Vector3(0,shaft+h*.10f,0)+v,.13f,Dark);}
+            mesh.Lathe(new(0,shaft+.1f+h*.12f,0),new("7d8a8a"),Lead,8,new(w*.50f,0),new(w*.46f,h*.03f),new(w*.24f,h*.08f),new(w*.22f,h*.13f),new(w*.27f,h*.15f),new(w*.10f,h*.21f),new(.02f,h*.38f));
+            mesh.Beam(new(0,h*.95f,0),new(0,h*1.04f,0),.05f,new("c9a659"));
+        }
+
+        // Quays on both sides of every canal, then radial streets with bridges.
+        var stone=new Color("a08f7b");
+        var spokes=new[]{-1.36f,-.78f,-.62f,-.03f,.12f,.72f,.80f,1.36f};
+        var radial=new List<Vector2[]>();
+        foreach(float a in spokes)radial.Add(Curve([Polar(5.4f,a),Polar(14,a),Polar(24,a),Polar(34.4f,a)]));
+        foreach(var line in radial){Street(.36f,[line[0],line[line.Length/2],line[^1]]);BridgeAlong(line,1.0f,stone,.50f,Brick);}
+        var quays=new List<Vector2[]>();
+        foreach(float r in new[]{9f,18f,27f})foreach(int q in new[]{-1,1})
+        {
+            var line=Ring(r+q*1.60f);quays.Add(line);
+            for(int i=1;i<line.Length;i++)if(Inland(line[i].X,line[i].Y)>.2f)Stamp(mask,line[i],1.0f,0);
+            ClaimLine(line,.36f);
+        }
+        var harbour=new List<Vector2>();for(float x=-37;x<=37;x+=.5f)harbour.Add(new(x,Harbour(x)-.75f));
+        for(int i=0;i<harbour.Count;i++)Stamp(mask,harbour[i],1.2f,0);
+        ClaimLine([.. harbour],.62f);quays.Add([.. harbour]);
+        foreach(int q in new[]{-1,1}){Vector2[] line=[new(.4f+q*1.45f,14),new(.4f+q*1.45f,4)];ClaimLine(line,.36f);foreach(var p in Curve(line))Stamp(mask,p,.9f,0);quays.Add(Curve(line));}
+        // Bridges carry the quays across the radial canals.
+        foreach(float r in new[]{9f,18f,27f})foreach(int q in new[]{-1,1})BridgeAlong(Ring(r+q*1.60f,-1.4f,1.4f),.75f,stone,.42f,Brick);
+
+        var row=new Fabric(Style.Dutch,new(1.05f,1.5f),new(1.9f,2.35f),new(0,.02f),.03f,true);
+        float Inside(Vector2 p){float r=p.DistanceTo(hub);return r<34.6f?1:0;}
+        for(int i=0;i<quays.Count;i++)Frontage(quays[i],i==6?.64f:.40f,row,Inside);
+        foreach(var line in radial)Frontage(line,.37f,row,Inside);
+        Quarter(new(0,6),new(8,7),0,4.2f,5,row,1,.24f);
+        // Trees stand between the houses and the water.
+        foreach(var (line,k) in quays.Select((l,k)=>(l,k)))
+        {
+            if(k>5)continue;
+            float side=k%2==0?1:-1;
+            for(int i=2;i<line.Length-1;i+=3)
+            {
+                var p=line[i]+(line[i]-hub).Normalized()*side*.30f;
+                if(Inland(p.X,p.Y)>.1f&&R()<.86f)Plant(R()<.8f?Elm:Slender,p.X,p.Y,R(1.35f,1.8f));
+            }
+        }
+        // Earth rampart with bastions, gates and mills.
+        var wall=Ring(33.9f,-1.47f,1.47f);
+        for(int i=1;i<wall.Length;i++)
+        {
+            var m=(wall[i-1]+wall[i])/2;var t=wall[i]-wall[i-1];
+            if(Inland(m.X,m.Y)<.4f||spokes.Any(a=>Abs(Atan2(m.X,15-m.Y)-a)<.022f))continue;
+            mesh.At(Surface(m.X,m.Y),Atan2(-t.Y,t.X));
+            float l=t.Length()/2+.02f;
+            mesh.Face(new(-l,.62f,.32f),new(l,.62f,.32f),new(l,.62f,-.32f),new(-l,.62f,-.32f),new("6d7a45"),Cloth);
+            mesh.Face(new(-l,-.1f,.85f),new(l,-.1f,.85f),new(l,.62f,.32f),new(-l,.62f,.32f),new("61703d"),Cloth);
+            mesh.Face(new(l,-.1f,-.55f),new(-l,-.1f,-.55f),new(-l,.62f,-.32f),new(l,.62f,-.32f),new("8f5c48"),Brick);
+        }
+        foreach(float a in new[]{-1.20f,-.50f,.28f,.60f,1.24f}){var p=Polar(33.2f,a);if(Inland(p.X,p.Y)<.9f)continue;Claim(p.X,p.Y,0,2,2);PostMill(p.X,p.Y,R(-.5f,.6f));}
+        foreach(float a in spokes)
+        {
+            var p=Polar(34.2f,a);mesh.At(Surface(p.X,p.Y),-a);
+            mesh.Box(0,-.5f,0,1.5f,2.1f,.9f,brick,Brick);foreach(int side in new[]{0,1})Arch(new(0,0,1.5f,.9f),side,0,-.02f,.62f,.98f,Dark,.02f,Marble);
+            HipRoof(new(0,0,1.5f,.9f),1.6f,1.0f,.08f,new("56504c"),Slate);
+        }
+        Gardens(new(0,-1),new(35,20),2600,(x,z)=>{if(new Vector2(x,z-15).Length()<33)Plant(R()<.72f?Orchard:Elm,x,z,R(.65f,1.15f));});
+        // Polder: long meadows, ditches, farms and pollard rows.
+        var green=new Color[]{new("6d8443"),new("7a8f4b"),new("5f7a3c"),new("8a9455"),new("a59a5c"),new("6a7f3f")};
+        foreach(float a in new[]{-1.36f,-.62f,.12f,.80f,1.36f})
+        {
+            Vector2[] line=[Polar(35,a),Polar(38.4f,a),Polar(60,a+.05f),Polar(110,a-.04f)];Street(.42f,line);BridgeAlong(Curve(line),1.0f,stone,.4f,Brick);
+            var c=Curve(line);for(int i=12;i<c.Length;i+=3)foreach(int q in new[]{-1,1}){var n=(c[i]-c[i-1]).Normalized().Orthogonal()*q*.75f;var p=c[i]+n;if(Fits(p.X,p.Y,0,.3f,.3f,.1f)&&R()<.7f)Plant(Poplar,p.X,p.Y,R(1.5f,2.3f));}
+        }
+        // The polder grid: main ditches on a skewed net, long strips between them.
+        var ax=new Vector2(.96f,.28f);var ay=new Vector2(-.28f,.96f);
+        bool Outside(Vector2 p)=>p.DistanceTo(hub)>40.5f&&Harbour(p.X)-p.Y>.8f;
+        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=a.Lerp(b,t/l);if(Outside(p)&&!NearRoad(p,.5f)){Stamp(mask,p,width,1);Claim(p.X,p.Y,0,.3f,.3f,Way);}}}
+        for(int i=0,done=0;i<900&&done<46;i++)
+        {
+            float x=R(-74,74),z=R(-66,12),a=R(-.6f,.6f);
+            if(new Vector2(x,z-15).Length()<43||!Fits(x,z,a,2.6f,2.6f,.4f))continue;
+            Claim(x,z,a,2.4f,2.4f);done++;
+            if(done%7==0){PostMill(x,z,R(-.5f,.7f));continue;}
+            mesh.At(Surface(x,z),a);var s=new Shell(0,0,1.5f,2.1f);mesh.Box(0,-.5f,0,1.5f,1.15f,2.1f,Pick(DutchBrick),Brick);
+            GableRoof(s,.65f,1.25f,.14f,Pick([new("8f7d55"),new("7c6d4c"),new("9a5a3e")]),new("8a513f"),Brick,true,Cloth);Row(s,0,2,.12f,.2f,.3f,Marble);Row(s,2,3,.12f,.2f,.3f,Marble);Row(s,3,3,.12f,.2f,.3f,Marble);
+            for(int k=0;k<4;k++){float u=x+R(-1.9f,1.9f),v=z+R(-1.9f,1.9f);if(Fits(u,v,0,.3f,.3f,.3f))Plant(Elm,u,v,R(1.2f,1.8f));}
+        }
+        for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.40f);
+        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.46f);
+        for(int i=-11;i<11;i++)for(int j=-6;j<1;j++)
+        {
+            int strips=random.Next(2,4);bool across=R()<.35f;var here=Pick(green,.05f);
+            for(int k=0;k<strips;k++)
+            {
+                float u0=.7f,u1=7.8f,v0=.7f,v1=16.3f;
+                if(across){float d=(v1-v0)/strips;v0+=k*d;v1=v0+d-.25f;}else{float d=(u1-u0)/strips;u0+=k*d;u1=u0+d-.25f;}
+                Vector2 At(float u,float v)=>ax*(i*8.5f+u)+ay*(j*17f+v);
+                Vector2 a=At(u0,v1),b=At(u1,v1),c=At(u1,v0),d2=At(u0,v0);
+                bool open=true;
+                for(int p=0;p<=8&&open;p++)for(int q=0;q<=8&&open;q++){var at=d2.Lerp(c,p/8f).Lerp(a.Lerp(b,p/8f),q/8f);open=Outside(at)&&Cell(at.X,at.Y,out int cell)&&plan[cell]==Open;}
+                if(!open||R()<.42f)continue;
+                for(int p=0;p<=40;p++)for(int q=0;q<=60;q++){var at=d2.Lerp(c,p/40f).Lerp(a.Lerp(b,p/40f),q/60f);Claim(at.X,at.Y,0,.12f,.12f);}
+                CropField(a,b,c,d2,R()<.5f?here:Pick(green,.05f),false,across);
+            }
+        }
+        for(int i=0;i<420;i++)
+        {
+            float x=R(-85,85),z=R(-90,12);
+            if(!Outside(new(x,z))||!Fits(x,z,0,.5f,.4f,.5f))continue;
+            // Cattle on the open meadows.
+            mesh.At(Surface(x,z),R(0,Tau));var hide=Pick([new("3a2f28"),new("7a4a30"),new("cfc4b2")],.05f);
+            mesh.Box(0,.10f,0,.30f,.13f,.11f,hide,Cloth);mesh.Box(.18f,.17f,0,.09f,.08f,.07f,hide,Cloth);
+            foreach(int q in new[]{-1,1})mesh.Box(q*.11f,0,0,.03f,.11f,.09f,hide,Cloth);
+        }
+        Gardens(new(0,-30),new(100,60),1500,(x,z)=>{if(new Vector2(x,z-15).Length()>40&&R()<.35f)Plant(R()<.6f?Elm:R()<.5f?Poplar:Scrub,x,z,R(.9f,1.7f));});
+        foreach(float x in new[]{-31f,-23f,-15f,-7f,6f,13.5f,21f,29f})Wharf(x,R(2.6f,4),Harbour(x)-.3f);
+        // Double line of piles closing the harbour.
+        for(float x=-46;x<46;x+=.42f)
+        {
+            if(x is >-3.5f and <2.5f or >17 and <21)continue;
+            foreach(float off in new[]{0f,.5f}){mesh.At(new(x+off*.4f,0,36.5f+off+1.2f*Sin(x*.06f)));mesh.Box(0,-1,0,.10f,R(1.35f,1.6f),.10f,new("5d5042"));}
+        }
+        for(int i=0;i<70;i++)Person(R(-2.2f,2.6f),R(.8f,3.5f));
+        for(int i=0;i<110;i++){var p=harbour[random.Next(harbour.Count)];float z=p.Y+R(-.4f,.4f);if(R()<.5f)Person(p.X,z);else{mesh.At(Surface(p.X,z),R(0,Tau));Cargo(0,.02f,0);}}
+        Crowd(.4f);
+    }
+
+    private void PostMill(float x,float z,float yaw)
+    {
+        mesh.At(Surface(x,z),yaw);
+        mesh.Lathe(new(0,-.5f,0),new("9b6a52"),Brick,8,new(.92f,0),new(.84f,1.2f));
+        mesh.Lathe(new(0,.7f,0),Wood,0,12,new(1.18f,0),new(1.18f,.05f));
+        mesh.Lathe(new(0,.7f,0),new("6e5f49"),Cloth,8,new(.80f,0),new(.52f,1.75f));
+        mesh.Lathe(new(0,2.42f,0),new("574b3b"),Cloth,8,new(.62f,0),new(.44f,.36f),new(.03f,.58f));
+        Vector3 hub=new(0,2.55f,.86f);mesh.Beam(new(0,2.55f,-.2f),hub,.12f,Wood);
+        for(int i=0;i<4;i++)
+        {
+            var axis=Vector3.Up.Rotated(Vector3.Back,.5f+i*PI/2);var side=axis.Cross(Vector3.Back);
+            var tip=hub+axis*2.15f;mesh.Beam(hub,tip,.055f,Wood);
+            mesh.Face(hub+axis*.35f+side*.03f,tip+side*.03f,tip+side*.40f,hub+axis*.35f+side*.40f,new("d9cdb1"),Cloth);
+            for(int k=0;k<7;k++){var p=hub+axis*(.4f+k*.29f)+Vector3.Back*.01f;mesh.Beam(p,p+side*.42f,.018f,Wood);}
+            mesh.Beam(hub+axis*.35f+side*.41f,tip+side*.41f,.02f,Wood);
+        }
+    }
+
+    // Tall framed portal with a pointed recess.
+    private void Iwan(float x,float z,float w,float h,float d,float face,Color tile,Color clay)
+    {
+        mesh.Box(x,-.5f,z,w,h+.5f,d,clay,Clay);
+        var s=new Shell(x,z,w,d);int side=face>0?0:1;
+        Panel(s,side,0,0,w*.985f,h*.985f,.02f,tile,Faience);
+        Panel(s,side,0,0,w*.80f,h*.88f,.03f,new("d9c49a"),Clay);
+        Panel(s,side,0,0,w*.74f,h*.84f,.04f,tile.Lightened(.05f),Faience);
+        // Four-centred arch.
+        float a=w*.30f,spring=h*.42f,top=h*.74f,zf=z+face*(d/2+.055f);
+        Vector2[] arch=[new(-a,0),new(-a,spring),new(-a*.86f,spring+(top-spring)*.45f),new(-a*.5f,spring+(top-spring)*.80f),new(0,top),new(a*.5f,spring+(top-spring)*.80f),new(a*.86f,spring+(top-spring)*.45f),new(a,spring),new(a,0)];
+        for(int i=0;i+1<arch.Length;i++)
+        {
+            Vector3 p=new(x+arch[i].X,arch[i].Y,zf),q=new(x+arch[i+1].X,arch[i+1].Y,zf);
+            Vector3 p0=new(p.X,0,zf),q0=new(q.X,0,zf);
+            if(face>0)mesh.Face(p0,q0,q,p,new("27404a"));else mesh.Face(q0,p0,p,q,new("27404a"));
+        }
+        Panel(s,side,0,0,w*.18f,h*.30f,.07f,new("2a1f18"));
+    }
+    private void PersianDome(Vector3 p,float r,float drum,Color tile,Color clay)
+    {
+        mesh.Lathe(p,clay,Clay,32,new(r*.98f,0),new(r*.98f,drum*.5f));
+        mesh.Lathe(p+Vector3.Up*drum*.5f,tile.Darkened(.15f),Faience,32,new(r*.98f,0),new(r*.96f,drum*.5f));
+        mesh.Lathe(p+Vector3.Up*drum,tile,Faience,40,new(r*.97f,0),new(r*1.05f,r*.18f),new(r*1.08f,r*.40f),new(r*1.02f,r*.66f),new(r*.86f,r*.92f),new(r*.62f,r*1.14f),new(r*.34f,r*1.32f),new(r*.12f,r*1.44f),new(.01f,r*1.52f));
+        mesh.Beam(p+Vector3.Up*(drum+r*1.5f),p+Vector3.Up*(drum+r*1.82f),.06f,new("d0aa55"));
+    }
+    private void TileMinaret(Vector3 p,float h,Color tile)
+    {
+        mesh.Lathe(p,tile,Faience,14,new(.36f,-.3f),new(.27f,h*.78f),new(.40f,h*.80f),new(.42f,h*.83f));
+        mesh.Lathe(p,tile.Lightened(.08f),Faience,14,new(.22f,h*.83f),new(.21f,h*.94f),new(.26f,h*.95f),new(.02f,h*1.03f));
+        for(int i=0;i<10;i++){float a=Tau*i/10;var v=new Vector3(Cos(a)*.40f,0,Sin(a)*.40f);mesh.Beam(p+v+Vector3.Up*h*.83f,p+v+Vector3.Up*h*.865f,.03f,new("6b5238"));}
+    }
+
+    private void Isfahan()
+    {
+        var clay=new Color("cbb088");var pale=new Color("d6c09a");
+        const float w=7.4f,n=-17,s=14.5f;
+        // Naqsh-e Jahan, two arcaded storeys on every side.
+        Claim(0,(n+s)/2,0,2*w,s-n,Way);
+        foreach(int q in new[]{-1,1}){Claim(q*(w+.8f),(n+s)/2,0,1.8f,s-n+3.4f);}
+        Claim(0,n-.8f,0,2*w+3.4f,1.8f);Claim(0,s+.8f,0,2*w+3.4f,1.8f);
+        for(float x=-w;x<=w;x+=.9f)for(float z=n;z<=s;z+=.9f)Stamp(mask,new(x,z),2,2);
+        foreach(int q in new[]{-1,1})foreach(var (a,b) in q<0?new[]{(n,-6.4f),(-1.6f,s)}:new[]{(n,-5.4f),(-2.6f,s)})
+            ArcadeRange(q*(w+.8f),(a+b)/2,-q*PI/2,b-a,1.5f,2,.66f,clay,pale,Clay,null);
+        foreach(int q in new[]{-1,1}){ArcadeRange(q*5.1f,n-.8f,0,4.6f,1.5f,2,.66f,clay,pale,Clay,null);ArcadeRange(q*4.8f,s+.8f,PI,5.2f,1.5f,2,.66f,clay,pale,Clay,null);}
+        // Shah Mosque: its court turns towards Mecca behind the portal.
+        Claim(0,n-3.0f,0,6.4f,4.6f);Claim(-3.2f,n-10.4f,.72f,13.0f,12.6f);
+        mesh.At(Surface(0,n-1.4f));
+        Iwan(0,.2f,3.9f,4.3f,1.6f,1,blueTile,clay);
+        foreach(int q in new[]{-1,1})TileMinaret(new(q*1.72f,4.2f,.25f),2.9f,blueTile);
+        mesh.Box(0,-.5f,-1.6f,3.2f,2.3f,2.4f,clay,Clay);
+        mesh.At(Surface(-3.2f,n-10.4f),.72f);
+        mesh.Box(0,-.4f,.6f,6.2f,.48f,5.8f,new("c3b08c"),Paving);mesh.Box(0,.06f,.6f,2.1f,.05f,2.1f,new("35767c"),Lead);
+        foreach(var (x,z,a,b) in new[]{(-4.7f,.6f,3.0f,8.4f),(4.7f,.6f,3.0f,8.4f),(0f,-4.2f,12.2f,3.6f),(0f,4.9f,12.2f,2.6f)})
+        {
+            FlatBlock(x,z,a,b,1.5f,clay,false);
+            int u=(int)(a/1.05f),v=(int)(b/1.05f);
+            for(int i=0;i<u;i++)for(int j=0;j<v;j++)if(!(Abs(x+((i+.5f)/u-.5f)*a)<2.1f&&z<-2))mesh.Dome(new(x+((i+.5f)/u-.5f)*a,1.5f,z+((j+.5f)/v-.5f)*b),.42f,.24f,clay,Clay,10,3);
+        }
+        Iwan(0,-2.7f,3.3f,3.5f,.8f,1,blueTile,clay);Iwan(0,3.8f,2.2f,2.4f,.6f,-1,blueTile,clay);
+        foreach(int q in new[]{-1,1})
+        {
+            TileMinaret(new(q*1.5f,3.4f,-2.7f),2.6f,blueTile);
+            var arcade=new Shell(q*4.7f,.6f,3.0f,8.4f);for(int i=-3;i<=3;i++)Arch(arcade,q>0?3:2,i*.82f,.1f,.56f,1.1f,new("2e4348"),.02f,blueTile);
+            mesh.Box(q*3.15f,-.2f,.6f,.5f,2.7f,2.0f,clay,Clay);Panel(new(q*3.15f,.6f,.5f,2.0f),q>0?3:2,0,0,1.9f,2.45f,.02f,blueTile,Faience);Arch(new(q*3.15f,.6f,.5f,2.0f),q>0?3:2,0,.05f,1.1f,1.9f,new("27404a"),.04f);
+        }
+        mesh.Box(0,-.4f,-4.4f,3.9f,3.0f,3.6f,clay,Clay);
+        PersianDome(new(0,2.6f,-4.5f),1.85f,1.1f,new("2f8c9b"),clay);
+        // Lutfallah's cream dome faces the Ali Qapu.
+        Claim(w+2.6f,-4,0,4.6f,4.6f);
+        mesh.At(Surface(w+.2f,-4),-PI/2);Iwan(0,0,2.7f,2.7f,1.2f,1,blueTile,clay);
+        mesh.At(Surface(w+3.0f,-4),.78f);mesh.Box(0,-.5f,0,3.0f,2.3f,3.0f,clay,Clay);PersianDome(new(0,1.8f,0),1.35f,.7f,new("cfae7c"),clay);
+        Claim(-w-1.8f,-4,0,4.2f,4.8f);
+        mesh.At(Surface(-w-1.4f,-4),PI/2);
+        FlatBlock(0,0,4.0f,2.9f,1.7f,clay,true);FlatBlock(0,-.3f,3.2f,2.2f,3.7f,pale,true);
+        mesh.Box(0,1.7f,1.0f,3.7f,.07f,1.5f,Wood);
+        for(int i=0;i<6;i++)mesh.Beam(new((i-2.5f)*.68f,1.75f,1.62f),new((i-2.5f)*.68f,3.25f,1.62f),.07f,new("8a6440"));
+        mesh.Box(0,3.25f,.9f,3.9f,.14f,1.9f,new("8e6a45"));Arch(new(0,0,4,2.9f),0,0,-.05f,.95f,1.45f,new("2a1f18"),.04f,blueTile);
+        // Bazaar gate at the near end, then the covered market winding away.
+        mesh.At(Surface(0,s+.8f));Iwan(0,0,3.0f,2.9f,1.7f,-1,new("3a7f8c"),clay);
+        // Pools and polo posts.
+        mesh.At(Surface(0,-6));mesh.Box(0,-.1f,0,2.4f,.20f,5.6f,pale,Masonry);mesh.Box(0,.06f,0,2.0f,.06f,5.2f,new("3b7d80"),Lead);
+        foreach(float z in new[]{-14f,11.5f})foreach(int q in new[]{-1,1}){mesh.At(Surface(q*.8f,z));mesh.Lathe(Vector3.Zero,pale,Masonry,8,new(.10f,0),new(.07f,.9f));}
+        Vector2[] bazaar=[new(0,17),new(4,19.4f),new(12,20),new(18,17),new(25,17.6f),new(33,14)];
+        Vault(bazaar);Vault([new(-9.6f,-19.4f),new(-16,-22),new(-24,-21),new(-31,-24)]);
+        void Vault(Vector2[] bends)
+        {
+            var line=Curve(bends);
+            for(float q=0;q<200;q+=1.02f)
+            {
+                var (p,t)=Along(line,q);if(p==line[^1])break;
+                float yaw=Atan2(-t.Y,t.X);
+                Claim(p.X,p.Y,yaw,1.1f,2.2f);mesh.At(Surface(p.X,p.Y),yaw);
+                FlatBlock(0,0,1.06f,2.1f,.92f,clay,false);
+                foreach(int side in new[]{0,1})Arch(new(0,0,1.06f,2.1f),side,0,0,.56f,.68f,new("2c2119"),.02f,pale);
+                mesh.Box(0,.9f,0,1.0f,.28f,1.0f,clay,Clay);mesh.Dome(new(0,1.16f,0),.50f,.36f,clay.Lightened(.04f),Clay,12,4);
+                Stamp(mask,p,1.7f,2);
+            }
+        }
+
+        // Chahar Bagh: water down the middle, four rows of planes, walled gardens on both sides.
+        const float cb=-20;
+        for(float z=-17;z<26;z+=.5f){Stamp(mask,new(cb,z),2.0f,0);Stamp(mask,new(cb,z),2.2f,2);}
+        Claim(cb,4.5f,0,3.0f,43,Way);
+        mesh.At(Surface(cb,4.5f));
+        for(int i=-20;i<20;i++){mesh.At(Surface(cb,4.5f+i*1.05f));mesh.Box(0,-.1f,0,.46f,.17f,1.0f,pale,Masonry);mesh.Box(0,.0f,0,.32f,.085f,1.06f,new("3f7f80"),Lead);}
+        for(float z=-16.5f;z<26;z+=1.15f)foreach(float x in new[]{-1.35f,-.72f,.72f,1.35f})Plant(Plane,cb+x,z+R(-.1f,.1f),R(1.25f,1.6f));
+        foreach(var (x,z,a,b) in new[]{(-27f,8f,9.4f,10f),(-27f,19.5f,9.4f,9f),(-13.6f,20f,7.6f,8f),(-27.4f,-3.4f,9.8f,10f),(-14.1f,9.4f,6.6f,8.6f)})Paradise(x,z,a,b);
+        void Paradise(float x,float z,float a,float b)
+        {
+            if(!Fits(x,z,0,a,b,.3f))return;
+            Claim(x,z,0,a+.4f,b+.4f);mesh.At(Surface(x,z));
+            foreach(int q in new[]{-1,1}){mesh.Box(q*a/2,-.5f,0,.13f,1.1f,b,clay,Clay);mesh.Box(0,-.5f,q*b/2,a,1.1f,.13f,clay,Clay);}
+            mesh.Box(0,-.1f,.6f,.9f,.18f,b*.5f,pale,Masonry);mesh.Box(0,.0f,.6f,.66f,.1f,b*.47f,new("3b7d80"),Lead);
+            mesh.Box(0,-.1f,-b*.28f,a*.34f,1.0f,b*.16f,pale,Clay);
+            for(int i=0;i<6;i++)mesh.Beam(new((i-2.5f)*a*.06f,.1f,-b*.28f+b*.17f),new((i-2.5f)*a*.06f,1.0f,-b*.28f+b*.17f),.06f,new("8a6440"));
+            mesh.Box(0,1.0f,-b*.25f,a*.40f,.10f,b*.26f,new("8e6a45"));
+            for(float u=-a/2+.7f;u<a/2-.4f;u+=1.0f)for(float v=-b/2+.7f;v<b/2-.4f;v+=1.0f)
+                if(Abs(u)>.75f&&!(Abs(u)<a*.24f&&v<-b*.08f))Plant(R()<.2f?Cypress:R()<.75f?Orchard:Plane,x+u+R(-.12f,.12f),z+v+R(-.12f,.12f),R(.8f,1.3f));
+            Stamp(mask,new(x,z),2.5f,2);
+        }
+        // Bridge of thirty-three arches.
+        float zb=Zayandeh(cb);
+        mesh.At(new(cb,0,zb),PI/2);
+        const float span=11.6f;var brick=new Color("c39c6e");
+        Claim(cb,zb,0,2,span,Way);
+        var piers=new Shell(0,0,span,1.5f);
+        mesh.Box(0,-.5f,0,span,2.1f,1.5f,brick,Brick);
+        for(int i=0;i<15;i++)foreach(int side in new[]{0,1}){float u=((i+.5f)/15-.5f)*span;Arch(piers,side,u,-.35f,.54f,1.16f,new("3a3a30"),.02f,brick.Lightened(.1f));Arch(piers,side,u-.17f,1.0f,.22f,.44f,new("4a3b2b"),.02f,brick.Lightened(.1f));Arch(piers,side,u+.17f,1.0f,.22f,.44f,new("4a3b2b"),.02f,brick.Lightened(.1f));}
+        foreach(int q in new[]{-1,1})mesh.Box(0,1.6f,q*.68f,span,.12f,.14f,pale,Clay);
+        mesh.Box(0,1.58f,0,span,.05f,1.24f,new("b7a283"),Paving);
+
+        Street(.42f,new(-20,-17),new(-21,-30),new(-26,-48),new(-24,-90));
+        Street(.42f,new(cb,zb+6),new(-21,48),new(-26,75));
+        Street(.36f,new(-22,-14.6f),new(-34,-13),new(-48,-15),new(-80,-10));
+        Street(.36f,new(9.6f,-13),new(17,-13),new(27,-11),new(40,-13),new(70,-8));
+        Street(.34f,new(9.6f,3),new(17,4),new(26,2),new(36,4),new(60,3));
+        Street(.32f,new(18,20),new(19,8),new(18,-4),new(20,-16),new(18,-28),new(24,-44));
+        Street(.32f,new(30,18),new(30,6),new(32,-6),new(30,-20));
+        Street(.34f,new(-32.6f,18),new(-34,4),new(-33,-13),new(-36,-30));
+        Street(.34f,new(-8,24.4f),new(4,25),new(16,24.8f),new(34,25.6f),new(60,24));
+        var lots=new Fabric(Style.Persian,new(2.0f,3.6f),new(2.2f,3.5f),new(0,.08f),.02f,true);
+        float City(Vector2 p)=>1-Mathf.SmoothStep(.80f,1.05f,new Vector2((p.X+1)/45,(p.Y+4)/32).Length());
+        foreach(var (line,half) in streets.ToArray())Frontage(line,half,lots,City);
+        foreach(var (x,z,rx,rz,a) in new[]{(24f,-3f,15f,20f,.06f),(-40f,-5f,9f,18f,-.1f),(12f,-27f,15f,9f,.1f),(-24f,-24f,13f,8f,-.1f),(38f,3f,10f,17f,.1f),(4f,21f,15f,3.4f,0f),(-13.4f,-7f,4.6f,12f,0f),(26f,20f,13f,5f,0f)})
+            Quarter(new(x,z),new(rx,rz),a,6.4f,7.2f,lots,1,.24f);
+        for(int i=0;i<2600;i++)
+        {
+            float x=R(-48,48),z=R(-38,26),a=R(-.1f,.1f),b=R(1.3f,2.2f),d=R(1.3f,2.2f);
+            if(R()>City(new(x,z))||!Fits(x,z,a,b+.1f,d+.1f,.5f))continue;
+            Claim(x,z,a,b,d);Home(Style.Persian,x,z,a,b,d,.1f);
+        }
+        // Neighbourhood mosques.
+        foreach(var (x,z) in new[]{(26f,-20f),(-37f,8f),(37f,9f),(14f,-31f),(-30f,-30f)})
+        {
+            if(Settle(x,z,0,3.4f,3.4f) is not Vector2 p)continue;
+            Claim(p.X,p.Y,0,3.6f,3.6f);mesh.At(Surface(p.X,p.Y));FlatBlock(0,0,3.0f,2.8f,1.2f,clay,true);PersianDome(new(0,1.2f,-.2f),.95f,.5f,R()<.6f?blueTile:clay.Lightened(.05f),clay);TileMinaret(new(1.5f,0,1.4f),4.2f,clay);
+        }
+        Gardens(new(-1,-4),new(46,33),1300,(x,z)=>Plant(R()<.2f?Cypress:R()<.6f?Orchard:R()<.5f?Plane:Poplar,x,z,R(.9f,1.7f)));
+        // Orchards and fields drink from the river.
+        var crops=new Color[]{new("8c9450"),new("a5a05c"),new("c2ab6b"),new("798746"),new("b49a68"),new("cdb67c")};
+        Farmland(new(-74,36),new(52,1),new(0,22),9,4,crops);Farmland(new(-14,37),new(80,-3),new(0,22),13,4,crops);
+        Farmland(new(36,14),new(38,-2),new(0,12),7,3,crops);Farmland(new(-78,8),new(34,1),new(0,16),6,4,crops);
+        Farmland(new(-80,-18),new(34,0),new(0,14),6,3,crops);Farmland(new(47,-22),new(28,3),new(0,20),5,4,crops);
+        for(int i=0;i<3600;i++)
+        {
+            float x=R(-90,90),z=Zayandeh(x)+(R()<.5f?-1:1)*(4.4f+R()*R()*14);
+            if(!Fits(x,z,0,.5f,.5f,.3f)||City(new(x,z))>.5f)continue;
+            Claim(x,z,0,.7f,.7f);Plant(R()<.42f?Poplar:R()<.6f?Orchard:Plane,x,z,R(1.0f,2.0f));
+        }
+        for(int i=0;i<1500;i++){float x=R(-110,110),z=R(-90,60);if(Fits(x,z,0,.35f,.35f,.4f)&&R()<.45f)Plant(R()<.75f?Scrub:Olive,x,z,R(.35f,.8f));}
+        for(int i=0;i<170;i++){float px=R(-w+.3f,w-.3f),pz=R(n+.5f,s-.5f);if(Abs(px)>1.5f||Abs(pz+6)>3.1f)Person(px,pz);}
+        for(int i=0;i<16;i++)
+        {
+            float x=R()<.5f?R(-6.4f,-3.4f):R(3.4f,6.4f),z=R(3,12.5f);mesh.At(Surface(x,z),R(-.2f,.2f));
+            foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Box(a*.5f,0,b*.34f,.03f,.52f,.03f,Wood);
+            LeanTo(0,0,1.2f,.9f,.50f,.60f,Pick([new("d8caa8"),new("b98f55"),new("9c4f3a"),new("e2d8c0")]),Cloth);mesh.Box(0,0,0,.9f,.2f,.4f,Plank);
+        }
+        Crowd(.3f);
+    }
+
+    private void MughalMosque(float x,float z,float yaw,float s)
+    {
+        var white=new Color("e6dfd1");var red=new Color("b07a5c");
+        Claim(x,z,yaw,6.6f*s,6.4f*s);mesh.At(Surface(x,z),yaw);
+        mesh.Box(0,-.6f,.4f*s,6.2f*s,.85f,6.0f*s,red.Lightened(.1f),Masonry);
+        var hall=new Shell(0,-1.5f*s,5.2f*s,2.0f*s);
+        mesh.Box(0,.2f,hall.Z,hall.W,1.75f*s,hall.D,white,Plaster);mesh.Box(0,.2f+1.75f*s,hall.Z,hall.W+.14f,.10f,hall.D+.14f,white.Lightened(.05f),Masonry);
+        for(int i=-2;i<=2;i++)Arch(hall,0,i*.98f*s,.24f,(i==0?.84f:.62f)*s,(i==0?1.40f:1.08f)*s,new("3a2d24"),.03f,red);
+        foreach(var (u,r) in new[]{(0f,.88f),(-1.65f,.64f),(1.65f,.64f)})
+        {
+            float y=.3f+1.75f*s,q=r*s;
+            mesh.Lathe(new(u*s,y,hall.Z),white,Plaster,24,new(q*.92f,0),new(q*.90f,q*.30f),new(q*1.03f,q*.52f),new(q*1.06f,q*.78f),new(q*.95f,q*1.08f),new(q*.68f,q*1.36f),new(q*.32f,q*1.58f),new(.02f,q*1.78f));
+            mesh.Beam(new(u*s,y+q*1.75f,hall.Z),new(u*s,y+q*2.1f,hall.Z),.05f,new("cfa955"));
+        }
+        foreach(int q in new[]{-1,1})
+        {
+            var p=new Vector3(q*2.75f*s,.2f,-.45f*s);
+            mesh.Lathe(p,white,Plaster,12,new(.30f*s,0),new(.24f*s,3.1f*s),new(.38f*s,3.2f*s),new(.38f*s,3.3f*s));
+            for(int i=0;i<6;i++){float a=Tau*i/6;var v=new Vector3(Cos(a),0,Sin(a))*.24f*s;mesh.Beam(p+v+Vector3.Up*3.3f*s,p+v+Vector3.Up*3.8f*s,.05f,white);}
+            mesh.Dome(p+Vector3.Up*3.8f*s,.34f*s,.36f*s,white,Plaster,12,5);
+        }
+        mesh.Box(0,.22f,1.4f*s,1.5f*s,.06f,1.3f*s,new("3f7f80"),Lead);
+        foreach(int q in new[]{-1,1})mesh.Box(q*3.05f*s,.2f,.6f*s,.12f,.7f,5.2f*s,white,Plaster);
+        Stamp(mask,new(x,z),6*s,2);
+    }
+
+    private void Surat()
+    {
+        var red=new Color("a68468");var white=new Color("e4dccb");
+        // Castle on the river with four round bastions.
+        const float cx=13,cz=-1.4f,half=4.1f;
+        Claim(cx,cz,0,2*half+3.4f,2*half+3.4f);
+        for(int i=0;i<4;i++)
+        {
+            float a=i*PI/2;mesh.At(Surface(cx+half*Sin(a),cz+half*Cos(a)),a);
+            var wall=new Shell(0,0,2*half,.9f);
+            mesh.Box(0,-1.4f,0,2*half,4.1f,.9f,red,Rubble);mesh.Box(0,2.7f,0,2*half,.08f,1.0f,red.Lightened(.1f),Masonry);
+            for(int k=-8;k<=8;k++)mesh.Box(k*.46f,2.76f,.36f,.28f,.32f,.16f,red.Lightened(.05f),Rubble);
+            for(int k=-3;k<=3;k++)Panel(wall,0,k*1.0f,1.5f,.10f,.36f,.02f,Dark);
+            var tower=new Vector3(half,-1.4f,0);
+            mesh.Lathe(tower,red.Lightened(.03f),Rubble,24,new(1.62f,0),new(1.42f,4.8f),new(1.52f,4.9f),new(1.52f,5.0f));
+            mesh.Lathe(tower+Vector3.Up*5.0f,new("b59c7c"),Paving,20,new(1.45f,0),new(.01f,.01f));
+            mesh.Lathe(tower,red.Lightened(.1f),Masonry,24,new(1.52f,3.2f),new(1.55f,3.24f),new(1.55f,3.34f));
+            var here=Surface(cx+half*Sin(a),cz+half*Cos(a));var corner=here+new Vector3(half,0,0).Rotated(Vector3.Up,a);
+            for(int k=0;k<14;k++){float t=Tau*k/14;mesh.At(corner+new Vector3(1.42f*Cos(t),3.6f,1.42f*Sin(t)),-t);mesh.Box(0,0,0,.18f,.36f,.32f,red.Lightened(.05f),Rubble);}
+        }
+        mesh.At(Surface(cx,cz));
+        FlatBlock(-1.2f,-.8f,2.6f,2.6f,3.0f,red.Lightened(.18f),true);mesh.Dome(new(-1.2f,3.0f,-.8f),.95f,.85f,white,Plaster,20,7);
+        FlatBlock(1.5f,1.0f,2.4f,1.7f,1.4f,white,true);HipRoof(new(1.5f,1.0f,2.4f,1.7f),1.42f,.5f,.12f,new("a0654a"));FlatBlock(1.6f,-1.8f,2.0f,1.5f,1.6f,white.Darkened(.06f),true);
+        mesh.At(Surface(cx,cz+half));mesh.Box(0,-.6f,.35f,2.0f,4.0f,.7f,red.Lightened(.06f),Masonry);Arch(new(0,.35f,2.0f,.7f),0,0,-.1f,1.0f,1.9f,new("2c1f17"),.03f,white);
+        Plant(OakB,cx+2.8f,cz-.1f,1.6f);Plant(Palm,cx-2.7f,cz+2.2f,2.1f);
+        MughalMosque(-14,-11.5f,-.1f,1.12f);
+        MughalMosque(26,-16,.12f,.78f);
+        // Trading factories: walled courts by the river.
+        foreach(var (x,z,a,b) in new[]{(-22f,-1.6f,5.6f,4.4f),(1.2f,-1.0f,5.4f,4.6f),(-3.6f,-13.5f,6.4f,5.4f)}){Claim(x,z,-.04f,a+.4f,b+.6f);Han(x,z,-.04f,a,b,false);}
+
+        Street(.52f,new(-86,-6),new(-58,-7),new(-40,-6.4f),new(-24,-5.6f),new(-8,-6.2f),new(6,-7.6f),new(20,-8.4f),new(34,-7),new(52,-9),new(86,-14));
+        Street(.46f,new(-52,1.4f),new(-38,2.0f),new(-24,2.4f),new(-10,3.0f),new(-2,3.6f),new(5.6f,4.0f));
+        Street(.44f,new(19.6f,4.4f),new(28,4.4f),new(38,7));
+        Street(.46f,new(-8,2.8f),new(-8,-6.2f),new(-9,-18),new(-7,-30),new(-12,-52),new(-10,-90));
+        Street(.42f,new(6,3.8f),new(5.4f,-7.6f),new(7,-20),new(11,-32),new(24,-54),new(30,-96));
+        Street(.40f,new(-27,2.2f),new(-27.6f,-5.6f),new(-26,-18),new(-29,-30));
+        Street(.40f,new(27,4.4f),new(28,-7.6f),new(33,-19),new(32,-31));
+        Street(.40f,new(-38,-17),new(-26,-18),new(-9,-18.4f),new(7,-20),new(20,-21),new(38,-19));
+        Street(.42f,new(-90,30),new(-50,29),new(-20,28),new(10,29.4f),new(40,32),new(90,34));
+        var lots=new Fabric(Style.Gujarati,new(1.4f,2.2f),new(1.6f,2.4f),new(0,.12f),.10f,true);
+        float City(Vector2 p)=>p.Y>12?0:1-Mathf.SmoothStep(.78f,1.05f,new Vector2((p.X+1)/43,(p.Y+9)/24).Length());
+        foreach(var (line,half2) in streets.ToArray())Frontage(line,half2,lots,City);
+        foreach(var (x,z,rx,rz,a,f) in new[]{(-32f,-10f,12f,13f,.05f,.95f),(-17f,-22f,13f,8f,-.06f,.9f),(0f,-22f,12f,9f,.05f,.95f),(18f,-17f,12f,9f,.03f,1f),(32f,-9f,11f,14f,-.06f,.9f),(-15f,-2f,8f,6f,.02f,1f),(-1f,-12f,8f,7f,0f,1f),(-36f,-1f,9f,6f,.06f,.8f),(30f,3f,8f,5f,.1f,.9f)})
+            Quarter(new(x,z),new(rx,rz),a,4.3f,7,lots,f,.30f);
+        for(int i=0;i<1100;i++)
+        {
+            float x=R(-46,46),z=R(-34,8),a=R(-.4f,.4f),b=R(1.1f,1.7f),d=R(1.1f,1.6f);
+            if(R()>City(new(x,z))*.7f||!Fits(x,z,a,b+.2f,d+.2f,.7f))continue;
+            Claim(x,z,a,b,d);Home(Style.Gujarati,x,z,a,b,d,-.6f);
+        }
+        void Shade(float x,float z){float k=R();Plant(k<.50f?Palm:k<.64f?OakB:k<.80f?Plane:k<.92f?Orchard:Spreading,x,z,k<.50f?R(1.6f,2.6f):R(1.1f,1.9f));}
+        Gardens(new(-1,-9),new(45,25),1700,Shade);
+        Gardens(new(0,31),new(80,8),360,Shade);
+        var crops=new Color[]{new("7d9244"),new("93a052"),new("6c863c"),new("b3a45e"),new("a08a5c"),new("85994a")};
+        Farmland(new(-80,34),new(74,-1),new(0,24),12,4,crops);Farmland(new(-2,36),new(78,3),new(0,22),12,4,crops);
+        Farmland(new(-84,-34),new(38,2),new(2,24),7,5,crops);Farmland(new(46,-40),new(34,2),new(-2,26),6,5,crops);
+        Farmland(new(-44,-62),new(34,2),new(0,20),6,4,crops);Farmland(new(4,-66),new(40,-2),new(0,22),7,4,crops);
+        for(int i=0;i<4200;i++)
+        {
+            float x=R(-105,105),z=R(-95,62),k=R();
+            float cover=.5f+.5f*Sin(x*.11f+1.5f*Sin(z*.08f))*Cos(z*.13f);
+            if(k>cover*cover+.08f||City(new(x,z))>.2f||!Fits(x,z,0,.45f,.45f,.6f))continue;
+            Claim(x,z,0,.5f,.5f);k=R();
+            Plant(k<.22f?Palm:k<.50f?OakB:k<.68f?OakA:k<.82f?Plane:Scrub,x,z,k<.22f?R(1.5f,2.4f):k<.82f?R(1.1f,2.0f):R(.5f,.9f));
+        }
+        foreach(float x in new[]{-35f,-27f,-17.5f,-10f,-1.5f,4.5f,22f,30f})
+        {
+            float z=Tapti(x)-7.6f;Wharf(x,R(2.8f,4.6f),z-.3f);
+            for(int k=0;k<7;k++){float u=x+R(-2,2),v=z-R(.5f,2);if(DryLand(u,v)<.2f)continue;if(R()<.5f)Person(u,v);else{mesh.At(Surface(u,v),R(0,Tau));Cargo(0,.02f,0);}}
+        }
+        for(int i=0;i<170;i++)
+        {
+            float x=R(-60,60),q=R()<.5f?-1:1,z=Tapti(x)+q*(7.5f+R(-.4f,.6f));
+            Boulder(x,RegionalHeight(x,z)-.03f,z,R(.08f,.26f),.7f);
+        }
+        Crowd(.45f);
+    }
+}

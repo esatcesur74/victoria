@@ -1,138 +1,204 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley;
-uniform sampler2D atlas : source_color, filter_linear_mipmap_anisotropic;
-uniform sampler2D brick_wall_02 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D rough_plaster_03 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D clay_roof_tiles : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D grassy_cobblestone : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D aerial_grass_rock : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D rock_face_03 : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform int region_id;
-uniform sampler2D paths : filter_linear_mipmap, repeat_disable;
-uniform float path_span;
-uniform bool regional;
-uniform vec3 city_tint=vec3(1.);
-uniform vec2 gardens[8];
-varying vec3 world;
-varying float slope;
-void vertex(){slope=1.-NORMAL.y;world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
+// Scanned surfaces, each normalised to an average of sRGB 0.5 so that the vertex tint is the real albedo.
+uniform sampler2DArray surfaces : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray relief : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ground : filter_linear_mipmap, repeat_disable;   // road, stream, built-up, woodland
+uniform sampler2D skylight : filter_linear, repeat_disable;        // open sky at .15, 1.1, 2.2 and on the roofs
+uniform sampler2D waves : filter_linear_mipmap, repeat_enable;
+uniform float ground_span=256.;
+uniform float light_span=144.;
+uniform vec3 meadow : source_color=vec3(.37,.41,.235);
+uniform vec3 straw : source_color=vec3(.60,.555,.39);
+uniform vec3 soil : source_color=vec3(.54,.465,.365);
+uniform vec3 street : source_color=vec3(.60,.55,.47);
+uniform vec3 cliff : source_color=vec3(.58,.54,.47);
+uniform float dryness=.45;
+uniform float paved=.5;
+uniform float shore_rise=1.;   // how far above the water sand and damp ground reach
 uniform float twilight : hint_range(0,1);
-vec3 tile(vec2 corner, vec2 p) {
-    return textureGrad(atlas, corner + .005 + fract(p) * .49, dFdx(p)*.49, dFdy(p)*.49).rgb;
-}
+varying vec3 world;
+varying vec3 facing;
 #include "coast.gdshaderinc"
+
+vec3 surface(float layer,vec2 uv){ return texture(surfaces,vec3(uv,layer)).rgb*4.67; }
+vec4 bump(float layer,vec2 uv){ return texture(relief,vec3(uv,layer)); }
+
+void vertex(){
+    world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
+    facing=normalize((MODEL_MATRIX*vec4(NORMAL,0.)).xyz);
+}
+
+// Tangent frame from screen derivatives, the meshes carry no tangents.
+vec3 perturb(vec3 n,vec3 p,vec2 uv,vec2 slope){
+    vec3 px=dFdx(p),py=dFdy(p);
+    vec2 ux=dFdx(uv),uy=dFdy(uv);
+    vec3 a=cross(py,n),b=cross(n,px);
+    vec3 t=a*ux.x+b*uy.x,v=a*ux.y+b*uy.y;
+    float k=inversesqrt(max(max(dot(t,t),dot(v,v)),1e-12));
+    return normalize(n+(t*slope.x+v*slope.y)*k);
+}
+
 void fragment(){
-    float layer = UV2.x;
-    vec3 tint=COLOR.rgb;
-    float relief=0.;
-    if(layer>9.5){
-        vec3 brick=texture(brick_wall_02, UV*vec2(.36,-.36)).rgb;
-        tint*=brick*vec3(1.26,1.35,1.56);
-        relief=brick.r;
-    } else if(layer>8.5){
-        vec2 uv=world.xz+world.y*vec2(.41,.93);
-        float stratum=coastal_noise(uv*3.6);
-        float wet=1.-smoothstep(.05,.38,world.y+.21*(stratum-.5));
-        vec3 grit=texture(rock_face_03,uv*.63).rgb;
-        relief=grit.r;
-        tint*=mix(vec3(.32,.36,.39),vec3(.83,.81,.76),stratum*.58+grit.r*.62);
-        tint*=1.-.48*wet;
-    } else if(layer>7.5){
-        tint*=.74+tile(vec2(0.),world.xz/1.37).r*.28;
-    } else if(layer>6.5){
-        tint *= tile(vec2(.5,.5), UV/2.25);
-    } else if(layer > 5.5){
-        tint *= .31+tile(vec2(0.),UV / 2.2).rrr*.84;
-    } else if (layer > 4.5) {
-        EMISSION = vec3(1.,.38,.09)*(.09+twilight*1.15);
-    } else if(layer > 3.5) {
-        vec3 stone=mix(tile(vec2(.5), UV / 2.25),texture(brick_wall_02,UV/3.5).rgb,.42);
-        relief=stone.r;
-        float salt=coastal_noise(world.xz*2.4+world.y*.6);
-        float wet=1.-smoothstep(.07,.63,world.y+.31*(salt-.5));
-        float coastal=1.-smoothstep(.7,2.6,world.y);
-        tint*=stone*(.77+.32*salt)*(1.-.53*wet);
-        tint*=mix(vec3(1.),vec3(.72,.84,.93),coastal);
-    } else if(layer > 2.5) {
-        float patina=coastal_noise(world.xz*1.92+world.y*.29);
-        vec3 plaster=texture(rough_plaster_03,UV*vec2(.41,-.41)).rgb;
-        tint*=mix(tile(vec2(0.,.5), UV / 2.),plaster*vec3(1.17,1.26,1.38),.74)*(.71+.41*patina);
-        relief=plaster.g;
-    } else if(layer > 1.5) {
-        vec3 tiles=texture(clay_roof_tiles,UV*vec2(.41,-.41)).rgb;
-        vec3 clay=mix(tile(vec2(.5,0.), UV / 1.85),tiles*vec3(1.9,1.93,2.35),.49);
-        relief=tiles.r;
-        vec3 slate=clay.rrr*vec3(.54,.79,.83);
-        tint *= (.79+.27*coastal_noise(world.xz*1.41))*mix(clay,slate,smoothstep(.0,.03,tint.b-tint.r+.013));
-    } else if(layer > .5) {
-        vec3 under = tile(vec2(0.), UV / 8.);
-        vec3 scrub = tile(vec2(0.), mat2(vec2(.82,-.57),vec2(.57,.82))*UV / 19.);
-        vec3 base=mix(under,scrub,.38);
-        float wear=scrub.g+under.r-.84;
-        vec3 greenery=base*mix(vec3(.51,.81,.58),vec3(.8,1.02,.77),smoothstep(-.37,.46,wear));
-        vec3 moss=tile(vec2(0.),UV*.71);
-        float grove=coastal_noise(world.xz*.155+scrub.r*.83);
-        float dry=smoothstep(.32,.82,grove+wear*.39);
-        greenery*=mix(vec3(.65,.72,.61),vec3(1.07,.95,.64),dry);
-        float grass=coastal_noise(world.xz*1.73+scrub.g);
-        float herbs=coastal_noise(world.xz*5.6+grass);
-        greenery*=.43+moss.g*.85+grass*.33;
-        greenery+=vec3(.095,.082,.028)*smoothstep(.54,.85,herbs)*dry;
-        greenery=mix(greenery,vec3(.12,.18,.092),smoothstep(.57,.86,grass)*.42);
-        float scree=smoothstep(.15,.51,slope+.15*wear);
-        greenery=mix(greenery,tile(vec2(.5),UV/3.7)*vec3(.58,.53,.44),scree*.62);
-        float plaza=max(max(-10.-world.x,world.x-23.),2.8-world.z);
-        plaza=min(plaza,max(max(14.-world.x,world.x-22.),-6.-world.z));
-        float street=1.-smoothstep(-1.3,1.25,plaza+wear*1.8);
-        float block=max(abs(world.x-4.)-18.,abs(world.z+4.)-6.);
-        float west=max(abs(world.x+21.)-5.,abs(world.z)-5.);
-        float east=max(abs(world.x-26.)-4.5,abs(world.z+2.)-5.);
-        street=max(street,1.-smoothstep(-.2,1.1,min(block,min(west,east))+wear*.82));
-        float garden_distance=100.;
-        for (int i=0;i<8;i++){
-            vec2 delta=world.xz-gardens[i];
-            garden_distance=min(garden_distance,dot(delta,delta));
+    int layer=int(UV2.x+.5);
+    vec3 tint=pigment(COLOR.rgb);
+    vec3 n=NORMAL;
+    vec2 uv=UV;
+    vec4 b=vec4(.5,.5,.85,.5);
+    float bumpy=1.,rough=-1.,wet=0.,spec=.35;
+    bool earth=layer==1 || layer==6;
+    vec3 up=normalize(facing)*(FRONT_FACING?1.:-1.);
+    float height=earth?0.:UV2.y;
+    float stain=fractal(world.xz*.9+world.y*vec2(.53,.37));
+
+    if(layer==1){
+        vec2 p=world.xz;
+        vec4 mask=texture(ground,p/ground_span+.5)*step(max(abs(p.x),abs(p.y)),ground_span*.498);
+        float slope=1.-facing.y;
+        float broad=fractal(p*.055+11.);
+        float patchy=fractal(p*.31);
+        vec2 turned=mat2(vec2(.81,-.59),vec2(.59,.81))*p;
+        vec3 blades=mix(surface(1.,p*.19),surface(1.,turned*.071),.45);
+        vec3 scrub=mix(surface(5.,turned*.13),surface(5.,p*.043),.4);
+        float dry=smoothstep(.34,.68,broad*.62+patchy*.45+(dryness-.5)*.75);
+        vec3 grass=mix(pigment(meadow)*blades,pigment(straw)*scrub,dry*.86);
+        grass*=.80+.42*patchy;
+        // Bare earth breaks through on dry crests and slopes.
+        float bare=smoothstep(.54,.80,patchy*.62+dry*.27+slope*1.3+dryness*.14);
+        vec3 mud=pigment(soil)*mix(surface(8.,p*.11),surface(6.,turned*.21),.5);
+        vec3 col=mix(grass,mud,bare*.8);
+        b=mix(bump(1.,p*.19),bump(8.,p*.11),bare);
+        uv=p*.19;bumpy=.8;
+        float woods=smoothstep(.10,.62,mask.a);
+        col=mix(col,pigment(vec3(.33,.31,.20))*surface(14.,p*.17)*mix(vec3(1.),vec3(.72,1.,.62),patchy),woods*.88);
+        float rock=smoothstep(.15,.36,slope+.10*(patchy-.5));
+        if(rock>.01){
+            vec2 side=abs(facing.x)>abs(facing.z)?world.zy:world.xy;
+            vec3 stone=pigment(cliff)*mix(surface(9.,side*.17),surface(9.,p*.12),smoothstep(.5,.9,facing.y));
+            col=mix(col,stone,rock);
+            b=mix(b,bump(9.,side*.17),rock);
         }
-        street*=smoothstep(.84,4.8,garden_distance+wear*.75);
-        if(regional) street=0.;
-        float sand=1.-smoothstep(.08,.98,world.y+wear*.63);
-        vec3 ground=texture(aerial_grass_rock,world.xz*.058+scrub.g*.035).rgb;
-        greenery*=.54+ground.r*1.01;
-        greenery=mix(greenery,ground*vec3(.71,.87,.87),.23);
-        if(region_id==3)greenery=mix(greenery,ground*vec3(.82,.76,1.03)+vec3(.019,.014,.059),.68);
-        vec3 stones=texture(grassy_cobblestone,world.xz/4.).rgb*vec3(.81,.87,.99);
-        if(region_id==1)street=1.;
-        if(region_id==2)street=(1.-smoothstep(23.,38.,abs(world.x)+wear))*(1.-smoothstep(19.,32.,abs(world.z)));
-        relief=mix(ground.r,stones.g,street);
-        tint*=mix(greenery*city_tint,stones,street);
-        tint=mix(tint,base*vec3(1.29,1.14,.94),sand);
-        float rocks=smoothstep(.06,.30,slope)*(regional?1.:smoothstep(22.,32.,abs(world.x)));
-        vec3 outcrop=texture(rock_face_03,vec2(world.x+world.z,world.y)/4.6).rgb;
-        tint=mix(tint,outcrop*vec3(.72,.74,.77),rocks);
-        tint*=.63+.37*smoothstep(.0,.39,world.y);
-        vec2 traces=texture(paths,world.xz/path_span+.5).rg;
-        float road=traces.x+.23*wear;
-        vec3 gravel=tile(vec2(0.),UV/4.3);
-        float track=1.-smoothstep(.04,.19,abs(road-.73));
-        vec3 dust=(vec3(.21)+gravel.rrr*.48)*vec3(1.,.94,.86)-track*.062;
-        tint=mix(tint,mix(dust,stones,.38),smoothstep(.11,.58,road)*(.85-street*.43));
-        float bank=traces.y+.11*wear;
-        float water=smoothstep(.38,.47,bank);
-        vec3 bed=gravel.rgg*vec3(1.03,.96,.83);
-        float flow=tile(vec2(0.),UV*vec2(.4,.61)+vec2(0.,-TIME*.14)).r;
-        vec3 stream=vec3(.115,.32,.36)*(.77+.42*flow);
-        tint=mix(tint,bed,smoothstep(.02,.26,bank));
-        tint=mix(tint,stream,water);
-        EMISSION=water*(1.-twilight*.87)*vec3(.38,.47,.52)*(.21+.63*smoothstep(.50,.71,flow)+.34*(1.-smoothstep(.41,.54,bank)));
+        float beach=1.-smoothstep(.10,.75,world.y/shore_rise+.5*(patchy-.5));
+        col=mix(col,pigment(soil)*vec3(1.16,1.18,1.2)*surface(13.,p*.16),beach);
+        // Yards and lanes: trodden earth between the houses, stone setts where carts pass.
+        float edge=patchy*.55+blades.g*.12-.33;
+        float built=smoothstep(.20,.62,mask.b+edge*.6);
+        vec3 yard=pigment(street)*vec3(.86,.80,.73)*mix(surface(6.,p*.23),surface(8.,turned*.15),.5)*(.82+.36*patchy);
+        col=mix(col,yard,built);
+        float road=mask.r+edge*.34;
+        float lane=smoothstep(.10,.34,road);
+        float ruts=smoothstep(.09,.0,abs(mask.r-.60))*.5+smoothstep(.93,1.,mask.r+.12*patchy)*.12;
+        vec3 track=pigment(soil)*vec3(1.13,1.10,1.06)*mix(surface(8.,p*.17),surface(6.,p*.31),.4)*(1.-ruts*.45);
+        float setts=smoothstep(.10,.40,mask.b*1.3+paved-.5)*step(.001,paved);
+        vec2 cob=p*.74;
+        vec3 sett=pigment(street)*surface(7.,cob)*(.80+.34*patchy);
+        col=mix(col,mix(track,sett,setts),lane*(1.-woods*.25));
+        b=mix(b,bump(7.,cob),lane*setts);
+        // The stream shares its bed with the terrain.
+        float bank=mask.g+.05*(patchy-.5);
+        col=mix(col,pigment(soil)*.62*surface(13.,p*.2),smoothstep(.06,.24,bank));
+        float water=smoothstep(.36,.43,bank);
+        tint=col;
+        // Damp foreshore above the waterline.
+        wet=(1.-smoothstep(.04,.30,world.y/shore_rise+.14*(patchy-.5)))*(1.-water);
+        if(water>0.){
+            vec2 f1=texture(waves,p*.21+vec2(.02,-.09)*TIME).rg-.5,f2=texture(waves,turned*.37+vec2(.05,.11)*TIME).rg-.5;
+            float depth=smoothstep(.42,.86,bank);
+            tint=mix(tint,mix(pigment(vec3(.44,.46,.35)),pigment(vec3(.27,.36,.32)),depth),water);
+            b=mix(b,vec4(.5+(f1+f2)*.55,.06,.5),water);
+            uv=p;spec=mix(spec,.5,water);bumpy=mix(bumpy,1.,water);
+        }
+    } else if(layer==6){
+        // Crop rows, tinted per field.
+        vec3 furrow=pigment(soil)*.62*surface(6.,world.xz*.3);
+        float row=smoothstep(.16,.44,COLOR.a+.16*(fractal(world.xz*2.3)-.5));
+        tint=mix(furrow,tint*mix(surface(1.,world.xz*.31),vec3(1.),.35),row)*(.80+.4*fractal(world.xz*.7));
+        b=bump(1.,world.xz*.31);uv=world.xz*.31;
+    } else if(layer==5){
+        tint=vec3(.012,.014,.017);
+        rough=.18;
+        EMISSION=vec3(1.,.42,.12)*twilight*1.9*step(.35,coast_hash(floor(world.xz*1.3)));
+    } else if(layer==8){
+        // Weathered lead: long seams, pale oxide streaks.
+        float streak=fractal(vec2(atan(facing.x,facing.z)*5.,world.y*.5)+world.xz*.2);
+        tint*=.72+.55*streak;rough=.52;spec=.5;
+    } else if(layer==9){
+        vec2 side=abs(up.x)>abs(up.z)?world.zy:world.xy;
+        uv=mix(side,world.xz,step(.7,up.y))*.42;
+        tint*=surface(9.,uv)*(.78+.45*stain);
+        b=bump(9.,uv);
+        wet=1.-smoothstep(.08,.55,world.y+.4*(stain-.5));
+    } else if(layer==15){
+        tint*=.88+.24*stain;rough=.95;
+    } else if(layer==16){
+        // Glazed tile: small repeating stars over the base colour.
+        vec2 q=fract(uv*5.4)-.5;
+        float star=smoothstep(.02,.05,abs(max(abs(q.x)+abs(q.y)*.55,abs(q.y)+abs(q.x)*.55)-.34));
+        float vine=smoothstep(.04,.10,abs(length(q)-.16));
+        tint=mix(pigment(vec3(.86,.80,.62)),tint,min(star,vine)*.55+.45)*(.82+.32*stain);
+        rough=.24;spec=.5;
+    } else {
+        float id=0.,scale=.5,contrast=1.;
+        if(layer==2){id=2.;scale=.36;}
+        else if(layer==3){id=3.;scale=.26;contrast=.9;}
+        else if(layer==4){id=4.;scale=.50;contrast=.72;}
+        else if(layer==7){id=7.;scale=.36;}
+        else if(layer==10){id=10.;scale=.52;contrast=.75;}
+        else if(layer==11){id=11.;scale=.40;}
+        else if(layer==12){id=12.;scale=.34;}
+        else if(layer==13){id=15.;scale=.30;}
+        else if(layer==17){id=8.;scale=.21;contrast=.55;}
+        else {scale=.55;contrast=.8;}
+        uv=UV*scale;
+        vec3 detail=surface(id,uv);
+        if(layer==3||layer==17||layer==10||layer==11)detail=mix(vec3(dot(detail,vec3(.3,.6,.1))),detail,.35);
+        if(layer==2)detail=mix(vec3(dot(detail,vec3(.3,.6,.1))),detail,.42);
+        if(layer==0)detail=vec3(dot(detail,vec3(.3,.6,.1)));
+        // Fired clay and limewash are duller in daylight than their dry pigment.
+        float grey=layer==10||layer==11?.42:layer==3?.24:0.;
+        tint=mix(tint,vec3(dot(tint,vec3(.3,.6,.1)))*vec3(1.10,1.,.88),grey);
+        tint*=mix(vec3(1.),detail,contrast);
+        b=bump(id,uv);
+        if(layer==2||layer==12||layer==13){
+            // Sun-bleached ridges, soot and lichen in broad patches.
+            tint=mix(tint,vec3(dot(tint,vec3(.33)))*vec3(1.13,1.01,.84),.36+.34*smoothstep(.40,.72,stain));
+            tint*=.72+.52*stain;
+            tint=mix(tint,tint*vec3(.62,.72,.48),smoothstep(.62,.82,fractal(world.xz*2.1+5.))*.55);
+        } else {
+            // Splash dirt along the foot of the wall and runs below the eaves.
+            float foot=1.-smoothstep(.0,.42,height+.25*(stain-.5));
+            tint*=mix(vec3(1.),vec3(.62,.56,.49),foot*.65);
+            tint*=.80+.34*stain;
+        }
+        if(layer==4||layer==11||layer==7){
+            wet=(1.-smoothstep(.10,.62,world.y+.3*(stain-.5)));
+            tint=mix(tint,tint*vec3(.50,.60,.42),wet*.6);
+        }
     }
-    if (layer<.5){
-        tint*=.73+.46*tile(vec2(0.),UV*vec2(.51,1.32)).r;
-    }
-    float light=daylight(world.xz,TIME);
-    // Screen-space micro relief fades with the filtered texels at long distance.
-    NORMAL=normalize(NORMAL+vec3(-dFdx(relief),-dFdy(relief),0.)*.71);
-    tint*=mix(vec3(.68,.73,.79),vec3(1.11,1.07,1.01),light);
-    ALBEDO=tint*vec3(.87,.88,.94);
-    ROUGHNESS=.86;
-    SPECULAR=.18;
+    tint*=1.-.42*wet;
+
+    vec2 lift=(b.xy-.5)*2.*bumpy;
+    float fade=clamp(1.4-length(fwidth(uv))*14.,0.,1.);
+    NORMAL=perturb(n,VERTEX,uv,vec2(-lift.x,lift.y)*fade);
+
+    // Sky seen from this point, looked up in the height field of the finished city.
+    vec2 q=(world.xz+up.xz*.24)/light_span+.5;
+    vec4 open=texture(skylight,q);
+    float vis=height<1.1?mix(open.r,open.g,clamp((height-.15)/.95,0.,1.)):mix(open.g,open.b,clamp((height-1.1)/1.1,0.,1.));
+    vis=mix(vis,open.a,smoothstep(.35,.75,up.y)*step(.35,height));
+    vis=mix(vis,1.,smoothstep(2.2,4.2,height));
+    vec2 rim=abs(q-.5);
+    vis=mix(vis,1.,smoothstep(.44,.49,max(rim.x,rim.y)));
+    vis=clamp(vis*vis*.35+vis*.65,earth?.30:.08,1.);
+
+    float sun=daylight(world.xz,TIME);
+    ALBEDO=clamp(tint,0.,.92)*mix(.62,1.,sun);
+    // Light returned by the sunlit ground, strongest on walls and under the eaves.
+    float day=1.-twilight;
+    EMISSION+=ALBEDO*vec3(.115,.088,.060)*(.55-.45*up.y)*(.35+.65*vis)*sun*day;
+    AO=vis*mix(.72,1.,b.a);
+    AO_LIGHT_AFFECT=.12;
+    ROUGHNESS=rough>=0.?rough:mix(clamp(b.b*.45+.52,.0,1.),.28,wet);
+    if(layer==1&&b.b<.2)ROUGHNESS=.09;
+    SPECULAR=spec;
 }

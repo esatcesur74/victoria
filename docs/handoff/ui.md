@@ -23,3 +23,9 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Çekmece içeriği (pazar, hazine, kararlar…) ve simülasyon verisi (mal, bina, olay varyantı, bildirim metinleri) hâlâ Türkçe.
 - Vali ekranındaki figür tek sabit render. Yüz, sakal, başlık, kaftan rengi ve yaş seçimleri figürü değiştirmiyor, döndürme yok.
 - Hız düğmeleri 1×/2×/4× (WeekClock yalnız 1, 2, 4 kabul ediyor; tasarımdaki 3× yerine 4×).
+
+## Şehir grafikleri (feature/city-graphics)
+- `feature/ui` üzerinden açıldı. Beş şehrin 3D sahnesi baştan kuruldu, yalnız görünüm değişti; `src/Sim` ve kayıt biçimi aynı.
+- Ayrıntı ve dosya listesi: [şehir önizlemeleri](../CITY_PREVIEWS.md). Alt şeritteki şehir adları İngilizce oldu.
+- Sınandı: `--smoke-test` (SMOKE PASS), `--regional-preview` (PASS), `--ui-tour`.
+- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Yazılımsal çizimde kare başına yaklaşık 1,8 milyon (İzmir) ile 3,4 milyon (Amsterdam) üçgen sayıldı.

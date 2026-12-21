@@ -263,6 +263,8 @@ public partial class Main
     private void BuildLayers()
     {
         layerName = hud.Add(Ui.Text("", "AI", 13, Ui.Gold, 1, HorizontalAlignment.Right)).At(1380, 326, 160, 18);
+        layerName.AddThemeConstantOverride("outline_size", 6);
+        layerName.AddThemeColorOverride("font_outline_color", new("14100ce6"));
         for (var i = 0; i < Layers.Length; i++)
         {
             var layer = Layers[i];

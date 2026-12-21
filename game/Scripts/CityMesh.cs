@@ -3,11 +3,12 @@ using static System.MathF;
 
 namespace Victoria;
 
-// Batch static geometry. UV2.x chooses a material in the four-tile atlas.
+// Batch static geometry. UV2.x chooses a scanned surface, UV2.y is the height above the building's base.
 internal sealed class CityMesh
 {
     public const int Grass = 1, Tile = 2, Plaster = 3, Masonry = 4, Lamp = 5;
-    public const int Crop = 6, Paving = 7, Lead = 8;
+    public const int Crop = 6, Paving = 7, Lead = 8, Rock = 9, Brick = 10, Rubble = 11;
+    public const int DarkTile = 12, Slate = 13, Cloth = 15, Faience = 16, Clay = 17;
     private readonly List<Vector3> positions = [], normals = [];
     private readonly List<Vector2> uv = [], layers = [];
     private readonly List<Color> colors = [];
@@ -22,7 +23,7 @@ internal sealed class CityMesh
         normals.Add(frame.Basis * n);
         colors.Add(color);
         uv.Add(tex);
-        layers.Add(new(layer, 0));
+        layers.Add(new(layer, p.Y));
     }
 
     // Face corners follow the right hand rule. Godot uses clockwise front faces.
@@ -40,6 +41,95 @@ internal sealed class CityMesh
         indices.Add(start); indices.Add(start+2); indices.Add(start+1);
         if(c==d) return;
         indices.Add(start); indices.Add(start+3); indices.Add(start+2);
+    }
+
+    public void Blend(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color ca,Color cb,Color cc,Color cd,int layer)
+    {
+        var n=(b-a).Cross(d-a).Normalized();
+        int start=positions.Count;
+        Vertex(a,n,new(a.X,a.Z),ca,layer);Vertex(b,n,new(b.X,b.Z),cb,layer);
+        Vertex(c,n,new(c.X,c.Z),cc,layer);Vertex(d,n,new(d.X,d.Z),cd,layer);
+        indices.Add(start);indices.Add(start+2);indices.Add(start+1);
+        indices.Add(start);indices.Add(start+3);indices.Add(start+2);
+    }
+
+    // Curved face with its own corner normals, for domes and drums.
+    public void Smooth(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 na,Vector3 nb,Vector3 nc,Vector3 nd,Vector2 ta,Vector2 tb,Color color,int layer)
+    {
+        int start=positions.Count;
+        Vertex(a,na,ta,color,layer);
+        Vertex(b,nb,new(tb.X,ta.Y),color,layer);
+        Vertex(c,nc,tb,color,layer);
+        Vertex(d,nd,new(ta.X,tb.Y),color,layer);
+        indices.Add(start);indices.Add(start+2);indices.Add(start+1);
+        indices.Add(start);indices.Add(start+3);indices.Add(start+2);
+    }
+
+    // Surface of revolution. The profile lists radius and height from the base upwards.
+    public void Lathe(Vector3 p,Color tint,int layer,int sides,params Vector2[] profile)
+    {
+        float run=0;
+        for(int k=0;k+1<profile.Length;k++)
+        {
+            Vector2 lo=profile[k],hi=profile[k+1];
+            Vector2 Slope(int i)
+            {
+                // A step wider than about 40 degrees stays a hard edge.
+                Vector2 here=(profile[Math.Min(i+1,profile.Length-1)]-profile[Math.Min(i,profile.Length-2)]).Normalized();
+                if(i==0||i==profile.Length-1)return here;
+                Vector2 before=(profile[i]-profile[i-1]).Normalized();
+                return before.Dot(here)<.77f ? (hi-lo).Normalized() : (before+here).Normalized();
+            }
+            var s0=Slope(k);var s1=Slope(k+1);
+            float length=lo.DistanceTo(hi);
+            for(int i=0;i<sides;i++)
+            {
+                float u=Tau*i/sides,v=Tau*(i+1)/sides;
+                Vector3 At(float t,Vector2 q)=>p+new Vector3(q.X*Cos(t),q.Y,-q.X*Sin(t));
+                Vector3 Normal(float t,Vector2 q)=>new Vector3(q.Y*Cos(t),-q.X,-q.Y*Sin(t)).Normalized();
+                float mid=Max(lo.X,hi.X);
+                Smooth(At(u,lo),At(v,lo),At(v,hi),At(u,hi),Normal(u,s0),Normal(v,s0),Normal(v,s1),Normal(u,s1),
+                    new(u*mid,run),new(v*mid,run+length),tint,layer);
+            }
+            run+=length;
+        }
+    }
+
+    public void Dome(Vector3 p,float radius,float rise,Color tint,int layer=Lead,int sides=28,int rings=8)
+    {
+        var profile=new Vector2[rings+1];
+        for(int i=0;i<=rings;i++)
+        {
+            float a=i*PI/2/rings;
+            profile[i]=new(Max(.004f,radius*Cos(a)),rise*Sin(a));
+        }
+        Lathe(p,tint,layer,sides,profile);
+    }
+
+    // Highest surface over each cell of a square map, used to find how much sky every point sees.
+    public void Raster(float[] map,int size,float span)
+    {
+        float scale=size/span;
+        for(int t=0;t<indices.Count;t+=3)
+        {
+            int first=indices[t];
+            if(layers[first].X is Grass or Crop)continue;
+            Vector3 a=positions[first],b=positions[indices[t+1]],c=positions[indices[t+2]];
+            float ax=(a.X+span/2)*scale-.5f,az=(a.Z+span/2)*scale-.5f,bx=(b.X+span/2)*scale-.5f,bz=(b.Z+span/2)*scale-.5f;
+            float cx=(c.X+span/2)*scale-.5f,cz=(c.Z+span/2)*scale-.5f;
+            float area=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
+            if(Abs(area)<1e-4f)continue;
+            int x0=Math.Max(0,(int)Floor(Min(ax,Min(bx,cx)))),x1=Math.Min(size-1,(int)Ceiling(Max(ax,Max(bx,cx))));
+            int z0=Math.Max(0,(int)Floor(Min(az,Min(bz,cz)))),z1=Math.Min(size-1,(int)Ceiling(Max(az,Max(bz,cz))));
+            for(int z=z0;z<=z1;z++)
+            for(int x=x0;x<=x1;x++)
+            {
+                float u=((bx-x)*(cz-z)-(bz-z)*(cx-x))/area,v=((cx-x)*(az-z)-(cz-z)*(ax-x))/area,w=1-u-v;
+                if(u<-.02f||v<-.02f||w<-.02f)continue;
+                float y=u*a.Y+v*b.Y+w*c.Y;
+                if(y>map[z*size+x])map[z*size+x]=y;
+            }
+        }
     }
 
     // The heights are continuous between cells, including the steep headlands.

@@ -11,9 +11,9 @@ public partial class CityView
     private readonly Camera3D regionalCamera = new() { Fov=35, Near=.2f, Far=350 };
     private readonly Label placeTitle = new();
     private readonly ShaderMaterial regionalAtmosphere = new();
-    private static readonly string[] PlaceNames = ["İzmir","Venedik","Amsterdam","İsfahan","Surat"];
+    private static readonly string[] PlaceNames = ["Izmir","Venice","Amsterdam","Isfahan","Surat"];
     private Node3D? model;
-    private readonly List<MeshInstance3D> visitingBoats=[];
+    private readonly List<Node3D> visitingBoats=[];
     private CitySite viewed;
     private float range, bearing, elevation;
     private Vector3 pivot;
@@ -49,7 +49,7 @@ public partial class CityView
         for(int i=0;i<PlaceNames.Length;i++)
         {
             var id=(CitySite)i;
-            var b=new Button{Text=i==0?"İzmir’e dön  [Esc]":PlaceNames[i],Flat=true};
+            var b=new Button{Text=i==0?"Back to Izmir  [Esc]":PlaceNames[i],Flat=true};
             b.Pressed+=()=>ShowRegion(id);
             row.AddChild(b);
         }
@@ -73,12 +73,12 @@ public partial class CityView
         model.AddChild((DirectionalLight3D)sun.Duplicate());
         var ground=(ShaderMaterial)land.Duplicate();
         var water=(ShaderMaterial)sea.Duplicate();
-        new Port().BuildRegion(id,model,ground,water,foliage,visitingBoats);
-        if(id!=CitySite.Isfahan)
-            model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
+        var leaf=(ShaderMaterial)foliage.Duplicate();
+        new Port().BuildRegion(id,model,ground,water,leaf,visitingBoats);
+        model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         regionalAtmosphere.SetShaderParameter("twilight",night?1f:0f);
-        placeTitle.Text=PlaceNames[(int)id]+"  ·  Önizleme";
+        placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
         range=id==CitySite.Amsterdam?113:105;
         elevation=.65f;
