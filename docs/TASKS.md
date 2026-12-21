@@ -56,7 +56,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-32 | Açık | Ekonomi dayanıklılığı | En az 20 tohumda kıtlık, fiyat sınırları, iflas, gelir dağılımı ve tek baskın stratejiyi raporla. | — | — |
 | ECO-33 | Açık | Dokuma gelirinin dengesi | POL-27 tohum 4 için 3444 ve 4364. haftadaki yatırım koşullarıyla maliyet, ücret, satış ve lonca gelirini ayır. 300 taban fiyatı değiştirmeden en az iki alternatif senaryoyu karşılaştır. | — | — |
 | ECO-34 | Dalda | Hazine erimesi | POL-38 azil koşularında nakdin ilk düştüğü haftayı ve en büyük üç gideri bul. ECO-26 defteriyle beş tohumda önce ve sonra raporu çıkar. | 55738692fca2 | Zirve 1603, ilk ödenmeyen maaş tohum 2 1670; en büyük giderler liman maaşı ~79k, yıllık yükümlülük ~11k, ağ ~5k; hamaliye 1 akçe/birim; regional 4/5 -> 5/5; docs/economy/HAZINE_ERIMESI.md |
-| ECO-35 | Sürüyor | Mali olay kimlikleri | Her imzalı senede tekrarlanabilir kalıcı kimlik ver. Gecikme ve kefil ödemesi için iki ayrı kayıt üret. POL-40 ile aynı örnekte kayıt yükleme ve kısmi tahsilatı sına. | 53c531a7fd9b | Claude |
+| ECO-35 | Dalda | Mali olay kimlikleri | Her imzalı senede tekrarlanabilir kalıcı kimlik ver. Gecikme ve kefil ödemesi için iki ayrı kayıt üret. POL-40 ile aynı örnekte kayıt yükleme ve kısmi tahsilatı sına. | 65d9fa4ceb2c | Kimlik lender-yil-sira; FiscalRecords late/guarantor_lost ayri, partial tek, settled; kayit yukleme testi; 447/447; docs/economy/MALI_OLAY_KIMLIKLERI.md |
 
 ## Siyaset, yönetim ve diplomasi
 
