@@ -47,7 +47,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-23 | Dalda | Ortak girişim | Kâr ve zarar paylarını gerçek teslimata bağla. Ortak ayrılınca sermayeyi uzlaştır. | 5ec8019a54c7 | 27/27 geçti. Ortak kâr, zarar, yarım akçe ve ayni stok payı doğrulandı. |
 | ECO-24 | Dalda | İflas ve alacak sırası | Temerrütte kefil, çalışan ve finansör alacaklarını sırala. Aynı borcu iki kez tahsil etme. | 0c5b1cda1ca9 | 44/44 geçti. Maaş, finansör, kefil sırası ve tek tahsilat doğrulandı. |
 | ECO-25 | Dalda | Para ve kur | Değer kaybının ithalata, maaşa ve mevcut sözleşmelere etkisini ayrı ölç. Çevrimle sınırsız kazancı engelle. | f0f16a7a992a | 30/30 geçti. Değer kaybı, ücretler ve ödenmiş yüklerin tek tahsilatı doğrulandı. |
-| ECO-26 | Sürüyor | Merkez bütçesi | Şehir katkısı, hizmet, borç ve yatırımları yıllık uzlaştır. Biriken merkez fazlasını ve alternatif kullanımını ölç. | f41e6b896671 | Claude devraldı |
+| ECO-26 | Dalda | Merkez bütçesi | Şehir katkısı, hizmet, borç ve yatırımları yıllık uzlaştır. Biriken merkez fazlasını ve alternatif kullanımını ölç. | d8432e7e7f6b | CashBook yillik hazine defteri, treasury-<tohum>.csv, atfedilmemis 0; 439/439; docs/economy/HAZINE_DEFTERI.md |
 | ECO-27 | Açık | Bölgesel finans kurumları | POL-08 koşullarına bağlanan en az iki farklı kredi kurumu için maliyet, kapasite ve kriz riskini karşılaştır. | — | — |
 | ECO-28 | Açık | Bilgi yayılımı | Buluş, haber, yerel deneme ve yaygınlaşmayı ayır. Hat kapanmasının bilgi gecikmesini ölç. | — | — |
 | ECO-29 | Açık | Erken benimseme | Yatırım ve eğitim masrafı nedeniyle öncünün hem kazandığı hem kaybettiği iki senaryo kur. | — | — |
