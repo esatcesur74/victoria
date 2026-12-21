@@ -16,7 +16,9 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 
 **Ortak dosyalar** · `SimState.cs`, `CommandHandler.cs`, `TickRunner.cs`, kayıt ve içerik şemaları, Godot bağlantıları ve proje dosyalarını INT sorumlusu koordine eder. Devir notunda dosya, beklenen sözleşme ve bağlı görevleri belirt. ECO ve POL birbirinin hesaplarını çoğaltmaz. Ortak dala görev kaydı dışında yalnız entegrasyon sorumlusu kod taşır.
 
-**15 Aralık devri** · Ekonomi ECO-26 ile devam eder, ardından ECO-34 ve ECO-33 bulgularını inceler. Siyaset POL-39 karşılaştırması ve POL-40–48 üzerinde çalışır. ECO-35 ile POL-40 paralel ilerler. Ortak dosyalardaki bağlantıları entegrasyon sorumlusu INT-18 ve INT-19 ile yapar. Kalıcı birleştirme tam testten sonra INT-01 üzerinden kaydedilir.
+**Güncel devir** · Ortak b211067, ekonomi 5f2e4b8, siyaset bc95c88 ve arayüz f9200b6 kontrol edildi. ECO-26, 34, 35 ve POL-39–48 dalda. Vali, halef ve Girit olaylarını yeniden kurma. Ekonomi ECO-27–33 ve ECO-36–43, siyaset POL-49–58 ile devam eder. Önce INT-22 incelemesi, INT-01 kapsamında siyaset ve ekonomi birleşimi, INT-19 ve QA-07 ölçümü, ardından INT-23. INT-20 ve INT-21 için QA-09 ve QA-10 kanıtlarını bekle. QA-06 öncesi QA-07–13 sonuçlarını incele.
+
+**Görsel durum** · bb6d919 ve ff052ca ile dokular, arazi, tekneler ve su güncellendi. Dört dış şehir önizleme aşamasında. Mevcut görünümü koru. Grafik ve harita tasarımı bu iş listesinin dışında kalır.
 
 ## Ekonomi, üretim ve finans
 
@@ -57,6 +59,14 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-33 | Açık | Dokuma gelirinin dengesi | POL-27 tohum 4 için 3444 ve 4364. haftadaki yatırım koşullarıyla maliyet, ücret, satış ve lonca gelirini ayır. 300 taban fiyatı değiştirmeden en az iki alternatif senaryoyu karşılaştır. | — | — |
 | ECO-34 | Dalda | Hazine erimesi | POL-38 azil koşularında nakdin ilk düştüğü haftayı ve en büyük üç gideri bul. ECO-26 defteriyle beş tohumda önce ve sonra raporu çıkar. | 55738692fca2 | Zirve 1603, ilk ödenmeyen maaş tohum 2 1670; en büyük giderler liman maaşı ~79k, yıllık yükümlülük ~11k, ağ ~5k; hamaliye 1 akçe/birim; regional 4/5 -> 5/5; docs/economy/HAZINE_ERIMESI.md |
 | ECO-35 | Dalda | Mali olay kimlikleri | Her imzalı senede tekrarlanabilir kalıcı kimlik ver. Gecikme ve kefil ödemesi için iki ayrı kayıt üret. POL-40 ile aynı örnekte kayıt yükleme ve kısmi tahsilatı sına. | 65d9fa4ceb2c | Kimlik lender-yil-sira; FiscalRecords late/guarantor_lost ayri, partial tek, settled; kayit yukleme testi; 447/447; docs/economy/MALI_OLAY_KIMLIKLERI.md |
+| ECO-36 | Açık | Hamaliye dengesi | ECO-33 ve 34 sonrası beş tohumda 0,5 ve 1 tarifelerinde hazine, iflas ve azli karşılaştır. | — | — |
+| ECO-37 | Açık | Venedik finansı | ECO-27 sonrası deniz ortaklığı ve kredi maliyetlerini kayıp ve başarılı seferde karşılaştır. | — | — |
+| ECO-38 | Açık | Amsterdam finansı | ECO-27 sonrası kurum açılışı öncesi ve sonrası takas maliyetini ve likiditeyi ölç. | — | — |
+| ECO-39 | Açık | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | — | — |
+| ECO-40 | Açık | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | — | — |
+| ECO-41 | Açık | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | — | — |
+| ECO-42 | Açık | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | — | — |
+| ECO-43 | Açık | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | — | — |
 
 ## Siyaset, yönetim ve diplomasi
 
@@ -110,6 +120,16 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-46 | Dalda | Zümre ve meslek hareketi | Aynı mahalle içindeki çırak mezuniyetiyle dış göçün desteğe etkisini ayır. Yeni işçinin nüfusu iki kez artırmadığını siyasi testte doğrula. | 595aad8cc5d1 | WorkforceEvent salt okunur: mezuniyet/gelen/giden ayrı, nüfusa dokunmaz; WorkforceReactionTests 4/4 |
 | POL-47 | Dalda | Borç sonrası güven | POL-40 sonrasında kısmen ve tamamen kapanan borçta güvenin toparlanmasını ayrı ölç. Kefilin ödediği tutarı kesin zarar sayma. Aynı olay ikinci kez ödül vermesin. | d95cf24f0e4a | settled +2, kısmi kayıp −4/−8, kefil ödemesi zarar değil, tek ödül; DebtTrustTests 3/3 |
 | POL-48 | Dalda | Siyasi karar yükü | POL-44 raporunda on yıldaki karar ve tekrar sayılarını beş tohumda karşılaştır. 10–35 saat hedefine göre seyrek ve yoğun dönemleri işaretle, bot süresini insan süresi olarak kullanma. | 4617f93224e5 | Onyillik karar sayisi 5 tohumda; 1645-69 seyrek, 10-35 saat hedefi icin isaretlendi; docs/politics/KARAR_YUKU.md |
+| POL-49 | Açık | Halef ve bekleyen işler | f3d647b sonrası ölüm ve azilde taahhütlerin, kararların ve şehir borcunun devrini kayıt dönüşünde sına. | — | — |
+| POL-50 | Açık | Girit dönemi ölçümü | c3ab6bc sonrası POL-48 ölçümünü yinele. 1645–1669 karar boşluklarını, özellik seçeneklerini ve dönem dışı tetiklemeleri kontrol et. | — | — |
+| POL-51 | Açık | Vali yetkileri | Köken, din, özellik ve kusur birleşimlerinde geçersiz komutun durum değiştirmediğini ve engel gerekçesini doğrula. | — | — |
+| POL-52 | Açık | Venedik yönetimi | POL-15 üzerine meclis ve tüccar çıkarlarını çatıştıran iki karar ve yerel hedef ekle. | — | — |
+| POL-53 | Açık | Amsterdam yönetimi | POL-05 üzerine şehir yönetimi ile ticaret çevrelerinin ayrıcalık pazarlığını iki sonuçla sına. | — | — |
+| POL-54 | Açık | İsfahan yönetimi | Saray, esnaf ve kervan temsilcileri arasında yükümlülük ve itiraz zincirini iki sonuçla doğrula. | — | — |
+| POL-55 | Açık | Surat yönetimi | Liman görevlileri ve tüccarların imtiyaz pazarlığında kabul, ret ve süre bitimini sına. | — | — |
+| POL-56 | Açık | Yerel görev devri | POL-52–55 sonrası yönetici değişiminde yerel hedeflerin korunmasını ve ilgisiz Osmanlı olaylarının elenmesini doğrula. | — | — |
+| POL-57 | Açık | Uluslararası kriz | POL-18 sonrası üç taraflı ayrıcalık çatışmasında tarafsızlık, misilleme ve uzlaşmayı karşılaştır. | — | — |
+| POL-58 | Açık | Mahalleden merkeze itiraz | POL-30 sonrası talebin merkeze taşınmasını, uzlaşınca kapanmasını ve tekrar ceza üretmemesini sına. | — | — |
 
 ## Ortak altyapı ve entegrasyon
 
@@ -136,6 +156,16 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-19 | Açık | Mali tepki entegrasyonu | ECO-35 ile POL-40 olaylarını bağla. Tek borçta çalışan, finansör ve kefil sırasını, siyasi cezanın tek uygulanmasını ve kayıt devamını doğrula. | — | — |
 | INT-20 | Açık | Avrupa'da oynanabilir başlangıçlar | INT-02, INT-09 ve INT-17 üzerinden Venedik ve Amsterdam için ayrı yerel yönetim, kredi, üretim, hedef ve olay verisi bağla. Yeni oyun, kendi pazarına satış engeli, kayıt dönüşü ve 1600–1700 koşularını doğrula. | — | — |
 | INT-21 | Açık | Asya'da oynanabilir başlangıçlar | INT-02, INT-09 ve INT-17 üzerinden İsfahan ve Surat için kervan ve liman ekonomilerini, yerel yönetim, finans, hedef ve olayları bağla. Yeni oyun, yerel kararlar, kayıt dönüşü ve 1600–1700 koşularını doğrula. | — | — |
+| INT-22 | Açık | Ortak dosya incelemesi | INT-01 öncesi Program, CommandHandler, SimState, CityEconomy, TaxSystem, AmsterdamMarket ve TradeSystem farklarını incele. Cizye ve hamaliyeyi ayrı doğrula. | — | — |
+| INT-23 | Açık | Oyun ekranlarını bağlama | INT-01, INT-19 ve QA-07 sonrası feature/ui dalını temiz alanda birleştir. Yerel çalışmaları koru. Yeni oyun, devam, yükleme ve ayarları sına. | — | — |
+| INT-24 | Açık | Vali oluşturma | INT-23 ve POL-51 sonrası seçimleri Governor.Catalogue, Religion.Choices ve governor komutlarına bağla. Blocker gerekçesini göster ve kaydı yeniden aç. | — | — |
+| INT-25 | Açık | Halef seçimi | INT-24 ve POL-49 sonrası ölüm, duraklatma ve halef seçimini bağla. Yüklemede ikinci seçim oluşmasın. | — | — |
+| INT-26 | Açık | Şehir ve pazar eşlemesi | INT-02 ve INT-18 sonrası beş başlangıcı tekil kent ve pazar kimlikleriyle eşleştir. Kendi pazarına seferi engelle. | — | — |
+| INT-27 | Açık | Venedik verisi | INT-26, ECO-37 ve POL-52 ile venice_1600 başlangıcını kur. İlk karar ve seferi doğrula. | — | — |
+| INT-28 | Açık | Amsterdam verisi | INT-26, ECO-38 ve POL-53 ile amsterdam_1600 başlangıcını kur. İlk karar ve takası doğrula. | — | — |
+| INT-29 | Açık | İsfahan verisi | INT-26, ECO-39 ve POL-54 ile isfahan_1600 başlangıcını kur. Deniz limanı gerektirmeden kervanı doğrula. | — | — |
+| INT-30 | Açık | Surat verisi | INT-26, ECO-40 ve POL-55 ile surat_1600 başlangıcını kur. İlk karar ve avansı doğrula. | — | — |
+| INT-31 | Açık | Oturum ve şehir görünümü | INT-23 ve INT-27–30 sonrası seçilen şehir ile görünümü eşleştir. Önizleme ve geri dönüşte etkin kampanyanın değişmediğini sına. | — | — |
 
 ## Oynanış ölçümü ve yayın
 
@@ -147,6 +177,13 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | QA-04 | Açık | Tarihsel denetim | Kurum ve olayların dönem, bölge, kaynak ve denge varsayımlarını ayır. Alternatif tarihte önkoşulları test et. | — | — |
 | QA-05 | Açık | Tam kampanya | En az 20 bağımsız tamamlanmış insan kaydında 10–35 saat oranını ve 18–22 saat medyan hedefini ölç. Terk ve azilleri ayrıca say. | — | — |
 | QA-06 | Açık | Yayın kararı | Kritik hataları, açık denge risklerini, kayıt geçiş sonuçlarını ve sürüm kapsamını tek raporda değerlendir. | — | — |
+| QA-07 | Açık | Birleşik mali regresyon | INT-19 sonrası POL-44 koşularını aynı tohumlarla yinele. Azil, hazine ve çift ceza farklarını önceki raporlarla karşılaştır. | — | — |
+| QA-08 | Açık | Vali kayıt matrisi | INT-25 sonrası eski İzmir, yeni vali, ölüm öncesi ve halef sonrası kayıtları aç. Yaş, yetki ve kararları karşılaştır. | — | — |
+| QA-09 | Açık | Avrupa kabulü | INT-27–28 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-20 için kanıt ekle. | — | — |
+| QA-10 | Açık | Asya kabulü | INT-29–30 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-21 için kanıt ekle. | — | — |
+| QA-11 | Açık | Şehirler arası yalıtım | INT-31 sonrası beş başlangıcı sırayla aç. Önceki şehrin borç, olay, hedef ve seçimlerinin taşınmadığını doğrula. | — | — |
+| QA-12 | Açık | Kampanya karşılaştırması | QA-09–11 ve ECO-43 sonrası beş şehirde karar yoğunluğu, iflas ve bitirme oranlarını karşılaştır. QA-05 insan ölçümlerini ayrı tut. | — | — |
+| QA-13 | Açık | Sürüm paketi | INT-16 öncesi temiz kurulumda oyun açılışı, veri dosyaları, lisanslar, kayıt dizini ve önceki sürüme dönüşü doğrula. | — | — |
 
 ## Koşullu genişleme
 
