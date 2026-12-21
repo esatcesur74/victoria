@@ -1,0 +1,607 @@
+using Godot;
+using Victoria.UI;
+
+namespace Victoria;
+
+/// The in-game interface in the painted style: ragged dark bands, box-less gold text,
+/// estates and the ledger on the left, map layers on the right, menu along the bottom.
+public partial class Main
+{
+    private static readonly (string Key, string Title, string Icon)[] Pages =
+    [
+        ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
+        ("detail", "Population", "people"), ("estates", "Estates", "hands"), ("trade", "Trade", "galleon"),
+        ("politics", "Politics", "seal"),
+    ];
+    private static readonly (string Overlay, string Icon, string Name)[] Layers =
+    [
+        ("", "map", "Sanjaks"), ("Millet", "people", "Communities"), ("Fiyat", "wheat", "Prices"),
+        ("Memnuniyet", "heart", "Contentment"), ("Mülkiyet", "key", "Ownership"),
+    ];
+
+    private Control hud = null!, leftPanel = null!, drawer = null!, toast = null!;
+    private MapScreen map = null!;
+    private readonly Dictionary<string, Control> pageScrolls = [];
+    private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
+    private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
+    private VBoxContainer estatePage = null!, tradePage = null!, politicsPage = null!, ledgerPage = null!;
+    private Label drawerTitle = null!, emblemYear = null!, date = null!, layerName = null!, goalText = null!, toastTitle = null!;
+    private readonly List<(Label Value, Label Delta)> resources = [];
+    private readonly List<TextItem> speeds = [];
+    private Ornament pauseButton = null!, estatesRow = null!;
+    private Control ledger = null!;
+    private TextureRect toastPortrait = null!;
+    private string? openPage;
+    private string shownToast = "";
+    private double toastTime;
+    private int lastPopulation = -1;
+    private double lastBread = double.NaN;
+    private int populationDelta;
+    private double breadDelta;
+
+    private Theme BuildTheme()
+    {
+        var theme = new Theme { DefaultFont = Ui.Font("FR"), DefaultFontSize = 14 };
+        theme.SetColor("font_color", "Label", Ui.Dim);
+        var panel = new StyleBoxTexture { Texture = Ui.Tex("Bands/panel.png") };
+        foreach (var side in new[] { Side.Left, Side.Right, Side.Top, Side.Bottom })
+        {
+            panel.SetTextureMargin(side, 70);
+            panel.SetContentMargin(side, 46);
+        }
+        theme.SetStylebox("panel", "PanelContainer", panel);
+        var normal = new StyleBoxFlat { BgColor = new Color(0.07f, 0.055f, 0.045f, .35f), BorderColor = Ui.RuleColor.A(.35f), BorderWidthBottom = 1,
+            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 6, ContentMarginBottom = 6 };
+        var hover = new StyleBoxFlat { BgColor = Ui.Gold.A(.16f), BorderColor = Ui.Gold, BorderWidthLeft = 2,
+            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 6, ContentMarginBottom = 6 };
+        var pressed = (StyleBoxFlat)hover.Duplicate();
+        pressed.BgColor = Ui.Gold.A(.26f);
+        var disabled = (StyleBoxFlat)normal.Duplicate();
+        disabled.BgColor = new Color(0, 0, 0, .15f);
+        disabled.BorderColor = Ui.RuleColor.A(.12f);
+        foreach (var type in new[] { "Button", "OptionButton" })
+        {
+            theme.SetStylebox("normal", type, normal);
+            theme.SetStylebox("hover", type, hover);
+            theme.SetStylebox("pressed", type, pressed);
+            theme.SetStylebox("hover_pressed", type, pressed);
+            theme.SetStylebox("disabled", type, disabled);
+            theme.SetStylebox("focus", type, new StyleBoxEmpty());
+            theme.SetColor("font_color", type, Ui.Cream);
+            theme.SetColor("font_hover_color", type, new("fff3d8"));
+            theme.SetColor("font_pressed_color", type, new("fff3d8"));
+            theme.SetColor("font_disabled_color", type, Ui.Dim.A(.4f));
+        }
+        theme.SetStylebox("separator", "HSeparator", new StyleBoxLine { Color = Ui.RuleColor.A(.3f), Thickness = 1 });
+        theme.SetConstant("separation", "HSeparator", 10);
+        var tip = new StyleBoxFlat { BgColor = new Color("17120e", .95f), BorderColor = Ui.Gold.A(.55f),
+            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 8, ContentMarginBottom = 8 };
+        tip.SetBorderWidthAll(1);
+        theme.SetStylebox("panel", "TooltipPanel", tip);
+        theme.SetColor("font_color", "TooltipLabel", Ui.Cream);
+        theme.SetFont("font", "TooltipLabel", Ui.Font("FR"));
+        theme.SetStylebox("panel", "PopupMenu", tip);
+        theme.SetStylebox("hover", "PopupMenu", hover);
+        theme.SetColor("font_color", "PopupMenu", Ui.Cream);
+        var grabber = new StyleBoxFlat { BgColor = Ui.Gold.A(.45f), ContentMarginLeft = 2, ContentMarginRight = 2 };
+        grabber.SetCornerRadiusAll(2);
+        theme.SetStylebox("grabber", "VScrollBar", grabber);
+        theme.SetStylebox("grabber_highlight", "VScrollBar", grabber);
+        theme.SetStylebox("grabber_pressed", "VScrollBar", grabber);
+        theme.SetStylebox("scroll", "VScrollBar", new StyleBoxFlat { BgColor = new Color(0, 0, 0, .25f), ContentMarginLeft = 2, ContentMarginRight = 2 });
+        return theme;
+    }
+
+    private void BuildHud()
+    {
+        Theme = BuildTheme();
+        city = new CityView { State = state };
+        AddChild(city);
+        city.FullRect();
+        city.Selected = id => { selection = id; RefreshDetail(); Open("detail"); };
+
+        map = new MapScreen { State = state, Visible = false };
+        AddChild(map);
+        map.Closed = () => ShowMap(false);
+        map.WorldChanged = world => { leftPanel.Visible = !world; RefreshLayers(); };
+
+        hud = new Control { MouseFilter = MouseFilterEnum.Ignore };
+        AddChild(hud);
+        hud.FullRect();
+        leftPanel = hud.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 330, 620);
+        leftPanel.Add(Ui.Image("Bands/left.png")).At(0, 0, 330, 620);
+        hud.Add(Ui.Image("Bands/top.png")).At(0, 0, 1600, 72);
+        hud.Add(Ui.Image("Bands/bottom.png")).At(0, 842, 1600, 118);
+        hud.Add(Ui.Image("Bands/strip.png")).At(1544, 300, 56, 300);
+        BuildTopBand();
+        BuildLeftPanel();
+        BuildLayers();
+        BuildMenu();
+        BuildDrawer();
+        BuildGoalAndToast();
+    }
+
+    private void BuildTopBand()
+    {
+        var emblem = hud.Add(new Button { Flat = true, FocusMode = FocusModeEnum.None, TooltipText = "Open the map of the sanjaks",
+            MouseDefaultCursorShape = CursorShape.PointingHand }).At(10, 4, 70, 66);
+        foreach (var s in new[] { "normal", "hover", "pressed", "focus" }) emblem.AddThemeStyleboxOverride(s, new StyleBoxEmpty());
+        emblem.Pressed += () => ShowMap(!map.Visible);
+        hud.Add(new Ornament
+        {
+            Paint = o =>
+            {
+                var c = new Vector2(44, 36);
+                var star = Ui.Star(c, 30, 30 * .82f, 8);
+                o.DrawPolygon(star, star.Select(p => new Color("e3c280").Lerp(new Color("8c6b3d"), (p.Y - 6) / 60)).ToArray());
+                o.DrawCircle(c, 23.75f, new Color("1a120c"));
+                o.DrawCircle(c, 23, new Color("5a181b"));
+                o.DrawCircle(c + new Vector2(0, -4), 16, new Color("732124", .7f));
+                o.DrawArc(c, 20, 0, Mathf.Tau, 48, new Color("d9b878", .6f), .75f, true);
+                o.DrawPolygon([new(86, 44), new(174, 44), new(174, 45), new(86, 45)], [Ui.Gold.A(.9f), Ui.Gold.A(0), Ui.Gold.A(0), Ui.Gold.A(.9f)]);
+            }
+        }).At(0, 0, 200, 72);
+        hud.Add(Ui.Image("Icons/galleon.png")).At(31, 23, 26, 26);
+        hud.Add(Ui.Text("IZMIR", "AB", 26, new("ecd9a8"), 1, HorizontalAlignment.Left, 14)).At(86, 10, 120, 35);
+        emblemYear = hud.Add(Ui.Text("", "AI", 13, Ui.Gold)).At(86, 47, 180, 18);
+
+        var row = hud.Add(new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore }).At(330, 18, 700, 30);
+        row.AddThemeConstantOverride("separation", 0);
+        var tips = new[]
+        {
+            "Treasury in akçe · weekly change", "Population · change since last week", "Price of bread · weekly change",
+            "Standing with the Porte", "Value of the akçe",
+        };
+        var icons = new[] { "coins", "people", "bread", "laurel", "scales" };
+        for (var i = 0; i < icons.Length; i++)
+        {
+            if (i > 0) row.Add(new Ornament { CustomMinimumSize = new(44, 30), Paint = o => o.DrawDiamond(new(22, 15.5f), 5, new("8a7048")) });
+            var item = row.Add(new HBoxContainer { TooltipText = tips[i], MouseFilter = MouseFilterEnum.Stop });
+            item.AddThemeConstantOverride("separation", 6);
+            item.Add(new TextureRect { Texture = Ui.Tex($"Icons/{icons[i]}.png"), CustomMinimumSize = new(24, 24),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                SizeFlagsVertical = SizeFlags.ShrinkCenter, MouseFilter = MouseFilterEnum.Ignore });
+            var value = item.Add(Ui.Text("", "AB", 22, Ui.Cream));
+            var delta = item.Add(Ui.Text("", "FR", 12, Ui.Green));
+            delta.SizeFlagsVertical = SizeFlags.ShrinkEnd;
+            delta.CustomMinimumSize = new(0, 22);
+            resources.Add((value, delta));
+        }
+
+        date = hud.Add(Ui.Text("", "AB", 22, Ui.Cream, 1, HorizontalAlignment.Right)).At(1180, 18, 193, 30);
+        date.MouseFilter = MouseFilterEnum.Stop;
+        pauseButton = hud.Add(new Ornament
+        {
+            MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = "Pause · Space",
+            Paint = o =>
+            {
+                var color = state.Paused ? Ui.Cream : Ui.Dim.A(.6f);
+                o.DrawRect(new Rect2(2, 2, 4, 12), color);
+                o.DrawRect(new Rect2(9, 2, 4, 12), color);
+            }
+        }).At(1408, 24, 16, 16);
+        pauseButton.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Act(new("pause", Value: state.Paused ? 0 : 1)); };
+        var values = new[] { 1, 2, 4 };
+        for (var i = 0; i < values.Length; i++)
+        {
+            var value = values[i];
+            var item = hud.Add(new TextItem { Text = $"{value}×", NormalFont = "FR", SelectedFont = "FS", NormalSize = 14, SelectedSize = 14,
+                NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .55f, RuleOnHover = false, TooltipText = $"Speed {value}" }).At(1434 + i * 26, 20, 26, 22);
+            item.Pressed += () => { speed = value; Act(new("pause", Value: 0)); };
+            speeds.Add(item);
+        }
+        hud.Add(new Ornament
+        {
+            Paint = o =>
+            {
+                var index = Array.IndexOf(values, speed);
+                if (!state.Paused && index >= 0) o.DrawLine(new(1439 + index * 26, 42.5f), new(1455 + index * 26, 42.5f), Ui.Gold, 1);
+                o.DrawLine(new(1528.5f, 18), new(1528.5f, 50), Ui.RuleColor.A(.5f), 1);
+            }
+        }).FullRect();
+        var gears = hud.Add(new TextureButton { TextureNormal = Ui.Tex("Icons/gears.png"), IgnoreTextureSize = true,
+            StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered, TooltipText = "Settings",
+            MouseDefaultCursorShape = CursorShape.PointingHand }).At(1548, 20, 28, 28);
+        gears.MouseEntered += () => gears.Modulate = new("fff3d8");
+        gears.MouseExited += () => gears.Modulate = Colors.White;
+        gears.Pressed += OpenSettings;
+    }
+
+    private void BuildLeftPanel()
+    {
+        estatesRow = leftPanel.Add(new Ornament { Paint = DrawEstates, MouseFilter = MouseFilterEnum.Pass }).At(0, 80, 330, 70);
+        for (var i = 0; i < Lexicon.EstateOrder.Length; i++)
+        {
+            var id = Lexicon.EstateOrder[i];
+            var portrait = leftPanel.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portraits[id]}.png"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
+            portrait.Name = "Estate_" + id;
+            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open("estates"); };
+        }
+        leftPanel.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(160, 166), 108, 7, .7f, 12) }).At(0, 0, 330, 620);
+        leftPanel.Add(Ui.Text("Ledger", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(20, 174, 280, 33);
+        ledger = leftPanel.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 216, 330, 252);
+        var full = leftPanel.Add(new TextItem { Text = "Open full ledger ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 15, SelectedSize = 15,
+            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(32, 474, 160, 20);
+        full.Pressed += () => Open("ledger");
+    }
+
+    private static ShaderMaterial? circleMask;
+    private static ShaderMaterial CircleMask => circleMask ??= new ShaderMaterial
+    {
+        Shader = new Shader
+        {
+            Code = """
+                shader_type canvas_item;
+                void fragment() {
+                    float d = distance(UV, vec2(0.5));
+                    COLOR = texture(TEXTURE, UV);
+                    COLOR.a *= 1.0 - smoothstep(0.47, 0.5, d);
+                }
+                """
+        }
+    };
+
+    private void DrawEstates(Ornament o)
+    {
+        for (var i = 0; i < Lexicon.EstateOrder.Length; i++)
+        {
+            if (!state.Estates.TryGetValue(Lexicon.EstateOrder[i], out var estate)) continue;
+            var center = new Vector2(42 + i * 50, 28);
+            var value = (float)Math.Clamp(estate.Satisfaction, 0, 100);
+            var low = value < 35;
+            o.DrawArc(center, 21, 0, Mathf.Tau, 48, new Color("3a2c20"), 2.5f, true);
+            o.DrawArc(center, 21, -Mathf.Pi / 2, -Mathf.Pi / 2 + Mathf.Tau * value / 100, 48, low ? new Color("a83a33") : Ui.Gold, 2.5f, true);
+            var text = $"{value:0}";
+            var font = Ui.Font("FM");
+            var width = font.GetStringSize(text, HorizontalAlignment.Left, -1, 11).X;
+            o.DrawString(font, new(center.X - width / 2, 62), text, HorizontalAlignment.Left, -1, 11, low ? Ui.Red : Ui.Dim);
+        }
+    }
+
+    private void BuildLayers()
+    {
+        layerName = hud.Add(Ui.Text("", "AI", 13, Ui.Gold, 1, HorizontalAlignment.Right)).At(1380, 326, 160, 18);
+        for (var i = 0; i < Layers.Length; i++)
+        {
+            var layer = Layers[i];
+            var y = 322 + i * 54;
+            var icon = hud.Add(new TextureRect { Texture = Ui.Tex($"Icons/{layer.Icon}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Stop,
+                MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = layer.Name }).At(1558, y, 26, 26);
+            var bar = hud.Add(Ui.Fill(Ui.Gold)).At(1552, y, 2, 26);
+            icon.GuiInput += e =>
+            {
+                if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
+                if (layer.Overlay == "") ShowMap(!map.Visible);
+                else
+                {
+                    ShowMap(false);
+                    city.Overlay = city.Overlay == layer.Overlay ? "Şehir" : layer.Overlay;
+                    city.QueueRedraw();
+                }
+                RefreshLayers();
+            };
+            layerButtons.Add((icon, bar));
+        }
+    }
+
+    private void RefreshLayers()
+    {
+        var selected = -1;
+        for (var i = 0; i < Layers.Length; i++)
+        {
+            var on = Layers[i].Overlay == "" ? map.Visible : !map.Visible && city.Overlay == Layers[i].Overlay;
+            if (on) selected = i;
+            layerButtons[i].Bar.Visible = on;
+            layerButtons[i].Icon.Modulate = on ? Colors.White : new Color(1, 1, 1, .62f);
+        }
+        layerName.Text = selected < 0 ? "City" : selected == 0 && map.World ? "Realms" : Layers[selected].Name;
+        layerName.Position = new(1380, 326 + Math.Max(0, selected) * 54);
+    }
+
+    private Ornament menuRule = null!;
+
+    private void BuildMenu()
+    {
+        menuRule = hud.Add(new Ornament
+        {
+            Paint = o =>
+            {
+                var index = Array.FindIndex(Pages, p => p.Key == openPage);
+                if (index >= 0) o.DrawDiamondRule(new(464 + index * 96 + 48, 942), 26, 7, .7f, 9);
+            }
+        });
+        menuRule.FullRect();
+        for (var i = 0; i < Pages.Length; i++)
+        {
+            var (key, title, iconName) = Pages[i];
+            var x = 464 + i * 96;
+            var icon = hud.Add(new TextureRect { Texture = Ui.Tex($"Icons/{iconName}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore }).At(x + 34, 878, 28, 28);
+            var label = hud.Add(new TextItem { Text = title, NormalFont = "AR", SelectedFont = "AB", NormalSize = 16, SelectedSize = 18,
+                NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .7f, RuleOnHover = false }).At(x, 866, 96, 72);
+            label.Name = "Menu_" + key;
+            label.AddThemeConstantOverride("h_separation", 0);
+            label.VerticalIconAlignment = VerticalAlignment.Top;
+            label.Alignment = HorizontalAlignment.Center;
+            label.AddThemeStyleboxOverride("normal", new StyleBoxEmpty { ContentMarginTop = 34 });
+            label.AddThemeStyleboxOverride("hover", new StyleBoxEmpty { ContentMarginTop = 34 });
+            label.AddThemeStyleboxOverride("pressed", new StyleBoxEmpty { ContentMarginTop = 34 });
+            label.AddThemeStyleboxOverride("hover_pressed", new StyleBoxEmpty { ContentMarginTop = 34 });
+            label.Pressed += () => Open(openPage == key ? null : key);
+            label.MouseEntered += () => icon.Modulate = Colors.White;
+            label.MouseExited += RefreshMenu;
+            var badge = hud.Add(new Ornament
+            {
+                Paint = o =>
+                {
+                    o.DrawCircle(new(8, 8), 8.5f, new("e0b878"));
+                    o.DrawCircle(new(8, 8), 7.5f, new("8e2a2c"));
+                }
+            }).At(x + 50, 868, 16, 16);
+            var count = badge.Add(Ui.Text("", "FS", 10, new("fff3d8"), 1, HorizontalAlignment.Center, 0, false)).At(0, 1, 16, 12);
+            menu[key] = (icon, label, badge, count);
+        }
+    }
+
+    private void RefreshMenu()
+    {
+        menuRule.QueueRedraw();
+        foreach (var (key, (icon, label, badge, count)) in menu)
+        {
+            var on = openPage == key;
+            label.Selected = on;
+            icon.Position = new(icon.Position.X, on ? 872 : 878);
+            icon.Size = on ? new(34, 34) : new(28, 28);
+            icon.Position = new(label.Position.X + (96 - icon.Size.X) / 2, icon.Position.Y);
+            icon.Modulate = on || label.IsHovered() ? Colors.White : new Color(1, 1, 1, .7f);
+            var n = key switch
+            {
+                "estates" => state.Estates.Values.Count(e => e.Satisfaction < 35),
+                "budget" => state.MissedRemittances,
+                _ => 0,
+            };
+            badge.Visible = n > 0;
+            count.Text = n.ToString();
+        }
+    }
+
+    private void BuildDrawer()
+    {
+        drawer = hud.Add(new Control { Visible = false, MouseFilter = MouseFilterEnum.Ignore }).At(338, 84, 560, 756);
+        drawer.Add(Ui.Panel()).At(0, 0, 560, 756);
+        drawerTitle = drawer.Add(Ui.Text("", "AB", 26, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(0, 30, 560, 36);
+        drawer.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(280, 74), 90, 7) }).At(0, 0, 560, 100);
+        var close = drawer.Add(new TextItem { Text = "×", NormalSize = 24, SelectedSize = 24, NormalColor = Ui.Gold, NormalAlpha = .8f,
+            SelectedFont = "AR", RuleOnHover = false, TooltipText = "Close · Esc" }).At(500, 26, 30, 34);
+        close.Pressed += () => Open(null);
+        estatePage = new VBoxContainer();
+        tradePage = new VBoxContainer();
+        politicsPage = new VBoxContainer();
+        ledgerPage = new VBoxContainer();
+        foreach (var (key, box) in new[] { ("market", market), ("budget", budget), ("decisions", decisions), ("detail", detail),
+                     ("estates", estatePage), ("trade", tradePage), ("politics", politicsPage), ("ledger", ledgerPage) })
+        {
+            var scroll = drawer.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false }).At(44, 96, 476, 620);
+            box.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            box.AddThemeConstantOverride("separation", 8);
+            scroll.AddChild(box);
+            pageScrolls[key] = scroll;
+        }
+    }
+
+    private void Open(string? key)
+    {
+        openPage = key;
+        drawer.Visible = key != null;
+        foreach (var (page, scroll) in pageScrolls) scroll.Visible = page == key;
+        if (key != null)
+        {
+            ShowMap(false);
+            drawerTitle.Text = key == "ledger" ? "Ledger" : Pages.First(p => p.Key == key).Title;
+            ((ScrollContainer)pageScrolls[key]).ScrollVertical = 0;
+        }
+        RefreshMenu();
+    }
+
+    private void ShowMap(bool visible)
+    {
+        if (map.Visible == visible) return;
+        map.Visible = visible;
+        if (visible) { map.ShowWorld(false); drawer.Visible = false; openPage = null; RefreshMenu(); }
+        leftPanel.Visible = !(visible && map.World);
+        city.Visible = !visible;
+        RefreshLayers();
+    }
+
+    private void BuildGoalAndToast()
+    {
+        hud.Add(Ui.Text("GOAL", "FR", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(28, 884, 60, 13);
+        goalText = hud.Add(Ui.Text("", "AI", 17, Ui.Dim)).At(28, 900, 400, 23);
+        goalText.MouseFilter = MouseFilterEnum.Stop;
+        goalText.MouseDefaultCursorShape = CursorShape.PointingHand;
+        goalText.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open(state.ActiveGoals.Count == 0 ? "decisions" : "politics"); };
+        toast = hud.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1244, 870, 340, 70);
+        toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) toast.Visible = false; };
+        toastPortrait = toast.Add(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Material = CircleMask,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore }).At(6, 8, 46, 46);
+        toast.Add(new Ornament { Paint = o => o.DrawArc(new(29, 31), 24, 0, Mathf.Tau, 48, new("a83a33"), 2, true) }).At(0, 0, 60, 60);
+        toastTitle = toast.Add(Ui.Text("", "AB", 18, Ui.Cream)).At(66, 10, 274, 24);
+        status = toast.Add(Ui.Text("", "AI", 14, Ui.Dim, .75f)).At(66, 34, 274, 40);
+        status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        status.MaxLinesVisible = 2;
+    }
+
+    private void UpdateToast(double delta)
+    {
+        if (status.Text != shownToast)
+        {
+            shownToast = status.Text;
+            toastTime = 0;
+            var notices = UI.Preferences.On("notifications");
+            toast.Visible = shownToast != "" && notices;
+            var estate = Lexicon.EstateOrder.FirstOrDefault(id => state.Defs.Estates.TryGetValue(id, out var e) &&
+                shownToast.Contains(e.Name.Split(' ')[0], StringComparison.OrdinalIgnoreCase));
+            toastPortrait.Texture = Ui.Tex(estate != null ? $"Portraits/{Lexicon.Portraits[estate]}.png" : "Portraits/kethuda.png");
+            toastTitle.Text = estate != null ? Lexicon.Estates[estate] : state.GameOver ? "The term has ended" : "City notice";
+        }
+        if (!toast.Visible) return;
+        toastTime += delta;
+        if (toastTime > 9) toast.Visible = false;
+    }
+
+    private void RefreshHud()
+    {
+        emblemYear.Text = $"Sanjak of Aydın · {state.Year}";
+        if (lastPopulation >= 0 && state.Population != lastPopulation) populationDelta = state.Population - lastPopulation;
+        lastPopulation = state.Population;
+        var bread = state.Market.TryGetValue("bread", out var b) ? b.Price : 0;
+        if (!double.IsNaN(lastBread) && Math.Abs(bread - lastBread) > 1e-9) breadDelta = bread - lastBread;
+        lastBread = bread;
+        SetResource(0, $"{state.Treasury:N0}", state.TreasuryDelta, $"{state.TreasuryDelta:+#,0;−#,0;0}");
+        SetResource(1, $"{state.Population:N0}", populationDelta, $"{populationDelta:+#,0;−#,0;0}");
+        SetResource(2, $"{bread:0.0}", -breadDelta, $"{breadDelta:+0.0;−0.0;0}");
+        SetResource(3, $"{state.Reputation:0}", 0, "");
+        SetResource(4, $"{state.CurrencyValue * 100:0}%", 0, "");
+        date.Text = $"{Ui.Month(state.WeekOfYear)} {state.Year}";
+        date.TooltipText = $"Week {state.WeekOfYear + 1} of {state.Year} · {state.Season switch { "winter" => "Winter", "spring" => "Spring", "summer" => "Summer", _ => "Autumn" }}";
+        for (var i = 0; i < speeds.Count; i++) speeds[i].Selected = !state.Paused && speed == new[] { 1, 2, 4 }[i];
+        hud.QueueRedrawAll();
+        estatesRow.QueueRedraw();
+        foreach (var id in Lexicon.EstateOrder)
+            if (state.Estates.TryGetValue(id, out var e) && leftPanel.GetNodeOrNull<Control>("Estate_" + id) is { } portrait)
+                portrait.TooltipText = $"{Lexicon.Estate(id, state.Defs)}\nSatisfaction {e.Satisfaction:0} · Power {e.Power:N0}";
+        var goal = state.ActiveGoals.Where(g => !state.CompletedGoals.Contains(g)).OrderBy(g => g).FirstOrDefault();
+        goalText.Text = goal == null ? state.CompletedGoals.Count > 0 && state.CompletedGoals.Count == state.Defs.Goals.Count ? "Every goal of this term is met" : "Choose up to three goals in Decrees" : Lexicon.Goals.TryGetValue(goal, out var text) ? text.Text : state.Defs.Goals[goal].Name;
+        RefreshLedger(goal);
+        RefreshPages();
+        RefreshMenu();
+        RefreshLayers();
+    }
+
+    private void SetResource(int index, string value, double direction, string delta)
+    {
+        var (label, change) = resources[index];
+        label.Text = value;
+        change.Text = delta == "0" ? "" : delta;
+        change.AddThemeColorOverride("font_color", direction >= 0 ? Ui.Green : Ui.Red);
+    }
+
+    private void RefreshLedger(string? goal)
+    {
+        foreach (var child in ledger.GetChildren()) child.QueueFree();
+        var entries = new List<(string Title, string Text, string Meta, bool Urgent, double Progress, Action Click)>();
+        if (state.PendingEvent is { } pending)
+        {
+            var title = Lexicon.Events.TryGetValue(pending, out var ev) ? ev.Title : state.Defs.Events[pending].Title;
+            entries.Add((title, "Awaiting your decision", "NOW", true, -1, ShowCrisis));
+        }
+        if (state.TreasuryDelta < 0)
+        {
+            var weeks = state.Treasury / Math.Max(1, -state.TreasuryDelta);
+            entries.Add(("Treasury shrinking", $"{-state.TreasuryDelta:N0} akçe lost each week", weeks > 260 ? "STABLE FOR YEARS" : $"{weeks} WEEKS LEFT",
+                weeks < 26, -1, () => Open("budget")));
+        }
+        if (state.MissedRemittances > 0)
+            entries.Add(("Remittance overdue", "The Porte awaits the city's payment", $"{state.MissedRemittances} UNPAID", true, -1, () => Open("budget")));
+        var restless = state.Estates.Where(e => e.Value.Satisfaction < 40).OrderBy(e => e.Value.Satisfaction).FirstOrDefault();
+        if (restless.Value != null)
+            entries.Add(($"{Lexicon.Estate(restless.Key, state.Defs)} are restless", $"Satisfaction has fallen to {restless.Value.Satisfaction:0}",
+                "ACT SOON", restless.Value.Satisfaction < 25, -1, () => Open("estates")));
+        if (goal != null)
+        {
+            var (name, text) = Lexicon.Goals.TryGetValue(goal, out var g) ? g : (state.Defs.Goals[goal].Name, state.Defs.Goals[goal].Description);
+            var def = state.Defs.Goals[goal];
+            var current = def.Type switch { "population" => state.Population, "trade" => state.TotalTradeVolume, _ => -1 };
+            var meta = current >= 0 ? $"{current:N0} / {def.Target:N0}" : "IN PROGRESS";
+            entries.Add((name, text, meta, false, current >= 0 && def.Target > 0 ? Math.Clamp(current / def.Target, 0, 1) : -1, () => Open("detail")));
+        }
+        if (entries.Count == 0) entries.Add(("The city is calm", "No urgent matters this week", "", false, -1, () => Open("ledger")));
+        for (var i = 0; i < Math.Min(3, entries.Count); i++)
+        {
+            var (title, text, meta, urgent, progress, click) = entries[i];
+            var y = i * 84f;
+            var first = i == 0;
+            var row = ledger.Add(new GlowRow { Strength = .1f }).At(20, y, 290, 72);
+            row.Pressed += click;
+            if (first) ledger.Add(Ui.Fill(Ui.Gold)).At(20, y, 2, 62);
+            ledger.Add(Ui.Text(title, first ? "AB" : "AR", first ? 20 : 19, first ? Ui.Cream : Ui.Dim, first ? 1 : .85f)).At(32, y + 6, 280, 27);
+            ledger.Add(Ui.Text(text, "AI", 14, Ui.Dim, .7f)).At(32, y + 32, 280, 19);
+            ledger.Add(Ui.Text(meta, "FR", 11, urgent ? new Color("d9786a") : Ui.Gold, 1, HorizontalAlignment.Left, 6)).At(32, y + 52, 160, 13);
+            if (progress >= 0)
+            {
+                ledger.Add(Ui.Fill(new("3a2c20"))).At(140, y + 58, 160, 3);
+                ledger.Add(Ui.Fill(Ui.Gold)).At(140, y + 58, (float)(160 * progress), 3);
+            }
+        }
+    }
+
+    private void RefreshPages()
+    {
+        Label Line(VBoxContainer box, string text, int size = 14, string font = "FR", Color? color = null)
+        {
+            var label = box.Add(Ui.Text(text, font, size, color ?? Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            return label;
+        }
+        Clear(estatePage);
+        foreach (var id in Lexicon.EstateOrder.Where(state.Estates.ContainsKey))
+        {
+            var e = state.Estates[id];
+            var row = estatePage.Add(new HBoxContainer());
+            row.AddThemeConstantOverride("separation", 14);
+            row.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portraits[id]}.png"), CustomMinimumSize = new(48, 48),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Material = CircleMask });
+            var text = row.Add(new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            text.Add(Ui.Text(Lexicon.Estate(id, state.Defs), "AB", 18, Ui.Cream, 1, HorizontalAlignment.Left, 0, false));
+            text.Add(Ui.Text($"Satisfaction {e.Satisfaction:0} · Power {e.Power:N0}", "FR", 13, e.Satisfaction < 35 ? Ui.Red : Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
+            estatePage.Add(new HSeparator());
+        }
+        Clear(tradePage);
+        Line(tradePage, "Foreign markets", 18, "AB", Ui.GoldLight);
+        foreach (var r in state.Routes)
+        {
+            var open = Sim.Trade.TradeSystem.IsOpen(state, r);
+            Line(tradePage, r.Name, 16, "AB", Ui.Cream);
+            Line(tradePage, $"{(open ? "Open" : "Closed")} · Volume {r.SettledVolumes.Values.Sum(Math.Abs):N1} · Delay {r.DelayWeeks} weeks", 13, "FR", open ? Ui.Dim : Ui.Red);
+        }
+        tradePage.Add(new HSeparator());
+        Line(tradePage, $"Cargoes at sea: {state.Cargoes.Count}");
+        Line(tradePage, $"Total trade volume: {state.TotalTradeVolume:N0}");
+        Clear(politicsPage);
+        Line(politicsPage, "Standing", 18, "AB", Ui.GoldLight);
+        Line(politicsPage, $"Standing with the Porte: {state.Reputation:0}");
+        Line(politicsPage, $"Value of the akçe: {state.CurrencyValue * 100:0}%");
+        Line(politicsPage, $"Annual remittance: {state.Policies.AnnualRemittance:N0} akçe · unpaid {state.MissedRemittances}");
+        Line(politicsPage, $"Total debt: {state.TotalDebt:N0} akçe");
+        politicsPage.Add(new HSeparator());
+        Line(politicsPage, "Goals of the term", 18, "AB", Ui.GoldLight);
+        foreach (var id in state.ActiveGoals.Concat(state.CompletedGoals).Distinct().OrderBy(g => g))
+        {
+            var (name, text) = Lexicon.Goals.TryGetValue(id, out var g) ? g : (state.Defs.Goals[id].Name, state.Defs.Goals[id].Description);
+            var done = state.CompletedGoals.Contains(id);
+            Line(politicsPage, (done ? "✓ " : "") + name, 16, "AB", done ? Ui.Green : Ui.Cream);
+            Line(politicsPage, text, 13);
+        }
+        Clear(ledgerPage);
+        Line(ledgerPage, "City notices, newest first", 13, "AI");
+        foreach (var note in Enumerable.Reverse(state.Notifications).Take(60))
+        {
+            Line(ledgerPage, note, 14, "FR", Ui.Cream);
+            ledgerPage.Add(new HSeparator());
+        }
+    }
+}
+
+internal static class HudExtensions
+{
+    public static void QueueRedrawAll(this Control root)
+    {
+        foreach (var child in root.GetChildren())
+            if (child is Ornament o) o.QueueRedraw();
+    }
+}

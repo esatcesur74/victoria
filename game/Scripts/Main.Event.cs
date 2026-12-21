@@ -1,0 +1,103 @@
+using Godot;
+using Victoria.UI;
+using GranaryRelief = Sim.Events.GranaryRelief;
+
+namespace Victoria;
+
+/// The event card: ragged dark sheet, paused ribbon, speaker, painting and box-less options.
+public partial class Main
+{
+    private static readonly string[] Numerals = ["I", "II", "III", "IV", "V", "VI"];
+
+    private void ShowCrisis()
+    {
+        if (crisis is not null) { RemoveChild(crisis); crisis.QueueFree(); crisis = null; }
+        if (state.PendingEvent is null) return;
+        var e = state.Defs.Events[state.PendingEvent];
+        Lexicon.Events.TryGetValue(e.Id, out var english);
+
+        crisis = new Control { ZIndex = 20, MouseFilter = MouseFilterEnum.Stop };
+        AddChild(crisis);
+        crisis.FullRect();
+        crisis.Add(Ui.Fill(new Color(0.03f, 0.02f, 0.015f, .55f))).FullRect();
+        var card = crisis.Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
+        var sheet = card.Add(Ui.Panel());
+
+        card.Add(Ui.Text(english?.Title ?? e.Title, "AB", 30, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 36, 760, 41);
+        card.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(420, 82), 166, 8, .7f, 10) }).At(0, 0, 840, 100);
+
+        var options = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        options.AddThemeConstantOverride("separation", 4);
+        var compact = e.Id == "bad_harvest" && GranaryRelief.Available(state) != null;
+        var art = compact ? 180f : 250f;
+        var shift = 250 - art;
+        var slot = card.Add(new Control { ClipContents = true, MouseFilter = MouseFilterEnum.Ignore }).At(44, 108, 200, art);
+        slot.Add(new Ornament
+        {
+            Paint = o =>
+            {
+                o.DrawPolygon([new(0, 0), new(200, 0), new(200, art), new(0, art)],
+                    [new("3d2e1f"), new("3d2e1f"), new("120d0a"), new("120d0a")]);
+                var shade = new Color("0b0806", .8f);
+                o.DrawSetTransform(new(100, 92 - shift * .6f), 0, new(35 / 40f, 1));
+                o.DrawCircle(Vector2.Zero, 40, shade);
+                o.DrawSetTransform(new(100, art), 0, new(1, 80 / 85f));
+                o.DrawCircle(Vector2.Zero, 85, shade);
+                o.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            }
+        }).At(0, 0, 200, art);
+        slot.Add(Ui.Text("3D CHARACTER", "FM", 10, Ui.Gold, 1, HorizontalAlignment.Center, 20)).At(0, 10, 200, 12);
+        card.Add(Ui.Text(english?.Speaker ?? "The Kethüda", "AB", 19, Ui.Cream, 1, HorizontalAlignment.Center)).At(44, 366 - shift, 200, 26);
+        card.Add(Ui.Text(english?.Role ?? "Steward of the City", "AI", 14, Ui.Dim, .75f, HorizontalAlignment.Center)).At(44, 390 - shift, 200, 19);
+
+        card.Add(Ui.Image("Paintings/event.jpg", true)).At(272, 108, 524, art + 6);
+        var text = state.PendingEventVariant is null && english != null ? english.Body : Sim.Events.EventEngine.PendingText(state);
+        var body = card.Add(Ui.Text(text, "AR", 16, Ui.Dim, 1, HorizontalAlignment.Left, 0, false)).At(272, 376 - shift, 524, 69);
+        body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 452 - shift, 760, 1);
+
+        for (var i = 0; i < e.Options.Count; i++)
+        {
+            var chosen = i;
+            var label = english != null && i < english.Options.Length ? english.Options[i] : e.Options[i].Label;
+            var row = options.Add(new GlowRow { CustomMinimumSize = new(760, 56), Name = $"Option_{i}" });
+            var numeral = row.Add(Ui.Text(Numerals[Math.Min(i, Numerals.Length - 1)], "AB", 18, new("a8553f"))).At(16, 8, 30, 24);
+            var title = row.Add(Ui.Text(label, "AR", 21, Ui.Dim, .85f)).At(52, 4, 690, 29);
+            var chips = row.Add(new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore }).At(52, 32, 690, 18);
+            chips.AddThemeConstantOverride("separation", 6);
+            foreach (var (name, value, tone) in Lexicon.Effects(e.Options[i], state.Defs))
+            {
+                chips.Add(new Ornament { CustomMinimumSize = new(9, 16), Paint = o => o.DrawDiamond(new(4, 9), 5, new("8a7048")) });
+                chips.Add(Ui.Text(name, "FR", 13, Ui.Dim, .8f, HorizontalAlignment.Left, 0, false));
+                chips.Add(Ui.Text(value, "FS", 13, tone > 0 ? Ui.Green : tone < 0 ? Ui.Red : Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
+                chips.Add(new Control { CustomMinimumSize = new(10, 0), MouseFilter = MouseFilterEnum.Ignore });
+            }
+            row.HoverChanged = lit =>
+            {
+                Ui.Style(title, lit ? "AB" : "AR", 21, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .85f);
+                numeral.AddThemeColorOverride("font_color", new Color(lit ? "d9786a" : "a8553f"));
+            };
+            row.Pressed += () => Act(new("event_option", Value: chosen));
+        }
+        if (e.Id == "bad_harvest") AddGranaryOptions(options);
+
+        var height = options.GetCombinedMinimumSize().Y;
+        var visible = Math.Min(height, 340);
+        var scroll = card.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }).At(40, 464 - shift, 776, visible);
+        scroll.AddChild(options);
+        var cardHeight = 464 - shift + visible + 40;
+        var top = Math.Max(96, (Ui.H - cardHeight) / 2 + 10);
+        card.At(380, top, 840, cardHeight);
+        sheet.At(0, 0, 840, cardHeight);
+
+        var ribbon = card.Add(new Ornament
+        {
+            Paint = o =>
+            {
+                o.DrawPolygon([new(0, 0), new(240, 0), new(240, 38), new(0, 38)], [new("8c262b"), new("8c262b"), new("61171c"), new("61171c")]);
+                o.DrawRect(new Rect2(.5f, .5f, 239, 37), Ui.Gold.A(.7f), false, 1);
+            }
+        }).At(300, -18, 240, 38);
+        ribbon.Add(Ui.Text("Paused", "AB", 19, new("f6e6c4"), 1, HorizontalAlignment.Center)).At(0, 6, 240, 26);
+    }
+}
