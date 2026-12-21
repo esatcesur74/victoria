@@ -9,6 +9,7 @@ public partial class CityView : Control
     public string Overlay { get; set; } = "Şehir";
     public Action<string>? Selected;
     public string? Active { get; set; }
+    internal Camera3D? ViewCamera => cityBuffer.GetCamera3D();
     private readonly Camera3D camera = new() { Fov=35, Near=.55f, Far=350 };
     private readonly DirectionalLight3D sun = new()
     {

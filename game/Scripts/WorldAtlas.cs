@@ -102,7 +102,7 @@ public partial class WorldAtlas : Control
     {
         if (Visible || e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.WheelDown }) return;
         // Only leave the local scene once another outward step no longer moves its camera.
-        var camera = City.GetViewport().GetCamera3D();
+        var camera = City.ViewCamera;
         if (camera != null && !camera.Position.IsEqualApprox(lastCamera))
         {
             lastCamera = camera.Position;
@@ -253,7 +253,7 @@ public partial class WorldAtlas : Control
         try
         {
             await Frames(15);
-            if (City.GetViewport().GetCamera3D() != null)
+            if (City.ViewCamera != null)
                 GetViewport().PushInput(new InputEventKey { Keycode = Key.B, Pressed = true });
             await Frames(10);
             await Capture("city");
