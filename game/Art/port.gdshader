@@ -94,7 +94,11 @@ void fragment(){
         vec3 pane=mix(vec3(.032,.043,.047),vec3(.21,.29,.32),sky);
         pane*=.63+.37*smoothstep(.06,.33,edge.x);
         tint=mix(tint*.75,pane,glass);
-        if(layer<21.5)EMISSION=vec3(1.,.48,.15)*glass*(.027+twilight*.91);
+        if(layer<21.5){
+            float hearth=coastal_noise(world.xz*.41+floor(world.y*.45));
+            vec3 amber=mix(vec3(.86,.29,.08),vec3(1.,.61,.25),hearth);
+            EMISSION=amber*glass*(.027+twilight*(.39+.59*hearth));
+        }
         relief=.16*(1.-glass);
     } else if(layer>10.5){
         tint*=.95+.13*sin(7.*world.x-TIME*4.);
@@ -264,7 +268,7 @@ void fragment(){
         vec2 pool=texture(lamp_map,world.xz/128.+.5).rg;
         float height=world.y-10.*pool.y;
         float warmth=pool.x/(1.+.49*height*height);
-        EMISSION+=vec3(.95,.44,.127)*warmth*twilight*(.25+1.13*tint);
+        EMISSION+=vec3(.95,.44,.127)*warmth*twilight*(.18+.94*tint);
     }
     ROUGHNESS=layer>28.5?.87:layer>23.5?.42:layer>20.5 && layer<22.5?.29:.86;
     SPECULAR=.18;

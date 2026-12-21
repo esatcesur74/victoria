@@ -88,7 +88,7 @@ public partial class CityView : Control
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
             var lamp=new OmniLight3D{Position=Port.Ground(x,z)+Vector3.Up*2.5f,LightColor=new("ff913e"),
-                LightEnergy=2.6f,OmniRange=7,OmniAttenuation=1.24f};
+                LightEnergy=1.48f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
         BoatKind[] fleet=[BoatKind.Lighter,BoatKind.Lateen,BoatKind.Dhow,BoatKind.Fluyt,BoatKind.Lateen];
