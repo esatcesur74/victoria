@@ -196,3 +196,12 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - Senet kimliği `<finansör>-<yıl>-<sıra>`, `SimState.FiscalRecords` çıkış kutusu: `late`, `guarantor_lost`, `partial`, `settled`. Ayrıntı: [MALI_OLAY_KIMLIKLERI.md](../economy/MALI_OLAY_KIMLIKLERI.md).
 - Test 447/447, finance 5/5 (ECO-34 ile aynı sonuç).
 - INT-19: `FiscalRecords` → `s.Fiscal.React` bağlantısı.
+
+## Durum özeti (2026-12-21 akşam, Claude)
+
+- Ekonomi kolunu 2026-12-21'de Claude devraldı (kullanıcı kararı). Son Codex commiti f0f16a7 (15 Aralık).
+- Dalda: ECO-26 hazine defteri (d8432e7), ECO-34 teşhis (53c531a) ve hamaliye (5573869), ECO-35 mali olay kimlikleri (65d9fa4). Pano: üçü Dalda. Son tam test 447/447, regional ve finance 5/5.
+- Açık: ECO-27..33. Önerilen sıra: ECO-32 (20 tohum dayanıklılık, hamaliye dengesini doğrular) → ECO-33 → ECO-31 → kalanlar.
+- Ayar noktası: `Policies.DefaultPorterage = 1`. Oyun fazla kolay gelirse 0,5.
+- Birleştirme: önce `feature/politics` ile; INT-19 `FiscalRecords` → `s.Fiscal.React`. Siyaset raporundaki azil sayıları hamaliye ile değişecek, birleşik kopyada yeniden ölçülmeli. Arayüz (`feature/ui`, f9200b6) en son.
+- Belgeler: `docs/economy/HAZINE_DEFTERI.md`, `HAZINE_ERIMESI.md`, `MALI_OLAY_KIMLIKLERI.md`.
