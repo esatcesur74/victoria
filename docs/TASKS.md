@@ -55,7 +55,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-31 | Açık | Otomasyon ve istisnalar | Rutin sipariş ve ödemelere limit ile durdurma koşulu ekle. Krizde manuel karar önceliğini sına. | — | — |
 | ECO-32 | Açık | Ekonomi dayanıklılığı | En az 20 tohumda kıtlık, fiyat sınırları, iflas, gelir dağılımı ve tek baskın stratejiyi raporla. | — | — |
 | ECO-33 | Açık | Dokuma gelirinin dengesi | POL-27 tohum 4 için 3444 ve 4364. haftadaki yatırım koşullarıyla maliyet, ücret, satış ve lonca gelirini ayır. 300 taban fiyatı değiştirmeden en az iki alternatif senaryoyu karşılaştır. | — | — |
-| ECO-34 | Açık | Hazine erimesi | POL-38 azil koşularında nakdin ilk düştüğü haftayı ve en büyük üç gideri bul. ECO-26 defteriyle beş tohumda önce ve sonra raporu çıkar. | — | — |
+| ECO-34 | Sürüyor | Hazine erimesi | POL-38 azil koşularında nakdin ilk düştüğü haftayı ve en büyük üç gideri bul. ECO-26 defteriyle beş tohumda önce ve sonra raporu çıkar. | d8432e7e7f6b | Claude |
 | ECO-35 | Açık | Mali olay kimlikleri | Her imzalı senede tekrarlanabilir kalıcı kimlik ver. Gecikme ve kefil ödemesi için iki ayrı kayıt üret. POL-40 ile aynı örnekte kayıt yükleme ve kısmi tahsilatı sına. | — | — |
 
 ## Siyaset, yönetim ve diplomasi
