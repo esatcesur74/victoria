@@ -88,7 +88,17 @@ internal sealed partial class Port
                 }
                 m.Face(mast,mast-Vector3.Up*.41f,mast+Vector3.Back*1.12f,mast+Vector3.Back*1.12f,new("913928"));
             }
-            for(int j=-1;j<=1;j++)m.Box(j*.39f,deck+.23f,length*.73f,.21f,.28f,.08f,Dark);
+            // Recessed-looking stern lights, sized to the cabin on each hull.
+            float stern=length*.725f;
+            m.Box(0,deck+.12f,stern,width*1.26f,.47f,.045f,Dark);
+            for(int j=-2;j<=2;j++)
+            {
+                float x=j*width*.24f;
+                m.Box(x,deck+.18f,stern+.024f,width*.195f,.35f,.026f,new Color("cf9852"));
+                m.Box(x,deck+.17f,stern+.041f,.026f,.37f,.022f,Wood);
+            }
+            foreach(float y in new[]{.09f,.56f})
+                m.Box(0,deck+y,stern+.035f,width*1.36f,.066f,.10f,trim);
             for(int j=0;j<3;j++)
             {
                 float z=j*.53f-.57f;
@@ -109,8 +119,12 @@ internal sealed partial class Port
             else
                 for(int k=-1;k<=1;k++)
                 {
-                    m.Box(0,deck+.04f,k*.7f,1,.55f,.61f,Wood);
-                    m.Box(0,deck+.17f,k*.7f,1.04f,.044f,.64f,trim);
+                    float z=k*.7f, height=k==0?.65f:k<0?.43f:.51f;
+                    Color canvas=k==0?new("446864"):k<0?new("ae5134"):new("d6ad73");
+                    m.Box(0,deck+.063f,z,1,height,.61f,canvas);
+                    m.Box(0,deck+.063f+height,z,1.035f,.045f,.63f,canvas.Lightened(.12f));
+                    foreach(float x in new[]{-.29f,.29f})
+                        m.Box(x,deck+.063f,z,.045f,height+.063f,.65f,new Color("ddc598"));
                 }
         }
         return m.Finish(parent,material,kind.ToString());
