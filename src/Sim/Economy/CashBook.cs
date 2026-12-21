@@ -21,6 +21,11 @@ public sealed class CashBook
     }
 
     public List<Year> Years { get; set; } = [];
+    // ECO-34 markers: highest cash and its week, first week public wages went unpaid.
+    public double PeakCash { get; set; } = double.MinValue;
+    public int PeakWeek { get; set; } = -1;
+    public int PeakYear { get; set; } = -1;
+    public int FirstArrearsWeek { get; set; } = -1;
     [JsonIgnore] private readonly Stack<double> inner = new();
 
     public static double Cash(SimState s) => s.Treasury + s.TreasuryRemainder;
@@ -53,7 +58,15 @@ public sealed class CashBook
     }
 
     // Called once at the end of each week, after every measured step.
-    public void Seal(SimState s) => Current(s).Closing = Cash(s);
+    public void Seal(SimState s)
+    {
+        var cash = Current(s).Closing = Cash(s);
+        if (cash > PeakCash) { PeakCash = cash; PeakWeek = s.Week; PeakYear = s.Year; }
+        if (FirstArrearsWeek < 0 && s.PublicPayrollArrears > 0) FirstArrearsWeek = s.Week;
+    }
+
+    // First year after the peak whose closing is below its opening.
+    public int FirstFallingYear => Years.FirstOrDefault(y => y.Number >= PeakYear && y.Closing < y.Opening)?.Number ?? -1;
 
     // The centre's yearly take and what the city kept (alternative use of the surplus).
     public static readonly string[] Central = ["remittance", "obligations", "obligations:year", "interest"];

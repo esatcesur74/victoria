@@ -182,3 +182,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - Ortak dosyalara ölçüm sarmalayıcıları eklendi: `TickRunner`, `TaxSystem`, `CommandHandler` (`Execute` → `Run`), `SimState.CashBook`. Davranış değişmedi.
 - Test: 439/439. Regional 4/5; defterli ve deftersiz koşunun yıllık dosyaları birebir aynı.
 - Sıradaki: ECO-34 bu defterle hazine erimesini inceler.
+
+## ECO-34 Hazine erimesi · teşhis (2026-12-21)
+
+- Defterde işaretler: `PeakWeek/PeakYear`, `FirstFallingYear`, `FirstArrearsWeek`. Rapor satırları `_peak_week`, `_first_falling_year`, `_first_arrears_week`.
+- Bulgu: limanın 76 hamalı yılda ~79 bin akçe kamu maaşı alıyor, vergiler ~86 bin. Yıllık yükümlülük ve ağ giderleriyle yapısal açık oluşuyor. Ayrıntı: [HAZINE_ERIMESI.md](../economy/HAZINE_ERIMESI.md).
+- Düzeltme kullanıcı kararını bekliyor.

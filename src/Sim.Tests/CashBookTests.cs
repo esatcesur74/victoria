@@ -91,4 +91,18 @@ public class CashBookTests
         var other = Run(60);
         Assert.Equal(plain.Treasury, other.Treasury);
     }
+
+    [Fact]
+    public void MarkersFindThePeakAndTheFirstUnpaidWages()
+    {
+        var s = Run(60);
+        Assert.InRange(s.CashBook.PeakWeek, 0, 60);
+        Assert.Equal(-1, s.CashBook.FirstArrearsWeek);
+        s.PublicPayrollArrears = 5;
+        s.CashBook.Seal(s);
+        Assert.Equal(s.Week, s.CashBook.FirstArrearsWeek);
+        s.PublicPayrollArrears = 0;
+        s.CashBook.Seal(s);
+        Assert.Equal(s.Week, s.CashBook.FirstArrearsWeek);
+    }
 }

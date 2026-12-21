@@ -11,6 +11,9 @@ public static class CashBookReport
     {
         using var w = new StreamWriter(path, false, new UTF8Encoding(false));
         w.WriteLine("year,category,amount");
+        w.WriteLine(string.Create(CultureInfo.InvariantCulture, $"0,_peak_week,{book.PeakWeek}"));
+        w.WriteLine(string.Create(CultureInfo.InvariantCulture, $"0,_first_falling_year,{book.FirstFallingYear}"));
+        w.WriteLine(string.Create(CultureInfo.InvariantCulture, $"0,_first_arrears_week,{book.FirstArrearsWeek}"));
         foreach (var y in book.Years)
         {
             void Row(string c, double v) => w.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{y.Number},{c},{v:F2}"));
