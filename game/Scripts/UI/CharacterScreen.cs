@@ -88,15 +88,6 @@ public partial class CharacterScreen : Control
         {
             Paint = o =>
             {
-                var shade = new Color("0b0806", .7f);
-                o.DrawSetTransform(new(800, 258), 0, new(58 / 68f, 1));
-                o.DrawCircle(Vector2.Zero, 68, shade);
-                o.DrawSetTransform(new(800, 485), 0, new(110 / 165f, 1));
-                o.DrawCircle(Vector2.Zero, 165, shade);
-                o.DrawSetTransform(new(755, 755), 0, new(40 / 115f, 1));
-                o.DrawCircle(Vector2.Zero, 115, shade);
-                o.DrawSetTransform(new(845, 755), 0, new(40 / 115f, 1));
-                o.DrawCircle(Vector2.Zero, 115, shade);
                 o.DrawSetTransform(new(800, 870), 0, new(1, 20 / 160f));
                 o.DrawArc(Vector2.Zero, 160, 0, Mathf.Tau, 96, Ui.Gold.A(.5f), 8);
                 o.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
@@ -108,8 +99,20 @@ public partial class CharacterScreen : Control
                 o.DrawLine(new(1440, 934.5f), new(1540, 934.5f), Ui.Gold, 1);
             }
         }).FullRect();
-        this.Add(Ui.Text("3D CHARACTER MODEL", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Center, 24)).At(600, 140, 400, 13);
-        this.Add(Ui.Text("‹  rotate  ›", "AI", 14, Ui.Dim, .6f, HorizontalAlignment.Center)).At(600, 896, 400, 19);
+        this.Add(new Ornament
+        {
+            Paint = o =>
+            {
+                for (var i = 0; i < 10; i++)
+                {
+                    o.DrawSetTransform(new(800, 868), 0, new(1, .13f));
+                    o.DrawCircle(Vector2.Zero, 150 - i * 9, new Color(0, 0, 0, .09f));
+                }
+                o.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
+            }
+        }).FullRect();
+        var figure = this.Add(Ui.Image("Characters/governor.png")).At(500, 125, 600, 750);
+        figure.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         this.Add(Ui.Text("Create Your Governor", "AB", 34, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(400, 34, 800, 46);
 
         this.Add(Ui.Panel()).At(40, 110, 420, 760);

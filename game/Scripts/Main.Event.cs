@@ -38,22 +38,26 @@ public partial class Main
             {
                 o.DrawPolygon([new(0, 0), new(200, 0), new(200, art), new(0, art)],
                     [new("3d2e1f"), new("3d2e1f"), new("120d0a"), new("120d0a")]);
-                var shade = new Color("0b0806", .8f);
-                o.DrawSetTransform(new(100, 92 - shift * .6f), 0, new(35 / 40f, 1));
-                o.DrawCircle(Vector2.Zero, 40, shade);
-                o.DrawSetTransform(new(100, art), 0, new(1, 80 / 85f));
-                o.DrawCircle(Vector2.Zero, 85, shade);
-                o.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             }
         }).At(0, 0, 200, art);
-        slot.Add(Ui.Text("3D CHARACTER", "FM", 10, Ui.Gold, 1, HorizontalAlignment.Center, 20)).At(0, 10, 200, 12);
+        var glow = new Gradient();
+        glow.SetColor(0, new Color("a8743c", .55f));
+        glow.SetColor(1, new Color("a8743c", 0));
+        slot.Add(new TextureRect { Texture = new GradientTexture2D { Gradient = glow, Fill = GradientTexture2D.FillEnum.Radial,
+            FillFrom = new(.5f, .5f), FillTo = new(1, .5f), Width = 128, Height = 128 },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore }).At(-40, -10, 280, 260);
+        var portrait = $"Characters/{e.Id}.png";
+        if (!ResourceLoader.Exists("res://Art/UI/" + portrait)) portrait = "Characters/steward.png";
+        var speaker = slot.Add(Ui.Image(portrait, true)).At(0, 0, 200, art);
+        speaker.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
         card.Add(Ui.Text(english?.Speaker ?? "The Kethüda", "AB", 19, Ui.Cream, 1, HorizontalAlignment.Center)).At(44, 366 - shift, 200, 26);
         card.Add(Ui.Text(english?.Role ?? "Steward of the City", "AI", 14, Ui.Dim, .75f, HorizontalAlignment.Center)).At(44, 390 - shift, 200, 19);
 
         card.Add(Ui.Image("Paintings/event.jpg", true)).At(272, 108, 524, art + 6);
         var text = state.PendingEventVariant is null && english != null ? english.Body : Sim.Events.EventEngine.PendingText(state);
-        var body = card.Add(Ui.Text(text, "AR", 16, Ui.Dim, 1, HorizontalAlignment.Left, 0, false)).At(272, 376 - shift, 524, 69);
-        body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        var body = Ui.Text(text, "AR", 16, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
+        body.AutowrapMode = TextServer.AutowrapMode.WordSmart; // before it joins the card, or a long line keeps its full width
+        card.Add(body.At(272, 376 - shift, 524, 69));
         card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 452 - shift, 760, 1);
 
         for (var i = 0; i < e.Options.Count; i++)

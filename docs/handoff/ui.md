@@ -9,6 +9,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
   `game/Scripts/Main.Hud.cs`, `Main.Event.cs`, `Main.Flow.cs`, varlıklar `game/Art/UI/` (kaynaklar `CREDITS.md`).
 - `Main.cs`: `Build()` yeni HUD'u kurar; `ShowCrisis` `Main.Event.cs`'e taşındı. Smoke testin kullandığı düğüm adları korunuyor
   (`market`, `budget`, `decisions`, `detail` kutuları alt menünün çekmecesinde).
+- Olay kartında konuşan kişinin portresi: `game/Art/UI/Characters/<olay id>.png`, dosya yoksa `steward.png` (Kethüda).
+  Vali ekranında `governor.png`. Hepsi Blender 3D modelinden alınmış saydam render, mipmap açık.
 - Ayarlar `user://settings.cfg`, vali seçimleri `user://governor.cfg` içinde. Simülasyon bu dalda vali verisini okumuyor
   (feature/politics'teki `Governor.cs` ile bağlanmalı).
 
@@ -19,5 +21,5 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 
 ## Açık işler
 - Çekmece içeriği (pazar, hazine, kararlar…) ve simülasyon verisi (mal, bina, olay varyantı, bildirim metinleri) hâlâ Türkçe.
-- Olay kartındaki karakter alanı 3D model için yer tutucu.
+- Vali ekranındaki figür tek sabit render. Yüz, sakal, başlık, kaftan rengi ve yaş seçimleri figürü değiştirmiyor, döndürme yok.
 - Hız düğmeleri 1×/2×/4× (WeekClock yalnız 1, 2, 4 kabul ediyor; tasarımdaki 3× yerine 4×).

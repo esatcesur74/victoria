@@ -11,6 +11,11 @@ licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/lic
 ## Portraits
 `Portraits/*.png` are cut from public-domain Ottoman miniatures (Surname-i Hümayun and related albums, via Wikimedia Commons).
 
+## Characters
+`Characters/*.png` are renders of 3D figures made for this project in Blender. Base human mesh, shape targets, eyes and
+skin photographs: MakeHuman system assets (CC0, http://www.makehumancommunity.org). Hair, clothing, headwear and
+textile patterns were made for the game; they are inspired by the period, not exact reconstructions.
+
 ## Maps
 - `Maps/sanjaks.jpg`: rendered from Natural Earth 10m data (public domain) and AWS Terrain Tiles elevation (Mapzen terrarium).
 - `Maps/old_world.jpg`: borders after aourednik/historical-basemaps `world_1600` (GPL-3.0 data) plus about 60 approximate polities added for the game. These are game assumptions, not exact history.
