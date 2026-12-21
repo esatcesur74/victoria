@@ -1,4 +1,5 @@
 using Godot;
+using Victoria.UI;
 
 namespace Victoria;
 
@@ -11,7 +12,7 @@ public partial class CityView
     private readonly Camera3D regionalCamera = new() { Fov=35, Near=.55f, Far=350 };
     private readonly Label placeTitle = new();
     private readonly ShaderMaterial regionalAtmosphere = new();
-    private static readonly string[] PlaceNames = ["İzmir","Venedik","Amsterdam","İsfahan","Surat"];
+    private static readonly string[] PlaceNames = ["İzmir","Venice","Amsterdam","Isfahan","Surat"];
     private Node3D? model;
     private readonly List<MeshInstance3D> visitingBoats=[];
     private CitySite viewed;
@@ -49,22 +50,25 @@ public partial class CityView
         var strip=new PanelContainer();
         gallery.AddChild(strip);
         strip.AddThemeStyleboxOverride("panel",new StyleBoxFlat{
-            BgColor=new("1d1713ed"),ContentMarginLeft=18,ContentMarginRight=18,
+            BgColor=new("161914ed"),BorderColor=Ui.Gold,BorderWidthTop=2,
+            ContentMarginLeft=24,ContentMarginRight=24,
             ContentMarginTop=8,ContentMarginBottom=8
         });
         var row=new HBoxContainer();
         row.AddThemeConstantOverride("separation",18);
         strip.AddChild(row);
-        placeTitle.AddThemeColorOverride("font_color",new("f3d596"));
-        placeTitle.AddThemeFontSizeOverride("font_size",19);
+        Ui.Style(placeTitle,"AB",20,Ui.GoldLight);
         row.AddChild(placeTitle);
         for(int i=0;i<PlaceNames.Length;i++)
         {
             var id=(CitySite)i;
-            var b=new Button{Text=i==0?"İzmir’e dön  [Esc]":PlaceNames[i],Flat=true};
+            var b=new Button{Text=i==0?"Return to İzmir  [Esc]":PlaceNames[i],Flat=true};
+            Ui.Style(b,"AB",17,Ui.Cream);
+            b.AddThemeColorOverride("font_hover_color",Ui.Gold);
             b.Pressed+=()=>ShowRegion(id);
             row.AddChild(b);
         }
+        row.AddChild(Ui.Text("Light  [N]","AI",16,Ui.Gold));
         strip.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         strip.GrowHorizontal=GrowDirection.Both;
         strip.GrowVertical=GrowDirection.Begin;
@@ -95,7 +99,7 @@ public partial class CityView
         regionalAtmosphere.SetShaderParameter("basin",id==CitySite.Isfahan);
         regionalGround=ground;regionalWater=water;
         Lighting();
-        placeTitle.Text=PlaceNames[(int)id]+"  ·  Önizleme";
+        placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
         range=id==CitySite.Amsterdam?113:105;
         elevation=.65f;
@@ -132,7 +136,7 @@ public partial class CityView
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
-        if(e is not InputEventKey {Pressed:true,Echo:false} k || atlas?.Visible==true)return;
+        if(e is not InputEventKey {Pressed:true,Echo:false} k || !IsVisibleInTree() || atlas?.Visible==true)return;
         if(k.Keycode==Key.N){
             ambience=(Ambience)(((int)ambience+1)%3);
             Lighting();
@@ -187,9 +191,12 @@ public partial class CityView
             {
                 for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 GetViewport().PushInput(new InputEventKey {Keycode=key,Pressed=true});
+                GetViewport().PushInput(new InputEventKey {Keycode=key,Pressed=false});
                 for(int i=0;i<4;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                if(State.CityId!=original || (key==Key.Escape)==gallery.Visible)
-                    throw new InvalidOperationException("Gallery navigation");
+                var expected=key switch { Key.F2=>CitySite.Venice, Key.F3=>CitySite.Amsterdam,
+                    Key.F4=>CitySite.Isfahan, Key.F6=>CitySite.Surat, _=>CitySite.Izmir };
+                if(State.CityId!=original || (key==Key.Escape)==gallery.Visible || viewed!=expected)
+                    throw new InvalidOperationException($"Gallery navigation {key}: expected {expected}, got {viewed}");
                 if(key==Key.Escape)break;
                 if(model==null || model.GetNodeOrNull<MeshInstance3D>(viewed.ToString())==null)
                     throw new InvalidOperationException("Missing city geometry");
