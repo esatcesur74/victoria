@@ -89,7 +89,7 @@ public class ReligionTests
         var s = Made("alevi");
         Assert.Equal(6 - 1, s.Governor.Opinion(s, "ulema"));
         Assert.Equal(4, s.Governor.Opinion(s, "yeniceri"));
-        for (var i = 0; i < 52 * 300 && !s.Governor.Exposed; i++) { s.Reputation = 50; s.Governor.Step(s); s.Week++; }
+        for (var i = 0; i < 52 * 300 && !s.Governor.Exposed; i++) { s.Reputation = 50; s.Governor.Age = 0; s.Governor.Step(s); s.Week++; }
         Assert.True(s.Governor.Exposed);
         Assert.Equal(50 - Religion.ExposureReputation, s.Reputation);
         Assert.Equal(6 - 1 - Religion.ExposureUlema, s.Governor.Opinion(s, "ulema"));

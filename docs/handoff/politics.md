@@ -368,3 +368,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Ortak dosyalara tek satırlık bağlantılar: `SimState.Governor`, `CommandHandler` `governor` komutu, `TaxSystem` cizye çarpanı, `EstateSystem` görüş terimi, `Diplomacy.Standing`.
 - Testler: tam paket 569/569. Bölgesel koşu değişmedi (4/5, t1 5,887, t4 695,145). Siyaset raporu: devam kontrolleri aynı. Azil: on 1/5, active 1/5, liman 1/5, iaşe 3/5, lonca 3/5; iaşe ve lonca azilleri 1689–1699 arası, hazine sıfıra yakın (ECO hazine erimesi).
 - Sıradaki: arayüzde karakter ekranı bu kataloğa bağlanmalı (INT/UI). Başka ülke tablosu (ör. Venedik) eklenirse `Religion.Countries` genişletilir.
+
+## Vali yaşı, ölüm ve halef (2026-12-21, panoda satırı yok, kullanıcı seçti)
+
+- Ne: valiye yaş ve yıllık ölüm ihtimali. Ölünce 4 haftalık halef penceresi: `governor heir ogul|atama`, sonra aynı oluşturma komutları; süre dolarsa İstanbul rastgele atar. Kurallar: [KARAKTER.md](../politics/KARAKTER.md).
+- Dosyalar: `src/Sim/Politics/Governor.cs`, `src/Sim.Cli/PoliticsReport.cs` (bot halef seçer), test `SuccessionTests.cs`.
+- Testler: tam paket 574/574. Siyaset raporu: devam kontrolleri aynı. Azil: on 1/5, active 1/5, off 1/5, liman 2/5, iaşe 2/5, lonca 3/5; hepsi 1676 sonrası, hazine erimesi döneminde.
+- Pano: POL-48 satırı Dalda olarak düzeltildi.
+- Arayüz/INT: `Succession == "pending"` iken halef ekranı açılmalı; hanedan listesi `Governor.Line`.

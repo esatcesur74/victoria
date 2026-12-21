@@ -14,7 +14,16 @@ public sealed record Trait(string Id, string Title, string Kind, int Points, str
 
 public sealed class Governor
 {
-    public const int Budget = 3, MaxFlaws = 1, SetupWeeks = 4, MaxNameLength = 40;
+    public const int Budget = 3, HeirBudget = 2, MaxFlaws = 1, SetupWeeks = 4, MaxNameLength = 40;
+    // Mortality and succession (game assumptions): yearly death chance 1% at 40, ×e^0.085 per year.
+    public const double DeathAt40 = .01, DeathSlope = .085;
+    public const int HeirMinParentAge = 38, HeirGap = 25, MinAge = 18, AppointedAge = 40;
+    public const int DeathReputation = -5, HeirReputation = 3;
+    public static readonly Dictionary<string, int> StartAge = new()
+    {
+        ["enderun"] = 35, ["tuccar_ailesi"] = 32, ["medrese"] = 40, ["sipahi"] = 30, ["levent"] = 33,
+    };
+    public static double DeathChance(int age) => Math.Min(1, DeathAt40 * Math.Exp(DeathSlope * (age - 40)));
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] items) => items.ToDictionary(i => i.Estate, i => i.Amount);
     private static readonly string[] AllEstates = ["koyluler", "loncalar", "tuccarlar", "ulema", "yeniceri", "frenk_konsolosluklari"];
@@ -76,12 +85,20 @@ public sealed class Governor
     public string Faith { get; set; } = "";
     public bool Exposed { get; set; }
     public int Mediations { get; set; }
+    public int Age { get; set; }
+    public int SetupUntil { get; set; } = SetupWeeks;
+    public string Succession { get; set; } = "";   // "" first governor, "pending", "ogul", "atama"
+    public int Generation { get; set; }
+    public int WarPaidAtStart { get; set; }
+    public SimRandom Fate { get; set; } = new(1);
+    public List<string> Line { get; set; } = [];
     public int LastYearlyWeek { get; set; }
 
     private IEnumerable<Trait> Active => !Enabled || !Locked ? [] :
         (Background == "" ? Picks : Picks.Prepend(Background)).Concat(Gained).Select(Get);
 
-    public int PointsLeft => Budget - Picks.Sum(id => Get(id).Points);
+    public int BudgetNow => Succession == "ogul" ? HeirBudget : Budget;
+    public int PointsLeft => BudgetNow - Picks.Sum(id => Get(id).Points);
     public bool Has(string id) => Active.Any(t => t.Id == id);
 
     // ---- creation --------------------------------------------------------------------------
@@ -89,7 +106,7 @@ public sealed class Governor
     {
         if (!Enabled || !s.Features.Politics || s.GameOver) return "Vali oluşturma bu oyunda kapalı.";
         if (Locked) return "Vali zaten göreve başladı.";
-        if (s.Week >= SetupWeeks) return "Vali yalnız ilk ay içinde oluşturulabilir.";
+        if (s.Week >= SetupUntil) return Generation == 0 ? "Vali yalnız ilk ay içinde oluşturulabilir." : "Halef seçme süresi doldu.";
         switch (action)
         {
             case "background":
@@ -105,6 +122,11 @@ public sealed class Governor
                 return Get(id).Kind == "flaw" && PointsLeft + Get(id).Points < 0 ? "Önce kusurun karşıladığı özelliği çıkar." : null;
             case "faith":
                 return Religion.Choice(id) is { } f && Religion.MayHoldOffice(s, f.Faith) ? null : Religion.Refusal(s, id);
+            case "heir":
+                if (Generation == 0) return "Halef yalnız vali öldüğünde seçilir.";
+                if (id == "atama") return null;
+                if (id != "ogul") return "Halef oğul ya da İstanbul ataması olabilir.";
+                return ParentAge >= HeirMinParentAge ? null : $"Ölen valinin yetişkin oğlu yok (en az {HeirMinParentAge} yaşında ölmeli).";
             case "name":
                 return id.Trim().Length is > 0 and <= MaxNameLength ? null : $"İsim 1–{MaxNameLength} harf olmalı.";
             case "confirm":
@@ -125,16 +147,60 @@ public sealed class Governor
             case "remove": Picks.Remove(id); break;
             case "name": Name = id.Trim(); break;
             case "faith": Faith = id; break;
+            case "heir":
+                Succession = id;
+                while (PointsLeft < 0) Picks.RemoveAt(Picks.Count - 1);
+                break;
             case "confirm":
-                Locked = true;
-                LastYearlyWeek = s.Week;
-                if (Name == "") Name = "İzmir Valisi";
-                if (Faith == "") Faith = "sunni";
-                foreach (var t in Active) Gain(s, t);
-                Renew(s);
-                s.Notify($"{Name} göreve başladı: {string.Join(", ", Active.Select(t => t.Title))}.");
+                Lock(s);
                 break;
         }
+    }
+
+    public int ParentAge { get; set; }
+
+    private void Lock(SimState s)
+    {
+        Locked = true;
+        LastYearlyWeek = s.Week;
+        if (Name == "") Name = Generation == 0 ? "İzmir Valisi" : $"İzmir Valisi ({Generation + 1}.)";
+        if (Faith == "") Faith = "sunni";
+        if (Generation == 0) Fate = new(s.Random.State ^ 0x5eed_9071UL);   // seeded once, never draws from s.Random
+        if (Succession == "pending") Succession = "atama";
+        Age = Succession switch
+        {
+            "ogul" => Math.Max(MinAge, ParentAge - HeirGap),
+            "atama" => AppointedAge,
+            _ => StartAge.GetValueOrDefault(Background, 35),
+        };
+        WarPaidAtStart = s.War.Paid;
+        if (Succession == "ogul") s.Reputation = Math.Clamp(s.Reputation + HeirReputation, 0, 100);
+        foreach (var t in Active) Gain(s, t);
+        Renew(s);
+        s.Notify($"{Name} ({Age} yaşında) göreve başladı: {string.Join(", ", Active.Select(t => t.Title))}.");
+    }
+
+    // A dead governor leaves the office open for SetupWeeks; the player builds the successor
+    // with the same commands. If nobody does, Istanbul appoints one at random.
+    private void Die(SimState s)
+    {
+        Line.Add($"{Name} ({1600 + (s.Week + 1) / 52 - Age}–{1600 + (s.Week + 1) / 52})");
+        s.Notify($"{Name} {Age} yaşında öldü. Halef için {SetupWeeks} hafta var: oğlu ya da İstanbul'un ataması.");
+        s.Reputation = Math.Clamp(s.Reputation + DeathReputation, 0, 100);
+        ParentAge = Age;
+        Generation++;
+        Locked = false; Succession = "pending"; SetupUntil = s.Week + 1 + SetupWeeks;
+        Name = ""; Background = ""; Picks = []; Gained = []; Mediations = 0; Exposed = false;
+        s.Modifiers.RemoveAll(m => m.Id.StartsWith("governor:"));
+    }
+
+    private void Appoint(SimState s)
+    {
+        Background = Backgrounds[(int)(Fate.NextDouble() * Backgrounds.Length)].Id;
+        var cheap = Traits.Where(t => t.Points == 1).ToArray();
+        Picks = [cheap[(int)(Fate.NextDouble() * cheap.Length)].Id];
+        Succession = "atama";
+        Lock(s);
     }
 
     // A trait's one-time reputation is paid when it starts to count, never again.
@@ -189,13 +255,20 @@ public sealed class Governor
 
     public void Step(SimState s)
     {
-        if (!Enabled || !Locked || !s.Features.Politics || s.GameOver) return;
+        if (!Enabled || !s.Features.Politics || s.GameOver) return;
+        if (!Locked)
+        {
+            if (Generation > 0 && s.Week + 1 >= SetupUntil) Appoint(s);
+            return;
+        }
         Renew(s);
         if (s.Week + 1 - LastYearlyWeek >= 52)
         {
             LastYearlyWeek = s.Week + 1;
             var drift = Active.Sum(t => t.YearlyReputation);
             if (drift != 0) s.Reputation = Math.Clamp(s.Reputation + drift, 0, 100);
+            Age++;
+            if (Fate.NextDouble() < DeathChance(Age)) { Die(s); return; }
             // Only a hidden heretic draws from the shared random stream, so other runs are unchanged.
             if (Belief?.Faith is string f && Religion.Status(s, f) == Religion.Heretic && !Exposed && s.Random.NextDouble() < Religion.ExposureRisk)
             {
@@ -204,8 +277,8 @@ public sealed class Governor
                 s.Notify($"{Name} valinin Kızılbaş olduğu ortaya çıktı: itibar −{Religion.ExposureReputation}, ulema kalıcı −{Religion.ExposureUlema}.");
             }
         }
-        if (s.Pledge.Result == "kept") Earn(s, "sozunun_eri");
-        if (s.War.Paid >= 5) Earn(s, "savas_gazisi");
+        if (Generation == 0 && s.Pledge.Result == "kept") Earn(s, "sozunun_eri");
+        if (s.War.Paid - WarPaidAtStart >= 5) Earn(s, "savas_gazisi");
         if (Mediations >= 5) Earn(s, "arabulucu");
     }
 

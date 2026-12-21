@@ -89,12 +89,14 @@ public static class PoliticsReport
     // The plain "active" player (no branch) uses the neutral choices.
     public static void Decide(SimState s, string? branch, IReadOnlySet<string>? skip = null)
     {
-        if (On(skip, "governor") && s.Governor.Enabled && !s.Governor.Locked && s.Week < Governor.SetupWeeks)
+        if (On(skip, "governor") && s.Governor.Enabled && !s.Governor.Locked && s.Week < s.Governor.SetupUntil)
         {
             var (background, traits) = Character(branch);
+            if (s.Governor.Generation > 0)
+                CommandHandler.Execute(s, new("governor", "heir", Choice: s.Governor.Blocker(s, "heir", "ogul") == null ? "ogul" : "atama"));
             CommandHandler.Execute(s, new("governor", "background", Choice: background));
             CommandHandler.Execute(s, new("governor", "faith", Choice: branch == "liman" ? "muhtedi_rum" : "sunni"));
-            foreach (var t in traits) CommandHandler.Execute(s, new("governor", "add", Choice: t));
+            foreach (var t in traits.Where(t => s.Governor.Blocker(s, "add", t) == null)) CommandHandler.Execute(s, new("governor", "add", Choice: t));
             CommandHandler.Execute(s, new("governor", "confirm", Choice: ""));
         }
         var pledge = branch switch { "liman" => "trade", "iase" => "bread", "lonca" => "guild_rate", _ => "pay" };

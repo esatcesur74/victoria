@@ -84,6 +84,23 @@ Kalan puan: `s.Governor.PointsLeft`. Şehrin kabulü: `s.Governor.Acceptance(s)`
 
 Zimmî veya Katolik din seçilirse komut reddedilir ve ülkenin kuralını açıklayan metin döner. Tarihte zimmî vali olamazdı, ama devşirme ve mühtedi kökenli valiler yaygındı. Bu yüzden gayrimüslim köken mühtedi seçeneğiyle oynanır.
 
+## Yaş, ölüm ve halef
+
+- Başlangıç yaşı kökene bağlı: enderun 35, tüccar ailesi 32, medrese 40, sipahi 30, levent 33. Her yıl 1 artar.
+- Yıllık ölüm ihtimali: 40 yaşında %1, her yıl ×e^0.085 (50'de %2.3, 60'ta %5.5, 70'te %12.8). Bir yüzyılda ortalama 5 vali gelir.
+- Ölüm: itibar −5, bütün özellik ve kazanılmış sıfatlar gider, `governor:` çarpanları silinir, `Line` listesine "Ad (doğum–ölüm)" yazılır. Makam 4 hafta açık kalır.
+- Halef aynı komutlarla kurulur, önce `heir`:
+
+| Target | Choice | Anlamı |
+|---|---|---|
+| `heir` | `ogul` | Ölen vali en az 38 yaşındaysa. Yaş = baba − 25 (en az 18), 2 puan bütçe, itibar +3 |
+| `heir` | `atama` | İstanbul ataması. 40 yaşında, 3 puan |
+
+- 4 hafta içinde onaylanmazsa İstanbul rastgele bir köken ve 1 puanlık bir özellikle atama yapar.
+- "Sözünün eri" yalnız ilk valiye verilir. "Savaş gazisi" valinin kendi döneminde ödediği bedelleri sayar.
+- Rastgelelik: valinin kendi `Fate` sayı akışı. İlk onayda `s.Random` durumundan tohumlanır ama ondan sayı çekmez.
+- Arayüz alanları: `Age`, `Generation`, `Succession` (`pending` iken halef ekranı açılmalı), `SetupUntil`, `Line`, `BudgetNow`.
+
 ## Etkilerin tek yolları
 
 - Zümre görüşü: `EstateSystem` hedefindeki `s.Governor.Opinion(s, id)` terimi.
