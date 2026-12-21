@@ -101,6 +101,23 @@ Zimmî veya Katolik din seçilirse komut reddedilir ve ülkenin kuralını açı
 - Rastgelelik: valinin kendi `Fate` sayı akışı. İlk onayda `s.Random` durumundan tohumlanır ama ondan sayı çekmez.
 - Arayüz alanları: `Age`, `Generation`, `Succession` (`pending` iken halef ekranı açılmalı), `SetupUntil`, `Line`, `BudgetNow`.
 
+## Özelliğe bağlı olay seçenekleri
+
+Girit Savaşı olaylarında (`WarYears`) bazı seçenekler yalnız belli köken veya özelliği olan valiye açılır. `WarOption.Requires` listesindekilerden biri yeterlidir.
+Arayüz `s.War.Options(s)` ile yalnız açık seçenekleri göstermeli. Kapalı seçenek seçilirse `Blocker` hangi özelliğin gerektiğini söyler. Yanıtsız kalan olay hiçbir zaman özel seçeneği almaz.
+
+| Olay | Seçenek | Gerekli | Etki |
+|---|---|---|---|
+| levy (donanma bedeli) | negotiate | diplomat | Bedelin yarısı, itibar +1, ödenmiş sayılır |
+| levy | crew | levent | Bedelsiz, itibar +2, yeniçeri +2, korsan savunması ×0.9 (1 yıl) |
+| levy | elders | halk_adami | Bedelsiz, itibar +1, köylü −2, loncalar −1 (salmaktan hafif) |
+| ragusa | toll | tuccar_ailesi veya tuccar_dostu | +200 akçe gelir, ticaret ×1.02, Frenk +1, ulema −1 |
+| french | terms | diplomat | Marsilya yolu ×1.05, Frenk +1, Amsterdam cezası yok |
+| dardanelles | fetva | dindar veya medrese | İtibar +3, ulema +2, köylü −1, hasat ×0.98 |
+| dardanelles | convoy | gozupek veya levent | 150 akçe, itibar +5, köylü −2, hasat ×0.98 |
+
+Gelir (eksi bedel) hesaplı veya savurgan özelliğiyle ölçeklenmez. Rapor botu açık bir karakter seçeneği varsa ve hazinesi yetiyorsa onu seçer.
+
 ## Etkilerin tek yolları
 
 - Zümre görüşü: `EstateSystem` hedefindeki `s.Governor.Opinion(s, id)` terimi.

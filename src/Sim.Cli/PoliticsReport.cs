@@ -134,6 +134,9 @@ public static class PoliticsReport
                 "french" => branch is "liman" or "iase" ? "grant" : "refuse",
                 _ => branch == "liman" ? "refuse" : "send",
             };
+            // A character option, when the governor has one, is taken first.
+            if (s.War.Options(s).FirstOrDefault(o => o.Requires != null && s.War.Blocker(s, o.Id) == null &&
+                    s.Treasury >= s.War.Cost(s, o) + AgendaReserve) is { } special) pick = special.Id;
             if (s.War.Blocker(s, pick) == null) CommandHandler.Execute(s, new("war_event", "", Choice: pick));
         }
         if (On(skip, "pact") && s.Sakiz.PactBlocker(s, "sign") == null && s.Sakiz.Rivalry < 1 - RivalPort.Band * 1.5 && s.Treasury >= RivalPort.PactCost + AgendaReserve)

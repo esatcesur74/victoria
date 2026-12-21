@@ -376,3 +376,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Testler: tam paket 574/574. Siyaset raporu: devam kontrolleri aynı. Azil: on 1/5, active 1/5, off 1/5, liman 2/5, iaşe 2/5, lonca 3/5; hepsi 1676 sonrası, hazine erimesi döneminde.
 - Pano: POL-48 satırı Dalda olarak düzeltildi.
 - Arayüz/INT: `Succession == "pending"` iken halef ekranı açılmalı; hanedan listesi `Governor.Line`.
+
+## Özelliğe bağlı olay seçenekleri (2026-12-21, panoda satırı yok)
+
+- Ne: Girit Savaşı olaylarına valinin köken ve özelliğine bağlı 7 seçenek. Tablo: [KARAKTER.md](../politics/KARAKTER.md).
+- Dosyalar: `src/Sim/Politics/WarYears.cs` (`Requires`, `Open`, `Options`), `src/Sim.Cli/PoliticsReport.cs`, test `TraitOptionTests.cs`.
+- Testler: 579/579. Rapor: devam kontrolleri aynı; azil on 1/5, active 1/5, off 1/5, liman 2/5, iaşe 2/5, lonca 2/5.
+- Sıradaki öneri: aynı `Requires` kalıbı dilekçe, kâhya ve lonca arabuluculuğu kararlarına; gayrimüslim cemaat olayları.
