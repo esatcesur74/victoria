@@ -6,7 +6,8 @@ public sealed class TaxSystem : ISimSystem
 {
     public void Step(SimState s)
     {
-        Trade.TradeSystem.Settle(s);
+        var book = s.CashBook;
+        book.Measure(s, "customs", () => Trade.TradeSystem.Settle(s));
         if (s.Features.Politics)
         {
             foreach (var b in s.Buildings.Where(b => b.TaxExemptUntil <= s.Week))
@@ -28,20 +29,20 @@ public sealed class TaxSystem : ISimSystem
                     s.TaxIncome["cizye"] = s.TaxIncome.GetValueOrDefault("cizye") + tax;
                 }
             }
-            Procurement(s);
+            book.Measure(s, "procurement", () => Procurement(s));
         }
-        s.Revenue.Collect(s);
+        book.Measure(s, "taxes", () => s.Revenue.Collect(s));
         if (!s.Features.Politics) return;
         s.TaxableRevenueYear += s.TaxIncome.Values.Sum();
-        FiscalObligations.Weekly(s);
-        s.Remittance.CloseWeek(s);
-        if (s.Debt > 0) FiscalObligations.PayInterest(s, s.CreditHistory.AccrueInterest(s));
+        book.Measure(s, "obligations", () => FiscalObligations.Weekly(s));
+        book.Measure(s, "remittance", () => s.Remittance.CloseWeek(s));
+        if (s.Debt > 0) book.Measure(s, "interest", () => FiscalObligations.PayInterest(s, s.CreditHistory.AccrueInterest(s)));
         if ((s.Week + 1) % 52 == 0)
         {
-            FiscalObligations.CloseYear(s);
-            RuleSystem.CloseProvisioningYear(s);
+            book.Measure(s, "obligations:year", () => FiscalObligations.CloseYear(s));
+            book.Measure(s, "provisioning", () => RuleSystem.CloseProvisioningYear(s));
         }
-        TermCredit.CloseWeek(s);
+        book.Measure(s, "term_credit", () => TermCredit.CloseWeek(s));
     }
 
     private static void Procurement(SimState s)

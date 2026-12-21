@@ -175,3 +175,10 @@ Debug filtresi ClaimPriority, Credit, FinanceStress, FinancingExposure, Payroll,
 src/Sim/Trade/TradeSystem.cs src/Sim.Tests/CurrencyExposureTests.cs
 
 Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger. Para değeri 0,8 iken yeni dış teklif 100'den 125'e, işçi ücreti 20'den 25'e çıktı. İmzalı 5750 akçelik senet aynı kaldı. Kur teklifi dış fiyatı değiştirmez, pahalı ithalatı ters yönde satışa çeviremez. Politika varsayımı ihracat sözleşmeleri nominaldir. ECO-26 sırada.
+
+## ECO-26 Hazine defteri (Claude devraldı, 2026-12-21)
+
+- `CashBook` her yılın hazine akışını kategoriye göre tutar, açılış + akışlar = kapanış. Ayrıntı: [HAZINE_DEFTERI.md](../economy/HAZINE_DEFTERI.md).
+- Ortak dosyalara ölçüm sarmalayıcıları eklendi: `TickRunner`, `TaxSystem`, `CommandHandler` (`Execute` → `Run`), `SimState.CashBook`. Davranış değişmedi.
+- Test: 439/439. Regional 4/5; defterli ve deftersiz koşunun yıllık dosyaları birebir aynı.
+- Sıradaki: ECO-34 bu defterle hazine erimesini inceler.

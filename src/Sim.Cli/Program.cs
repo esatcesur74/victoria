@@ -116,6 +116,7 @@ static int Run(string[] args)
         var passed = bounds && survived && treasury && completed;
         if (!passed) failures++;
         accounts.Write(Path.Combine(output, $"accounts-{seed + (ulong)i}.csv"));
+        CashBookReport.Write(Path.Combine(output, $"treasury-{seed + (ulong)i}.csv"), s.CashBook);
         using (var mix = new StreamWriter(Path.Combine(output, $"buildings-{seed + (ulong)i}.csv")))
         {
             mix.WriteLine("building,levels,occupied_jobs");

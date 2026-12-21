@@ -7,6 +7,11 @@ public static class CommandHandler
     public static void Execute(SimState s, PlayerCommand c)
     {
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
+        s.CashBook.Measure(s, "command:" + c.Type, () => Run(s, c));
+    }
+
+    private static void Run(SimState s, PlayerCommand c)
+    {
         switch (c.Type)
         {
             case "schedule_remittance": s.Remittance.Sign(s, c.Value); break;

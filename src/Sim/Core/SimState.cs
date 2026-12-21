@@ -61,6 +61,7 @@ public sealed class SimState
     public List<Ship> Ships { get; set; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BalanceLedger? Accounts { get; set; }
+    public Economy.CashBook CashBook { get; set; } = new();
     public Politics.CityCompact Compact { get; set; } = new();
     public Politics.ProvincialCouncil Council { get; set; } = new();
     public Trade.RegionalFairs Fairs { get; set; } = new();
