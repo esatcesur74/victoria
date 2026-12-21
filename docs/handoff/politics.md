@@ -383,3 +383,13 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Dosyalar: `src/Sim/Politics/WarYears.cs` (`Requires`, `Open`, `Options`), `src/Sim.Cli/PoliticsReport.cs`, test `TraitOptionTests.cs`.
 - Testler: 579/579. Rapor: devam kontrolleri aynı; azil on 1/5, active 1/5, off 1/5, liman 2/5, iaşe 2/5, lonca 2/5.
 - Sıradaki öneri: aynı `Requires` kalıbı dilekçe, kâhya ve lonca arabuluculuğu kararlarına; gayrimüslim cemaat olayları.
+
+## Durum özeti (2026-12-21 akşam)
+
+- Pano: POL-01..48 hepsi Dalda. Panoda olmayan, kullanıcının istediği eklemeler de dalda: Girit Savaşı olayları (815f71b), vali karakteri ve din (4617f93), yaş/ölüm/halef (f3d647b), Girit olaylarında özelliğe bağlı seçenekler (c3ab6bc). Son tam test 579/579.
+- Codex için tek kaynak: [KARAKTER.md](../politics/KARAKTER.md) (komutlar, kataloglar, din kuralları, halef, özel seçenekler).
+- Ekonomi kolunu da Claude devraldı (kullanıcı kararı). ECO-26, 34, 35 `feature/economy` dalında; ayrıntı `docs/handoff/economy.md`.
+- Arayüz `feature/ui` dalında (f9200b6): giriş, vali oluşturma, yükleme, ayarlar, ana HUD, olay kartı, 2D harita. Vali oluşturma ekranı simülasyona bağlı değil.
+- Önerilen birleştirme sırası: 1) `feature/politics` + `feature/economy` (hamaliye ve `FiscalRecords` iki tarafa dokunuyor; INT-19 ile `FiscalRecords` → `s.Fiscal.React`), 2) birleşik testler ve politika raporunda azillerin yeniden ölçümü, 3) `feature/ui` en son; vali ekranı `governor` komutlarına ve `Governor.Catalogue`/`Religion.Choices`/`Blocker` metinlerine bağlanır.
+- Ortak dosya dokunuşları (INT dikkat): `SimState`, `CommandHandler`, `TaxSystem` (cizye çarpanı burada, ekonomi tarafında `Execute`→`Run` ve defter ölçümleri), `EstateSystem`, `Diplomacy.Standing`.
+- Sıradaki siyaset önerileri: `Requires` kalıbını dilekçe, kâhya ve lonca kararlarına yaymak; gayrimüslim cemaat olayları.
