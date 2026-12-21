@@ -2,9 +2,20 @@ using Sim.Core;
 
 namespace Sim.Politics;
 
+// ECO-35: one record per stage of a signed bill, in the same shape as the political layer's
+// FiscalEvent (POL-36/40/47) so integration can pass it through unchanged. Kinds produced here:
+// "late" and "guarantor_lost" (two separate records at default), "partial" (first collection
+// after default, cumulative), "settled" (closed in full). Records are never rewritten.
+public sealed record FiscalRecord(string DebtId, string Kind, string Lender, string Guarantor, long Amount, int WeeksLate,
+    long Collected = 0, long GuarantorPaid = 0);
+
 // One guaranteed municipal contract at a time. The quoted fee is fixed at signing.
 public sealed class TermCredit
 {
+    // Reproducible, permanent bill id: lender-signing year-sequence (e.g. "vakif-1620-1").
+    public string Id { get; set; } = "";
+    public long ClaimAtDefault { get; set; }
+    public long CollectedAfterDefault { get; set; }
     public const long Principal = 5000;
     public const long GuaranteeLimit = Principal / 2;
     public string LenderId { get; init; } = "";
@@ -91,6 +102,7 @@ public sealed class TermCredit
             throw new InvalidOperationException("Finansörün veya kefilin nakdi yetersiz.");
         s.Treasury = checked(s.Treasury + Principal);
         lender.Cash -= Principal;
+        credit.Id = $"{credit.LenderId}-{s.Year}-{++s.CreditSequence}";
         s.Credit = credit;
         s.Notify($"{lender.Name} hazineye {Principal} akçe verdi. Kefil {guarantor.Name}. Yeni finansman için kullanılabilir nakdi en fazla {credit.GuaranteedAmount} akçe azalır.");
     }
@@ -98,10 +110,23 @@ public sealed class TermCredit
     public static void Pay(SimState s)
     {
         var credit = s.Credit ?? throw new InvalidOperationException("Açık senet yok.");
-        credit.LenderClaim -= Transfer(s, credit.LenderId, credit.LenderClaim);
-        credit.GuarantorClaim -= Transfer(s, credit.GuarantorId, credit.GuarantorClaim);
+        var paid = Transfer(s, credit.LenderId, credit.LenderClaim);
+        credit.LenderClaim -= paid;
+        var toGuarantor = Transfer(s, credit.GuarantorId, credit.GuarantorClaim);
+        credit.GuarantorClaim -= toGuarantor;
+        // Collected counts only what the city paid the lender; the surety's own refund is separate.
+        if (credit.Overdue && paid > 0)
+        {
+            var first = credit.CollectedAfterDefault == 0;
+            credit.CollectedAfterDefault += paid;
+            if (first && credit.LenderClaim + credit.GuarantorClaim > 0)
+                Record(s, credit, "partial", credit.ClaimAtDefault, collected: credit.CollectedAfterDefault);
+        }
         if (credit.LenderClaim + credit.GuarantorClaim == 0)
         {
+            // Only a bill that went bad is reported as settled: trust recovers after trouble.
+            if (credit.Overdue)
+                Record(s, credit, "settled", credit.ClaimAtDefault, collected: credit.CollectedAfterDefault, guarantorPaid: credit.GuarantorPaidAtDefault);
             s.CreditHistory.Paid(s, credit);
             s.Credit = null;
             s.Notify("Kefilli senet kapandı.");
@@ -122,6 +147,14 @@ public sealed class TermCredit
         return amount;
     }
 
+    public long GuarantorPaidAtDefault { get; set; }
+
+    // Bills from older saves get their id on first use, from fields that never change.
+    public string Key => Id != "" ? Id : Id = $"{LenderId}-legacy-{DueWeek}";
+
+    private static void Record(SimState s, TermCredit c, string kind, long amount, long collected = 0, long guarantorPaid = 0) =>
+        s.FiscalRecords.Add(new(c.Key, kind, c.LenderId, c.GuarantorId, amount, Math.Max(0, s.Week + 1 - c.DueWeek), collected, guarantorPaid));
+
     public static void CloseWeek(SimState s)
     {
         if (s.Credit is not { } credit) return;
@@ -140,6 +173,10 @@ public sealed class TermCredit
         credit.LenderClaim -= covered;
         credit.GuarantorClaim = covered;
         credit.Overdue = true;
+        credit.ClaimAtDefault = credit.LenderClaim + covered;
+        credit.GuarantorPaidAtDefault = covered;
+        Record(s, credit, "late", credit.ClaimAtDefault);
+        if (covered > 0) Record(s, credit, "guarantor_lost", covered, guarantorPaid: covered);
         s.CreditHistory.Default(s, credit);
         s.Reputation = Math.Max(0, s.Reputation - 5);
         s.Notify($"Senet gecikti. İtibar −5. {guarantor.Name} {covered} akçe ödedi. Kalan borç her hafta tahsil edilecek.");

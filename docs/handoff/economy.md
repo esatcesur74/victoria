@@ -190,3 +190,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - Düzeltme (kullanıcı seçti): hamaliye, yasal yük birimi başına 1 akçe, tüccardan hazineye. `TradeSystem.Porterage`, `Policies.Porterage/DefaultPorterage`, havale tabanından hariç. Vergiler defterde `tax:<tür>` olarak ayrıldı.
 - Sonuç: regional 5/5, finance 5/5 (önce 4/5). Test 442/442. Önce/sonra tablosu belgede.
 - INT: `TradeSystem`, `RevenueBook`, `TaxSystem`, `SimState.Create`, `Entities.Policies` değişti. Siyaset dalındaki rapor botları da etkilenecek; birleşimde azil sayıları yeniden ölçülmeli.
+
+## ECO-35 Mali olay kimlikleri (2026-12-21)
+
+- Senet kimliği `<finansör>-<yıl>-<sıra>`, `SimState.FiscalRecords` çıkış kutusu: `late`, `guarantor_lost`, `partial`, `settled`. Ayrıntı: [MALI_OLAY_KIMLIKLERI.md](../economy/MALI_OLAY_KIMLIKLERI.md).
+- Test 447/447, finance 5/5 (ECO-34 ile aynı sonuç).
+- INT-19: `FiscalRecords` → `s.Fiscal.React` bağlantısı.

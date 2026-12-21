@@ -23,6 +23,9 @@ public sealed class SimState
     public double CurrencyValue { get; set; } = 1;
     public long Debt { get; set; }
     public Politics.TermCredit? Credit { get; set; }
+    // ECO-35: signed-bill counter and the read-only fiscal outbox for the political layer.
+    public int CreditSequence { get; set; }
+    public List<Politics.FiscalRecord> FiscalRecords { get; set; } = [];
     public Politics.CreditHistory CreditHistory { get; set; } = new();
     public Politics.Stewardship Steward { get; set; } = new();
     public Economy.MillingPractice Milling { get; set; } = new();
