@@ -186,6 +186,17 @@ public sealed class TradeSystem : ISimSystem
         }
     }
 
+    // ECO-34: hamaliye. Merchants pay the port's porters per legal unit loaded or unloaded;
+    // the fee goes to the treasury that pays the port's wages. Smuggled goods skip the quay.
+    // Game assumption: the rate (s.Policies.Porterage, akçe per unit).
+    public static void Porterage(SimState s, Owner owner, double units)
+    {
+        if (units <= 0 || s.Policies.Porterage <= 0 || !s.Buildings.Any(b => b.DefId == "port" && b.Level > 0)) return;
+        var fee = units * s.Policies.Porterage;
+        RevenueBook.Credit(owner, -fee);
+        s.TaxIncome["hamaliye"] = s.TaxIncome.GetValueOrDefault("hamaliye") + fee;
+    }
+
     public static void Settle(SimState s)
     {
         if(!s.Features.Trade)return;
@@ -201,6 +212,7 @@ public sealed class TradeSystem : ISimSystem
                 var tax=legal*m.Price*CustomsRate(s,r);
                 RevenueBook.Credit(owner, revenue - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
+                Porterage(s, owner, legal);
                 r.SettledVolumes[id]=-sold;s.TotalTradeVolume+=sold;
                 var remaining=sold;
                 foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.GoodId==id&&c.Landed))
@@ -227,6 +239,7 @@ public sealed class TradeSystem : ISimSystem
                 }
                 RevenueBook.Credit(owner, -cost - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
+                if(!smuggled)Porterage(s, owner, legal);
                 var payment=qty*external*(1-r.Freight);
                 var promised = id == "cloth" && !smuggled && s.Cloth.Route == r.Id &&
                     s.Week + r.DelayWeeks < s.Cloth.Deadline ? Math.Min(legal, s.Cloth.Remaining(s)) : 0;

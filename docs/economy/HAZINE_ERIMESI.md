@@ -24,6 +24,21 @@
 
 Gelir: vergiler 84–90 bin, settlement 5–6 bin. Fark yılda yaklaşık −2 ile −8 bin arasında. Gidişat tohumun bir hatası değil, yapısal bir açık. 566 bin akçelik başlangıç birikimi yaklaşık 70 yılda tükeniyor.
 
-## Öneri
+## Düzeltme: hamaliye (kullanıcı seçti, 2026-12-21)
 
-Limanın maaşı ticaret hacmine bağlı değil. Önerilen düzeltme: tüccarın ödediği hamaliye (yük başına hamal ücreti). Sonuçlar kullanıcı onayından sonra bu belgeye "sonra" tablosu olarak eklenecek.
+Tüccar, limandan yasal olarak geçen her yük birimi için hamaliye öder (`Policies.Porterage`, yeni oyunda 1 akçe; eski kayıtta 0). Ücret rota sahibinin kasasından hazineye gider. Kaçak mal ödemez. Liman yoksa alınmaz. Merkezin %10 havalesi hamaliyeyi saymaz, çünkü bu bir vergi değil, hamal ücreti karşılığıdır. Tarihte hamal ücretini tüccar öderdi. Oran oyun varsayımıdır.
+
+## Önce ve sonra (regional, 5 tohum)
+
+| Tohum | Önce: 1700 hazinesi | Sonra: 1700 hazinesi | Önce: ilk ödenmeyen maaş | Sonra |
+|---|---|---|---|---|
+| 1 | 41.284 | 389.830 | yok | yok |
+| 2 | azil 1696, 2.319 | 249.218 | 1670 | yok |
+| 3 | 49.556 | 557.254 | yok | yok |
+| 4 | 282.353 | 839.708 | yok | yok |
+| 5 | 126.591 | 600.823 | yok | yok |
+
+- Regional 4/5 → 5/5, finance 4/5 → 5/5.
+- Hamaliye yılda ortalama 4.674 akçe getiriyor (liman maaşının yaklaşık %6'sı). Defterde artık vergiler kalem kalem: öşür 79.001, hamaliye 4.674, gümrük 2.409, cizye 2.336, lonca 1.579.
+- Tohum 2'de hazine hâlâ 1604'ten sonra yavaşça eriyor ama 1700'e 249 bin akçeyle varıyor. Erime artık azil sebebi değil, yönetilebilir bir baskı.
+- Ayar önerisi: oyun fazla kolay gelirse oran 0,5'e indirilebilir. Bu değer tek bir sabitte duruyor (`Policies.DefaultPorterage`).

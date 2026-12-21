@@ -33,7 +33,8 @@ public class CashBookTests
             Assert.Equal(s.CashBook.Years[i - 1].Closing, s.CashBook.Years[i].Opening, 6);
         Assert.Equal(CashBook.Cash(s), s.CashBook.Years[^1].Closing, 6);
         Assert.Contains("wages", s.CashBook.Years[1].Flows.Keys);
-        Assert.Contains("taxes", s.CashBook.Years[1].Flows.Keys);
+        Assert.Contains("tax:hamaliye", s.CashBook.Years[1].Flows.Keys);
+        Assert.Contains(s.CashBook.Years[1].Flows.Keys, k => k.StartsWith("tax:"));
     }
 
     [Fact]

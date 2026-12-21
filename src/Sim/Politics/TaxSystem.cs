@@ -33,7 +33,7 @@ public sealed class TaxSystem : ISimSystem
         }
         book.Measure(s, "taxes", () => s.Revenue.Collect(s));
         if (!s.Features.Politics) return;
-        s.TaxableRevenueYear += s.TaxIncome.Values.Sum();
+        s.TaxableRevenueYear += s.TaxIncome.Values.Sum() - s.TaxIncome.GetValueOrDefault("hamaliye");
         book.Measure(s, "obligations", () => FiscalObligations.Weekly(s));
         book.Measure(s, "remittance", () => s.Remittance.CloseWeek(s));
         if (s.Debt > 0) book.Measure(s, "interest", () => FiscalObligations.PayInterest(s, s.CreditHistory.AccrueInterest(s)));

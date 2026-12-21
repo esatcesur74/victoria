@@ -152,7 +152,7 @@ public sealed class RevenueBook
             if (farm == null)
             {
                 var contract = s.Compact.Shares.FirstOrDefault(x => x.Tax == tax);
-                s.AddTreasury(amount - (contract?.Distribute(s, amount) ?? 0));
+                s.CashBook.Measure(s, "tax:" + tax, () => s.AddTreasury(amount - (contract?.Distribute(s, amount) ?? 0)));
             }
             else
             {

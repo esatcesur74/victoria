@@ -44,7 +44,9 @@ public class SettlementPrecisionTests
         route.ImportOffers["wheat"] = .125;
         for (var i = 0; i < 8; i++) TradeSystem.Settle(s);
         Assert.Equal(.09, s.TaxIncome["customs"], 8);
-        Assert.Equal(before + 3, Funds(s, route.OwnerId) + s.TaxIncome["customs"], 8);
+        // Proceeds split between merchant, customs and the porters' hamaliye (ECO-34).
+        Assert.Equal(.125 * 8 * s.Policies.Porterage, s.TaxIncome["hamaliye"], 8);
+        Assert.Equal(before + 3, Funds(s, route.OwnerId) + s.TaxIncome["customs"] + s.TaxIncome["hamaliye"], 8);
     }
 
     [Fact]

@@ -187,4 +187,6 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 
 - Defterde işaretler: `PeakWeek/PeakYear`, `FirstFallingYear`, `FirstArrearsWeek`. Rapor satırları `_peak_week`, `_first_falling_year`, `_first_arrears_week`.
 - Bulgu: limanın 76 hamalı yılda ~79 bin akçe kamu maaşı alıyor, vergiler ~86 bin. Yıllık yükümlülük ve ağ giderleriyle yapısal açık oluşuyor. Ayrıntı: [HAZINE_ERIMESI.md](../economy/HAZINE_ERIMESI.md).
-- Düzeltme kullanıcı kararını bekliyor.
+- Düzeltme (kullanıcı seçti): hamaliye, yasal yük birimi başına 1 akçe, tüccardan hazineye. `TradeSystem.Porterage`, `Policies.Porterage/DefaultPorterage`, havale tabanından hariç. Vergiler defterde `tax:<tür>` olarak ayrıldı.
+- Sonuç: regional 5/5, finance 5/5 (önce 4/5). Test 442/442. Önce/sonra tablosu belgede.
+- INT: `TradeSystem`, `RevenueBook`, `TaxSystem`, `SimState.Create`, `Entities.Policies` değişti. Siyaset dalındaki rapor botları da etkilenecek; birleşimde azil sayıları yeniden ölçülmeli.

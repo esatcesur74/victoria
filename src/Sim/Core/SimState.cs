@@ -128,7 +128,7 @@ public sealed class SimState
             StartYear = city.StartYear, EndYear = city.EndYear, Treasury = city.Treasury,
             Pops = city.Pops, Buildings = city.Buildings, Owners = city.Owners,
             Warehouses = city.Warehouses, Routes = city.Routes, Ships = city.Ships,
-            Policies = new() { AnnualRemittance = city.AnnualRemittance },
+            Policies = new() { AnnualRemittance = city.AnnualRemittance, Porterage = Policies.DefaultPorterage },
             Random = new(seed), Features = features ?? new()
         };
         foreach (var g in defs.Goods.Values) s.Market[g.Id] = new() { Price = g.BasePrice, FreePrice = g.BasePrice };
