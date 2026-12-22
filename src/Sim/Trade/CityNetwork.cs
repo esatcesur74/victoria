@@ -97,6 +97,7 @@ public sealed partial class CityNetwork
     public void Supply(SimState s)
     {
         Maintain(s);
+        ClearForwards(s);
         CollectRent(s);
         if (Rivals.Count > 0) SendPrices(s);
         ReviewRivals(s);

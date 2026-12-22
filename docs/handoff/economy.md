@@ -397,3 +397,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests" geçti. ECO-44 defteri kullanılır. Yerel teklifleri senaryo sağlar. Faiz tercih puanıdır, otomatik ödeme yok.
 - Sırada ECO-58.
+
+## ECO-58 · Vadeli emtia satışında teminat ve teslim
+
+- src/Sim/Trade/ForwardSale.cs src/Sim.Tests/ForwardSaleTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~ForwardSaleTests|FullyQualifiedName~SpeculativeStockTests" geçti. Vadede özel stok teslim edilir. Teslim edilemezse alıcı bedel ve teminat alır.
+- Sırada ECO-59.
