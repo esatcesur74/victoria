@@ -27,12 +27,12 @@ public partial class Main
         if (visible) build.Open(def);
     }
 
-    /// A new game in Izmir starts with little money and the builders' page; the other cities start as before.
+    /// A new game starts with little money and the builders' page. The merchant houses need Izmir's neighbours.
     private static bool BeginWorks(SimState fresh)
     {
-        if (fresh.CityId != "izmir_1600" || fresh.Week != 0 || !fresh.Features.Trade || !fresh.Features.Storage || !fresh.Features.Politics) return false;
+        if (!CityWorks.Styles.ContainsKey(fresh.CityId) || fresh.Week != 0 || !fresh.Features.Trade || !fresh.Features.Storage || !fresh.Features.Politics) return false;
         CommandHandler.Execute(fresh, new("construction_start"));
-        CommandHandler.Execute(fresh, new("houses_start"));
+        if (fresh.CityId == "izmir_1600") CommandHandler.Execute(fresh, new("houses_start"));
         return true;
     }
 
@@ -111,6 +111,18 @@ public partial class Main
         ShowPrompt(PendingPrompts().First(p => p.Key == "works-path"));
         await shot("w9-path", 2);
         ClosePrompt();
+        // The same game in the words and faces of another city.
+        var abroad = SimState.Create(DefsFor("isfahan_1600"));
+        BeginWorks(abroad);
+        Adopt(abroad);
+        ShowBuild(true);
+        await shot("w10-isfahan", 8);
+        ShowBuild(false);
+        Weeks(9);
+        promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
+        ShowQuay();
+        await shot("w11-caravanserai", 2);
+        ClosePrompt();
         Adopt(before);
     }
 
@@ -120,12 +132,12 @@ public partial class Main
         var works = state.Works;
         if (!works.Enabled) yield break;
         if (works.CurrentTask is { } task && state.Week < works.Began + 53)
-            yield return (task.Title, "Your first year", $"{works.TasksDone.Count} OF {CityWorks.Tasks.Length}", false, (double)works.TasksDone.Count / CityWorks.Tasks.Length,
+            yield return (works.Say(task.Title), "Your first year", $"{works.TasksDone.Count} OF {CityWorks.Tasks.Length}", false, (double)works.TasksDone.Count / CityWorks.Tasks.Length,
                 () => { if (task.Id == "quay" && works.QuayPending(state)) ShowQuay(); else ShowBuild(true); });
         else if (works.CurrentChapter(state) is { } chapter)
         {
             var goals = works.Goals(state, chapter.Id);
-            yield return (chapter.Title, goals.OrderBy(g => g.Now / g.Target).First().Text, $"{goals.Count(g => g.Now >= g.Target)} OF {goals.Length} MET", false,
+            yield return (works.Say(chapter.Title), goals.OrderBy(g => g.Now / g.Target).First().Text, $"{goals.Count(g => g.Now >= g.Target)} OF {goals.Length} MET", false,
                 goals.Average(g => Math.Clamp(g.Now / g.Target, 0, 1)), () => ShowBuild(true));
         }
         if (works.Active.FirstOrDefault() is { } first)

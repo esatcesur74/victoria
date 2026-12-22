@@ -143,10 +143,10 @@ public partial class BuildScreen : Control
         {
             var on = task == current;
             var done = Works.TasksDone.Contains(task.Id);
-            Step(task.Title, on, done);
+            Step(Works.Say(task.Title), on, done);
             if (!on) continue;
-            lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]How[/color]  {task.How}", 13, 270, Ui.Dim, 32));
-            lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]Why[/color]  {task.Why}", 13, 270, Ui.Dim, 32));
+            lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]How[/color]  {Works.Say(task.How)}", 13, 270, Ui.Dim, 32));
+            lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]Why[/color]  {Works.Say(task.Why)}", 13, 270, Ui.Dim, 32));
             if (task.Id == "quay" && Works.QuayPending(State))
             {
                 var go = lack.Add(new TextItem { Text = "      Hear the three offers  ›", NormalFont = "AB", SelectedFont = "AB", NormalSize = 16, SelectedSize = 16, NormalColor = Ui.Gold,
@@ -166,8 +166,8 @@ public partial class BuildScreen : Control
             return;
         }
         lack.Add(Caps($"Chapter {Works.ChaptersDone + 1} of {CityWorks.Chapters.Length}"));
-        lack.Add(Ui.Text(chapter.Title, "AB", 20, Ui.Cream));
-        lack.Add(Rich($"[i]{chapter.Why}[/i]", 15, 290, Ui.Dim));
+        lack.Add(Ui.Text(Works.Say(chapter.Title), "AB", 20, Ui.Cream));
+        lack.Add(Rich($"[i]{Works.Say(chapter.Why)}[/i]", 15, 290, Ui.Dim));
         Gap(lack, 8);
         foreach (var goal in Works.Goals(State, chapter.Id))
         {
@@ -182,7 +182,7 @@ public partial class BuildScreen : Control
         {
             Gap(lack, 12);
             lack.Add(Caps("Plan of the year"));
-            lack.Add(Rich($"{CityWorks.YearPlans.First(p => p.Id == Works.Year).Title}, {Weeks(Works.YearUntil - State.Week)} left", 13, 290, Ui.Dim));
+            lack.Add(Rich($"{Works.Say(CityWorks.YearPlans.First(p => p.Id == Works.Year).Title)}, {Weeks(Works.YearUntil - State.Week)} left", 13, 290, Ui.Dim));
         }
     }
 
@@ -294,11 +294,11 @@ public partial class BuildScreen : Control
 
     private void Arrow(float x) => main.Add(Ui.Text("›", "AR", 28, Ui.Gold, 1, HorizontalAlignment.Center)).At(x - 13, 112, 26, 40);
 
-    private static (string Name, string Purse, string Portrait, string Button) Who(string funder) => funder switch
+    private (string Name, string Purse, string Portrait, string Button) Who(string funder) => funder switch
     {
         "city" => ("The city", "from your treasury", "mutesellim", "Build with city money"),
-        "merchants" => ("The merchants", "from their own purse", "tuccarlar", "Let the merchants build"),
-        _ => ("The vakıf", "from the foundation chest", "ulema", "Let the vakıf build"),
+        "merchants" => ("The merchants", "from their own purse", Lexicon.Portrait(Works.Local("tuccarlar")), "Let the merchants build"),
+        _ => (Works.Say("The vakıf"), "from its own chest", Lexicon.Portrait(Works.Local("ulema")), Works.Say("Let the vakıf build")),
     };
 
     private void FillFunder(float x, string funder, WorkPlan plan)
@@ -328,7 +328,7 @@ public partial class BuildScreen : Control
         card.Add(Ui.Text(Works.Working.Count() < Works.Crews ? "until it opens" : "once a crew is free", "FR", 13, Ui.Dim)).At(194, 131, 140, 18);
 
         card.Add(Caps("What changes now")).At(18, 168, 300, 16);
-        var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : "Ulema")} power +{CityWorks.InfluencePerWork}[/color] for good.";
+        var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : Works.Say("Ulema"))} power +{CityWorks.InfluencePerWork}[/color] for good.";
         var text = city ? $"It is yours. Its profit flows to the treasury, and it costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep." : $"It is theirs, and so is what it earns. {power}";
         if (Works.WouldDominate(funder)) text += $" [color=#{Rose.ToHtml(false)}]{(city ? "The merchants see a city that wants it all." : "Most works would be theirs, and the other estates resent it.")}[/color]";
         else if (thin) text += $" [color=#{Rose.ToHtml(false)}]Wages may run short before the harvest.[/color]";
@@ -336,7 +336,7 @@ public partial class BuildScreen : Control
 
         var paid = Works.Projects.Count(p => p.Funder == funder);
         var bill = CityWorks.BringsClaim(paid + 1);
-        if (blocker is not null) Lock(card, 274, $"[b]Not possible now.[/b] {blocker}", new Color("8d7f68"));
+        if (blocker is not null) Lock(card, 274, $"[b]Not possible now.[/b] {Works.Say(blocker)}", new Color("8d7f68"));
         else if (bill) Lock(card, 274, Bill(funder), new Color("c0564f"));
         else Lock(card, 274, "[b]No new demand[/b] comes with this one. A funder names its price after its first work and after its fourth.", new Color("8a9d72"));
 
@@ -344,12 +344,12 @@ public partial class BuildScreen : Control
         go.Pressed += () => Order?.Invoke(new("build", selected, Choice: funder));
     }
 
-    private static string Bill(string funder) => funder switch
+    private string Bill(string funder) => Works.Say(funder switch
     {
         "city" => "[b]Half a year after it opens[/b] the guilds protest and ask for [b]a third of the profit, for good[/b]. Refuse and they hold it against you for three years.",
         "merchants" => "[b]Half a year after it opens[/b] they ask that their food works [b]never pay the guild levy again[/b]. Refuse and they pay for nothing for two years.",
         _ => "[b]Half a year after it opens[/b] it asks you to [b]cap the price of bread, for good[/b]. Refuse and it pays for nothing for two years.",
-    };
+    });
 
     private static void Lock(Control card, float y, string text, Color tone)
     {
@@ -426,7 +426,7 @@ public partial class BuildScreen : Control
             var why = p is null ? CityWorks.Funders.Select(f => Works.Blocker(State, def, f)).ToArray() : [];
             var off = p is null && why.All(w => w is not null);
             var wanted = shortages.Take(3).Any(x => x.DefId == def) && p is null;
-            var tile = others.Add(new WorkTile { Chosen = def == selected, Wanted = wanted, Share = p is null ? -1 : (float)Math.Clamp(1 - p.Left / plan.Weeks, 0, 1), TooltipText = off ? $"Not possible now: {why[0]}" : wanted ? "The city is short of what this makes" : "" })
+            var tile = others.Add(new WorkTile { Chosen = def == selected, Wanted = wanted, Share = p is null ? -1 : (float)Math.Clamp(1 - p.Left / plan.Weeks, 0, 1), TooltipText = off ? $"Not possible now: {Works.Say(why[0]!)}" : wanted ? "The city is short of what this makes" : "" })
                 .At(166 + i % 6 * 236, i / 6 * 58, 228, 52);
             tile.Pressed += () => Choose(def);
             tile.Add(Disc(look.Icon, 34, false)).At(9, 9);
