@@ -412,3 +412,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `ForeignCourts`: Venedik, Amsterdam, İsfahan ve Surat aynı derinlikte (3 zümre, 2 çatışmalı karar, yerel hedef, yönetici değişimi, İzmir'le pazarlık). Komutlar: `court_lobby <saray> <seçenek>`, `surat_concession accept|reject`. Tablo ve kurallar: [YABANCI_SARAYLAR.md](../politics/YABANCI_SARAYLAR.md).
 - Testler `ForeignCourtTests` 13/13; tam paket 597/597. Regional 5/5.
 - INT/UI: sarayların bekleyen kararı `s.Courts.Courts[i].Pending`, sonuçlar `Outcomes`, Surat teklifi `Concession`. Arayüzde dış ilişkiler panelinde gösterilmeli.
+
+## POL-57 İskele krizi ve POL-58 merkeze şikâyet (2026-12-22)
+
+- `PrivilegeCrisis`: tarafsız / misilleme / uzlaşma karşılaştırması; `Petitions.Escalations`: ortak dilekçe kötü biterse İstanbul'a şikâyet, uzlaşma veya sıkıntı geçince cezasız kapanır, yanıtsızsa tek kınama. Ayrıntı: [ISKELE_KRIZI.md](../politics/ISKELE_KRIZI.md).
+- Testler: PrivilegeCrisisTests 3/3, PetitionCentreTests 4/4; tam paket 604/604.

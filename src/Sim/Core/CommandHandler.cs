@@ -98,6 +98,7 @@ public static class CommandHandler
             case "governor": s.Governor.Edit(s, c.Target, c.Choice); break;
             case "court_lobby": s.Courts.Lobby(s, c.Target, c.Choice); break;
             case "surat_concession": s.Courts.Answer(s, c.Choice); break;
+            case "privilege_crisis": s.Crisis.Choose(s, c.Choice); break;
             case "agent":
                 if (c.Choice == "dismiss") s.Agents.Dismiss(s, c.Target); else s.Agents.Hire(s, c.Target);
                 break;
@@ -108,6 +109,7 @@ public static class CommandHandler
             case "estate_alliance": EstateAlliance.Broker(s, c.Target, c.Choice); break;
             case "favor_review": s.Favors.Answer(s, c.Target, c.Choice); break;
             case "petition": s.Petitions.Answer(s, c.Target, c.Choice); break;
+            case "petition_centre": s.Petitions.Settle(s, c.Target); break;
             case "guild_mediation": Politics.GuildMediation.Settle(s, c.Target, c.Choice); break;
             case "institution_objection": Politics.InstitutionObjection.Resolve(s, c.Target, c.Choice); break;
             case "city_crisis":

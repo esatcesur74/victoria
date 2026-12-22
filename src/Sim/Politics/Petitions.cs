@@ -3,6 +3,16 @@ using Sim.Population;
 
 namespace Sim.Politics;
 
+// POL-58: a joint petition that ends badly is carried by the two districts to the centre.
+public sealed class Escalation
+{
+    public string Kind { get; set; } = "";
+    public int Opened { get; set; }
+    public int Deadline { get; set; }
+    public string State { get; set; } = "open";   // open, settled, resolved, reprimanded, handed_over
+    public int CalmWeeks { get; set; }
+}
+
 public sealed class Petition
 {
     public string District { get; set; } = "";
@@ -32,6 +42,15 @@ public sealed class Petitions
     public static string Place(string district) => district == Joint ? "İki mahalle" : DistrictRelief.Name(district);
 
     public bool Enabled { get; set; }
+    // POL-58: escalation to the centre, new games only. Settling or easing closes it without a
+    // penalty; only an unanswered complaint draws one reprimand. The petition's own estate
+    // penalty is never repeated here. Numbers are game assumptions.
+    public const int CentreWeeks = 13;
+    public const long SettleCost = 250;
+    public const double Reprimand = 3;
+    public bool Escalate { get; set; }
+    public List<Escalation> Escalations { get; set; } = [];
+    public Escalation? Complaint(string kind) => Escalations.LastOrDefault(e => e.Kind == kind && e.State == "open");
     public List<Petition> Items { get; set; } = [];
     public Dictionary<string, double> WorkBaseline { get; set; } = [];
     public Dictionary<string, int> JobWeeks { get; set; } = [];
@@ -89,6 +108,17 @@ public sealed class Petitions
             Raise(s, "port", kind, port);
             Raise(s, "inland", kind, inland);
         }
+        foreach (var e in Escalations.Where(e => e.State == "open").ToList())
+        {
+            e.CalmWeeks = Problem(s, Joint, e.Kind) ? 0 : e.CalmWeeks + 1;
+            if (e.CalmWeeks >= CalmToClose) { e.State = "resolved"; s.Notify("Merkeze taşınan şikâyet, sıkıntı geçtiği için kapandı."); }
+            else if (s.Week + 1 >= e.Deadline)
+            {
+                e.State = "reprimanded";
+                s.Reputation = Math.Max(0, s.Reputation - Reprimand);
+                s.Notify($"Divan şikâyete cevap alamadı: itibar −{Reprimand}.");
+            }
+        }
         foreach (var p in Items.Where(p => p.State == "open"))
         {
             p.CalmWeeks = Problem(s, p.District, p.Kind) ? 0 : p.CalmWeeks + 1;
@@ -127,7 +157,9 @@ public sealed class Petitions
     {
         var open = Items.Where(p => p.State == "open").ToList();
         foreach (var p in open) p.State = TermEnd.HandedOver;
-        return open.Count;
+        var centre = Escalations.Where(e => e.State == "open").ToList();
+        foreach (var e in centre) e.State = TermEnd.HandedOver;
+        return open.Count + centre.Count;
     }
 
     private void Close(SimState s, Petition p, string state)
@@ -145,8 +177,28 @@ public sealed class Petitions
         if (p.District == Joint) amount = (int)Math.Round(amount * 1.5, MidpointRounding.AwayFromZero);
         if (amount != 0) Effects.Add(new() { Estate = Estate(p.Kind), Amount = amount, Until = s.Week + 1 + Memory });
         var name = s.Defs.Estates.TryGetValue(Estate(p.Kind), out var d) ? d.Name : Estate(p.Kind);
+        if (Escalate && p.District == Joint && state is "lapsed" or "broken" or "dismissed" && Complaint(p.Kind) == null)
+        {
+            Escalations.Add(new() { Kind = p.Kind, Opened = s.Week, Deadline = s.Week + 1 + CentreWeeks });
+            if (Escalations.Count > 20 && Escalations.FindIndex(e => e.State != "open") is var old and >= 0) Escalations.RemoveAt(old);
+            s.Notify($"İki mahalle şikâyetini İstanbul'a taşıdı. {CentreWeeks} hafta içinde uzlaş ({SettleCost} akçe) ya da Divan'ın kınamasını bekle.");
+        }
         s.Notify($"{Place(p.District)} dilekçesi {state switch { "resolved" => "çözüldü", "broken" => "sözü tutulmadı", "dismissed" => "reddedildi", _ => "yanıtsız kaldı" }}" +
                  (amount == 0 ? "." : $". {name} {amount:+0;-0} ({Memory} hafta)."));
+    }
+
+    public string? CentreBlocker(SimState s, string kind)
+    {
+        if (!Escalate || s.GameOver || Complaint(kind) is null) return "Merkezde bekleyen şikâyet yok.";
+        return s.Treasury < s.Governor.Price(SettleCost) ? "Hazine yetersiz." : null;
+    }
+
+    public void Settle(SimState s, string kind)
+    {
+        if (CentreBlocker(s, kind) is string reason) throw new InvalidOperationException(reason);
+        s.Treasury -= s.Governor.Price(SettleCost);
+        Complaint(kind)!.State = "settled";
+        s.Notify("Merkeze taşınan şikâyette uzlaşıldı; dosya kapandı.");
     }
 
     public void Answer(SimState s, string target, string choice)

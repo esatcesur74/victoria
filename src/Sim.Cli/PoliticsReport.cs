@@ -152,6 +152,14 @@ public static class PoliticsReport
             if (s.Courts.ConcessionBlocker(s, "accept") == null && s.Treasury >= ForeignCourts.ConcessionCost + AgendaReserve)
                 CommandHandler.Execute(s, new("surat_concession", "", Choice: "accept"));
         }
+        foreach (var kind in new[] { "bread", "jobs" })
+            if (On(skip, "centre") && branch != null && s.Petitions.CentreBlocker(s, kind) == null && s.Treasury >= Petitions.SettleCost + AgendaReserve)
+                CommandHandler.Execute(s, new("petition_centre", kind));
+        if (On(skip, "crisis") && s.Crisis.Pending != null)
+        {
+            var pick = branch == "liman" && s.Treasury >= PrivilegeCrisis.Options[2].Cost + AgendaReserve ? "compromise" : branch == null ? "neutral" : "retaliate";
+            if (s.Crisis.Blocker(s, pick) == null) CommandHandler.Execute(s, new("privilege_crisis", "", Choice: pick));
+        }
         if (On(skip, "pact") && s.Sakiz.PactBlocker(s, "sign") == null && s.Sakiz.Rivalry < 1 - RivalPort.Band * 1.5 && s.Treasury >= RivalPort.PactCost + AgendaReserve)
             CommandHandler.Execute(s, new("sakiz_pact", "", Choice: "sign"));
     }
@@ -221,7 +229,7 @@ public static class PoliticsReport
     public static readonly HashSet<string> Political =
     [
         "pledge", "appoint_steward", "steward_decision", "guild_mediation", "institution_objection", "city_institution",
-        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron", "war_event", "governor", "court_lobby", "surat_concession",
+        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron", "war_event", "governor", "court_lobby", "surat_concession", "privilege_crisis", "petition_centre",
     ];
 
     // One line per decade: decisions, and how many repeat the previous decision of the same type.
