@@ -19,6 +19,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Accession.Step(s);
         s.Autonomy.Step(s);
         s.Embargo.Step(s);
+        s.WarFinance.Step(s);
         s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);

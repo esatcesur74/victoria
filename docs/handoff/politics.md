@@ -495,3 +495,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Ekonomi kodu değişmedi; yalnız mevcut hat çarpanı kullanılır. Kart ve komut düğmesi arayüzde yok (INT/UI).
 - Tarihsel çerçeve (Osmanlı ihracat yasakları, İspanya'nın Hollanda ambargoları); oranlar ve tazminat oyun varsayımı.
 - Testler: EmbargoTests (5); tam paket 881/881.
+
+## POL-67 Savaş finansmanı siyaseti (2026-12-22)
+- `WarFinance.cs` (`SimState.WarFinance`, komut `war_finance` treasury/imdad/loan/exempt, kart `war_finance:<yıl>`). Savaş yıllarında (İzmir 1645–69; diğer şehirler kendi savaş olaylarının ilk–son yılı) yılın 30. haftasında şehrin kendi harp masrafı 800 akçe sorulur; merkezin `WarYears` bedelinden ayrı.
+- Hazine: −800, itibar +1. İmdad: lonca ve yoksul zümre −3 (1 yıl), para yok; yalnız sefer yetkisiyle. Borç: tüccar +2, bir yıl haftada ~18 akçe (toplam 960). Muafiyet satışı: hazine +200, tüccar +2, lonca ve yoksul −4, itibar −1.
+- Savaş başlayınca sefer yetkisi verilir; barışta biter ve süren imdad yükü (zümre etkisi) kalkar. Yanıtsız kalan masraf imdad sayılır (şehir parası oynamaz; BugHuntMoney mutabakatı için). Autonomy'de yanıtsız ayrılma talebi de artık bastırma parası çekmez.
+- Tarihsel çerçeve (imdad-ı seferiye, avarız, muafiyet) gerçek; tutarlar ve tepkiler oyun varsayımı. Ekonomi bağlantısı: borç `FiscalObligations.Pay("war_loan")`.
+- Testler: WarFinanceTests (5); tam paket 886/886.

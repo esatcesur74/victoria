@@ -139,8 +139,9 @@ public sealed class Autonomy
         if (next == 3 && !Weak(s.Defs.City.Jurisdiction, s.Year)) next = 4;   // no break-away outside times of weakness
         if (d.Level == 3)
         {
-            s.AddTreasury(-Math.Min(Suppression, Math.Max(0, s.Treasury)));   // unanswered: what the treasury holds
-            Finish(s, $"{who} ayrılma girişimi bastırıldı: {Suppression} akçe, itibar −{BreakRefuseReputation}.");
+            if (!quiet) s.AddTreasury(-Suppression);
+            Finish(s, quiet ? $"{who} ayrılma talebi yanıtsız kaldı; kendi başına buyruk davranıyor: itibar −{BreakRefuseReputation}."
+                            : $"{who} ayrılma girişimi bastırıldı: {Suppression} akçe, itibar −{BreakRefuseReputation}.");
             return;
         }
         if (next > 3)

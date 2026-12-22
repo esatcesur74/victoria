@@ -108,6 +108,24 @@ public static class Prompts
             list.Add(new($"embargo:{ban.Route}:{ban.OfferUntil}", "Ambargo uzlaşması", $"{ban.Route} tarafı ambargonun kalkması için {Embargo.Indemnity} akçe tazminat öneriyor.", ban.OfferUntil,
                 [One($"Kabul et (+{Embargo.Indemnity} akçe, duruş +{Embargo.LiftStanding}, ambargo kalkar)", new("embargo", ban.Route, Choice: "accept"), s.Embargo.Blocker(s, ban.Route, "accept")),
                  One("Reddet (ambargo sürer)", new("embargo", ban.Route, Choice: "reject"), s.Embargo.Blocker(s, ban.Route, "reject"))]));
+        if (s.WarFinance.Pending(s))
+        {
+            var wf = s.WarFinance;
+            string Label(string way, string title)
+            {
+                var (op, now, rep) = wf.Outcome(s, way);
+                var parts = op.Select(x => $"{Bribery.Name(s, x.Key)} {x.Value:+0;−0}").ToList();
+                if (now != 0) parts.Add($"hazine {now:+0;−0}");
+                if (way == "loan") parts.Add($"bir yıl {WarFinance.Cost * WarFinance.LoanRate:0} akçe geri ödeme");
+                if (rep != 0) parts.Add($"itibar {rep:+0;−0}");
+                return $"{title} ({string.Join(", ", parts)})";
+            }
+            list.Add(new($"war_finance:{wf.PendingYear}", "Harp masrafı", $"Şehrin bu yılki savaş masrafı {WarFinance.Cost} akçe.", wf.Deadline,
+                [One(Label("treasury", "Hazineden öde"), new("war_finance", Choice: "treasury"), wf.Blocker(s, "treasury")),
+                 One(Label("imdad", "İmdad topla"), new("war_finance", Choice: "imdad"), wf.Blocker(s, "imdad")),
+                 One(Label("loan", "Tüccarlardan borç al"), new("war_finance", Choice: "loan"), wf.Blocker(s, "loan")),
+                 One(Label("exempt", "Muafiyet sat"), new("war_finance", Choice: "exempt"), wf.Blocker(s, "exempt"))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)
