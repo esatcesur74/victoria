@@ -186,7 +186,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-25 | Bitti | Halef seçimi | INT-24 ve POL-49 sonrası ölüm, duraklatma ve halef seçimini bağla. Yüklemede ikinci seçim oluşmasın. | 617fc63457c6 | Halef seçimi karar kartında (oğul / İstanbul ataması). |
 | INT-26 | Bitti | Şehir ve pazar eşlemesi | INT-02 ve INT-18 sonrası beş başlangıcı tekil kent ve pazar kimlikleriyle eşleştir. Kendi pazarına seferi engelle. | aa284f75d382 | tools/make_cities.py yedi başlangıç verisini üretir; kendi pazarına rota yok. |
 | INT-27 | Bitti | Venedik verisi | INT-26, ECO-37 ve POL-52 ile venice_1600 başlangıcını kur. İlk karar ve seferi doğrula. | a5869e6ac74c | Venedik Levant seferi venture komutu, ECO-37 VeniceVoyage ile kapanır. |
-| INT-28 | Açık | Amsterdam verisi | INT-26, ECO-38 ve POL-53 ile amsterdam_1600 başlangıcını kur. İlk karar ve takası doğrula. | — | — |
+| INT-28 | Bitti | Amsterdam verisi | INT-26, ECO-38 ve POL-53 ile amsterdam_1600 başlangıcını kur. İlk karar ve takası doğrula. | 8134e361501f | Amsterdam poliçe takası venture komutu, ECO-38 AmsterdamClearing ile kapanır. |
 | INT-29 | Açık | İsfahan verisi | INT-26, ECO-39 ve POL-54 ile isfahan_1600 başlangıcını kur. Deniz limanı gerektirmeden kervanı doğrula. | — | — |
 | INT-30 | Açık | Surat verisi | INT-26, ECO-40 ve POL-55 ile surat_1600 başlangıcını kur. İlk karar ve avansı doğrula. | — | — |
 | INT-31 | Açık | Oturum ve şehir görünümü | INT-23 ve INT-27–30 sonrası seçilen şehir ile görünümü eşleştir. Önizleme ve geri dönüşte etkin kampanyanın değişmediğini sına. | — | — |
