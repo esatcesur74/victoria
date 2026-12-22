@@ -55,3 +55,27 @@ Kullanıcı: "ekonomi ve politik dallar şimdilik bitti, entegrasyon adımların
 - Bilinen eksikler: 3B sahne her şehirde İzmir (şehir grafikleri ayrı dalda). Savaş/zincir seçenek metinleri ve engel nedenleri Türkçe veri metni olarak kalıyor (arayüz çerçevesi İngilizce).
 - Test: PromptTests (3), SaveReliabilityTests +1; tam paket 797/797. Godot derlemesi 0 hata; `--ui-tour` 13 ekran (yeni: 7-decision, 5-hud-venice).
 - Önerilen pano durumu: INT-23, INT-24, INT-25, INT-31 Dalda (integration/claude).
+
+## INT-03/04/05/10/11/12/16 Doğrulama (2026-12-22)
+- INT-03: yönetim biçimi değişince şehrin hazinesi bedel kadar azalır, `Estates.Governance` değişir; diğer bütün yerel kaynaklar (stok, kaynaklar, borç) aynı kalır ve kayıttan döner.
+- INT-04: her hafta duraklatılan, ortada kaydedilip yüklenen 5 yıllık koşu kesintisiz koşuyla bayt bayt aynı; aynı olay kararı ikinci kez uygulanamaz.
+- INT-05: `Definitions.Validate` artık başlangıç/bitiş yılı, hukuk sistemi (`Jurisdictions`), lonca zümresi, yinelenen rota, rota mallarını ve yıllarını, gemi rotasını reddediyor; hata mesajı geçersiz kimliği adlandırıyor. Sekiz başlangıç da doğrulamadan geçiyor.
+- INT-10: `PromptTests` her siyasi kararın komutunu ve engelini sim ile eşleştiriyor (100 yıl).
+- INT-11: hedef ödülü bir kez verilir (`AGoalPaysOnce`).
+- INT-12: dönem sonu ve azilde borç ve süreli kredi silinmez; serbest oyunda kredi süresini doldurur. Açık karar devri `TermEndTests`'te.
+- INT-16: temiz worktree'den Sim.Cli ve Godot derlemesi, proxy kapalı `--smoke-test` PASS. Oyun ağ çağrısı yapmıyor.
+- Test: IntegrationValidationTests (9).
+
+## INT-20/21, 27..30 Avrupa ve Asya başlangıçları (2026-12-22)
+- Yeni `src/Sim/Integration/CityVentures.cs`, komut `venture` (Target = tür, Value = miktar, Choice = seçenek). Her yabancı şehrin kendi işi ekonominin kendi hesaplayıcısıyla kapanır:
+  - Venedik `voyage` (500–2500, partnership/credit, 26 hafta, ECO-37 `VeniceVoyage`). Üst sınır ECO-37 kredi limiti.
+  - Amsterdam `clearing` (1000–20000, bank/direct, anında, ECO-38 `AmsterdamClearing`).
+  - İsfahan `silk` (5–60 top, 8 hafta, ECO-39 `IsfahanSilk.Source`; kuraklık yıl%7, yol kesintisi yıl%11 oyun varsayımı).
+  - Surat `weaving` (10–100 top, ECO-40 `SuratContract`; avans peşin, muson bekleyişi, %10 iptal).
+  - Aynı anda tek iş, 13 hafta ara; rastgelelik ayrı `Fate` ile, ana zar akışına dokunmaz. Kayda girer (`SimState.Ventures`).
+- İsfahan rotaları: İzmir'in İskenderiye–Kahire üzerinden giden Hint/Çin rotaları kara yoluna çevrildi (Kandahar, Buhara), Afrika çıkarıldı, Tebriz–İzmir ipek ve halı kervanı eklendi (`tools/make_cities.py`). Fiyatlar oyun varsayımı. Önceden İsfahan hiç ticaret yapmıyordu.
+- Arayüz: iş hazırken defterde "The city's own business is ready" satırı ve seçenek kartı (3 miktar × seçenek).
+- Kabul: ForeignStartTests (11): yeni oyun, kendi pazarına rota yok, başka şehrin işi reddedilir, iş ortasında kayıt dönüşü aynı sonuç, formüller ekonomi hesaplayıcılarıyla aynı, İsfahan deniz limanı olmadan ticaret yapar, caretaker + kararlar + işlerle dört şehir de 1700'e ulaşır.
+- Açık: yabancı hazineler hâlâ çok yüksek (ECO-43/QA-12). Yabancı şehirlerin 3B sahnesi ve portreleri yok.
+- Önerilen pano durumu: INT-03, 04, 05, 10, 11, 12, 16, 20, 21, 27, 28, 29, 30 Dalda (integration/claude).
+- Test: tam paket 817/817.

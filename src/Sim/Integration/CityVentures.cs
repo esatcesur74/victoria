@@ -1,0 +1,131 @@
+using Sim.Core;
+using Sim.Economy;
+
+namespace Sim.Integration;
+
+// INT-27..30: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40). One venture at a time; the treasury carries every flow. Sizes,
+// odds and sale prices are game-balance assumptions, not historical figures.
+public sealed class Venture
+{
+    public string Kind { get; set; } = "";
+    public string Choice { get; set; } = "";
+    public long Size { get; set; }
+    public int Started { get; set; }
+    public int Due { get; set; }
+}
+
+public sealed class CityVentures
+{
+    public sealed record Kind(string Id, string City, string Title, long Min, long Max, string[] Choices, int Weeks);
+
+    public static readonly Kind[] Kinds =
+    [
+        new("voyage", "venice_1600", "Levant seferi", 500, 2500, ["partnership", "credit"], 26),   // 2500: ECO-37 credit limit
+        new("clearing", "amsterdam_1600", "Poliçe takası", 1000, 20000, ["bank", "direct"], 0),
+        new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
+        new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
+    ];
+
+    public const double VoyageReturn = 1.3, VoyageLossChance = .125, VoyageSalvage = .25;
+    public const double ClearingIncoming = 1.1;
+    public const long SilkSale = 60;
+    public const double WeavingCancelChance = .1;
+    public const int Cooldown = 13;
+
+    public Venture? Active { get; set; }
+    public int NextWeek { get; set; }
+    public int Done { get; set; }
+    public long Net { get; set; }
+    public SimRandom Fate { get; set; } = new(7);
+    public bool Seeded { get; set; }
+
+    public static Kind? For(SimState s) => Kinds.FirstOrDefault(k => k.City == s.CityId);
+
+    public string? Blocker(SimState s, string kind, long size, string choice)
+    {
+        if (s.GameOver) return "Dönem kapandı.";
+        if (For(s) is not { } k || k.Id != kind) return "Bu şehirde böyle bir iş yok.";
+        if (!k.Choices.Contains(choice)) return "Geçersiz seçenek.";
+        if (size < k.Min || size > k.Max) return $"Miktar {k.Min}–{k.Max} olmalı.";
+        if (Active != null) return "Önce süren iş kapanmalı.";
+        if (s.Week < NextWeek) return $"Yeni iş {NextWeek - s.Week} hafta sonra açılır.";
+        return s.Treasury < Upfront(s, k, size, choice) ? "Hazine yetersiz." : null;
+    }
+
+    // Cash the city must have on the day it signs.
+    private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
+    {
+        "voyage" => size,
+        "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
+        "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
+        _ => SuratContract.Settle((int)size, s.WeekOfYear, 0, false).WorkshopCost,
+    };
+
+    private static long Incoming(long outgoing) => (long)Math.Round(outgoing * ClearingIncoming);
+    private static bool Drought(SimState s) => s.Year % 7 == 0;
+    private static bool Interrupted(SimState s) => s.Year % 11 == 0;
+
+    public void Start(SimState s, string kind, long size, string choice)
+    {
+        if (Blocker(s, kind, size, choice) is { } reason) throw new InvalidOperationException(reason);
+        if (!Seeded) { Fate = new(s.Random.State ^ 0x0a7e_51c3UL); Seeded = true; }   // never draws from s.Random
+        var k = For(s)!;
+        switch (kind)
+        {
+            case "voyage":
+                s.Treasury -= size;
+                break;
+            case "clearing":
+                var q = AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank");
+                Book(s, q.EndCash - s.Treasury, kind);
+                NextWeek = s.Week + Cooldown;
+                return;
+            case "silk":
+                s.Treasury -= IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total;
+                break;
+            case "weaving":
+                var c = SuratContract.Settle((int)size, s.WeekOfYear, 0, false);
+                s.Treasury += c.Advance - c.WorkshopCost;
+                Active = new() { Kind = kind, Choice = choice, Size = size, Started = s.Week, Due = s.Week + 1 + c.Wait + 4 };
+                s.Notify($"{s.Defs.City.Name} · {k.Title}: {c.Advance} akçe avans alındı.");
+                return;
+        }
+        Active = new() { Kind = kind, Choice = choice, Size = size, Started = s.Week, Due = s.Week + k.Weeks };
+        s.Notify($"{s.Defs.City.Name} · {k.Title} başladı ({size}).");
+    }
+
+    public void Step(SimState s)
+    {
+        if (Active is not { } v || s.Week < v.Due) return;
+        Active = null;
+        NextWeek = s.Week + Cooldown;
+        switch (v.Kind)
+        {
+            case "voyage":
+                var lost = Fate.NextDouble() < VoyageLossChance;
+                var sale = (long)Math.Round(v.Size * (lost ? VoyageSalvage : VoyageReturn));
+                var r = VeniceVoyage.Settle(v.Size, sale, v.Choice == "partnership");
+                Book(s, v.Size + r.OperatorNet, v.Kind, v.Size);
+                break;
+            case "silk":
+                var cost = IsfahanSilk.Source((int)v.Size, Drought(s), Interrupted(s));
+                Book(s, cost.Delivered * SilkSale, v.Kind, cost.Total);
+                break;
+            case "weaving":
+                var cancelled = Fate.NextDouble() < WeavingCancelChance;
+                var c = SuratContract.Settle((int)v.Size, (v.Started) % 52, 0, cancelled);
+                Book(s, c.FinalPayment - c.Refund - c.FinanceCost - c.Freight, v.Kind, c.WorkshopCost - c.Advance);
+                break;
+        }
+    }
+
+    // `paid` is what the city already put in at the start, so Net shows the whole venture.
+    private void Book(SimState s, long amount, string kind, long paid = 0)
+    {
+        s.Treasury += amount;
+        Done++;
+        Net += amount - paid;
+        s.Notify($"{s.Defs.City.Name} · {Kinds.First(k => k.Id == kind).Title} kapandı: {amount - paid:+#;-#;0} akçe.");
+    }
+}

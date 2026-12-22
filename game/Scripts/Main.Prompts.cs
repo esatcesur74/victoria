@@ -56,6 +56,9 @@ public partial class Main
             case "petition":
                 var kind = parts[2] == "bread" ? "Bread is short in the district." : "People are losing their work.";
                 return ("A neighbourhood petition", $"{Petitions.Place(parts[1])}: {kind} Promise relief, or dismiss it.", ["Promise relief", "Dismiss"]);
+            case "venture":
+                return (VentureNames.GetValueOrDefault(parts[1], parts[1]), VentureTexts.GetValueOrDefault(parts[1], ""),
+                    [.. p.Options.Select(o => VentureLabel(parts[1], o))]);
             case "centre":
                 return ("Complaint to Istanbul", $"Two districts took their complaint to the Porte. Settling costs {Petitions.SettleCost} akçe.", ["Settle"]);
             default:
@@ -77,7 +80,7 @@ public partial class Main
         card.Add(Ui.Text(title, "AB", 28, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 36, 640, 38);
         card.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(360, 82), 140, 8, .7f, 10) }).At(0, 0, 720, 100);
         var weeks = Math.Max(0, p.Deadline - state.Week);
-        card.Add(Ui.Text(weeks > 0 ? $"{weeks} weeks to decide" : "Decide this week", "AI", 14, weeks <= 2 ? Ui.Red : Ui.Dim, .85f,
+        if (!p.Key.StartsWith("venture:")) card.Add(Ui.Text(weeks > 0 ? $"{weeks} weeks to decide" : "Decide this week", "AI", 14, weeks <= 2 ? Ui.Red : Ui.Dim, .85f,
             HorizontalAlignment.Center)).At(40, 92, 640, 19);
         var body = Ui.Text(text, "AR", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -116,10 +119,42 @@ public partial class Main
         sheet.At(0, 0, 720, height);
     }
 
+    private static readonly Dictionary<string, string> VentureNames = new()
+    {
+        ["voyage"] = "A Levant voyage", ["clearing"] = "Clear bills at the Exchange Bank",
+        ["silk"] = "Order a silk caravan", ["weaving"] = "Advance money to the weavers",
+    };
+    private static readonly Dictionary<string, string> VentureTexts = new()
+    {
+        ["voyage"] = "Fit out a galley for the Levant. It returns in half a year; one in eight is lost. A partner shares a third of the profit and all of a loss; a lender takes a fixed fee.",
+        ["clearing"] = "Settle the city's bills against a merchant's incoming payment. Through the bank only the difference moves and the fee is a quarter as large.",
+        ["silk"] = "Buy silk at home or from Gilan, weave it and send it west. The caravan sells after eight weeks; drought and broken roads raise the cost.",
+        ["weaving"] = "European factors pay a quarter in advance for cloth. Ships do not sail in the monsoon; a cancelled order returns the advance.",
+    };
+    private static string VentureLabel(string kind, Sim.Politics.PromptOption o)
+    {
+        var c = o.Commands[0];
+        var unit = kind switch { "silk" or "weaving" => " bolts", _ => " akçe" };
+        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", _ => "" };
+        return $"{c.Value:N0}{unit}{how}";
+    }
+
+    /// The city's own business (INT-27..30) as a card of options, when one can be signed.
+    private Prompt? VenturePrompt()
+    {
+        if (Sim.Integration.CityVentures.For(state) is not { } k || state.Ventures.Active != null) return null;
+        var sizes = new[] { k.Min, (k.Min + k.Max) / 2, k.Max };
+        var options = k.Choices.SelectMany(choice => sizes.Select(size =>
+            new PromptOption("", [new("venture", k.Id, size, choice)], state.Ventures.Blocker(state, k.Id, size, choice)))).ToArray();
+        return options.Any(o => o.Blocker == null) ? new($"venture:{k.Id}", "", "", state.Week + 13, options) : null;
+    }
+
     /// The ledger line for waiting decisions: the nearest deadline first.
     private (string Title, string Text, string Meta, bool Urgent, double Progress, Action Click)? PromptEntry()
     {
         var list = PendingPrompts();
+        if (list.Count == 0 && VenturePrompt() is { } venture)
+            return (Words(venture).Title, "The city's own business is ready", "OPEN", false, -1, () => ShowPrompt(venture));
         if (list.Count == 0) return null;
         var first = list[0];
         var weeks = Math.Max(0, first.Deadline - state.Week);

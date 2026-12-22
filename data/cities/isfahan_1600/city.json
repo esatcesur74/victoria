@@ -192,29 +192,29 @@
       "indirect": true,
       "capacity": 10,
       "freight": 0.08,
-      "corsair_risk": 0.05,
+      "corsair_risk": 0.02,
       "prices": {
         "broadcloth": 50,
         "coffee": 27.5,
-        "hint_cloth": 22.400000000000002,
-        "indigo": 17.6,
-        "spices": 24
+        "carpet": 63,
+        "hint_cloth": 21,
+        "indigo": 16,
+        "spices": 22
       },
       "export_goods": [
         "broadcloth",
-        "coffee"
+        "carpet"
       ],
       "import_goods": [
         "hint_cloth",
         "indigo",
         "spices"
       ],
-      "delay_weeks": 12,
+      "delay_weeks": 10,
       "intermediaries": [
-        "alexandria",
-        "cairo"
+        "kandahar"
       ],
-      "markup": 0.15,
+      "markup": 0.05,
       "opens_year": 1600
     },
     {
@@ -226,7 +226,7 @@
       "indirect": true,
       "capacity": 10,
       "freight": 0.08,
-      "corsair_risk": 0.05,
+      "corsair_risk": 0.02,
       "prices": {
         "porcelain": 48
       },
@@ -234,46 +234,42 @@
       "import_goods": [
         "porcelain"
       ],
-      "delay_weeks": 24,
+      "delay_weeks": 20,
       "intermediaries": [
-        "persia",
-        "india"
+        "bukhara"
       ],
-      "markup": 0.25,
+      "markup": 0.1,
       "opens_year": 1600
     },
     {
-      "id": "sub_saharan",
-      "name": "Sahra ötesi Afrika",
-      "owner_id": "rum_merchant",
-      "millet": "muslim",
+      "id": "izmir",
+      "name": "Tebriz ve İzmir kervanı",
+      "owner_id": "armenian",
+      "millet": "ermeni",
       "sea": false,
-      "indirect": true,
-      "capacity": 10,
+      "indirect": false,
+      "capacity": 30,
       "freight": 0.08,
-      "corsair_risk": 0.05,
+      "corsair_risk": 0.02,
       "prices": {
-        "cloth": 375,
-        "copperware": 31.25,
-        "glass": 43.75,
-        "gold": 80,
-        "ivory": 44
+        "carpet": 66,
+        "silk_cloth": 58,
+        "broadcloth": 30,
+        "glass": 26,
+        "paper": 11
       },
       "export_goods": [
-        "cloth",
-        "copperware",
-        "glass"
+        "carpet",
+        "silk_cloth"
       ],
       "import_goods": [
-        "gold",
-        "ivory"
+        "broadcloth",
+        "glass",
+        "paper"
       ],
-      "delay_weeks": 20,
-      "intermediaries": [
-        "alexandria",
-        "cairo"
-      ],
-      "markup": 0.2,
+      "delay_weeks": 6,
+      "intermediaries": [],
+      "markup": 0.0,
       "opens_year": 1600
     }
   ],

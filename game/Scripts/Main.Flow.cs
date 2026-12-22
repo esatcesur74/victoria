@@ -156,6 +156,9 @@ public partial class Main
             var izmir = state;
             Adopt(SimState.Create(DefsFor("venice_1600")));
             await Shot("5-hud-venice", 30);
+            ShowPrompt(VenturePrompt()!);
+            await Shot("7-venture-venice");
+            ClosePrompt();
             Adopt(izmir);
             ShowMap(true);
             map.CallDeferred(Control.MethodName._GuiInput, new InputEventMouseMotion { Position = new(700, 470) });

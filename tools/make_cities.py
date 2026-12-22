@@ -59,6 +59,27 @@ SPECS = {
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
 
+def caravan(id, name, owner, millet, capacity, delay, prices, exports, imports, via=(), markup=0.0):
+    return {"id": id, "name": name, "owner_id": owner, "millet": millet, "sea": False, "indirect": bool(via),
+            "capacity": capacity, "freight": 0.08, "corsair_risk": 0.02, "prices": prices, "export_goods": exports,
+            "import_goods": imports, "delay_weeks": delay, "intermediaries": list(via), "markup": markup, "opens_year": 1600}
+
+def isfahan_routes(inherited):
+    """INT-29: Isfahan trades by caravan without a sea port. İzmir's Indian and Chinese routes ran
+    through Alexandria and Cairo; from Isfahan they go overland (Kandahar, Bukhara), Africa is dropped,
+    and the westward silk road to Tabriz and İzmir is added. Prices are scenario assumptions."""
+    keep = {r["id"]: r for r in inherited}
+    india = keep["india"]
+    india.update(intermediaries=["kandahar"], markup=0.05, delay_weeks=10, corsair_risk=0.02,
+                 prices={"broadcloth": 50, "coffee": 27.5, "carpet": 63, "hint_cloth": 21, "indigo": 16, "spices": 22},
+                 export_goods=["broadcloth", "carpet"])
+    china = keep["china"]
+    china.update(intermediaries=["bukhara"], markup=0.1, delay_weeks=20, corsair_risk=0.02)
+    west = caravan("izmir", "Tebriz ve İzmir kervanı", "armenian", "ermeni", 30, 6,
+                   {"carpet": 66, "silk_cloth": 58, "broadcloth": 30, "glass": 26, "paper": 11},
+                   ["carpet", "silk_cloth"], ["broadcloth", "glass", "paper"])
+    return [india, china, west]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -76,6 +97,8 @@ def build(cid, spec):
         r["millet"] = millets.get(r["millet"], r["millet"])
         if cid == "venice_1600" and r["id"] == "istanbul":
             r["closed_from"], r["closed_through"] = 1645, 1669   # Cretan War, from the Venetian side
+    if cid == "isfahan_1600":
+        routes = isfahan_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

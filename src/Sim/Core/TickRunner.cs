@@ -51,6 +51,7 @@ public sealed class StatisticsSystem : ISimSystem
         book.Measure(s, "cities", () => { foreach (var (id, city) in s.Cities) city.Step(s, id == "istanbul" ? s.IstanbulWheatShortfall : 0); });
         book.Measure(s, "fairs", () => { s.Fairs.Deliver(s); s.Fairs.Dispatch(s); s.Fairs.Close(s); });
         book.Measure(s, "council", () => s.Council.Settle(s));
+        book.Measure(s, "ventures", () => s.Ventures.Step(s));
         book.Measure(s, "network", () => { s.Network.Supply(s); s.Network.Migrate(s); });
         book.Measure(s, "governance", () => new GovernanceSystem().Step(s));
         book.Measure(s, "milling", () => s.Milling.EndWeek(s));
