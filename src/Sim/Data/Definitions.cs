@@ -116,6 +116,8 @@ public sealed class CityDef
     // INT-02/26: the route id that stands for this city's own market (e.g. "venice" for a
     // Venetian start). Empty for İzmir, whose market is not a route. A city never trades with itself.
     public string Market { get; set; } = "";
+    // INT-17/26: the estate that plays the guilds' part (training, workshop permits).
+    public string Guild { get; set; } = "loncalar";
     public Dictionary<string, RegionalSource> RegionalSources { get; set; } = [];
     public double AnnualInflation { get; set; } = .015;
     public List<Core.Pop> Pops { get; set; } = [];
@@ -177,12 +179,17 @@ public sealed class Definitions
         var events = new List<Events.EventDef>();
         foreach (var file in Directory.GetFiles(Path.Combine(root, "events"), "*.json").Order(StringComparer.Ordinal))
             events.Add(Read<Events.EventDef>(root, Path.GetRelativePath(root, file)));
-        d.Events = Index(events, e => e.Id);
-        d.Rules = Index(Directory.GetFiles(Path.Combine(root,"rules",d.City.Jurisdiction),"*.json").Order(StringComparer.Ordinal).Select(f=>Read<Politics.RuleDef>(root,Path.GetRelativePath(root,f))),r=>r.Id);
+        // INT-09: a city loads only its own events, so İzmir's earthquake never strikes Venice.
+        d.Events = Index(events.Where(e => d.City.Events.Contains(e.Id)), e => e.Id);
+        d.Rules = Index((Directory.Exists(Path.Combine(root,"rules",d.City.Jurisdiction)) ? Directory.GetFiles(Path.Combine(root,"rules",d.City.Jurisdiction),"*.json") : []).Order(StringComparer.Ordinal).Select(f=>Read<Politics.RuleDef>(root,Path.GetRelativePath(root,f))),r=>r.Id);
         d.Goals = Index(Directory.GetFiles(Path.Combine(root,"goals"),"*.json").Order(StringComparer.Ordinal).Select(f=>Read<Politics.GoalDef>(root,Path.GetRelativePath(root,f))),g=>g.Id);
         d.Validate();
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var file in Directory.GetFiles(root, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        // INT-06: other cities' folders are not part of this game's content, so adding a start
+        // never invalidates saves of another city.
+        var own = Path.Combine("cities", city) + Path.DirectorySeparatorChar;
+        foreach (var file in Directory.GetFiles(root, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
+                     .Where(f => Path.GetRelativePath(root, f) is var rel && (!rel.StartsWith("cities" + Path.DirectorySeparatorChar) || rel.StartsWith(own))))
         {
             hash.AppendData(System.Text.Encoding.UTF8.GetBytes(Path.GetRelativePath(root, file).Replace('\\', '/')));
             hash.AppendData(File.ReadAllBytes(file));

@@ -222,7 +222,7 @@ public static class CommandHandler
                 if (cost > s.Treasury) throw new InvalidOperationException("Hazine yetersiz.");
                 s.AddTreasury(-cost); Construct(s, c.Target, "state", c.Choice, 0); break;
             case "method":
-                if (s.Estates["loncalar"].Satisfaction < 50) throw new InvalidOperationException("Lonca memnuniyeti en az 50 olmalı.");
+                if (s.Guild.Satisfaction < 50) throw new InvalidOperationException("Lonca memnuniyeti en az 50 olmalı.");
                 var b = s.Buildings.First(b => b.Id == c.Target);
                 var method = s.Defs.Methods[c.Choice];
                 if (!s.Defs.Buildings[b.DefId].ProductionMethods.Contains(c.Choice)) throw new InvalidOperationException("Geçersiz üretim yöntemi.");

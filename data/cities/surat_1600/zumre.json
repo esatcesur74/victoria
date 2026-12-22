@@ -1,0 +1,79 @@
+[
+  {
+    "id": "liman",
+    "name": "Mütesellim ve liman görevlileri",
+    "institutional_power": 1800,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.12
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "tuccar",
+    "name": "Banya ve Bohra tüccarları",
+    "institutional_power": 1400,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "sarraf",
+    "name": "Sarraflar",
+    "institutional_power": 900,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "fabrikalar",
+    "name": "Avrupa fabrikaları",
+    "institutional_power": 700,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "dokumaci",
+    "name": "Dokumacılar",
+    "institutional_power": 600,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

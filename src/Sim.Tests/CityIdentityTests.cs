@@ -16,6 +16,7 @@ public class CityIdentityTests
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             File.Copy(file, target);
         }
+        if (Directory.Exists(Path.Combine(dst, "cities", city))) Directory.Delete(Path.Combine(dst, "cities", city), true);
         Directory.Move(Path.Combine(dst, "cities", "izmir_1600"), Path.Combine(dst, "cities", city));
         var json = Path.Combine(dst, "cities", city, "city.json");
         File.WriteAllText(json, File.ReadAllText(json).Replace("\"izmir_1600\"", $"\"{city}\""));

@@ -15,7 +15,7 @@ public static class Textiles
             return "Yeni eğitim açılamıyor.";
         if (!s.Buildings.Any(b => b.DefId == kind && b.ConstructionWeeks == 0))
             return "Önce atölye tamamlanmalı.";
-        if (s.Estates["loncalar"].Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
+        if (s.Guild.Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
         return s.Treasury < TrainingCost ? "Hazine yetersiz." : null;
     }
 
@@ -31,7 +31,7 @@ public static class Textiles
 
     public static void ReviewTraining(SimState s)
     {
-        if (s.TextileTraining.Count == 0 || s.Estates["loncalar"].Satisfaction < 50) return;
+        if (s.TextileTraining.Count == 0 || s.Guild.Satisfaction < 50) return;
         foreach (var kind in s.TextileTraining.Keys.ToArray())
         {
             if (s.TextileTraining[kind] >= RequiredWeeks) continue;
@@ -52,7 +52,7 @@ public static class Textiles
             return new("", 0, "Bu yatırım kullanılamıyor.");
         var cost = InvestmentSystem.ConstructionCost(s, def) + PartnerCapital;
         if (s.Buildings.Any(b => b.DefId == kind)) return new("", cost, "Bu atölye zaten mevcut.");
-        if (s.Estates["loncalar"].Satisfaction < 40) return new("", cost, "Lonca memnuniyeti en az 40 olmalı.");
+        if (s.Guild.Satisfaction < 40) return new("", cost, "Lonca memnuniyeti en az 40 olmalı.");
         if (!s.Owners.Any(o => o.Id == "merchant" && Politics.TermCredit.Investable(s, o) >= PartnerCapital))
             return new("", cost, "Tüccar ortağın sermayesi yetersiz.");
         if (s.Treasury < cost) return new("", cost, "Hazine yetersiz.");

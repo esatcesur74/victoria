@@ -72,6 +72,10 @@ public sealed class SimState
     public Dictionary<string, Economy.CityEconomy> Cities { get; set; } = [];
     public Dictionary<string, MarketGood> Market { get; set; } = [];
     public Dictionary<string, Estate> Estates { get; set; } = [];
+    // INT-17/26: the city's guild estate; a neutral stand-in where the city has none.
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Estate Guild => Estates.TryGetValue(Defs?.City.Guild ?? "loncalar", out var g) ? g
+        : Estates.TryGetValue("loncalar", out var l) ? l : new() { Id = "loncalar", Satisfaction = 50 };
     public List<Modifier> Modifiers { get; set; } = [];
     public List<Investment> Applications { get; set; } = [];
     public List<TaxFarm> TaxFarms { get; set; } = [];

@@ -28,7 +28,7 @@ public static class WorkforceTransitions
                 "kalfa_cirak" => ["esnaf_ustasi"],
                 _ => []
             };
-            var eligible = options.Where(job => job is not ("kalfa_cirak" or "esnaf_ustasi") || s.Estates["loncalar"].Satisfaction >= (s.Enforcement.GetValueOrDefault("lonca_izni") == "strict" ? 55 : 45))
+            var eligible = options.Where(job => job is not ("kalfa_cirak" or "esnaf_ustasi") || s.Guild.Satisfaction >= (s.Enforcement.GetValueOrDefault("lonca_izni") == "strict" ? 55 : 45))
                 .Select(job => (Job: job, Vacancy: demand.GetValueOrDefault(job) - s.Pops.Where(x => x.Profession == job).Sum(x => x.Workers)))
                 .Where(x => x.Vacancy >= 1)
                 .OrderByDescending(x => x.Vacancy).ThenBy(x => x.Job, StringComparer.Ordinal).ToArray();

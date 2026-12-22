@@ -1,0 +1,83 @@
+[
+  {
+    "id": "saray",
+    "name": "Saray ve gulamlar",
+    "institutional_power": 2200,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "kizilbas",
+    "name": "Kızılbaş emirleri",
+    "institutional_power": 1400,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.1
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "sii_ulema",
+    "name": "Şii ulema",
+    "institutional_power": 1200,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "esnaf",
+    "name": "Esnaf",
+    "institutional_power": 700,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "kervan",
+    "name": "Culfa ve kervan tüccarları",
+    "institutional_power": 1000,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]
