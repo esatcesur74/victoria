@@ -146,6 +146,7 @@ public sealed class SimState
     public Politics.Endowments Schools { get; set; } = new();
     public Politics.CityLeague League { get; set; } = new();
     public Politics.ForeignQuarters Quarters { get; set; } = new();
+    public Politics.CounterIntel Intel { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Integration.BankPanic Panic { get; set; } = new();
     public Integration.WarDebt WarDebt { get; set; } = new();

@@ -146,6 +146,7 @@ public static class CommandHandler
             case "endow": s.Schools.Act(s, c.Choice); break;
             case "league": s.League.Act(s, c.Choice); break;
             case "quarter": s.Quarters.Act(s, c.Choice); break;
+            case "intel": s.Intel.Act(s, c.Choice); break;
             case "plot": s.Plots.Answer(s, c.Choice); break;
             case "bribe": s.Bribes.Answer(s, c.Choice); break;
             case "family": s.Household.Act(s, c.Target, c.Choice, (long)c.Value); break;

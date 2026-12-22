@@ -31,6 +31,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Schools.Step(s);
         s.League.Step(s);
         s.Quarters.Step(s);
+        s.Intel.Step(s);
         s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);

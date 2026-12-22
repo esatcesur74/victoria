@@ -42,6 +42,14 @@ public static class Prompts
                 [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
                  One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
         }
+        if (s.Intel.Pending(s))
+        {
+            var ci = s.Intel; var lk = ci.Active!;
+            var found = lk.Finding != "" ? $" Soruşturma {CounterIntel.Name(lk.Finding)} diyor." : lk.FindingAt > 0 ? " Soruşturma sürüyor." : "";
+            list.Add(new($"intel:{lk.Id}", "Bilgi sızıntısı", "Ajanlarımızın işleri rakiplere sızıyor." + found, lk.Until,
+                [One($"Soruştur ({CounterIntel.InvestigateCost} akçe, {CounterIntel.InvestigateWeeks} hafta)", new("intel", Choice: "investigate"), ci.Blocker(s, "investigate")),
+                 .. CounterIntel.Suspects.Select(x => One($"{CounterIntel.Name(x)} suçla" + (x != CounterIntel.Local ? $" (yanlışsa duruş −{CounterIntel.WrongStanding})" : ""), new("intel", Choice: $"accuse:{x}"), ci.Blocker(s, $"accuse:{x}")))]));
+        }
         if (s.Law.Pending(s))
         {
             var lc = s.Law; var cs = lc.Open!; var bench = LawCourts.Of(s);

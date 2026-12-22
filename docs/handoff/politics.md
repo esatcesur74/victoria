@@ -584,3 +584,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Tarihsel çerçeve: ahidnamelerle konsolos yargısı (İzmir Frenk mahallesi), Venedik Fondaco dei Turchi, Amsterdam'daki ulus evleri, Surat fabrikaları. Etkiler oyun varsayımıdır.
 - Testler: ForeignQuarterTests (3).
 - Sırada POL-77.
+
+## POL-77 Karşı istihbarat (2026-12-22)
+- `src/Sim/Politics/CounterIntel.cs` (`s.Intel`), komut `intel` (`investigate`, `accuse:<venice|amsterdam|london|yerel>`), kart `intel:<id>`.
+- Vali ajan tutuyorsa (POL-25) her 26 haftada %15 + ajan başına %5 ihtimalle sızıntı başlar. Kaynak üç yabancı temsilciden biri ya da yerel bir kâtiptir. Sızıntı sürdükçe ticaret ×0,98 (`leak` değiştiricisi); 52 haftada kendiliğinden biter.
+- Soruşturma 300 akçe, 6 hafta sürer, bir kez yapılır. %70 doğru sonuç verir, tercüman tutulmuşsa %80.
+- Doğru suçlama sızıntıyı bitirir: itibar +2, o ulusun duruşu −3. Yanlış suçlama: itibar −2, yabancıysa duruş −10, sızıntı sürer. Aynı taraf iki kez suçlanamaz.
+- Kartın yanıtsız kalması para oynatmaz. Tarihsel çerçeve: balyosun muhbirleri, iki tarafa çalışan tercümanlar, İzmir konsoloslarının muhabirleri. Sayılar oyun varsayımı.
+- Testler: CounterIntelTests (3).
+- Sırada POL-78.
