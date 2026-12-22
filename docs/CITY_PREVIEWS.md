@@ -24,3 +24,10 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - [Doku, model ve gökyüzü kaynakları](../game/Art/City/SOURCES.md). Yapıların ölçüsü, konumu ve sayısı yorumdur, ölçülü bir rekonstrüksiyon değildir.
 - Işık yarı pozlamada hesaplanır, atmosphere.gdshader AgX eğrisiyle geri açar. Yeni malzemelerde renkler gerçek yüzey rengi olarak verilmelidir.
 - Godot .NET ile `--path game -- --regional-preview` dört şehri sırayla yükler ve İzmir'e dönüşü kontrol eder. Grafik modunda önceden oluşturulmuş `.tools` klasörüne her şehir için PNG yazar. `--city-preview` ve `--smoke-test` İzmir seçimini ve simülasyonu doğrular.
+
+## Liman, su ve sık doku
+
+- `Port.Mole.cs` İzmir'in taş liman yapılarını kurar: gümrük platformu ve gümrük binası, iki mendirek, küçük deniz kalesi, dalgakıran ve feneri. Planın ölçüleri ve binaların görünüşü oyun varsayımıdır; 1600 yılı limanının ölçülmüş çizimi değildir. `decks` listesindeki güverteler `Surface` ve `DryLand` tarafından bilinir, bu yüzden insan, yük ve fener üzerlerine normal yolla konur. Liman kendi rastgele dizisini kullanır, sokak düzenini değiştirmez.
+- `Port.Light.cs` içindeki `Shoals` sudaki duvar, kazık ve güvertelere uzaklığı `works` dokusuna yazar. `gulf.gdshader` köpüğü ve duvar gölgesini bütün şehirlerde buradan alır.
+- Kaleye çıkan yol ve rıhtım boyu `Allee` ile çınar dizilidir. Mahalleler büyütüldü ve dört yeni mahalle eklendi.
+- `--city-tour` listesinde `harbour` ve `limit` durakları vardır, dördüncü bölüm olarak `;night` gece görüntüsü verir. Kare süresi hep `top` durağında ölçülür. Tek başına ölçüm: İzmir 6,5 ms (önce 6,2), Surat 5,9 ms, Venedik 4,6 ms, RTX 4060 Ti, 1600×960.

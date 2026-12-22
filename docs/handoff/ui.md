@@ -32,6 +32,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Vali katmanlardan kurulur (`UI/GovernorFigure.cs`): tek gövde, on baş, dört kumaş rengi; yaş saçı ve sakalı ağartır. Katmanlar `tools/characters/governor_layers.py` ile eldeki render'lardan kesilir. Bütün seçimler `user://governor.cfg` içine yazılır ve geri okunur.
 - Şehir geometrisi ve ağaçlar bloklara bölündü (`CityMesh.Finish`, `Port.Nature.cs`), kamera ve gölge haritası yalnız gördüğünü çizer. Tek sahne, 1600×960, RTX 4060 Ti: kare 4,1 ile 6,2 ms; üçgen İzmir 5,3, İsfahan 4,8, Surat 2,7, Amsterdam 2,1, Venedik 1,7 milyon.
 
+- Menü sayfaları ileri giderken sola, geri dönerken sağa kayar (`Motion.Turn`, `back`); yeni sayfanın parçaları sırayla gelir, valinin resmi öbür yandan girer (`figure` meta işareti).
+
 ## Şehir grafikleri (feature/city-graphics)
 - `feature/ui` üzerinden açıldı. Beş şehrin 3D sahnesi baştan kuruldu, yalnız görünüm değişti; `src/Sim` ve kayıt biçimi aynı.
 - Ayrıntı ve dosya listesi: [şehir önizlemeleri](../CITY_PREVIEWS.md). Alt şeritteki şehir adları İngilizce oldu.
