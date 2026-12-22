@@ -69,6 +69,18 @@ public class SaveReliabilityTests
     }
 
     [Fact]
+    public void TheSavesCityIsKnownBeforeLoading()
+    {
+        var (_, path) = Saved(1);
+        Assert.Equal("izmir_1600", SaveGame.CityOf(path));
+        var root = System.IO.Path.Combine(AppContext.BaseDirectory, "data");
+        var venice = SimState.Create(Definitions.Load(root, "venice_1600"), 3);
+        SaveGame.Write(venice, path);
+        Assert.Equal("venice_1600", SaveGame.CityOf(path));
+        Assert.Equal("venice_1600", SaveGame.Read(Definitions.Load(root, SaveGame.CityOf(path)), path).CityId);
+    }
+
+    [Fact]
     public void IronModeSurvivesSaveAndLoad()
     {
         var (s, path) = Saved(0);

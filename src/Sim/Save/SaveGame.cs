@@ -19,6 +19,18 @@ public static class SaveGame
 
     public static string Backup(string path) => Path.GetFullPath(path) + ".bak";
 
+    // INT-24: the city a save belongs to, read before its definitions are loaded. A save from
+    // before city choice carries no id and is Izmir.
+    public static string CityOf(string path)
+    {
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        foreach (var top in doc.RootElement.EnumerateObject())
+            if (top.Name.Equals("state", StringComparison.OrdinalIgnoreCase) && top.Value.ValueKind == JsonValueKind.Object)
+                foreach (var p in top.Value.EnumerateObject())
+                    if (p.Name is "city_id" or "cityId" or "CityId" && p.Value.ValueKind == JsonValueKind.String) return p.Value.GetString()!;
+        return "izmir_1600";
+    }
+
     // INT-07: reads the save; if it is missing, half written or corrupt, falls back to the
     // previous save. Content from another city or catalogue is never silently replaced.
     public static SimState ReadOrBackup(Definitions defs, string path, out bool fromBackup)

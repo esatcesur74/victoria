@@ -44,3 +44,14 @@ Kullanıcı: "ekonomi ve politik dallar şimdilik bitti, entegrasyon adımların
   - Venedik, Amsterdam, İsfahan ve Surat hazineleri çok yüksek (1,9–9,1 milyon): yerel kural, merkeze ödeme ve gider yok. ECO-43 ve QA-12'ye kalıyor.
   - İstanbul iaşe kotası İstanbul'un kendisine ve İstanbul rotası olmayan şehre uygulanmıyor.
 - Test: tam paket 793/793.
+
+## INT-23..25, 31 Arayüz birleşimi ve şehir seçimi (2026-12-22)
+- `origin/feature/ui` bu dala çakışmasız birleşti (3 commit). Grafik dalları (`feature/city-graphics`, `feature/graphics`) birleştirilmedi.
+- Yeni oyun: vali ekranında "City" satırı; sekiz başlangıç seçilebilir. Ekran seçilen şehrin taslak durumunda simülasyonun kendi `governor` komutlarını çalıştırır (köken, din, özellik, kusur, puan kuralı). Begin taslağı oyuna verir. Yer tutucu öznitelik ve 12 sahte özellik kaldırıldı; yaş kökenden gelir (sim `StartAge`).
+- Kayıt: `SaveGame.CityOf(path)` kaydın şehrini tanımlar yüklenmeden okur; yükleme `ReadOrBackup` ile yapılır. Kayıt yolu tek (`user://izmir-save.json`, eski kayıtlarla uyum için adı korundu).
+- HUD: amblem adı ve alt satırı şehre göre; zümre portre satırı şehrin kendi zümrelerinden kurulur (yabancı zümreler şimdilik en yakın İzmir portresini kullanır).
+- Siyasi kararlar: `Sim.Politics.Prompts` bekleyen her kararı (savaş, iskele krizi, olay zinciri, saray lobisi, Surat imtiyazı, dilekçe, merkeze şikâyet, halef) komutlarıyla ve engel nedeniyle tek listede verir; `Take` engelliyse hiçbir şey değiştirmez. Arayüzde defter satırı ve olay kartı tarzında karar kartı (`Main.Prompts.cs`); yeni savaş/kriz/zincir/saray/halef kartı bir kez açılıp oyunu durdurur, dilekçeler defterde bekler.
+- Vali adı boşsa `"{şehir} Valisi"` olur (eskiden sabit "İzmir Valisi").
+- Bilinen eksikler: 3B sahne her şehirde İzmir (şehir grafikleri ayrı dalda). Savaş/zincir seçenek metinleri ve engel nedenleri Türkçe veri metni olarak kalıyor (arayüz çerçevesi İngilizce).
+- Test: PromptTests (3), SaveReliabilityTests +1; tam paket 797/797. Godot derlemesi 0 hata; `--ui-tour` 13 ekran (yeni: 7-decision, 5-hud-venice).
+- Önerilen pano durumu: INT-23, INT-24, INT-25, INT-31 Dalda (integration/claude).

@@ -1,26 +1,23 @@
 using Godot;
+using Sim.Core;
 
 namespace Victoria.UI;
 
-/// The governor the player creates before the first year. Stored next to the save;
-/// the simulation on this branch does not read it yet.
+/// The look of the governor (cosmetic, kept in user://governor.cfg) and the start city.
+/// Background, faith and traits live in the simulation's own Governor.
 public static class Governor
 {
-    public static string Name = "Ahmed";
+    public static string Name = "Ahmed", City = "izmir_1600";
     public static readonly Dictionary<string, int> Picks = [];
-    public static int Age = 34, Robe;
-    public static int[] Attributes = [7, 5, 8, 3, 6];
-    public static readonly HashSet<int> Traits = [0, 1];
+    public static int Robe;
     private const string Path = "user://governor.cfg";
 
     public static void Save()
     {
         var file = new ConfigFile();
         file.SetValue("governor", "name", Name);
-        file.SetValue("governor", "age", Age);
+        file.SetValue("governor", "city", City);
         file.SetValue("governor", "robe", Robe);
-        file.SetValue("governor", "attributes", string.Join(',', Attributes));
-        file.SetValue("governor", "traits", string.Join(',', Traits));
         foreach (var (key, value) in Picks) file.SetValue("governor", key, value);
         file.Save(Path);
     }
@@ -30,23 +27,32 @@ public static class Governor
         var file = new ConfigFile();
         if (file.Load(Path) != Error.Ok) return false;
         Name = (string)file.GetValue("governor", "name", Name);
-        Age = (int)file.GetValue("governor", "age", Age);
+        City = (string)file.GetValue("governor", "city", City);
+        if (Lexicon.Cities.All(c => c.Id != City)) City = "izmir_1600";
         Robe = (int)file.GetValue("governor", "robe", Robe);
+        foreach (var key in new[] { "origin", "face", "beard", "headwear" })
+            if (file.HasSectionKey("governor", key)) Picks[key] = (int)file.GetValue("governor", key);
         return true;
     }
 }
 
-/// Character creation: identity on the left, the model in the middle, attributes and traits on the right.
+/// Character creation: identity and start city on the left, the model in the middle, career and
+/// traits on the right. Every choice runs on a draft city of the chosen start, so the rules shown
+/// are the simulation's; Begin hands that draft city to the game.
 public partial class CharacterScreen : Control
 {
-    public Action? Back, Begin;
+    public Action? Back;
+    public Action<SimState>? Begin;
+    /// A fresh, unstarted city for the given start id.
+    public Func<string, SimState> Draft = null!;
 
     private static readonly string[] Names = ["Ahmed", "Mehmed", "Mustafa", "Hasan", "Hüseyin", "Ali", "Yusuf", "Süleyman", "İbrahim", "Osman", "Murad", "Ömer"];
     private static readonly (string Key, string Label, string[] Values)[] Identity =
     [
+        ("city", "City", Lexicon.Cities.Select(c => c.Name).ToArray()),
         ("origin", "Origin", ["Anatolian Turk", "Rumelian", "Bosnian", "Albanian", "Circassian", "Arab"]),
-        ("background", "Background", ["Palace-trained (Enderun)", "Janissary officer", "Merchant family", "Ulema family", "Provincial notable"]),
-        ("faith", "Faith", ["Sunni Islam"]),
+        ("background", "Background", Sim.Politics.Governor.Backgrounds.Select(b => Lexicon.GovernorName(b.Id)).ToArray()),
+        ("faith", "Faith", Sim.Politics.Religion.Choices.Select(f => Lexicon.GovernorName(f.Id)).ToArray()),
         ("age", "Age", []),
         ("face", "Face", Enumerable.Range(1, 12).Select(i => $"Face {i} of 12").ToArray()),
         ("beard", "Beard", ["Full, trimmed", "Long", "Short", "Moustache only"]),
@@ -54,22 +60,13 @@ public partial class CharacterScreen : Control
         ("robe", "Robe", []),
     ];
     private static readonly Color[] Robes = [new("6b2024"), new("2d4a5a"), new("4a5a2d"), new("7a5a28"), new("2b2b2b")];
-    private static readonly (string Name, string Hint)[] AttributeNames =
-    [
-        ("Administration", "Tax and order"), ("Diplomacy", "Envoys and estates"), ("Commerce", "Trade and markets"),
-        ("Martial", "Guards and janissaries"), ("Learning", "Ulema and courts"),
-    ];
-    private static readonly int[] BaseAttributes = [7, 5, 8, 3, 6];
-    private static readonly (string Name, string Effect)[] TraitList =
-    [
-        ("Shrewd", "+10% customs income"), ("Pious", "Ulema +5, Merchants −3"), ("Ambitious", "Faster favour with the Porte"),
-        ("Just", "Unrest −10%"), ("Greedy", "+5% taxes, estates −2"), ("Seafarer", "+1 harbour licence"),
-        ("Patient", "Events wait a week longer"), ("Charismatic", "All estates +3"), ("Frugal", "Building costs −5%"),
-        ("Learned", "Ulema +3, faster reforms"), ("Stern", "Janissaries +5, People −3"), ("Generous", "People +5, treasury −2%"),
-    ];
+    private static readonly Sim.Politics.Trait[] Choosable = [.. Sim.Politics.Governor.Traits, .. Sim.Politics.Governor.Flaws];
 
     private Control dynamic = null!;
     private readonly RandomNumberGenerator rng = new();
+    private SimState draft = null!;
+    private string notice = "";
+    private Sim.Politics.Governor G => draft.Governor;
 
     public override void _Ready()
     {
@@ -119,22 +116,66 @@ public partial class CharacterScreen : Control
         this.Add(Ui.Text("Identity", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 136, 420, 33);
         this.Add(Ui.Text("NAME", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(80, 194, 60, 13);
         this.Add(Ui.Panel()).At(1140, 110, 420, 760);
-        this.Add(Ui.Text("Attributes", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(1140, 136, 420, 33);
+        this.Add(Ui.Text("Career", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(1140, 136, 420, 33);
         this.Add(Ui.Text("Points to spend", "AI", 15, Ui.Dim, .8f)).At(1180, 194, 160, 20);
         this.Add(Ui.Text("Traits", "AB", 20, Ui.GoldLight)).At(1180, 520, 120, 27);
-        this.Add(Ui.Text("Choose 2 of 12", "AI", 13, Ui.Dim, .7f, HorizontalAlignment.Right)).At(1380, 524, 140, 18);
+        this.Add(Ui.Text("Flaws give a point · one at most", "AI", 13, Ui.Dim, .7f, HorizontalAlignment.Right)).At(1300, 524, 220, 18);
 
         var back = this.Add(new TextItem { Text = "‹  Back", NormalFont = "AI", SelectedFont = "AI", NormalSize = 20, SelectedSize = 20,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(60, 900, 120, 27);
         back.Pressed += () => Back?.Invoke();
         var begin = this.Add(new TextItem { Text = "Begin  ›", NormalFont = "AB", SelectedFont = "AB", NormalSize = 28, SelectedSize = 28,
             NormalColor = Ui.Cream, SelectedColor = new("fff3d8"), NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(1360, 894, 180, 38);
-        begin.Pressed += () => { Governor.Save(); Begin?.Invoke(); };
+        begin.Pressed += Start;
         var random = this.Add(new TextItem { Text = "Randomize all", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
-            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(80, 738, 140, 22);
+            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(80, 812, 140, 22);
         random.Pressed += Randomize;
         dynamic = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
+        Open(Governor.City, "tuccar_ailesi", "sunni", []);
+    }
+
+    /// A new draft for the city, carrying over the choices that are still allowed there.
+    private void Open(string city, string background, string faith, IEnumerable<string> traits)
+    {
+        Governor.City = city;
+        draft = Draft(city);
+        Try("name", Governor.Name);
+        Try("background", background);
+        if (!Try("faith", faith)) Try("faith", Sim.Politics.Religion.Choices.First(f => G.Blocker(draft, "faith", f.Id) == null).Id);
+        foreach (var t in traits.OrderBy(id => Sim.Politics.Governor.Get(id).Points)) Try("add", t);
         Redraw();
+    }
+
+    private bool Try(string action, string id)
+    {
+        if (G.Blocker(draft, action, id) != null) return false;
+        CommandHandler.Execute(draft, new("governor", action, Choice: id));
+        return true;
+    }
+
+    /// The simulation's refusals are Turkish; the screen says them in English.
+    private string Refusal(string action, string id) => action switch
+    {
+        "add" when Sim.Politics.Governor.Get(id).Kind == "flaw" && G.Picks.Any(p => Sim.Politics.Governor.Get(p).Kind == "flaw") => "Only one flaw can be chosen.",
+        "add" => $"Not enough points: {G.PointsLeft} left.",
+        "remove" => "Remove a trait first: this flaw pays for it.",
+        "faith" => $"This faith may not hold office in {Lexicon.City(Governor.City).Name}. A convert may.",
+        _ => "Not allowed.",
+    };
+
+    private void Choose(string action, string id)
+    {
+        notice = Try(action, id) ? "" : Refusal(action, id);
+        Redraw();
+    }
+
+    private void Start()
+    {
+        Governor.Save();
+        Try("name", Governor.Name);
+        if (G.Blocker(draft, "confirm") != null) { notice = "Choose a background first."; Redraw(); return; }
+        CommandHandler.Execute(draft, new("governor", "confirm"));
+        Begin?.Invoke(draft);
     }
 
     private string Pick(string key, string[] values) => values[Governor.Picks.GetValueOrDefault(key) % values.Length];
@@ -142,18 +183,62 @@ public partial class CharacterScreen : Control
     private void Randomize()
     {
         Governor.Name = Names[rng.RandiRange(0, Names.Length - 1)];
-        foreach (var (key, _, values) in Identity) if (values.Length > 0) Governor.Picks[key] = rng.RandiRange(0, values.Length - 1);
-        Governor.Age = rng.RandiRange(25, 60);
+        foreach (var key in new[] { "origin", "face", "beard", "headwear" })
+            Governor.Picks[key] = rng.RandiRange(0, Identity.First(i => i.Key == key).Values.Length - 1);
         Governor.Robe = rng.RandiRange(0, Robes.Length - 1);
-        Redraw();
+        var backgrounds = Sim.Politics.Governor.Backgrounds;
+        var traits = Sim.Politics.Governor.Traits.OrderBy(_ => rng.Randi()).Take(2).Select(t => t.Id);
+        notice = "";
+        Open(Governor.City, backgrounds[rng.RandiRange(0, backgrounds.Length - 1)].Id, G.Faith, traits);
     }
+
+    private void Step(string key, int by)
+    {
+        notice = "";
+        switch (key)
+        {
+            case "city":
+                var cities = Lexicon.Cities;
+                var next = cities[(Array.FindIndex(cities, c => c.Id == Governor.City) + by + cities.Length) % cities.Length].Id;
+                Open(next, G.Background, G.Faith, [.. G.Picks]);
+                return;
+            case "background":
+                var all = Sim.Politics.Governor.Backgrounds;
+                Choose("background", all[(Array.FindIndex(all, b => b.Id == G.Background) + by + all.Length) % all.Length].Id);
+                return;
+            case "faith":
+                var faiths = Sim.Politics.Religion.Choices;
+                var at = Array.FindIndex(faiths, f => f.Id == G.Faith);
+                for (var i = 1; i <= faiths.Length; i++)
+                {
+                    var f = faiths[((at + by * i) % faiths.Length + faiths.Length) % faiths.Length];
+                    if (G.Blocker(draft, "faith", f.Id) == null) { Choose("faith", f.Id); return; }
+                }
+                notice = Refusal("faith", "");
+                Redraw();
+                return;
+            default:
+                var values = Identity.First(i => i.Key == key).Values;
+                Governor.Picks[key] = (Governor.Picks.GetValueOrDefault(key) + by + values.Length) % values.Length;
+                Redraw();
+                return;
+        }
+    }
+
+    private string Shown(string key, string[] values) => key switch
+    {
+        "city" => Lexicon.City(Governor.City).Name,
+        "background" => G.Background == "" ? "—" : Lexicon.GovernorName(G.Background),
+        "faith" => Lexicon.GovernorName(G.Faith == "" ? "sunni" : G.Faith),
+        _ => Pick(key, values),
+    };
 
     private void Redraw()
     {
         foreach (var child in dynamic.GetChildren()) child.QueueFree();
         dynamic.Add(Ui.Text(Governor.Name, "AB", 24, Ui.Cream)).At(80, 212, 300, 33);
         var reroll = dynamic.Add(new RerollButton()).At(398, 212, 28, 30);
-        reroll.Pressed += () => { Governor.Name = Names[(Array.IndexOf(Names, Governor.Name) + 1 + rng.RandiRange(0, Names.Length - 2)) % Names.Length]; Redraw(); };
+        reroll.Pressed += () => { Governor.Name = Names[(Array.IndexOf(Names, Governor.Name) + 1 + rng.RandiRange(0, Names.Length - 2)) % Names.Length]; Try("name", Governor.Name); Redraw(); };
 
         for (var i = 0; i < Identity.Length; i++)
         {
@@ -165,9 +250,9 @@ public partial class CharacterScreen : Control
             if (i < Identity.Length - 1) dynamic.Add(Ui.Fill(Ui.RuleColor.A(.15f))).At(80, y + 38, 340, 1);
             if (key == "age")
             {
-                var slider = dynamic.Add(new GoldSlider { Min = 20, Max = 70, Step = 1, Value = Governor.Age }).At(204, y - 3, 192, 30);
-                var age = dynamic.Add(Ui.Text(Governor.Age.ToString(), "FR", 14, Ui.Cream, 1, HorizontalAlignment.Right)).At(396, y + 1, 34, 17);
-                slider.Changed = v => { Governor.Age = v; age.Text = v.ToString(); };
+                // The simulation sets the starting age from the background.
+                var age = Sim.Politics.Governor.StartAge.GetValueOrDefault(G.Background, 35);
+                dynamic.Add(Ui.Text($"{age}  ·  set by background", "FR", 14, Ui.Cream, 1, HorizontalAlignment.Center)).At(226, y + 1, 188, 17);
                 continue;
             }
             if (key == "robe")
@@ -180,56 +265,51 @@ public partial class CharacterScreen : Control
                 }
                 continue;
             }
-            dynamic.Add(Ui.Text(Pick(key, values), "FR", 14, Ui.Cream, 1, HorizontalAlignment.Center)).At(226, y + 1, 188, 17);
-            void Step(int by) { Governor.Picks[key] = (Governor.Picks.GetValueOrDefault(key) + by + values.Length) % values.Length; Redraw(); }
+            dynamic.Add(Ui.Text(Shown(key, values), "FR", 14, Ui.Cream, 1, HorizontalAlignment.Center)).At(226, y + 1, 188, 17);
             var left = dynamic.Add(new TextItem { Text = "‹", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(202, y - 4, 22, 30);
             var right = dynamic.Add(new TextItem { Text = "›", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(412, y - 4, 22, 30);
-            left.Pressed += () => Step(-1);
-            right.Pressed += () => Step(1);
-            row.Pressed += () => Step(1);
+            left.Pressed += () => Step(key, -1);
+            right.Pressed += () => Step(key, 1);
+            row.Pressed += () => Step(key, 1);
         }
 
-        var spent = Governor.Attributes.Zip(BaseAttributes, (a, b) => a - b).Sum();
-        var left3 = 3 - spent;
-        dynamic.Add(Ui.Text(left3.ToString(), "AB", 22, Ui.Cream, 1, HorizontalAlignment.Right)).At(1470, 190, 50, 30);
-        for (var i = 0; i < AttributeNames.Length; i++)
+        // Career: what the chosen background and faith do, in the simulation's numbers.
+        dynamic.Add(Ui.Text(G.PointsLeft.ToString(), "AB", 22, G.PointsLeft < 0 ? Ui.Red : Ui.Cream, 1, HorizontalAlignment.Right)).At(1470, 190, 50, 30);
+        var region = Lexicon.City(Governor.City);
+        var lines = new (string Head, string Body)[]
         {
-            var index = i;
-            var y = 234 + i * 54f;
-            dynamic.Add(Ui.Text(AttributeNames[i].Name, "AB", 18, Ui.Cream)).At(1180, y, 170, 24);
-            dynamic.Add(Ui.Text(AttributeNames[i].Hint, "AI", 13, Ui.Dim, .65f)).At(1180, y + 22, 170, 18);
-            var value = Governor.Attributes[i];
-            dynamic.Add(new Ornament
-            {
-                Paint = o => { for (var k = 0; k < 10; k++) o.DrawDiamond(new(3.5f + k * 15, 3.5f), 7, k < value ? Ui.Gold : Ui.Track); }
-            }).At(1354, y + 7, 150, 8);
-            var minus = dynamic.Add(new TextItem { Text = "–", NormalSize = 18, SelectedSize = 18, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(1508, y - 3, 18, 30);
-            var plus = dynamic.Add(new TextItem { Text = "+", NormalSize = 18, SelectedSize = 18, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(1528, y - 3, 18, 30);
-            minus.Disabled = value <= 1 || value <= BaseAttributes[i] - 2;
-            plus.Disabled = value >= 10 || left3 <= 0;
-            minus.Pressed += () => { Governor.Attributes[index]--; Redraw(); };
-            plus.Pressed += () => { Governor.Attributes[index]++; Redraw(); };
+            (region.Name, region.Region),
+            (Lexicon.GovernorName(G.Background), Lexicon.Governor.GetValueOrDefault(G.Background).Effect ?? ""),
+            (Lexicon.GovernorName(G.Faith == "" ? "sunni" : G.Faith), Lexicon.Governor.GetValueOrDefault(G.Faith == "" ? "sunni" : G.Faith).Effect ?? ""),
+        };
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var y = 240 + i * 82f;
+            dynamic.Add(new Ornament { Paint = o => o.DrawDiamond(new(5, 12), 7, Ui.Gold) }).At(1180, y, 12, 24);
+            dynamic.Add(Ui.Text(lines[i].Head, "AB", 19, Ui.Cream)).At(1198, y, 322, 26);
+            var body = Ui.Text(lines[i].Body, "AR", 15, Ui.Dim, .85f, HorizontalAlignment.Left, 0, false);
+            body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            dynamic.Add(body.At(1198, y + 27, 322, 44));
         }
 
-        for (var i = 0; i < TraitList.Length; i++)
+        for (var i = 0; i < Choosable.Length; i++)
         {
-            var index = i;
-            var chosen = Governor.Traits.Contains(i);
+            var trait = Choosable[i];
+            var chosen = G.Picks.Contains(trait.Id);
+            var flaw = trait.Kind == "flaw";
             var x = i % 2 == 0 ? 1174 : 1350;
             var y = 550 + i / 2 * 52f;
             var cell = dynamic.Add(new GlowRow { Chosen = chosen, Strength = .1f }).At(x, y, 168, 48);
-            cell.Pressed += () =>
-            {
-                if (!Governor.Traits.Remove(index))
-                {
-                    if (Governor.Traits.Count >= 2) Governor.Traits.Remove(Governor.Traits.First());
-                    Governor.Traits.Add(index);
-                }
-                Redraw();
-            };
-            dynamic.Add(Ui.Text(TraitList[i].Name, chosen ? "AB" : "AR", 16, chosen ? Ui.Cream : Ui.Dim, chosen ? 1 : .75f)).At(x + 10, y + 6, 156, 22);
-            dynamic.Add(Ui.Text(TraitList[i].Effect, "FR", 11, chosen ? Ui.Green : Ui.Dim, chosen ? .95f : .55f)).At(x + 10, y + 26, 156, 13);
+            cell.Pressed += () => Choose(chosen ? "remove" : "add", trait.Id);
+            var (title, effect) = Lexicon.Governor.GetValueOrDefault(trait.Id, (trait.Title, trait.Summary));
+            dynamic.Add(Ui.Text(title, chosen ? "AB" : "AR", 16, chosen ? Ui.Cream : flaw ? new Color("c98a7a") : Ui.Dim, chosen ? 1 : .8f)).At(x + 10, y + 6, 130, 22);
+            var cost = flaw ? "+1" : new string('◆', trait.Points);
+            dynamic.Add(Ui.Text(cost, "FS", 11, flaw ? Ui.Green : Ui.Gold, .9f, HorizontalAlignment.Right)).At(x + 120, y + 9, 40, 14);
+            dynamic.Add(Ui.Text(effect, "FR", 11, chosen ? (flaw ? Ui.Red : Ui.Green) : Ui.Dim, chosen ? .95f : .55f)).At(x + 10, y + 26, 156, 13);
         }
+
+        if (notice != "")
+            dynamic.Add(Ui.Text(notice, "AI", 17, new("e0907a"), 1, HorizontalAlignment.Center)).At(480, 900, 640, 24);
     }
 }
 

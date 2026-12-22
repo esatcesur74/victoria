@@ -10,6 +10,7 @@ namespace Victoria;
 public partial class Main : Control
 {
     private SimState state = null!;
+    private string dataRoot = "";
     private readonly TickRunner runner = new();
     private Label status = null!;
     private VBoxContainer market = null!, budget = null!, decisions = null!, detail = null!;
@@ -29,7 +30,8 @@ public partial class Main : Control
         {
             var root = ProjectSettings.GlobalizePath("res://../data");
             if (!System.IO.Directory.Exists(root)) root=System.IO.Path.Combine(AppContext.BaseDirectory,"data");
-            state=SimState.Create(Definitions.Load(root));
+            dataRoot=root;
+            state=SimState.Create(DefsFor("izmir_1600"));
             smoke=OS.GetCmdlineUserArgs().Contains("--smoke-test");
             if (OS.GetCmdlineUserArgs().Contains("--pace-trial")) weekClock = new WeekClock(6);
             Build(); Refresh();
@@ -325,8 +327,38 @@ public partial class Main : Control
         }
         catch(Exception e){status.Text=e.Message;}
     }
-    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath("user://izmir-save.json"));status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=e.Message;}}
-    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));weekClock.Reset();CommandHandler.Execute(state,new("pause",Value:1));map.State=state;lastPopulation=-1;Refresh();}catch(Exception e){status.Text=e.Message;}}
+    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath(SavePath));status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=e.Message;}}
+    /// INT-24: the save names its city; that city's definitions are loaded before the save is read.
+    private void Load()
+    {
+        try
+        {
+            var path=ProjectSettings.GlobalizePath(SavePath);
+            var loaded=SaveGame.ReadOrBackup(DefsFor(SaveGame.CityOf(path)),path,out var fromBackup);
+            Adopt(loaded);
+            CommandHandler.Execute(state,new("pause",Value:1));
+            if(fromBackup)status.Text="The save was damaged; the previous save was loaded.";
+        }
+        catch(Exception e){status.Text=e.Message;}
+    }
+    private readonly Dictionary<string,Definitions> defsByCity=[];
+    private Definitions DefsFor(string city)
+    {
+        if(!defsByCity.TryGetValue(city,out var defs))defsByCity[city]=defs=Definitions.Load(dataRoot,city);
+        return defs;
+    }
+    /// Makes another city the game's city (a new start or a loaded save) and redraws what depends on it.
+    private void Adopt(SimState next)
+    {
+        state=next;
+        weekClock.Reset();
+        map.State=state;
+        lastPopulation=-1;
+        promptsSeen.Clear();
+        ClosePrompt();
+        BuildEstatePortraits();
+        Refresh();
+    }
 
     private void Refresh()
     {
@@ -352,6 +384,7 @@ public partial class Main : Control
         RefreshHud();
         ShowCrisis();
         ShowEnding();
+        CheckPrompts();
     }
 
     private string regionTab = "Local";

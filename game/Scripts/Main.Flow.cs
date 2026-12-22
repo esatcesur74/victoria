@@ -49,8 +49,8 @@ public partial class Main
         if (!System.IO.File.Exists(path)) return null;
         try
         {
-            var saved = SaveGame.Read(state.Defs, path);
-            return $"{Ui.Month(saved.WeekOfYear)} {saved.Year} · {Governor.Name} Pasha";
+            var saved = SaveGame.Read(DefsFor(SaveGame.CityOf(path)), path);
+            return $"{Lexicon.City(saved.CityId).Name} · {Ui.Month(saved.WeekOfYear)} {saved.Year} · {saved.Governor.Name}";
         }
         catch { return "Saved city"; }
     }
@@ -68,8 +68,8 @@ public partial class Main
 
     private void ShowCharacter()
     {
-        var screen = new CharacterScreen { Back = ShowTitle };
-        screen.Begin = () => ShowLoading(false);
+        var screen = new CharacterScreen { Back = ShowTitle, Draft = city => SimState.Create(DefsFor(city)) };
+        screen.Begin = chosen => { Adopt(chosen); ShowLoading(false); };
         Swap(screen);
     }
 
@@ -149,6 +149,14 @@ public partial class Main
             await Shot("7-event-harvest");
             state.PendingEvent = null;
             ShowCrisis();
+            ShowPrompt(new Sim.Politics.Prompt("governor:heir", "", "", state.Week + 3,
+                [new("a", [new("governor", "heir", Choice: "ogul")], null), new("b", [new("governor", "heir", Choice: "atama")], "x")]));
+            await Shot("7-decision");
+            ClosePrompt();
+            var izmir = state;
+            Adopt(SimState.Create(DefsFor("venice_1600")));
+            await Shot("5-hud-venice", 30);
+            Adopt(izmir);
             ShowMap(true);
             map.CallDeferred(Control.MethodName._GuiInput, new InputEventMouseMotion { Position = new(700, 470) });
             await Shot("8-map");

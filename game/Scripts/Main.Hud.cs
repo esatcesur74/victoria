@@ -25,7 +25,7 @@ public partial class Main
     private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
     private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
     private VBoxContainer estatePage = null!, tradePage = null!, politicsPage = null!, ledgerPage = null!;
-    private Label drawerTitle = null!, emblemYear = null!, date = null!, layerName = null!, goalText = null!, toastTitle = null!;
+    private Label drawerTitle = null!, emblemName = null!, emblemYear = null!, date = null!, layerName = null!, goalText = null!, toastTitle = null!;
     private readonly List<(Label Value, Label Delta)> resources = [];
     private readonly List<TextItem> speeds = [];
     private Ornament pauseButton = null!, estatesRow = null!;
@@ -142,8 +142,8 @@ public partial class Main
             }
         }).At(0, 0, 200, 72);
         hud.Add(Ui.Image("Icons/galleon.png")).At(31, 23, 26, 26);
-        hud.Add(Ui.Text("IZMIR", "AB", 26, new("ecd9a8"), 1, HorizontalAlignment.Left, 14)).At(86, 10, 120, 35);
-        emblemYear = hud.Add(Ui.Text("", "AI", 13, Ui.Gold)).At(86, 47, 180, 18);
+        emblemName = hud.Add(Ui.Text("IZMIR", "AB", 26, new("ecd9a8"), 1, HorizontalAlignment.Left, 14)).At(86, 10, 220, 35);
+        emblemYear = hud.Add(Ui.Text("", "AI", 13, Ui.Gold)).At(86, 47, 240, 18);
 
         var row = hud.Add(new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore }).At(330, 18, 700, 30);
         row.AddThemeConstantOverride("separation", 0);
@@ -210,21 +210,29 @@ public partial class Main
     private void BuildLeftPanel()
     {
         estatesRow = leftPanel.Add(new Ornament { Paint = DrawEstates, MouseFilter = MouseFilterEnum.Pass }).At(0, 80, 330, 70);
-        for (var i = 0; i < Lexicon.EstateOrder.Length; i++)
-        {
-            var id = Lexicon.EstateOrder[i];
-            var portrait = leftPanel.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portraits[id]}.png"),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
-            portrait.Name = "Estate_" + id;
-            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open("estates"); };
-        }
+        BuildEstatePortraits();
         leftPanel.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(160, 166), 108, 7, .7f, 12) }).At(0, 0, 330, 620);
         leftPanel.Add(Ui.Text("Ledger", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(20, 174, 280, 33);
         ledger = leftPanel.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 216, 330, 252);
         var full = leftPanel.Add(new TextItem { Text = "Open full ledger ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 15, SelectedSize = 15,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(32, 474, 160, 20);
         full.Pressed += () => Open("ledger");
+    }
+
+    /// One portrait per estate of the current city; rebuilt when another city is adopted.
+    private void BuildEstatePortraits()
+    {
+        foreach (var old in leftPanel.GetChildren().OfType<Control>().Where(c => c.Name.ToString().StartsWith("Estate_"))) { leftPanel.RemoveChild(old); old.QueueFree(); }
+        var ids = Lexicon.EstatesOf(state);
+        for (var i = 0; i < ids.Length; i++)
+        {
+            var id = ids[i];
+            var portrait = leftPanel.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(id)}.png"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
+            portrait.Name = "Estate_" + id;
+            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open("estates"); };
+        }
     }
 
     private static ShaderMaterial? circleMask;
@@ -245,9 +253,10 @@ public partial class Main
 
     private void DrawEstates(Ornament o)
     {
-        for (var i = 0; i < Lexicon.EstateOrder.Length; i++)
+        var ids = Lexicon.EstatesOf(state);
+        for (var i = 0; i < ids.Length; i++)
         {
-            if (!state.Estates.TryGetValue(Lexicon.EstateOrder[i], out var estate)) continue;
+            if (!state.Estates.TryGetValue(ids[i], out var estate)) continue;
             var center = new Vector2(42 + i * 50, 28);
             var value = (float)Math.Clamp(estate.Satisfaction, 0, 100);
             var low = value < 35;
@@ -443,10 +452,10 @@ public partial class Main
             toastTime = 0;
             var notices = UI.Preferences.On("notifications");
             toast.Visible = shownToast != "" && notices;
-            var estate = Lexicon.EstateOrder.FirstOrDefault(id => state.Defs.Estates.TryGetValue(id, out var e) &&
+            var estate = Lexicon.EstatesOf(state).FirstOrDefault(id => state.Defs.Estates.TryGetValue(id, out var e) &&
                 shownToast.Contains(e.Name.Split(' ')[0], StringComparison.OrdinalIgnoreCase));
-            toastPortrait.Texture = Ui.Tex(estate != null ? $"Portraits/{Lexicon.Portraits[estate]}.png" : "Portraits/kethuda.png");
-            toastTitle.Text = estate != null ? Lexicon.Estates[estate] : state.GameOver ? "The term has ended" : "City notice";
+            toastPortrait.Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(estate ?? "")}.png");
+            toastTitle.Text = estate != null ? Lexicon.Estate(estate, state.Defs) : state.GameOver ? "The term has ended" : "City notice";
         }
         if (!toast.Visible) return;
         toastTime += delta;
@@ -455,7 +464,8 @@ public partial class Main
 
     private void RefreshHud()
     {
-        emblemYear.Text = $"Sanjak of Aydın · {state.Year}";
+        emblemYear.Text = $"{Lexicon.City(state.CityId).Region} · {state.Year}";
+        emblemName.Text = Lexicon.City(state.CityId).Name.ToUpperInvariant();
         if (lastPopulation >= 0 && state.Population != lastPopulation) populationDelta = state.Population - lastPopulation;
         lastPopulation = state.Population;
         var bread = state.Market.TryGetValue("bread", out var b) ? b.Price : 0;
@@ -471,7 +481,7 @@ public partial class Main
         for (var i = 0; i < speeds.Count; i++) speeds[i].Selected = !state.Paused && speed == new[] { 1, 2, 4 }[i];
         hud.QueueRedrawAll();
         estatesRow.QueueRedraw();
-        foreach (var id in Lexicon.EstateOrder)
+        foreach (var id in Lexicon.EstatesOf(state))
             if (state.Estates.TryGetValue(id, out var e) && leftPanel.GetNodeOrNull<Control>("Estate_" + id) is { } portrait)
                 portrait.TooltipText = $"{Lexicon.Estate(id, state.Defs)}\nSatisfaction {e.Satisfaction:0} · Power {e.Power:N0}";
         var goal = state.ActiveGoals.Where(g => !state.CompletedGoals.Contains(g)).OrderBy(g => g).FirstOrDefault();
@@ -499,6 +509,7 @@ public partial class Main
             var title = Lexicon.Events.TryGetValue(pending, out var ev) ? ev.Title : state.Defs.Events[pending].Title;
             entries.Add((title, "Awaiting your decision", "NOW", true, -1, ShowCrisis));
         }
+        if (PromptEntry() is { } decisions) entries.Add(decisions);
         if (state.TreasuryDelta < 0)
         {
             var weeks = state.Treasury / Math.Max(1, -state.TreasuryDelta);
@@ -549,12 +560,12 @@ public partial class Main
             return label;
         }
         Clear(estatePage);
-        foreach (var id in Lexicon.EstateOrder.Where(state.Estates.ContainsKey))
+        foreach (var id in Lexicon.EstatesOf(state))
         {
             var e = state.Estates[id];
             var row = estatePage.Add(new HBoxContainer());
             row.AddThemeConstantOverride("separation", 14);
-            row.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portraits[id]}.png"), CustomMinimumSize = new(48, 48),
+            row.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(id)}.png"), CustomMinimumSize = new(48, 48),
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Material = CircleMask });
             var text = row.Add(new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill });
             text.Add(Ui.Text(Lexicon.Estate(id, state.Defs), "AB", 18, Ui.Cream, 1, HorizontalAlignment.Left, 0, false));
