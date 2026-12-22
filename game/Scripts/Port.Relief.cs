@@ -108,6 +108,7 @@ internal sealed partial class Port
         {
             CitySite.Venice=>Max(.4f+y*(1-Rise(150,215,-z)),far),
             CitySite.Amsterdam=>.34f+Min(far,inland*.35f),
+            CitySite.Surat=>Min(1.05f+far*.52f,inland*.55f),
             _=>Min(1.05f+far,inland*.55f)
         },k);
     }
@@ -158,10 +159,12 @@ internal sealed partial class Port
                 float y=1.05f+.12f*Sin(.13f*x)*Cos(.16f*z)+(Folds(x,z,21)-.5f)*(.5f+5.5f*wild*front);
                 y+=wild*(Knoll(x,z,-56,-26,16,5)+Knoll(x,z,52,-36,17,6)+Knoll(x,z,-6,-52,14,5));
                 float back=Max(-z-56,(Abs(x)-72)*.8f-.4f*Max(0,z));
-                if(back>0)y+=Rise(0,64,back)*(3+25*Crests(x,z,42));
+                if(back>0)y+=Rise(0,64,back)*(3+13*Crests(x,z,48));
                 y=Ledges(x,z,y,3.6f,.8f*wild*Rise(3.5f,8,y));
                 // The bed of the reservoir, hidden under its steps at the rim.
                 float tank=TankAt.DistanceTo(new(x,z));y=tank<4.6f?.52f:Mathf.Lerp(1.0f,y,Rise(6.4f,9,tank));
+                // The tomb garden is levelled.
+                y=Mathf.Lerp(1.0f,y,Rise(9.5f,16,Max(Abs(x-TombAt.X),Abs(z-TombAt.Y))));
                 return Max(-3,Min(Max(.55f,y),inland*(.34f+.4f*Folds(x,z,6,2))));
             }
         }

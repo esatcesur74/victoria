@@ -502,7 +502,7 @@ internal sealed partial class Port
                 if(form==0)PersianHome(w,d,wealth);else PersianForm(form,w,d,rich);break;
             default:
                 glazing=1;
-                form=Form(x,z,1.0f,w>1.3f?.25f+1.0f*rich:0,.55f+.3f*rich,w>1.4f?.75f:.2f,roomy?.8f:0,area>1.6f?.28f:0,.16f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0);
+                form=Form(x,z,1.0f,w>1.3f?.20f+.7f*rich:0,.55f+.3f*rich,w>1.4f?.70f:.2f,roomy?.8f:0,area>1.6f?.30f:0,.14f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0,w>1.25f?.45f+.6f*rich:0,w>1.8f?.9f:0,w>1.5f&&d>1.5f?.15f+.45f*rich:0);
                 SuratForm(form,w,d,rich);break;
         }
         random=shared;glazing=0;

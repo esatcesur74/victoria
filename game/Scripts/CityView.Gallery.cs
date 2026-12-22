@@ -114,10 +114,10 @@ public partial class CityView
         regionalAtmosphere.SetShaderParameter("twilight",night?1f:0f);
         PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
-        pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
-        range=reach=id==CitySite.Amsterdam?116:110;
+        pivot=id==CitySite.Surat?new(1,1,0):new(0,1,id==CitySite.Amsterdam?1:-3);
+        range=reach=id switch{CitySite.Amsterdam=>116,CitySite.Surat=>95,_=>110};
         if(UI.Motion.On)range=150;
-        elevation=.33f;
+        elevation=id==CitySite.Surat?.47f:.33f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         PlaceCamera();
     }

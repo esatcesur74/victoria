@@ -70,8 +70,8 @@ public partial class CityView
                 float monsoon=During(w,22,26,36,41),heat=During(w,7,13,21,24);
                 s.Turf=Vector3.One.Lerp(new(.82f,1.10f,.78f),monsoon).Lerp(new(1.10f,.98f,.82f),heat*.7f);s.Dry=.34f*heat-.22f*monsoon+.06f*winter;
                 s.Autumn=.35f*heat;s.Crop=.7f*Max(During(w,8,12,22,26),During(w,43,46,49,51)*.4f);s.CropTone=new(.62f,.49f,.31f);
-                s.Haze=s.Haze.Lerp(new(.84f,.80f,.72f),heat).Lerp(new(.72f,.80f,.84f),monsoon);s.Light=1-.10f*monsoon;
-                s.Rain=monsoon>.6f&&chance<.55f?.85f:0;break;
+                s.Haze=s.Haze.Lerp(new(.84f,.80f,.72f),heat).Lerp(new(.70f,.80f,.88f),monsoon*.6f);s.Sun=s.Sun.Lerp(new(1,.885f,.72f),.6f);s.Light=1.04f;
+                s.Rain=monsoon>.6f&&chance<.34f?.45f:0;break;
         }
         return s;
     }

@@ -77,7 +77,7 @@ internal sealed partial class Port
         mesh.Box(x,y,z,size,.05f,size,stone,Masonry);
         foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(x+i*a,y,z+j*a),new(x+i*a,y+h,z+j*a),size*.11f,stone);
         mesh.Box(x,y+h,z,size*1.22f,.045f,size*1.22f,stone.Darkened(.06f),Masonry);
-        mesh.Lathe(new(x,y+h+.04f,z),dome,Plaster,12,new(size*.42f,0),new(size*.47f,size*.16f),new(size*.36f,size*.38f),new(size*.14f,size*.54f),new(.01f,size*.66f));
+        mesh.Lathe(new(x,y+h+.04f,z),dome,Masonry,12,new(size*.42f,0),new(size*.47f,size*.16f),new(size*.36f,size*.38f),new(size*.14f,size*.54f),new(.01f,size*.66f));
         mesh.Beam(new(x,y+h+size*.66f,z),new(x,y+h+size*.90f,z),.025f,new("cfa955"));
     }
     // Carved timber oriel on brackets under its own little roof.
@@ -527,7 +527,7 @@ internal sealed partial class Port
     }
 
     // ---- Surat ----
-    private static readonly Color[] SuratPaint=[new("ece4d3"),new("e9dfca"),new("e3c98f"),new("d79a5c"),new("c97f63"),new("e2b8a0"),new("a9bfc0"),new("8fa9b8"),new("cfd3b4"),new("e6d6b2"),new("c2694e")];
+    private static readonly Color[] SuratPaint=[new("e6dcc8"),new("e2cda0"),new("d8b27c"),new("c99566"),new("b8765a"),new("d6ab94"),new("a4b8b6"),new("8aa3b2"),new("c2c4a2"),new("d6bb96"),new("a3604c"),new("e0d6c4"),new("c48c72"),new("e2caa8"),new("cbb9a4"),new("ddc9a6")];
     private static readonly Color[] Teak=[new("5b3a26"),new("6a452c"),new("4b3022"),new("7a5232"),new("3f5e58"),new("44606f"),new("6b3328")];
     // The roof is the summer bedroom: stair rooms, tents, bedding, water jars, washing.
     private void SuratRoof(Shell s,float y,Color lime,Color timber,Color roof)
@@ -558,7 +558,7 @@ internal sealed partial class Port
     }
     private void SuratForm(int form,float w,float d,float wealth)
     {
-        var wall=Pick(SuratPaint,.06f);var timber=Pick(Teak,.06f);var lime=wall.Lerp(new("ece4d3"),.45f);var roof=Pick(ClayRoof,.16f).Darkened(.10f);var s=new Shell(0,0,w,d);
+        var wall=Pick(SuratPaint,.06f);var timber=Pick(Teak,.06f);var lime=wall.Lerp(new("ece0c8"),R()<.4f?.55f:.12f);var roof=Pick(ClayRoof,.16f).Darkened(.04f);var s=new Shell(0,0,w,d);
         var earth=new Color("b9a688").Darkened(R(0,.14f));var plinth=new Color("a8957a");
         switch(form)
         {
@@ -581,7 +581,7 @@ internal sealed partial class Port
                 }
                 for(int f=0;f<floors;f++){Row(back,1,3,f*each+.24f,.14f,.30f,timber,null,.15f);Row(back,2,2,f*each+.24f,.13f,.28f,timber,null,.35f);Row(back,3,2,f*each+.24f,.13f,.28f,timber,null,.35f);}
                 var over=new Shell(0,.06f,w,d+.12f);
-                if(R()<.45f){GableRoof(over,h,R(.50f,.62f),.16f,roof,wall,Plaster);}
+                if(R()<.72f){GableRoof(over,h,R(.50f,.62f),.16f,roof,wall,Plaster);}
                 else{Ledge(over,0,0,h-.03f,w+.1f,.05f,.18f,timber);Terrace(over,h,lime,Plaster,earth,.20f);SuratRoof(over,h,lime,timber,roof);}
                 break;
             }
@@ -618,7 +618,7 @@ internal sealed partial class Port
                     Row(s,1,3,y+.16f,.14f,.3f,timber,null,.2f);Row(s,2,2,y+.16f,.14f,.3f,timber,null,.3f);Row(s,3,2,y+.16f,.14f,.3f,timber,null,.3f);
                 }
                 LeanTo(0,d/2+.13f,w+.06f,.38f,h-.08f,h+.06f,R()<.5f?roof:timber.Lightened(.2f),R()<.5f?Tile:0);
-                Terrace(s,h,lime,Plaster,earth);SuratRoof(s,h,lime,timber,roof);
+                if(R()<.45f)GableRoof(s,h,R(.50f,.60f),.12f,roof,wall,Plaster);else{Terrace(s,h,lime,Plaster,earth);SuratRoof(s,h,lime,timber,roof);}
                 break;
             }
             case 3:
@@ -629,7 +629,7 @@ internal sealed partial class Port
                 mesh.Box(tall.X,-.8f,tall.Z,a,h1+.8f,tall.D,wall,Plaster);mesh.Box(low.X,-.8f,0,low.W,h2+.8f,d,second,Plaster);
                 Pane(low,0,0,-.02f,.26f,.54f,.02f,2,timber);if(h2>1.1f)Row(low,0,2,.80f,.14f,.28f,timber,null,0);
                 Row(tall,0,2,.18f,.16f,.32f,timber,null,.1f);Oriel(tall,0,0,.92f,a*.62f,.50f,.22f,timber,roof);Row(tall,2,2,.92f,.14f,.30f,timber);Row(tall,3,2,.92f,.14f,.30f,timber);Row(tall,1,2,.92f,.14f,.30f,timber);
-                Course(tall,h1-.05f,.045f,.05f,lime);Terrace(tall,h1,lime,Plaster,earth,.16f,R()<.4f);Terrace(low,h2,second.Lightened(.1f),Plaster,earth);SuratRoof(tall,h1,lime,timber,roof);
+                Course(tall,h1-.05f,.045f,.05f,lime);bool tiled=R()<.5f;if(tiled)HipRoof(tall,h1,R(.55f,.70f),.15f,roof);else Terrace(tall,h1,lime,Plaster,earth,.16f,R()<.4f);Terrace(low,h2,second.Lightened(.1f),Plaster,earth);if(!tiled)SuratRoof(tall,h1,lime,timber,roof);
                 if(R()<.5f)LeanTo(low.X,d*.2f,low.W*.9f,d*.4f,h2+.50f,h2+.62f,new("a08a5c"),Cloth);
                 Pane(tall,q>0?3:2,0,h2+.02f,.20f,.42f,.02f,2,timber);
                 break;
@@ -644,7 +644,7 @@ internal sealed partial class Port
                 Arch(front,0,0,-.03f,.36f,.60f,timber.Darkened(.3f),.03f,wall);foreach(int q in new[]{-1,1})Pane(front,0,q*w*.32f,.26f,.16f,.30f,.02f,1,timber);
                 Row(back,0,3,h+.12f,.18f,.40f,timber,null,0);Row(back,1,4,h+.14f,.14f,.3f,timber);Row(back,1,4,.2f,.14f,.3f,timber,null,.3f);Row(back,0,2,.14f,.18f,.42f,timber,null,0);
                 LeanTo(0,back.Z+t/2+.13f,w-2*t+.1f,.30f,h-.10f,h+.02f,roof);Posts(0,back.Z+t/2+.24f,(w-2*t)*.9f,3,0,h-.10f,.04f,timber,false);
-                if(R()<.55f)GableRoof(back,h1,.62f,.12f,roof,wall,Plaster);else{Terrace(back,h1,lime,Plaster,earth);}
+                if(R()<.85f)GableRoof(back,h1,.62f,.12f,roof,wall,Plaster);else{Terrace(back,h1,lime,Plaster,earth);}
                 Terrace(front,h,lime,Plaster,earth);Terrace(left,h,lime,Plaster,earth,.12f);Terrace(right,h,lime,Plaster,earth,.12f);
                 var c=mesh.World(new(w*.04f,0,d*.04f));Plant(R()<.5f?Orchard:R()<.5f?Mango:Palm,c.X,c.Z,R(1.1f,1.7f));
                 break;
@@ -668,6 +668,51 @@ internal sealed partial class Port
                 var mud=Pick(MudBrick);var straw=Pick([new("a08a5c"),new("8d7a54"),new("b19a68")]);var hut=new Shell(-w*.05f,0,w*.76f,d*.80f);
                 mesh.Box(hut.X,-.7f,0,hut.W,1.30f,hut.D,mud,Clay);Pane(hut,0,0,-.05f,.24f,.48f,.02f,3,timber);Panel(hut,0,0,.0f,hut.W,.16f,.012f,new("d9cbb0"),Plaster);
                 HipRoof(hut,.58f,.82f,.22f,straw,Cloth);LeanTo(w*.40f,0,w*.24f,d*.6f,.36f,.50f,straw.Darkened(.1f),Cloth);foreach(int q in new[]{-1,1})mesh.Beam(new(w*.48f,-.2f,q*d*.25f),new(w*.48f,.40f,q*d*.25f),.035f,Wood);
+                break;
+            }
+            case 8:
+            {
+                // Tall merchant house: an open timber gallery on every floor under one deep tiled roof.
+                int floors=wealth>.4f&&R()<.6f?4:3;float each=R(.62f,.70f),h=floors*each+.10f;var room=new Shell(0,-.16f,w,d-.32f);var paint=timber.Lerp(wall,.25f);
+                mesh.Box(0,-.8f,room.Z,w,h+.8f,room.D,wall,Plaster);mesh.Box(0,-.8f,0,w+.06f,.90f,d+.06f,plinth,Masonry);
+                int n=Math.Max(3,(int)(w/.42f));
+                for(int f=0;f<floors;f++)
+                {
+                    float y=f*each+.10f;Posts(0,d/2-.05f,w*.95f,n+1,y,y+each-.03f,.05f,paint);
+                    if(f>0){mesh.Box(0,y-.03f,d/2-.14f,w+.03f,.05f,.36f,paint.Darkened(.1f));Rail(0,y+.02f,d/2-.03f,w*.96f,paint.Lightened(.12f),.17f);}
+                    for(int i=0;i<n;i++)Pane(room,0,((i+.5f)/n-.5f)*w*.92f,y+.02f,.20f,each*.72f,.02f,(i+f)%3==0?1:2,timber);
+                    foreach(int side in new[]{1,2,3})Row(room,side,side==1?3:2,y+.16f,.15f,.30f,timber,f%2==0?Pick(Teak):null,.25f);
+                    if(f>0&&R()<.5f)mesh.Box(R(-.3f,.3f)*w,y+.02f,d/2+.01f,.24f,.18f,.012f,Pick(Cottons,.08f),Cloth);
+                }
+                HipRoof(new(0,0,w,d),h,R(.52f,.66f),.20f,roof);
+                if(R()<.5f){float k=w*.34f;mesh.Box(0,h,0,k,Min(w,d)*.36f,k,wall,Plaster);HipRoof(new(0,0,k,k),h+Min(w,d)*.36f,.62f,.12f,roof);Row(new(0,0,k,k),0,2,h+Min(w,d)*.20f,.12f,.16f,timber,null,0);}
+                break;
+            }
+            case 9:
+            {
+                // Two gables side by side, one of them turned to the street, with a lean-to shop between.
+                float a=w*R(.44f,.56f),h1=R(1.35f,1.75f),h2=R(1.0f,1.45f);int q=R()<.5f?1:-1;var one=new Shell(q*(w-a)/2,0,a,d);var two=new Shell(-q*a/2,-d*.06f,w-a,d*.88f);var other=Pick(SuratPaint,.06f);
+                mesh.Box(one.X,-.8f,0,a,h1+.8f,d,wall,Plaster);mesh.Box(two.X,-.8f,two.Z,two.W,h2+.8f,two.D,other,Plaster);mesh.Box(0,-.8f,0,w+.05f,.88f,d+.05f,plinth,Masonry);
+                GableRoof(one,h1,R(.70f,.85f),.14f,roof,wall,Plaster,true);GableRoof(two,h2,R(.50f,.62f),.14f,Pick(ClayRoof,.16f),other,Plaster);
+                Pane(one,0,0,.08f,.26f,.52f,.02f,2,timber);Oriel(one,0,0,.86f,a*.60f,.46f,.20f,timber,roof);Row(two,0,2,.18f,.18f,.34f,timber,Pick(Teak),0);if(h2>1.2f)Row(two,0,2,.80f,.16f,.28f,timber,null,.1f);
+                foreach(int side in new[]{1,2,3}){Row(one,side,2,.86f,.15f,.28f,timber,null,.2f);Row(two,side,2,.30f,.15f,.28f,timber,null,.3f);}
+                LeanTo(two.X,two.D/2+.10f,two.W*.96f,.42f,.62f,.76f,R()<.5f?roof:Pick(Cottons),R()<.5f?Tile:Cloth);
+                break;
+            }
+            case 10:
+            {
+                // Banker's mansion: a tower room over the stair, arcaded top floor, kiosks and a painted frieze.
+                float each=.74f,h=2*each+.12f,q=R()<.5f?1:-1,t=w*.40f;mesh.Box(0,-.8f,0,w+.10f,.94f,d+.10f,plinth,Masonry);mesh.Box(0,0,0,w,h,d,wall,Plaster);
+                int n=Math.Max(3,(int)(w/.48f));
+                for(int i=0;i<n;i++)
+                {
+                    float u=((i+.5f)/n-.5f)*w*.94f,b=w/n*.62f;if(i!=n/2)Pane(s,0,u,.24f,.18f,.36f,.02f,1,timber);Arch(s,0,u,each+.16f,b,each*.68f,new("33241a"),.025f,lime);Ledge(s,0,u,each+.12f,b+.10f,.035f,.07f,lime);
+                }
+                Arch(s,0,0,.10f,.38f,.56f,timber.Darkened(.3f),.035f,lime);foreach(int side in new[]{1,2,3}){Row(s,side,3,.24f,.15f,.30f,timber,null,.2f);for(int i=-1;i<=1;i++)Arch(s,side,i*(side==1?w:d)*.30f,each+.18f,.20f,.42f,new("33241a"),.02f,lime);}
+                Course(s,each+.03f,.06f,.05f,lime);Course(s,h-.10f,.06f,.14f,lime);Terrace(s,h,lime,Plaster,earth,.18f,true);
+                var tower=new Shell(q*(w-t)/2,-d*.18f,t,d*.5f);mesh.Box(tower.X,h,tower.Z,t,.78f,tower.D,wall.Lightened(.04f),Plaster);for(int side=0;side<4;side++)foreach(int k in new[]{-1,1})Arch(tower,side,k*(side<2?t:tower.D)*.23f,h+.16f,.18f,.42f,new("33241a"),.02f,lime);
+                Course(tower,h+.74f,.05f,.12f,lime);HipRoof(tower,h+.80f,.50f,.14f,roof);
+                Chhatri(-q*(w/2-.24f),h+.17f,d/2-.24f,.42f,lime,R()<.5f?Limed:wall);
                 break;
             }
             default:

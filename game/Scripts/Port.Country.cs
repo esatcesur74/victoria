@@ -98,7 +98,7 @@ internal sealed partial class Port
                 Outcrops(1300,240,.55f,1.6f);
                 break;
             case CitySite.Surat:
-                Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.36f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
+                Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});
                 Outcrops(400,220,.5f,1.3f);
                 break;

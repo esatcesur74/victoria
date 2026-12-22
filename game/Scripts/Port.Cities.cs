@@ -15,9 +15,10 @@ internal sealed partial class Port
         CitySite.Amsterdam=>[(BoatKind.Fluyt,-12,21,1.35f,.78f),(BoatKind.Fluyt,9,23,1.7f,.82f),(BoatKind.Pinnace,-27,24,1.2f,.86f),(BoatKind.Pinnace,24,27,1.9f,.8f),(BoatKind.Fluyt,-3,31,1.5f,.86f),(BoatKind.Fluyt,38,22,1.6f,.76f),
             (BoatKind.Pinnace,-42,31,1.1f,.8f),(BoatKind.Pinnace,12,35,1.4f,.82f),(BoatKind.Fluyt,-21,33,1.7f,.80f),(BoatKind.Fluyt,29,36,1.2f,.84f),(BoatKind.Pinnace,-8,39,1.8f,.8f),(BoatKind.Lateen,1.5f,19.2f,1.5f,.6f),(BoatKind.Lateen,32,20.5f,1.8f,.62f),(BoatKind.Lateen,-33,18.8f,1.3f,.6f),(BoatKind.Lateen,17,19.5f,1.4f,.62f),(BoatKind.Lateen,-20,18.6f,1.7f,.6f),
             (BoatKind.Lighter,.4f,9.5f,.02f,.62f),(BoatKind.Lighter,-6.2f,8.4f,.75f,.6f),(BoatKind.Lighter,12.6f,2.1f,-.8f,.62f),(BoatKind.Lighter,-3,-2.8f,1.4f,.62f),(BoatKind.Lighter,19,-4,-.75f,.62f),(BoatKind.Lighter,-20.6f,-2.5f,.86f,.62f),(BoatKind.Lighter,5,-11.6f,-1.4f,.62f)],
-        CitySite.Surat=>[(BoatKind.Dhow,-29,Tapti(-29)+1,1.49f,.80f),(BoatKind.Lighter,-20,Tapti(-20)-3.6f,1.65f,.62f),(BoatKind.Dhow,-9,Tapti(-9)+.6f,1.24f,.95f),(BoatKind.Pinnace,8,Tapti(8)+2.4f,1.5f,.78f),
-            (BoatKind.Lateen,19,Tapti(19)-2.6f,1.23f,.66f),(BoatKind.Dhow,28,Tapti(28)+.4f,1.93f,.88f),(BoatKind.Lighter,-3,Tapti(-3)-4.4f,.3f,.6f),(BoatKind.Lighter,1.5f,Tapti(1.5f)-4.5f,.1f,.6f),
-            (BoatKind.Dhow,41,Tapti(41)+2,1.7f,.8f),(BoatKind.Lateen,-40,Tapti(-40)-1,1.5f,.7f),(BoatKind.Lighter,14,Tapti(14)-4.5f,1.3f,.6f)],
+        CitySite.Surat=>[(BoatKind.Dhow,-37,Tapti(-37)+2,1.49f,.80f),(BoatKind.Lateen,-26.8f,Tapti(-26.8f)-2.2f,.14f,.62f),(BoatKind.Lighter,-21.8f,Tapti(-21.8f)-3.4f,.2f,.60f),(BoatKind.Dhow,-12,Tapti(-12)+3.4f,1.24f,.95f),(BoatKind.Pinnace,11.5f,Tapti(11.5f)+4.6f,1.7f,.90f),
+            (BoatKind.Dhow,4.6f,Tapti(4.6f)+1.0f,.18f,.78f),(BoatKind.Lateen,21,Tapti(21)-3.4f,1.5f,.66f),(BoatKind.Dhow,29,Tapti(29)+3.4f,1.93f,.92f),(BoatKind.Lighter,-7.5f,Tapti(-7.5f)-1.6f,.3f,.6f),(BoatKind.Lighter,8.4f,Tapti(8.4f)-4.6f,1.4f,.6f),
+            (BoatKind.Dhow,44,Tapti(44)+2,1.7f,.8f),(BoatKind.Lateen,-46,Tapti(-46)-1,1.5f,.7f),(BoatKind.Lighter,16,Tapti(16)-4.5f,1.3f,.6f),(BoatKind.Pinnace,-25,Tapti(-25)+8,1.3f,.86f),(BoatKind.Lateen,-4,Tapti(-4)+8.6f,1.0f,.70f),(BoatKind.Lighter,20,Tapti(20)+9.4f,2.2f,.60f),
+            (BoatKind.Lighter,-16,Tapti(-16)+10.4f,1.9f,.62f),(BoatKind.Lateen,36,Tapti(36)+10,1.9f,.72f),(BoatKind.Lighter,33,Tapti(33)-2.4f,.1f,.60f),(BoatKind.Lighter,2,Tapti(2)+11,1.2f,.6f)],
         _=>[]
     };
     // Gondolas and barges pass each other along the Grand Canal.
