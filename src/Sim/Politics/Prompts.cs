@@ -83,6 +83,27 @@ public static class Prompts
             list.Add(new($"accession:{ac.Accessions}", $"Cülus: {ac.Ruler}", $"Yeni hükümdar tahta çıktı. Yenilenmeyen imtiyazlar süre sonunda düşer.", ac.ReviewUntil,
                 [.. grants.Select(g => One($"{g.Label} yenile ({g.Fee} akçe)", new("accession", Choice: g.Key), ac.Blocker(s, g.Key)))]));
         }
+        if (s.Autonomy.Pending(s.Week))
+        {
+            var au = s.Autonomy;
+            var d = au.Open!;
+            var who = Bribery.Name(s, d.Estate);
+            string Label(string answer, string title)
+            {
+                var (wage, op, rep) = au.Terms(d, answer);
+                var parts = new List<string>();
+                if (wage > 0) parts.Add($"2 yıl haftada {wage} akçe");
+                if (op > 0) parts.Add($"{who} +{op}");
+                if (answer == "refuse") parts.Add($"{who} −{Autonomy.RefuseOpinion}");
+                if (rep != 0) parts.Add($"itibar {rep}");
+                if (answer == "refuse" && d.Level == 3) parts.Add($"bastırma {Autonomy.Suppression} akçe");
+                return $"{title} ({string.Join(", ", parts)})";
+            }
+            list.Add(new($"autonomy:{d.Id}:{d.Level}", $"Özerklik: {Autonomy.LevelText(d.Level)}", $"{who} {Autonomy.KindText(d.Kind)} istiyor.", d.Deadline,
+                [One(Label("concede", "Taviz ver"), new("autonomy", Choice: "concede"), au.Blocker(s, "concede")),
+                 One(Label("bargain", "Pazarlık et"), new("autonomy", Choice: "bargain"), au.Blocker(s, "bargain")),
+                 One(Label("refuse", "Reddet"), new("autonomy", Choice: "refuse"), au.Blocker(s, "refuse"))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)

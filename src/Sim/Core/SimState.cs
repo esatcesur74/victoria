@@ -134,6 +134,7 @@ public sealed class SimState
     public Politics.Meddling Meddling { get; set; } = new();
     public Politics.Communities Communities { get; set; } = new();
     public Politics.Accession Accession { get; set; } = new();
+    public Politics.Autonomy Autonomy { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Politics.ForeignCourts Courts { get; set; } = new();
     public Politics.PrivilegeCrisis Crisis { get; set; } = new();

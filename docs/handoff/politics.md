@@ -480,3 +480,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Merkez değişimi vali ve aileye dokunmaz; vali ölümü cülus açmaz (test).
 - Saltanat yılları tarihsel; hangi imtiyazın düştüğü, harç, süre ve zümre etkisi oyun varsayımı. Cülus vali onaysız da işler (merkez olayı).
 - Testler: AccessionTests (6); tam paket 870/870.
+
+## POL-64 Özerklik ve ayrılma talepleri (2026-12-22)
+- `Autonomy.cs` (`SimState.Autonomy`, komut `autonomy` concede/bargain/refuse, kart `autonomy:<id>:<seviye>`). 26 haftada bir %15: hoşnutluğu 40 altı en güçlü zümre yetki (mahkeme/muhafız) ya da vergi payı ister.
+- Taviz: 2 yıl haftada 25 (vergi) / 10 (yetki) akçe, zümre +5; yetki teftiş riskini +%5 artırır. Pazarlık yarısı, zümre +2. Ret: zümre −3 (2 yıl) ve 13 hafta sonra itiraz olarak döner; itiraz reddi itibar −3.
+- Ayrılma talebi (3. seviye) yalnız zayıf dönemlerde: Osmanlı 1600–10, 1622–32, 1648–56; Venedik 1606–07; Hollanda 1672–73; Safevî 1629–32, 1694–1700; Babür 1657–59, 1664, 1670. Taviz haftada 60 akçe, zümre +8, itibar −8; ret bastırma 1000 akçe, itibar −4. Dönem dışı itirazdan sonra biter.
+- Dönemler tarihsel olaylara dayanır; hangi zümrenin istediği ve sayılar oyun varsayımı. Kendi zarı var.
+- Testler: AutonomyTests (6); tam paket 876/876.
