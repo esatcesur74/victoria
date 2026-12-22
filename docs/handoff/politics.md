@@ -502,3 +502,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Savaş başlayınca sefer yetkisi verilir; barışta biter ve süren imdad yükü (zümre etkisi) kalkar. Yanıtsız kalan masraf imdad sayılır (şehir parası oynamaz; BugHuntMoney mutabakatı için). Autonomy'de yanıtsız ayrılma talebi de artık bastırma parası çekmez.
 - Tarihsel çerçeve (imdad-ı seferiye, avarız, muafiyet) gerçek; tutarlar ve tepkiler oyun varsayımı. Ekonomi bağlantısı: borç `FiscalObligations.Pay("war_loan")`.
 - Testler: WarFinanceTests (5); tam paket 886/886.
+
+## POL-68 Söylenti ve kamuoyu (2026-12-22)
+- `Rumours.cs` (`SimState.Rumours`, komut `rumour <id>` yalanlama, kart `rumour:<id>:<hafta>`). 13 haftada bir %20: rüşvet, veba, komplo, vergi, kıtlık söylentileri; oyunda doğru olan söylenti iki kat sık çıkar (rüşvet: gizli kayıt, komplo: etkin komplo, vergi: bekleyen savaş kararı).
+- Mahalle haberi lonca ve yoksul zümreye 13 hafta, liman haberi tüccar ve yabancı topluluğa 26 hafta −2; çıkışta itibar −1. Yalanlama 150 akçe: yanlışsa söylenti biter, itibar +1; doğruysa teper: itibar −3, teftiş riski +%5, söylenti sürer.
+- Aynı söylenti 104 hafta hatırlanır: bu sürede tekrar çıkmaz ve tekrar ceza yazmaz (test).
+- Söylentiler ve sayılar oyun varsayımı (kahvehane/çarşı haberi, münadi, kadı ilanı çerçevesi). Kendi zarı var.
+- Testler: RumourTests (5); tam paket 891/891.

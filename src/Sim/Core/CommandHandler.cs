@@ -131,6 +131,7 @@ public static class CommandHandler
             case "war_event": s.War.Choose(s, c.Choice); break;
             case "governor": s.Governor.Edit(s, c.Target, c.Choice); break;
             case "meddle": if (c.Target == "out") s.Meddling.Meddle(s); else s.Meddling.Answer(s, c.Choice); break;
+            case "rumour": s.Rumours.Deny(s, c.Choice); break;
             case "war_finance": s.WarFinance.Answer(s, c.Choice); break;
             case "embargo": s.Embargo.Act(s, c.Target, c.Choice); break;
             case "autonomy": s.Autonomy.Answer(s, c.Choice); break;

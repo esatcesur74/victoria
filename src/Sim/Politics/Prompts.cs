@@ -126,6 +126,12 @@ public static class Prompts
                  One(Label("loan", "Tüccarlardan borç al"), new("war_finance", Choice: "loan"), wf.Blocker(s, "loan")),
                  One(Label("exempt", "Muafiyet sat"), new("war_finance", Choice: "exempt"), wf.Blocker(s, "exempt"))]));
         }
+        foreach (var rumour in s.Rumours.Live.Where(r => s.Week < r.Until))
+        {
+            var story = Rumours.Get(rumour.Id);
+            list.Add(new($"rumour:{rumour.Id}:{rumour.Started}", "Söylenti", $"{story.Text} ({story.Source}; {rumour.Until - s.Week} hafta içinde unutulur)", rumour.Until,
+                [One($"Yalanla ({Rumours.DenyCost} akçe; yanlışsa itibar +{Rumours.DenyReputation}, doğruysa −{Rumours.BackfireReputation})", new("rumour", Choice: rumour.Id), s.Rumours.Blocker(s, rumour.Id))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)
