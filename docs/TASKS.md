@@ -173,7 +173,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-75 | Dalda | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | 832b314ac208 | 832b314 CityLeague.cs; Hollanda/Venedik yetkili, aidat, borçlu ayrılma; CityLeagueTests 3/3 |
 | POL-76 | Dalda | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | 17c615d151f2 | 17c615d ForeignQuarters.cs; yargı/ticaret imtiyazı antlaşmaya bağlı, düşme ve iptal; ForeignQuarterTests 3/3 |
 | POL-77 | Dalda | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | fb063945f17e | fb06394 CounterIntel.cs; sızıntı, soruşturma, doğru/yanlış suçlama bedeli; CounterIntelTests 3/3 |
-| POL-78 | Açık | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | — | — |
+| POL-78 | Dalda | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | 61bf63b1be0b | 61bf63b Asylum.cs; kabul/iade/ret, sonradan iade talebi, kişiler tek sayılır; AsylumTests 4/4 |
 | POL-79 | Açık | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | — | — |
 | POL-80 | Açık | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | — | — |
 
