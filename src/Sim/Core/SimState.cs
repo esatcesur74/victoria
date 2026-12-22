@@ -128,6 +128,7 @@ public sealed class SimState
     public Politics.WorkforceReactions Labour { get; set; } = new();
     public Politics.WarYears War { get; set; } = new();
     public Politics.Governor Governor { get; set; } = new();
+    public Politics.Household Household { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Politics.ForeignCourts Courts { get; set; } = new();
     public Politics.PrivilegeCrisis Crisis { get; set; } = new();

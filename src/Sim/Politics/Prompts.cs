@@ -21,12 +21,55 @@ public static class Prompts
         // A governor died: choose the successor, then the office opens again.
         var g = s.Governor;
         // The son then gets the governor screen (background and traits); an appointee is set at once.
+        // POL-59: with a family record each grown son is his own option.
         if (g.Enabled && g.Generation > 0 && !g.Locked && g.Succession == "pending" && s.Week < g.SetupUntil)
-            list.Add(new("governor:heir", "Valinin halefi", "Vali öldü. Oğlu mu geçsin, yoksa İstanbul mu atasın?", g.SetupUntil,
-            [
-                One("Oğlu geçsin", new("governor", "heir", Choice: "ogul"), g.Blocker(s, "heir", "ogul")),
-                One("İstanbul atasın", new("governor", "heir", Choice: "atama"), g.Blocker(s, "heir", "atama")),
-            ]));
+        {
+            var sons = s.Household.Head != 0 ? s.Household.Sons(s, s.Household.Head).ToList() : [];
+            PromptOption[] options = sons.Count > 0
+                ? [.. sons.Select(x => One($"Oğlu {x.Name} ({x.Age(s.Year)})", new("governor", "heir", Choice: $"ogul:{x.Id}"), g.Blocker(s, "heir", $"ogul:{x.Id}"))),
+                   One("İstanbul atasın", new("governor", "heir", Choice: "atama"), g.Blocker(s, "heir", "atama"))]
+                : [One("Oğlu geçsin", new("governor", "heir", Choice: "ogul"), g.Blocker(s, "heir", "ogul")),
+                   One("İstanbul atasın", new("governor", "heir", Choice: "atama"), g.Blocker(s, "heir", "atama"))];
+            list.Add(new("governor:heir", "Valinin halefi", "Vali öldü. Oğullarından biri mi geçsin, yoksa İstanbul mu atasın?", g.SetupUntil, options));
+        }
+
+        // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.
+        var h = s.Household;
+        if (h.Active)
+        {
+            if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)
+                list.Add(new($"family:suitors:{daughter.Id}:{bid.Deadline}", $"{daughter.Name} için görücüler",
+                    $"{daughter.Name} ({daughter.Age(s.Year)}) için {bid.Suitors.Count} aile görücü gönderdi. Kabul edilen aile bağ kurar ve hediye verir, diğerleri küser.", bid.Deadline,
+                    [.. bid.Suitors.Select(x => One($"{x.Name} ({x.Age}) · {s.Defs.Estates[x.Estate].Name} · {x.Gift} akçe" +
+                        (x.Traits.Count > 0 ? " · " + string.Join(", ", x.Traits.Select(id => Household.Trait(id).Title)) : ""),
+                        new("family", "accept", Choice: x.Estate), h.Blocker(s, "accept", x.Estate))),
+                     One("Hepsini geri çevir", new("family", "decline"), h.Blocker(s, "decline", ""))]));
+            foreach (var son in h.Bachelors(s))
+            {
+                var families = s.Estates.OrderByDescending(e => e.Value.Satisfaction).ThenBy(e => e.Key, StringComparer.Ordinal).Take(3).Select(e => e.Key);
+                list.Add(new($"family:bride:{son.Id}", $"{son.Name} için gelin", $"{son.Name} ({son.Age(s.Year)}) evlenecek yaşta. Bir aileye dünürcü gönder; kabul şansı itibara, hediyeye, yaşa ve özelliklere bağlı.",
+                    s.Week + 52, [.. families.SelectMany(e => Household.Offers.Skip(1).Select(gift =>
+                        One($"{s.Defs.Estates[e].Name} · {gift} akçe hediye · %{h.Acceptance(s, son, e, gift) * 100:0}", new("family", "propose", gift, $"{son.Id}:{e}"), h.Blocker(s, "propose", $"{son.Id}:{e}", gift))))]));
+            }
+            foreach (var ill in h.Illnesses)
+            {
+                var sick = h.Get(ill.Person)!;
+                var child = sick.Age(s.Year) < Household.AdultAge;
+                list.Add(new($"family:ill:{sick.Id}:{ill.Deadline}", $"{sick.Name} hasta", $"{sick.Name} ({sick.Age(s.Year)}) {ill.Name} hastalığına yakalandı. Daha iyi tedavi iyileşme şansını artırır.", ill.Deadline,
+                    [.. Household.Treatments.Select((x, i) => One($"{x.Label} ({x.Cost} akçe) · %{(child ? x.Child : x.Adult) * 100:0}", new("family", "treat", Choice: $"{sick.Id}:{i}"), h.Blocker(s, "treat", $"{sick.Id}:{i}")))]));
+            }
+            foreach (var grow in h.Growing)
+            {
+                var kid = h.Get(grow.Person)!;
+                var e = Household.Events.First(x => x.Id == grow.Event);
+                list.Add(new($"family:grow:{kid.Id}:{grow.Event}:{grow.Deadline}", $"{kid.Name} büyüyor", string.Format(e.Text, kid.Name), grow.Deadline,
+                    [One(e.A + (e.TraitA != "" ? $" → {Household.Trait(e.TraitA).Title}" : ""), new("family", "raise", Choice: $"{kid.Id}:A"), h.Blocker(s, "raise", $"{kid.Id}:A")),
+                     One(e.B + (e.TraitB != "" ? $" → {Household.Trait(e.TraitB).Title}" : ""), new("family", "raise", Choice: $"{kid.Id}:B"), h.Blocker(s, "raise", $"{kid.Id}:B"))]));
+            }
+            foreach (var boy in h.Children(h.Head).Where(x => x.Sex == "m" && x.Alive && x.Education == "" && x.Age(s.Year) >= 12))
+                list.Add(new($"family:education:{boy.Id}", $"{boy.Name} için eğitim", "Oğlun ileride vali olursa kökeni bu eğitimden gelir.",
+                    s.Week + 52, [.. Governor.Backgrounds.Select(b => One(b.Title, new("family", "educate", Choice: $"{boy.Id}:{b.Id}"), h.Blocker(s, "educate", $"{boy.Id}:{b.Id}")))]));
+        }
 
         if (s.War.Pending is { } w)
         {

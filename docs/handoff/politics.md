@@ -429,3 +429,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Her şehre iki olay zinciri (`CityProfiles.Chains`, `EventChains.Catalogue`) ve dilekçe zümreleri (`Petitions.Estate(city, kind)`). İzmir zincirleri değişmedi.
 - Testler: CityDepthTests 39/39; tam paket 642/642.
 - Kalan siyasi fark: yabancı saray kararlarının yabancı şehirden görünümü ve bölge sistemleri (INT). Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).
+
+## POL-59 Siyasi aileler ve hane (2026-12-22)
+- `Household.cs`: valinin ailesi (kişiler, bağlar, aile kesesi, görücü, dünürcü, hastalık, büyüme olayları). Komut `family` (accept/decline/propose/treat/raise/educate). Kararlar `Prompts` üzerinden (`family:*`). Halef artık kayıtlı oğullardan biri (`heir ogul:<id>`); aile kaydı yoksa eski kural. Kurallar ve sayılar: [AILE_PLANI.md](../politics/AILE_PLANI.md).
+- Bağlar aileye ait: oğul halef yarısını, atanan vali hiçbirini almaz; aracılık, söz ve kazanılmış sıfatlar geçmez.
+- Aile kesesi şehir hazinesinden ayrı (yıllık 1000 has geliri, oyun varsayımı). Aile kendi zarını kullanır; onaylanmamış vali ile şehir eskisi gibi koşar.
+- Testler: HouseholdTests (10), Succession ve Religion testleri aile kaydına göre güncellendi; tam paket 832/832.
+- INT/UI: `family:*` kartlarının İngilizce sözcükleri `Main.Prompts.Words` içinde yok (şimdilik Türkçe veri metni). Soy ağacı ekranı taslak bekliyor.
+- Sırada: POL-70 miras bölüşümü (şehre göre tarihsel kural, kullanıcı kararı).

@@ -1,6 +1,6 @@
 # Aile, miras, hastalık ve rakip evler: plan
 
-Durum: plan, kod yok. Kullanıcı isteği (2026-12-22): vali çocuk sahibi olur, ölünce yerine çocuğu geçer, mal çocuklara bölünür; evlilik, rastgele hastalık ve ölüm (çocuklar dahil), diğer ailelerin ve şirketlerin olayları.
+Durum: 1. ve 2. aşama ile hastalık kodda (POL-59, `Household.cs`). Kullanıcı kararları: miras şehre göre tarihsel kural; kızlara görücü gelir, oğullar için oyuncu dünürcü gönderir ve kabul itibar, hediye, yaş ve özelliklerle puanlanır; eşlerin ve çocukların özellikleri olur; çocuklar büyürken olaylarla özellik kazanır; hastalıkta tedaviye ne kadar harcanacağı seçilir. Kullanıcı isteği (2026-12-22): vali çocuk sahibi olur, ölünce yerine çocuğu geçer, mal çocuklara bölünür; evlilik, rastgele hastalık ve ölüm (çocuklar dahil), diğer ailelerin ve şirketlerin olayları.
 
 Bağlantılı pano görevleri: POL-59 (siyasi aileler), POL-61 (komplo), POL-66 (yabancı müdahalesi), POL-70 (kişisel servet). Bugünkü vali kodu: `Governor.cs` (yaş, ölüm olasılığı, `heir ogul|atama`, `Line`).
 
@@ -11,18 +11,27 @@ Tarih notu: aşağıdaki miras kuralları tarihsel uygulamaya dayanır. Bütün 
 - Vali bugünkü `Governor` olarak kalır. Hane onun ailesidir. Eski kayıtlar boş haneyle açılır (kayıt uyumu).
 - Çocuklar 16 yaşında yetişkin olur. Yetişkin çocuk özellik kazanır: eğitim seçimi (Enderun, medrese, ticaret yanında çıraklık) gelecekteki kökeni belirler.
 
-## 2. Evlilik
+## 2. Evlilik (kodda)
+- Kız: yılda ortalama bir kez görücü gelir. Görücü sayısı aile itibarına bağlı (itibar + kese/200, en çok 30): 1, 60'tan 2, 90'dan 3. Her görücünün adı, yaşı, özellikleri ve hediyesi (200 + itibar×8, ±%20) var. Kabul: bağ +4, hediye keseye; reddedilenler 3 yıl −2.
+- Oğul (ve dul vali): oyuncu en hoşnut üç zümrenin ailesine 500 ya da 1500 akçe hediyeyle dünürcü gönderir. Kabul olasılığı = (itibar×0,5 + hediye/50 + yaş puanı [18–30: +10, 31–40: 0, 40 üstü: −15, 18 altı: −10] + cazibeli 10 + zeki 5 + zümre hoşnutluğu−50 /2 + mevcut bağ 5) / 100, %5–95 arası. Hediye yalnız kabulde ödenir; ret o aileyi 1 yıl kapatır.
+- Eski metin:
 - Vali ve yetişkin çocuklar için evlilik teklifi olayı. Aday aileler şehrin zümrelerinden gelir: ulema ailesi, tüccar evi, yeniçeri ağası, yerel âyan. Yabancı şehirlerde o şehrin zümreleri (Venedik patrisyenleri, Amsterdam naipleri, İsfahan Kızılbaş emirleri, Surat sarrafları).
 - Etki: bağlı zümreyle kalıcı görüş artışı (ölünce yarıya iner), mehir/çeyiz kişisel servetten, rakip zümrede küçük kıskançlık.
 - Din kuralı `Religion.cs` ile: Müslüman erkek gayrimüslim kadınla evlenebilir; tersi olmaz. Venedik ve Amsterdam'da kendi kuralları.
 - Ret de bir seçenek: teklif eden aile küser (zümre görüşü düşer).
 
-## 3. Doğum ve çocukluk
+## 3. Doğum ve çocukluk (kodda)
+- Kişisel özellikler: Zeki, Sağlam, Zayıf bünye, Cazibeli, Muttaki, Tutumlu, Mirasyedi. Çocuk anne ve babasından Zeki/Sağlam/Zayıf'ı %25 olasılıkla alır.
+- 5–15 yaş arası her yıl %25 olasılıkla büyüme olayı (özel hoca, kavga, cömertlik, borç, sık hastalanma); iki seçenek, her biri bir özellik verir, bazıları keseden ödenir.
+- Zeki oğul vali olursa gündem %10 kısa sürer.
+- Eski metin:
 - Evli çift için yıllık doğum olasılığı annenin yaşına bağlı (20–35 yüksek, 40 sonrası düşük).
 - Çocuk ölümleri: ilk 5 yıl yüksek risk, veba yıllarında artar. Oyun varsayımı: 5 yaşa kadar yaklaşık üçte bir.
 - Bir çocuğun ölümü vali için kısa bir yas modifikatörü verir (gündem yavaşlar, itibar değişmez).
 
-## 4. Hastalık
+## 4. Hastalık (kodda)
+- Yıllık hastalanma: 5 yaş altı %20, çocuk %6, yetişkin %5, 50 üstü %10; Sağlam ×0,5, Zayıf ×2. 4 hafta içinde tedavi seç: ev ilacı (0) %55/%70, şehrin hekimi (300) %75/%85, saray hekimi (1000) %90/%95 (çocuk/yetişkin iyileşme). Karar verilmezse ev ilacı. Vali de hastalanabilir ve ölebilir.
+- Eski metin:
 - Her kişide sağlık durumu: sağlıklı, hafif hasta, ağır hasta, müzmin. Haftalık küçük risk; veba olayı, kıtlık ve yaş riski artırır.
 - Ağır hastalıkta karar kartı: hekim çağır (kişisel servetten ücret, iyileşme şansı artar), dua ve vakfa bağış (ulema görüşü, küçük şans), bekle.
 - Müzmin hastalık valinin gündemini yavaşlatır, halef hazırlığını öne çeker.
