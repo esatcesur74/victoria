@@ -178,6 +178,9 @@ public partial class Main
             passage.Pose(0, 0, true);
             map.CallDeferred(Control.MethodName._GuiInput, new InputEventMouseMotion { Position = new(700, 470) });
             await Shot("8-map");
+            for (var i = 0; i < 4; i++) map._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true, Position = new(800, 520) });
+            map._GuiInput(new InputEventMouseMotion { Position = new(20, 900) });
+            await Shot("8-map-near");
             map.ShowWorld(true);
             await Shot("9-world");
             map._GuiInput(new InputEventMouseMotion { Position = new(700, 300) });
