@@ -398,3 +398,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - `TermEnd.Succession(s, officeOpenUntil)`: vali ölünce söz (`Pledge`) ödülsüz ve cezasız `handed_over` olur. Dilekçe, kâhya ve savaş kararları şehrindir, açık kalır. Savaş kararının süresi makam boşken dolmaz (en az halef süresi + 4 hafta). Şehir borcu (`Debt`, `Credit`) değişmez. Azil `TermEnd.Close` ile bir kez kapanır.
 - Test: `SuccessionHandoverTests` 3/3 (ölüm, boş makamda savaş kararı, kayıt dönüşü ve sonradan azil).
+
+## POL-50 Girit dönemi ölçümü (2026-12-22)
+
+- `PoliticsReport.Decades` savaş kararlarını, özel seçenekleri ve dönem dışı tetiklemeyi sayar. Sonuç [KARAR_YUKU.md](../politics/KARAR_YUKU.md): savaş on yıllarında 14–29 karar, dönem dışı 0, özel seçenekler dal botlarında kullanılıyor.
+
+## POL-51 Vali yetkileri (2026-12-22)
+
+- `GovernorAuthorityTests`: köken, din, özellik ve kusur birleşimlerinin her aşamasında bütün işlem × kimlik çiftlerini dener; reddedilen komut bütün durumu (JSON) değiştirmez ve `Blocker` metniyle aynı hatayı verir. Kod değişmedi. Tam paket 584/584.

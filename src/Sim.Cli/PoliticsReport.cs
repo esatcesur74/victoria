@@ -217,6 +217,9 @@ public static class PoliticsReport
         var log = s.CommandLog.Where(c => Political.Contains(c.Command.Type)).ToList();
         var last = new Dictionary<string, string>();
         var rows = new SortedDictionary<int, (int Decisions, int Repeats)>();
+        // POL-50: war prompts per decade, character options among them, and any outside 1645–1669.
+        var war = new SortedDictionary<int, (int All, int Special, int OffPeriod)>();
+        var special = WarYears.Events.SelectMany(e => e.Options).Where(o => o.Requires != null).Select(o => o.Id).ToHashSet();
         foreach (var c in log)
         {
             var decade = (s.StartYear + c.Week / 52) / 10 * 10;
@@ -225,14 +228,23 @@ public static class PoliticsReport
             last[c.Command.Type] = key;
             var r = rows.GetValueOrDefault(decade);
             rows[decade] = (r.Decisions + 1, r.Repeats + (repeat ? 1 : 0));
+            if (c.Command.Type == "war_event")
+            {
+                var w = war.GetValueOrDefault(decade);
+                var year = s.StartYear + c.Week / 52;
+                war[decade] = (w.All + 1, w.Special + (special.Contains(c.Command.Choice) ? 1 : 0),
+                    w.OffPeriod + (year is < WarYears.FromYear or > WarYears.ToYear ? 1 : 0));
+            }
         }
         var end = s.StartYear + s.Week / 52;
         for (var d = s.StartYear / 10 * 10; d <= end && d < s.EndYear; d += 10)
         {
             var (n, rpt) = rows.GetValueOrDefault(d);
+            var (wa, ws, wo) = war.GetValueOrDefault(d);
             yield return string.Join(",", seed.ToString(CultureInfo.InvariantCulture), mode, d.ToString(CultureInfo.InvariantCulture),
                 n.ToString(CultureInfo.InvariantCulture), rpt.ToString(CultureInfo.InvariantCulture),
-                n < SparseDecade ? "seyrek" : n > DenseDecade ? "yoğun" : "");
+                n < SparseDecade ? "seyrek" : n > DenseDecade ? "yoğun" : "",
+                wa.ToString(CultureInfo.InvariantCulture), ws.ToString(CultureInfo.InvariantCulture), wo.ToString(CultureInfo.InvariantCulture));
         }
     }
 
@@ -256,7 +268,7 @@ public static class PoliticsReport
         using var csv = new StreamWriter(Path.Combine(output, "politics.csv"), false, new UTF8Encoding(false));
         csv.WriteLine(Header);
         using var decades = new StreamWriter(Path.Combine(output, "politics-decades.csv"), false, new UTF8Encoding(false));
-        decades.WriteLine("seed,politics,decade,decisions,repeats,load");
+        decades.WriteLine("seed,politics,decade,decisions,repeats,load,war,war_special,war_off_period");
         var modes = new (bool Politics, bool Active, string? Branch)[]
             { (true, false, null), (true, true, null), (false, false, null), (true, true, "liman"), (true, true, "iase"), (true, true, "lonca") };
         foreach (var (politics, active, branch) in modes)

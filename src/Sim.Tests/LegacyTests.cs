@@ -135,8 +135,8 @@ public class LegacyTests
         CommandHandler.Execute(s, new("tithe", Value: 0.0995));
         s.Week = 520;
         var rows = PoliticsReport.Decades(s, 1, "active").ToList();
-        Assert.Equal("1,active,1600,1,0,seyrek", rows[0]);
+        Assert.Equal("1,active,1600,1,0,seyrek,0,0,0", rows[0]);
         Assert.Equal(2, rows.Count);
-        Assert.EndsWith(",0,0,seyrek", rows[1]);
+        Assert.EndsWith(",0,0,seyrek,0,0,0", rows[1]);
     }
 }
