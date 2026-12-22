@@ -313,3 +313,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/DepositBank.cs src/Sim.Tests/DepositBankTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~DepositBankTests" geçti. Tek toplu mevduat hesabı, %20 rezerv ve panik sonrası ödeme sınandı. Kurum bağlantısı POL-08 kaynaklarıyla açılır.
 - Sırada ECO-45.
+
+## ECO-45 · Merkez borcunu vade ve yetkiye göre yenile
+
+- src/Sim/Trade/PublicNote.cs src/Sim.Tests/PublicNoteTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PublicNoteTests" geçti. İki vadede faiz, yeni anapara ve gecikmiş bakiye korundu. Açılış yılı ve yetki senaryodan gelir.
+- Sırada ECO-46.
