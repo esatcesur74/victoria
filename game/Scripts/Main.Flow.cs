@@ -35,6 +35,8 @@ public partial class Main
     private void CloseFront()
     {
         if (front == null) return;
+        // The game opens with a descent through the clouds.
+        if (loading && !map.Visible && !AutomatedRun) city.Arrive();
         loading = false;
         city.Visible = !map.Visible;
         Motion.Leave(front);
@@ -43,10 +45,10 @@ public partial class Main
         city.ProcessMode = ProcessModeEnum.Inherit;
     }
 
-    private void Swap(Control screen)
+    private void Swap(Control screen, bool back = false)
     {
         var old = front!.GetChildren().OfType<Control>().LastOrDefault(c => c.ProcessMode != ProcessModeEnum.Disabled);
-        Motion.Turn(front, old, screen, played);
+        Motion.Turn(front, old, screen, played, back);
     }
 
     private string? SaveInfo()
@@ -69,7 +71,7 @@ public partial class Main
         title.NewGame = ShowCharacter;
         title.Settings = () => ShowSettings(ShowTitle);
         title.Quit = () => GetTree().Quit();
-        Swap(title);
+        Swap(title, true);
     }
 
     private void ShowCharacter()
@@ -165,7 +167,15 @@ public partial class Main
             await Shot("7-event-harvest");
             state.PendingEvent = null;
             ShowCrisis();
+            passage.Pose(.62f, 0, true);
+            await Shot("8-passage-1-clouds");
+            passage.Pose(.8f, .45f, true);
+            await Shot("8-passage-2-rush");
+            passage.Pose(0, 0, true);
             ShowMap(true);
+            passage.Pose(0, .45f, false);
+            await Shot("8-passage-3-arrive");
+            passage.Pose(0, 0, true);
             map.CallDeferred(Control.MethodName._GuiInput, new InputEventMouseMotion { Position = new(700, 470) });
             await Shot("8-map");
             map.ShowWorld(true);

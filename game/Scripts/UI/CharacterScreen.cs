@@ -130,6 +130,7 @@ public partial class CharacterScreen : Control
             }
         }).FullRect();
         stage = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore, ClipContents = true }).At(440, 96, 720, 864);
+        stage.SetMeta("figure", true);
         figure = stage.Add(new GovernorFigure()).At(60, 29, 600, 750);
         this.Add(Ui.Text("Create Your Governor", "AB", 34, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(400, 34, 800, 46);
 

@@ -32,6 +32,12 @@ public partial class CityView : Control
     private string? signature, hover;
     private Vector3 focus;
     private float distance, yaw, pitch, clock;
+    // Where the camera is going. The view glides there instead of jumping from step to step.
+    private const float Nearest=46,Farthest=186;
+    private float goal;
+    private Vector3 bound;
+    /// Clouds gather as the view nears its limit: 0 is a clear sky.
+    public Action<float>? Clouds;
     private readonly StyleBoxFlat tag=new() { BgColor=new("121a25f7"), BorderColor=new("ffffff36") };
     private bool night, showPlots;
     public bool IsNight => night;
@@ -82,9 +88,12 @@ public partial class CityView : Control
             lamps.AddChild(lamp);
         }
         var contacts=new Vector4[32];
-        foreach(var (kind,x,z,angle,size) in new[]{(BoatKind.Lighter,-7f,14.6f,.8f,.77f),(BoatKind.Lateen,6.2f,20.5f,-.3f,.80f),(BoatKind.Dhow,25.5f,25,.83f,.84f),
-            (BoatKind.Fluyt,-20,25,1.15f,.92f),(BoatKind.Pinnace,13,33,-.75f,.96f),(BoatKind.Lateen,34,30,1.6f,.74f),(BoatKind.Lighter,17.2f,19,-.2f,.62f),
-            (BoatKind.Lighter,1.4f,17.2f,.1f,.6f),(BoatKind.Fluyt,-39,39,-2.1f,.86f),(BoatKind.Pinnace,30,41,.5f,.84f),(BoatKind.Dhow,-9,29,2.2f,.78f),(BoatKind.Lateen,46,38,-1.1f,.7f),(BoatKind.Lighter,-29,20.5f,1.9f,.6f)})
+        foreach(var (kind,x,z,angle,size) in new[]{
+            // Merchantmen alongside the moles, lighters between them and the rest at anchor in the roads.
+            (BoatKind.Fluyt,11.9f,26f,-.07f,.92f),(BoatKind.Pinnace,5.2f,28.5f,3.07f,.90f),(BoatKind.Dhow,18.0f,21.5f,3.24f,.80f),(BoatKind.Lateen,23.6f,20f,.10f,.80f),
+            (BoatKind.Lighter,-3.2f,15.2f,-.22f,.70f),(BoatKind.Lighter,15.0f,18.5f,.9f,.62f),(BoatKind.Lighter,1.6f,21.5f,2.3f,.62f),(BoatKind.Lateen,-14.5f,19.5f,1.2f,.74f),
+            (BoatKind.Lighter,25.2f,26.5f,-.5f,.62f),(BoatKind.Lateen,29.8f,24.5f,.4f,.74f),(BoatKind.Pinnace,-20,28,1.15f,.92f),(BoatKind.Fluyt,19.5f,36,-.95f,.90f),(BoatKind.Fluyt,-39,39,-2.1f,.86f),
+            (BoatKind.Dhow,-4.5f,34,2.2f,.80f),(BoatKind.Lateen,46,38,-1.1f,.70f),(BoatKind.Lighter,-29,20.5f,1.9f,.60f),(BoatKind.Lighter,-10.5f,33.5f,.6f,.60f),(BoatKind.Pinnace,2,46,.7f,.86f),(BoatKind.Lateen,30,46,2.4f,.74f)})
         {
             var ship=Port.MakeBoat(world,land,kind);
             ship.Position=new(x,0,z);
@@ -143,21 +152,53 @@ public partial class CityView : Control
 
     internal void InspectHarbour()
     {
-        focus=new(5,1,2);distance=67;yaw=-.49f;pitch=.56f;MoveCamera();
+        focus=new(5,1,2);distance=67;yaw=-.49f;pitch=.56f;Settle();
     }
 
     public void HillView()
     {
-        focus=new(3,1,-6);distance=103;yaw=2.71f;pitch=.33f;MoveCamera();
+        focus=new(3,1,-6);distance=103;yaw=2.71f;pitch=.33f;Settle();
     }
 
     public void ResetView()
     {
-        focus=new(-10,1,-6);distance=114;yaw=-.29f;pitch=.33f;MoveCamera();
+        focus=new(-6,1,0);distance=112;yaw=-.29f;pitch=.42f;Settle();
+    }
+
+    private void Settle()
+    {
+        MoveCamera();
+        goal=distance;bound=focus;
+        Clouds?.Invoke(Shroud);
+    }
+
+    private float Shroud=>.62f*Mathf.SmoothStep(138,Farthest,distance);
+
+    /// Comes down out of the clouds onto the city.
+    public void Arrive()
+    {
+        goal=Mathf.Min(goal,124);
+        if(UI.Motion.On)distance=172;else distance=goal;
+        focus=bound;
+        MoveCamera();
+        Clouds?.Invoke(0);
+    }
+
+    private float Aside=>new Vector2(focus.X-bound.X,focus.Z-bound.Z).Length();
+
+    private void Glide(float delta)
+    {
+        if(Mathf.Abs(distance-goal)<.02f&&Aside<.02f)return;
+        float k=UI.Motion.On?1-Mathf.Exp(-6.5f*Mathf.Min(delta,.05f)):1;
+        distance=Mathf.Lerp(distance,goal,k);
+        focus=focus.Lerp(bound,k);
+        MoveCamera();
+        Clouds?.Invoke(Shroud);
     }
     public override void _Process(double delta)
     {
         clock+=(float)delta;
+        if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
         PassSeasons((float)delta);
         if(!gallery.Visible)town.Walk((float)delta);
         else
@@ -259,8 +300,10 @@ public partial class CityView : Control
             }
             if(m.ButtonMask.HasFlag(MouseButtonMask.Middle))
             {
-                focus-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(pitch)).Rotated(Vector3.Up,yaw)*distance*.00068f;
+                var shift=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(pitch)).Rotated(Vector3.Up,yaw)*distance*.00068f;
+                focus-=shift;
                 MoveCamera();
+                bound=(bound-shift).Clamp(new Vector3(-39,0,-24),new Vector3(43,60,24));
             }
             var next=Hit(m.Position);
             if(next!=hover){hover=next;QueueRedraw();}
@@ -269,16 +312,16 @@ public partial class CityView : Control
         if(mouse.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
             // Drawing back beyond the farthest view opens the map.
-            if(mouse.ButtonIndex==MouseButton.WheelDown&&distance>=159.9f){Leaving?.Invoke();return;}
-            float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),52,160);
+            if(mouse.ButtonIndex==MouseButton.WheelDown&&goal>=Farthest-.1f&&distance>Farthest-14){Leaving?.Invoke();return;}
+            float next=Mathf.Clamp(goal*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),Nearest,Farthest);
             var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
             if(ray.Y<-.05f)
             {
                 var target=camera.Position+ray*((focus.Y-camera.Position.Y)/ray.Y);
-                focus=focus.Lerp(target,1-next/distance);
+                bound=bound.Lerp(target,1-next/goal).Clamp(new Vector3(-39,0,-24),new Vector3(43,60,24));
             }
-            distance=next;
-            MoveCamera();
+            goal=next;
+            if(!UI.Motion.On)Glide(1);
             hover=Hit(mouse.Position);
         }
         if(mouse.ButtonIndex==MouseButton.Left && Hit(mouse.Position) is string id)

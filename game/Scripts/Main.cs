@@ -36,7 +36,9 @@ public partial class Main : Control
             Build(); Refresh();
             if (!Sound.Off && DisplayServer.GetName() != "headless") AddChild(new Sound { Look = Listen });
             var tour = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ui-tour="));
-            if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
+            var film = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--motion-tour="));
+            if (film != null) { StartFrontEnd(); MotionTour(film["--motion-tour=".Length..]); }
+            else if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
             else if (!AutomatedRun) StartFrontEnd();
         }
         catch(Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }
