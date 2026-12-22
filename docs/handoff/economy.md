@@ -301,3 +301,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Cli/OpeningStudy.cs src/Sim.Tests/OpeningStudyTests.cs src/Sim.Studies/Program.cs docs/economy/ECO43.csv docs/economy/ECO43.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~OpeningStudyTests" geçti. 5 şehir ve 5 ortak tohumda 520 haftalık ekonomik senaryo. Oynanabilirlik INT-20/21 kapsamında.
 - Birleşik sürümde yeniden doğrula.
+
+## ECO-31 · Yerel ekonomi seçeneklerini kayıtlı oyun komutlarına bağla
+
+- src/Sim.Tests/RegionalCommandTests.cs src/Sim/Core/CommandHandler.cs docs/economy/YEREL_KOMUTLAR.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCommandTests|FullyQualifiedName~MandateTests" geçti. Release tam paket 473/473, odak testleri 62/62. Komutlar ve kayıt doğrulandı. Arayüz bağlantısı INT-10. ECO-01–43 ekonomi dalında, INT-01 ile birleşim bekliyor.
+- Birleşik sürümde yeniden doğrula.

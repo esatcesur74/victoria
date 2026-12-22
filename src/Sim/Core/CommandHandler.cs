@@ -58,6 +58,31 @@ public static class CommandHandler
                 break;
             case "invite_city": s.Network.Invite(s, c.Target, c.Choice); break;
             case "city_buffer": s.Network.SetBuffer(s, c); break;
+            case "automation_limit":
+                if (s.GameOver || !s.Features.Trade || c.Value < 0 || c.Value >= long.MaxValue ||
+                    Math.Truncate(c.Value) != c.Value)
+                    throw new InvalidOperationException("Haftalık sınır negatif olmayan tam akçe olmalı.");
+                s.Network.WeeklyLimit = (long)c.Value;
+                break;
+            case "regional_management":
+                if (s.GameOver || s.Week != 0 || !s.Features.Trade || !s.Cities.ContainsKey(c.Target) ||
+                    c.Value is not (0 or 1))
+                    throw new InvalidOperationException("Yerel yönetim başlangıçta seçilir.");
+                if (c.Value == 1) s.Network.Rivals.Add(c.Target);
+                else s.Network.Rivals.Remove(c.Target);
+                break;
+            case "city_technique":
+                if (s.GameOver || s.Week != 0 || !s.Features.Trade || !s.Features.Investment ||
+                    !s.Cities.TryGetValue(c.Target, out var recipient) || recipient.Innovation != null ||
+                    !s.Routes.Any(r => r.Id == c.Choice))
+                    throw new InvalidOperationException("Teknik için geçerli bir başlangıç hattı seç.");
+                recipient.Innovation = new Technique { Route = c.Choice, Invented = s.Week };
+                break;
+            case "city_training":
+                if (!s.Cities.TryGetValue(c.Target, out var trainee))
+                    throw new InvalidOperationException("Şehir bulunamadı.");
+                trainee.TrainEarly(s);
+                break;
             case "city_order": s.Network.SetOrder(s, c); break;
             case "fair_accept": s.Fairs.Accept(s, c); break;
             case "reroute_import": Trade.ImportDiversion.Accept(s, c); break;
