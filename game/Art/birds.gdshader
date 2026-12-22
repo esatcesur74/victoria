@@ -10,10 +10,11 @@ void vertex(){
     // A few beats, then a glide.
     float glide=smoothstep(-.2,.4,sin(TIME*.6+INSTANCE_CUSTOM.w*40.));
     float beat=sin(TIME*9.+INSTANCE_CUSTOM.w*50.)*glide*.7+.22;
-    vec3 v=VERTEX*1.15;
+    vec3 v=VERTEX*.86;
     vec3 p=centre+right*v.x*(1.-.25*abs(beat)*UV.x)+ahead*v.z+vec3(0.,1.,0.)*(beat*UV.x*.22+v.x*-.35*way*.6);
     VERTEX=(VIEW_MATRIX*vec4(p,1.)).xyz;
     NORMAL=normalize((VIEW_MATRIX*vec4(0.,1.,0.,0.)).xyz);
-    COLOR=vec4(mix(vec3(.86,.86,.84),vec3(.34,.35,.38),smoothstep(.6,1.,UV.x)),1.);
+    // White body, grey mantle, black wing tips, yellow bill.
+    COLOR=vec4(UV.y>1.5?vec3(.62,.40,.08):UV.y>.5?vec3(.80,.80,.78):mix(mix(vec3(.66,.67,.68),vec3(.52,.54,.57),smoothstep(0.,.4,UV.x)),vec3(.10,.10,.11),smoothstep(.80,.98,UV.x)),1.);
 }
 void fragment(){ ALBEDO=COLOR.rgb;ROUGHNESS=1.;SPECULAR=0.; }

@@ -165,9 +165,25 @@ internal sealed partial class Port
         if(birds<=0)return;
         var wings=new SurfaceTool();
         wings.Begin(Mesh.PrimitiveType.Triangles);
-        foreach(int side in new[]{-1,1})foreach(var (x,z,tip) in new[]{(0f,-.05f,0f),(0f,.06f,0f),(.13f,-.03f,.55f),(0f,.06f,0f),(.13f,.04f,.55f),(.13f,-.03f,.55f),(.13f,-.03f,.55f),(.13f,.04f,.55f),(.30f,.05f,1f)})
-        {wings.SetNormal(Vector3.Up);wings.SetUV(new(tip,side));wings.AddVertex(new(x*side,0,z));}
-        foreach(var v in new Vector3[]{new(-.025f,0,-.06f),new(.025f,0,-.06f),new(0,0,.14f),new(0,0,-.12f),new(.025f,0,-.06f),new(-.025f,0,-.06f)}){wings.SetNormal(Vector3.Up);wings.SetUV(Vector2.Zero);wings.AddVertex(v);}
+        void Feather(Vector3 p,float tip,float part){wings.SetNormal(Vector3.Up);wings.SetUV(new(tip,part));wings.AddVertex(p);}
+        // Wing: leading edge, trailing edge and reach along the span; swept back at the wrist, narrow at the tip.
+        (float X,float Front,float Back,float Tip)[] span=[(.012f,.055f,-.045f,0),(.075f,.074f,-.036f,.28f),(.150f,.070f,-.024f,.55f),(.225f,.036f,-.026f,.80f),(.300f,-.030f,-.042f,1)];
+        foreach(int side in new[]{-1,1})for(int i=0;i+1<span.Length;i++)
+        {
+            var a=span[i];var b=span[i+1];
+            Vector3 af=new(a.X*side,.004f,a.Front),ab=new(a.X*side,0,a.Back),bf=new(b.X*side,.004f,b.Front),bb=new(b.X*side,0,b.Back);
+            Feather(af,a.Tip,0);Feather(bf,b.Tip,0);Feather(bb,b.Tip,0);Feather(af,a.Tip,0);Feather(bb,b.Tip,0);Feather(ab,a.Tip,0);
+        }
+        // Body: tail fan, breast, head and bill.
+        (float Z,float R,float Part)[] body=[(-.135f,.004f,1),(-.075f,.013f,1),(-.01f,.024f,1),(.045f,.022f,1),(.080f,.014f,1),(.100f,.015f,1),(.118f,.007f,2),(.142f,.001f,2)];
+        for(int i=0;i+1<body.Length;i++)for(int k=0;k<6;k++)
+        {
+            Vector3 P(int n,int q)=>new(Cos(Tau*q/6)*body[n].R,Sin(Tau*q/6)*body[n].R*.85f,body[n].Z);
+            Feather(P(i,k),0,body[i].Part);Feather(P(i+1,k),0,body[i+1].Part);Feather(P(i+1,k+1),0,body[i+1].Part);
+            Feather(P(i,k),0,body[i].Part);Feather(P(i+1,k+1),0,body[i+1].Part);Feather(P(i,k+1),0,body[i].Part);
+        }
+        Feather(new(-.010f,.002f,-.085f),0,1);Feather(new(-.036f,.002f,-.155f),0,1);Feather(new(.036f,.002f,-.155f),0,1);
+        Feather(new(-.010f,.002f,-.085f),0,1);Feather(new(.036f,.002f,-.155f),0,1);Feather(new(.010f,.002f,-.085f),0,1);
         var flock=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,Mesh=wings.Commit(),InstanceCount=birds};
         Vector3 hub=default;float circle=1,way=1;
         for(int i=0;i<birds;i++)

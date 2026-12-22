@@ -870,7 +870,7 @@ internal sealed partial class Port
         Scatter(5200,new(-110,-95,220,155),.55f,(k,y)=>k<.62f?Scrub:k<.80f?Bramble:k<.92f?Olive:Oak,Oasis);
         Herds(8,Oasis,Sheep);Traffic(18);Caravan(0,6,9);Caravan(1,10,8);
         Meadow(.80f,.22f,.36f,Oasis,.9f);
-        for(int i=0;i<170;i++){float px=R(-w+.3f,w-.3f),pz=R(n+.5f,s-.5f);if(Abs(px)>1.5f||Abs(pz+6)>3.1f)Person(px,pz);}
+        for(int i=0;i<330;i++){float px=R(-w+.3f,w-.3f),pz=R(n+.5f,s-.5f);if(Abs(px)>1.5f||Abs(pz+6)>3.1f)Person(px,pz);}
         // Rows of booths and the great round tents of the merchants.
         foreach(var (x,z,r) in new[]{(-3.4f,1.0f,.85f),(3.3f,.6f,.95f),(-3.2f,-12.4f,.8f),(3.4f,-12.2f,.85f),(-3.6f,9.9f,.9f)})
         {
@@ -883,6 +883,6 @@ internal sealed partial class Port
             float x=(i%2==0?-1:1)*(1.5f+(i/2%3)*1.35f)+R(-.08f,.08f),z=3.2f+(i/6)*1.55f+R(-.12f,.12f);if(z>9f&&x<-2.4f&&z<11||R()<.1f)continue;mesh.At(Surface(x,z),R(-.08f,.08f));
             Stall(1.2f,.9f,.50f,.60f,[new("d8caa8"),new("b98f55"),new("9c4f3a"),new("e2d8c0")]);
         }
-        Crowd(.3f);
+        Crowd(.62f);
     }
 }

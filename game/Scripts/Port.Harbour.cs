@@ -167,7 +167,14 @@ internal sealed partial class Port
     // Open boat pulled up on the shore, resting on her bilge or keel up.
     private void Skiff(Vector2 p,float yaw,bool keelUp)
     {
-        mesh.At(Surface(p.X,p.Y)+Vector3.Up*(keelUp?.42f:.03f),yaw);
+        // The boat lies along the slope of the beach.
+        Vector3 ahead=new(Sin(yaw),0,Cos(yaw)),abeam=new(Cos(yaw),0,-Sin(yaw));
+        float Level(Vector3 o)=>Surface(p.X+o.X,p.Y+o.Z).Y;
+        ahead.Y=(Level(ahead*.8f)-Level(-ahead*.8f))/1.6f;abeam.Y=(Level(abeam*.3f)-Level(-abeam*.3f))/.6f;
+        ahead=ahead.Normalized();var skyward=ahead.Cross(abeam).Normalized();abeam=skyward.Cross(ahead);
+        float rest=(Level(ahead*.8f)+Level(-ahead*.8f)+2*Surface(p.X,p.Y).Y)/4;
+        mesh.At(Vector3.Zero);
+        mesh.Frame=new(new Basis(abeam,skyward,ahead),new Vector3(p.X,rest,p.Y)+skyward*(keelUp?.36f:.0f));
         var hull=Pick([new("6a4c35"),new("7d5d41"),new("4f5d58"),new("7a4334")],.06f);
         const int n=9;float up=keelUp?-1:1;
         Vector3 Rib(int i,int side,float rise)
