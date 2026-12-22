@@ -265,3 +265,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/AmsterdamClearing.cs src/Sim.Tests/AmsterdamClearingTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~AmsterdamClearingTests" geçti. 1000 borç ve 800 alacakta nakit gereği 1020 → 205, masraf 20 → 5. Açılış bilgisi çağırandan.
 - Sırada ECO-39.
+
+## ECO-39 · İsfahan ipeğinde su ve kervan kısıtlarını karşılaştır
+
+- src/Sim/Economy/IsfahanSilk.cs src/Sim.Tests/IsfahanSilkTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~IsfahanSilkTests" geçti. 10 top maliyeti normal 380, kuraklıkta 460, iki kesintide 520. Karma siparişte miktar sınırı doğrulandı.
+- Sırada ECO-40.
