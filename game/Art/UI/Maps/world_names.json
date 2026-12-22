@@ -1,0 +1,1092 @@
+[
+{
+"name": "SP. NETHERLANDS",
+"x": 271.3,
+"y": 183.1,
+"area": 356,
+"size": 3.2,
+"bend": 0.00633,
+"angle": 0.132,
+"length": 24.9
+},
+{
+"name": "H.R.E.",
+"x": 336.8,
+"y": 185.3,
+"area": 5232,
+"size": 17.6,
+"bend": 0.00312,
+"angle": 0.118,
+"length": 75.9
+},
+{
+"name": "FRANCE",
+"x": 251.0,
+"y": 214.9,
+"area": 3400,
+"size": 14.6,
+"bend": -0.000766,
+"angle": 0.121,
+"length": 62.9
+},
+{
+"name": "NAJD TRIBES",
+"x": 599.1,
+"y": 373.2,
+"area": 10068,
+"size": 15.0,
+"bend": 0.000166,
+"angle": 0.62,
+"length": 118.5
+},
+{
+"name": "MAASAI",
+"x": 533.2,
+"y": 563.7,
+"area": 3636,
+"size": 12.8,
+"bend": 0.006322,
+"angle": -0.62,
+"length": 55.4
+},
+{
+"name": "TIBET",
+"x": 977.8,
+"y": 322.3,
+"area": 12684,
+"size": 27.0,
+"bend": -0.002123,
+"angle": -0.05,
+"length": 136.6
+},
+{
+"name": "MING",
+"x": 1200.2,
+"y": 263.4,
+"area": 37944,
+"size": 27.0,
+"bend": 0.000529,
+"angle": -0.62,
+"length": 289.8
+},
+{
+"name": "OTTOMAN EMPIRE",
+"x": 448.4,
+"y": 272.7,
+"area": 30524,
+"size": 27.0,
+"bend": 0.000527,
+"angle": 0.15,
+"length": 310.3
+},
+{
+"name": "MUSCOVY",
+"x": 727.0,
+"y": 109.3,
+"area": 71592,
+"size": 27.0,
+"bend": 5e-05,
+"angle": -0.068,
+"length": 391.4
+},
+{
+"name": "KAZAKH KHANATE",
+"x": 819.1,
+"y": 201.4,
+"area": 14528,
+"size": 15.1,
+"bend": 0.000505,
+"angle": 0.052,
+"length": 152.7
+},
+{
+"name": "TUAREG",
+"x": 218.3,
+"y": 387.7,
+"area": 16028,
+"size": 27.0,
+"bend": -0.001201,
+"angle": -0.142,
+"length": 151.5
+},
+{
+"name": "AZANDE",
+"x": 442.9,
+"y": 515.3,
+"area": 8320,
+"size": 19.4,
+"bend": 0.00131,
+"angle": 0.522,
+"length": 83.7
+},
+{
+"name": "POLAND–LITHUANIA",
+"x": 450.4,
+"y": 162.1,
+"area": 7352,
+"size": 9.9,
+"bend": 0.003069,
+"angle": 0.06,
+"length": 114.0
+},
+{
+"name": "MONGOL KHANATES",
+"x": 1012.6,
+"y": 229.6,
+"area": 25544,
+"size": 27.0,
+"bend": 0.00031,
+"angle": -0.189,
+"length": 305.8
+},
+{
+"name": "OVAMBO",
+"x": 369.3,
+"y": 694.3,
+"area": 4288,
+"size": 12.9,
+"bend": -0.005735,
+"angle": 0.186,
+"length": 55.7
+},
+{
+"name": "SAFAVID PERSIA",
+"x": 706.4,
+"y": 319.8,
+"area": 9364,
+"size": 9.4,
+"bend": -0.003683,
+"angle": -0.327,
+"length": 95.0
+},
+{
+"name": "MUGHAL EMPIRE",
+"x": 868.8,
+"y": 350.0,
+"area": 14064,
+"size": 17.7,
+"bend": -0.00047,
+"angle": 0.62,
+"length": 166.0
+},
+{
+"name": "FEZZAN",
+"x": 357.7,
+"y": 379.0,
+"area": 6928,
+"size": 19.1,
+"bend": -0.004237,
+"angle": 0.113,
+"length": 82.6
+},
+{
+"name": "KHOIKHOI",
+"x": 410.5,
+"y": 790.9,
+"area": 4492,
+"size": 14.6,
+"bend": -0.003184,
+"angle": 0.308,
+"length": 84.2
+},
+{
+"name": "SPAIN",
+"x": 213.6,
+"y": 260.5,
+"area": 3084,
+"size": 17.4,
+"bend": -0.00558,
+"angle": -0.121,
+"length": 62.7
+},
+{
+"name": "AYUTTHAYA",
+"x": 1058.2,
+"y": 450.4,
+"area": 3700,
+"size": 10.8,
+"bend": 0.004985,
+"angle": -0.62,
+"length": 70.2
+},
+{
+"name": "AJURAN",
+"x": 592.0,
+"y": 527.9,
+"area": 2852,
+"size": 12.1,
+"bend": -0.000314,
+"angle": -0.144,
+"length": 52.2
+},
+{
+"name": "KUBA",
+"x": 417.9,
+"y": 614.8,
+"area": 2716,
+"size": 18.4,
+"bend": -0.004047,
+"angle": 0.172,
+"length": 52.9
+},
+{
+"name": "LOZI",
+"x": 427.7,
+"y": 672.4,
+"area": 3512,
+"size": 20.7,
+"bend": -0.00586,
+"angle": 0.582,
+"length": 59.7
+},
+{
+"name": "KAZEMBE",
+"x": 468.3,
+"y": 637.8,
+"area": 2624,
+"size": 9.1,
+"bend": -0.000598,
+"angle": -0.179,
+"length": 45.8
+},
+{
+"name": "MONGO",
+"x": 408.8,
+"y": 573.0,
+"area": 4760,
+"size": 24.4,
+"bend": -0.003981,
+"angle": 0.557,
+"length": 87.9
+},
+{
+"name": "FULANI EMIRATES",
+"x": 334.2,
+"y": 463.8,
+"area": 2436,
+"size": 4.1,
+"bend": -0.005475,
+"angle": -0.021,
+"length": 43.9
+},
+{
+"name": "ETHIOPIA",
+"x": 552.7,
+"y": 473.4,
+"area": 2436,
+"size": 8.0,
+"bend": -0.001465,
+"angle": 0.62,
+"length": 46.0
+},
+{
+"name": "VIJAYANAGARA",
+"x": 866.0,
+"y": 459.7,
+"area": 2140,
+"size": 5.1,
+"bend": 0.007896,
+"angle": 0.62,
+"length": 44.3
+},
+{
+"name": "KHIVA KHANATE",
+"x": 731.8,
+"y": 250.8,
+"area": 6216,
+"size": 12.6,
+"bend": 0.00114,
+"angle": 0.224,
+"length": 118.2
+},
+{
+"name": "MARAVI",
+"x": 507.8,
+"y": 674.3,
+"area": 3028,
+"size": 10.4,
+"bend": -0.005058,
+"angle": -0.62,
+"length": 45.0
+},
+{
+"name": "BUTUA",
+"x": 481.1,
+"y": 718.7,
+"area": 3324,
+"size": 16.9,
+"bend": -0.003003,
+"angle": 0.45,
+"length": 61.0
+},
+{
+"name": "NDONGO",
+"x": 374.2,
+"y": 635.3,
+"area": 2136,
+"size": 8.8,
+"bend": 0.006147,
+"angle": 0.186,
+"length": 37.9
+},
+{
+"name": "SAN",
+"x": 402.7,
+"y": 735.1,
+"area": 3160,
+"size": 17.7,
+"bend": -0.005392,
+"angle": -0.611,
+"length": 64.9
+},
+{
+"name": "KORDOFAN",
+"x": 466.9,
+"y": 458.0,
+"area": 2376,
+"size": 8.2,
+"bend": 0.007379,
+"angle": 0.217,
+"length": 47.4
+},
+{
+"name": "SENEGAL",
+"x": 122.7,
+"y": 463.1,
+"area": 1724,
+"size": 8.1,
+"bend": 0.00061,
+"angle": 0.62,
+"length": 41.1
+},
+{
+"name": "RAJPUTANA",
+"x": 827.6,
+"y": 365.0,
+"area": 1600,
+"size": 6.3,
+"bend": -0.00445,
+"angle": -0.278,
+"length": 40.9
+},
+{
+"name": "AIR SULTANATE",
+"x": 324.8,
+"y": 422.2,
+"area": 2856,
+"size": 6.9,
+"bend": 0.00539,
+"angle": -0.126,
+"length": 64.9
+},
+{
+"name": "MALI",
+"x": 168.6,
+"y": 469.3,
+"area": 3980,
+"size": 24.7,
+"bend": -0.001128,
+"angle": -0.62,
+"length": 71.9
+},
+{
+"name": "KONG",
+"x": 205.8,
+"y": 503.0,
+"area": 2956,
+"size": 20.2,
+"bend": -0.005862,
+"angle": -0.62,
+"length": 59.7
+},
+{
+"name": "BRUNEI",
+"x": 1174.8,
+"y": 547.7,
+"area": 2320,
+"size": 12.9,
+"bend": -0.006297,
+"angle": -0.62,
+"length": 55.6
+},
+{
+"name": "FANG",
+"x": 334.8,
+"y": 554.7,
+"area": 1840,
+"size": 13.0,
+"bend": 0.005866,
+"angle": -0.186,
+"length": 37.4
+},
+{
+"name": "TIKAR",
+"x": 343.9,
+"y": 519.1,
+"area": 2240,
+"size": 14.4,
+"bend": -0.006762,
+"angle": -0.446,
+"length": 51.8
+},
+{
+"name": "ZULU-NGUNI",
+"x": 488.0,
+"y": 763.4,
+"area": 2376,
+"size": 9.0,
+"bend": -0.001709,
+"angle": -0.62,
+"length": 64.7
+},
+{
+"name": "TSWANA",
+"x": 443.8,
+"y": 744.2,
+"area": 1908,
+"size": 10.6,
+"bend": 0.007657,
+"angle": -0.153,
+"length": 45.7
+},
+{
+"name": "PORTUGAL",
+"x": 172.8,
+"y": 264.7,
+"area": 612,
+"size": 3.9,
+"bend": 0.000654,
+"angle": -0.62,
+"length": 22.5
+},
+{
+"name": "KOREA",
+"x": 1271.3,
+"y": 261.8,
+"area": 600,
+"size": 8.5,
+"bend": 0.0051,
+"angle": -0.62,
+"length": 30.7
+},
+{
+"name": "PAPAL STATES",
+"x": 340.1,
+"y": 239.8,
+"area": 264,
+"size": 3.2,
+"bend": -0.009378,
+"angle": 0.62,
+"length": 20.0
+},
+{
+"name": "MERINA KINGDOM",
+"x": 620.4,
+"y": 716.0,
+"area": 792,
+"size": 3.2,
+"bend": -0.004203,
+"angle": -0.62,
+"length": 29.9
+},
+{
+"name": "KONGO",
+"x": 349.4,
+"y": 611.9,
+"area": 432,
+"size": 5.4,
+"bend": 0.018115,
+"angle": -0.62,
+"length": 19.3
+},
+{
+"name": "NAPLES",
+"x": 364.6,
+"y": 255.7,
+"area": 424,
+"size": 5.3,
+"bend": 0.013154,
+"angle": 0.62,
+"length": 26.6
+},
+{
+"name": "ĐẠI VIỆT",
+"x": 1105.3,
+"y": 426.3,
+"area": 1428,
+"size": 11.8,
+"bend": 0.005151,
+"angle": 0.62,
+"length": 67.9
+},
+{
+"name": "CAMBODIA",
+"x": 1093.3,
+"y": 476.5,
+"area": 788,
+"size": 4.4,
+"bend": -0.013031,
+"angle": 0.067,
+"length": 25.5
+},
+{
+"name": "OMAN",
+"x": 688.5,
+"y": 392.4,
+"area": 1580,
+"size": 14.6,
+"bend": 0.007967,
+"angle": -0.361,
+"length": 43.9
+},
+{
+"name": "BENIN",
+"x": 285.2,
+"y": 508.3,
+"area": 452,
+"size": 5.5,
+"bend": 0.001289,
+"angle": -0.62,
+"length": 19.8
+},
+{
+"name": "HADRAMAUT",
+"x": 634.1,
+"y": 446.8,
+"area": 584,
+"size": 4.7,
+"bend": 0.005608,
+"angle": -0.375,
+"length": 30.7
+},
+{
+"name": "MAHRA",
+"x": 667.5,
+"y": 430.3,
+"area": 552,
+"size": 6.0,
+"bend": 0.008584,
+"angle": -0.487,
+"length": 27.6
+},
+{
+"name": "OYO",
+"x": 270.0,
+"y": 494.0,
+"area": 284,
+"size": 5.8,
+"bend": 0.006838,
+"angle": 0.454,
+"length": 16.4
+},
+{
+"name": "ADAL",
+"x": 603.8,
+"y": 494.2,
+"area": 1660,
+"size": 10.5,
+"bend": -0.006891,
+"angle": 0.15,
+"length": 50.8
+},
+{
+"name": "BENGAL",
+"x": 949.4,
+"y": 394.6,
+"area": 604,
+"size": 6.6,
+"bend": 0.007616,
+"angle": -0.62,
+"length": 34.7
+},
+{
+"name": "TOUNGOO BURMA",
+"x": 1020.7,
+"y": 409.2,
+"area": 956,
+"size": 3.4,
+"bend": -0.011015,
+"angle": -0.62,
+"length": 31.8
+},
+{
+"name": "LAOS",
+"x": 1063.1,
+"y": 404.9,
+"area": 764,
+"size": 7.3,
+"bend": 0.001031,
+"angle": 0.404,
+"length": 38.5
+},
+{
+"name": "SHAN STATES",
+"x": 1016.3,
+"y": 371.9,
+"area": 1584,
+"size": 5.4,
+"bend": 0.006248,
+"angle": 0.186,
+"length": 42.8
+},
+{
+"name": "CEYLON",
+"x": 893.5,
+"y": 505.9,
+"area": 308,
+"size": 3.6,
+"bend": -0.022642,
+"angle": 0.62,
+"length": 15.5
+},
+{
+"name": "MALACCA",
+"x": 1061.1,
+"y": 560.5,
+"area": 832,
+"size": 7.5,
+"bend": -0.005503,
+"angle": 0.62,
+"length": 37.7
+},
+{
+"name": "SCOTLAND",
+"x": 205.4,
+"y": 138.5,
+"area": 636,
+"size": 4.2,
+"bend": -0.001717,
+"angle": 0.186,
+"length": 24.3
+},
+{
+"name": "ENGLAND",
+"x": 225.8,
+"y": 167.1,
+"area": 1008,
+"size": 6.5,
+"bend": 0.010662,
+"angle": 0.08,
+"length": 32.8
+},
+{
+"name": "PRUSSIA",
+"x": 405.8,
+"y": 157.7,
+"area": 364,
+"size": 4.6,
+"bend": -0.002664,
+"angle": -0.115,
+"length": 23.3
+},
+{
+"name": "SAADI MOROCCO",
+"x": 186.6,
+"y": 319.5,
+"area": 2144,
+"size": 6.3,
+"bend": 0.003551,
+"angle": -0.509,
+"length": 59.4
+},
+{
+"name": "FLORENCE",
+"x": 328.6,
+"y": 235.6,
+"area": 260,
+"size": 3.2,
+"bend": -0.004545,
+"angle": 0.62,
+"length": 16.5
+},
+{
+"name": "AINU",
+"x": 1400.4,
+"y": 235.8,
+"area": 428,
+"size": 7.6,
+"bend": 0.008833,
+"angle": 0.064,
+"length": 26.2
+},
+{
+"name": "JAPAN",
+"x": 1361.2,
+"y": 292.7,
+"area": 1228,
+"size": 7.6,
+"bend": -0.005376,
+"angle": -0.597,
+"length": 65.1
+},
+{
+"name": "BAGIRMI",
+"x": 379.0,
+"y": 469.9,
+"area": 456,
+"size": 5.5,
+"bend": -0.004213,
+"angle": -0.021,
+"length": 28.6
+},
+{
+"name": "KORYAKS",
+"x": 0,
+"y": 0,
+"area": 0,
+"size": 0,
+"bend": 0,
+"angle": 0,
+"length": 0
+},
+{
+"name": "ITELMEN",
+"x": 1534.8,
+"y": 141.6,
+"area": 2208,
+"size": 10.8,
+"bend": 0.00196,
+"angle": -0.62,
+"length": 54.4
+},
+{
+"name": "DENMARK–NORWAY",
+"x": 325.7,
+"y": 91.1,
+"area": 2176,
+"size": 7.6,
+"bend": -0.003192,
+"angle": -0.62,
+"length": 76.1
+},
+{
+"name": "BIJAPUR",
+"x": 852.2,
+"y": 434.3,
+"area": 420,
+"size": 4.2,
+"bend": -0.004958,
+"angle": -0.3,
+"length": 21.3
+},
+{
+"name": "AHMADNAGAR",
+"x": 850.7,
+"y": 408.1,
+"area": 1172,
+"size": 4.8,
+"bend": 0.010101,
+"angle": -0.186,
+"length": 34.6
+},
+{
+"name": "GOLKONDA",
+"x": 887.7,
+"y": 437.3,
+"area": 368,
+"size": 4.3,
+"bend": -0.013612,
+"angle": 0.299,
+"length": 25.7
+},
+{
+"name": "LAN NA",
+"x": 1048.4,
+"y": 420.7,
+"area": 736,
+"size": 6.0,
+"bend": -0.013436,
+"angle": 0.331,
+"length": 26.1
+},
+{
+"name": "CRIMEAN KHANATE",
+"x": 535.3,
+"y": 204.9,
+"area": 1152,
+"size": 4.4,
+"bend": 0.007344,
+"angle": -0.097,
+"length": 47.7
+},
+{
+"name": "FUNJ SULTANATE",
+"x": 522.2,
+"y": 469.3,
+"area": 2364,
+"size": 6.2,
+"bend": -0.005573,
+"angle": -0.62,
+"length": 62.8
+},
+{
+"name": "KAFFA",
+"x": 538.0,
+"y": 515.9,
+"area": 1420,
+"size": 11.2,
+"bend": -0.000323,
+"angle": -0.012,
+"length": 40.4
+},
+{
+"name": "BUGANDA",
+"x": 560.3,
+"y": 581.6,
+"area": 1076,
+"size": 7.1,
+"bend": 0.00564,
+"angle": -0.62,
+"length": 62.1
+},
+{
+"name": "BUNYORO",
+"x": 489.2,
+"y": 544.3,
+"area": 1040,
+"size": 7.4,
+"bend": 0.008131,
+"angle": -0.62,
+"length": 37.4
+},
+{
+"name": "RWANDA",
+"x": 480.5,
+"y": 580.1,
+"area": 492,
+"size": 5.3,
+"bend": -0.001709,
+"angle": -0.242,
+"length": 23.1
+},
+{
+"name": "LOANGO",
+"x": 337.4,
+"y": 588.1,
+"area": 576,
+"size": 6.2,
+"bend": 0.013097,
+"angle": 0.62,
+"length": 26.7
+},
+{
+"name": "TIO",
+"x": 361.4,
+"y": 580.0,
+"area": 980,
+"size": 11.4,
+"bend": 0.002101,
+"angle": 0.62,
+"length": 24.5
+},
+{
+"name": "NUPE",
+"x": 291.3,
+"y": 481.7,
+"area": 1108,
+"size": 11.0,
+"bend": -0.003806,
+"angle": -0.114,
+"length": 31.8
+},
+{
+"name": "KWARARAFA",
+"x": 312.0,
+"y": 503.7,
+"area": 1220,
+"size": 6.6,
+"bend": 0.008122,
+"angle": -0.62,
+"length": 43.1
+},
+{
+"name": "GREAT FULO",
+"x": 130.4,
+"y": 432.5,
+"area": 1264,
+"size": 5.3,
+"bend": -0.000228,
+"angle": 0.201,
+"length": 38.1
+},
+{
+"name": "MOZAMBIQUE (PORT.)",
+"x": 542.8,
+"y": 682.0,
+"area": 908,
+"size": 3.2,
+"bend": 0.009411,
+"angle": -0.521,
+"length": 37.2
+},
+{
+"name": "KILWA",
+"x": 543.0,
+"y": 630.3,
+"area": 388,
+"size": 5.9,
+"bend": 0.016521,
+"angle": 0.62,
+"length": 21.2
+},
+{
+"name": "SOMALI CLANS",
+"x": 637.7,
+"y": 498.5,
+"area": 712,
+"size": 4.1,
+"bend": -0.007453,
+"angle": -0.62,
+"length": 35.4
+},
+{
+"name": "BAMBARA",
+"x": 201.9,
+"y": 451.7,
+"area": 1000,
+"size": 6.4,
+"bend": 0.000991,
+"angle": -0.067,
+"length": 32.2
+},
+{
+"name": "DENDI",
+"x": 262.8,
+"y": 462.4,
+"area": 1984,
+"size": 12.6,
+"bend": 0.002653,
+"angle": -0.328,
+"length": 54.3
+},
+{
+"name": "BORGU",
+"x": 252.5,
+"y": 489.8,
+"area": 488,
+"size": 7.1,
+"bend": -0.000797,
+"angle": -0.62,
+"length": 25.6
+},
+{
+"name": "KAKHETI",
+"x": 606.2,
+"y": 237.1,
+"area": 508,
+"size": 5.1,
+"bend": -0.003001,
+"angle": 0.298,
+"length": 25.6
+},
+{
+"name": "KARTLI",
+"x": 584.3,
+"y": 243.2,
+"area": 288,
+"size": 3.9,
+"bend": 0.012932,
+"angle": -0.62,
+"length": 17.0
+},
+{
+"name": "BUKHARA",
+"x": 774.4,
+"y": 330.6,
+"area": 1560,
+"size": 10.8,
+"bend": 0.00302,
+"angle": -0.275,
+"length": 54.5
+},
+{
+"name": "JURCHENS",
+"x": 1277.9,
+"y": 287.3,
+"area": 564,
+"size": 3.3,
+"bend": 0.018608,
+"angle": -0.186,
+"length": 18.8
+},
+{
+"name": "MATARAM",
+"x": 1135.2,
+"y": 617.9,
+"area": 472,
+"size": 4.0,
+"bend": 0.000126,
+"angle": 0.162,
+"length": 44.2
+},
+{
+"name": "PHILIPPINES (SP.)",
+"x": 1222.8,
+"y": 438.0,
+"area": 432,
+"size": 3.2,
+"bend": 0.018367,
+"angle": -0.62,
+"length": 19.1
+},
+{
+"name": "GOWA",
+"x": 1219.6,
+"y": 579.9,
+"area": 588,
+"size": 7.5,
+"bend": 0.016296,
+"angle": -0.186,
+"length": 21.5
+},
+{
+"name": "YAO",
+"x": 543.7,
+"y": 652.2,
+"area": 1136,
+"size": 9.8,
+"bend": -0.001741,
+"angle": 0.548,
+"length": 40.4
+},
+{
+"name": "NYAMWEZI",
+"x": 501.7,
+"y": 602.4,
+"area": 1988,
+"size": 9.2,
+"bend": 0.006583,
+"angle": 0.62,
+"length": 53.2
+},
+{
+"name": "NUBIA",
+"x": 466.4,
+"y": 412.7,
+"area": 1356,
+"size": 9.6,
+"bend": -0.010142,
+"angle": -0.62,
+"length": 34.5
+},
+{
+"name": "SIBERIA",
+"x": 1272.9,
+"y": 90.3,
+"area": 85640,
+"size": 27.0,
+"bend": -0.00029,
+"angle": -0.028,
+"length": 484.0
+},
+{
+"name": "SWEDEN",
+"x": 399.7,
+"y": 72.1,
+"area": 8280,
+"size": 27.0,
+"bend": 0.002948,
+"angle": -0.256,
+"length": 118.7
+}
+]

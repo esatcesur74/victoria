@@ -18,7 +18,7 @@ textile patterns were made for the game; they are inspired by the period, not ex
 
 ## Maps
 - `Maps/sanjaks.jpg`: rendered from Natural Earth 10m data (public domain) and AWS Terrain Tiles elevation (Mapzen terrarium).
-- `Maps/old_world.jpg`: borders after aourednik/historical-basemaps `world_1600` (GPL-3.0 data) plus about 60 approximate polities added for the game. These are game assumptions, not exact history.
+- `Maps/world.jpg`, `Maps/world_realms.png`, `Maps/world_names.json`: painted by `tools/maps/bake_world.py` from `Relief.jpg` (Natural Earth II, public domain) and the earlier political sheet `tools/maps/political_1600.jpg`. That sheet follows aourednik/historical-basemaps `world_1600` (GPL-3.0 data) plus about 60 approximate polities added for the game. Sweden, Siberia, the Kamchatka peninsula and the Mughal provinces were adjusted by hand. These are game assumptions, not exact history. Trade lanes are representative.
 
 ## Fonts (SIL Open Font License 1.1)
 - Alegreya by Huerta Tipográfica (`Fonts/OFL-Alegreya.txt`).

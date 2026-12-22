@@ -165,6 +165,10 @@ public partial class Main
             await Shot("8-map");
             map.ShowWorld(true);
             await Shot("9-world");
+            map._GuiInput(new InputEventMouseMotion { Position = new(700, 300) });
+            await Shot("9-world-realm");
+            for (var i = 0; i < 4; i++) map._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true, Position = new(420, 260) });
+            await Shot("9-world-near");
             GetTree().Quit();
         }
         catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }

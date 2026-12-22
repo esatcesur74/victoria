@@ -34,8 +34,9 @@ public partial class MapScreen : Control
         ["eskisehir"] = ("Sultanönü", "Eskişehir"), ["konya"] = ("Konya", "Konya"),
     };
 
-    private Sheet sanjaks = null!, oldWorld = null!;
-    private Texture2D sanjakImage = null!, worldImage = null!;
+    private Sheet sanjaks = null!;
+    private Texture2D sanjakImage = null!;
+    private WorldSheet sheet = null!;
     private Image regionImage = null!;
     private readonly ShaderMaterial highlight = new();
     private float zoom = 1;
@@ -49,7 +50,6 @@ public partial class MapScreen : Control
         this.FullRect();
         MouseFilter = MouseFilterEnum.Stop;
         sanjakImage = Ui.Tex("Maps/sanjaks.jpg");
-        worldImage = Ui.Tex("Maps/old_world.jpg");
         var regions = Ui.Tex("Maps/sanjak_regions.png");
         regionImage = regions.GetImage();
         if (regionImage.IsCompressed()) regionImage.Decompress();
@@ -72,7 +72,7 @@ public partial class MapScreen : Control
         highlight.SetShaderParameter("regions", regions);
         var json = JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://Art/UI/Maps/labels.json")).RootElement;
         sanjaks = Read(json.GetProperty("sanjaks"));
-        oldWorld = Read(json.GetProperty("old_world"));
+        sheet = this.Add(new WorldSheet { State = State, Visible = false });
         overlay = this.Add(new TextureRect { Texture = regions, Material = highlight,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
             MouseFilter = MouseFilterEnum.Ignore });
@@ -112,7 +112,10 @@ public partial class MapScreen : Control
         if (World == world) return;
         World = world;
         hovered = -1;
-        if (!world) { zoom = 1; offset = Vector2.Zero; }
+        sheet.State = State;
+        sheet.Visible = world;
+        if (world) sheet.Enter();
+        else { zoom = 1; offset = Vector2.Zero; }
         WorldChanged?.Invoke(world);
         QueueRedraw();
     }
@@ -130,7 +133,7 @@ public partial class MapScreen : Control
             if (b.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
             {
                 var factor = b.ButtonIndex == MouseButton.WheelUp ? 1.15f : 1 / 1.15f;
-                if (World) { if (factor > 1) Go(false); }
+                if (World) { if (!sheet.Wheel(b.Position, factor > 1)) Go(false); }
                 else if (factor < 1 && zoom <= 1.001f) Go(true);
                 else if (factor > 1 && zoom >= 2.999f) Closed?.Invoke();
                 else
@@ -145,14 +148,24 @@ public partial class MapScreen : Control
                 AcceptEvent();
                 return;
             }
-            if (b.ButtonIndex == MouseButton.Left && World && (b.Position.DistanceTo(Home(oldWorld)) < 30 ||
-                ZoomBar.Grow(6).HasPoint(b.Position) && b.Position.Y < ZoomBar.End.Y - 60)) Go(false);
             dragging = b.ButtonIndex is MouseButton.Left or MouseButton.Middle;
+            if (World && b.ButtonIndex == MouseButton.Left)
+            {
+                if (sheet.AtHome(b.Position)) { Go(false); dragging = false; return; }
+                if (ZoomBar.Grow(6).HasPoint(b.Position))
+                {
+                    sheet.Wheel(new Vector2(Ui.W, Ui.H) / 2, b.Position.Y < ZoomBar.GetCenter().Y);
+                    dragging = false;
+                    return;
+                }
+            }
+            sheet.Drag(World && dragging);
         }
-        else if (e is InputEventMouseButton { Pressed: false }) dragging = false;
+        else if (e is InputEventMouseButton { Pressed: false }) { dragging = false; sheet.Drag(false); }
         else if (e is InputEventMouseMotion m)
         {
             mouse = m.Position;
+            if (World) { sheet.Point(m.Position, m.Relative); return; }
             if (dragging && !World) { offset += m.Relative; Clamp(); }
             var id = -1;
             if (!World)
@@ -176,8 +189,7 @@ public partial class MapScreen : Control
 
     public override void _Draw()
     {
-        if (World) DrawTextureRect(worldImage, new Rect2(0, 0, Ui.W, Ui.H), false);
-        else
+        if (!World)
         {
             DrawSetTransform(offset, 0, Vector2.One * zoom);
             DrawTextureRect(sanjakImage, new Rect2(0, 0, Ui.W, Ui.H), false);
@@ -189,9 +201,12 @@ public partial class MapScreen : Control
         ink.QueueRedraw();
     }
 
+    // The knob follows the sheet while it glides.
+    public override void _Process(double delta) { if (World && Visible) ink.QueueRedraw(); }
+
     private void DrawInk(CanvasItem g)
     {
-        DrawSheet(g, World ? oldWorld : sanjaks);
+        if (!World) DrawSheet(g, sanjaks);
         DrawZoom(g);
         g.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         if (!World && hovered >= 0) DrawTooltip(g);
@@ -214,8 +229,9 @@ public partial class MapScreen : Control
         g.DrawRect(new Rect2(ZoomBar.Position - new Vector2(6, 6), ZoomBar.Size + new Vector2(12, 12)), Ui.Gold.A(.45f), false, 1);
         g.DrawLine(new(x, top), new(x, bottom), Ui.Track, 2);
         foreach (var t in new[] { 0f, .33f, .66f, 1f }) g.DrawLine(new(x - 4, Mathf.Lerp(top, bottom, t)), new(x + 4, Mathf.Lerp(top, bottom, t)), Ui.RuleColor.A(.6f), 1);
-        g.DrawLine(new(x, bottom - 40), new(x, bottom), Ui.Gold, 2);
-        g.DrawDiamond(new(x, bottom), 11, new("e9d2a0"));
+        var here = Mathf.Lerp(bottom, top, (sheet.Zoom - 1) / (WorldSheet.MaxZoom - 1));
+        g.DrawLine(new(x, here), new(x, bottom), Ui.Gold, 2);
+        g.DrawDiamond(new(x, here), 11, new("e9d2a0"));
         var font = Ui.Font("AR");
         g.DrawString(font, new(ZoomBar.Position.X, ZoomBar.Position.Y + 16), "+", HorizontalAlignment.Center, ZoomBar.Size.X, 20, Ui.Gold);
         g.DrawString(font, new(ZoomBar.Position.X, ZoomBar.End.Y - 4), "–", HorizontalAlignment.Center, ZoomBar.Size.X, 20, Ui.Gold);
@@ -225,7 +241,7 @@ public partial class MapScreen : Control
     {
         foreach (var route in s.Routes)
             for (var i = 0; i < route.Length - 1; i++)
-                g.DrawDashedLine(route[i], route[i + 1], Ui.Bordo.A(.9f), World ? 1.5f : 2, World ? 5 : 8, true, true);
+                g.DrawDashedLine(route[i], route[i + 1], Ui.Bordo.A(.9f), 2, 8, true, true);
         foreach (var dot in s.Dots)
         {
             g.DrawCircle(dot, 4.1f, new Color("efe3c6"));
@@ -244,11 +260,11 @@ public partial class MapScreen : Control
         var (cx, cy, size) = (s.Compass.X, s.Compass.Y, s.Compass.Z);
         var center = new Vector2(cx + size / 2, cy + size / 2);
         var ink = new Color("3d4a4c");
-        g.DrawColoredPolygon(Ui.Star(center, size / 2, size / 2 * .22f, 4), ink.A(World ? .5f : 1));
-        g.DrawArc(center, size * .364f, 0, Mathf.Tau, 64, ink.A(World ? .5f : 1), 1, true);
-        g.DrawColoredPolygon(Ui.Star(center, size * .21f, size * .21f * .35f, 8), new Color("6b2124", World ? .5f : 1));
+        g.DrawColoredPolygon(Ui.Star(center, size / 2, size / 2 * .22f, 4), ink);
+        g.DrawArc(center, size * .364f, 0, Mathf.Tau, 64, ink, 1, true);
+        g.DrawColoredPolygon(Ui.Star(center, size * .21f, size * .21f * .35f, 8), new Color("6b2124"));
         var n = Ui.Font("AB");
-        g.DrawString(n, center + new Vector2(-5, -size / 2 - 6), "N", HorizontalAlignment.Left, -1, World ? 12 : 14, ink.A(.7f));
+        g.DrawString(n, center + new Vector2(-5, -size / 2 - 6), "N", HorizontalAlignment.Left, -1, 14, ink.A(.7f));
 
         var star = s.Star;
         var c = star.Position + star.Size / 2;
@@ -262,7 +278,7 @@ public partial class MapScreen : Control
             HorizontalAlignment.Center, pill.Size.X - 12, s.PillSize, new Color("f6e6c4"));
     }
 
-    private Transform2D GetCanvasTransformFor() => World ? Transform2D.Identity : new Transform2D(0, Vector2.One * zoom, 0, offset);
+    private Transform2D GetCanvasTransformFor() => new Transform2D(0, Vector2.One * zoom, 0, offset);
 
     private void DrawTooltip(CanvasItem g)
     {
