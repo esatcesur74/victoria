@@ -1,6 +1,6 @@
 # Oynanış devri
 
-Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens` 23ae209). Ortak dala birleştirilmedi; kullanıcının onayı gerekir. Panoda satırı yok.
+Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens` 548ae2d). Ortak dala birleştirilmedi; kullanıcının onayı gerekir. Panoda satırı yok.
 
 ## Kullanıcı kararları (2026-12-22)
 
@@ -11,7 +11,7 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 
 ## Çalışma biçimi
 
-`src/Sim/Economy/CityWorks.cs` ve `CityWorks.Years.cs` (`s.Works`). Kapalı başlar; yalnız yeni İzmir oyununda, 0. haftada `construction_start` komutu açar. Arayüz yeni İzmir oyununda bunu kendisi çağırır. Açılmadıkça eski kayıtlar, diğer şehirler ve denge botları değişmez.
+`src/Sim/Economy/CityWorks.cs` ve `CityWorks.Years.cs` (`s.Works`). Kapalı başlar; İzmir, Venedik, Amsterdam, İsfahan ve Surat'ın yeni oyununda, 0. haftada `construction_start` komutu açar. Arayüz bunu kendisi çağırır. Açılmadıkça eski kayıtlar ve denge botları değişmez.
 
 | Konu | Kural |
 |---|---|
@@ -27,6 +27,20 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 | Bölümler | İlk yıl görevlerinden sonra dört bölüm: feed, craft, harbour, century. İlkinden sonra şehrin yolu bir kez seçilir (`city_path`). |
 
 Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
+
+## Diğer dört şehir
+
+`CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
+
+- `Parts`: İzmir'in altı zümresinden her birinin rolünü üstlenen yerel zümre.
+- `Say`: İzmir için yazılmış cümleyi şehrin sözcükleriyle verir. Yeni oyuncu metni eklenirse buradan geçmeli.
+- `Quays`: bir kez verilebilen ticaret ayrıcalığı. İsfahan'da rıhtım yerine kervansaray; İsfahan'da balıkçı teknesi de yok.
+- Hükümdarın çağrısı: her yılbaşı 2.000 akçe, her yıl 400 akçe artar. Ödenemezse itibar −12. İzmir'de yok, orada İstanbul kotası var.
+- 60'ın üstündeki itibarın %15'i her yılbaşı silinir. Bir yıl hiç iş verilmez ve bir mal %95'in altında kalırsa itibar −6.
+
+Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
+
+Ölçüm, 40 yıl, tohum 1: boş vali 1609 (Venedik, Amsterdam, Surat) ve 1612'de (İsfahan) azledildi. Üç finansörü kullanan bot dördünde de 1640'a ulaştı; yalnız şehir parasıyla oynayan bot İsfahan'da 1618'de iflas etti. Hazine 70.000–540.000 akçe; döngüden önce kabul botu 0,9–7 milyon ölçmüştü. İyi oynayanda itibar 73–97 arasında kalıyor, hâlâ kolay sayılır.
 
 ## Tüccar evleri
 
@@ -65,10 +79,9 @@ Tohum 1–4, olay kartında ilk seçenek:
 
 ## Testler
 
-`CityWorksTests` 30, `MerchantHousesTests` 14 test. Tüm takım 1046 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 30, `MerchantHousesTests` 14, `CityWorksCitiesTests` 20 test. Tüm takım 1066 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
-- Diğer şehirlerde inşaat döngüsü yok.
 - `houses:*` kayıtlarını ekranda gösteren çekmece.
