@@ -44,9 +44,15 @@ internal sealed partial class Port
     {
         // Distant woods skip the shadow pass, the haze hides the difference.
         bool Distant((Transform3D Place,Color Look) c)=>Max(Abs(c.Place.Origin.X),Abs(c.Place.Origin.Z))>126;
-        Forest(cards.Where(c=>!Distant(c)).ToList(),"Trees",true);
-        Forest(cards.Where(Distant).ToList(),"Woods",false);
-        Forest(sward,"Meadow",false);
+        Blocks(cards.Where(c=>!Distant(c)),"Trees",true,32);
+        Blocks(cards.Where(Distant),"Woods",false,96);
+        Blocks(sward,"Meadow",false,32);
+        // Plants stand in square blocks like the houses, so that only those in view are drawn.
+        void Blocks(IEnumerable<(Transform3D Place,Color Look)> plants,string name,bool shadows,float size)
+        {
+            foreach(var block in plants.GroupBy(c=>((int)Floor(c.Place.Origin.X/size),(int)Floor(c.Place.Origin.Z/size))))
+                Forest(block.ToList(),name+block.Key.Item1+"_"+block.Key.Item2,shadows);
+        }
         void Forest(List<(Transform3D Place,Color Look)> plants,string name,bool shadows)
         {
             if(plants.Count==0)return;
@@ -54,16 +60,19 @@ internal sealed partial class Port
                 Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=plants.Count};
             // One upload replaces two engine calls per plant.
             var buffer=new float[plants.Count*16];
+            var reach=new Aabb(plants[0].Place.Origin,Vector3.Zero);
             for(int i=0;i<plants.Count;i++)
             {
                 var (place,look)=plants[i];var b=place.Basis;var o=place.Origin;
                 ReadOnlySpan<float> row=[b.X.X,b.Y.X,b.Z.X,o.X,b.X.Y,b.Y.Y,b.Z.Y,o.Y,b.X.Z,b.Y.Z,b.Z.Z,o.Z,look.R,look.G,look.B,look.A];
                 row.CopyTo(buffer.AsSpan(i*16));
+                float tall=2.2f*Max(b.X.X,b.Y.Y);
+                reach=reach.Merge(new Aabb(o-new Vector3(tall,tall,tall),new Vector3(2*tall,2.5f*tall,2*tall)));
             }
             many.Buffer=buffer;
             parent.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many,MaterialOverride=foliage,
                 CastShadow=shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off,
-                CustomAabb=new(new(-360,-10,-360),new(720,140,720))});
+                CustomAabb=reach});
         }
         if(stones.All(s=>s.Count==0))return;
         var set=GD.Load<PackedScene>("res://Art/City/rocks.glb").Instantiate();

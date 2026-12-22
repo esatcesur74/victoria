@@ -279,20 +279,55 @@ internal sealed class CityMesh
         }
     }
 
+    // The city is cut into square blocks, so that the camera and each shadow map only draw the blocks they see.
     public MeshInstance3D Finish(Node parent, Material material, string name)
     {
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex]=positions.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal]=normals.ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV2]=layers.ToArray();
-        arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();
-        arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();
-        var mesh=new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-        var instance=new MeshInstance3D { Name=name, Mesh=mesh, MaterialOverride=material };
-        parent.AddChild(instance);
-        return instance;
+        var blocks=new Dictionary<(int,int,int),List<int>>();
+        for(int t=0;t<indices.Count;t+=3)
+        {
+            var c=(positions[indices[t]]+positions[indices[t+1]]+positions[indices[t+2]])/3;
+            // Large blocks for the far country, small ones where the houses stand.
+            int size=Max(Abs(c.X),Abs(c.Z))<96?32:128;
+            var key=(size,(int)Floor(c.X/size),(int)Floor(c.Z/size));
+            if(!blocks.TryGetValue(key,out var list))blocks[key]=list=[];
+            list.Add(t);
+        }
+        var parts=blocks.OrderBy(b=>b.Key).Select(b=>b.Value).ToArray();
+        var ready=new (Vector3[] P,Vector3[] N,Vector2[] T,Vector2[] L,Color[] C,int[] I)[parts.Length];
+        System.Threading.Tasks.Parallel.For(0,parts.Length,()=>new int[positions.Count],(k,_,place)=>
+        {
+            // place holds the new number of a vertex plus one, and is wiped again after each block.
+            var source=new List<int>();
+            var order=new int[parts[k].Count*3];
+            int at=0;
+            foreach(int t in parts[k])for(int j=0;j<3;j++)
+            {
+                int v=indices[t+j];
+                if(place[v]==0){source.Add(v);place[v]=source.Count;}
+                order[at++]=place[v]-1;
+            }
+            T[] Take<T>(List<T> all){var some=new T[source.Count];for(int i=0;i<some.Length;i++)some[i]=all[source[i]];return some;}
+            ready[k]=(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),order);
+            foreach(int v in source)place[v]=0;
+            return place;
+        },_=>{});
+        MeshInstance3D? first=null;
+        foreach(var (p,n,t,l,c,i) in ready)
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex]=p;
+            arrays[(int)Mesh.ArrayType.Normal]=n;
+            arrays[(int)Mesh.ArrayType.TexUV]=t;
+            arrays[(int)Mesh.ArrayType.TexUV2]=l;
+            arrays[(int)Mesh.ArrayType.Color]=c;
+            arrays[(int)Mesh.ArrayType.Index]=i;
+            var mesh=new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            var instance=new MeshInstance3D { Mesh=mesh, MaterialOverride=material };
+            if(first==null){first=instance;instance.Name=name;parent.AddChild(instance);}
+            else first.AddChild(instance);
+        }
+        return first??new MeshInstance3D{Name=name};
     }
 }
