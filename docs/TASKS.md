@@ -163,7 +163,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-02 | Bitti | Ülke ve şehir kimliği | Sabit İzmir varsayımlarını envanterle. Yönetim, bölge ve dış pazar kimliklerini doğrula. | 9b6232cf259f | İzmir bağımlılık envanteri ve şehir, yönetim, bölge, dış pazar doğrulaması. Ortak dalda 5/5. Veri bağlantısı INT-26. |
 | INT-03 | Bitti | Hukuk ve yetki sözleşmesi | POL-04 ile ECO-10 için yönetim değiştiğinde yetkileri yenile, yerel kaynakları koru. | 898e203c600f | Yönetim değişimi yerel kaynakları korur, kayıttan döner (IntegrationValidationTests). |
 | INT-04 | Bitti | Ortak olay ve komut sırası | Çakışan karar, süre sonu ve olayları bir kez uygula. Duraklatma ve yeniden yüklemede sıra aynı kalsın. | f64a1fe7d6c3 | Haftalık duraklatma ve ortada kayıt-yükleme kesintisiz koşuyla aynı; karar bir kez uygulanır. |
-| INT-05 | Açık | Veri doğrulama | Mal, zümre, ülke, şehir, tarih ve rota referanslarındaki geçersiz girdileri anlaşılır hatalarla reddet. | — | — |
+| INT-05 | Bitti | Veri doğrulama | Mal, zümre, ülke, şehir, tarih ve rota referanslarındaki geçersiz girdileri anlaşılır hatalarla reddet. | dfd3f4d67c35 | Definitions.Validate yıl, hukuk, lonca, rota malı/yılı ve gemi referanslarını adlandırarak reddeder. |
 | INT-06 | Açık | Kayıt geçişleri | Eski ve yeni şehirli kayıtları sürüm ve içerik parmak iziyle doğrula. Eksik alanlar için güvenli varsayılanları sına. | — | — |
 | INT-07 | Açık | Kayıt güvenilirliği | Yarım yazma, bozuk kayıt, yedek geri dönüşü ve normal/demir mod sınırlarını test et. | — | — |
 | INT-08 | Açık | Deterministik tekrar | Aynı komutlarla hızlar, kesintisiz koşu ve ara kayıttan devamın sonuçlarını karşılaştır. | — | — |
