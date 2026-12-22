@@ -205,3 +205,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - Ayar noktası: `Policies.DefaultPorterage = 1`. Oyun fazla kolay gelirse 0,5.
 - Birleştirme: önce `feature/politics` ile; INT-19 `FiscalRecords` → `s.Fiscal.React`. Siyaset raporundaki azil sayıları hamaliye ile değişecek, birleşik kopyada yeniden ölçülmeli. Arayüz (`feature/ui`, f9200b6) en son.
 - Belgeler: `docs/economy/HAZINE_DEFTERI.md`, `HAZINE_ERIMESI.md`, `MALI_OLAY_KIMLIKLERI.md`.
+
+## ECO-27 · Bölgesel kredi teklifleri
+
+- Ekonomi dalında tamamlandı. Directory.Build.props, src/Sim/Economy/RegionalCredit.cs, src/Sim.Tests/RegionalCreditTests.cs ve docs/economy/BOLGESEL_KREDI.md değişti.
+- dotnet test src/Sim.Tests --no-build ile 450/450 geçti. bc95c88 siyaset kaynaklarının geçici kopyasında yeni dosyalarla --filter FullyQualifiedName~RegionalCredit 5/5 geçti.
+- POL-08 kaynakları bulununca Offers etkinleşir. INT-01 sonrasında beş testin de çalıştığını doğrula. Karşılaştırma salt okunur, imza ve arayüz eklenmedi. Sırada ECO-28.
