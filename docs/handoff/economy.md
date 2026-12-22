@@ -421,3 +421,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/CraftQuality.cs src/Sim.Tests/CraftQualityTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~CraftQualityTests|FullyQualifiedName~SilverStandardTests|FullyQualifiedName~SkilledLaborTests" geçti. Yerel girdi ve yeterli usta haftalık kaliteyi yükseltir. İhracat primi en çok yüzde 20.
 - Sırada ECO-62.
+
+## ECO-62 · Geçim payını koruyarak sınıfa göre lüks tüketim
+
+- src/Sim/Trade/LuxuryBasket.cs src/Sim.Tests/LuxuryBasketTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~LuxuryBasketTests" geçti. Dört geçim grubu stok ve harcanabilir nakitle sınırlı. INT-38 sınıf kaynağını bağlayacak.
+- Sırada ECO-63.

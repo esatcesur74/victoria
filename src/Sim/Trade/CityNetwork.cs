@@ -97,6 +97,7 @@ public sealed partial class CityNetwork
     public void Supply(SimState s)
     {
         Maintain(s);
+        BuyLuxuries(s);
         ReviewQuality(s);
         ClearForwards(s);
         CollectRent(s);
