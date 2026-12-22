@@ -104,6 +104,10 @@ public static class Prompts
                  One(Label("bargain", "Pazarlık et"), new("autonomy", Choice: "bargain"), au.Blocker(s, "bargain")),
                  One(Label("refuse", "Reddet"), new("autonomy", Choice: "refuse"), au.Blocker(s, "refuse"))]));
         }
+        foreach (var ban in s.Embargo.Bans.Where(b => s.Embargo.Offered(s, b)))
+            list.Add(new($"embargo:{ban.Route}:{ban.OfferUntil}", "Ambargo uzlaşması", $"{ban.Route} tarafı ambargonun kalkması için {Embargo.Indemnity} akçe tazminat öneriyor.", ban.OfferUntil,
+                [One($"Kabul et (+{Embargo.Indemnity} akçe, duruş +{Embargo.LiftStanding}, ambargo kalkar)", new("embargo", ban.Route, Choice: "accept"), s.Embargo.Blocker(s, ban.Route, "accept")),
+                 One("Reddet (ambargo sürer)", new("embargo", ban.Route, Choice: "reject"), s.Embargo.Blocker(s, ban.Route, "reject"))]));
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)

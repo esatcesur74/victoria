@@ -487,3 +487,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Ayrılma talebi (3. seviye) yalnız zayıf dönemlerde: Osmanlı 1600–10, 1622–32, 1648–56; Venedik 1606–07; Hollanda 1672–73; Safevî 1629–32, 1694–1700; Babür 1657–59, 1664, 1670. Taviz haftada 60 akçe, zümre +8, itibar −8; ret bastırma 1000 akçe, itibar −4. Dönem dışı itirazdan sonra biter.
 - Dönemler tarihsel olaylara dayanır; hangi zümrenin istediği ve sayılar oyun varsayımı. Kendi zarı var.
 - Testler: AutonomyTests (6); tam paket 876/876.
+
+## POL-65 Ambargo müzakeresi (2026-12-22)
+- `Embargo.cs` (`SimState.Embargo`, komut `embargo <hat>` impose/exempt/lift/accept/reject, kart `embargo:<hat>:<hafta>`). Ambargo hattın kapasitesini %10'a, istisna %50'ye indirir (haftalık `route:<hat>` çarpanı). Ortak güçle duruş −10, tüccar zümresi −4 (istisnada −2).
+- 13 hafta sonra karşı taraf 500 akçe tazminatla uzlaşma önerir (8 hafta); kabul ambargoyu kaldırır ve duruş +5, ret 26 hafta sonra yeni teklif.
+- Devletin kendi hatları (Osmanlı: istanbul, alexandria, north_africa) ve kapalı hatlar ambargolanamaz. Tarafsız hatlar etkilenmez; yoldaki yüklere dokunulmaz, varır (test).
+- Ekonomi kodu değişmedi; yalnız mevcut hat çarpanı kullanılır. Kart ve komut düğmesi arayüzde yok (INT/UI).
+- Tarihsel çerçeve (Osmanlı ihracat yasakları, İspanya'nın Hollanda ambargoları); oranlar ve tazminat oyun varsayımı.
+- Testler: EmbargoTests (5); tam paket 881/881.
