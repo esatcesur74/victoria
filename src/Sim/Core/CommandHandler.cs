@@ -149,6 +149,16 @@ public static class CommandHandler
             case "autonomy": s.Autonomy.Answer(s, c.Choice); break;
             case "accession": s.Accession.Renew(s, c.Choice); break;
             case "community": s.Communities.Answer(s, c.Choice); break;
+            case "dynasty": s.Dynasty.Act(s, c.Target, c.Choice); break;
+            case "society": s.Society.Answer(s, c.Choice); break;
+            case "court": s.Law.Answer(s, c.Choice); break;
+            case "endow": s.Schools.Act(s, c.Choice); break;
+            case "league": s.League.Act(s, c.Choice); break;
+            case "quarter": s.Quarters.Act(s, c.Choice); break;
+            case "intel": s.Intel.Act(s, c.Choice); break;
+            case "asylum": s.Asylum.Answer(s, c.Choice); break;
+            case "vacuum": s.Vacuum.Act(s, c.Choice); break;
+            case "rights": s.Charters.Act(s, c.Choice); break;
             case "plot": s.Plots.Answer(s, c.Choice); break;
             case "bribe": s.Bribes.Answer(s, c.Choice); break;
             case "family": s.Household.Act(s, c.Target, c.Choice, (long)c.Value); break;

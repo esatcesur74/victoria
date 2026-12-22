@@ -88,6 +88,7 @@ public static class FiscalObligations
         s.LastTaxableRevenue = s.TaxableRevenueYear;
         s.Policies.AnnualRemittance = Math.Max(500, (long)Math.Ceiling(s.TaxableRevenueYear * .10));
         var ordinary = (long)Math.Ceiling(s.Policies.AnnualRemittance * (1 - s.RemittanceRelief));
+        if (s.Vacuum.Hold(s, ordinary) > 0) ordinary = 0;   // POL-79: held in escrow, settled once when the centre returns
         var due = ordinary + s.DeferredRemittance;
         s.DeferredRemittance = s.PostponeRemittance ? ordinary : 0;
         if (s.PostponeRemittance) due -= ordinary;

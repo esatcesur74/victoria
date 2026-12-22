@@ -525,3 +525,107 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - İnceleme `RuleSystem` teftiş bulgusunda `Interests.Review` → `Bribes.Expose` → `Offices.Inspect` sırasıyla.
 - Aile kesesi ile hazine karışmaz: bu dosya ikisi arasında para taşımaz (testlerle doğrulandı).
 - Testler: InterestTests (6); tam paket 902/902.
+
+## POL-71 Hanedan ittifakları (2026-12-22)
+- `src/Sim/Politics/Dynasty.cs`, komut `dynasty` (Target = hanedan, Choice = bekâr çocuğun kimliği ya da `end`). POL-59 yerel bağlarından (`Household.Ties`) ayrıdır.
+- Her yönetimin kendi dış hanedanları var: Osmanlı Giray, Eflak voyvodası, Venedik soylusu; Venedik Raguza, Habsburg; Hollanda Nassau, Londra; Safevî Gürcü, Babür emiri; Babür Racput, Safevî emiri.
+- İzin (yetki): Osmanlı Babıâli itibar 60, Venedik Senato 70, Safevî Şah 60, Babür Padişah 55, Hollanda serbest. İtibar eşiğin 10 altına düşerse izin geri alınır ve ittifak biter.
+- Oğul evlenirse gelin çeyizle gelir (kese +800), kız evlenirse çeyizle gider (−800). Ortak saray varsa (Venedik, Londra) duruşu +5. Her yıl müttefik keseye 200 akçe hediye gönderir.
+- Veraset: ittifak evli çocuk yaşadıkça ve valinin soyundan kaldıkça sürer. Oğul halef olursa devam eder; dışarıdan biri atanırsa ya da çocuk ölürse biter. Oyuncu bozarsa duruş −15 toplam, itibar −2.
+- Tarihsel çerçeve: izin kuralları dönemin pratiğine dayanır; hanedan listesi, eşikler, çeyiz ve hediye oyun varsayımıdır.
+- `Household.Add`, `Wed`, `Blood` bu iş için `internal` yapıldı.
+- Arayüz için: düğme yok; `Dynasty.Of(s)` seçenekleri, `Blocker` engel metnini verir.
+- Testler: DynastyTests (3).
+- Sırada POL-72.
+
+## POL-72 Gizli cemiyetler (2026-12-22)
+- `src/Sim/Politics/SecretSociety.cs`, komut `society` (crush / reconcile / ignore), kart `society:<id>`.
+- Baskı = memnuniyeti 35 altı zümre sayısı + son iki yılda reddedilen özerklik talepleri + valinin kendi baskınları. Baskı 2 ve üstündeyse her 13 haftada %25 ihtimalle en dertli zümre cemiyet kurar. Kurucu zümre −2.
+- Güç her hafta 0,02 × baskı artar; dolunca kargaşa: itibar −3, teftiş riski +%5, güç yarıya iner.
+- İfşa: haftada %1 + evlilik bağlı zümre başına %1. Bas: 300 akçe, kurucu −5 (104 hafta), baskı +1. Uzlaş: 200 akçe, kurucu +4, cemiyet 13 haftada dağılır ve baskı artmadıkça 104 hafta geri gelmez. Göz yum veya yanıtsız: para oynamaz, cemiyet sürer.
+- Kendi zarı var, ana zar akışına dokunmaz. Tarihsel çerçeve (tekke ve yeniçeri-esnaf ağları, Venedik kardeşlikleri, Remonstrant toplantıları, Nuktavîler) belgelendi; sayılar oyun varsayımı.
+- Testler: SecretSocietyTests (4).
+- Sırada POL-73.
+
+## POL-73 Hukuk reformu ve mahkemeler (2026-12-22)
+- `src/Sim/Politics/LawCourts.cs` (`s.Law`), komut `court` (court / divan:<zümre> / reform), kart `court:<id>`.
+- Her 26 haftada %20 ihtimalle iki zümre arasında 400–1200 akçelik mülk davası. Yetkili mahkeme yönetime göre: Kadı → Divan-ı Hümayun; Giudici del Proprio → Quarantia Civil; Schepenbank → Hof van Holland; Şer'î mahkeme → Divanbeyi; Kazı → Padişah divanı.
+- Mahkeme 4 haftada hükmeder; kaybeden 8 hafta içinde %40 ihtimalle temyize gider; temyiz 13 haftada %30 ihtimalle bozar. Mülk yalnız kesin hükümde bir kez el değiştirir: kazanan +3, kaybeden −3 (52 hafta). Temyiz ve kayıt yükleme ikinci kez uygulamaz.
+- Divanda hüküm: vali bir tarafı seçer, hemen kesinleşir, temyiz yok; itibar −2, teftiş riski +%2, bağlı aileyse çıkar çatışması kaydı.
+- Tapu kaydı reformu (bir kez, 600 akçe, 26 hafta sonra): mahkeme tapuya göre hükmeder, tapu sahibi kazanınca temyiz yok, yeni dava ihtimali yarıya iner; din zümresi −3 (52 hafta).
+- Yanıtsız dava mahkemeye gider; para oynamaz (hükümde harç alınmaz, hazine mutabakatı bozulmasın diye).
+- Testler: LawCourtTests (4).
+- Arayüz notu: yeni kartların (society, court ve sonrakiler) İngilizcesi feature/ui-screens'teki `game/Scripts/UI/PromptWords.cs` ve `Notices.cs` dosyalarına eklenmeli.
+- Sırada POL-74.
+
+## POL-74 Dinî mülkler ve eğitim (2026-12-22)
+- `src/Sim/Politics/Endowments.cs` (`s.Schools`), komut `endow` (found / close).
+- Okul şehrin vakıf sahibinden (`Owner.Type == "vakif"`, sekiz şehirde de var) ödenir: kuruluş 1000, yıllık 400 vakıf kasasından; hazine yalnız 100 akçe hamilik öder. Yerel adlar: vakıf mektebi, scuola, Latin okulu, vakf medresesi, mektep (madad-i maaş).
+- Gelir iki kez sayılmaz: vakfın mülk geliri ekonomide sahibinin hesabına zaten yazılıyor; okul gideri o kasadan çıkar, hazineye gelir olarak eklenmez. Yıllık gider bir kez alınır (`Paid`), kayıt yüklemede tekrar alınmaz. Vakıf ödeyemezse okul kapanır, hazine devreye girmez.
+- Etki: okul başına 20 öğrenci; erişim = yer / (nüfus × 0,1). Din zümresi okul başına +2, yoksullar +1. Her yıl yerlerin dörtte biri mezun olur (`Graduates`). INT-38 ve usta göçü için okunabilir.
+- En çok 3 okul. Sayılar oyun varsayımı; vakıf, scuola, Latin okulu ve madad-i maaş tarihsel kurumlardır.
+- Testler: EndowmentTests (3).
+- Sırada POL-75.
+
+## POL-75 Şehir birlikleri (2026-12-22)
+- `src/Sim/Politics/CityLeague.cs` (`s.League`), komut `league` (savunma / ticaret / leave / pay).
+- Yetki: yalnız Hollanda (Haarlem, Leiden, Delft, Gouda) ve Venedik (Padova, Verona, Vicenza) şehirleri birlik kurabilir. Osmanlı, Safevî ve Babür'de "hükümdar izin vermez".
+- Aidat haftada 20 akçe. Savunma: korsan savunması ×1,15. Ticaret: ticaret ×1,03 (tek `league` değiştiricisi, ayrılınca kalkar).
+- Hazinenin ödeyemediği aidat birlik borcu olur (kamu borcundan ayrı tutulur). Ayrılırken para varsa borç ödenir. Yoksa borç `Owed` olarak kalır, itibar −3 olur ve borç ödenmeden yeniden girilemez. Birlik dışındayken yeni aidat birikmez. `pay` borcu kapatır.
+- Tarihsel çerçeve: Utrecht Birliği, Hollanda Eyalet Meclisi'nin oy veren şehirleri ve Venedik'e bağlı kara şehirleri. Aidat ve etkiler oyun varsayımıdır.
+- Testler: CityLeagueTests (3).
+- Sırada POL-76.
+
+## POL-76 Yabancı tüccar mahalleleri (2026-12-22)
+- `src/Sim/Politics/ForeignQuarters.cs` (`s.Quarters`), komut `quarter` (`grant:<ulus>:yargi|ticaret`, `revoke:<ulus>`).
+- İmtiyaz yalnız o ulusla yürürlükteki bir antlaşma varken verilir (`Diplomacy.Active`). Antlaşma bitince imtiyazlar kendiliğinden düşer (`Lapsed`).
+- Yargı imtiyazı: yabancı zümre +2, din zümresi −1. Ticaret imtiyazı: o ulusun hattı ×1,05 (`quarter:<ulus>` değiştiricisi), yerli tüccar −1.
+- İptal: ulus duruşu −10, yabancı zümre −5, yerli tüccar +3 (52 hafta).
+- Tarihsel çerçeve: ahidnamelerle konsolos yargısı (İzmir Frenk mahallesi), Venedik Fondaco dei Turchi, Amsterdam'daki ulus evleri, Surat fabrikaları. Etkiler oyun varsayımıdır.
+- Testler: ForeignQuarterTests (3).
+- Sırada POL-77.
+
+## POL-77 Karşı istihbarat (2026-12-22)
+- `src/Sim/Politics/CounterIntel.cs` (`s.Intel`), komut `intel` (`investigate`, `accuse:<venice|amsterdam|london|yerel>`), kart `intel:<id>`.
+- Vali ajan tutuyorsa (POL-25) her 26 haftada %15 + ajan başına %5 ihtimalle sızıntı başlar. Kaynak üç yabancı temsilciden biri ya da yerel bir kâtiptir. Sızıntı sürdükçe ticaret ×0,98 (`leak` değiştiricisi); 52 haftada kendiliğinden biter.
+- Soruşturma 300 akçe, 6 hafta sürer, bir kez yapılır. %70 doğru sonuç verir, tercüman tutulmuşsa %80.
+- Doğru suçlama sızıntıyı bitirir: itibar +2, o ulusun duruşu −3. Yanlış suçlama: itibar −2, yabancıysa duruş −10, sızıntı sürer. Aynı taraf iki kez suçlanamaz.
+- Kartın yanıtsız kalması para oynatmaz. Tarihsel çerçeve: balyosun muhbirleri, iki tarafa çalışan tercümanlar, İzmir konsoloslarının muhabirleri. Sayılar oyun varsayımı.
+- Testler: CounterIntelTests (3).
+- Sırada POL-78.
+
+## POL-78 Siyasi sürgün ve sığınma (2026-12-22)
+- `src/Sim/Politics/Asylum.cs`, komut `asylum` (accept / extradite / refuse; iade talebinde handover / keep), kartlar `asylum:<grup>` ve `asylum-return:<grup>`.
+- Gruplar kendi yıllarında, her 26 haftada %15 ihtimalle gelir; her grup oyunda en çok bir kez gelir: Moriskolar 1609–14 (60 usta), Portekizli conversolar 1600–40 (25 tüccar), Venedik sürgünleri (15 tüccar, Venedik), Huguenotlar 1685–1700 (40 usta, Fransa/marseille).
+- Kabul: kişiler tek bir nüfus grubuna (usta → esnaf_ustasi, diğerleri kalfa_cirak) bir kez eklenir ve kayda yazılır. Uzmanlığa göre lonca, tüccar ya da din zümresi +2 (104 hafta), ustalar `Skilled` sayacına eklenir. Kaçtıkları devletin duruşu −5. İade: duruş +5, itibar −1. Geri çevirme ya da yanıtsız kalma: değişiklik yok.
+- Ortak devletli gruplarda 26 hafta sonra %30 ihtimalle iade talebi gelir. Teslim tam olarak eklenen kişileri bir kez çıkarır: duruş +5, itibar −2. Koruma: duruş −5 ve talep yinelenmez. Yanıtsız talep korunmuş sayılır.
+- Gruplar ve tarihler tarihsel olaylara dayanır. Gelecekleri şehir, kişi sayıları ve etkiler oyun varsayımıdır.
+- INT notu: `Asylum.Skilled` usta göçü (ECO-54) ve INT-38 için okunabilir; nüfus doğrudan `Pops` üzerinde değişir.
+- Testler: AsylumTests (4).
+- Sırada POL-79.
+
+## POL-79 Merkezî otorite boşluğu (2026-12-22)
+- `src/Sim/Politics/Vacuum.cs`, komut `vacuum` (assume / pay / keep), kartlar `vacuum:<yıl>` ve `vacuum-settle:<n>`.
+- Boşluk, POL-63 hükümdar listesine göre başlangıçtan sonra yeni hükümdarın geldiği yıldır (Osmanlı, Safevî, Babür). Hollanda'da 1650 statthaltersız yılıdır.
+- Geçici yetki o yıl alınabilir: din zümresi +2. Yıl kapanışında (`FiscalObligations.CloseYear`) olağan merkez payı merkeze gitmez, emanete alınır. Hazine yetmezse kalan kısım ertelenmiş borca yazılır. Aynı yıl ikinci kez emanete alınmaz (`HeldYears`).
+- Yeni yılda merkez döner, yetki biter. Emanet bir kez kapatılır. Teslimde emanet merkeze (Council) gider, itibar +2 olur ve o yılın payı ödenmiş sayılır. Tutulursa emanet hazineye döner ve aynı tutar ertelenmiş merkez borcuna yazılır, itibar −6 olur; bu ikinci bir tahsilat değildir. Yanıtsız kalırsa teslim edilir; hazine değişmez.
+- Ortak dosya: `FiscalObligations.CloseYear` içine tek satır (yetki yoksa davranış aynı).
+- Tarihsel çerçeve: 1622 kral katli, 1648 ve 1687 tahttan indirmeleri, Babür taht savaşı, Hollanda statthaltersız dönemi. Bir yıllık pencere, görüş ve itibar değerleri oyun varsayımıdır.
+- Testler: VacuumTests (4).
+- Sırada POL-80.
+
+## POL-80 Temsil ve anayasal dönüşüm (2026-12-22)
+- `src/Sim/Politics/Constitution.cs` (`s.Charters`), komut `rights` (`grant:meclis`, `grant:temsil`, `grant:berat:<zümre>`, `revoke:<hak>`).
+- Yönetim ve döneme göre açılan haklar:
+  - Osmanlı: berat (itibar 50) ve 1680'den sonra ayan meclisi (itibar 55).
+  - Venedik: meclis her zaman, üst mecliste temsil 1646'dan sonra (itibar 60).
+  - Hollanda: meclis, temsil ve berat koşulsuz.
+  - Safevî ve Babür: yalnız berat/ferman (itibar 50).
+- Etkiler:
+  - Meclis: bütün zümreler +2.
+  - Berat: sahibi +5, diğerleri −1.
+  - Temsil: tüccar +3, verilirken itibar −2.
+- Geri alma: itibar −2, hak sahipleri −4 (104 hafta).
+- Hükümdar onayına bağlı bir hak, itibar eşiğin 10 altına düşünce merkezce kaldırılır (`Withdrawn`). Bu durumda vali cezası yoktur.
+- Tarihsel çerçeve: berat ve geç 17. yüzyıl ayanları, Venedik tebaa şehri meclisleri ve 1646'dan sonra satılan soyluluk, Hollanda vroedschap ve Eyalet Meclisi'nde şehir oyları, Safevî ve Babür fermanları. Açılış yılları ve etkiler oyun varsayımıdır.
+- Testler: ConstitutionTests (3).

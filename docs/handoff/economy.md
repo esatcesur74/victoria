@@ -385,3 +385,111 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/IKINCI_DONEM.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Göç daveti usta sayısını koruyor. Release 490/490. Ortak dal 6ecc1f5 geçici kopyasında 38/38. ECO-44–55 entegrasyonu Claude sorumluluğunda.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-56 · Konut talebi ve liman erişimiyle haftalık kira
+
+- src/Sim/Trade/UrbanLease.cs src/Sim.Tests/UrbanLeaseTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/UCUNCU_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~UrbanLeaseTests" geçti. Kira haftalık ağ adımında tahsil edilir. Ödenmeyen bakiye devreder, kefalet korunur.
+- Sırada ECO-57.
+
+## ECO-57 · Özel bankalarda kuruluş ve mevduat rekabeti
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests" geçti. ECO-44 defteri kullanılır. Yerel teklifleri senaryo sağlar. Faiz tercih puanıdır, otomatik ödeme yok.
+- Sırada ECO-58.
+
+## ECO-58 · Vadeli emtia satışında teminat ve teslim
+
+- src/Sim/Trade/ForwardSale.cs src/Sim.Tests/ForwardSaleTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~ForwardSaleTests|FullyQualifiedName~SpeculativeStockTests" geçti. Vadede özel stok teslim edilir. Teslim edilemezse alıcı bedel ve teminat alır.
+- Sırada ECO-59.
+
+## ECO-59 · Ortak sermaye, pay satışı ve kâr dağıtımı
+
+- src/Sim/Trade/TradingCompany.cs src/Sim.Tests/TradingCompanyTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TradingCompanyTests" geçti. Ortaklık payları satışta el değiştirir, dağıtım sermayeyi korur. Kesirler şirkette kalır.
+- Sırada ECO-60.
+
+## ECO-60 · Sikke ayarı ve gümüş arzını ithalat teklifine bağla
+
+- src/Sim/Trade/SilverStandard.cs src/Sim.Tests/SilverStandardTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SilverStandardTests|FullyQualifiedName~NetworkEconomyTests" geçti. İthalat fiyatı en çok iki katına çıkar. Spot kayıt ve eski sevkiyat değişmez.
+- Sırada ECO-61.
+
+## ECO-61 · Bölgesel uzmanlığı üretim ve usta göçüne bağla
+
+- src/Sim/Trade/CraftQuality.cs src/Sim.Tests/CraftQualityTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~CraftQualityTests|FullyQualifiedName~SilverStandardTests|FullyQualifiedName~SkilledLaborTests" geçti. Yerel girdi ve yeterli usta haftalık kaliteyi yükseltir. İhracat primi en çok yüzde 20.
+- Sırada ECO-62.
+
+## ECO-62 · Geçim payını koruyarak sınıfa göre lüks tüketim
+
+- src/Sim/Trade/LuxuryBasket.cs src/Sim.Tests/LuxuryBasketTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~LuxuryBasketTests" geçti. Dört geçim grubu stok ve harcanabilir nakitle sınırlı. INT-38 sınıf kaynağını bağlayacak.
+- Sırada ECO-63.
+
+## ECO-63 · Kapalı rotalarda uygun aktarmaları karşılaştır
+
+- src/Sim/Trade/TransitMarket.cs src/Sim.Tests/TransitMarketTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TransitMarketTests|FullyQualifiedName~DiversionTests" geçti. Mevcut aktarma komutu kullanılır. Kapasite, bütçe, yasaklar ve haftalık gecikme maliyeti korunur.
+- Sırada ECO-64.
+
+## ECO-64 · Yerel tarımda ekim düzeni ve toprak yorgunluğu
+
+- src/Sim/Trade/FieldRotation.cs src/Sim.Tests/FieldRotationTests.cs src/Sim/Economy/CityEconomy.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~FieldRotationTests|FullyQualifiedName~CityEconomyTests" geçti. 13 haftalık plan yerel arzı etkiler. Nadas ithalatı kesmez. Yalnız tarımsal şehirlerde etkinleştir.
+- Sırada ECO-65.
+
+## ECO-65 · Şehir üretimi ve talebiyle çeyreklik ekonomik döngüler
+
+- src/Sim/Trade/BusinessCycle.cs src/Sim.Tests/BusinessCycleTests.cs src/Sim/Economy/CityEconomy.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~BusinessCycleTests|FullyQualifiedName~CityEconomyTests|FullyQualifiedName~FieldRotationTests" geçti. Üretim ve talep birlikte yüzde 10 eşiğini aşınca vardiya en çok yüzde 5 değişir. Kayıt ortasında sayaçlar korunur.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-62 · Vadeli ödeme ve kirayı lüks tüketimden önce işle
+
+- src/Sim/Trade/CityNetwork.cs src/Sim.Tests/LuxuryBasketTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~LuxuryBasketTests|FullyQualifiedName~ForwardSaleTests|FullyQualifiedName~UrbanLeaseTests" geçti. Aynı haftada önce vadeli satış ve kira, ardından lüks tüketim. Kayıt dönüşünde bakiye doğrulandı.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-48 · Kuşak devrinde özel hesap, şirket payı ve sözleşme haklarını koru
+
+- src/Sim/Trade/HouseSuccession.cs src/Sim.Tests/HouseSuccessionTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~TradingCompanyTests|FullyQualifiedName~PrivateBankTests|FullyQualifiedName~UrbanLeaseTests|FullyQualifiedName~ForwardSaleTests" geçti. Özel banka özkaynağı, mevduat, şirket payları, vadeli emanet, kira alacağı ve borcu mirasta bir kez sayılır. INT-38 için hazır.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Mevduat getirisini özel bankanın özkaynağından öde
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests|FullyQualifiedName~HouseSuccessionTests" geçti. Yıllık oran haftalık paylara ayrılır. Getiri banka özkaynağı ve likidite ile sınırlı. Çekim kuyruğunda durur.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-65 · On yıllık bölgesel ekonomiyi ara kayıtlarla karşılaştır
+
+- src/Sim.Tests/RegionalCycleTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~BusinessCycleTests" geçti. 520 haftalık iki ekonomi koşusunda 14 ara kayıtla haftalık göstergeler eşleşti. Siyasi olaylar kapsam dışı.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-65 · Üçüncü dönem ekonomi devir notları ve birleşik test kanıtı
+
+- docs/economy/UCUNCU_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~BusinessCycleTests" geçti. 520 hafta ve 14 ara kayıt eşleşti. cd88d60 ile 6f95ab6 geçici birleşiminde Release 949/949. docs/economy/UCUNCU_DONEM.md bağlantı notları.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Özel banka ticari kredisini vadeye ve çekimlere bağla
+
+- src/Sim/Trade/PrivateBank.cs src/Sim/Trade/HouseSuccession.cs src/Sim/Trade/CityNetwork.cs src/Sim.Tests/PrivateLoanTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests|FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~RegionalCycleTests" geçti. 26 haftalık ticari kredi, kısmi tahsilat ve çekim kuyruğu. Miras hesabında kalan ücret ve borç birlikte izlenir.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Banka seçiminde son on üç ödemenin gerçekleşen getirisini değerlendir
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~HouseSuccessionTests" geçti. Son 13 ödeme oranı mevduat seçimini etkiler. Geciken ticari kredi kapanana kadar yeni mevduat kabul edilmez.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Özel banka ruhsatı ve kredi sınırını yerel kurumlara bağla
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateLoanTests.cs docs/economy/UCUNCU_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~RegionalCycleTests" geçti. Yerel ruhsat ve kriz limiti, 26 haftalık kredi ve gerçekleşen getiri. Ortak 77805da ile geçici birleşimde Release 954/954. Oyuncu komutu entegrasyonda.
+- Ortak sürümde yeniden doğrula.
