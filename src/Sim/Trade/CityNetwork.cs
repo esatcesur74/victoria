@@ -145,7 +145,7 @@ public sealed partial class CityNetwork
             !s.Cities.TryGetValue(origin, out var town) || district is not ("port" or "inland"))
             return "Geçersiz göç daveti.";
         if (s.Week < InvitationUntil) return $"Yeni davet için {InvitationUntil - s.Week} hafta kaldı.";
-        if (town.Residents < 120 || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
+        if (town.Residents < 120 || OtherResidents(origin,town) < Arrivals || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
         if (s.Treasury < Passage) return "İzmir hazinesi yetersiz.";
         var census = Population.Districts.Census(s, district);
         if (census.Capacity - census.Residents < Arrivals) return "Mahallede yeterli yer yok.";
@@ -183,6 +183,7 @@ public sealed partial class CityNetwork
         if (!s.Features.Politics || !s.Features.Trade || s.Cities.Count < 2 ||
             (s.Week + 1) % 13 != 0 || LastMoveWeek == s.Week) return;
         LastMoveWeek = s.Week;
+        if (Trades.Count > 0) MoveMasters(s);
         var ranked = s.Cities.OrderBy(pair => pair.Value.Support)
             .ThenBy(pair => pair.Key, StringComparer.Ordinal).ToArray();
         var origin = ranked.First();
@@ -190,6 +191,9 @@ public sealed partial class CityNetwork
         var gap = destination.Value.Support - origin.Value.Support;
         if (gap < 10 || origin.Value.Residents < 100 || destination.Value.Shortfall > 0) return;
         var people = Math.Min(25, (int)(origin.Value.Residents * .0002 * gap));
+        people = Math.Min(people,OtherResidents(origin.Key,origin.Value));
+        if (Trades.TryGetValue(destination.Key,out var housing))
+            people = Math.Min(people,housing.Housing - destination.Value.Residents);
         if (people <= 0) return;
         origin.Value.Residents -= people;
         destination.Value.Residents += people;

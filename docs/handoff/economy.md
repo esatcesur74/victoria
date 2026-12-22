@@ -367,3 +367,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/TransportAsset.cs src/Sim.Tests/TransportAssetTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~TransportAssetTests|FullyQualifiedName~NetworkEconomyTests" geçti. İsteğe bağlı yol ve liman aşınması. Ertelemede kapasite 30→22, onarım ve çift ödeme kontrolü geçti.
 - Sırada ECO-54.
+
+## ECO-54 · Usta göçünü ücret ve konut kapasitesine bağla
+
+- src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Ücret farkı ve iki konutluk boşlukta yalnız iki usta taşındı. Nüfus ve eğitimli kişi toplamı korundu.
+- Sırada ECO-55.
