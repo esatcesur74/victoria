@@ -169,7 +169,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-71 | Dalda | Hanedan ittifakları | POL-59 yerel aile bağlarından ayrı olarak dış evlilik anlaşması, veraset ve ittifakın sona ermesini yetkiye bağla. | 2065bb9e8d09 | 2065bb9 Dynasty.cs; izin yönetime göre, veraset, bitiş; DynastyTests 3/3 |
 | POL-72 | Dalda | Gizli cemiyetler | Yerel baskı, örgütlenme ve ifşa riskini ilişkilendir. Uzlaşma sonrası dağılmayı sına. | ad08d55a0c7d | ad08d55 SecretSociety.cs; baskı, ifşa, bas/uzlaş/göz yum, uzlaşınca dağılma; SecretSocietyTests 4/4 |
 | POL-73 | Dalda | Hukuk reformu ve mahkemeler | Yetkili mahkeme, reform ve temyiz sonucu mülkiyet kararını tek kez uygula. | 0cb42a8bf5df | 0cb42a8 LawCourts.cs; yetkili mahkeme, temyiz, tapu reformu, tek hüküm; LawCourtTests 4/4 |
-| POL-74 | Açık | Dinî mülkler ve eğitim | Vakıf veya yerel eşdeğerinin mülk gelirinden eğitim erişimi sağla. Geliri iki kez sayma. | — | — |
+| POL-74 | Dalda | Dinî mülkler ve eğitim | Vakıf veya yerel eşdeğerinin mülk gelirinden eğitim erişimi sağla. Geliri iki kez sayma. | 73d0ce68bbe1 | 73d0ce6 Endowments.cs; vakıf kasasından okul, gelir bir kez, yıllık gider tek; EndowmentTests 3/3 |
 | POL-75 | Açık | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | — | — |
 | POL-76 | Açık | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | — | — |
 | POL-77 | Açık | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | — | — |
