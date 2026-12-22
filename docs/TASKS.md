@@ -153,7 +153,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-67 | Açık | Savaş finansmanı siyaseti | POL-50 sonrası zorunlu katkı, borç ve muafiyet seçeneklerinin zümre tepkilerini karşılaştır. Barışta geçici yetkiyi bitir. | — | — |
 | POL-68 | Açık | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | — | — |
 | POL-69 | Açık | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | — | — |
-| POL-70 | Açık | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | — | — |
+| POL-70 | Sürüyor | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | 06dbdf52b35c | Önce miras bölüşümü (şehre göre tarihsel kural); mal bildirimi ve inceleme sonra. |
 
 ## Ortak altyapı ve entegrasyon
 
