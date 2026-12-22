@@ -433,3 +433,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/TransitMarket.cs src/Sim.Tests/TransitMarketTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~TransitMarketTests|FullyQualifiedName~DiversionTests" geçti. Mevcut aktarma komutu kullanılır. Kapasite, bütçe, yasaklar ve haftalık gecikme maliyeti korunur.
 - Sırada ECO-64.
+
+## ECO-64 · Yerel tarımda ekim düzeni ve toprak yorgunluğu
+
+- src/Sim/Trade/FieldRotation.cs src/Sim.Tests/FieldRotationTests.cs src/Sim/Economy/CityEconomy.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~FieldRotationTests|FullyQualifiedName~CityEconomyTests" geçti. 13 haftalık plan yerel arzı etkiler. Nadas ithalatı kesmez. Yalnız tarımsal şehirlerde etkinleştir.
+- Sırada ECO-65.

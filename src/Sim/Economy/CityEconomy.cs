@@ -56,6 +56,7 @@ public sealed class CityEconomy
 
     public string SupplyRoute { get; set; } = "";
     public double ImportedShare { get; set; }
+    public Sim.Trade.FieldRotation? Fields { get; set; }
 
     public bool SupplyInterrupted(SimState s) => SupplyRoute != "" &&
         !s.Routes.Any(r => r.Id == SupplyRoute && Trade.TradeSystem.IsOpen(s, r));
@@ -106,7 +107,11 @@ public sealed class CityEconomy
     public void Step(SimState s, double extraDemand = 0)
     {
         Innovation?.Step(s);
-        Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
+        var interrupted = SupplyInterrupted(s);
+        var availability = interrupted ? 1 - ImportedShare : 1;
+        if (Fields != null)
+            availability = (1 - ImportedShare) * Fields.Harvest(s.Week) + (interrupted ? 0 : ImportedShare);
+        Produce(s.Season, availability);
         ClearMarket(s, extraDemand);
         SettleTaxes();
         if (s.Features.Politics) PayServices(s);
