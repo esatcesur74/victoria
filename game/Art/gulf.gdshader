@@ -32,6 +32,9 @@ void fragment(){
     float shoal=fractal(p*.16);
     float chart=1.-smoothstep(118.,127.,max(abs(p.x),abs(p.y)));
     float inland=regional ? mix(-9.,(texture(bay,p/256.+.5).r-.5)*32.,chart) : shoreline(p.x)-p.y;
+    // Open water has open water beside it, a canal has a second bank.
+    float sea=1.;
+    if(canals){float n=0.;for(int i=0;i<4;i++){vec2 o=vec2(i<2?1.:-1.,i%2==0?1.:-1.)*3.6;n=min(n,(texture(bay,(p+o)/256.+.5).r-.5)*32.);}sea=smoothstep(2.2,4.2,-n);}
     // Canals are dredged between walls and drop straight to their full depth.
     float depth=max(0.,-inland*(canals?mix(3.2,1.,smoothstep(3.,8.,-inland)):1.)+(shoal-.5)*2.2);
     // Four crossing wave trains. Mip-mapping turns distant ripples into roughness.
@@ -52,6 +55,7 @@ void fragment(){
     vec3 floor_col=bed*(.72+.5*fractal(p*1.7+slope*2.));
     vec3 body=mix(deep,shelf,exp(-depth*.33/clarity));
     body*=.82+.36*shoal;
+    body=mix(body,vec3(dot(body,vec3(.25,.55,.20)))*vec3(.86,1.02,1.12),.55*snow);   // under a winter sky
     vec3 col=mix(body,floor_col*vec3(.86,1.,.93),absorb*.72);
     col*=.72+.58*smoothstep(.25,.75,.7*crest+.3*swellmap.b);
     col*=1.-.38*exp(-wall*1.3);
@@ -67,11 +71,11 @@ void fragment(){
     float surf=exp(-abs(line)*2.2)*lace*1.25;
     float wash=lace*lace*torn*exp(-depth*.48)*smoothstep(.1,.5,depth)*1.15;
     float exposure=regional ? .92 : .80+.20*smoothstep(13.,30.,abs(p.x-5.));
-    float foam=(surf+wash*swell)*exposure*(canals?mix(.22,1.,smoothstep(3.,9.,depth)):1.);
+    float foam=(surf+wash*swell)*exposure*(mix(.22,1.,sea));
     float churn=exp(-wall*.62)*smoothstep(.32,.60,fractal(p*.30+vec2(t*.03,-t*.02))+.20*exp(-wall*2.2));
     vec2 broad=p*.55+slope*1.4+vec2(t*.05,-t*.03);
     float web=clamp(1.-abs(coastal_noise(broad)*.62+coastal_noise(broad*2.3+7.)*.38-.5)*8.5,0.,1.);
-    foam+=(churn*mix(web,lace,.30)*.95+exp(-abs(wall-.16-.10*beat)*7.)*(.35+.65*lace)*.75)*(canals?.35:1.)*smoothstep(.02,.4,depth);
+    foam+=(churn*mix(web,lace,.30)*.95+exp(-abs(wall-.16-.10*beat)*7.)*(.35+.65*lace)*.75)*mix(.35,1.,sea)*smoothstep(.02,.4,depth);
     // Patches where the wind has whipped the surface.
     float field=smoothstep(.50,.74,fractal(p*.055+vec2(-t*.010,t*.006)));
     foam+=field*web*web*(.4+.6*lace)*smoothstep(3.,9.,depth)*.24*swell;

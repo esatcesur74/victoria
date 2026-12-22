@@ -11,9 +11,10 @@ internal sealed partial class Port
     private static readonly Color[] Limewash=[new("efe7d8"),new("e9dfca"),new("e6d3b0"),new("dcc49c"),new("d9b08a"),
         new("e2d6c0"),new("cfc3ab"),new("d3a184"),new("ebe3d3"),new("c9b593")];
     private static readonly Color[] ClayRoof=[new("a4603f"),new("95553a"),new("b0714d"),new("8a4e36"),new("a86a4a"),new("b98363"),new("9d6448"),new("7f4a36")];
-    private static readonly Color[] VeniceWall=[new("c98a62"),new("b8654a"),new("d8b283"),new("dcc9a4"),new("c47a5a"),new("e0d3ba"),new("a85a45"),new("cfa06e")];
-    private static readonly Color[] DutchBrick=[new("9c5a43"),new("8a4c3a"),new("ab7053"),new("7d4a3b"),new("b57c5e"),new("965e49"),new("c9a27c"),new("d2c2a2")];
-    private static readonly Color[] DutchRoof=[new("a4593c"),new("b0694a"),new("5c5858"),new("67605b"),new("944f38"),new("4e5257"),new("a86244")];
+    private static readonly Color[] VeniceWall=[new("c98a62"),new("b8654a"),new("d8b283"),new("dcc9a4"),new("c47a5a"),new("e0d3ba"),new("a85a45"),new("cfa06e"),
+        new("cfc2a8"),new("b9a98c"),new("c7a58c"),new("d9cdb6"),new("9c6a55"),new("c2946a"),new("b98a78"),new("a99a84")];
+    private static readonly Color[] DutchBrick=[new("9c5a43"),new("8a4c3a"),new("ab7053"),new("7d4a3b"),new("b57c5e"),new("965e49"),new("c9a27c"),new("d2c2a2"),new("6f463b"),new("865a4a"),new("a5714f"),new("74504a")];
+    private static readonly Color[] DutchRoof=[new("a4593c"),new("b0694a"),new("5c5858"),new("67605b"),new("944f38"),new("4e5257"),new("a86244"),new("7f4e3c"),new("8d6047"),new("6b5148")];
     private static readonly Color[] MudBrick=[new("c9ab80"),new("bd9d72"),new("d3b78e"),new("ab8860"),new("c6a57a"),new("ddcdb0"),new("a88a6c"),new("b98f68"),new("c0b092")];
     private static readonly Color[] Shutter=[new("6a4a34"),new("5a4030"),new("7b5a40"),new("4e5a4c"),new("48606a")];
     private Color Pick(Color[] set,float vary=.10f)
@@ -227,7 +228,7 @@ internal sealed partial class Port
 
     private void VenetianHome(float w,float d,float wealth)
     {
-        var wall=Pick(VeniceWall);var trim=new Color("ddd6c6");var roof=Pick(ClayRoof,.14f);
+        var wall=Pick(VeniceWall);var trim=new Color("ddd6c6");var roof=Pick(VeniceRoof,.14f);
         int floors=R()<.35f+wealth*.5f?4:3;
         float each=R(.60f,.70f),h=floors*each+.1f;
         var s=new Shell(0,0,w,d);
@@ -490,12 +491,12 @@ internal sealed partial class Port
                 if(form<2)AegeanHome(w,d,form==0?1:-1);else AegeanForm(form,w,d,rich);break;
             case Style.Venetian:
                 glazing=0;
-                form=Form(x,z,.9f,w>1.55f?.35f+1.1f*rich:0,d>1.3f?.6f:0,w<2.0f?.55f:.1f,.45f-.3f*rich,broad?.6f:0);
-                if(form==0)VenetianHome(w,d,wealth);else VenetianForm(form,w,d,rich);break;
+                form=Form(x,z,.9f,w>1.55f?.35f+1.1f*rich:0,d>1.3f?.6f:0,w<2.0f?.55f:.1f,.45f-.3f*rich,broad?.6f:0,w>1.95f?.12f+.4f*rich:0,w>1.35f&&d>1.4f?.16f:0,w>1.5f?.25f+.7f*rich:0,.38f,.24f-.15f*rich);
+                if(form==0)VenetianHome(w,d,wealth);else if(form>5)VenetianMore(form,w,d,rich);else VenetianForm(form,w,d,rich);break;
             case Style.Dutch:
                 glazing=0;
-                form=Form(x,z,1.25f,w<1.9f?.5f:0,.45f,w<1.7f?.32f:0,w>1.6f?.5f+.8f*rich:0);
-                if(form==0)DutchHome(w,d,wealth);else DutchForm(form,w,d,rich);break;
+                form=Form(x,z,1.25f,w<1.9f?.5f:0,.45f,w<1.7f?.32f:0,w>1.6f?.5f+.8f*rich:0,.75f,w>1.2f?.35f-.25f*rich:0,w>1.35f?.22f:0,w<1.7f?.30f:.1f);
+                if(form==0)DutchHome(w,d,wealth);else if(form>4)DutchMore(form,w,d,rich);else DutchForm(form,w,d,rich);break;
             case Style.Persian:
                 glazing=1;
                 form=Form(x,z,roomy?1.2f:.55f,w>1.8f?.3f+.7f*rich:0,d>1.6f?.5f:0,.40f-.2f*rich,.65f);

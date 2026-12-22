@@ -147,7 +147,7 @@ internal sealed partial class Port
 
     private void Venice()
     {
-        var istria=new Color("dfd8c9");var brick=new Color("a8674c");var tile=new Color("a5674a");
+        var istria=new Color("dfd8c9");var brick=new Color("a8674c");var tile=new Color("8a5a42");
         // Piazza San Marco with the piazzetta opening on the basin.
         Claim(9.4f,10.2f,0,15.6f,6.2f,Way);Claim(14.8f,15.4f,0,4.4f,8,Way);
         Claim(1.0f,10.3f,0,2.0f,8.4f);Claim(8,6.4f,0,14.6f,1.9f);Claim(6.4f,14.2f,0,12.6f,1.9f);
@@ -176,6 +176,7 @@ internal sealed partial class Port
         // Columns of Saint Mark and Saint Theodore.
         foreach(float x in new[]{14f,16f}){mesh.At(Surface(x,18.9f));mesh.Lathe(Vector3.Zero,istria,Masonry,10,new(.24f,0),new(.20f,.16f),new(.11f,.2f),new(.10f,1.9f),new(.2f,2.0f));mesh.Box(0,2.0f,0,.18f,.24f,.42f,new("5f6a5c"));}
 
+        if(Settle(41,-7,0,8.6f,8.4f) is Vector2 dock)Arsenal(dock.X,dock.Y,0);
         // Churches of the parishes, San Giorgio and the Redentore.
         foreach(var (x,z,a,s) in new[]{(-27f,-9f,.2f,1f),(-26.5f,5f,-.4f,.9f),(17f,-11f,.5f,1.15f),(29f,-9f,-.2f,1f),(-10f,-25f,.1f,.9f),(-3.4f,-24.3f,.4f,.8f),(29.4f,5.5f,.2f,.9f),(-38f,-4f,.3f,.85f),(-3.2f,9.8f,-1.2f,.85f),(9f,-3.4f,-.5f,.9f),(40f,-3f,.1f,.8f)})
         {
@@ -185,7 +186,7 @@ internal sealed partial class Port
         void Parish(float x,float z,float a,float s)
         {
             var c=R()<.5f?brick:new Color("d8cbb4");
-            Church(x,z,a,s,c,Pick(ClayRoof),R()<.6f&&c==brick?Brick:Plaster,brick);
+            Church(x,z,a,s,c,Pick(VeniceRoof),R()<.6f&&c==brick?Brick:Plaster,brick);
             float bx=x+Cos(a)*2.0f*s-Sin(a)*1.5f*s,bz=z-Sin(a)*2.0f*s-Cos(a)*1.5f*s;
             Claim(bx,bz,a,1.1f*s,1.1f*s);Campanile(bx,bz,a,R(5.2f,7.2f)*s,.82f*s,brick.Darkened(R(0,.1f)),tile);
         }
@@ -400,9 +401,11 @@ internal sealed partial class Port
         for(int side=0;side<4;side++)for(int q=-1;q<=1;q+=2)Arch(new(0,0,1.6f,1.4f),side,q*.36f,-.02f,.36f,.72f,Dark,.02f,Marble);
         HipRoof(new(0,0,1.6f,1.4f),1.4f,.9f,.14f,new("56504c"),Slate);
         // Churches with tall lead spires.
-        foreach(var (x,z,a,s,h) in new[]{(5.0f,8.2f,.3f,.95f,8.4f),(-14.0f,5.2f,-.5f,1.0f,7.8f),(13.0f,-3.4f,.8f,.95f,8.8f),(-9.5f,-9.6f,-.35f,1.0f,9.6f)})
+        foreach(var (r,at,s,h) in new[]{(13.5f,.42f,.98f,9.4f),(13.5f,-.95f,.90f,8.0f),(22.5f,1.06f,.96f,8.8f),(22.5f,-.45f,1.0f,10.2f),(22.5f,-1.2f,.84f,7.4f)})
         {
-            var p=Fits(x,z,a,4.4f*s,6*s,.2f)?new Vector2(x,z):Settle(x,z,a,4.4f*s,6*s);
+            // The nave lies along its ring, in the first gap of the block that holds it.
+            Vector2? p=null;float a=0;
+            for(int i=0;i<24&&p==null;i++){float t=at+(i%2==0?1:-1)*(i/2)*.05f;a=PI/2-t;var c=Polar(r,t);if(Fits(c.X,c.Y,a,4.0f*s,6.4f*s,.12f))p=c;}
             if(p is not Vector2 q)continue;
             Church(q.X,q.Y,a,s,brick,new("5b5552"),Brick,brick);
             Spire(q.X+Sin(a)*3.0f*s,q.Y+Cos(a)*3.0f*s,a,h,1.05f*s);
@@ -506,7 +509,7 @@ internal sealed partial class Port
         for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.84f);
         // The woods stand before the fields are laid out, so that they keep unbroken edges.
         TreeKind Lowland(float k,float y)=>y>2.4f?(k<.34f?Pine:k<.62f?Oak:k<.84f?Beech:Scrub):k<.16f?Willow:k<.38f?Elm:k<.66f?Beech:k<.90f?Oak:Poplar;
-        HighForest(p=>{float d=p.DistanceTo(hub);return d<44?0:.33f+.36f*Rise(48,92,d);},Lowland,1.4f,2.5f);
+        HighForest(p=>{float d=p.DistanceTo(hub);return d<43?0:.40f+.52f*Rise(46,82,d);},Lowland,1.5f,2.8f,.55f);
         for(int i=-11;i<11;i++)for(int j=-6;j<1;j++)
         {
             int strips=random.Next(2,4);bool across=R()<.35f;var here=Pick(green,.05f);
@@ -533,14 +536,17 @@ internal sealed partial class Port
         }
         float Town(Vector2 p)=>1-Rise(37,41.5f,p.DistanceTo(hub));
         foreach(var c in new Vector3[]{new(-52,-22,4),new(-30,-46,5),new(8,-48,4.5f),new(38,-38,5),new(58,-16,4),new(-66,-46,6),new(66,-48,6),new(-16,-62,6),new(26,-66,7),new(-46,-68,7),new(54,-74,8),new(0,-82,8),new(-78,-12,5),new(80,-20,5)})Woodland(new(c.X,c.Y),c.Z,1.5f,Lowland,1.3f,2.3f);
-        Scatter(5200,new(-100,-100,200,116),.16f,Lowland,Town,1.0f,2.0f);
-        Mountains(5200,18,54,Lowland,.8f);
+        Scatter(9000,new(-120,-120,240,136),.34f,Lowland,Town,1.0f,2.0f);
+        Mountains(9000,40,54,Lowland,1.2f);
         Avenues(1.5f,k=>k<.6f?Elm:k<.8f?Poplar:Willow);
         Kitchen(220,Town);
         Herds(15,Town,Cow,5,12);Herds(4,Town,Sheep);
         Traffic(22);
-        Meadow(.14f,.62f,.09f,Town,1.2f);
-        foreach(float x in new[]{-31f,-23f,-15f,-7f,6f,13.5f,21f,29f})Wharf(x,R(2.6f,4),Harbour(x)-.3f);
+        Meadow(.08f,.22f,.05f,Town,1.2f);
+        WeepersTower(34.6f,Harbour(34.6f)-2.4f);
+        Shipyard(-47,Harbour(-47)-6.2f,.06f);
+        Mole(new(-11,Harbour(-11)-.2f),.05f,8.4f,2.4f,5,true,true);Mole(new(17.4f,Harbour(17.4f)-.2f),-.06f,9.6f,2.4f,6,true,false);
+        foreach(float x in new[]{-31f,-23f,-17f,6f,24f,30f})Wharf(x,R(2.6f,4),Harbour(x)-.3f);
         // Double line of piles closing the harbour.
         for(float x=-46;x<46;x+=.42f)
         {

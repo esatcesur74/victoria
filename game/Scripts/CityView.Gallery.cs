@@ -115,7 +115,7 @@ public partial class CityView
         PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=id==CitySite.Surat?new(1,1,0):new(0,1,id==CitySite.Amsterdam?1:-3);
-        range=reach=id switch{CitySite.Amsterdam=>116,CitySite.Surat=>95,_=>110};
+        range=reach=id switch{CitySite.Amsterdam=>102,CitySite.Surat=>95,_=>110};
         if(UI.Motion.On)range=150;
         elevation=id==CitySite.Surat?.47f:.33f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};

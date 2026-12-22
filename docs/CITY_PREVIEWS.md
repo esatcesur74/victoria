@@ -32,3 +32,7 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - Kaleye çıkan yol ve rıhtım boyu `Allee` ile çınar dizilidir. Mahalleler büyütüldü ve dört yeni mahalle eklendi.
 - `--city-tour` listesinde `harbour` ve `limit` durakları vardır, dördüncü bölüm olarak `;night` gece görüntüsü verir. Kare süresi hep `top` durağında ölçülür. Tek başına ölçüm: İzmir 6,5 ms (önce 6,2), Surat 5,9 ms, Venedik 4,6 ms, RTX 4060 Ti, 1600×960.
 - Surat: nehir genişletildi, arkadaki dağlar alçak ormanlı tepelere indirildi, muson yağmuru seyrekleştirildi. Yapıların yeri ve ölçüsü oyun yorumudur, ölçülmüş plan değildir.
+- Amsterdam: Port.Homes.North.cs yeni ev biçimlerini (taş kuşaklı cephe, sıra evler, bira evi, kuleli köşe evi), yuvarlak liman kulesini ve kızaktaki gemiyi kurar. Orman payı şehir dışında artırıldı, uzak tepeler de ağaçla kaplandı.
+- Venedik: aynı dosya sütunlu ticaret evi, yuvarlak alınlıklı cemaat evi, Rönesans sarayı, teraslı ev, su deposu ve tersaneyi kurar. Yapıların yeri ve ölçüsü oyun yorumudur.
+- Deniz: kanal köpüğü artık bankın genişliğine göre kısılır, açık liman suyu İzmir ile aynı köpük ve renk düzenini kullanır. Kışın su grileşir.
+- Kar: Amsterdam ve Venedik'te çatılar, tarlalar ve ağaçlar beyazlar; İsfahan'da kuru soğuk kar, İzmir'de yalnız dağlarda (27 birimin üstü) kar görülür; Surat'ta kar yoktur.
