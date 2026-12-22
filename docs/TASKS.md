@@ -136,7 +136,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
 |---|---|---|---|---|---|
 | INT-01 | Kısmi | İlk entegrasyon | İki dalın güncel farklarını incele. Temiz birleşik testleri ve ortak dala alınan sürümü ayrı kaydet. | 8c9ca2c | f0f16a7 ekonomi 435/435. f47073e ile geçici birleşimde INT-18 düzeltmeleri sonrası seçili 93/93. Tam birleşim ve kalıcı aktarım açık. |
-| INT-02 | Açık | Ülke ve şehir kimliği | Sabit İzmir varsayımlarını envanterle. Yönetim, bölge ve dış pazar kimliklerini doğrula. | — | — |
+| INT-02 | Sürüyor | Ülke ve şehir kimliği | Sabit İzmir varsayımlarını envanterle. Yönetim, bölge ve dış pazar kimliklerini doğrula. | e7f498c4d871 | ECO-41 ve ECO-43 için yönetim, şehir ve pazar ayrımı doğrulanıyor. |
 | INT-03 | Açık | Hukuk ve yetki sözleşmesi | POL-04 ile ECO-10 için yönetim değiştiğinde yetkileri yenile, yerel kaynakları koru. | — | — |
 | INT-04 | Açık | Ortak olay ve komut sırası | Çakışan karar, süre sonu ve olayları bir kez uygula. Duraklatma ve yeniden yüklemede sıra aynı kalsın. | — | — |
 | INT-05 | Açık | Veri doğrulama | Mal, zümre, ülke, şehir, tarih ve rota referanslarındaki geçersiz girdileri anlaşılır hatalarla reddet. | — | — |
