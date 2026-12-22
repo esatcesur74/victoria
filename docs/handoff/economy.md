@@ -361,3 +361,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/MarketLetter.cs src/Sim.Tests/MarketLetterTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~MarketLetterTests|FullyQualifiedName~LocalPlanTests" geçti. Rakipler yalnız teslim edilmiş haberle bütçe seçer. Güncel gizli fiyat, haber yaşı ve kayıt dönüşü sınandı.
 - Sırada ECO-53.
+
+## ECO-53 · Yol ve liman bakımını sevk kapasitesine bağla
+
+- src/Sim/Trade/TransportAsset.cs src/Sim.Tests/TransportAssetTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TransportAssetTests|FullyQualifiedName~NetworkEconomyTests" geçti. İsteğe bağlı yol ve liman aşınması. Ertelemede kapasite 30→22, onarım ve çift ödeme kontrolü geçti.
+- Sırada ECO-54.

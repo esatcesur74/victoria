@@ -96,6 +96,7 @@ public sealed partial class CityNetwork
 
     public void Supply(SimState s)
     {
+        Maintain(s);
         if (Rivals.Count > 0) SendPrices(s);
         ReviewRivals(s);
         if (Orders.Count == 0) return;
@@ -217,6 +218,8 @@ public sealed partial class CityNetwork
         var available = Math.Min(budget, toIzmir ? s.Treasury : city.Treasury);
         if (available < 1 || stock.Price <= 0) return null;
         var capacity = (city.RoadOpen() ? 30 : 20) + (s.Compact.Built.Contains("caravan") ? 5 : 0);
+        if (city.RoadOpen() && Roads.TryGetValue(id,out var road)) capacity = road.Capacity(capacity);
+        if (Port != null) capacity = Math.Min(capacity,Port.Capacity(35));
         var lot = Math.Min(capacity, Math.Floor(available / stock.Price));
         var arrival = s.Week + (id == "bursa" ? 2 : 3) - (city.RoadOpen() ? 1 : 0);
         if (!toIzmir)
