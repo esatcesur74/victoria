@@ -1,0 +1,13 @@
+week,firstObserved,capital,cost,forecast,staff,slot,application,existing,staffedAndSupplied,output,yarn,openingYarnUsed,purchases,wages,sales,legal,guildDue
+3444,0,47818,886,12229.7,False,True,True,False,False,70,80,0.0,0.0,0.0,0.0,0.0,0.0
+3444,0,47818,886,12229.7,False,True,True,False,False,56,80,0.0,0.0,0.0,0.0,0.0,0.0
+3444,0,47818,886,12229.7,False,True,True,False,False,70,100,0.0,0.0,0.0,0.0,0.0,0.0
+3444,0,47818,886,12229.7,False,True,True,False,True,70,80,66560.0,0.0,10802.0,1512659.2,1512659.2,30253.2
+3444,0,47818,886,12229.7,False,True,True,False,True,56,80,66560.0,0.0,10802.0,1289768.6,1289768.6,25795.4
+3444,0,47818,886,12229.7,False,True,True,False,True,70,100,83200.0,0.0,10802.0,1512659.2,1512659.2,30253.2
+4364,0,46878,796,9639.4,False,True,True,False,False,70,80,0.0,0.0,0.0,0.0,0.0,0.0
+4364,0,46878,796,9639.4,False,True,True,False,False,56,80,0.0,0.0,0.0,0.0,0.0,0.0
+4364,0,46878,796,9639.4,False,True,True,False,False,70,100,0.0,0.0,0.0,0.0,0.0,0.0
+4364,0,46878,796,9639.4,False,True,True,False,True,70,80,64150.6,0.0,10338.1,1583944.3,1583944.3,31678.9
+4364,0,46878,796,9639.4,False,True,True,False,True,56,80,64150.6,0.0,10338.1,1295549.7,1295549.7,25911.0
+4364,0,46878,796,9639.4,False,True,True,False,True,70,100,80188.2,0.0,10338.1,1583944.3,1583944.3,31678.9

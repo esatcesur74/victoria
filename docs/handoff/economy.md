@@ -241,3 +241,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Cli/EconomicStress.cs src/Sim.Tests/EconomicStressTests.cs src/Sim.Cli/Program.cs docs/economy/ECO32.md docs/economy/ECO32.csv
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~EconomicStressTests" geçti. 60 koşu, 6 azil, sıfır fiyat ihlali ve senet temerrüdü. Tahıl politikasında yüksek temel ihtiyaç açığı. ECO32.md.
 - Birleşik sürümde yeniden doğrula.
+
+## ECO-33 · Dokuma yatırımı ve üç reçeteyi aynı haftalarda karşılaştır
+
+- src/Sim.Studies/Sim.Studies.csproj src/Sim.Studies/Program.cs src/Sim.Cli/LoomStudy.cs docs/economy/ECO33.csv docs/economy/ECO33.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~Textile" geçti. Tohum 4 ve iki yatırım haftası, üç reçete. Taban fiyatı aynı.
+- Sırada ECO-36.
