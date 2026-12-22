@@ -337,3 +337,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/HouseSuccession.cs src/Sim.Tests/HouseSuccessionTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~HouseSuccessionTests" geçti. İki nesilde işletme hesabı korunur. Hak, ortaklık payı ve banka borcu tek kez devredildi. Ölüm bildirimi POL-59 bağlantısını bekler.
 - Sırada ECO-49.
+
+## ECO-49 · Üç şehirde kredi zinciri ve koşullu kurtarmayı ölç
+
+- src/Sim/Trade/CreditChain.cs src/Sim.Tests/CreditChainTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~CreditChainTests" geçti. Akçe üzerinden stres senaryosu. 80 destek iki kademede 80 açığı kapattı. Ana kayıt değişmedi.
+- Sırada ECO-50.
