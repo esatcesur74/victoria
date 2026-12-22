@@ -385,3 +385,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/IKINCI_DONEM.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Göç daveti usta sayısını koruyor. Release 490/490. Ortak dal 6ecc1f5 geçici kopyasında 38/38. ECO-44–55 entegrasyonu Claude sorumluluğunda.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-56 · Konut talebi ve liman erişimiyle haftalık kira
+
+- src/Sim/Trade/UrbanLease.cs src/Sim.Tests/UrbanLeaseTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/UCUNCU_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~UrbanLeaseTests" geçti. Kira haftalık ağ adımında tahsil edilir. Ödenmeyen bakiye devreder, kefalet korunur.
+- Sırada ECO-57.
