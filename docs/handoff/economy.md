@@ -307,3 +307,81 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Tests/RegionalCommandTests.cs src/Sim/Core/CommandHandler.cs docs/economy/YEREL_KOMUTLAR.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCommandTests|FullyQualifiedName~MandateTests" geçti. Release tam paket 473/473, odak testleri 62/62. Komutlar ve kayıt doğrulandı. Arayüz bağlantısı INT-10. ECO-01–43 ekonomi dalında, INT-01 ile birleşim bekliyor.
 - Birleşik sürümde yeniden doğrula.
+
+## ECO-44 · Mevduat rezervini ve panik çekimlerini uzlaştır
+
+- src/Sim/Trade/DepositBank.cs src/Sim.Tests/DepositBankTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~DepositBankTests" geçti. Tek toplu mevduat hesabı, %20 rezerv ve panik sonrası ödeme sınandı. Kurum bağlantısı POL-08 kaynaklarıyla açılır.
+- Sırada ECO-45.
+
+## ECO-45 · Merkez borcunu vade ve yetkiye göre yenile
+
+- src/Sim/Trade/PublicNote.cs src/Sim.Tests/PublicNoteTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PublicNoteTests" geçti. İki vadede faiz, yeni anapara ve gecikmiş bakiye korundu. Açılış yılı ve yetki senaryodan gelir.
+- Sırada ECO-46.
+
+## ECO-46 · Sefer zararında sigorta primini ve tazminatı sınırla
+
+- src/Sim/Trade/MarinePolicy.cs src/Sim.Tests/MarinePolicyTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~MarinePolicyTests" geçti. Venedik ortaklık ve kredi seferleri, muafiyet, tavan, kayıt sonrası mükerrer başvuru sınandı.
+- Sırada ECO-47.
+
+## ECO-47 · Fiziksel arz kaybını piyasadan çekilen stoktan ayır
+
+- src/Sim/Trade/SpeculativeStock.cs src/Sim.Tests/SpeculativeStockTests.cs src/Sim/Economy/NetworkStock.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SpeculativeStockTests|FullyQualifiedName~NetworkStockTests" geçti. Bursa stok ve nakit uzlaştı. Toplam envanterde özel stok bir kez sayılıyor.
+- Sırada ECO-48.
+
+## ECO-48 · Hane varlıklarını borç ve ortaklıkla birlikte devret
+
+- src/Sim/Trade/HouseSuccession.cs src/Sim.Tests/HouseSuccessionTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~HouseSuccessionTests" geçti. İki nesilde işletme hesabı korunur. Hak, ortaklık payı ve banka borcu tek kez devredildi. Ölüm bildirimi POL-59 bağlantısını bekler.
+- Sırada ECO-49.
+
+## ECO-49 · Üç şehirde kredi zinciri ve koşullu kurtarmayı ölç
+
+- src/Sim/Trade/CreditChain.cs src/Sim.Tests/CreditChainTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~CreditChainTests" geçti. Akçe üzerinden stres senaryosu. 80 destek iki kademede 80 açığı kapattı. Ana kayıt değişmedi.
+- Sırada ECO-50.
+
+## ECO-50 · Kaçak rotalarda aracı bedeli ve el koymayı işle
+
+- src/Sim/Trade/Contraband.cs src/Sim.Tests/ContrabandTests.cs src/Sim/Trade/TradeSystem.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~ContrabandTests" geçti. İsteğe bağlı rota. Tam yakalama ve geçişte aracı, ceza ve belgeli sevkiyat kontrol edildi.
+- Sırada ECO-51.
+
+## ECO-51 · Kartel çözülmesi ve yeni girişin piyasa payını ölç
+
+- src/Sim/Trade/CartelMarket.cs src/Sim.Tests/CartelMarketTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~CartelMarketTests" geçti. 100 birim piyasada toplam marj kartelde 600, ayrılmada 420, rakip girişinde 200.
+- Sırada ECO-52.
+
+## ECO-52 · Rakiplerin siparişlerini ulaşan fiyat haberleriyle sınırla
+
+- src/Sim/Trade/MarketLetter.cs src/Sim.Tests/MarketLetterTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~MarketLetterTests|FullyQualifiedName~LocalPlanTests" geçti. Rakipler yalnız teslim edilmiş haberle bütçe seçer. Güncel gizli fiyat, haber yaşı ve kayıt dönüşü sınandı.
+- Sırada ECO-53.
+
+## ECO-53 · Yol ve liman bakımını sevk kapasitesine bağla
+
+- src/Sim/Trade/TransportAsset.cs src/Sim.Tests/TransportAssetTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TransportAssetTests|FullyQualifiedName~NetworkEconomyTests" geçti. İsteğe bağlı yol ve liman aşınması. Ertelemede kapasite 30→22, onarım ve çift ödeme kontrolü geçti.
+- Sırada ECO-54.
+
+## ECO-54 · Usta göçünü ücret ve konut kapasitesine bağla
+
+- src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Ücret farkı ve iki konutluk boşlukta yalnız iki usta taşındı. Nüfus ve eğitimli kişi toplamı korundu.
+- Sırada ECO-55.
+
+## ECO-55 · Liman seçiminde süre ücret ve teslim riskini fiyatla
+
+- src/Sim/Trade/PortBid.cs src/Sim.Tests/PortBidTests.cs  docs/economy/IKINCI_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PortBidTests" geçti. Liman geliri tekilleşti. Release 489/489, ortak kopyada 37/37. docs/economy/IKINCI_DONEM.md bağlantı notları.
+- Ortak sürümde yeniden doğrula.
+
+## ECO-54 · Göç davetinde eğitimli nüfus sınırını ayrı doğrula
+
+- src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/IKINCI_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Göç daveti usta sayısını koruyor. Release 490/490. Ortak dal 6ecc1f5 geçici kopyasında 38/38. ECO-44–55 entegrasyonu Claude sorumluluğunda.
+- Ortak sürümde yeniden doğrula.

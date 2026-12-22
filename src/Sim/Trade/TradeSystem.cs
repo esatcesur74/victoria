@@ -250,6 +250,11 @@ public sealed class TradeSystem : ISimSystem
                 RevenueBook.Credit(owner, -cost - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
                 if(!smuggled)Porterage(s, owner, legal);
+                if (smuggled && s.Network.Smuggling.TryGetValue(r.Id,out var ring))
+                {
+                    qty = ring.Clear(s, owner, qty, cost);
+                    if (qty == 0) { r.SettledVolumes[id] = 0; continue; }
+                }
                 var payment=qty*external*(1-r.Freight);
                 var promised = id == "cloth" && !smuggled && s.Cloth.Route == r.Id &&
                     s.Week + r.DelayWeeks < s.Cloth.Deadline ? Math.Min(legal, s.Cloth.Remaining(s)) : 0;
