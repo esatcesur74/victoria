@@ -133,7 +133,7 @@ public partial class Main
         }
         try
         {
-            await Shot("1-title");
+            await Shot("1-title", 150); // After the menu has slid in.
             ShowSettings(ShowTitle);
             await Shot("2-settings");
             ShowCharacter();
