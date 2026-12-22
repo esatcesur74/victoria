@@ -97,6 +97,30 @@ internal sealed partial class Port
         }
     }
 
+    // Closed high forest: crowns touch, the rim steps down through young trees to scrub.
+    // The share is how far the wood reaches at a point, from none at 0 to unbroken at 1.
+    private void HighForest(Func<Vector2,float> share,Func<float,float,TreeKind> pick,float low=1.3f,float high=2.4f,float gap=.60f)
+    {
+        const float reach=126;
+        for(float z=-reach;z<(site==CitySite.Izmir?26:56);z+=gap)for(float x=-reach;x<reach;x+=gap)
+        {
+            var p=new Vector2(x+R(-.42f,.42f)*gap,z+R(-.42f,.42f)*gap);
+            float s=share(p);if(s<=0)continue;
+            // Positive inside the wood; the fold noise lies mostly between .3 and .7.
+            float inside=Folds(p.X+70,p.Y-30,24,4)-.70f+.44f*s;
+            if(inside<0||Steepness(p.X,p.Y)>1.25f)continue;
+            bool rim=inside<.022f;float room=rim?.30f:.36f;
+            if(!Fits(p.X,p.Y,0,room,room,.45f))continue;
+            Claim(p.X,p.Y,0,room*1.1f,room*1.1f);
+            // Stands of one kind and of different age keep the canopy from looking mown.
+            float age=.82f+.36f*Folds(p.X-210,p.Y+130,7,2);
+            if(rim&&R()<.55f)Plant(R()<.5f?Hazel:Scrub,p.X,p.Y,R(.5f,1.0f));
+            else Plant(pick(Mathf.Clamp(1.9f*Folds(p.X+410,p.Y+55,11,2)-.45f+R(-.24f,.24f),0,.999f),Surface(p.X,p.Y).Y),p.X,p.Y,R(low,high)*age*(rim?.72f:1)*(R()<.05f?1.22f:1));
+            // Whole stands lean towards fresh or dark green.
+            var (place,look)=cards[^1];look.B=Mathf.Clamp(look.B+.10f+1.5f*(Folds(p.X-77,p.Y-19,9,2)-.5f),0,1);cards[^1]=(place,look);
+        }
+    }
+
     // Rows of trees along the wider roads.
     private void Avenues(float gap,Func<float,TreeKind> pick,float low=1.1f,float high=1.8f,float chance=.72f)
     {

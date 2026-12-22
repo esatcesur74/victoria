@@ -619,6 +619,7 @@ internal sealed partial class Port
     {
         TreeKind Mixed(float k,float y)=>k<.36f?Oak:k<.52f?Hedgerow:k<.66f?Pine:k<.76f?Spreading:k<.86f?Elm:k<.94f?Plane:Cypress;
         TreeKind High(float k,float y)=>y>9?(k<.62f?Pine:k<.82f?Oak:Scrub):Mixed(k,y);
+        HighForest(p=>town(p)>.05f||new Vector2((p.X-27)/13.5f,(p.Y+28)/10.5f).Length()<1||p.Y>2&&p.X is >-15 and <30?0:.28f+.38f*Rise(40,92,new Vector2(p.X*.8f,p.Y+8).Length()),High);
         foreach(var c in new Vector3[]{new(-50,-19,6),new(-60,3,5),new(-34,15,4),new(-29,-45,7),new(-20,-54,7),new(-1,-50,6),new(42,-34,7),new(56,-14,5),
             new(46,18,5),new(32,21,3),new(72,12,7),new(-76,-22,8),new(62,-50,9),new(-6,-74,10),new(-66,-58,10),new(25,-60,8),new(-41,-74,9),new(85,-20,9),new(45,-72,10),new(-92,-6,8),new(-86,18,7),
             new(16,-41,5),new(37,-21,3.4f),new(20,-33,4),new(-24,-29,4),new(-42,-32,5)})Woodland(new(c.X,c.Y),c.Z,1.45f,High);

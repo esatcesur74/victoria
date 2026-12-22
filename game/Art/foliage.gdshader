@@ -63,10 +63,10 @@ void fragment(){
     NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
     float dense=texture(ground,root.xz/ground_span+.5).a;
     float open=pow(b.a,1.35);
-    float shade=open*mix(1.,mix(.36,1.,smoothstep(.12,.72,rise)),dense);
+    float shade=open*mix(1.,mix(.42,1.,smoothstep(.08,.58,rise)),dense);
     vec3 col=leaf.rgb*(.58+leaf_tint.x*.90);
     // Light catches the crown, the skirt of the tree stays deep.
-    col*=mix(vec3(.80,.86,.92),vec3(1.10,1.06,.94),smoothstep(.15,.85,rise));
+    col*=mix(vec3(.80,.88,.88),vec3(1.24,1.27,.96),smoothstep(.12,.80,rise));
     col*=mix(vec3(.90,1.04,.88),vec3(1.22,1.05,.62),leaf_tint.y);
     if(herb){
         shade=mix(.72,1.,b.a)*mix(.74,1.,rise);

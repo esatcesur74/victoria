@@ -33,6 +33,7 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Limanlar `Port.Harbour.cs` içinde: yük yığınları, ayak vinçleri, ağlar, sandallar. Gece ışığı `Port.Light.cs` içindeki fener haritasından gelir; yeni bir fener `lanterns` listesine eklenince zemini, cepheleri ve suyu aydınlatır.
 - İsfahan meydanına çadırlar, su yolu ve çınarlar, evlere rüzgâr kuleleri ve avlu bahçeleri eklendi. İzmir kalesi ana kaya üstüne oturur. İsfahan'ın çevresinde duvarlı bahçeler, güvercin kuleleri ve iki kervansaray var. Bunlar görsel yorumdur, belgelenmiş yerleşim planı değildir.
 - `atmosphere.gdshader` çıktısı doğrudan ekran değeridir (0,5 ekranda 128 olur). Gölge açma ve parlaklık değerleri buna göre verilmeli.
+- Şehir dışındaki sık ormanlar `Port.Meadow.cs` içindeki `HighForest` ile kurulur. Her şehir ormanın nereye kadar yayılacağını bir oran fonksiyonuyla verir (Amsterdam, İzmir, Surat, Venedik anakarası). İsfahan kurak olduğu için dışarıda bırakıldı.
 - Beş müzik ortamı var: İzmir ile dört yabancı şehrin kendi parçası.
 - `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
 - Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Kare başına yaklaşık 1,4 milyon (Venedik) ile 4,5 milyon (İzmir) üçgen sayıldı.

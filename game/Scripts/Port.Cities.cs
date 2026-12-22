@@ -180,6 +180,7 @@ internal sealed partial class Port
         var greens=new Color[]{new("7f9048"),new("95a055"),new("6f8542"),new("a9a35e"),new("8a7a55")};
         Farmland(new(-78,-104),new(70,4),new(0,18),10,4,greens);Farmland(new(4,-104),new(72,-4),new(0,18),10,4,greens);
         TreeKind Shore(float k,float y)=>k<.30f?Poplar:k<.52f?Willow:k<.74f?Oak:k<.86f?Elm:Pine;
+        HighForest(p=>p.Y>-72?.40f*(1-Town(p)):.40f+.26f*Rise(-88,-112,p.Y),(k,y)=>y>8?(k<.7f?Pine:Oak):Shore(k,y));
         foreach(var c in new Vector3[]{new(70,-46,4),new(92,-42,5),new(-70,-90,6),new(-30,-92,7),new(8,-94,7),new(50,-92,7),new(84,-92,6)})Woodland(new(c.X,c.Y),c.Z,1.5f,Shore);
         Scatter(3600,new(-120,-125,240,150),.6f,Shore,Town);
         Mountains(6000,24,84,(k,y)=>y>8?(k<.75f?Pine:Oak):Shore(k,y));
@@ -404,6 +405,9 @@ internal sealed partial class Port
         }
         for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.74f);
         for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.84f);
+        // The woods stand before the fields are laid out, so that they keep unbroken edges.
+        TreeKind Lowland(float k,float y)=>y>2.4f?(k<.34f?Pine:k<.62f?Oak:k<.84f?Beech:Scrub):k<.16f?Willow:k<.38f?Elm:k<.66f?Beech:k<.90f?Oak:Poplar;
+        HighForest(p=>{float d=p.DistanceTo(hub);return d<44?0:.33f+.36f*Rise(48,92,d);},Lowland,1.4f,2.5f);
         for(int i=-11;i<11;i++)for(int j=-6;j<1;j++)
         {
             int strips=random.Next(2,4);bool across=R()<.35f;var here=Pick(green,.05f);
@@ -429,7 +433,6 @@ internal sealed partial class Port
             }
         }
         float Town(Vector2 p)=>1-Rise(37,41.5f,p.DistanceTo(hub));
-        TreeKind Lowland(float k,float y)=>y>2.4f?(k<.34f?Pine:k<.62f?Oak:k<.84f?Beech:Scrub):k<.28f?Willow:k<.50f?Elm:k<.68f?Beech:k<.84f?Oak:Poplar;
         foreach(var c in new Vector3[]{new(-52,-22,4),new(-30,-46,5),new(8,-48,4.5f),new(38,-38,5),new(58,-16,4),new(-66,-46,6),new(66,-48,6),new(-16,-62,6),new(26,-66,7),new(-46,-68,7),new(54,-74,8),new(0,-82,8),new(-78,-12,5),new(80,-20,5)})Woodland(new(c.X,c.Y),c.Z,1.5f,Lowland,1.3f,2.3f);
         Scatter(5200,new(-100,-100,200,116),.16f,Lowland,Town,1.0f,2.0f);
         Mountains(5200,18,54,Lowland,.8f);
@@ -829,6 +832,7 @@ internal sealed partial class Port
         TreeKind Tropic(float k,float y)=>y>9?(k<.55f?Mango:k<.85f?Oak:Scrub):k<.26f?Palm:k<.52f?Mango:k<.64f?OakB:k<.74f?Banyan:k<.86f?Spreading:k<.94f?Banana:Plane;
         Avenues(1.9f,k=>k<.4f?Palm:k<.75f?Mango:OakB);
         Kitchen(240,City);
+        HighForest(p=>City(p)>.02f?0:.30f+.40f*Rise(44,88,new Vector2(p.X*.8f,p.Y+6).Length()),Tropic,1.3f,2.6f);
         foreach(var c in new Vector3[]{new(-54,-8,5),new(-50,-40,6),new(-20,-46,6),new(20,-46,6),new(54,-22,5),new(56,6,4),new(-58,40,5),new(-10,46,5),new(34,48,6),new(74,-44,8),new(-76,-50,8),new(0,-72,9),new(44,-70,9),new(-44,-76,9)})Woodland(new(c.X,c.Y),c.Z,1.5f,Tropic,1.2f,2.4f);
         Scatter(6200,new(-105,-95,210,157),.6f,(k,y)=>k<.18f?Scrub:k<.26f?Bramble:Tropic((k-.26f)/.74f,y),City);
         Mountains(6500,30,58,Tropic);
