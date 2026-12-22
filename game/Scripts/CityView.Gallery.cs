@@ -34,14 +34,16 @@ public partial class CityView
     // Close to the houses it keeps them in the middle.
     private static float Raise(float angle,float most,float away)=>most*(1-Mathf.SmoothStep(.30f,.75f,angle))*Mathf.SmoothStep(20,95,away);
 
+    private static CitySite SiteOf(string city)=>city switch
+    {
+        "venice_1600"=>CitySite.Venice,"amsterdam_1600"=>CitySite.Amsterdam,
+        "isfahan_1600"=>CitySite.Isfahan,"surat_1600"=>CitySite.Surat,_=>CitySite.Izmir
+    };
+
     /// Shows the city of the current game.
     public async void Enter()
     {
-        home=State.CityId switch
-        {
-            "venice_1600"=>CitySite.Venice,"amsterdam_1600"=>CitySite.Amsterdam,
-            "isfahan_1600"=>CitySite.Isfahan,"surat_1600"=>CitySite.Surat,_=>CitySite.Izmir
-        };
+        home=SiteOf(State.CityId);
         for(int i=0;i<places.Length;i++)
         {
             places[i].Text=i==(int)home?$"Back to {PlaceNames[i]}  [Esc]":PlaceNames[i];
@@ -50,7 +52,7 @@ public partial class CityView
         }
         if(entering)return;
         entering=true;
-        try{while(viewed!=home)await ShowRegion(home);Dress();}
+        try{while(viewed!=home)await ShowRegion(home);Sync();Dress();}
         finally{entering=false;}
     }
 
