@@ -1,0 +1,45 @@
+namespace Sim.Data;
+
+// Contract for campaign data authors. A route may describe a region, not one city.
+public sealed record CityIdentity(string City, string Country, string Region, string? Market)
+{
+    public string Start => City + "_1600";
+    public static IReadOnlyList<CityIdentity> Catalog { get; } = Array.AsReadOnly<CityIdentity>([
+        new("izmir", "ottoman", "aydin", null),
+        new("istanbul", "ottoman", "marmara", "istanbul"),
+        new("bursa", "ottoman", "marmara", null),
+        new("selanik", "ottoman", "rumelia", null),
+        new("venice", "venetian", "veneto", "venice"),
+        new("amsterdam", "dutch", "holland", "amsterdam"),
+        new("isfahan", "safavid", "central_iran", "persia"),
+        new("surat", "mughal", "gujarat", "india")
+    ]);
+
+    private static readonly HashSet<string> Markets =
+    [
+        "izmir", "istanbul", "venice", "marseille", "london", "amsterdam", "alexandria",
+        "persia", "india", "china", "north_africa", "sub_saharan"
+    ];
+
+    public static CityIdentity Resolve(string id) =>
+        Catalog.SingleOrDefault(x => x.City == id || x.Start == id)
+        ?? throw new InvalidDataException($"Bilinmeyen şehir: {id}");
+
+    public static void Validate(CityDef city, string region, IEnumerable<string> localCities)
+    {
+        var start = Resolve(city.Id);
+        if (start.Start != city.Id || start.Country != city.Jurisdiction || start.Region != region)
+            throw new InvalidDataException("Şehir, yönetim veya bölge uyuşmuyor.");
+        var seen = new HashSet<string> { start.City };
+        foreach (var id in localCities)
+        {
+            var target = Resolve(id);
+            if (target.City != id || !seen.Add(id)) throw new InvalidDataException("Geçersiz yerel şehir.");
+        }
+        var routes = new HashSet<string>();
+        foreach (var route in city.Routes)
+            if (!Markets.Contains(route.Id) ||
+                route.Id == start.Market || route.Id == start.City || !routes.Add(route.Id))
+                throw new InvalidDataException($"Geçersiz dış pazar: {route.Id}");
+    }
+}

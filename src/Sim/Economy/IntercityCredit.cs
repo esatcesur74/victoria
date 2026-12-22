@@ -19,6 +19,10 @@ public sealed class IntercityCredit
 
     public static void Issue(SimState s, string id, string lender, string borrower, long face, decimal rate, int due)
     {
+        var source = Data.CityIdentity.Resolve(lender);
+        var target = Data.CityIdentity.Resolve(borrower);
+        if (source == target || source.City != lender || target.City != borrower)
+            throw new InvalidOperationException("Senet iki ayrı yerel şehir gerektirir.");
         if (s.GameOver || string.IsNullOrWhiteSpace(id) || s.Network.Loans.ContainsKey(id) ||
             lender == borrower || !s.Cities.TryGetValue(lender, out var from) ||
             !s.Cities.TryGetValue(borrower, out var to) || ReferenceEquals(from, to) ||

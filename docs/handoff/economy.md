@@ -289,3 +289,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/NetworkStock.cs src/Sim.Tests/NetworkStockTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~NetworkStockTests" geçti. Bursa arzı dört hafta kesildi. 20 birim sevkiyat iki hafta sonra açığı kapattı. Çift teslim yok.
 - Sırada ECO-43.
+
+## ECO-41 · Senetlerde ortak şehir kimliğini doğrula
+
+- src/Sim/Data/CityIdentity.cs src/Sim/Economy/IntercityCredit.cs src/Sim.Tests/IntercityCreditTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~IntercityCreditTests" geçti. INT-02 (9b6232c) kimlik dosyası aynı. Pazar ve takma ad reddi, kısmi ödeme, temerrüt, kur ve kayıt geçti.
+- Birleşik sürümde yeniden doğrula.

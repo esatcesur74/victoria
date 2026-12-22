@@ -13,6 +13,8 @@ public class IntercityCreditTests
         IntercityCredit.Issue(s,"a","bursa","selanik",100,2m,4);
         Assert.Throws<InvalidOperationException>(() => IntercityCredit.Issue(s,"a","bursa","selanik",100,2m,4));
         Assert.Throws<InvalidOperationException>(() => IntercityCredit.Issue(s,"b","bursa","bursa",1,1m,4));
+        Assert.Throws<InvalidDataException>(() => IntercityCredit.Issue(s,"b","bursa","persia",1,1m,4));
+        Assert.Throws<InvalidOperationException>(() => IntercityCredit.Issue(s,"b","bursa","bursa_1600",1,1m,4));
         IntercityCredit.Repay(s,"a",25,2.5m);
         s = s.Copy();
         var loan = s.Network.Loans["a"];
