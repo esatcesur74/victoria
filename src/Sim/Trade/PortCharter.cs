@@ -16,7 +16,6 @@ public sealed class PortCharter
             policy is not ("guild" or "dutch")) return "Bu ticaret kararı kullanılamıyor.";
         if (s.Week < UntilWeek) return "Mevcut kararın süresi dolmadı.";
         if (policy == "guild") return null;
-        if (s.Works.Shuts("amsterdam")) return "The quay was given away for good.";
         if (!s.Routes.Any(r => r.Id == "amsterdam" && TradeSystem.IsOpen(s, r)))
             return "Amsterdam hattı kapalı.";
         if (s.Reputation < 40) return "Ticaret imtiyazı için 40 itibar gerekli.";

@@ -1,0 +1,533 @@
+using System.Text.RegularExpressions;
+using Sim.Core;
+using Sim.Politics;
+
+namespace Sim.Trade;
+
+// The world outside the city (user decision 2026-12-22): every country sells only so much, and it
+// serves the buyer it likes best first. Standing with a country is Diplomacy's influence, so every
+// political decision that moves it also moves the city's place in the queue; at the bottom the
+// doors close and the trade line with them. Some goods can only come from abroad. Expeditions open
+// ports in Africa and Asia: cheaper goods, longer and riskier roads, and an offended rival.
+// The countries and the goods are of the period; stocks, prices, odds and moods are game assumptions.
+public sealed record Country(string Id, string Name, string People, string Region, int Standing, int Weeks,
+    (string Good, double Stock)[] Goods, string[] Rivals, string Enemy = "",
+    // For ports an expedition has to find first: its price, its danger and who claims the coast.
+    long Outfit = 0, double Danger = 0, string Claims = "")
+{
+    public bool Port => Outfit > 0;
+}
+
+public sealed class Lot
+{
+    public string Good { get; set; } = "";
+    public double Stock { get; set; }
+    // What each rival asks for at the next sale.
+    public Dictionary<string, double> Wants { get; set; } = [];
+    // The player's standing order, in quarters of the stock. It is repeated at every sale.
+    public int Order { get; set; }
+}
+
+public sealed class Partner
+{
+    public string Id { get; set; } = "";
+    public Dictionary<string, double> Rivals { get; set; } = [];
+    public List<Lot> Lots { get; set; } = [];
+    public int NextSale { get; set; }
+    public bool Closed { get; set; }
+    public int GiftAfter { get; set; }
+    public int WhisperAfter { get; set; }
+    public int Found { get; set; }
+    // How rich the land turned out to be in each good. Nobody knows before a ship has been there.
+    public Dictionary<string, double> Riches { get; set; } = [];
+    // Money spent there; halves every year, so it tells who the city leans on now.
+    public double Bought { get; set; }
+}
+
+public sealed class Freight
+{
+    public string From { get; set; } = "";
+    public string Good { get; set; } = "";
+    public double Quantity { get; set; }
+    public int Arrives { get; set; }
+}
+
+public sealed class Expedition
+{
+    public string Port { get; set; } = "";
+    public int Left { get; set; }
+    public int Returns { get; set; }
+    public double Danger { get; set; }
+}
+
+public sealed class Dispute
+{
+    public string Id { get; set; } = "";
+    public string A { get; set; } = "";
+    public string B { get; set; } = "";
+    public int Deadline { get; set; }
+    public string Title { get; set; } = "";
+    public string Text { get; set; } = "";
+}
+
+public sealed record Mood(string Estate, int Value, int Until);
+public sealed record Place(string Name, double Standing, double Wants, double Gets, bool Own);
+public sealed record DisputeAnswer(string Id, string Label, string? Blocker);
+
+public sealed class ForeignMarkets
+{
+    public const int SaleWeeks = 13, ShutAt = 10, OpenAt = 20, GiftGain = 7, EnemyCost = 3, GiftRest = 20, WhisperRest = 26, AnswerWeeks = 8, MoodWeeks = 78;
+    public const long GiftCost = 700, WhisperCost = 900;
+    public const double WhisperOdds = .65, WhisperHarm = 16, LeanShare = .55, LeanPrice = .15, Reexport = .8;
+    public const double SeedGain = .2, SeedPerLevel = 1, Charted = .15, CargoLoss = .1;
+    public const string Seed = "seed";
+
+    public static readonly Country[] Countries =
+    [
+        new("istanbul", "The Ottomans", "the Ottomans", "Levant", 50, 3, [("wheat", 900), ("rice", 300), ("copperware", 20), ("coffee", 40), ("hemp", 120)], ["France", "England", "Genoa"], "venice"),
+        new("izmir", "The Ottomans", "the Ottomans", "Levant", 45, 6, [("iron", 120), ("tools", 60), ("timber", 200), ("valonia", 60), (Seed, 50), ("paper", 40)], ["France", "England", "Venice"], "india"),
+        new("venice", "Venice", "the Venetians", "Europe", 50, 4, [("iron", 90), ("glass", 25), ("paper", 40), ("gunpowder", 25), ("silk_cloth", 15)], ["France", "The Empire", "Genoa"], "istanbul"),
+        new("marseille", "France", "the French", "Europe", 55, 5, [("wheat", 900), (Seed, 50), ("broadcloth", 20), ("paper", 40), ("dye", 30)], ["Spain", "Genoa", "Venice"], "london"),
+        new("london", "England", "the English", "Europe", 45, 9, [("iron", 130), ("tools", 50), ("clay", 60), ("broadcloth", 30), ("gunpowder", 30)], ["France", "Holland", "Spain"], "amsterdam"),
+        new("amsterdam", "Holland", "the Dutch", "Europe", 45, 9, [(Seed, 60), ("timber", 250), ("tools", 70), ("hemp", 150), ("sailcloth", 25), ("spices", 25)], ["France", "England", "Venice"], "london"),
+        new("alexandria", "Egypt", "the Egyptians", "Africa", 50, 3, [("rice", 400), ("coffee", 50), ("sugar", 30), ("cotton", 300), ("wheat", 500)], ["Venice", "France", "The Ottomans"]),
+        new("north_africa", "The Barbary ports", "the Barbary captains", "Africa", 40, 4, [("wheat", 500), ("raw_hides", 80), ("olive_oil", 120), ("wool", 120)], ["France", "England", "Genoa"], "venice"),
+        new("persia", "Persia", "the Persians", "Asia", 40, 8, [("raw_silk", 60), ("cotton", 400), ("carpet", 14), ("madder", 60)], ["Venice", "Holland", "India"], "india"),
+        new("india", "India", "the Gujaratis", "Asia", 50, 14, [("cotton", 400), ("indigo", 30), ("spices", 25), ("sugar", 30), ("iron", 80)], ["England", "Portugal", "Persia"], "persia"),
+        new("china", "China", "the Chinese", "Asia", 40, 24, [("porcelain", 8), ("raw_silk", 60), ("copperware", 20), ("paper", 50)], ["Portugal", "Holland", "Persia"]),
+        // Ports somebody has to find first.
+        new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
+        new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
+        new("mombasa", "Mombasa", "the Swahili", "Africa", 35, 20, [("ivory", 20), ("timber", 300), ("iron", 120), ("rice", 300)], ["Portugal", "India"], Outfit: 6_500, Danger: .4, Claims: "india"),
+        new("guinea", "The Guinea coast", "the Akan", "Africa", 35, 18, [("gold", 9), ("ivory", 15), ("sugar", 50)], ["Portugal", "Holland"], Outfit: 7_000, Danger: .45, Claims: "amsterdam"),
+        new("golconda", "Golconda", "the men of Golconda", "Asia", 40, 20, [("iron", 220), ("tools", 90), ("indigo", 50), ("hint_cloth", 60)], ["Holland", "England"], Outfit: 7_500, Danger: .4, Claims: "london"),
+        new("bengal", "Bengal", "the Bengalis", "Asia", 40, 22, [("rice", 700), ("raw_silk", 90), ("sugar", 60), ("cotton", 500)], ["Portugal", "Holland"], Outfit: 8_000, Danger: .4, Claims: "india"),
+        new("aceh", "Aceh", "the Acehnese", "Asia", 35, 26, [("spices", 70), ("gold", 5), ("timber", 250)], ["Holland", "Portugal"], Outfit: 9_000, Danger: .45, Claims: "amsterdam"),
+        new("nagasaki", "Nagasaki", "the Japanese", "Asia", 30, 32, [("copperware", 45), ("silk_cloth", 40), ("porcelain", 16)], ["Holland", "China"], Outfit: 12_000, Danger: .5, Claims: "china"),
+    ];
+
+    // Rivals who are countries the city deals with as well.
+    private static readonly Dictionary<string, string> Homes = new()
+    {
+        ["France"] = "marseille", ["England"] = "london", ["Holland"] = "amsterdam", ["Venice"] = "venice", ["Persia"] = "persia",
+        ["India"] = "india", ["The Ottomans"] = "istanbul", ["China"] = "china",
+    };
+
+    public bool Enabled { get; set; }
+    // The player has dealt with the outside at least once.
+    public bool Met { get; set; }
+    public SimRandom Dice { get; set; } = new();
+    public List<Partner> Partners { get; set; } = [];
+    public List<Freight> AtSea { get; set; } = [];
+    public Expedition? Voyage { get; set; }
+    // Ports whose road is known from an expedition that came back empty.
+    public List<string> Maps { get; set; } = [];
+    public Dispute? Quarrel { get; set; }
+    public int NextQuarrel { get; set; }
+    public List<Mood> Moods { get; set; } = [];
+    // What the last sales brought, newest first; the page shows them.
+    public List<string> Log { get; set; } = [];
+
+    public static Country Get(string id) => Countries.First(c => c.Id == id);
+    public Partner? Of(string id) => Partners.FirstOrDefault(p => p.Id == id);
+    public static int Standing(SimState s, string id) => s.Diplomacy.InfluenceWith(id);
+
+    // ---- start -------------------------------------------------------------------------
+
+    public void Open(SimState s)
+    {
+        Enabled = true;
+        Dice = new(s.Random.State ^ 0x5ea0f7a11ce5UL);
+        NextQuarrel = s.Week + 16;
+        var home = Embargo.Domestic.GetValueOrDefault(s.Defs.City.Jurisdiction) ?? [];
+        foreach (var c in Countries.Where(c => !c.Port && !home.Contains(c.Id) && s.Routes.Any(r => r.Id == c.Id)))
+        {
+            s.Diplomacy.Influence[c.Id] = c.Standing;
+            Add(s, c, Partners.Count);
+        }
+    }
+
+    private void Add(SimState s, Country c, int place)
+    {
+        var p = new Partner { Id = c.Id, Found = s.Week, NextSale = s.Week + 6 + place * 3 % SaleWeeks };
+        var own = s.CityId.Split('_')[0];
+        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
+        if (c.Port) foreach (var (good, _) in c.Goods) p.Riches[good] = .5 + 1.2 * Dice.NextDouble();
+        Partners.Add(p);
+        Stock(s, p);
+    }
+
+    // The first rival on the list is the country's oldest friend.
+    private static double Base(Country c, string rival) => c.Port ? 45 : 66 - 11 * Array.IndexOf(c.Rivals, rival);
+
+    private void Stock(SimState s, Partner p)
+    {
+        var size = Math.Max(1, s.Population / 2_500.0);
+        foreach (var (good, stock) in Get(p.Id).Goods)
+        {
+            if (s.Defs.Goods.TryGetValue(good, out var g) && s.Year < g.AvailableFrom) continue;
+            var lot = p.Lots.FirstOrDefault(l => l.Good == good);
+            if (lot is null) p.Lots.Add(lot = new() { Good = good });
+            lot.Stock = Math.Round(Math.Max(1, stock * size * p.Riches.GetValueOrDefault(good, 1) * (.6 + .8 * Dice.NextDouble())));
+            lot.Wants = p.Rivals.Keys.ToDictionary(r => r, _ => Math.Round(lot.Stock * (.35 + .4 * Dice.NextDouble())));
+        }
+    }
+
+    // ---- the queue ---------------------------------------------------------------------
+
+    public bool IsOpen(SimState s, string id) => Of(id) is { Closed: false } && !s.Embargo.Bans.Any(b => b.Route == id) &&
+        (s.Routes.FirstOrDefault(r => r.Id == id) is not { } r || TradeSystem.IsOpen(s, r));
+
+    public string? Shut(SimState s, string id) => Of(id) is not { } p ? "Nobody has sailed there yet."
+        : p.Closed ? $"{Get(id).Name} has closed its doors to the city."
+        : s.Embargo.Bans.Any(b => b.Route == id) ? "The city itself has an embargo on this trade."
+        : s.Routes.FirstOrDefault(r => r.Id == id) is { } r && !TradeSystem.IsOpen(s, r)
+            ? s.Year < r.OpensYear ? FormattableString.Invariant($"Their ships come only from {r.OpensYear} on.") : "War has closed the road." : null;
+
+    // Who is served, in what order, and what is left for whom.
+    public List<Place> Queue(SimState s, string id, string good)
+    {
+        var p = Of(id)!;
+        var lot = p.Lots.First(l => l.Good == good);
+        var left = lot.Stock;
+        var list = new List<Place>();
+        foreach (var (name, standing, wants, own) in lot.Wants.Select(w => (w.Key, p.Rivals.GetValueOrDefault(w.Key), w.Value, false))
+            .Append(("You", (double)Standing(s, id), lot.Stock * lot.Order / 4, true)).OrderByDescending(x => x.Item2).ThenBy(x => x.Item4 ? 0 : 1))
+        {
+            var gets = Math.Min(left, wants);
+            left -= gets;
+            list.Add(new(name, standing, wants, gets, own));
+        }
+        return list;
+    }
+
+    public int Rank(SimState s, string id) => 1 + Of(id)!.Rivals.Values.Count(r => r > Standing(s, id));
+
+    // The share of the city's foreign spending that goes to this country.
+    public double Leaning(string id) => Partners.Sum(p => p.Bought) is var all and > 3_000 ? Of(id)!.Bought / all : 0;
+
+    public double Price(SimState s, string id, string good)
+    {
+        var c = Get(id);
+        var basis = good == Seed ? 14 : s.Defs.Goods[good].BasePrice;
+        // A country that knows the city has nobody else asks for more.
+        return basis * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) / s.CurrencyValue;
+    }
+
+    // The merchants' own trade on the country's line follows the same standing.
+    public double LineFactor(SimState s, string route) => !Enabled || Of(route) is not { } p ? 1 : p.Closed ? 0 : .7 + .006 * Standing(s, route);
+
+    // True when a standing order or a ship under way will bring the good.
+    public bool Coming(string good) => AtSea.Any(f => f.Good == good) || Partners.Any(p => !p.Closed && p.Lots.Any(l => l.Good == good && l.Order > 0));
+
+    public IEnumerable<string> SellersOf(string good) => Partners.Where(p => p.Lots.Any(l => l.Good == good)).Select(p => p.Id);
+
+    private void Sale(SimState s, Partner p)
+    {
+        var c = Get(p.Id);
+        p.NextSale = s.Week + 1 + SaleWeeks;
+        if (IsOpen(s, p.Id))
+        {
+            var bought = new List<string>();
+            foreach (var lot in p.Lots.Where(l => l.Order > 0))
+            {
+                var me = Queue(s, p.Id, lot.Good).First(x => x.Own);
+                var price = Price(s, p.Id, lot.Good);
+                var quantity = Math.Min(me.Gets, Math.Max(0, s.Treasury) / price);
+                if (me.Gets > 0 && quantity < me.Gets * .9)
+                {
+                    s.Diplomacy.Adjust(p.Id, -4);
+                    s.Notify($"The treasury could not pay for the {Word(lot.Good)} it ordered from {c.People}. They remember it.");
+                }
+                if (quantity < .5) { if (me.Gets < .5) bought.Add($"{Word(lot.Good)}: nothing left"); continue; }
+                s.AddTreasury(-quantity * price);
+                p.Bought += quantity * price;
+                AtSea.Add(new() { From = p.Id, Good = lot.Good, Quantity = quantity, Arrives = s.Week + 1 + c.Weeks });
+                bought.Add(FormattableString.Invariant($"{quantity:0} {Word(lot.Good)} of {me.Wants:0} asked"));
+            }
+            if (bought.Count > 0)
+            {
+                // A steady customer is a welcome one.
+                s.Diplomacy.Adjust(p.Id, 1);
+                Log.Insert(0, $"{c.Name}: {string.Join(", ", bought)}.");
+                if (Log.Count > 8) Log.RemoveAt(8);
+                s.Notify($"The sale in {c.Name}. {string.Join(", ", bought)}.");
+            }
+        }
+        foreach (var r in p.Rivals.Keys.ToArray())
+            p.Rivals[r] = Math.Clamp(p.Rivals[r] + (Base(c, r) - p.Rivals[r]) * .15 + (Dice.NextDouble() - .5) * 8
+                // A rival who has lost his place sends presents of his own.
+                + (p.Rivals[r] < Standing(s, p.Id) ? 2.5 : 0), 5, 95);
+        // Others hear of a new port sooner or later.
+        if (c.Port && p.Rivals.Count < c.Rivals.Length && s.Week - p.Found > 52 * 5)
+        {
+            var name = c.Rivals[p.Rivals.Count];
+            p.Rivals[name] = Base(c, name);
+            s.Notify($"{name} has found the way to {c.Name}. There is one more buyer there now.");
+        }
+        Stock(s, p);
+    }
+
+    // ---- what the player does ----------------------------------------------------------
+
+    public static long Gift(SimState s) => GiftCost + 50 * (s.Week / 52);
+
+    // The better friends are, the less a present says.
+    public static int GiftWorth(SimState s, string id) => Math.Clamp((int)Math.Round(GiftGain * (110 - Standing(s, id)) / 60.0), 1, GiftGain);
+
+    public string? Blocker(SimState s, string id, string action, int value = 0)
+    {
+        if (!Enabled || s.GameOver) return "There is no foreign trade in this game.";
+        var kind = action.Split(':')[0];
+        var what = action.Contains(':') ? action[(action.IndexOf(':') + 1)..] : "";
+        if (kind == "answer") return Answers(s).FirstOrDefault(a => a.Id == what) is not { } a ? "Nobody is waiting for this answer." : a.Blocker;
+        if (Countries.All(c => c.Id != id)) return "Unknown country.";
+        if (kind == "sail")
+            return !Get(id).Port ? "The way there is known." : Of(id) is not null ? "This port is already open."
+                : Voyage is not null ? "The city can send out one expedition at a time."
+                : what is not ("small" or "strong") ? "Unknown choice."
+                : s.Treasury < Outfit(id, what) ? FormattableString.Invariant($"The treasury needs {Outfit(id, what):N0} akçe.") : null;
+        if (Of(id) is not { } p) return "Nobody has sailed there yet.";
+        return kind switch
+        {
+            "gift" => s.Week < p.GiftAfter ? $"They have just had a gift. Wait {p.GiftAfter - s.Week} weeks." : s.Treasury < Gift(s) ? FormattableString.Invariant($"The treasury needs {Gift(s):N0} akçe.") : null,
+            "whisper" => !p.Rivals.ContainsKey(what) ? "Unknown rival." : s.Week < p.WhisperAfter ? $"Your man there must lie low for {p.WhisperAfter - s.Week} weeks."
+                : s.Treasury < WhisperCost ? FormattableString.Invariant($"The treasury needs {WhisperCost:N0} akçe.") : null,
+            "order" => p.Lots.All(l => l.Good != what) ? "They do not sell this." : value is < 0 or > 4 ? "An order is between nothing and the whole stock." : null,
+            _ => "Unknown choice.",
+        };
+    }
+
+    public void Act(SimState s, string id, string action, int value)
+    {
+        if (Blocker(s, id, action, value) is { } reason) throw new InvalidOperationException(reason);
+        Met = true;
+        var what = action.Contains(':') ? action[(action.IndexOf(':') + 1)..] : "";
+        switch (action.Split(':')[0])
+        {
+            case "answer": Settle(s, what); break;
+            case "sail": Sail(s, id, what); break;
+            case "order": Of(id)!.Lots.First(l => l.Good == what).Order = value; break;
+            case "gift":
+                s.AddTreasury(-Gift(s));
+                Of(id)!.GiftAfter = s.Week + GiftRest;
+                Please(s, id, GiftWorth(s, id));
+                break;
+            case "whisper":
+                s.AddTreasury(-WhisperCost);
+                Of(id)!.WhisperAfter = s.Week + WhisperRest;
+                if (Dice.NextDouble() < WhisperOdds)
+                {
+                    Of(id)!.Rivals[what] = Math.Max(5, Of(id)!.Rivals[what] - WhisperHarm);
+                    s.Notify($"Your man in {Get(id).Name} did his work. {what} is trusted less there.");
+                }
+                else
+                {
+                    s.Diplomacy.Adjust(id, -4);
+                    if (Homes.TryGetValue(what, out var home) && Of(home) is not null) s.Diplomacy.Adjust(home, -10);
+                    s.Notify($"Your man in {Get(id).Name} was found out. {what} knows who sent him.");
+                }
+                break;
+        }
+        Doors(s);
+    }
+
+    // What pleases one country displeases its enemy.
+    public void Please(SimState s, string id, int gain)
+    {
+        s.Diplomacy.Adjust(id, gain);
+        if (gain > 0 && Get(id).Enemy is { Length: > 0 } enemy && Of(enemy) is not null) s.Diplomacy.Adjust(enemy, -EnemyCost);
+    }
+
+    public void Everyone(SimState s, int change) { foreach (var p in Partners) s.Diplomacy.Adjust(p.Id, change); }
+
+    // ---- expeditions -------------------------------------------------------------------
+
+    public static long Outfit(string port, string size) => size == "strong" ? Get(port).Outfit * 9 / 5 : Get(port).Outfit;
+
+    // Good ships, rope and powder bring men home. So does a map from an earlier try.
+    public double DangerOf(SimState s, string port, string size)
+    {
+        var ready = (s.Works.CareOf("use:sailcloth") + s.Works.CareOf("use:rope") + s.Works.CareOf("use:gunpowder")) / 3;
+        return Math.Clamp(Get(port).Danger - (size == "strong" ? .15 : 0) - .15 * ready - (Maps.Contains(port) ? Charted : 0), .05, .9);
+    }
+
+    public static int VoyageWeeks(string port) => Get(port).Weeks * 2 + 4;
+
+    private void Sail(SimState s, string port, string size)
+    {
+        s.AddTreasury(-Outfit(port, size));
+        Voyage = new() { Port = port, Left = s.Week, Returns = s.Week + VoyageWeeks(port), Danger = DangerOf(s, port, size) };
+        s.Notify($"An expedition has left for {Get(port).Name}. It is expected back in {VoyageWeeks(port)} weeks.");
+    }
+
+    private void Land(SimState s, Expedition e)
+    {
+        var c = Get(e.Port);
+        Voyage = null;
+        if (Dice.NextDouble() < e.Danger)
+        {
+            // Half of the lost expeditions still send back a map.
+            var map = Dice.NextDouble() < .5 && !Maps.Contains(c.Id);
+            if (map) Maps.Add(c.Id);
+            s.Reputation = Math.Max(0, s.Reputation - 3);
+            Feel(s, "tuccarlar", -5);
+            s.Notify($"The expedition to {c.Name} is lost." + (map ? " One boat came back with a map, so the next try is safer." : ""));
+            return;
+        }
+        s.Diplomacy.Influence[c.Id] = c.Standing;
+        Add(s, c, 0);
+        FiscalObligations.Recover(s, 4);
+        Feel(s, "tuccarlar", 6);
+        var offended = Of(c.Claims) is not null;
+        if (offended) s.Diplomacy.Adjust(c.Claims, -8);
+        s.Notify($"The expedition has reached {c.Name}. The port is open to the city. Its land is richest in {Word(Of(c.Id)!.Riches.MaxBy(x => x.Value).Key)}, and its goods are cheap." + (offended ? $" {Get(c.Claims).Name} calls that coast its own and is angry." : ""));
+    }
+
+    // ---- quarrels: every one of them pleases somebody and offends somebody ---------------
+
+    private static readonly string[] Kinds = ["berth", "refuge", "cargo", "duty", "hunger"];
+
+    public Dispute? Pending(SimState s) => Enabled && !s.GameOver ? Quarrel : null;
+
+    private void Raise(SimState s)
+    {
+        var open = Partners.Where(p => IsOpen(s, p.Id) && !Get(p.Id).Port).Select(p => p.Id).ToArray();
+        NextQuarrel = s.Week + 30 + (int)(Dice.NextDouble() * 20);
+        if (open.Length < 2) return;
+        var a = open[(int)(Dice.NextDouble() * open.Length)];
+        var b = Get(a).Enemy is { Length: > 0 } enemy && open.Contains(enemy) ? enemy : open.Where(x => x != a).ElementAt((int)(Dice.NextDouble() * (open.Length - 1)));
+        var kind = Kinds[(int)(Dice.NextDouble() * Kinds.Length)];
+        var (first, second) = (Get(a).People, Get(b).People);
+        var (title, text) = kind switch
+        {
+            "berth" => ("Two traders, one storehouse", $"Traders of {first} and {second} claim the same storehouse. Both have papers, and both wait for your word."),
+            "refuge" => ("A hunted captain asks for shelter", $"A captain of {first} has fled into the city. Armed men of {second} stand outside and demand him."),
+            "cargo" => ("Powder under the wool", $"Your customs men found hidden gunpowder among goods of {first}. It was meant for the enemies of {second}."),
+            "duty" => ("They want lower customs", $"An envoy of {first} asks for lower customs for two years. {Upper(second)} are watching what you say."),
+            _ => ("Hunger abroad", $"The harvest of {first} has failed and they ask to buy your grain. {Upper(second)} would rather see them starve."),
+        };
+        Quarrel = new() { Id = kind, A = a, B = b, Deadline = s.Week + AnswerWeeks, Title = title, Text = text };
+        s.Notify(title + ".");
+    }
+
+    public DisputeAnswer[] Answers(SimState s)
+    {
+        if (Pending(s) is not { } q) return [];
+        var (a, b) = (Get(q.A).Name, Get(q.B).Name);
+        var merchants = Who(s, "tuccarlar"); var judges = Who(s, "ulema"); var guards = Who(s, "yeniceri"); var farmers = Who(s, "koyluler");
+        return q.Id switch
+        {
+            "berth" => [new("a", $"Give it to {a} ({a} +8, {b} −10)", null), new("b", $"Give it to {b} ({b} +8, {a} −10)", null), new("none", $"Let the judge decide (both −2, {judges} +3)", null)],
+            "refuge" => [new("a", $"Protect him ({a} +10, {b} −12, {guards} +3)", null), new("b", $"Hand him over ({b} +8, {a} −14, {merchants} −4)", null), new("none", $"Let him slip away at night ({a} +2, {b} −4, reputation −2)", null)],
+            "cargo" => [new("a", $"Look away ({a} +6, {b} −6, reputation −3)", null), new("b", $"Take it and fine them (1,500 akçe for the treasury, {a} −9, {b} +4)", null), new("none", $"Send it back quietly ({a} −2, {b} −3)", null)],
+            "duty" => [new("a", $"Grant it ({a} +12, {b} −5, their trade +10%, {merchants} −5)", null), new("b", $"Refuse ({a} −6, {merchants} +2)", null), new("none", $"Offer a gift instead (600 akçe, {a} +4)", s.Treasury < 600 ? "The treasury needs 600 akçe." : null)],
+            _ => [new("a", $"Sell them grain from the granary (1,200 akçe for the treasury, {a} +12, {b} −4, {farmers} −5)", Grain(s) < 200 ? "The granary is too empty." : null), new("b", $"Refuse ({a} −8, {b} +4, {farmers} +3)", null), new("none", $"Say that you regret it ({a} −4)", null)],
+        };
+    }
+
+    // The peoples of the city in the words of the country's own estates.
+    private static string Who(SimState s, string part) => s.Works.City is "" or "izmir_1600" ? part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" }
+        : s.Works.Say(part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" });
+
+    private static double Grain(SimState s) => s.Warehouses.Where(w => w.OwnerId == "state").Sum(w => w.Stock.GetValueOrDefault("wheat"));
+
+    private void Settle(SimState s, string answer)
+    {
+        var q = Quarrel!;
+        Quarrel = null;
+        void Move(int a, int b) { s.Diplomacy.Adjust(q.A, a); s.Diplomacy.Adjust(q.B, b); }
+        switch ((q.Id, answer))
+        {
+            case ("berth", "a"): Move(8, -10); break;
+            case ("berth", "b"): Move(-10, 8); break;
+            case ("berth", _): Move(-2, -2); Feel(s, "ulema", 3); break;
+            case ("refuge", "a"): Move(10, -12); Feel(s, "yeniceri", 3); break;
+            case ("refuge", "b"): Move(-14, 8); Feel(s, "tuccarlar", -4); break;
+            case ("refuge", _): Move(2, -4); s.Reputation = Math.Max(0, s.Reputation - 2); break;
+            case ("cargo", "a"): Move(6, -6); s.Reputation = Math.Max(0, s.Reputation - 3); break;
+            case ("cargo", "b"): Move(-9, 4); s.AddTreasury(1_500); break;
+            case ("cargo", _): Move(-2, -3); break;
+            case ("duty", "a"):
+                Move(12, -5); Feel(s, "tuccarlar", -5);
+                s.Modifiers.RemoveAll(m => m.Id == $"duty_{q.A}");
+                s.Modifiers.Add(new() { Id = $"duty_{q.A}", Target = $"route:{q.A}", Multiplier = 1.1, ExpiresWeek = s.Week + 104 });
+                break;
+            case ("duty", "b"): Move(-6, 0); Feel(s, "tuccarlar", 2); break;
+            case ("duty", _): s.AddTreasury(-600); Move(4, 0); break;
+            case ("hunger", "a"):
+                Move(12, -4); Feel(s, "koyluler", -5); s.AddTreasury(1_200);
+                foreach (var w in s.Warehouses.Where(w => w.OwnerId == "state" && w.Stock.GetValueOrDefault("wheat") > 0))
+                {
+                    var share = Math.Min(1, 200 / Grain(s));
+                    foreach (var lot in w.ProducerLots.Where(l => l.GoodId == "wheat")) lot.Quantity *= 1 - share;
+                    w.Stock["wheat"] *= 1 - share;
+                    break;
+                }
+                break;
+            case ("hunger", "b"): Move(-8, 4); Feel(s, "koyluler", 3); break;
+            default: Move(-4, 0); break;
+        }
+    }
+
+    private void Feel(SimState s, string part, int value)
+    {
+        if (s.Works.Local(part) is { Length: > 0 } estate) Moods.Add(new(estate, value, s.Week + MoodWeeks));
+    }
+
+    public int Opinion(int week, string estate) => Moods.Where(m => m.Estate == estate && week < m.Until).Sum(m => m.Value);
+
+    // ---- the week ----------------------------------------------------------------------
+
+    private void Doors(SimState s)
+    {
+        foreach (var p in Partners)
+        {
+            var standing = Standing(s, p.Id);
+            if (!p.Closed && standing <= ShutAt) { p.Closed = true; s.Notify($"{Get(p.Id).Name} has closed its doors. Nothing is bought or sold there until they think better of the city."); }
+            else if (p.Closed && standing >= OpenAt) { p.Closed = false; s.Notify($"{Get(p.Id).Name} opens its doors again."); }
+        }
+    }
+
+    public void Step(SimState s)
+    {
+        if (!Enabled || s.GameOver) return;
+        var next = s.Week + 1;
+        Moods.RemoveAll(m => m.Until <= s.Week);
+        foreach (var f in AtSea.Where(f => f.Arrives <= next).ToArray())
+        {
+            AtSea.Remove(f);
+            var c = Get(f.From);
+            if (c.Port && Dice.NextDouble() < CargoLoss * (1 - .5 * s.Works.CareOf("use:gunpowder")))
+            { s.Notify($"The ship with {Word(f.Good)} from {c.Name} never arrived."); continue; }
+            if (f.Good == Seed) Sow(s, f.Quantity); else s.Works.Land(f.Good, f.Quantity);
+        }
+        if (Voyage is { } v && v.Returns <= next) Land(s, v);
+        foreach (var p in Partners.Where(p => p.NextSale <= next).ToArray()) Sale(s, p);
+        if (Quarrel is { } q && q.Deadline <= next) Settle(s, q.Id == "duty" ? "b" : "none");
+        else if (Quarrel is null && next >= NextQuarrel) Raise(s);
+        if (next % 52 == 0)
+            foreach (var p in Partners)
+            {
+                p.Bought *= .5;
+                // Old favours and old insults fade alike.
+                s.Diplomacy.Adjust(p.Id, (int)Math.Round((Get(p.Id).Standing - Standing(s, p.Id)) * .12));
+            }
+        Doors(s);
+    }
+
+    // Good foreign seed lifts the next harvest, in the share of the fields it can cover.
+    private static void Sow(SimState s, double quantity)
+    {
+        var fields = s.Buildings.Where(b => s.Defs.Buildings[b.DefId].HarvestWeeks.Length > 0).Sum(b => b.Level);
+        var gain = SeedGain * Math.Min(1, quantity / Math.Max(1, fields * SeedPerLevel));
+        var held = s.Modifiers.FirstOrDefault(m => m.Id == "foreign_seed");
+        if (held is null) s.Modifiers.Add(held = new() { Id = "foreign_seed", Target = "harvest" });
+        held.Multiplier = Math.Min(1 + SeedGain, held.Multiplier + gain);
+        held.ExpiresWeek = s.Week + Economy.CityWorks.WeeksToHarvest(s) + 1;
+        s.Notify(FormattableString.Invariant($"Foreign seed is in the ground. The next harvest grows by {(held.Multiplier - 1) * 100:0}%."));
+    }
+
+    public static string Word(string good) => good == Seed ? "seed corn" : Regex.Replace(good == "hint_cloth" ? "Indian cloth" : good, "_", " ");
+    private static string Upper(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+}

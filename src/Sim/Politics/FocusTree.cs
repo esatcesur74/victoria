@@ -187,7 +187,6 @@ public sealed class FocusTree
         if (Completed.Contains(f.Id)) return "Bu odak tamamlandı.";
         if (Active is not null) return $"Önce süren odak bitmeli: {Get(Active).Title}.";
         if (s.Week < CooldownUntil) return $"Gündem {CooldownUntil - s.Week} hafta sonra yeniden açılır.";
-        if (f.Id == "liman_venedik" && s.Works.Shuts("venice") || f.Id == "liman_hollanda" && s.Works.Shuts("amsterdam")) return "The quay was given away for good.";
         if (Blocked(f)) return "Seçilen başka bir odak bunu dışlıyor.";
         var missing = f.After.Where(a => !Completed.Contains(a)).ToArray();
         if (missing.Length > 0) return $"Önce tamamlanmalı: {string.Join(", ", missing.Select(m => Get(m).Title))}.";

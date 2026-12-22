@@ -33,11 +33,11 @@ public static class Prompts
             list.Add(new("governor:heir", "Valinin halefi", "Vali öldü. Oğullarından biri mi geçsin, yoksa İstanbul mu atasın?", g.SetupUntil, options));
         }
 
-        // The construction start: the one-time quay decision and the bill a funder presents later.
+        // The construction start: a quarrel between two countries, the yearly account and the bill a funder presents later.
         var works = s.Works;
-        if (works.Enabled && works.QuayPending(s))
-            list.Add(new("works-quay", works.Say("Who gets the quay?"), works.Say("The new quay has room for one privileged fleet. This cannot be undone."), works.Began + Economy.CityWorks.QuayCloses,
-                [.. works.Paths.Select(p => One($"{p.Title}. {p.Text}", new("quay", Choice: p.Id), works.QuayBlocker(s, p.Id)))]));
+        if (s.Abroad.Pending(s) is { } dispute)
+            list.Add(new($"abroad-dispute:{dispute.Id}:{dispute.Deadline}", dispute.Title, dispute.Text, dispute.Deadline,
+                [.. s.Abroad.Answers(s).Select(a => One(a.Label, new("abroad", Choice: $"answer:{a.Id}"), a.Blocker))]));
         if (works.PathPending(s))
             list.Add(new("works-path", works.Say("What kind of city is Izmir?"), "The city can feed itself. Now it needs a trade to live by. This cannot be undone.", s.Week + 52,
                 [.. Economy.CityWorks.CityPaths.Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("city_path", Choice: p.Id), null))]));

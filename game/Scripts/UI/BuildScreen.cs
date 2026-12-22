@@ -12,7 +12,6 @@ public partial class BuildScreen : Control
     public Action? Closed;
     /// Runs a command; the owner refreshes the game afterwards.
     public Action<PlayerCommand>? Order;
-    public Action? Quay;
 
     private sealed record Look(string Title, string Works, string Text, string Icon);
     private static readonly Dictionary<string, Look> Looks = new()
@@ -147,12 +146,6 @@ public partial class BuildScreen : Control
             if (!on) continue;
             lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]How[/color]  {Works.Say(task.How)}", 13, 270, Ui.Dim, 32));
             lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]Why[/color]  {Works.Say(task.Why)}", 13, 270, Ui.Dim, 32));
-            if (task.Id == "quay" && Works.QuayPending(State))
-            {
-                var go = lack.Add(new TextItem { Text = "      Hear the three offers  ›", NormalFont = "AB", SelectedFont = "AB", NormalSize = 16, SelectedSize = 16, NormalColor = Ui.Gold,
-                    NormalAlpha = 1, SelectedColor = Ui.Cream, RuleOnHover = false, Alignment = HorizontalAlignment.Left });
-                go.Pressed += () => Quay?.Invoke();
-            }
             Gap(lack, 6);
         }
     }

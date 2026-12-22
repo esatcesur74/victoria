@@ -117,7 +117,8 @@ public static class CommandHandler
             case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
             case "houses_start": s.Houses.Open(s); break;
             case "houses": s.Houses.Act(s, c.Target, c.Choice); break;
-            case "quay": s.Works.ChooseQuay(s, c.Choice); break;
+            case "trade_close": s.Works.CloseTrade(s, c.Target); break;
+            case "abroad": s.Abroad.Act(s, c.Target, c.Choice, (int)c.Value); break;
             case "venture":
                 s.Ventures.Start(s, c.Target, (long)c.Value, c.Choice);
                 break;

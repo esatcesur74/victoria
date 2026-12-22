@@ -5,7 +5,7 @@ using Victoria.UI;
 
 namespace Victoria;
 
-/// The construction game around the simulation's CityWorks: the builders' page, the quay card and
+/// The construction game around the simulation's CityWorks: the builders' page and
 /// what they add to the ledger. Nothing here shows unless the game was started with scarce money.
 public partial class Main
 {
@@ -17,7 +17,6 @@ public partial class Main
         hud.MoveChild(build, 0);
         build.Closed = () => ShowBuild(false);
         build.Order = Act;
-        build.Quay = ShowQuay;
     }
 
     private void ShowBuild(bool visible, string def = "")
@@ -36,28 +35,7 @@ public partial class Main
         return true;
     }
 
-    /// The offers for the quay, with the harbour in sight above them.
-    private void ShowQuay()
-    {
-        ClosePrompt();
-        ShowBuild(false);
-        ShowFamily(false);
-        ShowMap(false);
-        Open(null);
-        var card = new QuayCard { State = state, ZIndex = 20 };
-        card.Choose = path =>
-        {
-            ClosePrompt();
-            Act(new("quay", Choice: path));
-        };
-        card.Later = () => { ClosePrompt(); Refresh(); };
-        promptCard = card;
-        leftPanel.Visible = false;
-        AddChild(card);
-        Motion.Show(card, Vector2.Zero, new(0, 26));
-    }
-
-    /// Pictures of the construction game: the first page, a work under way, the quay and the yearly cards.
+    /// Pictures of the construction game: the first page, a work under way, and the yearly cards.
     private async Task WorksShots(Func<string, int, Task> shot)
     {
         var before = state;
@@ -89,10 +67,6 @@ public partial class Main
         await shot("w3-build-bakery", 8);
         ShowBuild(false);
         await shot("w4-hud", 2);
-        ShowQuay();
-        await shot("w5-quay", 2);
-        ClosePrompt();
-        CommandHandler.Execute(state, new("quay", Choice: "venice"));
         Weeks(30);
         promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
         Refresh();
@@ -118,11 +92,6 @@ public partial class Main
         ShowBuild(true);
         await shot("w10-isfahan", 8);
         ShowBuild(false);
-        Weeks(9);
-        promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
-        ShowQuay();
-        await shot("w11-caravanserai", 2);
-        ClosePrompt();
         Adopt(before);
     }
 
@@ -133,7 +102,7 @@ public partial class Main
         if (!works.Enabled) yield break;
         if (works.CurrentTask is { } task && state.Week < works.Began + 53)
             yield return (works.Say(task.Title), "Your first year", $"{works.TasksDone.Count} OF {CityWorks.Tasks.Length}", false, (double)works.TasksDone.Count / CityWorks.Tasks.Length,
-                () => { if (task.Id == "quay" && works.QuayPending(state)) ShowQuay(); else ShowBuild(true); });
+                () => ShowBuild(true));
         else if (works.CurrentChapter(state) is { } chapter)
         {
             var goals = works.Goals(state, chapter.Id);

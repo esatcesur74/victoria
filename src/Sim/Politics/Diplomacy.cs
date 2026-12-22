@@ -217,7 +217,6 @@ public sealed class Diplomacy
         if (Sanctioned(partner, s.Week)) return "Yaptırım sürerken teklif götürülemez.";
         if (Offer(partner) is not null || Pending(partner) is not null || Active(partner, s.Week) is not null) return "Bu tarafla açık bir teklif ya da antlaşma var.";
         if (s.Week < CooldownUntil.GetValueOrDefault(partner)) return "Karşı taraf henüz yeni teklif dinlemiyor.";
-        if (kind == "venice_berth" && s.Works.Shuts("venice")) return "The quay was given away for good.";
         if (Holder(s, kind, partner) is { } holder) return Conflict(s, holder);
         return null;
     }
@@ -282,7 +281,6 @@ public sealed class Diplomacy
     {
         if (s.GameOver || !s.Features.Politics) return "Diplomasi kapalı.";
         if (Offer(partner) is not { } offer || s.Week >= offer.Deadline) return "Açık bir teklif yok.";
-        if (PrivilegeCrisis.Berths.Contains(offer.Kind) && s.Works.Shuts(partner)) return "The quay was given away for good.";
         if (offer.Kind == "dutch_berth")
         {
             // The privilege works through the port charter, so it cannot overlap one.

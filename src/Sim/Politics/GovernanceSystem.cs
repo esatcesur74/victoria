@@ -9,6 +9,7 @@ public sealed class GovernanceSystem : ISimSystem
     {
         if(!s.Features.Politics)return;
         s.Works.Step(s);
+        s.Abroad.Step(s);
         s.Houses.Step(s);
         s.Compact.Review(s);
         s.Steward.Review(s);

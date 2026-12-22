@@ -46,7 +46,6 @@ public class CityWorksTests
         Assert.False(s.Works.Enabled);
         Assert.Empty(s.Works.Projects);
         Assert.Empty(s.Works.Shifts);
-        Assert.Equal("", s.Works.Quay);
         Assert.True(treasury > CityWorks.OpeningTreasury);
     }
 
@@ -127,7 +126,7 @@ public class CityWorksTests
         Assert.Contains("yarn", s.Works.Blocker(s, "weaver", "city"));
         Refused(s, new("build", "weaver", Choice: "city"));
         Refused(s, new("build", "water_mill", Choice: "sultan"));
-        Refused(s, new("build", "coffeehouse", Choice: "city"));
+        Refused(s, new("build", "port", Choice: "city"));
         s.Treasury = 100;
         Assert.Contains("treasury", s.Works.Blocker(s, "water_mill", "city"));
         s.Treasury = 100_000;
@@ -180,32 +179,6 @@ public class CityWorksTests
         Assert.True(s.Works.Shift(bakery.Id) < 1);
         Assert.True(s.Works.Shift(bakery.Id) >= CityWorks.ShortestShift);
         Assert.True(bakery.Cash > -60_000, $"bakery cash {bakery.Cash}");
-    }
-
-    [Fact]
-    public void TheQuayIsGivenOnceAndShutsTheOthersOut()
-    {
-        var s = Made();
-        Refused(s, new("quay", Choice: "venice"));
-        Run(s, CityWorks.QuayOpens);
-        Assert.Contains(Prompts.All(s), p => p.Key == "works-quay");
-        CommandHandler.Execute(s, new("quay", Choice: "venice"));
-        Refused(s, new("quay", Choice: "amsterdam"));
-        Assert.DoesNotContain(Prompts.All(s), p => p.Key == "works-quay");
-        Assert.True(s.Works.Shuts("amsterdam"));
-        Assert.False(s.Works.Shuts("venice"));
-        Assert.All(s.Modifiers.Where(m => m.Id.StartsWith("quay_")), m => Assert.Equal(int.MaxValue, m.ExpiresWeek));
-        Assert.True(s.Works.Opinion(s.Week, "loncalar") < 0);
-        Assert.Contains("for good", s.Focus.Blocker(s, s.Focus.Get("liman_hollanda")) ?? "");
-    }
-
-    [Fact]
-    public void LeavingTheQuayUndecidedClosesItToo()
-    {
-        var s = Made();
-        Run(s, CityWorks.QuayCloses);
-        Assert.Equal("open", s.Works.Quay);
-        Refused(s, new("quay", Choice: "local"));
     }
 
     private static SimState Claiming(string funder)
@@ -273,8 +246,8 @@ public class CityWorksTests
         Assert.Equal("finish", s.Works.CurrentTask!.Id);
         CommandHandler.Execute(s, new("build", "wheat_farm", Choice: "city"));
         Run(s, 13);
-        Assert.Equal("quay", s.Works.CurrentTask!.Id);
-        CommandHandler.Execute(s, new("quay", Choice: "local"));
+        Assert.Equal("abroad", s.Works.CurrentTask!.Id);
+        CommandHandler.Execute(s, new("abroad", "venice", Choice: "gift"));
         // Istanbul's share is checked in the week after the year closes.
         Run(s, 39);
         Assert.Null(s.Works.CurrentTask);
@@ -301,7 +274,7 @@ public class CityWorksTests
         var s = Made();
         CommandHandler.Execute(s, new("build", "water_mill", Choice: "vakif"));
         Run(s, 20);
-        CommandHandler.Execute(s, new("quay", Choice: "amsterdam"));
+        CommandHandler.Execute(s, new("abroad", "london", 2, "order:tools"));
         var path = Path.Combine(Path.GetTempPath(), $"works-{Guid.NewGuid():N}.json");
         SaveGame.Write(s, path);
         var copy = SaveGame.Read(Definitions.Load(Root, "izmir_1600"), path);
@@ -477,6 +450,8 @@ public class CityWorksTests
                 foreach (var (def, funder) in busy.Works.Shortages(busy).SelectMany(x => CityWorks.Funders.Select(f => (x.DefId, f))).ToArray())
                     if (busy.Works.Blocker(busy, def, funder) is null && (funder != "city" || busy.Works.SafeToSpend(busy) > busy.Works.CostOf(CityWorks.Plan(def)!)))
                         CommandHandler.Execute(busy, new("build", def, Choice: funder));
+            if (busy.Works.SafeToSpend(busy) > 0)
+                foreach (var l in busy.Abroad.Partners.SelectMany(p => p.Lots.Select(l => (p.Id, l.Good, l.Order))).ToArray().Where(l => l.Good is "tools" or "iron" && l.Order == 0)) CommandHandler.Execute(busy, new("abroad", l.Id, 2, $"order:{l.Good}"));
             Run(busy, 1);
         }
         Assert.False(busy.GameOver);

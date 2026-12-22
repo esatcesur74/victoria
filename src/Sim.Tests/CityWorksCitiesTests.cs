@@ -7,7 +7,7 @@ using Xunit;
 namespace Sim.Tests;
 
 // The construction game in Venice, Amsterdam, Isfahan and Surat: same rules, own estates,
-// own words, own once-only privilege, and a sovereign who asks for more each year.
+// own words, own soil, and a sovereign who asks for more each year.
 public class CityWorksCitiesTests
 {
     public static readonly TheoryData<string> Abroad = ["venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600"];
@@ -26,22 +26,13 @@ public class CityWorksCitiesTests
     }
 
     [Theory, MemberData(nameof(Abroad))]
-    public void EveryPartAndPrivilegeBelongsToTheCity(string city)
+    public void EveryPartBelongsToTheCity(string city)
     {
         var s = Started(city);
         Assert.Equal(CityWorks.OpeningTreasury, s.Treasury);
         var style = CityWorks.Styles[city];
         foreach (var part in new[] { "loncalar", "tuccarlar", "ulema", "koyluler", "yeniceri" }) Assert.Contains(s.Works.Local(part), s.Estates.Keys);
         Assert.Equal(5, style.Parts.Values.Distinct().Count());
-        Assert.Equal(3, style.Quays.Length);
-        foreach (var q in style.Quays)
-        {
-            Assert.All(q.Routes, r => Assert.Contains(s.Routes, x => x.Id == r.Route));
-            Assert.All(q.Opinion, o => Assert.Contains(o.Estate, s.Estates.Keys));
-            Assert.Contains(q.Portrait, s.Estates.Keys);
-            Assert.Contains(q.Routes, r => r.Factor > 1); Assert.Contains(q.Routes, r => r.Factor < 1);
-            Assert.Contains(q.Opinion, o => o.Opinion > 0); Assert.Contains(q.Opinion, o => o.Opinion < 0);
-        }
     }
 
     [Theory, MemberData(nameof(Abroad))]
@@ -63,20 +54,6 @@ public class CityWorksCitiesTests
         Assert.Equal("Pay Istanbul's share", w.Say("Pay Istanbul's share"));
         Assert.Equal("ulema", w.Local("ulema"));
         Assert.Equal(0, w.SovereignCall(Started("izmir_1600")));
-    }
-
-    [Theory, MemberData(nameof(Abroad))]
-    public void ThePrivilegeIsGivenOnceAndMovesTheEstates(string city)
-    {
-        var s = Started(city);
-        Run(s, CityWorks.QuayOpens);
-        Assert.Contains(Politics.Prompts.All(s), p => p.Key == "works-quay");
-        var pick = s.Works.Paths[0];
-        CommandHandler.Execute(s, new("quay", Choice: pick.Id));
-        Assert.Equal(pick.Routes[0].Factor, s.Multiplier($"route:{pick.Routes[0].Route}"));
-        Assert.All(pick.Opinion, o => Assert.Equal(o.Opinion, s.Works.Opinion(s.Week, o.Estate)));
-        Assert.Throws<InvalidOperationException>(() => CommandHandler.Execute(s, new("quay", Choice: s.Works.Paths[1].Id)));
-        Assert.False(s.Works.Shuts("amsterdam"));
     }
 
     [Fact]
@@ -116,7 +93,8 @@ public class CityWorksCitiesTests
         var busy = Started(city);
         for (var i = 0; i < 52 * 16 && !busy.GameOver; i++)
         {
-            if (busy.Works.QuayPending(busy)) CommandHandler.Execute(busy, new("quay", Choice: "local"));
+            foreach (var p in busy.Abroad.Partners)
+                foreach (var l in p.Lots.Where(l => l.Good is "tools" or "iron" && l.Order == 0)) CommandHandler.Execute(busy, new("abroad", p.Id, 2, $"order:{l.Good}"));
             if (busy.Works.Active.Count() < busy.Works.Crews)
                 foreach (var x in busy.Works.Shortages(busy))
                     if (CityWorks.Funders.FirstOrDefault(f => busy.Works.Blocker(busy, x.DefId, f) is null &&

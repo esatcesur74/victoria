@@ -29,7 +29,7 @@ public sealed partial class CityWorks
             [("harvest", 1.05)], [("koyluler", 4), ("tuccarlar", -4)]),
         new("workshops", "A city of workshops", "Workshops cost a quarter less, food works 15% more. All workshops make 5% more for good", 1.15, .75,
             [("production", 1.05)], [("loncalar", 5), ("koyluler", -4)]),
-        new("harbour", "A harbour for the world", "Every trade line carries 15% more for good. All works cost 10% more", 1.1, 1.1,
+        new("harbour", "A harbour for the world", "Every trade line carries 15% more for good, every country +5. All works cost 10% more", 1.1, 1.1,
             [("trade", 1.15)], [("tuccarlar", 5), ("yeniceri", -4)]),
     ];
 
@@ -37,7 +37,7 @@ public sealed partial class CityWorks
     [
         new("builders", "A year for the builders", "1,500 akçe. Works go 25% faster. Guilds +3, peasants −3", 1_500, 0, 1.25, 1, [], [("loncalar", 3), ("koyluler", -3)]),
         new("dole", "Open the soup kitchens", "2,500 akçe. Reputation +3, peasants +6, merchants −3", 2_500, 3, 1, 1, [], [("koyluler", 6), ("tuccarlar", -3)]),
-        new("fair", "Hold a great fair", "1,500 akçe. Trade +12%. Merchants +5, guilds −4", 1_500, 0, 1, 1, [("trade", 1.12)], [("tuccarlar", 5), ("loncalar", -4)]),
+        new("fair", "Hold a great fair", "1,500 akçe. Trade +12%, every country +3. Merchants +5, guilds −4", 1_500, 0, 1, 1, [("trade", 1.12)], [("tuccarlar", 5), ("loncalar", -4)]),
         new("porte", "Send gifts to the Porte", "3,000 akçe. Reputation +6, peasants −3", 3_000, 6, 1, 1, [], [("koyluler", -3)]),
         new("seed", "Hand out seed corn", "2,000 akçe. Harvests +8%. Peasants +4, janissaries −3", 2_000, 0, 1, 1, [("harvest", 1.08)], [("koyluler", 4), ("yeniceri", -3)]),
         new("guilds", "Let the guilds set the terms", "Free. Works cost 10% less. Guilds +6, merchants −5", 0, 0, 1, .9, [], [("loncalar", 6), ("tuccarlar", -5)]),
@@ -124,6 +124,7 @@ public sealed partial class CityWorks
         Path = id;
         foreach (var (target, factor) in p.Effects)
             s.Modifiers.Add(new() { Id = $"path_{target}", Target = target, Multiplier = factor, ExpiresWeek = int.MaxValue });
+        if (id == "harbour") s.Abroad.Everyone(s, 5);
         s.Notify(Say($"The city has chosen for good: {p.Title}."));
     }
 
@@ -148,6 +149,7 @@ public sealed partial class CityWorks
         var plan = YearPlans.First(p => p.Id == id);
         s.AddTreasury(-plan.Cost);
         if (plan.Reputation > 0) Politics.FiscalObligations.Recover(s, plan.Reputation);
+        if (id == "fair") s.Abroad.Everyone(s, 3);
         (Year, YearUntil) = (id, YearAsked + 52);
         CloseYear(s);
         foreach (var (target, factor) in plan.Effects)

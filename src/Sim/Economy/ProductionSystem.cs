@@ -15,6 +15,7 @@ public sealed class ProductionSystem : ISimSystem
             foreach (var (job, workers) in d.Workforce)
                 required[job] = required.GetValueOrDefault(job) + workers * b.Level * mult;
         }
+        var crowding = s.Works.Crowding(s);
         foreach (var b in s.Buildings)
         {
             b.Inputs.Clear(); b.Outputs.Clear(); b.Employment.Clear(); b.Revenue = b.Costs = b.Profit = 0;
@@ -51,10 +52,11 @@ public sealed class ProductionSystem : ISimSystem
                 b.Inputs[id] = input;
                 s.Market[id].Buy += input;
             }
+            s.Works.PostHelpers(s, b, scale);
             foreach (var (id, qty) in method.Outputs)
             {
                 if (s.Policies.BannedGoods.Contains(id) || s.Year < s.Defs.Goods[id].AvailableFrom) continue;
-                var output = qty * scale * shortage * s.Multiplier("production") * s.Multiplier($"production:{id}");
+                var output = qty * scale * shortage * s.Multiplier("production") * s.Multiplier($"production:{id}") * s.Works.HelperBonus(b.DefId) * crowding;
                 if (id == "flour" && s.Steward.Patron == "loncalar") output *= 1.04;
                 if (s.Features.Storage && d.HarvestWeeks.Length > 0) continue;
                 b.Outputs[id] = output;

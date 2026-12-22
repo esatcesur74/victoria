@@ -157,6 +157,8 @@ public sealed class SimState
     public Integration.PublicTender Tenders { get; set; } = new();
     // Off for older saves and until the construction start is chosen.
     public Economy.CityWorks Works { get; set; } = new();
+    // Opens with the construction start.
+    public Trade.ForeignMarkets Abroad { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
     public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();
