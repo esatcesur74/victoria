@@ -384,6 +384,7 @@ public partial class Main : Control
         ClosePrompt();
         BuildEstatePortraits();
         Refresh();
+        city.Enter();
     }
 
     private void Refresh()

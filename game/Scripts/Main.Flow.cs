@@ -90,7 +90,7 @@ public partial class Main
         this.loading = true;
         city.Visible = !map.Visible;
         Sound.Play("book", -8);
-        var loading = new LoadingScreen { Year = state.Year };
+        var loading = new LoadingScreen { Year = state.Year, City = state.CityId, Awaited = () => city.Stands };
         loading.Finished = () =>
         {
             CloseFront();
@@ -140,7 +140,7 @@ public partial class Main
             front!.GetChildren().OfType<CharacterScreen>().First().Approach();
             await Shot("3-character-near");
             front!.GetChildren().OfType<CharacterScreen>().First().Preview(0, 0, 0);
-            var loading = new LoadingScreen { Year = state.Year, Duration = 1e6f };
+            var loading = new LoadingScreen { Year = state.Year, City = state.CityId, Duration = 1e6f };
             Swap(loading);
             await Shot("4-loading", 4);
             loading.SetProgress(.65f);

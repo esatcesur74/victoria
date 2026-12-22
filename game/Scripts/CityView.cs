@@ -179,6 +179,14 @@ public partial class CityView : Control
     /// Comes down out of the clouds onto the city.
     public void Arrive()
     {
+        if(gallery.Visible)
+        {
+            reach=Mathf.Min(reach,102);
+            range=UI.Motion.On?128:reach;
+            PlaceCamera();
+            Clouds?.Invoke(0);
+            return;
+        }
         goal=Mathf.Min(goal,124);
         if(UI.Motion.On)distance=172;else distance=goal;
         focus=bound;
@@ -225,6 +233,11 @@ public partial class CityView : Control
 
     internal Vector2 Screen(Sim.Data.SlotDef slot)
     {
+        if(gallery.Visible)
+        {
+            if(!plots.TryGetValue(slot.Id,out var plot)||regionalCamera.IsPositionBehind(plot))return new(-900,-900);
+            return regionalCamera.UnprojectPosition(plot)*panel.Scale-GlobalPosition;
+        }
         var point=Port.Plot(slot);
         var pos=Port.Ground(point.X,point.Y)+Vector3.Up*1.15f;
         return camera.IsPositionBehind(pos)?new(-900,-900):camera.UnprojectPosition(pos)-GlobalPosition;
@@ -233,12 +246,12 @@ public partial class CityView : Control
     private string? Hit(Vector2 point)
     {
         var nearest=State.Defs.Slots.MinBy(s=>Screen(s).DistanceSquaredTo(point));
-        return nearest!=null && Screen(nearest).DistanceTo(point)<Mathf.Clamp(2600/distance,19,54)?nearest.Id:null;
+        return nearest!=null && Screen(nearest).DistanceTo(point)<Mathf.Clamp(2600/(gallery.Visible?range:distance),19,54)?nearest.Id:null;
     }
 
     public override void _Draw()
     {
-        if(State is null || !camera.IsInsideTree())return;
+        if(State is null || !camera.IsInsideTree() || Visiting)return;
         var labels=new List<(Vector2 Point, string Text, Color Color)>();
         foreach(var slot in State.Defs.Slots)
         {
@@ -293,6 +306,16 @@ public partial class CityView : Control
 
     public override void _GuiInput(InputEvent e)
     {
+        if(gallery.Visible)
+        {
+            GalleryInput(e);
+            if(e is InputEventMouse at&&Hit(at.Position) is var under&&under!=hover){hover=under;QueueRedraw();}
+            if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Left}&&hover is string plot)
+            {
+                Active=plot;UI.Touch.Ring(GetGlobalMousePosition());Selected?.Invoke(plot);QueueRedraw();
+            }
+            return;
+        }
         if(e is InputEventMouseMotion m)
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))

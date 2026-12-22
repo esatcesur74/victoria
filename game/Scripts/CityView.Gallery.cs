@@ -13,17 +13,54 @@ public partial class CityView
     private readonly SubViewportContainer panel = new() { Stretch=true, MouseFilter=MouseFilterEnum.Stop };
     private readonly Camera3D regionalCamera = new() { Fov=35, Near=.6f, Far=1100 };
     private readonly Label placeTitle = new();
+    private readonly PanelContainer strip = new();
     private readonly UI.Passage voyage = new();
     private readonly ShaderMaterial regionalAtmosphere = new();
     private static readonly string[] PlaceNames = ["Izmir","Venice","Amsterdam","Isfahan","Surat"];
     private Node3D? model;
     private readonly List<Node3D> visitingBoats=[];
     private CitySite viewed;
+    // The city that is governed. Venice, Amsterdam, Isfahan and Surat stand in the regional view, behind the interface.
+    private CitySite home;
+    private bool entering;
+    private readonly Button[] places=new Button[PlaceNames.Length];
+    private readonly Dictionary<string,Vector3> plots=[];
+    private bool Visiting=>viewed!=home;
+    /// The governed city stands complete and can be shown.
+    public bool Stands=>!entering;
     private float range, reach, bearing, elevation;
     private Vector3 pivot;
     // A low camera looks above the roofs, which brings the hills and the sky into the frame.
     // Close to the houses it keeps them in the middle.
     private static float Raise(float angle,float most,float away)=>most*(1-Mathf.SmoothStep(.30f,.75f,angle))*Mathf.SmoothStep(20,95,away);
+
+    /// Shows the city of the current game.
+    public async void Enter()
+    {
+        home=State.CityId switch
+        {
+            "venice_1600"=>CitySite.Venice,"amsterdam_1600"=>CitySite.Amsterdam,
+            "isfahan_1600"=>CitySite.Isfahan,"surat_1600"=>CitySite.Surat,_=>CitySite.Izmir
+        };
+        for(int i=0;i<places.Length;i++)
+        {
+            places[i].Text=i==(int)home?$"Back to {PlaceNames[i]}  [Esc]":PlaceNames[i];
+            // The view of Izmir is the governor's own; it cannot be visited from elsewhere.
+            places[i].Visible=i!=0||home==CitySite.Izmir;
+        }
+        if(entering)return;
+        entering=true;
+        try{while(viewed!=home)await ShowRegion(home);Dress();}
+        finally{entering=false;}
+    }
+
+    // Behind the interface at home, above it on a visit.
+    private void Dress()
+    {
+        gallery.Layer=Visiting?7:-1;
+        strip.Visible=Visiting;
+        QueueRedraw();
+    }
 
     private void InstallGallery()
     {
@@ -41,7 +78,6 @@ public partial class CityView
             Mesh=new QuadMesh{Size=new(2,2)},MaterialOverride=regionalAtmosphere,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin=500
         });
-        var strip=new PanelContainer();
         gallery.AddChild(strip);
         strip.AddThemeStyleboxOverride("panel",new StyleBoxFlat{
             BgColor=new("1d1713ed"),ContentMarginLeft=18,ContentMarginRight=18,
@@ -56,7 +92,7 @@ public partial class CityView
         for(int i=0;i<PlaceNames.Length;i++)
         {
             var id=(CitySite)i;
-            var b=new Button{Text=i==0?"Back to Izmir  [Esc]":PlaceNames[i],Flat=true};
+            var b=places[i]=new Button{Flat=true};
             b.Pressed+=()=>Travel(id);
             row.AddChild(b);
         }
@@ -68,6 +104,7 @@ public partial class CityView
         strip.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         strip.GrowHorizontal=GrowDirection.Both;
         strip.GrowVertical=GrowDirection.Begin;
+        Enter();
         if(OS.GetCmdlineUserArgs().Contains("--regional-preview"))TestRegions();
         if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--city-tour="))is string tour)Tour(tour["--city-tour=".Length..]);
     }
@@ -75,7 +112,7 @@ public partial class CityView
     /// The other city is built while the view is hidden by the colour of the sea.
     private void Travel(CitySite id)
     {
-        if(viewed!=id)voyage.Travel(id!=CitySite.Izmir,()=>ShowRegion(id));
+        if(viewed!=id&&!entering&&(id!=CitySite.Izmir||home==id))voyage.Travel(id!=home,()=>ShowRegion(id));
     }
 
     // Only the view that can be seen is drawn.
@@ -116,6 +153,7 @@ public partial class CityView
             Leave();
             viewed=id;
             gallery.Visible=false;
+            Dress();
             Rest();
             PassSeasons(0,true);
             return;
@@ -140,15 +178,34 @@ public partial class CityView
         frostFair=model.GetNodeOrNull<Node3D>("FrostFair");
         regionalAtmosphere.SetShaderParameter("twilight",night?1f:0f);
         gallery.Visible=true;
+        Dress();
         Rest();
         PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=id==CitySite.Surat?new(1,1,0):new(0,1,id==CitySite.Amsterdam?1:-3);
         range=reach=id switch{CitySite.Amsterdam=>102,CitySite.Surat=>95,_=>110};
-        if(UI.Motion.On)range=150;
+        if(UI.Motion.On&&Visiting)range=150;
         elevation=id==CitySite.Surat?.47f:.33f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
+        plots.Clear();
+        if(!Visiting)foreach(var slot in State.Defs.Slots)plots[slot.Id]=Site(town,slot);
         PlaceCamera();
+    }
+
+    // The plots of every city share one plan. Each mark is moved to the nearest dry ground, or to the shore for a coast plot.
+    private static Vector3 Site(Port town,Sim.Data.SlotDef slot)
+    {
+        var plan=Port.Plot(slot);
+        for(float away=0;away<30;away+=1.5f)
+            for(int i=0;i<(away==0?1:16);i++)
+            {
+                var at=plan+Vector2.FromAngle(i*Mathf.Tau/16)*away;
+                float height=town.GroundAt(at.X,at.Y);
+                if(height<.25f)continue;
+                if(slot.Type=="coast"&&Enumerable.Range(0,8).All(k=>{var near=at+Vector2.FromAngle(k*Mathf.Tau/8)*3;return town.GroundAt(near.X,near.Y)>.05f;}))continue;
+                return new(at.X,height+1.15f,at.Y);
+            }
+        return new(plan.X,1.15f,plan.Y);
     }
 
     private void Leave()
@@ -169,7 +226,13 @@ public partial class CityView
         regionalCamera.Position=place;
         regionalCamera.LookAt(pivot+Vector3.Up*Raise(elevation,12,range));
         regionalAtmosphere.SetShaderParameter("focus_distance",range);
+        if(Visiting)return;
+        if(!entering)Clouds?.Invoke(Veil);
+        QueueRedraw();
     }
+
+    private const float Outermost=135;
+    private float Veil=>.62f*Mathf.SmoothStep(108,Outermost,range);
 
     private void Drift(float delta)
     {
@@ -180,18 +243,22 @@ public partial class CityView
 
     private void GalleryInput(InputEvent e)
     {
+        // Drawing back beyond the farthest view of one's own city opens the map.
+        if(!Visiting&&e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.WheelDown}&&reach>=Outermost-.1f&&range>Outermost-10){Leaving?.Invoke();return;}
+        // At home the city view passes on what it receives, already in the units of the interface.
+        float scale=Visiting?panel.Scale.X:1;
         if(e is InputEventMouseButton {Pressed:true} b)
-            reach=Mathf.Clamp(reach*(b.ButtonIndex==MouseButton.WheelUp?.88f:b.ButtonIndex==MouseButton.WheelDown?1/.88f:1),Closest,135);
+            reach=Mathf.Clamp(reach*(b.ButtonIndex==MouseButton.WheelUp?.88f:b.ButtonIndex==MouseButton.WheelDown?1/.88f:1),Closest,Outermost);
         if(e is InputEventMouseMotion m)
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))
             {
-                bearing-=m.Relative.X*.005f*panel.Scale.X;
-                elevation=Mathf.Clamp(elevation+m.Relative.Y*.005f*panel.Scale.X,.17f,1.18f);
+                bearing-=m.Relative.X*.005f*scale;
+                elevation=Mathf.Clamp(elevation+m.Relative.Y*.005f*scale,.17f,1.18f);
             }
             if((m.ButtonMask&(MouseButtonMask.Left|MouseButtonMask.Middle))!=0)
             {
-                pivot-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(elevation)).Rotated(Vector3.Up,bearing)*range*.00064f*panel.Scale.X;
+                pivot-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(elevation)).Rotated(Vector3.Up,bearing)*range*.00064f*scale;
                 pivot=pivot.Clamp(new Vector3(-35,1,-25),new Vector3(35,1,18));
             }
         }
@@ -204,8 +271,8 @@ public partial class CityView
         if(k.Keycode is >=Key.F2 and <=Key.F4)
             Travel((CitySite)((int)k.Keycode-(int)Key.F2+1));
         else if(k.Keycode==Key.F6) Travel(CitySite.Surat);
-        else if(!gallery.Visible)return;
-        else if(k.Keycode==Key.Escape)Travel(CitySite.Izmir);
+        else if(!Visiting)return;
+        else if(k.Keycode==Key.Escape)Travel(home);
         else if(k.Keycode==Key.Right)Travel((CitySite)((int)viewed%4+1));
         else if(k.Keycode==Key.Left)Travel((CitySite)(((int)viewed+2)%4+1));
         else if(k.Keycode!=Key.M)return;
