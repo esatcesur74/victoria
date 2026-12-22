@@ -9,3 +9,4 @@ Taranmış yüzeyler, modeller ve gökyüzü [Poly Haven](https://polyhaven.com)
 - `dutch_ship_large_01.glb`, `ship_pinnace.glb`: aynı adlı modeller, sadeleştirildi ve gölgeleri köşe rengine işlendi.
 - `sky.hdr`: kloofendal_48d_partly_cloudy_puresky.
 - `waves.png`: bu proje için üretildi.
+- `Country/country_*.png`: beş şehrin çevresindeki aşınmış arazi. Bu proje için `tools/terrain/bake_country.py` ile Blender'da üretildi, dış kaynak veya ölçülmüş yükseklik verisi içermez.

@@ -40,6 +40,7 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - 26 yeni ev tipi eklendi (`Port.Homes.More.cs`): İzmir 5, Venedik 5, Amsterdam 4, İsfahan 4, Surat 8. Eski tiplerle birlikte toplam 31.
 - Yakın çekim turu: ağaç atlası iki kat çözünürlükte, sokaklarda yürüyen giyimli insanlar, yeni çarşı tezgâhları ve hayvanlar, derin revaklar ve İran kapıları, kurşun levhalı kubbeler, duvar dibi eşyası. Hepsi yalnız görünümdür; kalabalığın sayısı nüfusla bağlantılı değildir.
 - Beş müzik ortamı var: İzmir ile dört yabancı şehrin kendi parçası.
+- Şehirlerin arkasına aşınmış dağlar, ufka kadar orman ve bulutlu gökyüzü eklendi. Dağların biçimi ve uzaklığı görsel yorumdur; Amsterdam ve Venedik çevresindeki yükseltiler gerçek araziden belirgin biçimde yüksektir.
+- RTX 4060 Ti, 1600×960, aynı anda üç sahne çizilirken: kare 5,3 ile 8,3 ms, şehir açılışı 2,7 ile 5,1 sn. Venedik açılışı 18,8 saniyeden 3,1 saniyeye indi.
 - `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
-- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Kare başına gölge geçişleriyle birlikte yaklaşık 2,1 milyon (Amsterdam) ile 5,9 milyon (İzmir) üçgen sayıldı.
 - Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.
