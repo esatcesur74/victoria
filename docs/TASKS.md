@@ -61,7 +61,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-35 | Dalda | Mali olay kimlikleri | Her imzalı senede tekrarlanabilir kalıcı kimlik ver. Gecikme ve kefil ödemesi için iki ayrı kayıt üret. POL-40 ile aynı örnekte kayıt yükleme ve kısmi tahsilatı sına. | 65d9fa4ceb2c | Kimlik lender-yil-sira; FiscalRecords late/guarantor_lost ayri, partial tek, settled; kayit yukleme testi; 447/447; docs/economy/MALI_OLAY_KIMLIKLERI.md |
 | ECO-36 | Dalda | Hamaliye dengesi | ECO-33 ve 34 sonrası beş tohumda 0,5 ve 1 tarifelerinde hazine, iflas ve azli karşılaştır. | adbcc829d073 | Beş tohumda 0,5 ve 1 tarife karşılaştırması. Varsayılan korundu. |
 | ECO-37 | Dalda | Venedik finansı | ECO-27 sonrası deniz ortaklığı ve kredi maliyetlerini kayıp ve başarılı seferde karşılaştır. | ba926bd30efe | 1000 akçede tam kayıp ortaklıkta finansöre, kredide işletmeciye 1060 yük getiriyor. 5 test. |
-| ECO-38 | Sürüyor | Amsterdam finansı | ECO-27 sonrası kurum açılışı öncesi ve sonrası takas maliyetini ve likiditeyi ölç. | ba926bd30efe | Amsterdam takası öncesi ve sonrası likidite ölçülüyor. |
+| ECO-38 | Dalda | Amsterdam finansı | ECO-27 sonrası kurum açılışı öncesi ve sonrası takas maliyetini ve likiditeyi ölç. | 89e846046969 | 1000 borç ve 800 alacakta nakit gereği 1020 → 205, masraf 20 → 5. Açılış bilgisi çağırandan. |
 | ECO-39 | Açık | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | — | — |
 | ECO-40 | Açık | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | — | — |
 | ECO-41 | Açık | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | — | — |
