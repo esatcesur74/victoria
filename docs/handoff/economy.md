@@ -475,3 +475,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - docs/economy/UCUNCU_DONEM.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~BusinessCycleTests" geçti. 520 hafta ve 14 ara kayıt eşleşti. cd88d60 ile 6f95ab6 geçici birleşiminde Release 949/949. docs/economy/UCUNCU_DONEM.md bağlantı notları.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Özel banka ticari kredisini vadeye ve çekimlere bağla
+
+- src/Sim/Trade/PrivateBank.cs src/Sim/Trade/HouseSuccession.cs src/Sim/Trade/CityNetwork.cs src/Sim.Tests/PrivateLoanTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests|FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~RegionalCycleTests" geçti. 26 haftalık ticari kredi, kısmi tahsilat ve çekim kuyruğu. Miras hesabında kalan ücret ve borç birlikte izlenir.
+- Ortak sürümde yeniden doğrula.

@@ -101,7 +101,11 @@ public sealed partial class CityNetwork
         ReviewQuality(s);
         ClearForwards(s);
         if (s.Features.Trade && !s.GameOver)
+        {
+            foreach (var bank in PrivateBanks.Values.OrderBy(b => b.Founder, StringComparer.Ordinal))
+                bank.CollectLoan(s);
             foreach (var bank in PrivateBanks.Values) bank.PayYield(s);
+        }
         CollectRent(s);
         BuyLuxuries(s);
         if (Rivals.Count > 0) SendPrices(s);

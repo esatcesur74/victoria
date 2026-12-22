@@ -23,9 +23,9 @@ public sealed partial class CityNetwork
         foreach (var bank in PrivateBanks.Values)
         {
             var book = bank.Book;
-            if (bank.Founder == house) assets += (decimal)book.Reserve + book.Advances - book.Deposits;
+            if (bank.Founder == house) assets += (decimal)book.Reserve + book.Advances + bank.FeeDue - book.Deposits;
             if (book.Saver == house) assets += book.Deposits;
-            if (book.Debtor == house) debt = checked(debt + book.Advances);
+            if (book.Debtor == house) debt = checked(debt + book.Advances + bank.FeeDue);
         }
         foreach (var company in Companies.Values)
             if (company.Shares.TryGetValue(house, out var units))

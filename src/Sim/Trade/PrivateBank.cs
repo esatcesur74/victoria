@@ -5,6 +5,28 @@ namespace Sim.Trade;
 
 public sealed record PrivateBank(string City, string Founder, int Rate, DepositBank Book)
 {
+    public int? LoanDue { get; set; }
+    public long FeeDue { get; set; }
+    public int LastCollectionWeek { get; set; } = -1;
+
+    internal void CollectLoan(SimState s)
+    {
+        if (LoanDue is not int due || s.Week < due || LastCollectionWeek >= s.Week) return;
+        var debtor = s.Owners.Single(o => o.Id == Book.Debtor);
+        long available = Politics.TermCredit.Investable(s, debtor);
+        long principal = Math.Min(Book.Advances, available);
+        long fee = Math.Min(FeeDue, available - principal);
+        _ = checked(Book.Reserve + principal + fee);
+        if (principal > 0) Book.Recover(debtor, principal);
+        debtor.Cash -= fee;
+        Book.Reserve += fee;
+        FeeDue -= fee;
+        LastCollectionWeek = s.Week;
+        if (Book.Advances == 0 && FeeDue == 0) LoanDue = null;
+        if (Book.Waiting > 0 && Book.Reserve > 0)
+            Book.Withdraw(s.Owners.Single(o => o.Id == Book.Saver), false);
+    }
+
     public int LastPaymentWeek { get; set; } = -1;
     public int Fraction { get; set; }
 
@@ -45,6 +67,21 @@ public sealed partial class CityNetwork
         book.Reserve = capital;
         PrivateBanks.Add(founder, new(city, founder, rate, book));
         owner.Cash -= capital;
+    }
+
+    // One commercial bill per bank, using the regional 26-week merchant schedule.
+    public void FinanceTrade(SimState s, string founder, string borrower, long principal)
+    {
+        if (s.GameOver || !s.Features.Trade || principal <= 0 || founder == borrower ||
+            !PrivateBanks.TryGetValue(founder, out var bank) || bank.LoanDue != null ||
+            bank.Book.Advances != 0 || bank.Book.Waiting != 0 || bank.Book.Saver == borrower)
+            throw new InvalidOperationException();
+        var quote = RegionalCredit.Compare(principal, false, true, false).Single();
+        if (principal > quote.Limit) throw new InvalidOperationException();
+        int due = checked(s.Week + 26);
+        bank.Book.Advance(s.Owners.Single(o => o.Id == borrower), principal);
+        bank.LoanDue = due;
+        bank.FeeDue = quote.Fee;
     }
 
     public string PlaceDeposit(SimState s, string city, string saver, long amount)
