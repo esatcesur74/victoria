@@ -42,6 +42,7 @@ Tarih notu: aşağıdaki miras kuralları tarihsel uygulamaya dayanır. Bütün 
 - Keseden: mehir, hekim, düğün, rüşvet, siyasi harcama (isteğe bağlı).
 
 ## 6. Ölüm, halef ve miras
+- Kodda (POL-70 ilk kısım): ölünce aile kesesi şehrin hukukuna göre bölünür, paylar kişilerin `Wealth` alanına yazılır; halef olan oğul kendi payıyla (Venedik'te ortak keseyle) yeni keseyi açar. Feraiz: dul 1/8 (çocuksuzsa 1/4), oğul 2 pay kız 1; çocuk yoksa kalan aileden çıkar. Venedik fraterna: dul 1/8 çeyiz (oyun varsayımı), kalan kardeşlerin ortak kesesi; atanmış vali gelirse en büyük oğula geçer. Amsterdam: dul yarı, çocuklar eşit. Surat zabt: mal padişaha döner, oğullar dörtte birini geri alır (oran oyun varsayımı). Evli kızlar (başka haneye geçmiş) pay almaz: oyun sadeleştirmesi, tarihsel feraizde alırlardı.
 - Vali ölünce bugünkü 4 haftalık halef penceresi kalır. Seçenekler: yetişkin oğullardan biri (artık hangi oğul olduğu seçilir, yalnız "oğul" değil) ya da merkez ataması.
 - Halef görev ve sözleri miras almaz (POL-59 kabul ölçütü): açık taahhütler `TermEnd` ile devredilir, zümre bağları yarıya iner, kişisel görevler sıfırlanır.
 - Miras şehre göre:

@@ -437,3 +437,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Testler: HouseholdTests (10), Succession ve Religion testleri aile kaydına göre güncellendi; tam paket 832/832.
 - INT/UI: `family:*` kartlarının İngilizce sözcükleri `Main.Prompts.Words` içinde yok (şimdilik Türkçe veri metni). Soy ağacı ekranı taslak bekliyor.
 - Sırada: POL-70 miras bölüşümü (şehre göre tarihsel kural, kullanıcı kararı).
+
+## POL-70 Kişisel servet (Kısmi, 2026-12-22)
+- Yapılan: ölümde aile kesesinin şehre göre bölüşümü (`Household.Divide`, `Law`, `Joint`, `Person.Wealth`); halef oğul payını yeni kese yapar. Kurallar AILE_PLANI §6.
+- `Governor.Die` artık public (testler ölüm başlatıyor).
+- Kalan: mal bildirimi, çekilme ve inceleme kararları (POL-60 rüşvet ve POL-69 bürokrasi sonrası). Aile kesesi kamu hazinesinden ayrı; ekonomi bağlantısı yok.
+- Testler: HouseholdTests +5 (feraiz, Amsterdam, Venedik ortak kese ve halef, Surat, halef payı); tam paket 837/837.

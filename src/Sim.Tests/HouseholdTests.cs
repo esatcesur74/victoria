@@ -210,4 +210,83 @@ public class HouseholdTests
         Assert.False(s.Household.Active);
         Assert.Equal(0, s.Household.Opinion(s, "ulema"));
     }
+
+    // POL-70: the purse is shared by the law of the city (user decision 2026-12-22).
+    private static (SimState s, Person a, Person b, Person girl, Person wife) Estate(string city)
+    {
+        var s = Made();
+        s.CityId = city;
+        var h = s.Household;
+        var head = h.Governor!;
+        h.People.RemoveAll(p => p.Id != head.Id && p.Id != head.Spouse);
+        var wife = h.Get(head.Spouse)!;
+        Person Child(string name, string sex, int age)
+        {
+            var c = new Person { Id = h.NextId++, Name = name, Sex = sex, Born = s.Year - age, Father = head.Id, Mother = wife.Id };
+            h.People.Add(c);
+            return c;
+        }
+        var a = Child("Ahmed", "m", 20); var b = Child("Mehmed", "m", 18); var girl = Child("Ayşe", "f", 15);
+        h.Purse = 8000;
+        s.Governor.Die(s, "test");
+        return (s, a, b, girl, wife);
+    }
+
+    [Fact]
+    public void FeraizGivesTheWidowAnEighthAndSonsTwiceADaughter()
+    {
+        var (s, a, b, girl, wife) = Estate("izmir_1600");
+        Assert.Equal(1000, wife.Wealth);
+        Assert.Equal(2800, a.Wealth);
+        Assert.Equal(2800, b.Wealth);
+        Assert.Equal(1400, girl.Wealth);
+        Assert.Equal(0, s.Household.Purse);
+        Assert.Equal(Household.Feraiz, Household.Law("isfahan_1600"));
+    }
+
+    [Fact]
+    public void AmsterdamLeavesTheWidowHalfAndSharesTheRestEqually()
+    {
+        var (_, a, b, girl, wife) = Estate("amsterdam_1600");
+        Assert.Equal(4000, wife.Wealth);
+        Assert.Equal(1334, a.Wealth);
+        Assert.Equal(1333, b.Wealth);
+        Assert.Equal(1333, girl.Wealth);
+    }
+
+    [Fact]
+    public void VeniceKeepsTheBrothersPurseWholeForTheSonWhoSucceeds()
+    {
+        var (s, a, b, _, wife) = Estate("venice_1600");
+        Assert.Equal(1000, wife.Wealth);
+        Assert.Equal(7000, s.Household.Joint);
+        Assert.Equal(0, a.Wealth + b.Wealth);
+        Assert.Null(s.Governor.Blocker(s, "heir", "ogul:" + b.Id));
+        CommandHandler.Execute(s, new("governor", "heir", Choice: "ogul:" + b.Id));
+        CommandHandler.Execute(s, new("governor", "background", Choice: "medrese"));
+        CommandHandler.Execute(s, new("governor", "confirm"));
+        Assert.Equal(b.Id, s.Household.Head);
+        Assert.Equal(7000, s.Household.Purse);
+        Assert.Equal(0, s.Household.Joint);
+    }
+
+    [Fact]
+    public void SuratReturnsTheEstateToTheEmperorAndSonsRecoverAQuarter()
+    {
+        var (_, a, b, girl, wife) = Estate("surat_1600");
+        Assert.Equal(1000, a.Wealth);
+        Assert.Equal(1000, b.Wealth);
+        Assert.Equal(0, girl.Wealth + wife.Wealth);
+    }
+
+    [Fact]
+    public void ASonWhoSucceedsBringsHisShareAsTheNewPurse()
+    {
+        var (s, a, _, _, _) = Estate("izmir_1600");
+        CommandHandler.Execute(s, new("governor", "heir", Choice: "ogul:" + a.Id));
+        CommandHandler.Execute(s, new("governor", "background", Choice: "medrese"));
+        CommandHandler.Execute(s, new("governor", "confirm"));
+        Assert.Equal(2800, s.Household.Purse);
+        Assert.Equal(0, a.Wealth);
+    }
 }

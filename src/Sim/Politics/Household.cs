@@ -30,6 +30,7 @@ public sealed class Person
     public string House { get; set; } = "";  // estate of the family a spouse came from; "" for the governor's own blood
     public string Education { get; set; } = "";
     public List<string> Traits { get; set; } = [];
+    public long Wealth { get; set; }         // POL-70: what this person inherited and holds outside the family purse
     public bool Alive => Died == 0;
     public int Age(int year) => (Died == 0 ? year : Died) - Born;
     public bool Has(string trait) => Traits.Contains(trait);
@@ -137,11 +138,17 @@ public sealed class Household
         Growing.Clear();
         if (heir != 0 && Get(heir) is { Alive: true } son)
         {
+            // The son brings his own share; in Venice he also manages the brothers' joint purse.
+            Purse = son.Wealth + Joint;
+            son.Wealth = 0;
+            Joint = 0;
             Head = son.Id;
             son.Name = g.Name;
             if (son.Has("zeki") && !g.Gained.Contains("zeki")) g.Gained.Add("zeki");
             return;
         }
+        if (Joint > 0 && Children(Head).Where(c => c.Alive && c.Sex == "m").OrderBy(c => c.Born).FirstOrDefault() is { } eldest) eldest.Wealth += Joint;
+        Joint = 0;
         Ties.Clear();
         Proposal = null;
         Purse = g.Background == "tuccar_ailesi" ? MerchantPurse : StartPurse;
@@ -170,11 +177,98 @@ public sealed class Household
 
     public void Bury(SimState s)
     {
-        if (Governor is { } g) g.Died = s.Year;
+        if (Governor is not { } g) return;
+        g.Died = s.Year;
         Proposal = null;
         Illnesses.Clear();
         Growing.Clear();
+        Divide(s, g);
     }
+
+    // ---- inheritance (POL-70) ----------------------------------------------------------------
+    // The dead governor's purse is shared by the law of his city (user decision 2026-12-22):
+    // - Ottoman cities and Isfahan: Islamic shares (feraiz) — the widow 1/8 with children (1/4
+    //   without), sons two shares to a daughter's one. Without children the rest leaves the family.
+    // - Venice: the brothers keep one joint purse (fraterna); the widow takes back an eighth as dowry.
+    // - Amsterdam: community property — the widow keeps half, the children share the rest equally.
+    // - Surat: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
+    // The legal forms are historical; the Venetian dowry eighth and the Surat quarter are game assumptions.
+    public const string Feraiz = "feraiz", Fraterna = "fraterna", Equal = "esit", Zabt = "zabt";
+    public const double DowryShare = .125, ZabtReturn = .25;
+
+    public static string Law(string city) => city switch
+    {
+        "venice_1600" => Fraterna,
+        "amsterdam_1600" => Equal,
+        "surat_1600" => Zabt,
+        _ => Feraiz,
+    };
+
+    public long Joint { get; set; }   // Venice: the brothers' undivided purse, taken by the son who succeeds
+
+    private void Divide(SimState s, Person dead)
+    {
+        var estate = Purse;
+        Purse = 0;
+        Joint = 0;
+        var widow = Get(dead.Spouse) is { Alive: true } w ? w : null;
+        var children = Children(dead.Id).Where(c => c.Alive && c.House == "").OrderBy(c => c.Born).ThenBy(c => c.Id).ToList();
+        var sons = children.Where(c => c.Sex == "m").ToList();
+        var shares = new Dictionary<Person, long>();
+        void Give(Person p, long amount) { if (amount > 0) shares[p] = shares.GetValueOrDefault(p) + amount; }
+        long left = estate;
+        switch (Law(s.CityId))
+        {
+            case Fraterna:
+                if (widow != null) { var dowry = (long)(estate * DowryShare); Give(widow, dowry); left -= dowry; }
+                if (sons.Count > 0) { Joint = left; left = 0; }
+                else Split(children, left, 1, 1, Give, ref left);
+                break;
+            case Equal:
+                if (widow != null) { var half = estate / 2; Give(widow, half); left -= half; }
+                Split(children, left, 1, 1, Give, ref left);
+                break;
+            case Zabt:
+                left = (long)(estate * ZabtReturn);
+                Split(sons.Count > 0 ? sons : children, left, 1, 1, Give, ref left);
+                left = 0;
+                break;
+            default:
+                if (widow != null) { var part = estate / (children.Count > 0 ? 8 : 4); Give(widow, part); left -= part; }
+                Split(children, left, 2, 1, Give, ref left);
+                break;
+        }
+        foreach (var (p, amount) in shares) p.Wealth += amount;
+        var lines = shares.OrderByDescending(x => x.Value).Select(x => $"{x.Key.Name} {x.Value}");
+        s.Notify($"{dead.Name}'in terekesi ({estate} akçe, {LawTitle(s.CityId)}): " +
+            (Joint > 0 ? $"kardeşlerin ortak kesesi {Joint}" + (shares.Count > 0 ? ", " : "") : "") +
+            string.Join(", ", lines) + (shares.Count == 0 && Joint == 0 ? "aileye bir şey kalmadı" : "") + ".");
+    }
+
+    // Shares the amount among people: a son counts `son` parts, a daughter `daughter` parts.
+    // The remainder from rounding goes to the eldest.
+    private static void Split(List<Person> heirs, long amount, int son, int daughter, Action<Person, long> give, ref long left)
+    {
+        if (heirs.Count == 0 || amount <= 0) return;
+        var parts = heirs.Sum(h => h.Sex == "m" ? son : daughter);
+        long given = 0;
+        foreach (var h in heirs)
+        {
+            var share = amount * (h.Sex == "m" ? son : daughter) / parts;
+            give(h, share);
+            given += share;
+        }
+        give(heirs[0], amount - given);
+        left -= amount;
+    }
+
+    public static string LawTitle(string city) => Law(city) switch
+    {
+        Fraterna => "kardeş ortaklığı",
+        Equal => "ortak mal ve eşit pay",
+        Zabt => "padişaha dönüş",
+        _ => "feraiz",
+    };
 
     public void Succeeded(SimState s, bool son)
     {

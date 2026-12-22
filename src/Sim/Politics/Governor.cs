@@ -204,7 +204,7 @@ public sealed class Governor
     // A dead governor leaves the office open for SetupWeeks; the player builds the successor
     // with the same commands. If nobody does, Istanbul appoints one at random.
     // POL-59: illness in the family record can end the governor too (cause in the notice).
-    internal void Die(SimState s, string cause = "")
+    public void Die(SimState s, string cause = "")
     {
         Line.Add($"{Name} ({1600 + (s.Week + 1) / 52 - Age}–{1600 + (s.Week + 1) / 52})");
         s.Household.Bury(s);
