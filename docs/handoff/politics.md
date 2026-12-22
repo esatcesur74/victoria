@@ -537,3 +537,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Arayüz için: düğme yok; `Dynasty.Of(s)` seçenekleri, `Blocker` engel metnini verir.
 - Testler: DynastyTests (3).
 - Sırada POL-72.
+
+## POL-72 Gizli cemiyetler (2026-12-22)
+- `src/Sim/Politics/SecretSociety.cs`, komut `society` (crush / reconcile / ignore), kart `society:<id>`.
+- Baskı = memnuniyeti 35 altı zümre sayısı + son iki yılda reddedilen özerklik talepleri + valinin kendi baskınları. Baskı 2 ve üstündeyse her 13 haftada %25 ihtimalle en dertli zümre cemiyet kurar. Kurucu zümre −2.
+- Güç her hafta 0,02 × baskı artar; dolunca kargaşa: itibar −3, teftiş riski +%5, güç yarıya iner.
+- İfşa: haftada %1 + evlilik bağlı zümre başına %1. Bas: 300 akçe, kurucu −5 (104 hafta), baskı +1. Uzlaş: 200 akçe, kurucu +4, cemiyet 13 haftada dağılır ve baskı artmadıkça 104 hafta geri gelmez. Göz yum veya yanıtsız: para oynamaz, cemiyet sürer.
+- Kendi zarı var, ana zar akışına dokunmaz. Tarihsel çerçeve (tekke ve yeniçeri-esnaf ağları, Venedik kardeşlikleri, Remonstrant toplantıları, Nuktavîler) belgelendi; sayılar oyun varsayımı.
+- Testler: SecretSocietyTests (4).
+- Sırada POL-73.

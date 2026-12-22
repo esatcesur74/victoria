@@ -42,6 +42,15 @@ public static class Prompts
                 [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
                  One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
         }
+        if (s.Society.Pending(s))
+        {
+            var so = s.Society;
+            var who = Bribery.Name(s, so.Active!.Founder);
+            list.Add(new($"society:{so.Active.Id}", "Gizli cemiyet", $"{who} arasında gizli bir cemiyet örgütleniyor (güç %{so.Active.Strength * 100:0}, baskı {so.Pressure(s)}).", so.Active.AnswerBy,
+                [One($"Bas ({SecretSociety.CrushCost} akçe, {who} −{SecretSociety.CrushAnger}; baskı artar)", new("society", Choice: "crush"), so.Blocker(s, "crush")),
+                 One($"Uzlaş ({SecretSociety.ReconcileCost} akçe, {who} +{SecretSociety.ReconcileOpinion}; cemiyet dağılır)", new("society", Choice: "reconcile"), so.Blocker(s, "reconcile")),
+                 One("Göz yum", new("society", Choice: "ignore"), so.Blocker(s, "ignore"))]));
+        }
         if (s.Bribes.Pending is { } bribe)
         {
             var b = s.Bribes;

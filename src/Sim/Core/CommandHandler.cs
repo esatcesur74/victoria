@@ -141,6 +141,7 @@ public static class CommandHandler
             case "accession": s.Accession.Renew(s, c.Choice); break;
             case "community": s.Communities.Answer(s, c.Choice); break;
             case "dynasty": s.Dynasty.Act(s, c.Target, c.Choice); break;
+            case "society": s.Society.Answer(s, c.Choice); break;
             case "plot": s.Plots.Answer(s, c.Choice); break;
             case "bribe": s.Bribes.Answer(s, c.Choice); break;
             case "family": s.Household.Act(s, c.Target, c.Choice, (long)c.Value); break;
