@@ -56,6 +56,7 @@ public sealed class CityEconomy
 
     public string SupplyRoute { get; set; } = "";
     public double ImportedShare { get; set; }
+    public Sim.Trade.BusinessCycle? Cycle { get; set; }
     public Sim.Trade.FieldRotation? Fields { get; set; }
 
     public bool SupplyInterrupted(SimState s) => SupplyRoute != "" &&
@@ -116,6 +117,7 @@ public sealed class CityEconomy
         SettleTaxes();
         if (s.Features.Politics) PayServices(s);
         RecordWeek(s.Week);
+        Cycle?.Observe(s.Week, Goods[Product]);
         if (CompletionWeek > 0 && s.Week + 1 >= CompletionWeek)
         {
             Expansions++;
@@ -235,6 +237,7 @@ public sealed class CityEconomy
         var weeklyNeed = Residents * NeedPerResident;
         if (weeklyNeed > 0 && finished.Stock > weeklyNeed)
             planned = Math.Clamp(weeklyNeed * 1.25 - (finished.Stock - weeklyNeed) * .5, 0, WorkshopCapacity);
+        if (Cycle != null) planned *= Cycle.ShiftFactor();
         finished.Output = Math.Min(planned, raw.Stock / InputRate);
         raw.Used = finished.Output * InputRate;
         raw.Stock = Math.Max(0, raw.Stock - raw.Used);

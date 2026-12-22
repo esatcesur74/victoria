@@ -439,3 +439,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/FieldRotation.cs src/Sim.Tests/FieldRotationTests.cs src/Sim/Economy/CityEconomy.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~FieldRotationTests|FullyQualifiedName~CityEconomyTests" geçti. 13 haftalık plan yerel arzı etkiler. Nadas ithalatı kesmez. Yalnız tarımsal şehirlerde etkinleştir.
 - Sırada ECO-65.
+
+## ECO-65 · Şehir üretimi ve talebiyle çeyreklik ekonomik döngüler
+
+- src/Sim/Trade/BusinessCycle.cs src/Sim.Tests/BusinessCycleTests.cs src/Sim/Economy/CityEconomy.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~BusinessCycleTests|FullyQualifiedName~CityEconomyTests|FullyQualifiedName~FieldRotationTests" geçti. Üretim ve talep birlikte yüzde 10 eşiğini aşınca vardiya en çok yüzde 5 değişir. Kayıt ortasında sayaçlar korunur.
+- Ortak sürümde yeniden doğrula.
