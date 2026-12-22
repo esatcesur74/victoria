@@ -415,3 +415,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/SilverStandard.cs src/Sim.Tests/SilverStandardTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~SilverStandardTests|FullyQualifiedName~NetworkEconomyTests" geçti. İthalat fiyatı en çok iki katına çıkar. Spot kayıt ve eski sevkiyat değişmez.
 - Sırada ECO-61.
+
+## ECO-61 · Bölgesel uzmanlığı üretim ve usta göçüne bağla
+
+- src/Sim/Trade/CraftQuality.cs src/Sim.Tests/CraftQualityTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~CraftQualityTests|FullyQualifiedName~SilverStandardTests|FullyQualifiedName~SkilledLaborTests" geçti. Yerel girdi ve yeterli usta haftalık kaliteyi yükseltir. İhracat primi en çok yüzde 20.
+- Sırada ECO-62.
