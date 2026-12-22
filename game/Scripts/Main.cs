@@ -412,7 +412,7 @@ public partial class Main : Control
         stalePages.UnionWith(pageScrolls.Keys);
         if(smoke)foreach(var page in pageScrolls.Keys)BuildPage(page);
         else if(openPage!=null&&!weekly)BuildPage(openPage);
-        city.State=state;city.QueueRedraw();
+        city.State=state;city.Sync();   // New works and finished buildings change the scene.
         status.Text=UI.Notices.English(state,state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"");
         RefreshHud();
         if(family.Visible)family.Refresh();

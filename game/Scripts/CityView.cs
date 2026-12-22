@@ -125,7 +125,8 @@ public partial class CityView : Control
 
     public void Sync()
     {
-        var key=string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"));
+        if(SiteOf(State.CityId)!=home)return;   // The scene still belongs to the last game; Enter calls again.
+        var key=(home==CitySite.Izmir?"":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"));
         if(key!=signature)
         {
             businesses?.QueueFree();
