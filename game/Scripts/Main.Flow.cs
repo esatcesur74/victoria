@@ -1,0 +1,161 @@
+using Godot;
+using Sim.Save;
+using Sim.Core;
+using Victoria.UI;
+
+namespace Victoria;
+
+/// Title, character creation, loading and settings screens before and around the game.
+public partial class Main
+{
+    private const string SavePath = "user://izmir-save.json";
+    private CanvasLayer? front;
+    private bool resumeAfterSettings;
+
+    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview");
+
+    private void StartFrontEnd()
+    {
+        if (Godot.FileAccess.FileExists("user://settings.cfg")) Preferences.Apply(GetWindow());
+        Governor.Load();
+        OpenFront();
+        ShowTitle();
+    }
+
+    private void OpenFront()
+    {
+        front ??= new CanvasLayer { Layer = 40 };
+        if (front.GetParent() == null) AddChild(front);
+        city.ProcessMode = ProcessModeEnum.Disabled;
+    }
+
+    private void CloseFront()
+    {
+        if (front == null) return;
+        front.QueueFree();
+        front = null;
+        city.ProcessMode = ProcessModeEnum.Inherit;
+    }
+
+    private void Swap(Control screen)
+    {
+        foreach (var child in front!.GetChildren()) child.QueueFree();
+        front.AddChild(screen);
+    }
+
+    private string? SaveInfo()
+    {
+        var path = ProjectSettings.GlobalizePath(SavePath);
+        if (!System.IO.File.Exists(path)) return null;
+        try
+        {
+            var saved = SaveGame.Read(state.Defs, path);
+            return $"{Ui.Month(saved.WeekOfYear)} {saved.Year} · {Governor.Name} Pasha";
+        }
+        catch { return "Saved city"; }
+    }
+
+    private void ShowTitle()
+    {
+        var title = new TitleScreen { SaveInfo = SaveInfo() };
+        title.Continue = () => ShowLoading(true);
+        title.LoadGame = () => ShowLoading(true);
+        title.NewGame = ShowCharacter;
+        title.Settings = () => ShowSettings(ShowTitle);
+        title.Quit = () => GetTree().Quit();
+        Swap(title);
+    }
+
+    private void ShowCharacter()
+    {
+        var screen = new CharacterScreen { Back = ShowTitle };
+        screen.Begin = () => ShowLoading(false);
+        Swap(screen);
+    }
+
+    private void ShowSettings(Action back) => Swap(new SettingsScreen { Back = back });
+
+    private void ShowLoading(bool load)
+    {
+        if (load) Load();
+        var loading = new LoadingScreen { Year = state.Year };
+        loading.Finished = () =>
+        {
+            CloseFront();
+            if (!load && !Preferences.On("start_paused")) Act(new("pause", Value: 0));
+            Refresh();
+        };
+        Swap(loading);
+    }
+
+    private void OpenSettings()
+    {
+        resumeAfterSettings = !state.Paused;
+        if (resumeAfterSettings) Act(new("pause", Value: 1));
+        OpenFront();
+        ShowSettings(() =>
+        {
+            CloseFront();
+            if (resumeAfterSettings) Act(new("pause", Value: 0));
+        });
+    }
+
+    private void AutosaveIfDue()
+    {
+        if (state.WeekOfYear == 0 && state.Week > 0 && Preferences.On("autosave")) Save();
+    }
+
+    /// --ui-tour=<folder>: visits every screen once and writes a PNG of each, then quits.
+    private async void UiTour(string folder)
+    {
+        System.IO.Directory.CreateDirectory(folder);
+        async Task Shot(string name, int frames = 12)
+        {
+            for (var i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(folder, name + ".png"));
+            GD.Print("UI SHOT " + name);
+        }
+        try
+        {
+            await Shot("1-title");
+            ShowSettings(ShowTitle);
+            await Shot("2-settings");
+            ShowCharacter();
+            await Shot("3-character");
+            var loading = new LoadingScreen { Year = state.Year, Duration = 1e6f };
+            Swap(loading);
+            await Shot("4-loading", 4);
+            loading.SetProgress(.65f);
+            loading.ProcessMode = ProcessModeEnum.Disabled;
+            await Shot("4-loading");
+            ShowLoading(false);
+            for (var i = 0; i < 900 && front != null; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (front != null || city.ProcessMode != ProcessModeEnum.Inherit) throw new InvalidOperationException("Loading screen did not hand over to the game");
+            CommandHandler.Execute(state, new("pause", Value: 0));
+            for (var i = 0; i < 30 && state.PendingEvent == null; i++) runner.Advance(state);
+            state.PendingEvent = null;
+            CommandHandler.Execute(state, new("pause", Value: 1));
+            Refresh();
+            await Shot("5-hud", 60);
+            Open("budget");
+            await Shot("6-drawer");
+            Open(null);
+            state.PendingEvent = "celali_migration";
+            ShowCrisis();
+            await Shot("7-event");
+            state.PendingEvent = "bad_harvest";
+            ShowCrisis();
+            await Shot("7-event-harvest");
+            state.PendingEvent = null;
+            ShowCrisis();
+            ShowMap(true);
+            map.CallDeferred(Control.MethodName._GuiInput, new InputEventMouseMotion { Position = new(700, 470) });
+            await Shot("8-map");
+            map.ShowWorld(true);
+            await Shot("9-world");
+            GetTree().Quit();
+        }
+        catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }
+    }
+}

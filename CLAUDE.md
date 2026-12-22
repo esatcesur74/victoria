@@ -7,3 +7,5 @@
 İlk uygun açık veya kısmi POL görevine devam et. Kabul ölçütleri karşılandığında test sonucunu ve sıradaki işi devir notuna yaz. İlgili değişiklikleri commit edip kendi dalına gönderdikten sonra [pano güncelleme adımını](docs/HANDOFF.md) uygula. Her görev sonunda ortak dosyadaki satırını doğrula. Liste bitene kadar güncellemeyi erteleme.
 
 Tarihsel bilgileri oyun varsayımlarından ayır. Diğer dalın kodunu otomatik birleştirme. Beklenen ekonomi bağlantılarını ve ortak dosya ihtiyaçlarını devir notuna yaz.
+
+Görsel işlerde (arayüz, şehir sahnesi, 3B model, illüstrasyon, web sayfası): Make visuals look better.
