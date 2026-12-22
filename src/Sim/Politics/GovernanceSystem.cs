@@ -34,6 +34,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Intel.Step(s);
         s.Asylum.Step(s);
         s.Vacuum.Step(s);
+        s.Charters.Step(s);
         s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);

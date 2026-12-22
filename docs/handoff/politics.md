@@ -613,3 +613,19 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Tarihsel çerçeve: 1622 kral katli, 1648 ve 1687 tahttan indirmeleri, Babür taht savaşı, Hollanda statthaltersız dönemi. Bir yıllık pencere, görüş ve itibar değerleri oyun varsayımıdır.
 - Testler: VacuumTests (4).
 - Sırada POL-80.
+
+## POL-80 Temsil ve anayasal dönüşüm (2026-12-22)
+- `src/Sim/Politics/Constitution.cs` (`s.Charters`), komut `rights` (`grant:meclis`, `grant:temsil`, `grant:berat:<zümre>`, `revoke:<hak>`).
+- Yönetim ve döneme göre açılan haklar:
+  - Osmanlı: berat (itibar 50) ve 1680'den sonra ayan meclisi (itibar 55).
+  - Venedik: meclis her zaman, üst mecliste temsil 1646'dan sonra (itibar 60).
+  - Hollanda: meclis, temsil ve berat koşulsuz.
+  - Safevî ve Babür: yalnız berat/ferman (itibar 50).
+- Etkiler:
+  - Meclis: bütün zümreler +2.
+  - Berat: sahibi +5, diğerleri −1.
+  - Temsil: tüccar +3, verilirken itibar −2.
+- Geri alma: itibar −2, hak sahipleri −4 (104 hafta).
+- Hükümdar onayına bağlı bir hak, itibar eşiğin 10 altına düşünce merkezce kaldırılır (`Withdrawn`). Bu durumda vali cezası yoktur.
+- Tarihsel çerçeve: berat ve geç 17. yüzyıl ayanları, Venedik tebaa şehri meclisleri ve 1646'dan sonra satılan soyluluk, Hollanda vroedschap ve Eyalet Meclisi'nde şehir oyları, Safevî ve Babür fermanları. Açılış yılları ve etkiler oyun varsayımıdır.
+- Testler: ConstitutionTests (3).
