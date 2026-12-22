@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, fog_disabled, depth_draw_never, depth_test_disabled;
 
-uniform sampler2D scene : hint_screen_texture, filter_linear_mipmap, repeat_disable;
+uniform sampler2D scene : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D depth_map : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float focus_distance;
 uniform float exposure=3.55;

@@ -51,28 +51,46 @@ internal sealed partial class Port
         if(cards.Count>0&&foliage is ShaderMaterial leaves)parent.AddChild(new NearTrees(cards,leaves,leads));
         void Forest(List<(Transform3D Place,Color Look)> plants,string name,bool shadows)
         {
-            if(plants.Count==0)return;
-            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,
-                Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=plants.Count};
-            for(int i=0;i<plants.Count;i++)
+            var card=new QuadMesh{Size=new(2,2)};
+            foreach(var (many,box) in Spread(plants.Select(p=>p.Place).ToList(),card,2*Parcel,true,6))
             {
-                many.SetInstanceTransform(i,plants[i].Place);
-                many.SetInstanceCustomData(i,plants[i].Look);
+                parent.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many.Stand,MaterialOverride=foliage,CustomAabb=box,
+                    CastShadow=shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off});
+                for(int i=0;i<many.From.Count;i++)many.Stand.SetInstanceCustomData(i,plants[many.From[i]].Look);
             }
-            parent.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many,MaterialOverride=foliage,
-                CastShadow=shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off,
-                CustomAabb=new(new(-150,-10,-150),new(300,80,300))});
         }
         if(stones.All(s=>s.Count==0))return;
-        var set=GD.Load<PackedScene>("res://Art/City/rocks.glb").Instantiate();
-        var shapes=set.FindChildren("*","MeshInstance3D",true,false).Cast<MeshInstance3D>().Select(m=>RockMesh(m.Mesh)).ToArray();
-        set.Free();
+        // Stones smaller than a barrel make do with fewer faces.
+        var shapes=Rocks("rocks");
+        var pebbles=Rocks("pebbles");
         for(int k=0;k<stones.Length;k++)
+            foreach(var small in new[]{false,true})
+                foreach(var (many,box) in Spread(stones[k].Where(s=>s.Basis.X.Length()<.42f==small).ToList(),(small?pebbles:shapes)[k%shapes.Length],3*Parcel,false,2))
+                    parent.AddChild(new MultiMeshInstance3D{Name="Rocks"+k,Multimesh=many.Stand,CustomAabb=box,MaterialOverride=land});
+        Mesh[] Rocks(string file)
         {
-            if(stones[k].Count==0)continue;
-            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=shapes[k%shapes.Length],InstanceCount=stones[k].Count};
-            for(int i=0;i<stones[k].Count;i++)many.SetInstanceTransform(i,stones[k][i]);
-            parent.AddChild(new MultiMeshInstance3D{Name="Rocks"+k,Multimesh=many,MaterialOverride=land});
+            var set=GD.Load<PackedScene>($"res://Art/City/{file}.glb").Instantiate();
+            var found=set.FindChildren("*","MeshInstance3D",true,false).Cast<MeshInstance3D>().Select(m=>(Mesh)RockMesh(m.Mesh)).ToArray();
+            set.Free();
+            return found;
+        }
+    }
+
+    private const float Parcel=24;
+    // Sorts copies of one mesh into square tiles, each with the box that holds it, and tells which copy came from where.
+    private static IEnumerable<((MultiMesh Stand,List<int> From) Many,Aabb Box)> Spread(List<Transform3D> places,Mesh shape,float size,bool data,float margin)
+    {
+        foreach(var tile in Enumerable.Range(0,places.Count).GroupBy(i=>((int)Floor(places[i].Origin.X/size),(int)Floor(places[i].Origin.Z/size))))
+        {
+            var from=tile.ToList();
+            var stand=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=data,Mesh=shape,InstanceCount=from.Count};
+            var box=new Aabb(places[from[0]].Origin,Vector3.Zero);
+            for(int i=0;i<from.Count;i++)
+            {
+                stand.SetInstanceTransform(i,places[from[i]]);
+                box=box.Expand(places[from[i]].Origin);
+            }
+            yield return((stand,from),box.Grow(margin));
         }
     }
 

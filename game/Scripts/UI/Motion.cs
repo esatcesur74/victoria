@@ -173,21 +173,38 @@ public partial class Passage : ColorRect
         MouseFilter = MouseFilterEnum.Stop;
     }
 
-    public void Travel(bool outward, Action change)
+    public void Travel(bool outward, Action change) => Travel(outward, () => { change(); return Task.CompletedTask; });
+
+    /// The far view may take a while to build; the passage waits for it.
+    public async void Travel(bool outward, Func<Task> change)
     {
         if (Travelling) return;
-        if (!Motion.On) { change(); return; }
+        if (!Motion.On)
+        {
+            Travelling = true;
+            await Finish(change);
+            Travelling = false;
+            return;
+        }
         Travelling = Visible = true;
         Sound.Play("travel", -4);
         var way = outward ? 1f : -1f;
         Amount(0, way);
         var tween = CreateTween();
         tween.TweenMethod(Callable.From<float>(a => Amount(a, way)), 0f, 1f, .42).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        tween.TweenCallback(Callable.From(change));
+        await ToSignal(tween, Tween.SignalName.Finished);
+        await Finish(change);
         // The first frame of the other view can be slow; hold the sea colour until it is there.
+        tween = CreateTween();
         tween.TweenInterval(.08);
         tween.TweenMethod(Callable.From<float>(a => Amount(a, -way)), 1f, 0f, .55).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         tween.TweenCallback(Callable.From(() => Travelling = Visible = false));
+    }
+
+    private static async Task Finish(Func<Task> change)
+    {
+        try { await change(); }
+        catch (Exception error) { GD.PushError(error.ToString()); }
     }
 
     private void Amount(float value, float way)

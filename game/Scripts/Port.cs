@@ -171,11 +171,11 @@ internal sealed partial class Port
         Izmir();
         Land();
         foreach(float x in new[]{-16f,-4f,4f,12f,20f})Wharf(x,R(5,9));
-        FinishGround(material,water,foliage);
+        Upload(Bake(),material,water,foliage);
         FinishNature(parent,foliage,material);
         FinishLife(parent,72,new(4,4,8),new(34,5,16));
         FinishFolk(parent,material);
-        mesh.Finish(parent,material,"İzmir");
+        CityMesh.Finish(parent,material,"İzmir",mesh.Tiles(Parcel));
     }
 
     public MeshInstance3D? Businesses(Node parent,Material material,Material foliage,SimState state)

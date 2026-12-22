@@ -161,9 +161,10 @@ public partial class CityView : Control
     {
         clock+=(float)delta;
         PassSeasons((float)delta);
-        if(!gallery.Visible)town.Walk((float)delta);
+        if(!gallery.Visible){town.Regard(distance);town.Walk((float)delta);}
         else
         {
+            visited?.Regard(range);
             visited?.Walk((float)delta);
             for(int i=0;i<visitingBoats.Count;i++)
             {

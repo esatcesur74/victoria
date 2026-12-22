@@ -10,6 +10,7 @@ public partial class CityView
     private readonly SubViewport previewWorld = new() {
         OwnWorld3D=true, Msaa3D=Viewport.Msaa.Msaa4X, RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled
     };
+    private readonly SubViewportContainer panel = new() { Stretch=true, MouseFilter=MouseFilterEnum.Stop };
     private readonly Camera3D regionalCamera = new() { Fov=35, Near=.2f, Far=350 };
     private readonly Label placeTitle = new();
     private readonly UI.Passage voyage = new();
@@ -24,10 +25,10 @@ public partial class CityView
     private void InstallGallery()
     {
         AddChild(gallery);
-        var panel=new SubViewportContainer { Stretch=true, MouseFilter=MouseFilterEnum.Stop };
         gallery.AddChild(panel);
-        panel.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         panel.AddChild(previewWorld);
+        GetViewport().SizeChanged+=FitGallery;
+        FitGallery();
         panel.GuiInput+=GalleryInput;
         previewWorld.AddChild(regionalCamera);
         previewWorld.AddChild(new WorldEnvironment { Environment=sky });
@@ -74,7 +75,24 @@ public partial class CityView
     }
 
     // Only the view that can be seen is drawn.
-    private void Rest()=>world.Visible=IsVisibleInTree()&&!gallery.Visible;
+    private void Rest()
+    {
+        bool shown=IsVisibleInTree();
+        world.Visible=shown&&!gallery.Visible;
+        GetViewport().Disable3D=!world.Visible;
+        previewWorld.RenderTargetUpdateMode=shown&&gallery.Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
+        FitGallery();
+    }
+
+    // The interface is laid out in its own units. The other cities are drawn in the pixels of the window, as Izmir is.
+    private void FitGallery()
+    {
+        var window=GetWindow();
+        float unit=1/Mathf.Max(.01f,window.GetFinalTransform().Scale.X);
+        panel.Scale=Vector2.One*unit;
+        panel.Size=window.GetVisibleRect().Size/unit;
+        previewWorld.Msaa3D=window.Msaa3D;
+    }
 
     /// How near the camera is and what lies in front of it.
     public Sound.Scene Listen()
@@ -85,30 +103,40 @@ public partial class CityView
         return new(false,false,night,Mathf.Clamp((160-distance)/105,0,1),Mathf.Clamp(1-(8-focus.Z)/42,.05f,1),Mathf.Clamp(1.2f-new Vector2(focus.X,focus.Z).Length()/48,.1f,1));
     }
 
-    private void ShowRegion(CitySite id)
+    // The view on screen stays as it is until the other city stands complete.
+    private async Task ShowRegion(CitySite id)
     {
         if(viewed==id)return;
-        visitingBoats.Clear();
-        if(model!=null){previewWorld.RemoveChild(model);model.QueueFree();model=null;}
-        viewed=id;
-        gallery.Visible=id!=CitySite.Izmir;
-        Rest();
-        previewWorld.RenderTargetUpdateMode=gallery.Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
-        frostFair=null;
-        if(!gallery.Visible){PassSeasons(0,true);return;}
-        model=new Node3D();
-        previewWorld.AddChild(model);
-        model.AddChild(regionalSun=(DirectionalLight3D)sun.Duplicate());
+        if(id==CitySite.Izmir)
+        {
+            Leave();
+            viewed=id;
+            gallery.Visible=false;
+            Rest();
+            PassSeasons(0,true);
+            return;
+        }
+        var site=new Node3D();
         var ground=(ShaderMaterial)land.Duplicate();
         var water=(ShaderMaterial)sea.Duplicate();
         var leaf=(ShaderMaterial)foliage.Duplicate();
+        var town=new Port();
+        var fleet=new List<Node3D>();
+        await town.BuildRegion(id,site,ground,water,leaf,fleet);
+        Leave();
+        viewed=id;
+        visited=town;
+        model=site;
+        visitingBoats.AddRange(fleet);
         regionalMaterials=[ground,water,leaf];
-        visited=new Port();
-        visited.BuildRegion(id,model,ground,water,leaf,visitingBoats);
-        frostFair=model.GetNodeOrNull<Node3D>("FrostFair");
+        model.AddChild(regionalSun=(DirectionalLight3D)sun.Duplicate());
         model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
+        previewWorld.AddChild(model);
+        frostFair=model.GetNodeOrNull<Node3D>("FrostFair");
         regionalAtmosphere.SetShaderParameter("twilight",night?1f:0f);
+        gallery.Visible=true;
+        Rest();
         PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
@@ -116,6 +144,17 @@ public partial class CityView
         elevation=.65f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         PlaceCamera();
+    }
+
+    private void Leave()
+    {
+        visitingBoats.Clear();
+        visited=null;
+        frostFair=null;
+        if(model==null)return;
+        previewWorld.RemoveChild(model);
+        model.QueueFree();
+        model=null;
     }
 
     private void PlaceCamera()
@@ -133,12 +172,12 @@ public partial class CityView
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))
             {
-                bearing-=m.Relative.X*.005f;
-                elevation=Mathf.Clamp(elevation+m.Relative.Y*.005f,.49f,1.18f);
+                bearing-=m.Relative.X*.005f*panel.Scale.X;
+                elevation=Mathf.Clamp(elevation+m.Relative.Y*.005f*panel.Scale.X,.49f,1.18f);
             }
             if((m.ButtonMask&(MouseButtonMask.Left|MouseButtonMask.Middle))!=0)
             {
-                pivot-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(elevation)).Rotated(Vector3.Up,bearing)*range*.00064f;
+                pivot-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(elevation)).Rotated(Vector3.Up,bearing)*range*.00064f*panel.Scale.X;
                 pivot=pivot.Clamp(new Vector3(-35,1,-25),new Vector3(35,1,18));
             }
         }
@@ -168,6 +207,7 @@ public partial class CityView
             {
                 for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 GetViewport().PushInput(new InputEventKey {Keycode=key,Pressed=true});
+                do await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);while(voyage.Travelling);
                 for(int i=0;i<4;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 if(State.CityId!=original || (key==Key.Escape)==gallery.Visible)
                     throw new InvalidOperationException("Gallery navigation");

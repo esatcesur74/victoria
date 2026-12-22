@@ -13,6 +13,7 @@ internal sealed class CityMesh
     private readonly List<Vector2> uv = [], layers = [];
     private readonly List<Color> colors = [];
     private readonly List<int> indices = [];
+    private readonly Dictionary<(float,float),int> corners = [];
     private Transform3D frame = Transform3D.Identity;
     public Transform3D Frame { get=>frame; set=>frame=value; }
 
@@ -138,21 +139,20 @@ internal sealed class CityMesh
     public void TerrainCell(float x,float z,float step,Func<float,float,float>? sample=null)
     {
         sample ??= Port.Height;
-        int start=positions.Count;
-        void Corner(float u,float v)
+        int Corner(float u,float v)
         {
+            // Neighbouring cells share their corners.
+            if(corners.TryGetValue((u,v),out int known))return known;
             var point=new Vector3(u,sample(u,v),v);
             float dx=sample(u-.25f,v)-sample(u+.25f,v);
             float dz=sample(u,v-.25f)-sample(u,v+.25f);
             var normal=new Vector3(dx,.5f,dz).Normalized();
             Vertex(point,normal,new(u,v),Colors.White,Grass);
+            return corners[(u,v)]=positions.Count-1;
         }
-        Corner(x,z+step);
-        Corner(x+step,z+step);
-        Corner(x+step,z);
-        Corner(x,z);
-        indices.Add(start);indices.Add(start+2);indices.Add(start+1);
-        indices.Add(start);indices.Add(start+3);indices.Add(start+2);
+        int a=Corner(x,z+step),b=Corner(x+step,z+step),c=Corner(x+step,z),d=Corner(x,z);
+        indices.Add(a);indices.Add(c);indices.Add(b);
+        indices.Add(a);indices.Add(d);indices.Add(c);
     }
 
     public void Box(float x,float y,float z,float width,float height,float depth,Color tint,int layer=0)
@@ -231,20 +231,69 @@ internal sealed class CityMesh
         }
     }
 
+    // A small mesh of its own, such as a boat or a figure.
     public MeshInstance3D Finish(Node parent, Material material, string name)
     {
-        var arrays = new Godot.Collections.Array();
-        arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex]=positions.ToArray();
-        arrays[(int)Mesh.ArrayType.Normal]=normals.ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
-        arrays[(int)Mesh.ArrayType.TexUV2]=layers.ToArray();
-        arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();
-        arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();
-        var mesh=new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-        var instance=new MeshInstance3D { Name=name, Mesh=mesh, MaterialOverride=material };
+        var instance=new MeshInstance3D { Name=name, Mesh=Pick(indices).Upload(), MaterialOverride=material };
         parent.AddChild(instance);
         return instance;
+    }
+
+    // A whole city comes in square tiles, so that the renderer can leave out what neither the eye nor the sun sees.
+    public static void Finish(Node parent, Material material, string name, IEnumerable<Part> parts)
+    {
+        MeshInstance3D? root=null;
+        foreach(var part in parts)
+        {
+            var instance=new MeshInstance3D { Mesh=part.Upload(), MaterialOverride=material };
+            if(root==null){root=instance;root.Name=name;parent.AddChild(root);}
+            else root.AddChild(instance);
+        }
+    }
+
+    public Part[] Tiles(float size)
+    {
+        var tiles=new Dictionary<(int,int),List<int>>();
+        for(int i=0;i<indices.Count;i+=3)
+        {
+            var middle=(positions[indices[i]]+positions[indices[i+1]]+positions[indices[i+2]])/3;
+            var key=((int)Floor(middle.X/size),(int)Floor(middle.Z/size));
+            if(!tiles.TryGetValue(key,out var tile))tiles[key]=tile=[];
+            tile.Add(indices[i]);tile.Add(indices[i+1]);tile.Add(indices[i+2]);
+        }
+        return tiles.Values.AsParallel().AsOrdered().Select(Pick).ToArray();
+    }
+
+    // Only the corners in use, numbered in the order they are met, which also suits the vertex cache.
+    private Part Pick(List<int> use)
+    {
+        var place=new Dictionary<int,int>(use.Count);
+        var order=new List<int>(use.Count);
+        var index=new int[use.Count];
+        for(int i=0;i<use.Count;i++)
+        {
+            if(!place.TryGetValue(use[i],out int at)){place[use[i]]=at=order.Count;order.Add(use[i]);}
+            index[i]=at;
+        }
+        T[] Take<T>(List<T> all){var some=new T[order.Count];for(int i=0;i<some.Length;i++)some[i]=all[order[i]];return some;}
+        return new(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),index);
+    }
+
+    public sealed record Part(Vector3[] Positions,Vector3[] Normals,Vector2[] Uv,Vector2[] Layers,Color[] Colors,int[] Index)
+    {
+        public ArrayMesh Upload()
+        {
+            var arrays = new Godot.Collections.Array();
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex]=Positions;
+            arrays[(int)Mesh.ArrayType.Normal]=Normals;
+            arrays[(int)Mesh.ArrayType.TexUV]=Uv;
+            arrays[(int)Mesh.ArrayType.TexUV2]=Layers;
+            arrays[(int)Mesh.ArrayType.Color]=Colors;
+            arrays[(int)Mesh.ArrayType.Index]=Index;
+            var mesh=new ArrayMesh();
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            return mesh;
+        }
     }
 }
