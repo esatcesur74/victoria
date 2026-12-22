@@ -134,6 +134,10 @@ public partial class Main
             await Shot("2-settings");
             ShowCharacter();
             await Shot("3-character");
+            foreach (var (look, dye) in new[] { (9, 1), (3, 2), (6, 5) }) { front!.GetChildren().OfType<CharacterScreen>().First().Preview(look, dye); await Shot("3-character-" + look); }
+            front!.GetChildren().OfType<CharacterScreen>().First().Approach();
+            await Shot("3-character-near");
+            front!.GetChildren().OfType<CharacterScreen>().First().Preview(0, 0);
             var loading = new LoadingScreen { Year = state.Year, Duration = 1e6f };
             Swap(loading);
             await Shot("4-loading", 4);
