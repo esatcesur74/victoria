@@ -465,3 +465,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Gönderen: `meddle out` rakip limana aracı (600 akçe + haftada 30, 26 hafta): 4 haftada bir rakip çekimi −1. Haftalık %1 yakalanma (tercüman ya da kapı kethüdası tutuluysa %0,5): itibar −4, rakip +3, 52 hafta bekleme.
 - Tarihsel aktörler gerçek; kimin ne zaman karıştığı ve bütün sayılar oyun varsayımı. Kendi zarı var.
 - Testler: MeddlingTests (7); tam paket 858/858. INT/UI: `meddle out` için arayüz düğmesi yok; kart metni Türkçe.
+
+## POL-62 Dinî topluluklar ve temsil (2026-12-22)
+- `Communities.cs` (`SimState.Communities`, komut `community` grant/limited/refuse, kart `community:<id>`). 13 haftada bir %12 olasılıkla bir cemaat temsil ya da ticaret (mahalle dışı dükkân/depo) ister; yanıtlanınca 1 yıl sessizlik, 8 hafta yanıtsız kalırsa ret.
+- Cemaatler ve statüleri yönetime göre (`City.Jurisdiction`): Osmanlı Rum/Ermeni/Yahudi tanınan, Frenk müstemin; Venedik Rum ve Ermeni hoşgörülen, Yahudi kısıtlı, Osmanlı tüccarları yabancı; Hollanda Katolik kısıtlı, Sefarad ve Lutherci hoşgörülen; Safevî Culfa Ermenileri tanınan, Yahudi ve Zerdüştî kısıtlı, misyoner yabancı; Babür Banya ve Bohra tanınan, Parsi hoşgörülen, Avrupa fabrikaları yabancı.
+- Hukuk engeli (`Communities.Law`): Osmanlı'da müstemin temsil yalnız konsolosla; Venedik'te Ghetto temsili ve ticareti condotta ile sınırlı; Amsterdam'da Katolik açık ibadet yok; Safevî'de kısıtlı ve yabancı cemaate yalnız sınırlı temsil. Ret her yerde açık.
+- Etki (2 yıl, şehrin zümre rolleriyle): kabul tüccar +3, din zümresi −2 (kısıtlıda −3), ticarette lonca −2 ve 300 akçe harç; sınırlı tüccar +1, kısıtlıda din −1, ticarette 100 harç; ret tüccar −2, din +1. Surat'ta din zümresi yok.
+- Statüler 1600–1650 uygulamasına dayanır (millet başları, ahidname, Scuola dei Greci, Ghetto condotta, Fondaco dei Turchi, Hollanda gizli kiliseleri, Culfa kalantarı, mahajan); ağırlıklar, harç ve olasılıklar oyun varsayımı.
+- Testler: CommunityTests (6), aynı Yahudi ticaret dilekçesi İzmir ve Venedik'te karşılaştırıldı; tam paket 864/864.

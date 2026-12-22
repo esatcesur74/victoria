@@ -61,6 +61,22 @@ public static class Prompts
                  One($"Payını al (+{Meddling.Cut} aile kesesi; rüşvet kaydı olur)", new("meddle", Choice: "cut"), me.Blocker(s, "cut")),
                  One($"Merkeze bildir (itibar +{Meddling.ReportReputation})", new("meddle", Choice: "report"), me.Blocker(s, "report"))]));
         }
+        if (s.Communities.Pending is { } req)
+        {
+            var cm = s.Communities;
+            var com = cm.Get(s, req.Community);
+            string Label(string answer, string title)
+            {
+                var (op, fee) = Communities.Outcome(s, com, req.Kind, answer);
+                var parts = op.Select(x => $"{Bribery.Name(s, x.Key)} {x.Value:+0;−0}").ToList();
+                if (fee > 0) parts.Add($"+{fee} akçe harç");
+                return parts.Count == 0 ? title : $"{title} ({string.Join(", ", parts)})";
+            }
+            list.Add(new($"community:{req.Id}", "Cemaat dilekçesi", $"{com.Name} {Communities.KindText(req.Kind)} istiyor.", req.Deadline,
+                [One(Label("grant", "Kabul et"), new("community", Choice: "grant"), cm.Blocker(s, "grant")),
+                 One(Label("limited", "Sınırlı izin"), new("community", Choice: "limited"), cm.Blocker(s, "limited")),
+                 One(Label("refuse", "Reddet"), new("community", Choice: "refuse"), cm.Blocker(s, "refuse"))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)
