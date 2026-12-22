@@ -45,6 +45,19 @@ public static partial class AffairWords
             .Replace("İzmir", "Izmir").Replace("İstanbul", "Istanbul").Replace("Selanik", "Salonica").Replace("İsfahan", "Isfahan");
     }
 
+    [GeneratedRegex(@"^(\p{L}+) (\d[\d.,]*%?)$")]
+    private static partial Regex Measure();
+    [GeneratedRegex(@"\d{4,}")]
+    private static partial Regex Thousands();
+
+    /// "support 55" is set as an entry of the ledger.
+    public static string Entry(string line) => Measure().Match(line) is { Success: true } m ? $"{char.ToUpperInvariant(m.Groups[1].Value[0])}{m.Groups[1].Value[1..]}: {m.Groups[2].Value}" : line;
+
+    public static string Price(string price) => Thousands().Replace(price, m => long.Parse(m.Value).ToString("N0"));
+
+    /// What this realm can never do is left out, rather than shown as an order that is always refused.
+    public static bool Never(string? blocker) => blocker is "Bu yönetimde böyle bir hak tanınmaz." or "Bu yönetim biçimi seçilemez." or "Bu teklif önerilemez.";
+
     private static string? Known(SimState s, Affair affair, string id)
     {
         if (affair.Id == "mobility") return Classes.GetValueOrDefault(id);

@@ -1,0 +1,631 @@
+using Sim.Core;
+
+namespace Sim.Economy;
+
+// The first-year trial for Izmir (user decision 2026-12-22): scarce opening money and a
+// construction loop the player runs. A shortage names the building that eases it, the building
+// needs workers and inputs, and those open the next shortage. Who pays for a building decides
+// who grows strong in the city, and some decisions cannot be taken back.
+// Off unless Begin runs, so older saves, other cities and the balance bots are unchanged.
+// Every number is a game-balance assumption, not a historical figure.
+public sealed class CityProject
+{
+    public string BuildingId { get; set; } = "";
+    public string DefId { get; set; } = "";
+    public string Funder { get; set; } = "";
+    public int Levels { get; set; }
+    public long Cost { get; set; }
+    public int Started { get; set; }
+    public int Due { get; set; }
+    public bool Done { get; set; }
+    // Weeks of one crew's work still to do. A work waiting in the queue keeps its full amount.
+    public double Left { get; set; }
+    public bool Begun { get; set; }
+    // Started by the merchants on their own because the governor ordered nothing.
+    public bool Private { get; set; }
+}
+
+public sealed class CityClaim
+{
+    public string Funder { get; set; } = "";
+    public int Opens { get; set; }
+    public int Deadline { get; set; }
+    // "", "concede" or "refuse"; set once.
+    public string Answer { get; set; } = "";
+    public int Answered { get; set; }
+}
+
+public sealed record WorkPlan(string DefId, int Levels, long Cost, int Weeks);
+// DefId is the building to order. When the workshop that makes Good is itself starved of
+// material, that is the maker of the material, and Good's own supply waits for it.
+public sealed record Shortage(string Good, double Met, string DefId, string Makes, double Before, double After, string NextGood, double NextMet, double NextAfter);
+// What one more work of a kind does to the good it makes and to the material it needs most.
+public sealed record WorkForecast(string Makes, double Before, double After, string NextGood, double NextMet, double NextAfter);
+public sealed record WorkTask(string Id, string Title, string How, string Why);
+public sealed record QuayPath(string Id, string Title, string Text, (string Route, double Factor)[] Routes, (string Estate, int Opinion)[] Opinion);
+
+public sealed partial class CityWorks
+{
+    public const long OpeningTreasury = 40_000, WorkingCapital = 2_000;
+    public const int OpeningCrews = 2, MostCrews = 6, QueueRoom = 4, ClaimDelay = 26, ClaimWeeks = 8, GrudgeWeeks = 156, RefusalWeeks = 104;
+    public const int QuayOpens = 8, QuayCloses = 52, NeglectOpinion = -6;
+    public const double NeglectReputation = 6, TaskReputation = 2, MerchantSpeed = .75, GuildShare = 1.0 / 3;
+    public const double ShortageLine = .95, SevereLine = .75, WorkshopGap = .1;
+    public const int InfluencePerWork = 200, StagesPerBuilding = 3;
+    // Every work makes the next dearer, and the city's own works cost money to keep each week.
+    public const double SameKindRise = .35, AnyKindRise = .1, WeeklyUpkeep = 30;
+    // Local timber and stone save the crews the haul from the coast. Without them a work takes its
+    // full time; with both at hand it goes up to 40% faster.
+    public const double TimberPerCrew = 8, StonePerCrew = 8, MaterialSpeed = .4;
+    public const long CrewHire = 1_500;
+    public const double CrewWage = 60;
+    public const int PrivateAfter = 26;
+    // The merchants buy Istanbul's yearly grain with this money. Spend it on walls and the ships stay empty.
+    public const long ShippingMoney = 6_000;
+    // Weeks in which a good work pays its price back to the merchants or the vakıf.
+    public const double DearGrain = 1.5, LoomYield = .08;
+    public const int PaybackWeeks = 104;
+    public const double CeilingFactor = 1.25;
+    public const double SettlerWorkerRatio = .8, ShiftCut = .92, ShiftRise = .03, ShortestShift = .3;
+
+    public static readonly string[] Funders = ["city", "merchants", "vakif"];
+
+    // Levels are sized so that one work visibly moves the opening market.
+    private static readonly Dictionary<string, WorkPlan> Plans = new WorkPlan[]
+    {
+        new("water_mill", 3, 6_000, 16), new("bakery", 4, 3_000, 10), new("wheat_farm", 8, 9_000, 12),
+        new("barley_farm", 5, 7_000, 12), new("olive_grove_press", 3, 9_000, 26), new("fishing_boat", 5, 2_500, 8),
+        new("cotton_farm", 3, 3_500, 12), new("cotton_spinner", 2, 4_000, 12), new("weaver", 2, 5_000, 14),
+        new("soapworks", 2, 5_500, 16), new("lumberyard", 2, 2_500, 8), new("quarry", 2, 3_000, 10),
+    }.ToDictionary(p => p.DefId);
+
+    public static readonly QuayPath[] Paths =
+    [
+        new("venice", "Give the quay to Venice", "Venetian ships trade more from this week on. The Dutch will never get a berth here.",
+            [("venice", 1.25), ("amsterdam", .7)], [("frenk_konsolosluklari", 6), ("loncalar", -4)]),
+        new("amsterdam", "Keep the quay for the Dutch", "Nothing changes until the Dutch arrive in 1612, then they trade far more. Venice is offended at once.",
+            [("venice", .85), ("amsterdam", 1.4)], [("tuccarlar", 4), ("frenk_konsolosluklari", -5)]),
+        new("local", "Keep the quay for local owners", "Istanbul trade grows and the guilds are content. Both foreign fleets stay small for good.",
+            [("istanbul", 1.2), ("venice", .8), ("amsterdam", .8)], [("loncalar", 7), ("frenk_konsolosluklari", -6)]),
+    ];
+
+    public static readonly WorkTask[] Tasks =
+    [
+        new("start", "Ease the first shortage", "Open Build, pick the good with the lowest supply and choose who pays.",
+            "Bakers cannot bake more bread than there is flour. Everything else in the city waits on food."),
+        new("finish", "Open the new building", "Close this page and press Space. The builders work as the days pass.",
+            "New workers settle with their families. They produce more, and they also eat."),
+        new("follow", "Follow the chain", "Look at the shortage list again and start a second, different building.",
+            "A larger mill grinds more wheat, so wheat runs short next. Every building moves the shortage somewhere else."),
+        new("quay", "Decide who gets the quay", "Answer the quay card before the end of the year.",
+            "The berth can be given only once. It shapes the city's trade for the whole century."),
+        new("remit", "Pay Istanbul's share", "Keep enough akçe in the treasury for the last week of the year.",
+            "A missed payment costs 15 standing with the Porte. Low standing ends your term."),
+    ];
+
+    public bool Enabled { get; set; }
+    public int Began { get; set; }
+    public List<CityProject> Projects { get; set; } = [];
+    public List<CityClaim> Claims { get; set; } = [];
+    public List<string> TasksDone { get; set; } = [];
+    public HashSet<string> ManualGoods { get; set; } = [];
+    // Share of its full shift a losing workshop still works; absent means a full shift.
+    public Dictionary<string, double> Shifts { get; set; } = [];
+    public int Crews { get; set; } = OpeningCrews;
+    public string Quay { get; set; } = "";
+    public bool GuildShares { get; set; }
+    public bool BreadCeiling { get; set; }
+    public int NeglectUntil { get; set; }
+
+    // ---- start -------------------------------------------------------------------------
+
+    public void Begin(SimState s)
+    {
+        if (Enabled || s.Week != 0 || s.CityId != "izmir_1600" || !s.Features.Storage || !s.Features.Politics || !s.Features.Trade)
+            throw new InvalidOperationException("The construction start is available only for a new Izmir game.");
+        Enabled = true; Began = s.Week;
+        s.Treasury = OpeningTreasury;
+        // The grain in the state granary at the start is the growers' own harvest in custody:
+        // it still feeds the city, but its sale no longer fills the treasury.
+        foreach (var w in s.Warehouses.Where(w => w.OwnerId == "state"))
+            foreach (var (good, quantity) in w.Stock.Where(x => x.Value > 0).ToArray())
+            {
+                var grower = s.Buildings.FirstOrDefault(b => s.Defs.Buildings[b.DefId].HarvestWeeks.Length > 0 &&
+                    b.MethodId.Length > 0 && s.Defs.Methods[b.MethodId].Outputs.ContainsKey(good));
+                if (grower is null || w.ProducerLots.Any(l => l.GoodId == good)) continue;
+                w.ProducerLots.Add(new() { GoodId = good, BuildingId = grower.Id, OwnerId = grower.OwnerId, Quantity = quantity });
+            }
+        // One bolt of cloth sells for 300 akçe, so a loom that turned every bundle of yarn into a
+        // bolt would drown the treasury in gold and end the game's scarcity.
+        s.Modifiers.Add(new() { Id = "loom_yield", Target = "production:cloth", Multiplier = LoomYield, ExpiresWeek = int.MaxValue });
+        s.Applications.Clear();
+        Remember(s);
+        Politics.GovernanceSystem.Checkpoint(s);
+    }
+
+    // ---- building ----------------------------------------------------------------------
+
+    public static WorkPlan? Plan(string def) => Plans.GetValueOrDefault(def);
+    public static IEnumerable<string> Catalogue => Plans.Keys;
+
+    public static string OwnerOf(string funder) => funder switch { "city" => "state", "merchants" => "merchant", _ => "vakif" };
+    public static string EstateOf(string funder) => funder switch { "city" => "loncalar", "merchants" => "tuccarlar", _ => "ulema" };
+
+    public long CostOf(WorkPlan plan) => CostAfter(plan, "");
+    // The price once one more work, of the given kind, has been ordered; "" for the price now.
+    public long CostAfter(WorkPlan plan, string ordered) => (long)Math.Round(plan.Cost * PathCost(plan.DefId) * YearCost *
+        (1 + SameKindRise * (Projects.Count(p => p.DefId == plan.DefId) + (ordered == plan.DefId ? 1 : 0))
+           + AnyKindRise * (Projects.Count + (ordered == "" ? 0 : 1))) / 100) * 100;
+    // Weeks the work takes at the pace of this week, not counting the wait for a crew.
+    public int WeeksFor(WorkPlan plan, string funder) => (int)Math.Ceiling(plan.Weeks / Pace(funder) - 1e-9);
+    private double Pace(string funder) => (1 + MaterialSpeed * MaterialShare) * YearPace / (funder == "merchants" ? MerchantSpeed : 1);
+    // Share of last week's timber and stone the crews found in the city.
+    public double MaterialShare { get; set; }
+    // Until this week a tender keeps the crews in timber and stone.
+    public int SuppliedUntil { get; set; }
+    public IEnumerable<CityProject> Active => Projects.Where(p => !p.Done);
+
+    // Orders are worked in the order they were given, one crew to each.
+    public IEnumerable<CityProject> Working => Active.Take(Crews);
+
+    // A funder first enlarges its own building, up to three stages, then takes new land. Once the
+    // land is gone it builds higher on what it has, and the rising price is the only limit.
+    private Building? Existing(SimState s, string def, string funder)
+    {
+        var own = s.Buildings.Where(b => b.DefId == def && b.OwnerId == OwnerOf(funder) && b.ConstructionWeeks == 0)
+            .OrderBy(b => Projects.Count(p => p.BuildingId == b.Id)).FirstOrDefault();
+        return own is null || Projects.Count(p => p.BuildingId == own.Id) < StagesPerBuilding || FreeSlot(s, def) is null ? own : null;
+    }
+
+    private static Data.SlotDef? FreeSlot(SimState s, string def) => s.Defs.Slots.FirstOrDefault(sl =>
+        s.Defs.Buildings[def].SlotTypes.Contains(sl.Type) && s.Buildings.All(b => b.SlotId != sl.Id) && s.Applications.All(a => a.SlotId != sl.Id));
+
+    public string? Blocker(SimState s, string def, string funder)
+    {
+        if (!Enabled || s.GameOver) return "Construction is not open in this game.";
+        if (Plan(def) is not { } plan || !Funders.Contains(funder)) return "This building cannot be ordered.";
+        if (Active.Count() >= Crews + QueueRoom) return "The crews already have more orders than they can take.";
+        if (Active.Any(p => p.DefId == def)) return "This building is already under construction.";
+        var owner = s.Owners.First(o => o.Id == OwnerOf(funder));
+        var cost = CostOf(plan);
+        if (funder == "city" && s.Treasury < cost) return FormattableString.Invariant($"The treasury needs {cost:N0} akçe.");
+        if (funder == "merchants" && owner.Cash >= cost && owner.Cash < cost + ShippingMoney) return "They need the rest of their money to buy Istanbul's grain.";
+        if (funder != "city" && owner.Cash < cost) return "They do not have the money now.";
+        if (Claims.Any(c => c.Funder == funder && c.Answer == "refuse" && s.Week < c.Answered + RefusalWeeks))
+            return "They will not pay for the city's works while the quarrel lasts.";
+        // A workshop without its material would stand idle: say so before the money is spent.
+        var method = s.Defs.Methods[s.Defs.Buildings[def].ProductionMethods[0]];
+        var market = Market(s);
+        if (method.Inputs.Keys.FirstOrDefault(g => market[g].Sell <= 0 && market[g].PreviousSell <= 0) is { } missing)
+            return $"There is no {s.Defs.Goods[missing].Id.Replace('_', ' ')} in the city for it to work with.";
+        return Existing(s, def, funder) is null && FreeSlot(s, def) is null ? "There is no free land of the right kind." : null;
+    }
+
+    public void Build(SimState s, string def, string funder)
+    {
+        if (Blocker(s, def, funder) is { } reason) throw new InvalidOperationException(reason);
+        var plan = Plan(def)!;
+        var owner = s.Owners.First(o => o.Id == OwnerOf(funder));
+        var cost = CostOf(plan);
+        if (funder == "city") s.AddTreasury(-cost); else owner.Cash -= cost;
+        var due = s.Week + WeeksFor(plan, funder);
+        var target = Existing(s, def, funder);
+        if (target is null)
+        {
+            var id = $"work_{def}_{s.Week}_{Projects.Count}";
+            target = new() { Id = id, DefId = def, OwnerId = owner.Id, SlotId = FreeSlot(s, def)!.Id, Level = 0,
+                MethodId = s.Defs.Buildings[def].ProductionMethods[0], ConstructionWeeks = due - s.Week, Cash = 0 };
+            s.Buildings.Add(target);
+        }
+        Projects.Add(new() { BuildingId = target.Id, DefId = def, Funder = funder, Levels = plan.Levels, Cost = cost, Started = s.Week, Due = due, Left = plan.Weeks });
+        s.Notify(Active.Count() > Crews ? $"Ordered: {Name(def)}. It waits for a free crew." : $"Construction began: {Name(def)}, ready in {due - s.Week} weeks.");
+    }
+
+    public string? CancelBlocker(string def) => Active.FirstOrDefault(p => p.DefId == def) is not { } p ? "This work was not ordered."
+        : p.Begun || Working.Contains(p) ? "The crew is already at work." : null;
+
+    // An order that no crew has touched yet can be taken back with its money.
+    public void Cancel(SimState s, string def)
+    {
+        if (CancelBlocker(def) is { } reason) throw new InvalidOperationException(reason);
+        var p = Active.First(x => x.DefId == def);
+        Projects.Remove(p);
+        if (s.Buildings.FirstOrDefault(b => b.Id == p.BuildingId) is { Level: 0 } empty) s.Buildings.Remove(empty);
+        if (p.Funder == "city") s.AddTreasury(p.Cost); else s.Owners.First(o => o.Id == OwnerOf(p.Funder)).Cash += p.Cost;
+    }
+
+    public string? CrewBlocker(SimState s, int change) => !Enabled || s.GameOver ? "Construction is not open in this game."
+        : change > 0 && Crews >= MostCrews ? "The city has no room for more crews."
+        : change > 0 && s.Treasury < CrewHire ? FormattableString.Invariant($"The treasury needs {CrewHire:N0} akçe.")
+        : change < 0 && Crews <= OpeningCrews + (FreeCrew ? 1 : 0) ? "The city always keeps these crews." : null;
+
+    public void ChangeCrews(SimState s, int change)
+    {
+        if (change is not (1 or -1)) throw new InvalidOperationException("Crews are hired or sent away one at a time.");
+        if (CrewBlocker(s, change) is { } reason) throw new InvalidOperationException(reason);
+        if (change > 0) s.AddTreasury(-CrewHire);
+        Crews += change;
+    }
+
+    // What the crews ask of the market this week. The price of the work already covers it.
+    public void PostMaterials(SimState s)
+    {
+        if (!Enabled) return;
+        var busy = Working.Count();
+        s.Market["timber"].Buy += TimberPerCrew * busy;
+        s.Market["stone"].Buy += StonePerCrew * busy;
+    }
+
+    private void Work(SimState s)
+    {
+        var working = Working.ToArray();
+        MaterialShare = working.Length == 0 ? 0 : s.Week < SuppliedUntil ? 1 : (s.Market["timber"].Fulfillment + s.Market["stone"].Fulfillment) / 2;
+        foreach (var p in working)
+        {
+            p.Begun = true;
+            p.Left -= Pace(p.Funder);
+            if (p.Left <= 1e-9) { Finish(s, p); continue; }
+            p.Due = s.Week + 1 + (int)Math.Ceiling(p.Left / Pace(p.Funder) - 1e-9);
+        }
+        // A new site opens only when its crew is done, however long that takes.
+        foreach (var p in Active)
+            if (s.Buildings.FirstOrDefault(b => b.Id == p.BuildingId) is { Level: 0 } site) site.ConstructionWeeks = Math.Max(2, p.Due - s.Week);
+    }
+
+    // Money does not wait for the governor: after half a year without an order the merchants
+    // build what the city lacks most, and the power that comes with it is theirs.
+    private void PrivateOrder(SimState s)
+    {
+        if ((s.Week + 1) % 13 != 0 || Active.Any() || s.Week - Projects.Select(p => p.Started).DefaultIfEmpty(Began).Max() < PrivateAfter) return;
+        if (Shortages(s).FirstOrDefault(x => x.Met < SevereLine && Blocker(s, x.DefId, "merchants") is null) is not { } worst) return;
+        Build(s, worst.DefId, "merchants");
+        Projects[^1].Private = true;
+        s.Notify($"You ordered nothing for half a year, so the merchants build on their own: {Name(worst.DefId)}.");
+    }
+
+    public static string Name(string def) => def switch
+    {
+        "olive_grove_press" => "olive grove and press", "fishing_boat" => "fishing boats", "soapworks" => "soap works",
+        _ => def.Replace('_', ' ')
+    };
+
+    private void Finish(SimState s, CityProject p)
+    {
+        p.Done = true;
+        if (s.Buildings.FirstOrDefault(b => b.Id == p.BuildingId) is not { } b) return;
+        b.Level += p.Levels; b.ConstructionWeeks = 0;
+        b.Cash = checked(b.Cash + WorkingCapital);
+        // New fields come with their barns, or the granary would overflow at the first harvest.
+        var d = s.Defs.Buildings[p.DefId];
+        if (d.HarvestWeeks.Length > 0 && s.Warehouses.FirstOrDefault(w => w.OwnerId == "state") is { } granary)
+            granary.Capacity += s.Defs.Methods[d.ProductionMethods[0]].Outputs.Values.Sum() * p.Levels * d.HarvestMultiplier;
+        // The town has no idle hands, so the builder settles families from the countryside.
+        foreach (var (job, workers) in s.Defs.Buildings[p.DefId].Workforce)
+        {
+            // Mostly young hands without a household yet, so fewer mouths come with them.
+            var people = (int)Math.Ceiling(workers * p.Levels / SettlerWorkerRatio);
+            var id = $"settled_{job}";
+            var home = s.Pops.FirstOrDefault(x => x.Id == id);
+            if (home is null)
+            {
+                var millet = s.Pops.Where(x => x.Profession == job).OrderByDescending(x => x.Size).FirstOrDefault()?.Millet ?? "muslim";
+                s.Pops.Add(home = new() { Id = id, Profession = job, Millet = millet, WorkerRatio = SettlerWorkerRatio });
+                home.EnsureResidence();
+            }
+            home.Size += people;
+        }
+        if (BringsClaim(Projects.Count(x => x.Done && x.Funder == p.Funder))) Claims.Add(new() { Funder = p.Funder, Opens = s.Week + ClaimDelay, Deadline = s.Week + ClaimDelay + ClaimWeeks });
+        s.Notify($"Construction finished: {Name(p.DefId)}. New families have settled in the city.");
+    }
+
+    // A funder presents its bill after its first and its fourth finished work.
+    public static bool BringsClaim(int finished) => finished is 1 or 4;
+
+    // ---- consequences ------------------------------------------------------------------
+
+    public CityClaim? PendingClaim(SimState s) => Claims.FirstOrDefault(c => c.Answer == "" && s.Week >= c.Opens);
+
+    public string? ClaimBlocker(SimState s, string funder, string answer) =>
+        PendingClaim(s) is not { } c || c.Funder != funder ? "Nobody is waiting for this answer."
+        : answer is not ("concede" or "refuse") ? "Unknown answer." : null;
+
+    public void AnswerClaim(SimState s, string funder, string answer)
+    {
+        if (ClaimBlocker(s, funder, answer) is { } reason) throw new InvalidOperationException(reason);
+        Settle(s, PendingClaim(s)!, answer);
+    }
+
+    private void Settle(SimState s, CityClaim c, string answer)
+    {
+        c.Answer = answer; c.Answered = s.Week;
+        if (answer == "concede")
+            switch (c.Funder)
+            {
+                case "merchants":
+                    // For good: the food works the merchants own never pay the guild levy again.
+                    foreach (var b in s.Buildings.Where(b => b.OwnerId == "merchant" && s.Defs.Buildings[b.DefId].Sector == "food")) b.TaxExemptUntil = int.MaxValue;
+                    break;
+                case "vakif":
+                    BreadCeiling = true;
+                    s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingFactor;
+                    break;
+                default: GuildShares = true; break;
+            }
+    }
+
+    public string? QuayBlocker(SimState s, string path) =>
+        !Enabled || s.GameOver ? "The quay is not on offer." : Quay != "" ? "The quay has already been given. This cannot be undone."
+        : s.Week < Began + QuayOpens || s.Week >= Began + QuayCloses ? "The quay is not on offer now."
+        : Paths.All(p => p.Id != path) ? "Unknown choice." : null;
+
+    public bool QuayPending(SimState s) => QuayBlocker(s, Paths[0].Id) is null;
+
+    public void ChooseQuay(SimState s, string path)
+    {
+        if (QuayBlocker(s, path) is { } reason) throw new InvalidOperationException(reason);
+        Quay = path;
+        var p = Paths.First(x => x.Id == path);
+        foreach (var (route, factor) in p.Routes)
+            s.Modifiers.Add(new() { Id = $"quay_{route}", Target = $"route:{route}", Multiplier = factor, ExpiresWeek = int.MaxValue });
+        s.Notify($"The quay is decided for good: {p.Title}.");
+    }
+
+    // True when the irreversible choice shuts this partner out of every later privilege.
+    public bool Shuts(string partner) => Enabled && Quay != "" && Quay != partner;
+
+    // The strongest funder draws the others together against it.
+    public string Dominant() => Strongest(Projects.Where(p => p.Done).Select(p => p.Funder));
+
+    // True when one more work paid by this funder would turn the others against it.
+    public bool WouldDominate(string funder) => Strongest(Projects.Select(p => p.Funder).Append(funder)) == funder && Strongest(Projects.Select(p => p.Funder)) != funder;
+
+    private static string Strongest(IEnumerable<string> funders)
+    {
+        var done = funders.GroupBy(f => f).Select(g => (g.Key, Count: g.Count())).OrderByDescending(g => g.Count).ToArray();
+        return done.Length > 0 && done[0].Count >= 3 && done[0].Count * 2 > done.Sum(d => d.Count) ? done[0].Key : "";
+    }
+
+    public double Influence(string estate) => !Enabled ? 0 :
+        InfluencePerWork * Projects.Count(p => p.Done && p.Funder != "city" && EstateOf(p.Funder) == estate);
+
+    public double Opinion(int week, string estate)
+    {
+        if (!Enabled) return 0;
+        double value = 0;
+        foreach (var c in Claims)
+        {
+            if (c.Answer == "concede")
+                value += (c.Funder, estate) switch
+                {
+                    ("vakif", "koyluler") => 4, ("vakif", "loncalar") => -4,
+                    _ => EstateOf(c.Funder) == estate ? 6 : 0
+                };
+            else if (c.Answer == "refuse" && EstateOf(c.Funder) == estate && week < c.Answered + GrudgeWeeks) value -= 12;
+        }
+        if (Quay != "" && Quay != "open") value += Paths.First(p => p.Id == Quay).Opinion.Where(o => o.Estate == estate).Sum(o => o.Opinion);
+        value += (Dominant(), estate) switch
+        {
+            ("merchants", "loncalar") or ("vakif", "tuccarlar") => -5,
+            ("merchants", "ulema") or ("vakif", "yeniceri") => -3,
+            ("city", "tuccarlar") => -4,
+            _ => 0
+        };
+        value += YearOpinion(week, estate);
+        if (estate == "koyluler" && week < NeglectUntil) value += NeglectOpinion;
+        return value;
+    }
+
+    // ---- what the player reads ---------------------------------------------------------
+
+    private static double Met(double sell, double buy) => buy <= 0 ? 1 : Math.Clamp(sell / buy, 0, 1);
+
+    private SimState? opening;
+
+    // Nothing has been traded or paid before the first week, so the opening screen would have
+    // nothing to show. A copy of the game plays that one week and is read instead.
+    private SimState View(SimState s)
+    {
+        if (s.Week != Began || s.Market.Values.Any(m => m.Sell > 0)) return s;
+        if (opening is not null) return opening;
+        var copy = System.Text.Json.JsonSerializer.Deserialize<SimState>(System.Text.Json.JsonSerializer.Serialize(s, Data.Definitions.Json), Data.Definitions.Json)!;
+        copy.Defs = s.Defs; copy.Paused = false; copy.PendingEvent = null;
+        new TickRunner().Advance(copy);
+        return opening = copy;
+    }
+
+    private Dictionary<string, MarketGood> Market(SimState s) => View(s).Market;
+
+    // ---- the purse ---------------------------------------------------------------------
+
+    // The tithe comes in once a year, with the harvest. Until then the city lives on what it holds.
+    public static int WeeksToHarvest(SimState s) => (HarvestWeek - s.WeekOfYear + 51) % 52 + 1;
+    public const int HarvestWeek = 26;
+
+    // Wages and upkeep of a plain week, less the taxes that come in every week. Tithe and cizye come once a year.
+    public double WeeklyNeed(SimState s)
+    {
+        var v = View(s);
+        var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue;
+        var taxes = v.TaxIncome.Where(t => t.Key is not ("tithe" or "cizye")).Sum(t => t.Value);
+        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews - taxes);
+    }
+
+    // What the treasury must keep to reach the harvest, with Istanbul's share when that falls due first.
+    public long Reserve(SimState s) => (long)Math.Ceiling(WeeklyNeed(s) * WeeksToHarvest(s) + s.DeferredRemittance +
+        (s.WeekOfYear >= HarvestWeek ? s.TaxableRevenueYear * .1 : 0));
+    public long SafeToSpend(SimState s) => Math.Max(0, s.Treasury - Reserve(s));
+    private int PaidCrews => Crews - OpeningCrews - (FreeCrew ? 1 : 0);
+
+    private static WorkPlan? MakerOf(SimState s, string good) => Plans.Values.FirstOrDefault(p =>
+        s.Defs.Methods[s.Defs.Buildings[p.DefId].ProductionMethods[0]].Outputs.Keys.First() == good);
+
+    // Goods the city buys but cannot get enough of, worst first, with the building that eases
+    // each one and what that building does to its own input. A plain estimate from this week's
+    // market, not a look into the future.
+    public List<Shortage> Shortages(SimState s)
+    {
+        var list = new List<Shortage>();
+        var market = Market(s);
+        // Workshops on short shifts have hands to spare; another one would only join them.
+        bool Idle(string def) => s.Buildings.Any(b => b.DefId == def && Shift(b.Id) < .9);
+        double Supplied(string good) => Met(market[good].Sell, market[good].Buy);
+        foreach (var good in Plans.Values.Select(p => s.Defs.Methods[s.Defs.Buildings[p.DefId].ProductionMethods[0]].Outputs.Keys.First()))
+        {
+            if (market[good].Buy < 1 || market[good].Fulfillment >= ShortageLine) continue;
+            var makes = good;
+            var plan = MakerOf(s, good)!;
+            // Another mill is no help while the mills already standing wait for wheat.
+            // But when the material is far easier to find than the product, there are too few workshops.
+            for (var i = 0; i < 3 && Input(s, market, plan) is { } short_ && Supplied(short_) < (Idle(plan.DefId) ? ShortageLine : Math.Min(ShortageLine, Supplied(makes) + WorkshopGap)) && MakerOf(s, short_) is { } maker; i++)
+                (makes, plan) = (short_, maker);
+            var f = Forecast(s, plan.DefId);
+            list.Add(new(good, market[good].Fulfillment, plan.DefId, makes, f.Before, f.After, f.NextGood, f.NextMet, f.NextAfter));
+        }
+        return [.. list.OrderBy(x => x.Good is "timber" or "stone").ThenBy(x => x.Met).ThenBy(x => x.Good, StringComparer.Ordinal)];
+    }
+
+    public WorkForecast Forecast(SimState s, string def)
+    {
+        var market = Market(s);
+        var plan = Plans[def];
+        var d = s.Defs.Buildings[def];
+        var method = s.Defs.Methods[d.ProductionMethods[0]];
+        var makes = method.Outputs.Keys.First();
+        double nextMet = 1, nextAfter = 1;
+        var input = Input(s, market, plan);
+        if (input is not null)
+        {
+            var im = market[input];
+            nextMet = Met(im.Sell, im.Buy);
+            nextAfter = Met(im.Sell, im.Buy + method.Inputs[input] * plan.Levels);
+        }
+        var tithe = d.HarvestWeeks.Length > 0 ? 1 - s.Compact.Tithe(s) : 1;
+        var m = market[makes];
+        return new(makes, Met(m.Sell, m.Buy), Met(m.Sell + method.Outputs[makes] * s.Multiplier($"production:{makes}") * plan.Levels * nextAfter * tithe, m.Buy), input ?? "", nextMet, nextAfter);
+    }
+
+    // Share of a good's demand that is met; 1 when nobody asks for it.
+    public double Supply(SimState s, string good) => Market(s)[good] is var m && m.Buy < 1 ? 1 : m.Fulfillment;
+
+    // The building that makes a good, or "" when the city cannot order one.
+    public static string BuildingFor(SimState s, string good) => MakerOf(s, good)?.DefId ?? "";
+
+    // People who settle when a work of this kind opens.
+    public static int Settlers(SimState s, string def) =>
+        s.Defs.Buildings[def].Workforce.Values.Sum(w => (int)Math.Ceiling(w * Plans[def].Levels / SettlerWorkerRatio));
+
+    // The scarcest material of a building, or null when it needs none.
+    private static string? Input(SimState s, Dictionary<string, MarketGood> market, WorkPlan plan) => s.Defs.Methods[s.Defs.Buildings[plan.DefId].ProductionMethods[0]].Inputs.Keys
+        .OrderBy(g => Met(market[g].Sell, market[g].Buy)).ThenBy(g => g, StringComparer.Ordinal).FirstOrDefault();
+
+    public double Shift(string building) => Enabled ? Shifts.GetValueOrDefault(building, 1) : 1;
+
+    public WorkTask? CurrentTask => Enabled ? Tasks.FirstOrDefault(t => !TasksDone.Contains(t.Id)) : null;
+
+    private bool Reached(SimState s, string task) => task switch
+    {
+        "start" => Projects.Count > 0,
+        "finish" => Projects.Any(p => p.Done),
+        "follow" => Projects.Select(p => p.DefId).Distinct().Count() > 1,
+        "quay" => Quay is not ("" or "open"),
+        _ => s.Week >= Began + 52 && s.MissedRemittances == 0
+    };
+
+    // ---- the week ----------------------------------------------------------------------
+
+    // Grain leaves the granary evenly until the next harvest, so the player does not have to
+    // reset the same order every week. A manual order takes that good back into hand.
+    public void PlanGranary(SimState s)
+    {
+        if (!Enabled) return;
+        foreach (var w in s.Warehouses.Where(w => w.OwnerId == "state"))
+            foreach (var (good, stock) in w.Stock)
+            {
+                if (ManualGoods.Contains(good)) continue;
+                var harvests = s.Defs.Buildings.Values.Where(d => d.HarvestWeeks.Length > 0 && d.ProductionMethods.Any(m => s.Defs.Methods[m].Outputs.ContainsKey(good)))
+                    .SelectMany(d => d.HarvestWeeks).ToArray();
+                if (harvests.Length == 0) continue;
+                var weeks = harvests.Min(h => (h - s.WeekOfYear + 52) % 52 is var left && left == 0 ? 52 : left);
+                w.SellOrders[good] = stock / weeks;
+            }
+    }
+
+    // What the ships did not carry to Istanbul by New Year, the treasury buys there at a dear
+    // price, if it can. A year's failed quota then costs money the player can see.
+    public long ProvisionCost(SimState s, IEnumerable<KeyValuePair<string, double>> quota, double compliance) =>
+        (long)Math.Ceiling(quota.Sum(q => Math.Max(0, q.Value * compliance - s.Provisioning.GetValueOrDefault(q.Key)) * s.Market[q.Key].Price * DearGrain));
+
+    public void MakeUpProvisions(SimState s, Dictionary<string, double> quota, double compliance)
+    {
+        if (!Enabled || ProvisionCost(s, quota, compliance) is not (> 0 and var cost) || s.Treasury < cost) return;
+        s.AddTreasury(-cost);
+        foreach (var (good, amount) in quota) s.Provisioning[good] = Math.Max(s.Provisioning.GetValueOrDefault(good), amount * compliance);
+        s.Notify(FormattableString.Invariant($"The ships carried too little food to Istanbul. The treasury made up the rest for {cost:N0} akçe."));
+    }
+
+    public void Step(SimState s)
+    {
+        if (!Enabled || s.GameOver) return;
+        Work(s);
+        PrivateOrder(s);
+        StepYears(s);
+
+        // Profit of the city's own works goes to the treasury and counts for Istanbul's tenth.
+        foreach (var b in s.Buildings.Where(b => b.OwnerId == "state" && b.ConstructionWeeks == 0 && !s.Defs.Buildings[b.DefId].PublicWorks && b.Cash > WorkingCapital))
+        {
+            var profit = b.Cash - WorkingCapital;
+            b.Cash -= profit;
+            var guilds = GuildShares ? (long)(profit * GuildShare) : 0;
+            // The guild chest spends its share in the masters' own shops.
+            var shop = guilds == 0 ? null : s.Buildings.FirstOrDefault(x => x.OwnerId != "state" && s.Defs.Buildings[x.DefId].Workforce.ContainsKey("esnaf_ustasi"));
+            if (shop is null) guilds = 0; else shop.Cash = checked(shop.Cash + guilds);
+            s.AddTreasury(profit - guilds);
+            s.TaxableRevenueYear += profit - guilds;
+        }
+
+        // The merchants and the vakıf earn their money back from what they paid for, and can pay again.
+        foreach (var p in Projects.Where(p => p.Done && p.Funder != "city"))
+            if (s.Buildings.FirstOrDefault(b => b.Id == p.BuildingId) is { } b && Math.Min(b.Cash - WorkingCapital / 2, p.Cost / PaybackWeeks) is > 0 and var rent)
+            {
+                b.Cash -= rent;
+                var owner = s.Owners.First(o => o.Id == b.OwnerId);
+                owner.Cash = checked(owner.Cash + rent);
+            }
+
+        // A workshop that runs on debt shortens its shift until it pays its way again.
+        foreach (var b in s.Buildings.Where(b => b.ConstructionWeeks == 0 && !s.Defs.Buildings[b.DefId].PublicWorks && s.Defs.Buildings[b.DefId].HarvestWeeks.Length == 0))
+        {
+            var shift = Shift(b.Id);
+            shift = b.Cash < 0 && b.Profit < 0 ? Math.Max(ShortestShift, shift * ShiftCut) : Math.Min(1, shift + (b.Profit > 0 ? ShiftRise : 0));
+            if (shift < 1) Shifts[b.Id] = shift; else Shifts.Remove(b.Id);
+        }
+        Politics.FiscalObligations.Pay(s, "works_upkeep", WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews);
+
+        foreach (var c in Claims.Where(c => c.Answer == "" && s.Week + 1 >= c.Deadline).ToArray())
+        {
+            // Silence is consent: they take what they asked for.
+            Settle(s, c, "concede");
+            s.Notify("No answer was given, so the claim was taken as granted.");
+        }
+        if (Quay == "" && s.Week + 1 >= Began + QuayCloses)
+        {
+            Quay = "open"; s.Reputation = Math.Max(0, s.Reputation - 3);
+            s.Notify("Nobody was given the quay. Captains quarrel over berths and the chance is gone.");
+        }
+        if (BreadCeiling) s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingFactor;
+
+        if ((s.Week + 1 - Began) % 52 == 0 && Projects.All(p => p.Private || p.Started < s.Week - 51) &&
+            Shortages(s).Any(x => x.Met < SevereLine && x.Good is not ("timber" or "stone") && Funders.Any(f => Blocker(s, x.DefId, f) is null)))
+        {
+            s.Reputation = Math.Max(0, s.Reputation - NeglectReputation);
+            NeglectUntil = s.Week + 1 + 52;
+            s.Notify("A year has passed without a single order while the city went short. The people hold you to account.");
+        }
+        while (CurrentTask is { } task && Reached(s, task.Id))
+        {
+            TasksDone.Add(task.Id);
+            Politics.FiscalObligations.Recover(s, TaskReputation);
+            s.Notify($"Task done: {task.Title}.");
+        }
+    }
+}

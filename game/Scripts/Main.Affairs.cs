@@ -44,7 +44,7 @@ public partial class Main
             }
         });
         var shown = all.Where(a => a.Group == affairGroup).OrderBy(a => a.Deadline == 0 ? int.MaxValue : a.Deadline).ToArray();
-        var brief = shown.Sum(a => a.Actions.Length + 2) <= 14;
+        var brief = shown.Sum(a => a.Actions.Count(x => !AffairWords.Never(x.Blocker)) + 2) <= 14;
         foreach (var affair in shown) ShowAffair(affair, affairsOpen.GetValueOrDefault(affair.Id, brief || affair.Deadline > 0));
     }
 
@@ -54,22 +54,28 @@ public partial class Main
     {
         string Say(string text) => AffairWords.Say(state, affair, text);
         var weeks = affair.Deadline - state.Week;
-        var note = affair.Deadline > 0 ? weeks <= 1 ? "last week" : $"{weeks} weeks left" : open || affair.Actions.Length == 0 ? "" : affair.Actions.Length == 1 ? "1 choice" : $"{affair.Actions.Length} choices";
-        var head = affairsPage.Add(new AffairHead(Say(affair.Title), Say(affair.Summary), note, affair.Deadline > 0 && weeks <= 4, open));
+        var choices = affair.Actions.Count(a => !AffairWords.Never(a.Blocker));
+        var note = affair.Deadline > 0 ? weeks <= 1 ? "last week" : $"{weeks} weeks left" : open || choices == 0 ? "" : choices == 1 ? "1 choice" : $"{choices} choices";
+        var head = affairsPage.Add(new AffairHead(Say(affair.Title), Say(affair.Summary).Split(". ")[0].TrimEnd('.') + ".", note, affair.Deadline > 0 && weeks <= 4, open));
         head.Pressed += () => { affairsOpen[affair.Id] = !open; Sound.Play("slip", -8); Turn(); };
         if (!open) return;
         Line(affairsPage, Say(affair.Summary));
         foreach (var line in affair.Lines)
-            foreach (var part in line.Split(" · ")) Line(affairsPage, Say(part));
-        var reasons = affair.Actions.Select(a => Why(a.Blocker) ?? "").ToArray();
+            foreach (var part in line.Split(" · ")) Line(affairsPage, AffairWords.Entry(Say(part)));
+        var actions = affair.Actions.Where(a => !AffairWords.Never(a.Blocker)).ToArray();
+        var reasons = actions.Select(a => Why(a.Blocker) ?? "").ToArray();
         // When one obstacle stands before every choice it is told once.
         var common = reasons.Length > 1 && reasons[0] != "" && reasons.All(r => r == reasons[0]);
-        if (common) Line(affairsPage, reasons[0], 14, "AI", new Color("d99a7c"));
-        foreach (var (action, reason) in affair.Actions.Zip(reasons).OrderBy(a => a.Second != ""))
+        if (common)
+        {
+            Line(affairsPage, reasons[0], 15, "AI", new Color("d99a7c"));
+            affairsPage.GetChild(-1).SetMeta("set", true); // keeps its own colour when the page is dressed
+        }
+        foreach (var (action, reason) in actions.Zip(reasons).OrderBy(a => a.Second != ""))
         {
             var parts = Say(action.Label).Split(" · ", 2);
             var estate = new[] { action.Command.Target, action.Command.Choice }.SelectMany(t => (t ?? "").Split(':')).FirstOrDefault(state.Defs.Estates.ContainsKey);
-            var row = affairsPage.Add(new OrderRow(action.Command.ToString(), parts[0], parts.Length > 1 ? parts[1] : "", common ? "" : reason, action.Blocker != null,
+            var row = affairsPage.Add(new OrderRow(action.Command.ToString(), parts[0], parts.Length > 1 ? AffairWords.Price(parts[1]) : "", common ? "" : reason, action.Blocker != null,
                 estate == null ? "" : $"Portraits/{Lexicon.Portrait(estate)}.png", CircleMask));
             var command = action.Command;
             row.Pressed += () => Act(command);

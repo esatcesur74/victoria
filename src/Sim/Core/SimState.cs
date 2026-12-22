@@ -155,6 +155,10 @@ public sealed class SimState
     public Integration.BankPanic Panic { get; set; } = new();
     public Integration.WarDebt WarDebt { get; set; } = new();
     public Integration.PublicTender Tenders { get; set; } = new();
+    // Off for older saves and until the construction start is chosen.
+    public Economy.CityWorks Works { get; set; } = new();
+    // Off for older saves, other cities and the balance bots.
+    public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();
     public Politics.ForeignCourts Courts { get; set; } = new();
     public Politics.PrivilegeCrisis Crisis { get; set; } = new();
