@@ -165,7 +165,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-04 | Bitti | Ortak olay ve komut sırası | Çakışan karar, süre sonu ve olayları bir kez uygula. Duraklatma ve yeniden yüklemede sıra aynı kalsın. | f64a1fe7d6c3 | Haftalık duraklatma ve ortada kayıt-yükleme kesintisiz koşuyla aynı; karar bir kez uygulanır. |
 | INT-05 | Bitti | Veri doğrulama | Mal, zümre, ülke, şehir, tarih ve rota referanslarındaki geçersiz girdileri anlaşılır hatalarla reddet. | dfd3f4d67c35 | Definitions.Validate yıl, hukuk, lonca, rota malı/yılı ve gemi referanslarını adlandırarak reddeder. |
 | INT-06 | Bitti | Kayıt geçişleri | Eski ve yeni şehirli kayıtları sürüm ve içerik parmak iziyle doğrula. Eksik alanlar için güvenli varsayılanları sına. | 2880ab6409b9 | Kayıt sürüm 5, eski İzmir kayıtları ve parmak izi korunur; SaveGame.CityOf şehri okur. |
-| INT-07 | Açık | Kayıt güvenilirliği | Yarım yazma, bozuk kayıt, yedek geri dönüşü ve normal/demir mod sınırlarını test et. | — | — |
+| INT-07 | Bitti | Kayıt güvenilirliği | Yarım yazma, bozuk kayıt, yedek geri dönüşü ve normal/demir mod sınırlarını test et. | 19c9fc97602f | Önceki kayıt .bak olarak kalır, bozuk kayıtta ReadOrBackup yedeği yükler (SaveReliabilityTests). |
 | INT-08 | Açık | Deterministik tekrar | Aynı komutlarla hızlar, kesintisiz koşu ve ara kayıttan devamın sonuçlarını karşılaştır. | — | — |
 | INT-09 | Açık | Çok şehirli kampanya | İkinci yönetim ve başlangıç şehriyle uçtan uca koşu yap. İzmir'e özel olayların yanlış kentte çalışmasını engelle. | — | — |
 | INT-10 | Açık | Oynanabilir komut kapsamı | Her yeni kararın oyuncu komutunu, koşulunu, maliyetini ve sonucunu simülasyonla eşleştir. Yalnız işlevsel erişimi doğrula. | — | — |
