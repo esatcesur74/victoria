@@ -469,3 +469,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Tests/RegionalCycleTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~BusinessCycleTests" geçti. 520 haftalık iki ekonomi koşusunda 14 ara kayıtla haftalık göstergeler eşleşti. Siyasi olaylar kapsam dışı.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-65 · Üçüncü dönem ekonomi devir notları ve birleşik test kanıtı
+
+- docs/economy/UCUNCU_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~BusinessCycleTests" geçti. 520 hafta ve 14 ara kayıt eşleşti. cd88d60 ile 6f95ab6 geçici birleşiminde Release 949/949. docs/economy/UCUNCU_DONEM.md bağlantı notları.
+- Ortak sürümde yeniden doğrula.
