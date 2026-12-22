@@ -51,9 +51,9 @@ public class CityWorksTests
     }
 
     [Fact]
-    public void TheStartIsOnlyForANewIzmirGame()
+    public void TheStartIsOnlyForANewGameInOneOfTheFiveCities()
     {
-        Refused(Plain(city: "venice_1600"), new("construction_start"));
+        Refused(Plain(city: "bursa_1600"), new("construction_start"));
         var late = Plain();
         Run(late, 1);
         Refused(late, new("construction_start"));

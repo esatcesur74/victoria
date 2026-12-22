@@ -82,7 +82,7 @@ public sealed partial class CityWorks
     {
         "feed" =>
         [
-            new("The scarcest food, percent supplied", Math.Floor(FoodGoods.Min(g => Supply(s, g)) * 100), 75),
+            new("The scarcest food, percent supplied", Math.Floor(FoodGoods.Where(g => g != "fish" || Style.NoSea == "").Min(g => Supply(s, g)) * 100), 75),
             new("People", s.Population, 3_000), new("Works finished", Projects.Count(p => p.Done), 6),
         ],
         "craft" =>
@@ -112,7 +112,7 @@ public sealed partial class CityWorks
             case "harbour": s.AddTreasury(5_000); break;
             case "century": s.GoalScore += 2_000; break;
         }
-        s.Notify($"Chapter complete: {chapter.Title}.");
+        s.Notify(Say($"Chapter complete: {chapter.Title}."));
     }
 
     public bool PathPending(SimState s) => Enabled && !s.GameOver && ChaptersDone >= 1 && Path == "";
@@ -124,7 +124,7 @@ public sealed partial class CityWorks
         Path = id;
         foreach (var (target, factor) in p.Effects)
             s.Modifiers.Add(new() { Id = $"path_{target}", Target = target, Multiplier = factor, ExpiresWeek = int.MaxValue });
-        s.Notify($"The city has chosen for good: {p.Title}.");
+        s.Notify(Say($"The city has chosen for good: {p.Title}."));
     }
 
     // ---- the yearly account ------------------------------------------------------------
@@ -152,7 +152,7 @@ public sealed partial class CityWorks
         CloseYear(s);
         foreach (var (target, factor) in plan.Effects)
             s.Modifiers.Add(new() { Id = $"year_{target}", Target = target, Multiplier = factor, ExpiresWeek = YearUntil });
-        s.Notify($"The plan of the year: {plan.Title}.");
+        s.Notify(Say($"The plan of the year: {plan.Title}."));
     }
 
     public string YearReport(SimState s)
@@ -171,11 +171,12 @@ public sealed partial class CityWorks
         if ((s.Week + 1 - Began) % 52 == 0)
         {
             YearAsked = s.Week + 1;
+            StepSovereign(s);
             Politics.FiscalObligations.Recover(s, Math.Min(CountedWorks, Projects.Count(p => p.Done && !p.Private) - LastWorks));
             if (IdleLevy(s) is > 0 and var levy)
             {
                 s.AddTreasury(-levy);
-                s.Notify(FormattableString.Invariant($"Istanbul saw idle gold in the treasury and took {levy:N0} akçe."));
+                s.Notify(Say(FormattableString.Invariant($"Istanbul saw idle gold in the treasury and took {levy:N0} akçe.")));
             }
         }
         StepChapters(s);

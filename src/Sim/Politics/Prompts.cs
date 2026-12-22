@@ -36,14 +36,14 @@ public static class Prompts
         // The construction start: the one-time quay decision and the bill a funder presents later.
         var works = s.Works;
         if (works.Enabled && works.QuayPending(s))
-            list.Add(new("works-quay", "Who gets the quay?", "The new quay has room for one privileged fleet. This cannot be undone.", works.Began + Economy.CityWorks.QuayCloses,
-                [.. Economy.CityWorks.Paths.Select(p => One($"{p.Title}. {p.Text}", new("quay", Choice: p.Id), works.QuayBlocker(s, p.Id)))]));
+            list.Add(new("works-quay", works.Say("Who gets the quay?"), works.Say("The new quay has room for one privileged fleet. This cannot be undone."), works.Began + Economy.CityWorks.QuayCloses,
+                [.. works.Paths.Select(p => One($"{p.Title}. {p.Text}", new("quay", Choice: p.Id), works.QuayBlocker(s, p.Id)))]));
         if (works.PathPending(s))
-            list.Add(new("works-path", "What kind of city is Izmir?", "The city can feed itself. Now it needs a trade to live by. This cannot be undone.", s.Week + 52,
-                [.. Economy.CityWorks.CityPaths.Select(p => One($"{p.Title} ({p.Text})", new("city_path", Choice: p.Id), null))]));
+            list.Add(new("works-path", works.Say("What kind of city is Izmir?"), "The city can feed itself. Now it needs a trade to live by. This cannot be undone.", s.Week + 52,
+                [.. Economy.CityWorks.CityPaths.Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("city_path", Choice: p.Id), null))]));
         if (works.YearPending(s))
             list.Add(new($"works-year:{works.YearAsked}", $"The account of {s.StartYear + (works.YearAsked - 1) / 52}", works.YearReport(s), works.YearAsked + Economy.CityWorks.YearWeeks,
-                [.. works.YearOffers(s).Select(p => One($"{p.Title} ({p.Text})", new("year_plan", Choice: p.Id), works.YearBlocker(s, p.Id)))]));
+                [.. works.YearOffers(s).Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("year_plan", Choice: p.Id), works.YearBlocker(s, p.Id)))]));
         if (works.Enabled && works.PendingClaim(s) is { } claim)
         {
             var (title, text, yes, no) = claim.Funder switch
@@ -55,8 +55,8 @@ public static class Prompts
                 _ => ("The guilds protest", "The city's own works take their trade. They want a third of the profit.",
                     "Share it (a third of the profit is theirs for good. Cannot be undone)", "Refuse (the guilds hold a grudge for three years)")
             };
-            list.Add(new($"works-claim:{claim.Funder}:{claim.Opens}", title, text, claim.Deadline,
-                [One(yes, new("works_claim", claim.Funder, Choice: "concede"), null), One(no, new("works_claim", claim.Funder, Choice: "refuse"), null)]));
+            list.Add(new($"works-claim:{claim.Funder}:{claim.Opens}", works.Say(title), works.Say(text), claim.Deadline,
+                [One(works.Say(yes), new("works_claim", claim.Funder, Choice: "concede"), null), One(works.Say(no), new("works_claim", claim.Funder, Choice: "refuse"), null)]));
         }
 
         if (s.Houses.Heirs != "")
