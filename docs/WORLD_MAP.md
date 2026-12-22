@@ -17,6 +17,14 @@
 - Boylam ve enlemden arayüz konumuna: x = 236,863 + 8,15123 × boylam, y = 563,034 − 7,50625 × enlem.
 - İsveç, Sibirya, Kamçatka ve Babür sınırları elle düzeltildi. Ülke sınırları ve ticaret yolları oyun varsayımıdır, belgelenmiş 1600 sınırları değildir.
 
+## İzmir çevresinin haritası
+
+- `game/Scripts/UI/AegeanSheet.cs` sancak haritasını çizer. Kaydırma, yakınlaşma, rota çizgisi, gemi ve deve gibi ortak kısımlar `PaintedSheet.cs` içindedir; dünya haritası da onu kullanır.
+- `tools/maps/bake_aegean.py` gerçek yükseklik ve deniz dibi verisinden (`Aegean.png`) `aegean.jpg` (4000 × 2400), `aegean_realms.png` ve `aegean.json` üretir. Nehirler suyun akış yönünden, yollar kasabalar arasındaki en kolay araziden hesaplanır.
+- Çalıştırma, yaklaşık iki dakika: `blender -b --factory-startup --python tools/maps/bake_aegean.py -- <çıktı klasörü>`. Sona `1` eklenirse 40 saniyede küçük bir deneme çizer.
+- Boylam ve enlemden konuma: x = -4137,642 + 179,8709 × boylam, y = 9276,953 − 229,0776 × enlem. Yeni kasaba `TOWNS`, yeni yol `ROADS` listesine eklenir.
+- Kasabaların yeri gerçek koordinattır. Sancak sınırları (`tools/maps/sanjaks_1600.png`), yollar, ormanlar ve tarlalar oyun varsayımıdır. Bugünkü baraj gölleri ve kıyı dolguları yükseklik verisinden geldiği için haritada görünebilir.
+
 ## Coğrafi veriler
 
 - Relief.jpg — [Natural Earth II, 1:50m](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/), NE2_50M_SR_W, 8192 × 4096, public domain.

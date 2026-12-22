@@ -20,7 +20,7 @@ and `wardrobe_layers.py`. `cap_*.png` are headwear modelled for this project (`t
 motifs drawn by `tools/characters/weaves.py`. Both follow the shapes of the period freely.
 
 ## Maps
-- `Maps/sanjaks.jpg`: rendered from Natural Earth 10m data (public domain) and AWS Terrain Tiles elevation (Mapzen terrarium).
+- `Maps/aegean.jpg`: painted by `tools/maps/bake_aegean.py` from AWS Terrain Tiles elevation (Mapzen terrarium, see docs/WORLD_MAP.md).
 - `Maps/world.jpg`, `Maps/world_realms.png`, `Maps/world_names.json`: painted by `tools/maps/bake_world.py` from `Relief.jpg` (Natural Earth II, public domain) and the earlier political sheet `tools/maps/political_1600.jpg`. That sheet follows aourednik/historical-basemaps `world_1600` (GPL-3.0 data) plus about 60 approximate polities added for the game. Sweden, Siberia, the Kamchatka peninsula and the Mughal provinces were adjusted by hand. These are game assumptions, not exact history. Trade lanes are representative.
 
 ## Fonts (SIL Open Font License 1.1)

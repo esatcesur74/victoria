@@ -5,11 +5,10 @@ namespace Victoria.UI;
 
 /// The Old World in 1600: painted relief, realms that answer the pointer, and the trade lanes of Izmir.
 /// Sheet units are the 1600x960 of the interface; longitude and latitude fall on them as in tools/maps/bake_world.py.
-public partial class WorldSheet : Control
+public partial class WorldSheet : PaintedSheet
 {
     public Sim.Core.SimState State = null!;
-    public const float MaxZoom = 4.2f;
-    public float Zoom { get; private set; } = 1;
+    public override float MaxZoom => 4.2f;
     public string Realm => hovered > 0 && hovered <= names.Count ? names[hovered - 1].Text : "";
 
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
@@ -40,24 +39,15 @@ public partial class WorldSheet : Control
 
     private static readonly Vector2 Home = Place(27.14f, 38.42f);
     private readonly List<Territory> names = [];
-    private readonly ShaderMaterial paint = new();
     private readonly Dictionary<string, Vector2[]> curves = [];
     private Image realms = null!;
-    private TextureRect picture = null!;
-    private Ornament ink = null!, traffic = null!;
-    private Vector2 offset, aimOffset, mouse;
-    private float aim = 1, clock;
     private int hovered;
     private Port? port;
-    private bool dragging;
 
     public static Vector2 Place(float longitude, float latitude) => new(236.863f + 8.15123f * longitude, 563.034f - 7.50625f * latitude);
 
     public override void _Ready()
     {
-        this.FullRect();
-        ClipContents = true;
-        MouseFilter = MouseFilterEnum.Ignore;
         var map = Ui.Tex("Maps/world_realms.png");
         realms = map.GetImage();
         if (realms.IsCompressed()) realms.Decompress();
@@ -66,17 +56,8 @@ public partial class WorldSheet : Control
             float N(string key) => e.GetProperty(key).GetSingle();
             names.Add(new(e.GetProperty("name").GetString()!, new(N("x"), N("y")), N("size"), N("bend"), N("angle"), N("length")));
         }
-        paint.Shader = GD.Load<Shader>("res://Art/UI/Maps/world.gdshader");
-        paint.SetShaderParameter("realms", map);
-        paint.SetShaderParameter("field", map);
+        Lay("world.jpg", map, DrawInk, DrawTraffic);
         paint.SetShaderParameter("home", names.FindIndex(n => n.Text == "OTTOMAN EMPIRE") + 1f);
-        picture = this.Add(new TextureRect { Texture = Ui.Tex("Maps/world.jpg"), Material = paint, MouseFilter = MouseFilterEnum.Ignore,
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
-            TextureFilter = TextureFilterEnum.LinearWithMipmaps });
-        ink = this.Add(new Ornament { Paint = DrawInk });
-        ink.FullRect();
-        traffic = this.Add(new Ornament { Paint = DrawTraffic });
-        traffic.FullRect();
         foreach (var (id, lane) in Lanes)
         {
             var points = new List<Vector2> { Home };
@@ -85,59 +66,14 @@ public partial class WorldSheet : Control
             points.Add(Place(end.Longitude, end.Latitude));
             curves[id] = Smooth(points);
         }
-        VisibilityChanged += () => SetProcess(IsVisibleInTree());
         Apply();
     }
 
-    private static Vector2[] Smooth(List<Vector2> p)
+    protected override Vector2 Center => Home;
+
+    public override void Point(Vector2 at, Vector2 moved)
     {
-        var line = new List<Vector2>();
-        for (var i = 1; i < p.Count; i++)
-        {
-            var n = Math.Max(2, (int)(p[i - 1].DistanceTo(p[i]) / 3));
-            for (var k = 0; k < n; k++)
-                line.Add(p[i - 1].CubicInterpolate(p[i], p[Math.Max(0, i - 2)], p[Math.Min(p.Count - 1, i + 1)], k / (float)n));
-        }
-        line.Add(p[^1]);
-        return [.. line];
-    }
-
-    /// Begins close above Izmir and draws back to the whole sheet.
-    public void Enter()
-    {
-        var near = Motion.On ? 2.6f : 1;
-        Zoom = near;
-        offset = Fit(new Vector2(Ui.W, Ui.H) / 2 - Home * near, near);
-        aim = 1;
-        aimOffset = Vector2.Zero;
-        Apply();
-    }
-
-    private static Vector2 Fit(Vector2 at, float zoom) => at.Clamp(new Vector2(Ui.W, Ui.H) * (1 - zoom), Vector2.Zero);
-
-    /// False once the sheet cannot come any closer.
-    public bool Wheel(Vector2 at, bool inward)
-    {
-        if (inward && aim >= MaxZoom - .01f) return false;
-        var before = (at - aimOffset) / aim;
-        aim = Mathf.Clamp(aim * (inward ? 1.28f : 1 / 1.28f), 1, MaxZoom);
-        aimOffset = Fit(at - before * aim, aim);
-        if (!Motion.On) { Zoom = aim; offset = aimOffset; Apply(); }
-        return true;
-    }
-
-    public bool AtHome(Vector2 at) => at.DistanceTo(Screen(Home)) < 26;
-    public void Drag(bool on) => dragging = on;
-
-    public void Point(Vector2 at, Vector2 moved)
-    {
-        mouse = at;
-        if (dragging)
-        {
-            offset = aimOffset = Fit(offset + moved, Zoom);
-            aim = Zoom;
-            Apply();
-        }
+        Follow(at, moved);
         var p = (at - offset) / Zoom * realms.GetWidth() / Ui.W;
         var under = at.Y is > 62 and < 842 && p.X >= 0 && p.Y >= 0 && p.X < realms.GetWidth() && p.Y < realms.GetHeight()
             ? Mathf.RoundToInt(realms.GetPixel((int)p.X, (int)p.Y).R * 255) : 0;
@@ -148,32 +84,6 @@ public partial class WorldSheet : Control
     }
 
     private bool Shown(Port p) => State.Routes.Any(r => r.Id == p.Id);
-    private Vector2 Screen(Vector2 sheet) => sheet * Zoom + offset;
-
-    public override void _Process(double delta)
-    {
-        clock += (float)delta;
-        if (Zoom != aim || offset != aimOffset)
-        {
-            var t = 1 - Mathf.Exp(-7 * (float)delta);
-            Zoom = Mathf.Lerp(Zoom, aim, t);
-            offset = offset.Lerp(aimOffset, t);
-            if (Mathf.Abs(Zoom - aim) < .0015f && offset.DistanceTo(aimOffset) < .4f) { Zoom = aim; offset = aimOffset; }
-            offset = Fit(offset, Zoom);
-            Apply();
-        }
-        traffic.QueueRedraw();
-    }
-
-    private void Apply()
-    {
-        picture.Position = offset;
-        picture.Size = new Vector2(Ui.W, Ui.H) * Zoom;
-        paint.SetShaderParameter("zoom", Zoom);
-        paint.SetShaderParameter("corner", -offset / Zoom / new Vector2(Ui.W, Ui.H));
-        ink.QueueRedraw();
-        traffic.QueueRedraw();
-    }
 
     private void DrawInk(CanvasItem g)
     {
@@ -202,29 +112,10 @@ public partial class WorldSheet : Control
         Sea(g, "NORTH SEA", new(262, 143), 5.5f, .6f, 1);
         g.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         foreach (var p in Ports) if (Shown(p)) DrawPort(g, p);
-        DrawHome(g);
+        DrawStar(g, Screen(Home));
         DrawTitle(g);
         if (port != null) DrawCard(g, port);
         else if (Realm != "") DrawRealm(g);
-    }
-
-    private static void Dashes(CanvasItem g, Vector2[] line, float width, Color color)
-    {
-        const float on = 9, off = 5.5f;
-        float run = 0;
-        for (var i = 1; i < line.Length; i++)
-        {
-            Vector2 a = line[i - 1], b = line[i];
-            var length = a.DistanceTo(b);
-            for (float t = 0; t < length;)
-            {
-                var phase = (run + t) % (on + off);
-                var step = Math.Min((phase < on ? on : on + off) - phase + .01f, length - t);
-                if (phase < on) g.DrawLine(a.Lerp(b, t / length), a.Lerp(b, (t + step) / length), color, width, true);
-                t += step;
-            }
-            run += length;
-        }
     }
 
     /// Letters follow a shallow arc through the territory.
@@ -249,56 +140,6 @@ public partial class WorldSheet : Control
         if (shown > 0) Letters(g, Ui.Font("AI"), text, Screen(at), angle, 0, 0, (int)size, new Color("e4dcb8", shown), new Color("0c1a20", shown * .5f), gap * Zoom);
     }
 
-    private static void Letters(CanvasItem g, Font font, string text, Vector2 center, float angle, float bend, float span, int size, Color color, Color halo, float gap = 0)
-    {
-        var widths = text.Select(c => font.GetCharSize(c, size).X).ToArray();
-        var solid = widths.Sum();
-        // Wide realms spread their letters, but never so far that the word falls apart.
-        if (span > 0) gap = Mathf.Clamp((span - solid) / Math.Max(1, text.Length - 1), size * .04f, size * .85f);
-        var x = -(solid + gap * (text.Length - 1)) / 2;
-        var turn = new Transform2D(angle, center);
-        var drop = font.GetAscent(size) * .36f;
-        for (var pass = 0; pass < 2; pass++)
-        {
-            var at = x;
-            for (var i = 0; i < text.Length; i++)
-            {
-                var mid = at + widths[i] / 2;
-                g.DrawSetTransformMatrix(turn * new Transform2D(Mathf.Atan(2 * bend * mid), new Vector2(mid, bend * mid * mid)));
-                var pen = new Vector2(-widths[i] / 2, drop);
-                if (pass == 0) g.DrawCharOutline(font, pen, text[i].ToString(), size, Math.Max(2, size / 6), halo);
-                else g.DrawChar(font, pen, text[i].ToString(), size, color);
-                at += widths[i] + gap;
-            }
-        }
-        g.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
-    }
-
-    private static void DrawCompass(CanvasItem g, Vector2 c, float r)
-    {
-        var ivory = new Color("e9dcb4", .85f);
-        var dark = new Color("0f1c22", .8f);
-        g.DrawArc(c, r * .74f, 0, Mathf.Tau, 96, ivory.A(.7f), 1.2f, true);
-        g.DrawArc(c, r * .80f, 0, Mathf.Tau, 96, ivory.A(.35f), 1, true);
-        for (var i = 0; i < 32; i++)
-        {
-            var d = Vector2.FromAngle(i * Mathf.Tau / 32);
-            g.DrawLine(c + d * r * .74f, c + d * r * (i % 4 == 0 ? .84f : .79f), ivory.A(.6f), 1, true);
-        }
-        void Point(float angle, float length, float width, Color a, Color b)
-        {
-            var d = Vector2.FromAngle(angle - Mathf.Pi / 2);
-            var side = d.Orthogonal() * width;
-            var root = d * width;
-            g.DrawColoredPolygon([c, c + root + side, c + d * length], a);
-            g.DrawColoredPolygon([c, c + root - side, c + d * length], b);
-        }
-        for (var i = 0; i < 4; i++) Point(Mathf.Pi / 4 + i * Mathf.Pi / 2, r * .62f, r * .13f, new Color("b8955a", .9f), dark);
-        for (var i = 0; i < 4; i++) Point(i * Mathf.Pi / 2, r, r * .15f, i == 0 ? new Color("a5352c") : ivory, i == 0 ? new Color("5a1a16") : dark);
-        g.DrawCircle(c, r * .07f, Ui.Gold);
-        g.DrawString(Ui.Font("AB"), c + new Vector2(-20, -r - 4), "N", HorizontalAlignment.Center, 40, (int)(r * .36f), ivory);
-    }
-
     private void DrawPort(CanvasItem g, Port p)
     {
         var at = Screen(Place(p.Longitude, p.Latitude));
@@ -312,20 +153,6 @@ public partial class WorldSheet : Control
         var pen = at + new Vector2(p.Shift.X > 0 ? p.Shift.X : p.Shift.X - width, p.Shift.Y + size * .32f);
         g.DrawStringOutline(font, pen, p.Name, HorizontalAlignment.Left, -1, size, 5, new Color("120a05", .85f));
         g.DrawString(font, pen, p.Name, HorizontalAlignment.Left, -1, size, new Color("fbeecb"));
-    }
-
-    private void DrawHome(CanvasItem g)
-    {
-        var at = Screen(Home);
-        for (var i = 3; i > 0; i--) g.DrawCircle(at, 9 + i * 4, new Color("ffd98a", .07f));
-        g.DrawColoredPolygon(Ui.Star(at, 11.5f, 6.4f, 8), new Color("2a0f0b"));
-        g.DrawColoredPolygon(Ui.Star(at, 9.5f, 5.4f, 8), new Color("f0cd80"));
-        g.DrawCircle(at, 2.6f, new Color("7a1f1c"), true, -1, true);
-        var box = new Rect2(at + new Vector2(-76, 7), new(60, 21));
-        g.DrawRect(box.Grow(1), new Color("120a05", .7f));
-        g.DrawRect(box, new Color("6b1d20"));
-        g.DrawRect(box, Ui.Gold, false, 1);
-        g.DrawString(Ui.Font("AB"), box.Position + new Vector2(0, 15.5f), "Izmir", HorizontalAlignment.Center, box.Size.X, 14, new Color("f9ebc9"));
     }
 
     private void DrawTitle(CanvasItem g)
@@ -345,16 +172,6 @@ public partial class WorldSheet : Control
         foreach (var (value, sign) in new[] { (1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I") })
             while (n >= value) { text += sign; n -= value; }
         return text;
-    }
-
-    private Vector2 Card(CanvasItem g, Vector2 size)
-    {
-        var at = (mouse + new Vector2(22, 18)).Clamp(new(10, 74), new Vector2(Ui.W - 70, 836) - size);
-        g.DrawRect(new Rect2(at + new Vector2(3, 4), size), new Color(0, 0, 0, .35f));
-        g.DrawRect(new Rect2(at, size), new Color("17120e", .95f));
-        g.DrawRect(new Rect2(at, size), Ui.Gold.A(.6f), false, 1);
-        g.DrawRect(new Rect2(at + new Vector2(4, 4), size - new Vector2(8, 8)), Ui.Gold.A(.18f), false, 1);
-        return at;
     }
 
     private void DrawRealm(CanvasItem g)
@@ -417,29 +234,4 @@ public partial class WorldSheet : Control
         g.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
     }
 
-    private static void DrawShip(CanvasItem g)
-    {
-        Color hull = new("3a2214"), sail = new("f6ead0"), shade = new("cdb98c"), line = new("1b0f07");
-        g.DrawColoredPolygon([new(-10, -1), new(-8, 4), new(7, 4), new(11, -2), new(6, 0), new(-6, 0)], line);
-        g.DrawColoredPolygon([new(-9, 0), new(-7.4f, 3.2f), new(6.6f, 3.2f), new(9.6f, -.8f), new(6, .8f), new(-6, .8f)], hull);
-        g.DrawLine(new(-4.5f, 0), new(-4.5f, -12), line, 1, true);
-        g.DrawLine(new(2.5f, 0), new(2.5f, -14), line, 1, true);
-        g.DrawColoredPolygon([new(-8, -11), new(-2, -11), new(-.6f, -6.4f), new(-1.8f, -2), new(-8, -2), new(-6.8f, -6.4f)], sail);
-        g.DrawColoredPolygon([new(-1, -13), new(5.4f, -13), new(7.4f, -7.4f), new(5.8f, -2), new(-1, -2), new(.4f, -7.4f)], sail);
-        g.DrawColoredPolygon([new(-1, -4), new(6.5f, -4), new(5.8f, -2), new(-1, -2)], shade);
-        g.DrawColoredPolygon([new(2.5f, -16), new(-2, -15), new(2.5f, -14)], new Color("a5352c"));
-    }
-
-    private static void DrawCamel(CanvasItem g)
-    {
-        Color coat = new("a87a48"), line = new("1b0f07"), load = new("a5352c");
-        foreach (var (grow, color) in new[] { (1.1f, line), (0f, coat) })
-        {
-            foreach (var x in new[] { -4.6f, -3f, 2.4f, 4f }) g.DrawLine(new(x, -3), new(x, 4 + grow * .4f), color, 1.2f + grow, true);
-            g.DrawColoredPolygon([new(-6 - grow, -6), new(-3, -7 - grow), new(0, -10 - grow), new(3, -7 - grow), new(5.6f + grow, -6), new(5 + grow, -2 + grow), new(-5.4f - grow, -2 + grow)], color);
-            g.DrawLine(new(5, -4.6f), new(8.6f, -10), color, 1.7f + grow, true);
-            g.DrawLine(new(8.4f, -10.4f), new(11.4f, -9.8f), color, 1.9f + grow, true);
-        }
-        g.DrawColoredPolygon([new(-2.2f, -7.8f), new(0, -10), new(2.2f, -7.8f), new(1.7f, -4.6f), new(-1.7f, -4.6f)], load);
-    }
 }
