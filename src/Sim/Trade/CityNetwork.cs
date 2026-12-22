@@ -97,6 +97,17 @@ public sealed partial class CityNetwork
     public void Supply(SimState s)
     {
         Maintain(s);
+        // Settle contractual obligations before discretionary purchases.
+        ReviewQuality(s);
+        ClearForwards(s);
+        if (s.Features.Trade && !s.GameOver)
+        {
+            foreach (var bank in PrivateBanks.Values.OrderBy(b => b.Founder, StringComparer.Ordinal))
+                bank.CollectLoan(s);
+            foreach (var bank in PrivateBanks.Values) bank.PayYield(s);
+        }
+        CollectRent(s);
+        BuyLuxuries(s);
         if (Rivals.Count > 0) SendPrices(s);
         ReviewRivals(s);
         if (Orders.Count == 0) return;
@@ -226,7 +237,10 @@ public sealed partial class CityNetwork
         var capacity = (city.RoadOpen() ? 30 : 20) + (s.Compact.Built.Contains("caravan") ? 5 : 0);
         if (city.RoadOpen() && Roads.TryGetValue(id,out var road)) capacity = road.Capacity(capacity);
         if (Port != null) capacity = Math.Min(capacity,Port.Capacity(35));
-        var lot = Math.Min(capacity, Math.Floor(available / stock.Price));
+        var unitPrice = stock.Price;
+        if (toIzmir && Specialties.TryGetValue(id, out var craft)) unitPrice *= 1 + craft.Grade / 100d;
+        if (toIzmir && ImportStandards.TryGetValue(id, out var coin)) unitPrice *= coin.Premium();
+        var lot = Math.Min(capacity, Math.Floor(available / unitPrice));
         var arrival = s.Week + (id == "bursa" ? 2 : 3) - (city.RoadOpen() ? 1 : 0);
         if (!toIzmir)
         {
@@ -242,7 +256,7 @@ public sealed partial class CityNetwork
         var space = DepotSpace(s, depot);
         var units = (int)Math.Floor(Math.Min(lot, Math.Min(stock.Stock, space)));
         if (units < 1) return null;
-        var price = (long)Math.Ceiling(units * stock.Price);
+        var price = (long)Math.Ceiling(units * unitPrice);
         return new(id, good, units, price, arrival, true);
     }
 

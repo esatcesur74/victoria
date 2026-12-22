@@ -82,7 +82,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-54 | Dalda | Usta göçü | ECO-13 ve 14 sonrası eğitimli işçinin ücret ve konuta göre yer değiştirmesini ölç. İki şehirde kişi ve beceri toplamını koru. | 4624e82be8d2 | Göç daveti usta sayısını koruyor. Release 490/490. Ortak dal 6ecc1f5 geçici kopyasında 38/38. ECO-44–55 entegrasyonu Claude sorumluluğunda. |
 | ECO-55 | Dalda | Ticaret merkezi rekabeti | ECO-30 ve 53 sonrası tüccarların süre, ücret ve güvenilirliğe göre liman seçimini sına. Tek sevkiyat iki limana gelir yazmasın. | bd5bbecb578a | Liman geliri tekilleşti. Release 489/489, ortak kopyada 37/37. docs/economy/IKINCI_DONEM.md bağlantı notları. |
 | ECO-56 | Dalda | Arazi ve kira | Konut baskısı ve liman erişimini arsa değerine bağla. Kiracı bütçesini ve kira tahsilatını haftalık doğrula. | 0f7a81dbf789 | Kira haftalık ağ adımında tahsil edilir. Ödenmeyen bakiye devreder, kefalet korunur. |
-| ECO-57 | Dalda | Özel banka rekabeti | Yerel finans yetkisi ve sermaye ile banka kur. Rakip faiz ve rezerv riskinin mevduat tercihine etkisini sına. | 3fe9ddb5acb6 | Yıllık oran haftalık paylara ayrılır. Getiri banka özkaynağı ve likidite ile sınırlı. Çekim kuyruğunda durur. |
+| ECO-57 | Dalda | Özel banka rekabeti | Yerel finans yetkisi ve sermaye ile banka kur. Rakip faiz ve rezerv riskinin mevduat tercihine etkisini sına. | 23a490c2998c | Yerel ruhsat ve kriz limiti, 26 haftalık kredi ve gerçekleşen getiri. Ortak 77805da ile geçici birleşimde Release 954/954. Oyuncu komutu entegrasyonda. |
 | ECO-58 | Dalda | Emtia ve vadeli satış | Pazar erişimi ve teminatla vadeli mal satışı yap. Teslim ve temerrütte çift tahsilatı önle. | 6aab84beba47 | Vadede özel stok teslim edilir. Teslim edilemezse alıcı bedel ve teminat alır. |
 | ECO-59 | Dalda | Ticaret şirketleri ve paylar | Ortak sermaye ile şirket kur. Pay devri ve kâr dağıtımında toplam pay ve parayı koru. | d94b6616d2b2 | Ortaklık payları satışta el değiştirir, dağıtım sermayeyi korur. Kesirler şirkette kalır. |
 | ECO-60 | Dalda | Sikke kırpılması ve maden kıtlığı | Ayar kaybı ile gümüş arzını ithalat maliyetine yansıt. Normalleşmeyi ve sınırları sına. | 4aea0fd729c3 | İthalat fiyatı en çok iki katına çıkar. Spot kayıt ve eski sevkiyat değişmez. |
@@ -166,16 +166,16 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-68 | Bitti | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | cf00b80a3acd | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 | POL-69 | Bitti | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | ff94d0ebdba4 | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 | POL-70 | Bitti | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | 2d03470f8041 | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
-| POL-71 | Açık | Hanedan ittifakları | POL-59 yerel aile bağlarından ayrı olarak dış evlilik anlaşması, veraset ve ittifakın sona ermesini yetkiye bağla. | — | — |
-| POL-72 | Açık | Gizli cemiyetler | Yerel baskı, örgütlenme ve ifşa riskini ilişkilendir. Uzlaşma sonrası dağılmayı sına. | — | — |
-| POL-73 | Açık | Hukuk reformu ve mahkemeler | Yetkili mahkeme, reform ve temyiz sonucu mülkiyet kararını tek kez uygula. | — | — |
-| POL-74 | Açık | Dinî mülkler ve eğitim | Vakıf veya yerel eşdeğerinin mülk gelirinden eğitim erişimi sağla. Geliri iki kez sayma. | — | — |
-| POL-75 | Açık | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | — | — |
-| POL-76 | Açık | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | — | — |
-| POL-77 | Açık | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | — | — |
-| POL-78 | Açık | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | — | — |
-| POL-79 | Açık | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | — | — |
-| POL-80 | Açık | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | — | — |
+| POL-71 | Dalda | Hanedan ittifakları | POL-59 yerel aile bağlarından ayrı olarak dış evlilik anlaşması, veraset ve ittifakın sona ermesini yetkiye bağla. | 2065bb9e8d09 | 2065bb9 Dynasty.cs; izin yönetime göre, veraset, bitiş; DynastyTests 3/3 |
+| POL-72 | Dalda | Gizli cemiyetler | Yerel baskı, örgütlenme ve ifşa riskini ilişkilendir. Uzlaşma sonrası dağılmayı sına. | ad08d55a0c7d | ad08d55 SecretSociety.cs; baskı, ifşa, bas/uzlaş/göz yum, uzlaşınca dağılma; SecretSocietyTests 4/4 |
+| POL-73 | Dalda | Hukuk reformu ve mahkemeler | Yetkili mahkeme, reform ve temyiz sonucu mülkiyet kararını tek kez uygula. | 0cb42a8bf5df | 0cb42a8 LawCourts.cs; yetkili mahkeme, temyiz, tapu reformu, tek hüküm; LawCourtTests 4/4 |
+| POL-74 | Dalda | Dinî mülkler ve eğitim | Vakıf veya yerel eşdeğerinin mülk gelirinden eğitim erişimi sağla. Geliri iki kez sayma. | 73d0ce68bbe1 | 73d0ce6 Endowments.cs; vakıf kasasından okul, gelir bir kez, yıllık gider tek; EndowmentTests 3/3 |
+| POL-75 | Dalda | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | 832b314ac208 | 832b314 CityLeague.cs; Hollanda/Venedik yetkili, aidat, borçlu ayrılma; CityLeagueTests 3/3 |
+| POL-76 | Dalda | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | 17c615d151f2 | 17c615d ForeignQuarters.cs; yargı/ticaret imtiyazı antlaşmaya bağlı, düşme ve iptal; ForeignQuarterTests 3/3 |
+| POL-77 | Dalda | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | fb063945f17e | fb06394 CounterIntel.cs; sızıntı, soruşturma, doğru/yanlış suçlama bedeli; CounterIntelTests 3/3 |
+| POL-78 | Dalda | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | 61bf63b1be0b | 61bf63b Asylum.cs; kabul/iade/ret, sonradan iade talebi, kişiler tek sayılır; AsylumTests 4/4 |
+| POL-79 | Dalda | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | 6aa337550b54 | 6aa3375 Vacuum.cs; geçici yetki, merkez payı emanette, dönüşte tek ödeme; VacuumTests 4/4 |
+| POL-80 | Dalda | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | b855301cf055 | b855301 Constitution.cs; meclis/berat/temsil yönetim ve döneme göre, geri alma, onay düşmesi; ConstitutionTests 3/3; paket 961/961 |
 
 ## Ortak altyapı ve entegrasyon
 

@@ -25,6 +25,17 @@ public sealed class GovernanceSystem : ISimSystem
         s.Panic.Step(s);
         s.Offices.Step(s);
         s.Interests.Step(s);
+        s.Dynasty.Step(s);
+        s.Society.Step(s);
+        s.Law.Step(s);
+        s.Schools.Step(s);
+        s.League.Step(s);
+        s.Quarters.Step(s);
+        s.Intel.Step(s);
+        s.Asylum.Step(s);
+        s.Vacuum.Step(s);
+        s.Charters.Step(s);
+        s.Mobility.Step(s);
         s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);
