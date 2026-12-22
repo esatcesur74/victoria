@@ -20,6 +20,26 @@ public sealed partial class CityNetwork
             Banks.Values.Where(b => b.Saver == house).Sum(b => (decimal)b.Deposits) +
             Notes.Values.Where(n => n.Holder == house).Sum(n => (decimal)n.Principal + n.Arrears);
         var debt = Banks.Values.Where(b => b.Debtor == house).Sum(b => b.Advances);
+        foreach (var bank in PrivateBanks.Values)
+        {
+            var book = bank.Book;
+            if (bank.Founder == house) assets += (decimal)book.Reserve + book.Advances - book.Deposits;
+            if (book.Saver == house) assets += book.Deposits;
+            if (book.Debtor == house) debt = checked(debt + book.Advances);
+        }
+        foreach (var company in Companies.Values)
+            if (company.Shares.TryGetValue(house, out var units))
+                assets += units + (decimal)(company.Cash - company.Capital) * ((decimal)units / company.Capital);
+        foreach (var lease in Leases.Values)
+        {
+            if (lease.Landlord == house) assets += lease.Arrears;
+            if (lease.Tenant == house) debt = checked(debt + lease.Arrears);
+        }
+        foreach (var f in Forwards.Values.Where(f => f.Delivered == null))
+        {
+            if (f.Buyer == house) assets += f.Total;
+            if (f.Seller == house) assets += f.Bond;
+        }
         var shares = new List<Inheritance>();
         foreach (var heir in heirs.Order(StringComparer.Ordinal))
         {

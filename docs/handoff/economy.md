@@ -451,3 +451,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/CityNetwork.cs src/Sim.Tests/LuxuryBasketTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~LuxuryBasketTests|FullyQualifiedName~ForwardSaleTests|FullyQualifiedName~UrbanLeaseTests" geçti. Aynı haftada önce vadeli satış ve kira, ardından lüks tüketim. Kayıt dönüşünde bakiye doğrulandı.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-48 · Kuşak devrinde özel hesap, şirket payı ve sözleşme haklarını koru
+
+- src/Sim/Trade/HouseSuccession.cs src/Sim.Tests/HouseSuccessionTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~TradingCompanyTests|FullyQualifiedName~PrivateBankTests|FullyQualifiedName~UrbanLeaseTests|FullyQualifiedName~ForwardSaleTests" geçti. Özel banka özkaynağı, mevduat, şirket payları, vadeli emanet, kira alacağı ve borcu mirasta bir kez sayılır. INT-38 için hazır.
+- Ortak sürümde yeniden doğrula.
