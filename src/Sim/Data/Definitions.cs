@@ -109,6 +109,9 @@ public sealed class CityDef
     public long AnnualRemittance { get; set; } = 500;
     public string Background { get; set; } = "";
     public string Jurisdiction { get; set; } = "ottoman";
+    // INT-02/26: the route id that stands for this city's own market (e.g. "venice" for a
+    // Venetian start). Empty for İzmir, whose market is not a route. A city never trades with itself.
+    public string Market { get; set; } = "";
     public double AnnualInflation { get; set; } = .015;
     public List<Core.Pop> Pops { get; set; } = [];
     public List<Core.Building> Buildings { get; set; } = [];
@@ -160,7 +163,8 @@ public sealed class Definitions
             Methods = Index(Read<List<MethodDef>>(root, "production_methods.json"), x => x.Id),
             Professions = Index(Read<List<ProfessionDef>>(root, "professions.json"), x => x.Id),
             Millets = Index(Read<List<MilletDef>>(root, "millets.json"), x => x.Id),
-            Estates = Index(Read<List<EstateDef>>(root, "zumre.json"), x => x.Id),
+            // INT-02: a start may bring its own estates; otherwise the shared Ottoman list.
+            Estates = Index(Read<List<EstateDef>>(root, File.Exists(Path.Combine(root, "cities", city, "zumre.json")) ? $"cities/{city}/zumre.json" : "zumre.json"), x => x.Id),
             Needs = Read<List<NeedDef>>(root, "needs.json"),
             City = Read<CityDef>(root, $"cities/{city}/city.json"),
             Slots = Read<List<SlotDef>>(root, $"cities/{city}/slots.json")
@@ -235,6 +239,7 @@ public sealed class Definitions
             foreach (var point in n.PerCapitaWeeklyByWealth)
             { Require(point.Length == 2 && point[0] > last && point[1] >= 0, $"Invalid need table: {n.Id}"); last = point[0]; }
         }
+        Require(City.Market.Length == 0 || City.Routes.All(r => r.Id != City.Market), $"City {City.Id} has a route to its own market: {City.Market}");
         foreach (var route in City.Routes)
             Require(ownerIds.Contains(route.OwnerId) && Millets.ContainsKey(route.Millet) && route.Prices.All(p => Goods.ContainsKey(p.Key) && p.Value > 0) && route.Capacity >= 0, $"Invalid route: {route.Id}");
         foreach (var w in City.Warehouses)
