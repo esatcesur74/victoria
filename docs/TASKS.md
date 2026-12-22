@@ -170,7 +170,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-72 | Dalda | Gizli cemiyetler | Yerel baskı, örgütlenme ve ifşa riskini ilişkilendir. Uzlaşma sonrası dağılmayı sına. | ad08d55a0c7d | ad08d55 SecretSociety.cs; baskı, ifşa, bas/uzlaş/göz yum, uzlaşınca dağılma; SecretSocietyTests 4/4 |
 | POL-73 | Dalda | Hukuk reformu ve mahkemeler | Yetkili mahkeme, reform ve temyiz sonucu mülkiyet kararını tek kez uygula. | 0cb42a8bf5df | 0cb42a8 LawCourts.cs; yetkili mahkeme, temyiz, tapu reformu, tek hüküm; LawCourtTests 4/4 |
 | POL-74 | Dalda | Dinî mülkler ve eğitim | Vakıf veya yerel eşdeğerinin mülk gelirinden eğitim erişimi sağla. Geliri iki kez sayma. | 73d0ce68bbe1 | 73d0ce6 Endowments.cs; vakıf kasasından okul, gelir bir kez, yıllık gider tek; EndowmentTests 3/3 |
-| POL-75 | Açık | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | — | — |
+| POL-75 | Dalda | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | 832b314ac208 | 832b314 CityLeague.cs; Hollanda/Venedik yetkili, aidat, borçlu ayrılma; CityLeagueTests 3/3 |
 | POL-76 | Açık | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | — | — |
 | POL-77 | Açık | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | — | — |
 | POL-78 | Açık | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | — | — |
