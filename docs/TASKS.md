@@ -170,7 +170,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-09 | Bitti | Çok şehirli kampanya | İkinci yönetim ve başlangıç şehriyle uçtan uca koşu yap. İzmir'e özel olayların yanlış kentte çalışmasını engelle. | cff9a88631d7 | Sekiz başlangıç kendi şehir verisi, zümresi ve olaylarıyla açılır (StartCityTests). |
 | INT-10 | Bitti | Oynanabilir komut kapsamı | Her yeni kararın oyuncu komutunu, koşulunu, maliyetini ve sonucunu simülasyonla eşleştir. Yalnız işlevsel erişimi doğrula. | d8e025bb1eff | Prompts her siyasi kararı komut ve engeliyle verir; 100 yıllık PromptTests. |
 | INT-11 | Bitti | Hedefler ve puanlama | Ticaret, mali dayanıklılık ve siyasi güven yollarını karşılaştır. Ödülleri tek sefer ver. | 288167ae89c3 | Hedef ödülü bir kez verilir (AGoalPaysOnce). |
-| INT-12 | Açık | Dönem sonu | Azil, normal bitiş, serbest oyun ve kayıt devamında süreli anlaşmaların ve borçların sonucunu sınayıp raporla. | — | — |
+| INT-12 | Bitti | Dönem sonu | Azil, normal bitiş, serbest oyun ve kayıt devamında süreli anlaşmaların ve borçların sonucunu sınayıp raporla. | 2b2e7feb64a6 | Dönem sonu ve azilde borç ve kredi silinmez; serbest oyunda kredi süresini doldurur. |
 | INT-13 | Açık | Performans | Şehir ve nüfus sayısını artırarak haftalık işlem süresi, bellek ve kayıt boyutunu ölç. Eski ölçümle kıyasla. | — | — |
 | INT-14 | Açık | Uzun koşu testleri | Ekonomi ve siyaset bir aradayken regional ile finance için en az 20 ortak tohum kullan. Teknik arızayı oyun içi kayıptan ayır. | — | — |
 | INT-15 | Açık | Sürekli doğrulama | Kısa senaryoları, kayıt devamını ve uzun koşu raporlarını CI'da tekrarla. Başarısız tohumları sakla. | — | — |
