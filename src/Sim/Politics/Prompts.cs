@@ -42,6 +42,18 @@ public static class Prompts
                 [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
                  One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
         }
+        if (Vacuum.Cut(s) && !s.Vacuum.Authority)
+        {
+            list.Add(new($"vacuum:{s.Year}", "Merkez sessiz", "Yeni hükümdarın otoritesi henüz kurulmadı. Vali geçici yetki alırsa yılın merkez payı emanette tutulur.", s.Week - s.Week % 52 + 52,
+                [One($"Geçici yetkiyi al (din zümresi +{Vacuum.CourtOpinion})", new("vacuum", Choice: "assume"), s.Vacuum.Blocker(s, "assume"))]));
+        }
+        if (s.Vacuum.Pending(s))
+        {
+            var vc = s.Vacuum;
+            list.Add(new($"vacuum-settle:{vc.Settled}", "Emanet hesabı", $"Merkez döndü. Emanette {vc.Escrow} akçe var.", vc.SettleBy,
+                [One($"Merkeze teslim et (itibar +{Vacuum.PayReputation})", new("vacuum", Choice: "pay"), vc.Blocker(s, "pay")),
+                 One($"Hazinede tut (merkeze borç yazılır, itibar −{Vacuum.KeepReputation})", new("vacuum", Choice: "keep"), vc.Blocker(s, "keep"))]));
+        }
         if (s.Asylum.Asking(s))
         {
             var ay = s.Asylum; var gr = Asylum.Get(ay.Pending);

@@ -603,3 +603,13 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - INT notu: `Asylum.Skilled` usta göçü (ECO-54) ve INT-38 için okunabilir; nüfus doğrudan `Pops` üzerinde değişir.
 - Testler: AsylumTests (4).
 - Sırada POL-79.
+
+## POL-79 Merkezî otorite boşluğu (2026-12-22)
+- `src/Sim/Politics/Vacuum.cs`, komut `vacuum` (assume / pay / keep), kartlar `vacuum:<yıl>` ve `vacuum-settle:<n>`.
+- Boşluk, POL-63 hükümdar listesine göre başlangıçtan sonra yeni hükümdarın geldiği yıldır (Osmanlı, Safevî, Babür). Hollanda'da 1650 statthaltersız yılıdır.
+- Geçici yetki o yıl alınabilir: din zümresi +2. Yıl kapanışında (`FiscalObligations.CloseYear`) olağan merkez payı merkeze gitmez, emanete alınır. Hazine yetmezse kalan kısım ertelenmiş borca yazılır. Aynı yıl ikinci kez emanete alınmaz (`HeldYears`).
+- Yeni yılda merkez döner, yetki biter. Emanet bir kez kapatılır. Teslimde emanet merkeze (Council) gider, itibar +2 olur ve o yılın payı ödenmiş sayılır. Tutulursa emanet hazineye döner ve aynı tutar ertelenmiş merkez borcuna yazılır, itibar −6 olur; bu ikinci bir tahsilat değildir. Yanıtsız kalırsa teslim edilir; hazine değişmez.
+- Ortak dosya: `FiscalObligations.CloseYear` içine tek satır (yetki yoksa davranış aynı).
+- Tarihsel çerçeve: 1622 kral katli, 1648 ve 1687 tahttan indirmeleri, Babür taht savaşı, Hollanda statthaltersız dönemi. Bir yıllık pencere, görüş ve itibar değerleri oyun varsayımıdır.
+- Testler: VacuumTests (4).
+- Sırada POL-80.
