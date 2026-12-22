@@ -30,6 +30,9 @@ public sealed record PrivateBank(string City, string Founder, int Rate, DepositB
     public int LastPaymentWeek { get; set; } = -1;
     public int Fraction { get; set; }
 
+    // Payment history belongs to the institution, even after a change of saver.
+    public List<decimal> YieldHistory { get; set; } = [];
+
     internal void PayYield(SimState s)
     {
         if (LastPaymentWeek >= s.Week) return;
@@ -42,13 +45,20 @@ public sealed record PrivateBank(string City, string Founder, int Rate, DepositB
         var liquid = Book.Reserve - decimal.Ceiling(Book.Deposits / 5m);
         long paid = (long)Math.Max(0, Math.Min(decimal.Floor(scaled / 5200), Math.Min(equity, liquid)));
         Fraction = (int)(scaled % 5200);
+        var promised = decimal.Floor(scaled / 5200);
+        if (promised > 0)
+        {
+            YieldHistory.Add(paid / promised);
+            if (YieldHistory.Count > 13) YieldHistory.RemoveAt(0);
+        }
         if (paid == 0) return;
         var saver = s.Owners.Single(o => o.Id == Book.Saver);
         saver.Cash = checked(saver.Cash + paid);
         Book.Reserve -= paid;
     }
 
-    public decimal Score => Rate - (100 - Book.Confidence)
+    public decimal Score => Rate * (YieldHistory.Count == 0 ? 1m : YieldHistory.Average())
+        - (100 - Book.Confidence)
         - (Book.Deposits == 0 ? 0 : 20m * Math.Max(0, Book.Deposits - Book.Reserve) / Book.Deposits);
 }
 
@@ -90,6 +100,7 @@ public sealed partial class CityNetwork
         if (s.GameOver || !s.Features.Trade || amount <= 0 || amount > Politics.TermCredit.Investable(s, owner))
             throw new InvalidOperationException();
         var bank = PrivateBanks.Values.Where(b => b.City == city && b.Founder != saver
+            && (b.LoanDue == null || (b.LoanDue > s.Week && b.Book.Debtor != saver))
             && b.Book.Waiting == 0 && (b.Book.Deposits == 0 || b.Book.Saver == saver)
             && b.Book.Reserve <= long.MaxValue - amount && b.Book.Deposits <= long.MaxValue - amount)
             .OrderByDescending(b => b.Score).ThenBy(b => b.Founder, StringComparer.Ordinal).First();

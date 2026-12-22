@@ -31,6 +31,44 @@ public class PrivateBankTests
     }
 
     [Fact]
+    public void UnfundedYieldLosesTheNextDepositAcrossReload()
+    {
+        var s = SimulationTests.City();
+        var offers = RegionalCredit.Compare(1, false, true, false);
+        var saver = s.Owners.First(x => x.Id != "merchant" && x.Id != "armenian");
+        saver.Cash = 11000;
+        s.Network.Charter(s, "bursa", "merchant", 10, 100, offers);
+        s.Network.Charter(s, "bursa", "armenian", 5, 100, offers);
+        Assert.Equal("merchant", s.Network.PlaceDeposit(s, "bursa", saver.Id, 10400));
+        for (int i = 0; i < 20; i++, s.Week++) s.Network.Supply(s);
+        s = s.Copy();
+        var bank = s.Network.PrivateBanks["merchant"];
+        Assert.Equal(13, bank.YieldHistory.Count);
+        Assert.Equal(0m, bank.Score);
+        Assert.Equal(10400, bank.Book.Reserve);
+        Assert.Equal("armenian", s.Network.PlaceDeposit(s, "bursa", saver.Id, 100));
+        Assert.Equal(600, s.Owners.Single(o => o.Id == saver.Id).Cash);
+    }
+
+    [Fact]
+    public void ADelinquentBankCannotFinanceAnOldLoanWithNewDeposits()
+    {
+        var s = SimulationTests.City();
+        var firm = s.Owners.First(x => x.Id != "merchant" && x.Id != "armenian");
+        s.Network.Charter(s, "bursa", "merchant", 5, 100, RegionalCredit.Compare(1, false, true, false));
+        s.Network.FinanceTrade(s, "merchant", firm.Id, 80);
+        Assert.Throws<InvalidOperationException>(() => s.Network.PlaceDeposit(s, "bursa", firm.Id, 5));
+        firm.Cash = 0;
+        s.Week += 26;
+        s.Network.Supply(s);
+        Assert.Throws<InvalidOperationException>(() => s.Network.PlaceDeposit(s, "bursa", "armenian", 5));
+        firm.Cash = 85;
+        s.Week++;
+        s.Network.Supply(s);
+        Assert.Equal("merchant", s.Network.PlaceDeposit(s, "bursa", "armenian", 5));
+    }
+
+    [Fact]
     public void RiskOffsetsHigherRate()
     {
         var s = SimulationTests.City();

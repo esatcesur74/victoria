@@ -481,3 +481,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/PrivateBank.cs src/Sim/Trade/HouseSuccession.cs src/Sim/Trade/CityNetwork.cs src/Sim.Tests/PrivateLoanTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests|FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~RegionalCycleTests" geçti. 26 haftalık ticari kredi, kısmi tahsilat ve çekim kuyruğu. Miras hesabında kalan ücret ve borç birlikte izlenir.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Banka seçiminde son on üç ödemenin gerçekleşen getirisini değerlendir
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~HouseSuccessionTests" geçti. Son 13 ödeme oranı mevduat seçimini etkiler. Geciken ticari kredi kapanana kadar yeni mevduat kabul edilmez.
+- Ortak sürümde yeniden doğrula.
