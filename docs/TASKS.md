@@ -87,7 +87,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-59 | Dalda | Ticaret şirketleri ve paylar | Ortak sermaye ile şirket kur. Pay devri ve kâr dağıtımında toplam pay ve parayı koru. | d94b6616d2b2 | Ortaklık payları satışta el değiştirir, dağıtım sermayeyi korur. Kesirler şirkette kalır. |
 | ECO-60 | Dalda | Sikke kırpılması ve maden kıtlığı | Ayar kaybı ile gümüş arzını ithalat maliyetine yansıt. Normalleşmeyi ve sınırları sına. | 4aea0fd729c3 | İthalat fiyatı en çok iki katına çıkar. Spot kayıt ve eski sevkiyat değişmez. |
 | ECO-61 | Dalda | Bölgesel uzmanlık ve kalite | Yerel hammadde ve ustalarla ürün kalitesi geliştir. Uzmanlık kazancı ve kaybını ölç. | fd78e2fb7b82 | Yerel girdi ve yeterli usta haftalık kaliteyi yükseltir. İhracat primi en çok yüzde 20. |
-| ECO-62 | Açık | Lüks tüketim ve sınıflar | Temel ihtiyaçları koruyarak sınıfa göre lüks tüketimi hesapla. Stok ve bütçe sınırlarını doğrula. | — | — |
+| ECO-62 | Sürüyor | Lüks tüketim ve sınıflar | Temel ihtiyaçları koruyarak sınıfa göre lüks tüketimi hesapla. Stok ve bütçe sınırlarını doğrula. | fd78e2fb7b82 | Sınıfa göre lüks tüketim ve geçim bütçesi. |
 | ECO-63 | Açık | Ambargoda alternatif güzergâh | Kapalı bağlantıyı atlayan açık aktarmaları maliyet ve kapasiteyle karşılaştır. Yol yoksa sevkiyatı durdur. | — | — |
 | ECO-64 | Açık | Toprak yorgunluğu | Tek ürün, dönüşümlü ekim ve nadasın verim etkilerini dönemler boyunca karşılaştır. | — | — |
 | ECO-65 | Açık | Büyüme ve durgunluk | Üretim ve talep geçmişiyle konjonktür ölç. Daralma, toparlanma ve kayıt devamlılığını çok şehirde sına. | — | — |
