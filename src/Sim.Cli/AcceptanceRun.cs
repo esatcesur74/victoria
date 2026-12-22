@@ -16,7 +16,7 @@ public static class AcceptanceRun
         var seeds = int.Parse(Opt("seeds", "3"));
         var startYear = int.Parse(Opt("from", "1600"));
         var years = int.Parse(Opt("years", "100"));
-        Console.WriteLine("city,seed,end_year,dismissed,population,treasury,reputation,decisions,kinds,per_decade");
+        Console.WriteLine("city,seed,end_year,dismissed,population,treasury,reputation,decisions,kinds,per_decade,most_repeated");
         foreach (var city in Opt("cities", "izmir_1600").Split(','))
             for (ulong seed = 1; seed <= (ulong)seeds; seed++)
             {
@@ -26,7 +26,7 @@ public static class AcceptanceRun
                 CommandHandler.Execute(s, new("governor", "confirm"));
                 var runner = new TickRunner();
                 var decades = new int[Math.Max(1, (years + 9) / 10)];
-                var kinds = new HashSet<string>();
+                var kinds = new Dictionary<string, int>();
                 var until = (startYear - s.StartYear + years) * 52;
                 var from = (startYear - s.StartYear) * 52;
                 while (s.Week < until && !s.GameOver)
@@ -41,10 +41,10 @@ public static class AcceptanceRun
                             { act(s); Count("affair:" + a.Id); }
                     s.Paused = false;
                     if (!runner.Advance(s) && s.PendingEvent == null) break;
-                    void Count(string key) { if (!counting) return; decades[Math.Min(decades.Length - 1, (s.Week - from) / 520)]++; kinds.Add(key.Split(':')[0] + (key.StartsWith("affair:") ? ":" + key.Split(':')[1] : "")); }
+                    void Count(string key) { if (!counting) return; decades[Math.Min(decades.Length - 1, (s.Week - from) / 520)]++; var k = key.Split(':')[0] + (key.StartsWith("affair:") ? ":" + key.Split(':')[1] : ""); kinds[k] = kinds.GetValueOrDefault(k) + 1; }
                 }
                 var dismissed = s.GameOver && s.Year < s.EndYear;
-                Console.WriteLine($"{city},{seed},{s.Year},{dismissed},{s.Population},{s.Treasury},{s.Reputation:F0},{decades.Sum()},{kinds.Count},{string.Join(" ", decades)}");
+                Console.WriteLine($"{city},{seed},{s.Year},{dismissed},{s.Population},{s.Treasury},{s.Reputation:F0},{decades.Sum()},{kinds.Count},{string.Join(" ", decades)},{string.Join(" ", kinds.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(3).Select(k => $"{k.Key}={k.Value}"))}");
             }
         return 0;
     }
