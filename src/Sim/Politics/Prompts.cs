@@ -44,6 +44,13 @@ public static class Prompts
                  One($"Sessizce reddet ({who} −{Bribery.Snub})", new("bribe", Choice: "refuse"), b.Blocker(s, "refuse")),
                  One($"İstanbul'a bildir (itibar +{Bribery.ReportReputation}, {who} −{Bribery.Enmity})", new("bribe", Choice: "report"), b.Blocker(s, "report"))]));
         }
+        if (s.Plots.Active is { Discovered: true, InvestigationEnds: 0 } plot && s.Week < plot.AnswerBy)
+        {
+            var pl = s.Plots;
+            list.Add(new($"plot:{plot.Id}", "Komplo ihbarı", $"{Plot.Names(s, plot)} sana karşı İstanbul'a şikâyet hazırlıyor (ilerleme %{plot.Progress * 100:0}, başarı şansı %{pl.AttemptChance(s, plot) * 100:0}).", plot.AnswerBy,
+                [One($"Soruştur ({Plot.InvestigationCost} akçe, {Plot.InvestigationWeeks} hafta, %{pl.InvestigationChance(s) * 100:0})", new("plot", Choice: "investigate"), pl.Blocker(s, "investigate")),
+                 One($"Affet (itibar −{Plot.PardonReputation}, elebaşı +{Plot.Gratitude})", new("plot", Choice: "pardon"), pl.Blocker(s, "pardon"))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)

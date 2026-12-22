@@ -451,3 +451,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Tarihsel çerçeve (pişkeş, rüşvet, teftiş) gerçek; tutarlar, olasılıklar ve iki ihlal kuralı oyun varsayımı. Kendi zarı var, şehir zarına dokunmaz.
 - Testler: BriberyTests (7); tam paket 844/844.
 - INT/UI: kart metinleri Türkçe; `Main.Prompts.Words` İngilizce karşılık bekliyor.
+
+## POL-61 Yöneticiye komplo (2026-12-22)
+- `Plot.cs` (`SimState.Plots`, komut `plot` investigate/pardon, kart `plot:<id>`). Hoşnutluğu 35 altı, aileye bağlı olmayan zümre (13 haftada bir %25) komplo kurar; 45 altı bağsız zümreler destekçi olur. İlerleme haftada (1 + destekçi) × %1.
+- İhbar: haftalık %2 + aileye bağlı ya da 70 üstü hoşnut her zümre için %1. Kart: soruştur (400 akçe, 8 hafta, %60 + aile bağı başına %10, en çok %90) ya da affet (itibar −2, elebaşı +3). Başarısız soruşturma komployu gizler ve %20 hızlandırır.
+- Girişim (ilerleme %100): şans %30 + destekçi başına %10 − dost zümre başına %10 (%10–80). Başarısız: itibar +3, elebaşı −3 (2 yıl). Başarılı: azil (`GovernanceSystem.Dismiss`). Biten komplodan sonra 3 yıl sessizlik.
+- Tarihsel çerçeve (şikâyet, mahzar, valiye karşı hizipler) gerçek; eşik ve olasılıklar oyun varsayımı. Kendi zarı var.
+- Testler: PlotTests (7); tam paket 851/851. INT/UI: kart metni Türkçe.

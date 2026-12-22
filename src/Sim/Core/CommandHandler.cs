@@ -130,6 +130,7 @@ public static class CommandHandler
             case "sakiz_pact": s.Sakiz.Pact(s, c.Choice); break;
             case "war_event": s.War.Choose(s, c.Choice); break;
             case "governor": s.Governor.Edit(s, c.Target, c.Choice); break;
+            case "plot": s.Plots.Answer(s, c.Choice); break;
             case "bribe": s.Bribes.Answer(s, c.Choice); break;
             case "family": s.Household.Act(s, c.Target, c.Choice, (long)c.Value); break;
             case "court_lobby": s.Courts.Lobby(s, c.Target, c.Choice); break;
