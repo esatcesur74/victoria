@@ -29,17 +29,21 @@ public static class Legacy
             "Kapının valisi", "Vali payitahtta sözü dinlenen biri oldu."),
     };
 
+    private static bool Known(string branch) => Branches.ContainsKey(branch) || CityProfiles.Endings.ContainsKey(branch);
+    private static (string Title, string Text, string Leaning, string LeaningText) Of(string branch) =>
+        Branches.TryGetValue(branch, out var b) ? b : CityProfiles.Endings[branch];
+
     public static Ending? Decide(SimState s)
     {
         var f = s.Focus;
         if (!f.Enabled) return null;
-        var counts = f.BranchCounts().Where(c => Branches.ContainsKey(c.Key)).ToDictionary(c => c.Key, c => c.Value);
+        var counts = f.BranchCounts().Where(c => Known(c.Key)).ToDictionary(c => c.Key, c => c.Value);
         var capstone = f.Completed.Select(f.Get).FirstOrDefault(x => x.Capstone);
         if (s.Dismissed)
             return new("azil", "Azledilen vali", 1, "Vali görev bitmeden azledildi; gündemi yarım kaldı.");
         if (capstone is not null)
         {
-            var b = Branches[capstone.Branch];
+            var b = Of(capstone.Branch);
             return s.Reputation < FadedReputation
                 ? new($"{capstone.Branch}_golge", $"{b.Title} (gölgede)", FadedMultiplier, $"{b.Text} Ama itibarı sarsılan vali bu mirası sahiplenemedi.")
                 : new(capstone.Branch, b.Title, CapstoneMultiplier, b.Text);
@@ -47,7 +51,7 @@ public static class Legacy
         var lead = counts.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal).FirstOrDefault();
         if (lead.Value >= LeaningFocuses && counts.Count(c => c.Value == lead.Value) == 1)
         {
-            var b = Branches[lead.Key];
+            var b = Of(lead.Key);
             return new($"{lead.Key}_egilim", b.Leaning, LeaningMultiplier, b.LeaningText);
         }
         return new("siradan", "Sıradan bir görev", 1, "Vali defteri kapattı; şehir onu çabuk unuttu.");

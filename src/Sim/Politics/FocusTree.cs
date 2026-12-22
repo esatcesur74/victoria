@@ -140,6 +140,11 @@ public sealed class FocusTree
         ["bursa_1600"] = [.. Bursa, .. Iase, .. Lonca, .. Period],
         ["selanik_1600"] = [.. Selanik, .. Iase, .. Lonca, .. Period],
         ["istanbul_1600"] = [.. Istanbul, .. Iase, .. Lonca, .. Period],
+        // City depth: Venice, Amsterdam, İsfahan and Surat carry their own trees (CityProfiles).
+        [CityProfiles.Venice] = CityProfiles.Trees[CityProfiles.Venice],
+        [CityProfiles.Amsterdam] = CityProfiles.Trees[CityProfiles.Amsterdam],
+        [CityProfiles.Isfahan] = CityProfiles.Trees[CityProfiles.Isfahan],
+        [CityProfiles.Surat] = CityProfiles.Trees[CityProfiles.Surat],
     };
 
     public bool Enabled { get; set; }

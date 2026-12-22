@@ -417,3 +417,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 
 - `PrivilegeCrisis`: tarafsız / misilleme / uzlaşma karşılaştırması; `Petitions.Escalations`: ortak dilekçe kötü biterse İstanbul'a şikâyet, uzlaşma veya sıkıntı geçince cezasız kapanır, yanıtsızsa tek kınama. Ayrıntı: [ISKELE_KRIZI.md](../politics/ISKELE_KRIZI.md).
 - Testler: PrivilegeCrisisTests 3/3, PetitionCentreTests 4/4; tam paket 604/604.
+
+## Şehir derinliği, 1. adım (2026-12-22)
+
+- `CityProfiles`: Venedik, Amsterdam, İsfahan, Surat için zümre önerisi, üç dallı gündem ağacı ve miras sonları, şehre özgü savaş yılları (`WarYears.City`) ve rakip liman (`RivalPort.City`). İzmir ve eski kayıtlar değişmedi. Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).
+- Testler: CityDepthTests 27/27; tam paket 630/630.
+- Sırada: olay zincirleri ve dilekçeler şehre göre. INT ihtiyaçları belgede.

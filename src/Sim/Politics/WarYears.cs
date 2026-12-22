@@ -72,12 +72,21 @@ public sealed class WarYears
     ];
 
     public bool Enabled { get; set; }
+    // City depth: the other starts have their own war years (CityProfiles.Wars). Empty for İzmir
+    // and for older saves, which keep the Cretan War calendar above.
+    public string City { get; set; } = "";
+    private (string Name, WarEvent[] Events)? Own => CityProfiles.Wars.TryGetValue(City, out var w) ? w : null;
+    public string Name => Own?.Name ?? "Girit Savaşı";
+    public WarEvent[] Catalogue => Own?.Events ?? Events;
+    public WarEvent Find(string id) => Catalogue.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException("Bilinmeyen olay.");
     public WarPrompt? Pending { get; set; }
     public HashSet<string> Done { get; set; } = [];
     public int Delayed { get; set; }
     public List<FiscalReaction> Terms { get; set; } = [];
 
-    public static WarYears Create(string city) => new() { Enabled = city == "izmir_1600" };
+    public static WarYears Create(string city) => CityProfiles.Wars.ContainsKey(city)
+        ? new() { Enabled = true, City = city }
+        : new() { Enabled = city == "izmir_1600" };
     public static WarEvent Get(string id) => Events.FirstOrDefault(e => e.Id == id) ?? throw new InvalidOperationException("Bilinmeyen olay.");
 
     public long LevyCost => (long)Math.Round(LevyBase * (1 + LevyGrowth * Delayed));
@@ -92,7 +101,7 @@ public sealed class WarYears
     // Character options open only for a governor with one of the listed backgrounds or traits.
     public static bool Open(SimState s, WarOption o) => o.Requires is null || o.Requires.Any(s.Governor.Has);
     public IEnumerable<WarOption> Options(SimState s) =>
-        Pending is { } p ? Get(p.Event).Options.Where(o => Open(s, o)) : [];
+        Pending is { } p ? Find(p.Event).Options.Where(o => Open(s, o)) : [];
     // Levies paid from the treasury (for the "war veteran" trait).
     public int Paid { get; set; }
 
@@ -104,18 +113,18 @@ public sealed class WarYears
         Terms.RemoveAll(t => s.Week + 1 >= t.Until);
         if (Pending is { } p)
         {
-            if (s.Week + 1 >= p.Deadline) Apply(s, Get(p.Event), Get(p.Event).Lapse, lapsed: true);
+            if (s.Week + 1 >= p.Deadline) Apply(s, Find(p.Event), Find(p.Event).Lapse, lapsed: true);
             return;
         }
-        if (s.Year is < FromYear or > ToYear) return;
-        foreach (var e in Events)
+        if (Own is null && s.Year is < FromYear or > ToYear) return;
+        foreach (var e in Catalogue)
             foreach (var year in e.Years)
             {
                 var key = $"{e.Id}:{year}";
                 var opens = (year - s.StartYear) * 52 + e.Offset;
                 if (Done.Contains(key) || s.Week < opens || s.Week >= opens + 52) continue;
                 Pending = new() { Key = key, Event = e.Id, Deadline = s.Week + Window, Cost = e.Id == "levy" ? LevyCost : 0 };
-                s.Notify($"Girit Savaşı · {e.Title} {Window} hafta içinde karar ver: " +
+                s.Notify($"{Name} · {e.Title} {Window} hafta içinde karar ver: " +
                          string.Join(" · ", e.Options.Where(o => Open(s, o)).Select(o => o.Title + (Cost(s, o) > 0 ? $" ({Cost(s, o)} akçe)" : ""))));
                 return;
             }
@@ -124,7 +133,7 @@ public sealed class WarYears
     public string? Blocker(SimState s, string choice)
     {
         if (!Enabled || s.GameOver || Pending is not { } p) return "Bekleyen savaş kararı yok.";
-        var o = Get(p.Event).Options.FirstOrDefault(x => x.Id == choice);
+        var o = Find(p.Event).Options.FirstOrDefault(x => x.Id == choice);
         if (o is null) return "Geçersiz seçim.";
         if (!Open(s, o)) return "Bu seçenek için valide şu özelliklerden biri gerekir: " + string.Join(", ", o.Requires!.Select(id => Governor.Get(id).Title)) + ".";
         return s.Treasury < Cost(s, o) ? "Hazine yetersiz." : null;
@@ -133,7 +142,7 @@ public sealed class WarYears
     public void Choose(SimState s, string choice)
     {
         if (Blocker(s, choice) is string reason) throw new InvalidOperationException(reason);
-        Apply(s, Get(Pending!.Event), choice, lapsed: false);
+        Apply(s, Find(Pending!.Event), choice, lapsed: false);
     }
 
     // Applies one answer exactly once and closes the prompt.
@@ -155,6 +164,6 @@ public sealed class WarYears
         if (o.Influence is { } i) s.Diplomacy.Adjust(i.Partner, i.Amount);
         if (o.Delays) Delayed++;
         else if (e.Id == "levy") Delayed = 0;   // "crew" settles the levy too
-        s.Notify($"Girit Savaşı · {o.Title}{(lapsed ? " (yanıt verilmedi)" : "")}.");
+        s.Notify($"{Name} · {o.Title}{(lapsed ? " (yanıt verilmedi)" : "")}.");
     }
 }
