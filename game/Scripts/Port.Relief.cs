@@ -136,6 +136,8 @@ internal sealed partial class Port
                 float back=Max(-z-56,(Abs(x)-72)*.8f-.4f*Max(0,z));
                 if(back>0)y+=Rise(0,64,back)*(3+25*Crests(x,z,42));
                 y=Ledges(x,z,y,3.6f,.8f*wild*Rise(3.5f,8,y));
+                // The bed of the reservoir, hidden under its steps at the rim.
+                float tank=TankAt.DistanceTo(new(x,z));y=tank<4.6f?.52f:Mathf.Lerp(1.0f,y,Rise(6.4f,9,tank));
                 return Max(-3,Min(Max(.55f,y),inland*(.34f+.4f*Folds(x,z,6,2))));
             }
         }

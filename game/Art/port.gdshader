@@ -21,6 +21,11 @@ uniform float twilight : hint_range(0,1);
 varying vec3 world;
 varying vec3 facing;
 #include "coast.gdshaderinc"
+#include "season.gdshaderinc"
+uniform vec3 crop_tone : source_color=vec3(.45,.42,.28);   // what stands on the fields out of season
+uniform float crop_turn : hint_range(0,1);
+uniform vec3 under : source_color=vec3(.60,.53,.43);        // masonry behind the plaster
+uniform float under_layer=11.;
 
 vec3 surface(float layer,vec2 uv){ return texture(surfaces,vec3(uv,layer)).rgb*4.67; }
 vec4 bump(float layer,vec2 uv){ return texture(relief,vec3(uv,layer)); }
@@ -51,6 +56,7 @@ void fragment(){
     vec3 up=normalize(facing)*(FRONT_FACING?1.:-1.);
     float height=earth?0.:UV2.y;
     float stain=fractal(world.xz*.9+world.y*vec2(.53,.37));
+    float trodden=0.;   // snow is worn away where people and carts pass
 
     if(layer==1){
         vec2 p=world.xz;
@@ -65,7 +71,7 @@ void fragment(){
         float grain=dot(blades,vec3(.33))-1.,crumb=dot(scrub,vec3(.33))-1.;
         float fine=fractal(turned*1.35+3.);
         vec3 lush,parched;float dry,level;
-        turf(p,dryness,pigment(meadow),pigment(straw),grain,lush,parched,dry,level);
+        turf(p,dryness+dry_season,pigment(meadow)*turf_tone,pigment(straw),grain,lush,parched,dry,level);
         vec3 grass=mix(lush*blades,parched*scrub,dry*.90)*level;
         // Wild flowers and clover in drifts.
         float drift=smoothstep(.52,.70,fractal(p*.13+71.))*(1.-dry*.75);
@@ -107,6 +113,7 @@ void fragment(){
         vec3 sett=pigment(street)*surface(7.,cob)*(.80+.34*patchy);
         col=mix(col,mix(track,sett,setts),lane*(1.-woods*.25));
         b=mix(b,bump(7.,cob),lane*setts);
+        trodden=max(lane*(1.-woods*.5)*(.62+ruts*.5),built*.34);
         // The stream shares its bed with the terrain.
         float bank=mask.g+.05*(patchy-.5);
         col=mix(col,pigment(soil)*.62*surface(13.,p*.2),smoothstep(.06,.24,bank));
@@ -118,19 +125,80 @@ void fragment(){
             vec2 f1=texture(waves,p*.21+vec2(.02,-.09)*TIME).rg-.5,f2=texture(waves,turned*.37+vec2(.05,.11)*TIME).rg-.5;
             float depth=smoothstep(.42,.86,bank);
             tint=mix(tint,mix(pigment(vec3(.44,.46,.35)),pigment(vec3(.27,.36,.32)),depth),water);
-            b=mix(b,vec4(.5+(f1+f2)*.55,.06,.5),water);
+            // Still water in the ditches freezes, a bare rim shows where it lies.
+            float frozen=smoothstep(.45,.75,snow);
+            tint=mix(tint,vec3(.36,.44,.48),water*frozen);
+            b=mix(b,vec4(.5+(f1+f2)*.55*(1.-frozen),mix(.06,.24,frozen),.5),water);
+            trodden=max(trodden,water*mix(1.,.45,frozen));
             uv=p;spec=mix(spec,.5,water);bumpy=mix(bumpy,1.,water);
         }
     } else if(layer==6){
         // Crop rows, tinted per field.
+        tint=mix(tint,crop_tone*(.55+1.5*dot(tint,vec3(.3,.6,.1))),crop_turn);
         vec3 furrow=pigment(soil)*.62*surface(6.,world.xz*.3);
         float row=smoothstep(.16,.44,COLOR.a+.16*(fractal(world.xz*2.3)-.5));
         tint=mix(furrow,tint*mix(surface(1.,world.xz*.31),vec3(1.),.25),row)*(.66+.62*fractal(world.xz*.55))*mix(vec3(1.),vec3(1.10,1.02,.80),smoothstep(.45,.7,fractal(world.xz*.16+9.)));
-        b=bump(1.,world.xz*.31);uv=world.xz*.31;
+        b=bump(1.,world.xz*.31);uv=world.xz*.31;trodden=row*.20;
     } else if(layer==5){
         tint=vec3(.012,.014,.017);
         rough=.18;
         EMISSION=vec3(1.,.42,.12)*twilight*1.9*step(.35,coast_hash(floor(world.xz*1.3)));
+    } else if(layer==18){
+        // An opening set back into the wall. The eye ray is followed to the back of the reveal, so jambs,
+        // sill and lintel appear as the camera moves; the vertex colour carries size, kind and frame tone.
+        vec2 size=COLOR.rg*vec2(1.25,1.6);
+        vec3 sight=normalize(CAMERA_POSITION_WORLD-world),right=normalize(cross(vec3(0.,1.,0.),up));
+        float kind=COLOR.b,deep_=min(.06,.42*size.x);
+        float toward=max(.16,dot(sight,up));
+        vec2 q=UV-vec2(dot(sight,right),sight.y)*deep_/toward;
+        vec2 far=max(-q,q-size);
+        float inside=1.-smoothstep(-.004,.006,max(far.x,far.y));
+        const vec3 to_sun=vec3(-.668,.616,.418);
+        float facing_sun=dot(to_sun,up);
+        vec2 cast=q+vec2(dot(to_sun,right),to_sun.y)*deep_/max(.12,facing_sun);
+        vec2 out_=max(-cast,cast-size);
+        float lit=(1.-smoothstep(-.01,.015,max(out_.x,out_.y)))*step(.02,facing_sun);
+        float seed=coast_hash(floor(world.xz*3.1)+floor(world.y*2.));
+        float aa=length(fwidth(UV));
+        vec3 pane=vec3(.014,.015,.018);
+        vec3 paint=mix(vec3(.050,.026,.013),pigment(vec3(.86,.82,.73)),smoothstep(.35,.85,COLOR.a));
+        if(kind<.10){
+            // Small leaded panes that catch a little sky.
+            pane=mix(vec3(.018,.022,.028),vec3(.060,.080,.100),seed*seed)*(.65+.7*q.y/size.y);
+            vec2 g=abs(fract(q/vec2(.047,.060))-.5);
+            pane=mix(pane,vec3(.045,.043,.040),smoothstep(.40,.47,max(g.x,g.y))*(1.-smoothstep(.02,.05,aa)));
+            float bar=min(abs(q.x-size.x*.5),abs(q.y-size.y*.62));
+            pane=mix(pane,paint*.8,1.-smoothstep(.010,.016,bar));
+            rough=.10;spec=.6;
+        } else if(kind<.24){
+            // Turned lattice before a dark room.
+            vec2 g=mat2(vec2(.7071,.7071),vec2(-.7071,.7071))*q/.034;
+            vec2 h=abs(fract(g)-.5);
+            float net=mix(smoothstep(.26,.34,max(h.x,h.y)),.62,smoothstep(.010,.030,aa));
+            float bar=min(min(abs(q.x-size.x*.5),abs(q.y-size.y*.55)),min(min(q.x,size.x-q.x),min(q.y,size.y-q.y)));
+            net=max(net,1.-smoothstep(.012,.020,bar));
+            pane=mix(vec3(.010,.009,.008),mix(vec3(.13,.070,.034),vec3(.20,.13,.075),seed),net);
+            rough=.8;
+        } else if(kind>.48){
+            // Plank leaves with battens; the paint is chosen from the frame and the place.
+            float own=(kind-.5)/.45;
+            vec3 leaf=mix(seed<.5?vec3(.045,.075,.062):seed<.8?vec3(.050,.072,.092):vec3(.075,.070,.055),vec3(.150,.072,.034),smoothstep(.25,.6,own));
+            float board=fract(q.x/.052);
+            pane=leaf*(.62+.60*coast_hash(vec2(floor(q.x/.052),seed*9.)))*mix(.35,1.,smoothstep(.0,.16,min(board,1.-board)));
+            pane*=mix(vec3(1.),surface(0.,vec2(q.y,q.x)*.9),.6);
+            float bar=min(abs(q.y-size.y*.18),abs(q.y-size.y*.80));
+            pane=mix(pane,leaf*1.25,1.-smoothstep(.018,.024,bar));
+            pane=mix(pane,vec3(.008),1.-smoothstep(.003,.007,abs(q.x-size.x*.5)));
+            rough=.75;
+        }
+        // Shade gathers under the lintel.
+        pane*=mix(.42,1.,lit)*mix(1.,.55,smoothstep(.55,1.,q.y/size.y));
+        float rim=clamp(max(far.x,far.y)/deep_*2.,0.,1.);
+        vec3 jamb=paint*mix(.50,.95,rim)*(.7+.5*stain);
+        tint=mix(jamb,pane,inside);
+        if(rough>=0.)rough=mix(.9,rough,inside);
+        spec*=inside*lit+.3;
+        if(kind<.48)EMISSION=vec3(1.,.42,.12)*twilight*1.9*step(.35,coast_hash(floor(world.xz*1.3)))*inside*(kind<.24&&kind>=.10?.8*smoothstep(.02,.0,dot(pane,vec3(.33))-.012)+.2:1.);
     } else if(layer==8){
         // Weathered lead: long seams, pale oxide streaks.
         float streak=fractal(vec2(atan(facing.x,facing.z)*5.,world.y*.5)+world.xz*.2);
@@ -182,17 +250,29 @@ void fragment(){
             float foot=1.-smoothstep(.0,.42,height+.25*(stain-.5));
             tint*=mix(vec3(1.),vec3(.62,.56,.49),foot*.65);
             tint*=.80+.34*stain;
+            if(layer==3){
+                bumpy=mix(1.,.30,smoothstep(.05,.45,abs(up.y)));   // domes are floated smooth
+                // Render has fallen away in places, most of all near the ground, and shows the courses beneath.
+                vec2 at=vec2(dot(world.xz,vec2(.83,.56))+dot(world.xz,vec2(-.4,.7))*.3,world.y);
+                float loss=fractal(at*1.15+31.)+.20*(fractal(at*5.3)-.5)+.10*(1.-smoothstep(.1,.8,height));
+                float broken=smoothstep(.655,.675,loss)*step(abs(up.y),.5);
+                vec3 core=mix(pigment(under)*surface(under_layer,uv*1.35),pigment(under)*.8,.15)*(.72+.4*stain);
+                tint=mix(tint,core,broken*.92);
+                tint*=1.-.34*smoothstep(.60,.655,loss)*(1.-broken)*step(abs(up.y),.5);
+                b=mix(b,bump(under_layer,uv*1.35),broken);
+                // Rain draws dark runs down from cornices and sills.
+                float run=fractal(vec2(at.x*7.,world.y*.55));
+                tint*=1.-.26*smoothstep(.56,.78,run)*smoothstep(.2,1.4,height)*step(abs(up.y),.5);
+            }
         }
         if(layer==4||layer==11||layer==7){
             wet=(1.-smoothstep(.10,.62,world.y+.3*(stain-.5)));
             tint=mix(tint,tint*vec3(.50,.60,.42),wet*.6);
         }
     }
+    // Rain darkens and glosses whatever lies open to it.
+    if(rain>0.)wet=max(wet,rain*.55*smoothstep(.2,.8,up.y)*float(layer!=18));
     tint*=1.-.42*wet;
-
-    vec2 lift=(b.xy-.5)*2.*bumpy;
-    float fade=clamp(1.4-length(fwidth(uv))*14.,0.,1.);
-    NORMAL=perturb(n,VERTEX,uv,vec2(-lift.x,lift.y)*fade);
 
     // Sky seen from this point, looked up in the height field of the finished city.
     vec2 q=(world.xz+up.xz*.24)/light_span+.5;
@@ -203,6 +283,24 @@ void fragment(){
     vec2 rim=abs(q-.5);
     vis=mix(vis,1.,smoothstep(.44,.49,max(rim.x,rim.y)));
     vis=clamp(vis*vis*.35+vis*.65,earth?.30:.08,1.);
+
+    // Snow lies on whatever faces the sky: thin on steep roofs, none under eaves and arcades.
+    float cover=layer==5||layer==18||(layer==15&&height<.45)?0.:snow_cover(world);
+    float white=0.;
+    if(cover>0.){
+        float folds=.62*fractal(world.xz*.47+23.)+.38*fractal(world.xz*2.9+world.y*.7);
+        if(!earth)folds+=.16*(b.a-.62)+.10*(vis-.5);
+        float lie=smoothstep(.18,.52,up.y+.14*(stain-.5));
+        white=snow_patches(cover*(1.-.72*trodden),folds)*lie*smoothstep(.18,.48,vis)*(1.-.85*wet*step(world.y,1.));
+        // Trampled snow turns to grey slush.
+        vec3 fresh=mix(vec3(.78,.83,.90),vec3(.88,.90,.92),smoothstep(.35,.65,folds));
+        tint=mix(tint,mix(fresh,vec3(.40,.38,.36),trodden*.55),white*(layer==16?.55:.97));
+        tint*=1.-.16*snow*(1.-white)*max(0.,up.y);   // bare patches are wet from the thaw
+        spec=mix(spec,.30,white);
+    }
+    vec2 lift=(b.xy-.5)*2.*bumpy*(1.-.78*white);
+    float fade=clamp(1.4-length(fwidth(uv))*14.,0.,1.);
+    NORMAL=perturb(n,VERTEX,uv,vec2(-lift.x,lift.y)*fade);
 
     float sun=daylight(world.xz,TIME);
     ALBEDO=clamp(tint,0.,.92)*mix(.66,1.,sun);
@@ -218,5 +316,6 @@ void fragment(){
     AO_LIGHT_AFFECT=.12;
     ROUGHNESS=rough>=0.?rough:mix(clamp(b.b*.45+.52,.0,1.),.28,wet);
     if(layer==1&&b.b<.2)ROUGHNESS=.09;
+    ROUGHNESS=mix(ROUGHNESS,.80,white);
     SPECULAR=spec;
 }

@@ -7,8 +7,8 @@ namespace Victoria;
 
 internal sealed partial class Port
 {
-    private readonly CityMesh mesh = new();
-    private readonly Random random = new(1600); // Cosmetic placement never advances the simulation RNG.
+    private CityMesh mesh = new();
+    private Random random = new(1600); // Cosmetic placement never advances the simulation RNG.
     private float R(float a=0,float b=1) => a+(b-a)*random.NextSingle();
     private static readonly Color Wood=new("5f4a37"), Dark=new("2b231d"), Stone=new("c9bda2");
 

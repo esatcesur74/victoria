@@ -231,6 +231,7 @@ internal sealed partial class Port
     {
         var p=Surface(x,z)+Vector3.Up*y;
         var robe=Pick([new("7a3a2c"),new("36506a"),new("5b4a34"),new("8a7446"),new("3f5a42"),new("b9a988"),new("6a2f3a")]);
+        if(site==CitySite.Surat)robe=Pick([new("ece4d2"),new("e3d3b0"),new("d98a3a"),new("b5442f"),new("3f6a86"),new("8a3a55"),new("d9b648"),new("5a8068"),new("efe8da")]);
         mesh.At(p,R(0,Tau));
         mesh.Lathe(Vector3.Zero,robe,Cloth,7,new(.085f,-.05f),new(.062f,.17f),new(.075f,.30f),new(.03f,.345f));
         mesh.Dome(new(0,.335f,0),.040f,.06f,new("b98a66"),Cloth,6,3);
