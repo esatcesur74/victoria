@@ -400,8 +400,37 @@ internal sealed partial class Port
             for(int i=0;i<=n;i++)mesh.Box((i/(float)n-.5f)*w*.9f,f==1?-.1f:y-each,z+.15f,.045f,f==1?each+.1f:each,.045f,wood);
         }
         mesh.Box(0,0,d/2+.22f,w,.06f,.44f,new("b7a387"),Masonry);
-        LeanTo(0,d/2+.20f,w+.08f,.48f,h-.10f,h+.06f,roof);
-        for(int i=0;i<=3;i++)mesh.Box((i/3f-.5f)*w*.9f,h-each,d/2+.32f,.045f,each-.08f,.045f,wood);
+        bool terrace=R()<.36f;
+        LeanTo(0,d/2+.20f,w+.08f,.48f,terrace?h-.24f:h-.10f,terrace?h-.08f:h+.06f,roof);
+        for(int i=0;i<=3;i++)mesh.Box((i/3f-.5f)*w*.9f,h-each,d/2+.32f,.045f,each-(terrace?.22f:.08f),.045f,wood);
+        if(terrace)
+        {
+            // Limewashed roof terrace, where the household sleeps in the hot months.
+            var lime=wall.Lightened(.06f);
+            mesh.Box(0,h,0,w,.03f,d,new Color("b9a688").Darkened(R(0,.12f)),Clay);
+            foreach(int q in new[]{-1,1}){mesh.Box(0,h,q*(d/2-.04f),w,.20f,.08f,lime,Plaster);mesh.Box(q*(w/2-.04f),h,0,.08f,.20f,d,lime,Plaster);}
+            float kind=R();
+            if(kind<.34f)
+            {
+                // Stair room under its own little roof.
+                float sx=(R()<.5f?-1:1)*w*.26f;var hut=new Shell(sx,-d*.24f,w*.36f,d*.36f);
+                mesh.Box(hut.X,h,hut.Z,hut.W,.52f,hut.D,lime,Plaster);Panel(hut,0,0,h+.02f,.18f,.40f,.02f,wood);HipRoof(hut,h+.52f,.5f,.08f,roof);
+            }
+            else if(kind<.52f)
+            {
+                foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Box(a*.26f,h,-d*.12f+b*.26f,.05f,.50f,.05f,Marble,Masonry);
+                mesh.Box(0,h+.50f,-d*.12f,.72f,.05f,.72f,Marble,Masonry);mesh.Dome(new(0,h+.55f,-d*.12f),.29f,.27f,lime,Plaster,12,5);
+            }
+            else if(kind<.80f)
+            {
+                // Cloth stretched for shade, washing and bedding along the parapet.
+                var cloth=Pick([new("d8caa8"),new("b98f55"),new("9c4f3a"),new("4f6f7a"),new("c7a14e"),new("e2d8c0")]);float a=w*.34f,b=d*.28f,y=h+.52f;
+                foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(i*a,h,j*b),new(i*a,y+(j<0?.08f:0),j*b),.03f,Wood);
+                mesh.Face(new(-a,y,b),new(0,y-.07f,b),new(0,y+.01f,-b),new(-a,y+.08f,-b),cloth,Cloth);mesh.Face(new(0,y-.07f,b),new(a,y,b),new(a,y+.08f,-b),new(0,y+.01f,-b),cloth.Darkened(.05f),Cloth);
+            }
+            else for(int i=0;i<4;i++)mesh.Box(R(-.3f,.3f)*w,h+.03f,R(-.3f,.3f)*d,R(.2f,.4f),.05f,R(.2f,.35f),Pick([new("9c4f3a"),new("d8caa8"),new("4f6f7a"),new("c7a14e")]),Cloth);
+            return;
+        }
         if(R()<.6f)GableRoof(s,h,R(.55f,.7f),.10f,roof,wall,Plaster);
         else HipRoof(s,h,R(.5f,.62f),.14f,roof);
     }

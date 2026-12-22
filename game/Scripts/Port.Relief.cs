@@ -111,7 +111,7 @@ internal sealed partial class Port
                 float y=.34f+.05f*Sin(x*.3f)*Cos(z*.21f);
                 // Dwelling mounds in the polder, heath and dunes beyond it.
                 float mounds=Rise(43,50,far)*Rise(.8f,6,inland);
-                y+=mounds*2.4f*Rise(.57f,.84f,Folds(x+7,z+61,17,3));
+                y+=mounds*1.7f*Rise(.57f,.84f,Folds(x+7,z+61,17,3));
                 float back=Max(-z-54,(Abs(x)-66)*.8f);
                 if(back>0)y+=Rise(0,20,back)*Rise(1,8,inland)*(1.2f+5*Folds(x,z,18)+5.5f*Crests(x,z,17)*Rise(6,34,back));
                 return Mathf.Lerp(-.25f,y,Rise(-.2f,.5f,inland));

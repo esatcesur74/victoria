@@ -69,7 +69,7 @@ void fragment(){
     // By moonlight the eye sees little colour, lamplight keeps its warmth.
     if(twilight>0.){
         float grey=dot(light,vec3(.25,.6,.15));
-        float warm=smoothstep(.02,.30,(light.r-light.b)/(grey+.02)-.80)*smoothstep(.02,.12,light.r);
+        float warm=smoothstep(.02,.30,(light.r-light.b)/(grey+.02)-.30)*smoothstep(.05,.18,light.r);
         light=mix(light,mix(vec3(grey),light,.34)*vec3(.52,.84,1.58),twilight*(1.-warm));
     }
     light=agx(light);

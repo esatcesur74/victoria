@@ -104,7 +104,7 @@ internal sealed partial class Port
                 side=-side;Hang(p+(line[i+1]-line[i-1]).Normalized().Orthogonal()*side*half*.86f);
             }
         }
-        for(float x=-50;x<50;x+=4.2f)for(float z=-40;z<44;z+=4.2f)
+        for(float x=-50;x<50;x+=site==CitySite.Isfahan?4.4f:3f)for(float z=-40;z<44;z+=site==CitySite.Isfahan?4.4f:3f)
         {
             float u=x+pick.NextSingle(),v=z+pick.NextSingle();
             if(Cell(u,v,out int at)&&plan[at]==Way&&!Near(u,v,1.1f,Open)&&!Near(u,v,.8f,Built))Hang(new(u,v));

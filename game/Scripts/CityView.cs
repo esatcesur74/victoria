@@ -114,8 +114,8 @@ public partial class CityView : Control
     {
         lamps.Visible=night;
         Port.Twilight=night?1:0;
-        sun.LightEnergy=night?.34f:.92f;
-        sun.LightColor=night?new("a9bff2"):new("ffe9cd");
+        sun.LightEnergy=night?.40f:.92f;
+        sun.LightColor=night?new("6f95ee"):new("ffe9cd");
         sky.BackgroundEnergyMultiplier=night?.115f:.50f;
         foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
         foreach(var m in regionalMaterials)m.SetShaderParameter("twilight",night?1f:0f);

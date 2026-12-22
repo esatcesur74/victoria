@@ -212,7 +212,7 @@ void fragment(){
     if(twilight>0.){
         float glow=texture(lanterns,(world.xz+up.xz*.35)/light_span+.5).r*step(max(rim.x,rim.y),.499);
         glow*=exp(-max(0.,height-.25)*.85)*mix(1.,.35,step(.8,height)*smoothstep(.3,.7,up.y));
-        EMISSION+=ALBEDO*vec3(1.,.50,.17)*glow*twilight*.52;
+        EMISSION+=ALBEDO*vec3(1.,.50,.17)*glow*twilight*.66;
     }
     AO=vis*mix(.72,1.,b.a);
     AO_LIGHT_AFFECT=.12;

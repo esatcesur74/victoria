@@ -391,7 +391,7 @@ internal sealed partial class Port
         // The polder grid: main ditches on a skewed net, long strips between them.
         var ax=new Vector2(.96f,.28f);var ay=new Vector2(-.28f,.96f);
         bool Outside(Vector2 p)=>p.DistanceTo(hub)>40.5f&&Harbour(p.X)-p.Y>.8f;
-        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=Wander(a.Lerp(b,t/l),.9f);if(Outside(p)&&RegionalHeight(p.X,p.Y)<1.3f&&!NearRoad(p,.5f)){Stamp(mask,p,width*(.8f+.55f*Noise(p.X*.3f,p.Y*.3f)),1);Claim(p.X,p.Y,0,.3f,.3f,Way);if(R()<.10f){var q=p+(b-a).Normalized().Orthogonal()*(R()<.5f?-.36f:.36f);Tuft(Reeds,q.X,q.Y,R(.35f,.7f));}else if(R()<.022f){var q=p+(b-a).Normalized().Orthogonal()*.6f;Plant(Willow,q.X,q.Y,R(1.0f,1.6f));}}}}
+        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=Wander(a.Lerp(b,t/l),.9f);if(Outside(p)&&RegionalHeight(p.X,p.Y)<1.7f&&!NearRoad(p,.5f)){Stamp(mask,p,width*(.8f+.55f*Noise(p.X*.3f,p.Y*.3f)),1);Claim(p.X,p.Y,0,.3f,.3f,Way);if(R()<.10f){var q=p+(b-a).Normalized().Orthogonal()*(R()<.5f?-.36f:.36f);Tuft(Reeds,q.X,q.Y,R(.35f,.7f));}else if(R()<.022f){var q=p+(b-a).Normalized().Orthogonal()*.6f;Plant(Willow,q.X,q.Y,R(1.0f,1.6f));}}}}
         for(int i=0,done=0;i<900&&done<46;i++)
         {
             float x=R(-74,74),z=R(-66,12),a=R(-.6f,.6f);
@@ -402,8 +402,8 @@ internal sealed partial class Port
             GableRoof(s,.65f,1.25f,.14f,Pick([new("8f7d55"),new("7c6d4c"),new("9a5a3e")]),new("8a513f"),Brick,true,Cloth);Row(s,0,2,.12f,.2f,.3f,Marble);Row(s,2,3,.12f,.2f,.3f,Marble);Row(s,3,3,.12f,.2f,.3f,Marble);
             for(int k=0;k<4;k++){float u=x+R(-1.9f,1.9f),v=z+R(-1.9f,1.9f);if(Fits(u,v,0,.3f,.3f,.3f))Plant(Elm,u,v,R(1.2f,1.8f));}
         }
-        for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.56f);
-        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.66f);
+        for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.74f);
+        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.84f);
         for(int i=-11;i<11;i++)for(int j=-6;j<1;j++)
         {
             int strips=random.Next(2,4);bool across=R()<.35f;var here=Pick(green,.05f);
@@ -412,12 +412,20 @@ internal sealed partial class Port
                 float u0=.7f,u1=7.8f,v0=.7f,v1=16.3f;
                 if(across){float d=(v1-v0)/strips;v0+=k*d;v1=v0+d-.25f;}else{float d=(u1-u0)/strips;u0+=k*d;u1=u0+d-.25f;}
                 Vector2 At(float u,float v)=>ax*(i*8.5f+u)+ay*(j*17f+v);
-                Vector2 a=At(u0,v1),b=At(u1,v1),c=At(u1,v0),d2=At(u0,v0);
+                var crop=R()<.3f?here:Pick(green,.05f);bool rest=R()<.10f;
+                // A strip gives way around farms and roads instead of vanishing.
+                int parts=across?2:4;
+                for(int part=0;part<parts&&!rest;part++)
+                {
+                float s0=across?Mathf.Lerp(u0,u1,part/(float)parts):u0,s1=across?Mathf.Lerp(u0,u1,(part+1f)/parts):u1;
+                float t0=across?v0:Mathf.Lerp(v0,v1,part/(float)parts),t1=across?v1:Mathf.Lerp(v0,v1,(part+1f)/parts);
+                Vector2 a=At(s0,t1),b=At(s1,t1),c=At(s1,t0),d2=At(s0,t0);
                 bool open=true;
-                for(int p=0;p<=8&&open;p++)for(int q=0;q<=8&&open;q++){var at=Wander(d2.Lerp(c,p/8f).Lerp(a.Lerp(b,p/8f),q/8f));open=Outside(at)&&RegionalHeight(at.X,at.Y)<1.9f&&Cell(at.X,at.Y,out int cell)&&plan[cell]==Open;}
-                if(!open||R()<.12f)continue;
-                for(int p=0;p<=40;p++)for(int q=0;q<=60;q++){var at=Wander(d2.Lerp(c,p/40f).Lerp(a.Lerp(b,p/40f),q/60f));Claim(at.X,at.Y,0,.12f,.12f);}
-                CropField(a,b,c,d2,R()<.3f?here:Pick(green,.05f),false,across);if(R()<.12f){var rick=Wander(At(u1,v1));Rick(rick.X,rick.Y,R(.8f,1.1f));}if(R()<.18f)Hedge(d2,a);
+                for(int p=0;p<=8&&open;p++)for(int q=0;q<=8&&open;q++){var at=Wander(d2.Lerp(c,p/8f).Lerp(a.Lerp(b,p/8f),q/8f));open=Outside(at)&&RegionalHeight(at.X,at.Y)<2.4f&&Steepness(at.X,at.Y)<.5f&&Cell(at.X,at.Y,out int cell)&&plan[cell]==Open;}
+                if(!open)continue;
+                for(int p=0;p<=40;p++)for(int q=0;q<=40;q++){var at=Wander(d2.Lerp(c,p/40f).Lerp(a.Lerp(b,p/40f),q/40f));Claim(at.X,at.Y,0,.12f,.12f);}
+                CropField(a,b,c,d2,crop,false,across);if(R()<.05f){var rick=Wander(b);Rick(rick.X,rick.Y,R(.8f,1.1f));}if(R()<.14f)Hedge(d2,a);
+                }
             }
         }
         float Town(Vector2 p)=>1-Rise(37,41.5f,p.DistanceTo(hub));
