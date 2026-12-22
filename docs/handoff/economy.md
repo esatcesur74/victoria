@@ -235,3 +235,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Tests/MandateTests.cs src/Sim/Trade/CityNetwork.cs src/Sim/Trade/BillBook.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~MandateTests|FullyQualifiedName~NetworkEconomyTests|FullyQualifiedName~BillTests" geçti. Krizde otomatik sipariş ve iskonto durur. Ortak haftalık tavan, manuel işlem ve kayıt testi.
 - Sırada ECO-32.
+
+## ECO-32 · Ortak tohumlarda ekonomik dayanıklılığı ölç
+
+- src/Sim.Cli/EconomicStress.cs src/Sim.Tests/EconomicStressTests.cs src/Sim.Cli/Program.cs docs/economy/ECO32.md docs/economy/ECO32.csv
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~EconomicStressTests" geçti. 60 koşu, 6 azil, sıfır fiyat ihlali ve senet temerrüdü. Tahıl politikasında yüksek temel ihtiyaç açığı. ECO32.md.
+- Birleşik sürümde yeniden doğrula.

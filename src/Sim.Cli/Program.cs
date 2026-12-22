@@ -9,6 +9,7 @@ using Sim.Cli;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = Encoding.UTF8;
+if (args is ["stress", var csv]) { EconomicStress.Run(csv); return 0; }
 try { return Run(args); }
 catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException or JsonException or OverflowException)
 { Console.Error.WriteLine($"Error: {e.Message}"); return 2; }
