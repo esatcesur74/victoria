@@ -112,7 +112,7 @@ internal sealed partial class Port
         // Basin for the ablutions, paths of pale stone, trees in tubs.
         mesh.Box(0,y-.02f,1.5f*s,2.5f*s,.12f,2.1f*s,Limed,Masonry);mesh.Box(0,y+.06f,1.5f*s,2.2f*s,.06f,1.8f*s,new("2f7276"),Pool);
         mesh.Box(0,y-.05f,1.4f*s,.7f*s,.06f,6.2f*s,Limed.Darkened(.06f),Paving);
-        for(int i=0;i<22;i++){var p=mesh.World(new(R(-3.9f,3.9f)*s,y,R(-.9f,3.9f)*s));if(Abs(p.X-at.X)>1.4f*s||Abs(p.Z-at.Z-1.5f*s)>1.2f*s)Stand(new(p.X,at.Y+y,p.Z),R(0,Tau),Attire());}
+        for(int i=0;i<22;i++){var p=mesh.World(new(R(-3.9f,3.9f)*s,y,R(-.9f,3.9f)*s));if(Abs(p.X-at.X)>1.4f*s||Abs(p.Z-at.Z-1.5f*s)>1.2f*s)Stand(new(p.X,at.Y+y,p.Z),R(0,Tau));}
         Stamp(mask,new(x,z),11*s,2);
     }
 
@@ -185,7 +185,7 @@ internal sealed partial class Port
         mesh.At(centre);
         foreach(var (u,v,k,c) in new[]{(keep.X,keep.Z,6.6f,"b23a2b"),(half,half,7.0f,"3d7a4e"),(-half,half,7.0f,"d8a03a"),(half,-half,7.0f,"b23a2b"),(-half,-half,7.0f,"3d7a4e")})Banner(u,k,v,1.5f,new(c));
         Plant(Palm,cx-2.5f,cz+.3f,2.4f);Plant(Mango,cx+.4f,cz+.9f,1.5f);
-        for(int i=0;i<16;i++)Stand(centre+new Vector3(R(-2.9f,2.9f),.1f,R(.2f,1.1f)),R(0,Tau),Attire());
+        for(int i=0;i<16;i++)Stand(centre+new Vector3(R(-2.9f,2.9f),.1f,R(.2f,1.1f)),R(0,Tau));
         Stamp(mask,CastleAt,15,2);
     }
 

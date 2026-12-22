@@ -11,7 +11,7 @@ public partial class Main
     [
         ("build", "Build", "trowel"), ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
         ("detail", "Population", "people"), ("estates", "Estates", "hands"), ("trade", "Trade", "galleon"),
-        ("politics", "Politics", "seal"), ("family", "Family", "heart"),
+        ("politics", "Politics", "seal"), ("affairs", "Affairs", "scroll"), ("family", "Family", "heart"),
     ];
     private static readonly (string Overlay, string Icon, string Name)[] Layers =
     [
@@ -109,7 +109,7 @@ public partial class Main
         city = new CityView { State = state };
         AddChild(city);
         city.FullRect();
-        city.Selected = id => { selection = id; RefreshDetail(); Open("detail"); };
+        city.Selected = id => { selection = id; stalePages.Add("detail"); Open("detail"); };
 
         map = new MapScreen { State = state, Visible = false };
         AddChild(map);
@@ -406,7 +406,8 @@ public partial class Main
     private Ornament menuRule = null!;
 
     /// The builders' page stands first in the row, and only in a game that has it.
-    private float MenuX(int index) => state.Works.Enabled ? 416 + index * 88 : 464 + (index - 1) * 96;
+    private float MenuStep => state.Works.Enabled ? 83 : 90;
+    private float MenuX(int index) => state.Works.Enabled ? 416 + index * MenuStep : 443 + (index - 1) * MenuStep;
 
     private void BuildMenu()
     {
@@ -415,7 +416,7 @@ public partial class Main
             Paint = o =>
             {
                 var index = Array.FindIndex(Pages, p => p.Key == openPage);
-                if (index >= 0) o.DrawDiamondRule(new(MenuX(index) + 48, 942), 26, 7, .7f, 9);
+                if (index >= 0) o.DrawDiamondRule(new(MenuX(index) + MenuStep / 2, 942), 26, 7, .7f, 9);
             }
         });
         menuRule.FullRect();
@@ -424,10 +425,11 @@ public partial class Main
             var (key, title, iconName) = Pages[i];
             var x = MenuX(i);
             var icon = middle.Add(new TextureRect { Texture = Ui.Tex($"Icons/{iconName}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore }).At(x + 34, 878, 28, 28);
-            var label = middle.Add(new TextItem { Text = title, NormalFont = "AR", SelectedFont = "AB", NormalSize = 16, SelectedSize = 18,
-                NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .7f, RuleOnHover = false }).At(x, 866, 96, 72);
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore }).At(x + (MenuStep - 28) / 2, 878, 28, 28);
+            var label = middle.Add(new TextItem { Text = title, NormalFont = "AR", SelectedFont = "AB", NormalSize = 16, SelectedSize = 17,
+                NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .7f, RuleOnHover = false }).At(x, 866, MenuStep, 72);
             label.Name = "Menu_" + key;
+            label.ClipText = true;
             label.AddThemeConstantOverride("h_separation", 0);
             label.VerticalIconAlignment = VerticalAlignment.Top;
             label.Alignment = HorizontalAlignment.Center;
@@ -445,7 +447,7 @@ public partial class Main
                     o.DrawCircle(new(8, 8), 8.5f, new("e0b878"));
                     o.DrawCircle(new(8, 8), 7.5f, new("8e2a2c"));
                 }
-            }).At(x + 50, 868, 16, 16);
+            }).At(x + MenuStep / 2 + 2, 868, 16, 16);
             var count = badge.Add(Ui.Text("", "FS", 10, new("fff3d8"), 1, HorizontalAlignment.Center, 0, false)).At(0, 1, 16, 12);
             menu[key] = (icon, label, badge, count);
         }
@@ -459,17 +461,19 @@ public partial class Main
             var on = openPage == key;
             var x = MenuX(Array.FindIndex(Pages, p => p.Key == key));
             icon.Visible = label.Visible = key != "build" || state.Works.Enabled;
-            label.Position = new(x, label.Position.Y);
-            badge.Position = new(x + 50, badge.Position.Y);
+            label.Position = new(x - 5, label.Position.Y);
+            label.Size = new(MenuStep + 10, 72);
+            badge.Position = new(x + MenuStep / 2 + 2, badge.Position.Y);
             label.Selected = on;
             icon.Position = new(icon.Position.X, on ? 872 : 878);
             icon.Size = on ? new(34, 34) : new(28, 28);
-            icon.Position = new(label.Position.X + (96 - icon.Size.X) / 2, icon.Position.Y);
+            icon.Position = new(x + (MenuStep - icon.Size.X) / 2, icon.Position.Y);
             icon.Modulate = on || label.IsHovered() ? Colors.White : new Color(1, 1, 1, .7f);
             var n = key switch
             {
                 "estates" => state.Estates.Values.Count(e => e.Satisfaction < 35),
                 "budget" => state.MissedRemittances,
+                "affairs" => WaitingAffairs(),
                 "build" => state.Works.Enabled && !state.Works.Active.Any() ? state.Works.Shortages(state).Count(x => x.Met < Sim.Economy.CityWorks.SevereLine) : 0,
                 "family" => PendingPrompts().Count(p => p.Key.StartsWith("family:") && !p.Key.Contains(":bride:") && !p.Key.Contains(":education:")),
                 _ => 0,
@@ -492,8 +496,9 @@ public partial class Main
         tradePage = new VBoxContainer();
         politicsPage = new VBoxContainer();
         ledgerPage = new VBoxContainer();
+        affairsPage = new VBoxContainer();
         foreach (var (key, box) in new[] { ("market", market), ("budget", budget), ("decisions", decisions), ("detail", detail),
-                     ("estates", estatePage), ("trade", tradePage), ("politics", politicsPage), ("ledger", ledgerPage) })
+                     ("estates", estatePage), ("trade", tradePage), ("politics", politicsPage), ("affairs", affairsPage), ("ledger", ledgerPage) })
         {
             var scroll = drawer.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false }).At(44, 96, 488, 620);
             box.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -511,6 +516,7 @@ public partial class Main
         if (key == "build") { ShowBuild(true); return; }
         if (key != null) { ShowFamily(false); ShowBuild(false); }
         openPage = key;
+        if (key != null) BuildPage(key);
         var opened = key != null && shownPage == null;
         if (key != shownPage) Sound.Play(key switch { null => "page_2", "budget" or "trade" => "coins_1", "decisions" => "quill", _ => "page_1" }, -8);
         if (key == null) UI.Motion.Hide(drawer);
@@ -583,7 +589,7 @@ public partial class Main
             if (shownToast != "" && notices) Motion.Show(toast, ToastHome, new(family.Visible ? -30 : 30, 0)); else toast.Visible = false;
             var estate = Lexicon.EstatesOf(state).FirstOrDefault(id =>
                 shownToast.Contains(Lexicon.Estate(id, state.Defs).Split(' ')[0], StringComparison.OrdinalIgnoreCase));
-            toastPortrait.Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(estate ?? "")}.png");
+            toastPortrait.Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(estate ?? (state.CityId.StartsWith("izmir") ? "" : Lexicon.EstatesOf(state).FirstOrDefault() ?? ""))}.png");
             toastTitle.Text = estate != null ? Lexicon.Estate(estate, state.Defs) : state.GameOver ? "The term has ended" : "City notice";
         }
         if (!toast.Visible) return;
@@ -623,7 +629,6 @@ public partial class Main
         var goal = state.ActiveGoals.Where(g => !state.CompletedGoals.Contains(g)).OrderBy(g => g).FirstOrDefault();
         goalText.Text = goal == null ? state.CompletedGoals.Count > 0 && state.CompletedGoals.Count == state.Defs.Goals.Count ? "Every goal of this term is met" : "Choose up to three goals in Decrees" : Lexicon.Goals.TryGetValue(goal, out var text) ? text.Text : state.Defs.Goals[goal].Name;
         RefreshLedger(goal);
-        RefreshPages();
         RefreshMenu();
         RefreshLayers();
     }
@@ -687,19 +692,23 @@ public partial class Main
         }
     }
 
-    private void RefreshPages()
+    private static void Line(VBoxContainer box, string text, int size = 14, string font = "FR", Color? color = null)
     {
-        Label Line(VBoxContainer box, string text, int size = 14, string font = "FR", Color? color = null)
-        {
-            var label = box.Add(Ui.Text(text, font, size, color ?? Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
-            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            return label;
-        }
+        var label = box.Add(Ui.Text(text, font, size, color ?? Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+    }
+
+    private void RefreshEstates()
+    {
         Clear(estatePage);
         foreach (var id in Lexicon.EstatesOf(state))
             estatePage.Add(new UI.EstateRow(Lexicon.Estate(id, state.Defs), $"Portraits/{Lexicon.Portrait(id)}.png", state.Estates[id].Satisfaction,
                 state.Estates[id].Power, state.Estates.Values.Max(e => e.Power), CircleMask));
+    }
+
+    private void RefreshTrade()
+    {
         Clear(tradePage);
         Line(tradePage, "Foreign markets", 18, "AB", Ui.GoldLight);
         var volumes = state.Routes.Select(r => r.SettledVolumes.Values.Sum(Math.Abs)).ToArray();
@@ -707,6 +716,10 @@ public partial class Main
             tradePage.Add(new UI.RouteRow(En(r.Name), Sim.Trade.TradeSystem.IsOpen(state, r), volume, volumes.Max(), r.DelayWeeks));
         Line(tradePage, $"Cargoes at sea: {state.Cargoes.Count}");
         Line(tradePage, $"Total trade volume: {state.TotalTradeVolume:N0}");
+    }
+
+    private void RefreshPolitics()
+    {
         Clear(politicsPage);
         politicsPage.Add(GovernorCard());
         Line(politicsPage, "Standing", 18, "AB", Ui.GoldLight);
@@ -724,6 +737,10 @@ public partial class Main
             Line(politicsPage, (done ? "✓ " : "") + name, 16, "AB", done ? Ui.Green : Ui.Cream);
             Line(politicsPage, text, 13);
         }
+    }
+
+    private void RefreshNotices()
+    {
         Clear(ledgerPage);
         Line(ledgerPage, "City notices, newest first", 13, "AI");
         foreach (var note in Enumerable.Reverse(state.Notifications).Take(60))
@@ -731,7 +748,6 @@ public partial class Main
             Line(ledgerPage, note, 14, "FR", Ui.Cream);
             ledgerPage.Add(new HSeparator());
         }
-        foreach (var page in new[] { market, budget, decisions, detail, tradePage, politicsPage }) UI.Drawer.Dress(page);
     }
 }
 

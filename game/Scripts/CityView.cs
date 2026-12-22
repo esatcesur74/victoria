@@ -31,7 +31,15 @@ public partial class CityView : Control
     private readonly List<(Node3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
-    private const float Closest=16;   // near enough to walk the streets with the townspeople
+    // Near the ground the foreground gets a shadow map of its own, fine enough for people and awnings.
+    private static void Shade(DirectionalLight3D light,float away)
+    {
+        var mode=away<36?DirectionalLight3D.ShadowMode.Parallel2Splits:DirectionalLight3D.ShadowMode.Orthogonal;
+        if(light.DirectionalShadowMode==mode)return;
+        light.DirectionalShadowMode=mode;light.DirectionalShadowSplit1=.17f;light.DirectionalShadowBlendSplits=true;
+        light.ShadowNormalBias=mode==DirectionalLight3D.ShadowMode.Orthogonal?2.2f:1.7f;
+    }
+    private const float Closest=10;   // near enough to walk the streets with the townspeople
     private Vector3 focus;
     private float distance, yaw, pitch, clock;
     // Where the camera is going. The view glides there instead of jumping from step to step.
@@ -214,10 +222,11 @@ public partial class CityView : Control
         clock+=(float)delta;
         if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
         PassSeasons((float)delta);
-        if(!gallery.Visible){town.Regard(distance);town.Walk((float)delta);}
+        if(!gallery.Visible){town.Regard(distance);Shade(sun,distance);town.Walk((float)delta);}
         else
         {
             visited?.Regard(range);
+            if(regionalSun!=null)Shade(regionalSun,range);
             visited?.Walk((float)delta);
             for(int i=0;i<visitingBoats.Count;i++)
             {

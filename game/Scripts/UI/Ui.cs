@@ -190,7 +190,7 @@ public partial class Ornament : Control
 /// A box-less text button: brightens on hover and can show a diamond rule underneath.
 public partial class TextItem : Button
 {
-    public bool Selected { get => selected; set { selected = value; Refresh(); } }
+    public bool Selected { get => selected; set { if (selected == value) return; selected = value; Refresh(); } }
     public bool RuleOnHover = true;
     public float RuleSide = 50, RuleOffset = 4;
     public string NormalFont = "AR", SelectedFont = "AB";

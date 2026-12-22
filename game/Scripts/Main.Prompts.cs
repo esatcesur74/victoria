@@ -163,7 +163,7 @@ public partial class Main
         var first = list[0];
         var weeks = Math.Max(0, first.Deadline - state.Week);
         var title = list.Count == 1 ? Heading(first) : $"{list.Count} decisions are waiting";
-        return (title, list.Count == 1 ? "Awaiting your decision" : $"Nearest: {Heading(first)}", weeks <= 4 ? $"{weeks} WEEKS" : "WAITING",
+        return (title, list.Count == 1 ? "Awaiting your decision" : $"Nearest: {Heading(first)}", weeks == 1 ? "1 WEEK" : weeks <= 4 ? $"{weeks} WEEKS" : "WAITING",
             weeks <= 4, -1, () => { if (first.Key.StartsWith("family:")) ShowFamily(true, int.Parse(first.Key.Split(':')[2])); else ShowPrompt(first); });
     }
 }

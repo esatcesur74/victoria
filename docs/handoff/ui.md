@@ -75,3 +75,11 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Kurulan binaların gövdesi `Port.Works.cs` içindedir: her işletme arsanın arkasında şehrin kendi evini, önünde işini gösteren avluyu kurar (fırın, tekne, kumaş ipleri, tuzla, ocak). Yabancı şehirde arsalar evlerden önce `SetAside` ile ayrılır; yer bulunamazsa yalnız işaret görünür. Dört şehirde 25 arsanın hepsi yer buldu. Yeni bina türü `Work` içine bir satır ister, yoksa fıçı ve çuvallı genel avlu çıkar.
 - Yabancı zümrelerin portreleri `UI/People.cs` listesinden `--portraits=<klasör>` ile çizilir. Amsterdam'ın tüccar ve loncaları İzmir'le aynı kimliği taşıdığı için `Lexicon.Portrait` şehre bakar.
 - Sınandı: derleme, `--smoke-test`, İzmir, İsfahan ve Amsterdam açılışı, soy ağacı ve bütün menü sayfalarının görüntüsü.
+
+## Sokaktaki insanlar
+- Beş şehirde 75 farklı figür var: erkek, kadın, yaşlı, çocuk, iri ve ince yapılı; yük taşıyan, oturan, sohbet eden, bastonla yürüyen. Kamera artık 10 birime kadar iner ve yakında gölgeler keskinleşir ([ayrıntı](../CITY_PREVIEWS.md)).
+- Kare süresi, önce ve sonra: İzmir 7,53 / 6,21 / 5,92 ms yerine 7,68 / 6,30 / 5,99 ms; İsfahan 6,49 / 5,51 / 5,66 ms yerine 6,58 / 5,65 / 5,80 ms. Yeni en yakın bakış dört şehirde 4,9 ile 6,8 ms.
+- Sınandı: derleme, `--smoke-test`, `--regional-preview`, beş şehrin yakın çekim turu.
+- Affairs sayfası (`Main.Affairs.cs`, `UI/AffairRows.cs`, `UI/AffairWords.cs`): `Sim.Integration.Affairs.All` kaydını olduğu gibi çizer. Yeni bir kayıt eklemek yeterlidir, arayüzde satır gerekmez. Kayıttaki kimlikler (`Known`) ve ret metinleri (`Refusals.cs`) İngilizce karşılık ister; karşılığı olmayan ret "That cannot be done now." olarak görünür. Yeni bir grup `AffairWords.Groups` listesine eklenmelidir, yoksa görünmez.
+- Bu yönetimin hiç yapamayacağı seçenekler (`AffairWords.Never`) gizlenir; şimdilik yapılamayanlar soluk ve sebebiyle görünür.
+- `perf/optimize`, `integration/claude`, `feature/gameplay` ve yeni sokak figürleri bu dalda birleşti.

@@ -1,4 +1,5 @@
 using Godot;
+using Sim.Data;
 using Sim.Save;
 using Sim.Core;
 using Victoria.UI;
@@ -13,7 +14,7 @@ public partial class Main
     private bool resumeAfterSettings, played, loading, building;
 
     private static bool Touring => OS.GetCmdlineUserArgs().Any(a => a.Contains("-tour") || a.StartsWith("--city-bench"));
-    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
+    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour=") || a.StartsWith("--city-bench="));
 
     private void StartFrontEnd()
     {
@@ -22,6 +23,43 @@ public partial class Main
         Governor.Load();
         OpenFront();
         ShowTitle();
+        Rehearse(state.Defs);
+    }
+
+    /// The first weeks of a run compile the simulation as they go, which shows as a hitch.
+    /// A throwaway city plays them on another thread while the title is up; the real city is untouched.
+    private static void Rehearse(Definitions defs) => System.Threading.Tasks.Task.Run(() =>
+    {
+        try
+        {
+            var trial = SimState.Create(defs);
+            var weeks = new TickRunner();
+            for (var i = 0; i < 53; i++)
+            {
+                trial.Paused = trial.GameOver = trial.Dismissed = false;
+                trial.PendingEvent = null;
+                weeks.Advance(trial);
+            }
+            trial.Copy();
+        }
+        catch (Exception e) { GD.PushWarning($"Rehearsal stopped: {e.Message}"); }
+    });
+
+    private int? fullRate;
+
+    /// A game left in the background draws at most 30 frames a second and leaves the card to others.
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut && fullRate == null && !Touring && !AutomatedRun)
+        {
+            fullRate = Engine.MaxFps;
+            Engine.MaxFps = Engine.MaxFps == 0 ? 30 : Math.Min(Engine.MaxFps, 30);
+        }
+        else if (what == NotificationApplicationFocusIn && fullRate is int rate)
+        {
+            Engine.MaxFps = rate;
+            fullRate = null;
+        }
     }
 
     private void OpenFront()
@@ -130,6 +168,7 @@ public partial class Main
         System.IO.Directory.CreateDirectory(folder);
         async Task Shot(string name, int frames = 5)
         {
+            while (city?.Stands == false) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             for (var i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(folder, name + ".png"));
@@ -145,7 +184,7 @@ public partial class Main
                 GetTree().Quit();
                 return;
             }
-            await Shot("1-title");
+            await Shot("1-title", 150); // After the menu has slid in.
             ShowSettings(ShowTitle);
             await Shot("2-settings");
             ShowCharacter();
@@ -194,9 +233,17 @@ public partial class Main
             ClosePrompt();
             Adopt(izmir);
             await WorksShots(Shot);
+            Adopt(SimState.Create(DefsFor("isfahan_1600")));
+            await Shot("5-hud-isfahan", 30);
+            var sworn = SimState.Create(DefsFor("izmir_1600"));
+            CommandHandler.Execute(sworn, new("governor", "background", Choice: Sim.Politics.Governor.Backgrounds[0].Id));
+            CommandHandler.Execute(sworn, new("governor", "name", Choice: "Ahmed"));
+            CommandHandler.Execute(sworn, new("governor", "confirm"));
+            Adopt(sworn);
             ShowFamily(true);
             await Shot("7-family");
             ShowFamily(false);
+            Adopt(izmir);
             passage.Pose(.62f, 0, true);
             await Shot("8-passage-1-clouds");
             passage.Pose(.8f, .45f, true);

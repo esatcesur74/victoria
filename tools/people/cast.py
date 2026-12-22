@@ -1,0 +1,95 @@
+# Who walks the streets of each city around 1600. The dress is a game reading of period pictures, not a costume study.
+def tone(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (0.,)
+OWN, SHADE, BARE = (1., 1., 1., 1.), (.66, .66, .66, 1.), None
+LINEN, WHITE, LEATHER, BLACK = tone('d9cfb8'), tone('e6dece'), tone('3a271b'), tone('1d1a18')
+GREY = 'b9b2a6'; DARK = '241a14'; BROWN = '5a3d26'
+
+def man(**k): return dict(dict(sex=1), **k)
+def woman(**k): return dict(dict(sex=0, muscle=.45), **k)
+def boy(**k): return dict(dict(sex=1, age=.17, weight=.45, height=.5), **k)
+def girl(**k): return dict(dict(sex=0, age=.15, weight=.45, height=.5), **k)
+
+def ottoman(skin, hat, sash, shoe):
+    kaftan = dict(gown=dict(hem=.036, flare=.14), front=LINEN, belt=sash, hat=hat, hose=LINEN, shoe=shoe, skin=skin, loose=.010)
+    work = dict(gown=dict(hem=.115, flare=.03, folds=.07, colour=tone('7d725c')), belt=sash, hose=tone('7d725c'), hose_loose=.007, shoe=LEATHER, skin=skin, hat=('turban', tone('c9bda2'), tone('a8432f'), .84))
+    return kaftan, work
+
+def eastern(skin, hat, big, sash, shoe, veil, hem, face):
+    kaftan, work = ottoman(skin, hat, sash, shoe)
+    shroud = dict(skin=skin, gown=dict(hem=.020, flare=.10), veil=(OWN, hem, face), shoe=LEATHER, hose=LINEN)
+    return dict(
+        gentleman=man(**kaftan, pose='ease', walk=True, beard=DARK, age=.55),
+        merchant=man(**dict(kaftan, hat=big), pose='talk', beard=BROWN, age=.68, weight=.88, height=.45),
+        scholar=man(**dict(kaftan, hat=big), pose='fold', beard=DARK, age=.62, weight=.35, height=.62),
+        elder=man(**dict(kaftan, hat=(hat[0], WHITE, *hat[2:])), pose='stick', walk=True, beard=GREY, age=.97, weight=.4, height=.4, load='staff'),
+        hand=man(**work, pose='ease', walk=True, beard=DARK, short=True, age=.45, weight=.3, muscle=.7, sleeves=.62),
+        idler=man(**work, pose='hips', beard=DARK, short=True, age=.42, weight=.55, muscle=.75, height=.62, sleeves=.62),
+        porter=man(**work, pose='back', walk=True, beard=DARK, short=True, age=.6, weight=.5, muscle=.9, load='sack', sleeves=.62),
+        sitter=man(**dict(kaftan, gown=dict(hem=.002, flare=.05)), pose='floor', beard=DARK, age=.6, weight=.6, mat=tone('8a3a2c')),
+        greybeard=man(**dict(kaftan, gown=dict(hem=.002, flare=.05)), pose='floor', beard=GREY, age=.95, weight=.35, mat=tone('5c5a3a')),
+        wife=woman(**shroud, pose='ease', walk=True, age=.5),
+        matron=woman(**shroud, pose='fold', age=.72, weight=.85, height=.42),
+        carrier=woman(**dict(shroud, veil=(OWN, .200, face)), pose='hold', walk=True, age=.45, weight=.4, load='pannier'),
+        widow=woman(**shroud, pose='stick', walk=True, age=.97, weight=.4, height=.35, load='staff'),
+        lad=boy(gown=dict(hem=.105, flare=.10), belt=LEATHER, hose=LINEN, shoe=LEATHER, skin=skin, hair=DARK, hat=('cap', tone('a03a2a')), pose='ease', walk=True),
+        lass=girl(gown=dict(hem=.045, flare=.16), belt=sash, hose=LINEN, shoe=LEATHER, skin=skin, hair=DARK, hat=('scarf', tone('d8c9a4')), pose='fold'))
+
+izmir = eastern('b98a66', ('turban', tone('e4dccb'), tone('8a2c22')), ('turban', tone('e8e1d2'), tone('8a2c22'), 1.16), tone('8a3428'), tone('7a2c20'), OWN, .100, WHITE)
+izmir['sailor'] = man(skin='ad7c58', torso=OWN, sleeve=LINEN, sleeves=.8, gown=dict(hem=.110, flare=.04, folds=.08, colour=tone('46525c')), belt=tone('9a3a2a'), hose=BARE, shoe=LEATHER, beard=DARK, short=True,
+    hat=('cap', tone('94332a')), pose='hips', age=.5, muscle=.8)
+
+isfahan = eastern('b58560', ('taj', tone('e4dccb'), tone('a03a2a')), ('taj', tone('d9c48e'), tone('8f3a2a')), tone('b08a3a'), tone('5a6a3c'), OWN, .034, WHITE)
+
+dhoti = dict(torso=BARE, sleeve=BARE, gown=dict(hem=.095, flare=.05, folds=.09), hose=BARE, shoe=BARE, skin='8a5a3c', race='south')
+jama = dict(gown=dict(hem=.060, flare=.42, folds=.08, count=12), belt=tone('a03a2a'), hose=LINEN, shoe=tone('8a3020'), skin='96674a', race='south', loose=.002)
+sari = dict(torso=SHADE, sleeve=SHADE, sleeves=.30, gown=dict(hem=.022, flare=.10, folds=.07), hose=BARE, shoe=BARE, skin='8a5a3c', race='south', hair=DARK)
+surat = dict(
+    gentleman=man(**jama, pose='ease', walk=True, beard=DARK, short=True, age=.5, hat=('turban', tone('d9932e'), tone('b8862e'), .92)),
+    merchant=man(**jama, pose='talk', beard=DARK, short=True, age=.66, weight=.9, hat=('turban', tone('e6dcc6'), tone('c03a2a'), 1.05)),
+    clerk=man(**jama, pose='fold', beard=BROWN, short=True, age=.55, weight=.35, height=.62, hat=('turban', tone('b43f33'), tone('d9b648'), .95)),
+    hand=man(**dhoti, pose='ease', walk=True, age=.42, weight=.25, muscle=.65, hair=DARK, hat=('turban', tone('c84a30'), tone('c84a30'), .82)),
+    idler=man(**dhoti, pose='hips', age=.5, weight=.45, muscle=.75, beard=DARK, short=True, hat=('turban', tone('e2d6ba'), tone('e2d6ba'), .85)),
+    elder=man(**dict(dhoti, torso=OWN), pose='stick', walk=True, age=.97, weight=.3, height=.4, beard=GREY, load='staff', hat=('turban', tone('e9e2d2'), tone('e9e2d2'), .9)),
+    porter=man(**dhoti, pose='head', walk=True, age=.55, weight=.35, muscle=.9, beard=DARK, short=True, load='bale', hat=('turban', tone('c8963c'), tone('c8963c'), .7)),
+    sitter=man(**dict(dhoti, gown=dict(hem=.002, flare=.03)), pose='floor', age=.6, weight=.5, beard=DARK, mat=tone('a8763c'), hat=('turban', tone('d9932e'), tone('d9932e'), .9)),
+    wife=woman(**sari, pose='ease', walk=True, age=.45, veil=(OWN, .215, None)),
+    matron=woman(**sari, pose='talk', age=.68, weight=.85, veil=(OWN, .235, None)),
+    waterbearer=woman(**sari, pose='head', walk=True, age=.42, weight=.35, load='pot', belt=tone('b8862e')),
+    fruitseller=woman(**sari, pose='head', walk=True, age=.6, weight=.6, load='basket'),
+    widow=woman(**sari, pose='stick', walk=True, age=.97, weight=.3, height=.35, load='staff', veil=(WHITE, .215, None)),
+    lad=boy(**dict(dhoti, gown=dict(hem=.075, flare=.05)), hair=DARK, pose='ease', walk=True),
+    lass=girl(**sari, pose='fold'))
+
+pale = dict(skin='d3a583', shoe=LEATHER)
+toil = dict(pale, gown=dict(hem=.185, flare=.10, folds=.03), belt=LEATHER, hose=tone('5d5344'), hose_loose=.004, sleeves=.66)
+def northern(cap, coif, skirt, hood):
+    dressed = dict(pale, torso=SHADE, gown=dict(hem=.014, flare=.30, folds=.06, count=11), collar=(1.75, WHITE), loose=.003)
+    return dict(
+        hand=man(**toil, pose='ease', walk=True, hair=BROWN, age=.42, weight=.35, muscle=.7, hat=cap),
+        idler=man(**toil, pose='hips', hair=DARK, beard=BROWN, short=True, age=.55, weight=.6, muscle=.8, height=.6, hat=cap),
+        porter=man(**toil, pose='back', walk=True, hair=BROWN, age=.55, muscle=.9, load='sack', hat=cap),
+        sitter=man(**toil, pose='bench', hair=GREY, beard=GREY, age=.92, weight=.5, hat=cap),
+        wife=woman(**dressed, pose='ease', walk=True, hair=BROWN, age=.45, hat=coif, apron=skirt),
+        market=woman(**dressed, pose='hold', walk=True, hair=BROWN, age=.55, weight=.6, hat=coif, apron=skirt, load='pannier'),
+        gossip=woman(**dressed, pose='talk', hair=BROWN, age=.68, weight=.88, height=.42, hat=coif, apron=skirt),
+        maid=woman(**dressed, pose='hips', hair=BROWN, age=.36, weight=.35, height=.6, hat=coif),
+        widow=woman(**dict(dressed, collar=None, torso=OWN), pose='stick', walk=True, age=.97, weight=.4, height=.35, load='staff', hat=hood),
+        lad=boy(**dict(toil, gown=dict(hem=.130, flare=.12), hose=tone('4d4538')), hair=BROWN, pose='ease', walk=True, hat=cap),
+        lass=girl(**dressed, hair=BROWN, pose='hold', hat=coif))
+
+venice = northern(('cap', tone('7a2a22')), ('scarf', tone('cdbf9e')), tone('ddd5c4'), ('scarf', tone('3a332e')))
+toga = dict(pale, gown=dict(hem=.014, flare=.20, folds=.06), loose=.022, collar=(1.15, WHITE), hat=('flat', BLACK), hair=BROWN)
+venice.update(
+    senator=man(**toga, pose='ease', walk=True, beard=BROWN, age=.66, weight=.6),
+    procurator=man(**dict(toga, hair=GREY), pose='talk', beard=GREY, age=.92, weight=.55, height=.6),
+    notary=man(**toga, pose='fold', beard=DARK, short=True, age=.55, weight=.85, height=.42))
+
+breeches = dict(pale, gown=dict(hem=.128, flare=.10, folds=.10, count=8, colour=(.8, .8, .8, 1.)), hose=tone('2b2724'), hat=('wide', BLACK, tone('5b5148')), collar=(2.0, WHITE), hair=BROWN)
+amsterdam = northern(('cap', tone('5a4a38')), ('coif', WHITE), tone('e2dccd'), ('coif', tone('2a2624')))
+amsterdam.update(
+    burgher=man(**breeches, pose='ease', walk=True, beard=BROWN, short=True, age=.55, cloak=(.170, OWN)),
+    regent=man(**breeches, pose='talk', beard=BROWN, short=True, age=.7, weight=.95, height=.5, cloak=(.170, OWN)),
+    skipper=man(**dict(breeches, collar=(1.3, WHITE)), pose='hips', beard=BROWN, age=.62, muscle=.8, height=.62),
+    schoolmaster=man(**dict(breeches, hair=GREY), pose='stick', walk=True, beard=GREY, age=.95, weight=.3, load='staff', cloak=(.120, OWN)))
+
+CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam)
