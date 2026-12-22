@@ -373,3 +373,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Ücret farkı ve iki konutluk boşlukta yalnız iki usta taşındı. Nüfus ve eğitimli kişi toplamı korundu.
 - Sırada ECO-55.
+
+## ECO-55 · Liman seçiminde süre ücret ve teslim riskini fiyatla
+
+- src/Sim/Trade/PortBid.cs src/Sim.Tests/PortBidTests.cs  docs/economy/IKINCI_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PortBidTests" geçti. Liman geliri tekilleşti. Release 489/489, ortak kopyada 37/37. docs/economy/IKINCI_DONEM.md bağlantı notları.
+- Ortak sürümde yeniden doğrula.
