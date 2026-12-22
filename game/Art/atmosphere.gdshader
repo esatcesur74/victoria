@@ -76,6 +76,11 @@ void fragment(){
     // Cool, slightly green shade against warm sunlight.
     float tone=dot(light,vec3(.3,.6,.1));
     light*=mix(mix(vec3(.84,1.01,1.05),vec3(1.05,1.,.92),smoothstep(.03,.42,tone)),vec3(1.),twilight);
+    // By day the open sky fills the shade and sunlit plaster and sails gain a little sparkle.
+    float day=1.-twilight;
+    light+=vec3(.0085,.0112,.0125)*exp(-tone*16.)*day;
+    light*=1.+.20*smoothstep(.12,.55,tone)*day;
+    light=mix(vec3(dot(light,vec3(.2126,.7152,.0722))),light,1.-.10*day);
     // One 8-bit step of noise removes banding in the haze and the water.
     light+=(fract(52.9829189*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))-.5)/512.;
     ALBEDO=clamp(light,0.,1.);
