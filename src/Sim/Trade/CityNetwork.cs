@@ -104,7 +104,7 @@ public sealed class CityNetwork
             return "Geçersiz göç daveti.";
         if (s.Week < InvitationUntil) return $"Yeni davet için {InvitationUntil - s.Week} hafta kaldı.";
         if (town.Residents < 120 || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
-        if (s.Treasury < Passage) return "İzmir hazinesi yetersiz.";
+        if (s.Treasury < Passage) return $"{s.Defs.City.Name} hazinesi yetersiz.";
         var census = Population.Districts.Census(s, district);
         if (census.Capacity - census.Residents < Arrivals) return "Mahallede yeterli yer yok.";
         if ((district == "port" ? s.Relief.PortShortage : s.Relief.InlandShortage) > 0)
@@ -237,7 +237,7 @@ public sealed class CityNetwork
             }
             Shipments.Remove(cargo);
             s.TotalTradeVolume += cargo.Quantity;
-            var destination = cargo.ToIzmir ? "İzmir" : s.Cities[cargo.City].Name;
+            var destination = cargo.ToIzmir ? s.Defs.City.Name : s.Cities[cargo.City].Name;
             s.Notify($"{destination} · {cargo.Quantity} birim {s.Defs.Goods[cargo.Good].Name} teslim edildi.");
         }
     }

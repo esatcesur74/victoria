@@ -26,7 +26,7 @@ public sealed class ProvincialCouncil
         Disbursed += RoadGrant;
         town.Treasury -= RoadMatch;
         town.RoadUntil = s.Week + 26;
-        s.Notify($"İzmir – {town.Name} yolunun yapımı başladı.");
+        s.Notify($"{s.Defs.City.Name} – {town.Name} yolunun yapımı başladı.");
     }
 
     public long LoansIssued { get; set; }
@@ -172,7 +172,7 @@ public sealed class ProvincialCouncil
             {
                 city.RoadComplete = true;
                 city.RoadUntil = 0;
-                s.Notify($"İzmir – {city.Name} yolu tamamlandı.");
+                s.Notify($"{s.Defs.City.Name} – {city.Name} yolu tamamlandı.");
             }
             RecoverAdvance(city);
             city.AssessedTax += city.LastTax;
