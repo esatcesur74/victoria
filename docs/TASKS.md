@@ -153,7 +153,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-67 | Dalda | Savaş finansmanı siyaseti | POL-50 sonrası zorunlu katkı, borç ve muafiyet seçeneklerinin zümre tepkilerini karşılaştır. Barışta geçici yetkiyi bitir. | 8c9b38ac1518 | WarFinance: hazine/imdad/borç/muafiyet tepkileri karşılaştırıldı; barışta sefer yetkisi ve imdad biter. 886 test. |
 | POL-68 | Dalda | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | 4a57a35cd938 | Rumours: mahalle/liman erişimi, yalanlama ve geri tepme, unutulma; aynı haber bir kez ceza. 891 test. |
 | POL-69 | Dalda | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | 90aac344117c | Offices: liyakat/sadakat; gündem süresi, teftiş riski, teftişte azil ve görevden alma karşılaştırıldı. 896 test. |
-| POL-70 | Kısmi | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | 286c4431dee5 | Miras bölüşümü şehre göre (feraiz/fraterna/ortak mal/zabt) dalda; mal bildirimi ve inceleme POL-60/69 sonrası. 837 test. |
+| POL-70 | Sürüyor | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | 90aac344117c | Mal bildirimi, çekilme ve inceleme. |
 
 ## Ortak altyapı ve entegrasyon
 
