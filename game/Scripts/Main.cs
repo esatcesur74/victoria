@@ -359,6 +359,7 @@ public partial class Main : Control
         try
         {
             CommandHandler.Execute(state,c);
+            orders++;
             Answer(c.Type);
             if (c.Type == "restore_review") weekClock.Reset();
             Refresh();
@@ -389,7 +390,7 @@ public partial class Main : Control
     private void Adopt(SimState next)
     {
         state=next;
-        UI.Lexicon.Governed=state.CityId;
+        UI.Lexicon.Governed=state.CityId;orders++;
         weekClock.Reset();
         map.State=state;
         family.State=state;
@@ -439,6 +440,7 @@ public partial class Main : Control
                 case "estates":RefreshEstates();break;
                 case "trade":RefreshTrade();break;
                 case "politics":RefreshPolitics();break;
+                case "affairs":RefreshAffairs();break;
                 case "ledger":RefreshNotices();break;
             }
             if(key is not ("estates" or "ledger"))UI.Drawer.Dress(page);
@@ -458,6 +460,7 @@ public partial class Main : Control
             case "estates":return ref estatePage;
             case "trade":return ref tradePage;
             case "politics":return ref politicsPage;
+            case "affairs":return ref affairsPage;
             case "ledger":return ref ledgerPage;
             default:throw new ArgumentOutOfRangeException(nameof(key));
         }

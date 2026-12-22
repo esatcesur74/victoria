@@ -13,7 +13,7 @@ internal sealed partial class Port
     private readonly Dictionary<string,Holding> holdings=[];
     private IReadOnlyList<SlotDef>? wanted;
     private Style Local=>site switch{CitySite.Venice=>Style.Venetian,CitySite.Amsterdam=>Style.Dutch,CitySite.Isfahan=>Style.Persian,CitySite.Surat=>Style.Gujarati,_=>Style.Aegean};
-    private bool Northern=>site is CitySite.Venice or CitySite.Amsterdam;
+    private bool NorthSea=>site is CitySite.Venice or CitySite.Amsterdam;
 
     /// The plots of the governed city, kept free when its streets are filled with houses.
     public void Reserve(IReadOnlyList<SlotDef> slots)=>wanted=slots;
@@ -95,7 +95,7 @@ internal sealed partial class Port
     {
         Stand(h);
         var wall=site switch{CitySite.Amsterdam or CitySite.Venice=>new Color("9c5a43"),CitySite.Isfahan=>new("c9ab80"),_=>new("b5a68a")};
-        int layer=Northern?Brick:site==CitySite.Isfahan?Clay:Rubble;
+        int layer=NorthSea?Brick:site==CitySite.Isfahan?Clay:Rubble;
         float w=2.0f*h.Size,d=1.5f*h.Size;
         // Walls rise unevenly, course by course.
         foreach(int q in new[]{-1,1})
@@ -289,7 +289,7 @@ internal sealed partial class Port
         Stand(h);var s=new Shell(0,z,w*h.Size,d);
         foreach(int i in new[]{-2,-1,0,1,2})foreach(int q in new[]{-1,1})mesh.Box(i*s.W*.24f,-.4f,z+q*d*.45f,.08f,1.15f,.08f,Wood);
         mesh.Box(0,-.4f,z-d*.45f,s.W,1.12f,.06f,Plank);
-        GableRoof(s,.74f,.62f,.12f,Northern?Pick(DutchRoof):Pick(ClayRoof),Plank,0,false);
+        GableRoof(s,.74f,.62f,.12f,NorthSea?Pick(DutchRoof):Pick(ClayRoof),Plank,0,false);
     }
     private void Coils(Holding h)
     {
@@ -369,7 +369,7 @@ internal sealed partial class Port
     private void Forge(Color metal)
     {
         foreach(int i in new[]{-1,1})mesh.Beam(new(.70f+i*.48f,-.3f,1.12f),new(.70f+i*.48f,.66f,1.12f),.06f,Wood);
-        LeanTo(.70f,.66f,1.14f,1.05f,.66f,1.0f,Northern?Pick(DutchRoof):new("8a6a4a"),Northern?Tile:0);
+        LeanTo(.70f,.66f,1.14f,1.05f,.66f,1.0f,NorthSea?Pick(DutchRoof):new("8a6a4a"),NorthSea?Tile:0);
         mesh.Box(.78f,-.3f,.38f,.56f,.68f,.40f,new("7d6f62"),Rubble);mesh.Box(.78f,.385f,.42f,.34f,.02f,.24f,new("d8622a"));
         // Anvil on its block, with work leaning beside it.
         mesh.Lathe(new(.40f,-.05f,.98f),Wood,0,10,new(.11f,0),new(.10f,.24f));mesh.Box(.40f,.19f,.98f,.26f,.08f,.10f,new("3f4142"),Lead);

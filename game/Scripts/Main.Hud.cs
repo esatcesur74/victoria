@@ -11,7 +11,7 @@ public partial class Main
     [
         ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
         ("detail", "Population", "people"), ("estates", "Estates", "hands"), ("trade", "Trade", "galleon"),
-        ("politics", "Politics", "seal"), ("family", "Family", "heart"),
+        ("politics", "Politics", "seal"), ("affairs", "Affairs", "scroll"), ("family", "Family", "heart"),
     ];
     private static readonly (string Overlay, string Icon, string Name)[] Layers =
     [
@@ -396,6 +396,8 @@ public partial class Main
 
     private Ornament menuRule = null!;
 
+    private const float MenuStep = 90, MenuLeft = 443;
+
     private void BuildMenu()
     {
         menuRule = middle.Add(new Ornament
@@ -403,18 +405,18 @@ public partial class Main
             Paint = o =>
             {
                 var index = Array.FindIndex(Pages, p => p.Key == openPage);
-                if (index >= 0) o.DrawDiamondRule(new(464 + index * 96 + 48, 942), 26, 7, .7f, 9);
+                if (index >= 0) o.DrawDiamondRule(new(MenuLeft + index * MenuStep + MenuStep / 2, 942), 26, 7, .7f, 9);
             }
         });
         menuRule.FullRect();
         for (var i = 0; i < Pages.Length; i++)
         {
             var (key, title, iconName) = Pages[i];
-            var x = 464 + i * 96;
+            var x = MenuLeft + i * MenuStep;
             var icon = middle.Add(new TextureRect { Texture = Ui.Tex($"Icons/{iconName}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore }).At(x + 34, 878, 28, 28);
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore }).At(x + (MenuStep - 28) / 2, 878, 28, 28);
             var label = middle.Add(new TextItem { Text = title, NormalFont = "AR", SelectedFont = "AB", NormalSize = 16, SelectedSize = 18,
-                NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .7f, RuleOnHover = false }).At(x, 866, 96, 72);
+                NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .7f, RuleOnHover = false }).At(x, 866, MenuStep, 72);
             label.Name = "Menu_" + key;
             label.AddThemeConstantOverride("h_separation", 0);
             label.VerticalIconAlignment = VerticalAlignment.Top;
@@ -433,7 +435,7 @@ public partial class Main
                     o.DrawCircle(new(8, 8), 8.5f, new("e0b878"));
                     o.DrawCircle(new(8, 8), 7.5f, new("8e2a2c"));
                 }
-            }).At(x + 50, 868, 16, 16);
+            }).At(x + MenuStep / 2 + 2, 868, 16, 16);
             var count = badge.Add(Ui.Text("", "FS", 10, new("fff3d8"), 1, HorizontalAlignment.Center, 0, false)).At(0, 1, 16, 12);
             menu[key] = (icon, label, badge, count);
         }
@@ -448,12 +450,13 @@ public partial class Main
             label.Selected = on;
             icon.Position = new(icon.Position.X, on ? 872 : 878);
             icon.Size = on ? new(34, 34) : new(28, 28);
-            icon.Position = new(label.Position.X + (96 - icon.Size.X) / 2, icon.Position.Y);
+            icon.Position = new(label.Position.X + (MenuStep - icon.Size.X) / 2, icon.Position.Y);
             icon.Modulate = on || label.IsHovered() ? Colors.White : new Color(1, 1, 1, .7f);
             var n = key switch
             {
                 "estates" => state.Estates.Values.Count(e => e.Satisfaction < 35),
                 "budget" => state.MissedRemittances,
+                "affairs" => WaitingAffairs(),
                 "family" => PendingPrompts().Count(p => p.Key.StartsWith("family:") && !p.Key.Contains(":bride:") && !p.Key.Contains(":education:")),
                 _ => 0,
             };
@@ -475,8 +478,9 @@ public partial class Main
         tradePage = new VBoxContainer();
         politicsPage = new VBoxContainer();
         ledgerPage = new VBoxContainer();
+        affairsPage = new VBoxContainer();
         foreach (var (key, box) in new[] { ("market", market), ("budget", budget), ("decisions", decisions), ("detail", detail),
-                     ("estates", estatePage), ("trade", tradePage), ("politics", politicsPage), ("ledger", ledgerPage) })
+                     ("estates", estatePage), ("trade", tradePage), ("politics", politicsPage), ("affairs", affairsPage), ("ledger", ledgerPage) })
         {
             var scroll = drawer.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false }).At(44, 96, 488, 620);
             box.SizeFlagsHorizontal = SizeFlags.ExpandFill;
