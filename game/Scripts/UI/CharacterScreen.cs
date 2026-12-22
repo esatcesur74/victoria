@@ -9,7 +9,8 @@ public static class Governor
 {
     public static string Name = "Ahmed", City = "izmir_1600";
     public static readonly Dictionary<string, int> Picks = [];
-    public static int Robe;
+    /// Follows the career until the game keeps the age itself; it greys the beard.
+    public static int Age = 35;
     private const string Path = "user://governor.cfg";
 
     public static void Save()
@@ -17,7 +18,6 @@ public static class Governor
         var file = new ConfigFile();
         file.SetValue("governor", "name", Name);
         file.SetValue("governor", "city", City);
-        file.SetValue("governor", "robe", Robe);
         foreach (var (key, value) in Picks) file.SetValue("governor", key, value);
         file.Save(Path);
     }
@@ -29,9 +29,16 @@ public static class Governor
         Name = (string)file.GetValue("governor", "name", Name);
         City = (string)file.GetValue("governor", "city", City);
         if (Lexicon.Cities.All(c => c.Id != City)) City = "izmir_1600";
-        Robe = (int)file.GetValue("governor", "robe", Robe);
-        foreach (var key in new[] { "origin", "face", "beard", "headwear" })
-            if (file.HasSectionKey("governor", key)) Picks[key] = (int)file.GetValue("governor", key);
+        foreach (var key in file.GetSectionKeys("governor"))
+            if (key is not ("name" or "city" or "age" or "look" or "attributes" or "traits") && file.GetValue("governor", key).VariantType == Variant.Type.Int)
+                Picks[key] = Math.Max(0, (int)file.GetValue("governor", key));
+        // Governors made before faces and headwear were chosen apart.
+        if (!Picks.ContainsKey("face") && file.HasSectionKey("governor", "look"))
+        {
+            var look = Math.Clamp((int)file.GetValue("governor", "look"), 0, 9);
+            Picks["face"] = look == 0 ? 1 : look - 1;
+            Picks["hat"] = new[] { 0, 2, 2, 3, 4, 3, 5, 3, 11, 12 }[look];
+        }
         return true;
     }
 }
@@ -53,13 +60,27 @@ public partial class CharacterScreen : Control
         ("origin", "Origin", ["Anatolian Turk", "Rumelian", "Bosnian", "Albanian", "Circassian", "Arab"]),
         ("background", "Background", Sim.Politics.Governor.Backgrounds.Select(b => Lexicon.GovernorName(b.Id)).ToArray()),
         ("faith", "Faith", Sim.Politics.Religion.Choices.Select(f => Lexicon.GovernorName(f.Id)).ToArray()),
-        ("age", "Age", []),
-        ("face", "Face", Enumerable.Range(1, 12).Select(i => $"Face {i} of 12").ToArray()),
-        ("beard", "Beard", ["Full, trimmed", "Long", "Short", "Moustache only"]),
-        ("headwear", "Headwear", ["Mücevveze turban", "Kavuk", "Örf turban", "Börk"]),
-        ("robe", "Robe", []),
     ];
-    private static readonly Color[] Robes = [new("6b2024"), new("2d4a5a"), new("4a5a2d"), new("7a5a28"), new("2b2b2b")];
+    /// Cloth dyes that the dyers of the time could make: madder, indigo, weld, walnut and their mixtures.
+    private static readonly Color[] Robes = [new("9c2a2c"), new("2f5674"), new("4d6636"), new("a87a2e"), new("5b3a6b"), new("3a3634"), new("d8ccb0")];
+    private static readonly Color[] Kaftans = [new("cdb584"), new("e4dccb"), new("8fa3a0"), new("a9b07c"), new("c98f62"), new("8c3b34"), new("40506a")];
+    private static readonly Color[] Sashes = [new("1f6466"), new("8f2430"), new("b58a34"), new("33456e"), new("4f6b3a"), new("5a3a5e"), new("d6c8a6")];
+    private static readonly Color[] Caps = [new("a32022"), new("2d3f58"), new("4a6430"), new("3a2f2a"), new("b08a3c"), new("5e2c58"), new("d8ccb0")];
+    private static readonly Color Natural = new(0, 0, 0, 0);
+    private static readonly Color[] Wraps = [Natural, new("f2ead8"), new("d9c48c"), new("5d7a4a"), new("8e2c2a"), new("3d5a78"), new("3c3634")];
+    private static readonly Color[] Furs = [Natural, new("1d1a19"), new("e9e2d4"), new("a8602c"), new("8d8a86")];
+    private static readonly string[] FurNames = ["Sable", "Black lamb", "Ermine", "Red fox", "Grey squirrel"];
+    private static readonly Color[] Beards = [Natural, new("1c1714"), new("4a2f1f"), new("7a3d1e"), new("9c7a4a"), new("8f8a82"), new("e2ddd2")];
+    private static readonly string[] BeardNames = ["As it grows", "Black", "Chestnut", "Auburn", "Fair", "Iron grey", "White"];
+    private static readonly (string Name, float Width)[] Builds = [("Lean", .94f), ("Middling", 1), ("Stout", 1.07f)];
+    private static readonly string[] Tabs = ["Face", "Headwear", "Dress"];
+    private int tab;
+    /// Until the player dresses the governor by hand, origin and background suggest the look.
+    private bool ownDress, ownFace;
+    private GovernorFigure figure = null!;
+    private Control stage = null!;
+    private TextItem view = null!;
+    private bool close;
     private static readonly Sim.Politics.Trait[] Choosable = [.. Sim.Politics.Governor.Traits, .. Sim.Politics.Governor.Flaws];
 
     private Control dynamic = null!;
@@ -91,7 +112,7 @@ public partial class CharacterScreen : Control
                 o.DrawDiamondRule(new(800, 84), 138, 7, .7f, 12);
                 o.DrawDiamondRule(new(250, 172), 68, 7, .7f, 12);
                 o.DrawDiamondRule(new(1350, 172), 68, 7, .7f, 12);
-                o.DrawLine(new(80, 246.5f), new(420, 246.5f), Ui.RuleColor.A(.5f), 1);
+                o.DrawLine(new(80, 242.5f), new(420, 242.5f), Ui.RuleColor.A(.5f), 1);
                 o.DrawLine(new(1180, 504.5f), new(1520, 504.5f), Ui.RuleColor.A(.4f), 1);
                 o.DrawLine(new(1440, 934.5f), new(1540, 934.5f), Ui.Gold, 1);
             }
@@ -108,13 +129,15 @@ public partial class CharacterScreen : Control
                 o.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             }
         }).FullRect();
-        var figure = this.Add(Ui.Image("Characters/governor.png")).At(500, 125, 600, 750);
-        figure.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        stage = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore, ClipContents = true }).At(440, 96, 720, 864);
+        stage.SetMeta("figure", true);
+        figure = stage.Add(new GovernorFigure()).At(60, 29, 600, 750);
         this.Add(Ui.Text("Create Your Governor", "AB", 34, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(400, 34, 800, 46);
 
         this.Add(Ui.Panel()).At(40, 110, 420, 760);
         this.Add(Ui.Text("Identity", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 136, 420, 33);
-        this.Add(Ui.Text("NAME", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(80, 194, 60, 13);
+        this.Add(Ui.Text("NAME", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(80, 190, 60, 13);
+        AddName();
         this.Add(Ui.Panel()).At(1140, 110, 420, 760);
         this.Add(Ui.Text("Career", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(1140, 136, 420, 33);
         this.Add(Ui.Text("Points to spend", "AI", 15, Ui.Dim, .8f)).At(1180, 194, 160, 20);
@@ -128,9 +151,13 @@ public partial class CharacterScreen : Control
             NormalColor = Ui.Cream, SelectedColor = new("fff3d8"), NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(1360, 894, 180, 38);
         begin.Pressed += Start;
         var random = this.Add(new TextItem { Text = "Randomize all", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
-            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(80, 812, 140, 22);
+            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(80, 806, 140, 22);
         random.Pressed += Randomize;
+        view = this.Add(new TextItem { Text = "Look closer", NormalFont = "AI", SelectedFont = "AI", NormalSize = 17, SelectedSize = 17,
+            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false }).At(700, 906, 200, 24);
+        view.Pressed += Approach;
         dynamic = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
+        if (!Governor.Picks.ContainsKey("robe")) Clothe("tuccar_ailesi");
         Open(Governor.City, "tuccar_ailesi", "sunni", []);
     }
 
@@ -178,14 +205,74 @@ public partial class CharacterScreen : Control
         Begin?.Invoke(draft);
     }
 
+    /// The name can be typed or drawn from the list.
+    private void AddName()
+    {
+        name = this.Add(new LineEdit { Text = Governor.Name, MaxLength = 18, ContextMenuEnabled = false, CaretBlink = true, SelectAllOnFocus = true }).At(76, 204, 300, 36);
+        Ui.Style(name, "AB", 24, Ui.Cream);
+        name.AddThemeColorOverride("caret_color", Ui.GoldLight);
+        name.AddThemeColorOverride("selection_color", Ui.Gold.A(.35f));
+        name.AddThemeConstantOverride("minimum_character_width", 0);
+        var bare = new StyleBoxEmpty { ContentMarginLeft = 4 };
+        foreach (var state in new[] { "normal", "focus", "read_only" }) name.AddThemeStyleboxOverride(state, bare);
+        name.TextChanged += text => { if (text.Trim() != "") Governor.Name = text.Trim(); };
+        name.TextSubmitted += _ => name.ReleaseFocus();
+        name.FocusExited += () => name.Text = Governor.Name;
+        var reroll = this.Add(new RerollButton()).At(398, 208, 28, 30);
+        reroll.Pressed += () => { Governor.Name = Names[(Array.IndexOf(Names, Governor.Name) + 1 + rng.RandiRange(0, Names.Length - 2)) % Names.Length]; name.Text = Governor.Name; };
+    }
+
+    private LineEdit name = null!;
+
+    /// Between the whole figure and the face.
+    public void Approach()
+    {
+        close = !close;
+        view.Text = close ? "Step back" : "Look closer";
+        var (place, size) = close ? (new Vector2(-394, -70), new Vector2(1500, 1875)) : (new Vector2(60, 29), new Vector2(600, 750));
+        if (!Motion.On) { figure.Position = place; figure.Size = size; return; }
+        var move = CreateTween().SetParallel().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        move.TweenProperty(figure, "position", place, .55);
+        move.TweenProperty(figure, "size", size, .55);
+    }
+
     private string Pick(string key, string[] values) => values[Governor.Picks.GetValueOrDefault(key) % values.Length];
+
+    private static int Of(string key, int count, int usual = 0) => Math.Clamp(Governor.Picks.GetValueOrDefault(key, usual), 0, count - 1);
+
+    private static void Set(params (string Key, int Value)[] picks) { foreach (var (key, value) in picks) Governor.Picks[key] = value; }
+
+    /// The usual look of people from there.
+    private static void Settle(int origin) => Set(origin switch
+    {
+        1 => [("face", 3), ("skin", 40), ("beard", 2)],
+        2 => [("face", 8), ("skin", 28), ("beard", 4)],
+        3 => [("face", 0), ("skin", 38), ("beard", 3)],
+        4 => [("face", 4), ("skin", 26), ("beard", 1)],
+        5 => [("face", 5), ("skin", 74), ("beard", 1)],
+        _ => [("face", 1), ("skin", 50), ("beard", 0)],
+    });
+
+    /// What a man of that calling wore.
+    private static void Clothe(string background) => Set(background switch
+    {
+        "tuccar_ailesi" => [("hat", 4), ("robe", 2), ("robe_weave", 3), ("kaftan", 1), ("kaftan_weave", 2), ("sash", 1), ("fur", 3)],
+        "medrese" => [("hat", 3), ("robe", 5), ("robe_weave", 1), ("kaftan", 1), ("kaftan_weave", 1), ("sash", 6), ("fur", 0)],
+        "sipahi" => [("hat", 9), ("robe", 4), ("robe_weave", 6), ("kaftan", 2), ("kaftan_weave", 3), ("sash", 1), ("fur", 1)],
+        "levent" => [("hat", 5), ("robe", 1), ("robe_weave", 1), ("kaftan", 5), ("kaftan_weave", 2), ("sash", 2), ("fur", 0)],
+        _ => [("hat", 0), ("robe", 0), ("robe_weave", 0), ("kaftan", 0), ("kaftan_weave", 0), ("sash", 0), ("fur", 0), ("cap", 0), ("wrap", 0)],
+    });
 
     private void Randomize()
     {
-        Governor.Name = Names[rng.RandiRange(0, Names.Length - 1)];
-        foreach (var key in new[] { "origin", "face", "beard", "headwear" })
-            Governor.Picks[key] = rng.RandiRange(0, Identity.First(i => i.Key == key).Values.Length - 1);
-        Governor.Robe = rng.RandiRange(0, Robes.Length - 1);
+        name.Text = Governor.Name = Names[rng.RandiRange(0, Names.Length - 1)];
+        Governor.Picks["origin"] = rng.RandiRange(0, Identity.First(i => i.Key == "origin").Values.Length - 1);
+        foreach (var (key, count) in new[] { ("face", GovernorFigure.Faces.Length), ("hat", GovernorFigure.Offered), ("robe", Robes.Length), ("kaftan", Kaftans.Length),
+            ("sash", Sashes.Length), ("cap", Caps.Length), ("wrap", 3), ("fur", Furs.Length), ("build", Builds.Length),
+            ("robe_weave", GovernorFigure.Weaves.Length), ("kaftan_weave", GovernorFigure.Weaves.Length), ("beard", 5) })
+            Governor.Picks[key] = rng.RandiRange(0, count - 1);
+        Governor.Picks["skin"] = rng.RandiRange(20, 80);
+        ownDress = ownFace = true;
         var backgrounds = Sim.Politics.Governor.Backgrounds;
         var traits = Sim.Politics.Governor.Traits.OrderBy(_ => rng.Randi()).Take(2).Select(t => t.Id);
         notice = "";
@@ -204,7 +291,9 @@ public partial class CharacterScreen : Control
                 return;
             case "background":
                 var all = Sim.Politics.Governor.Backgrounds;
-                Choose("background", all[(Array.FindIndex(all, b => b.Id == G.Background) + by + all.Length) % all.Length].Id);
+                var calling = all[(Array.FindIndex(all, b => b.Id == G.Background) + by + all.Length) % all.Length].Id;
+                if (!ownDress) Clothe(calling);
+                Choose("background", calling);
                 return;
             case "faith":
                 var faiths = Sim.Politics.Religion.Choices;
@@ -220,6 +309,7 @@ public partial class CharacterScreen : Control
             default:
                 var values = Identity.First(i => i.Key == key).Values;
                 Governor.Picks[key] = (Governor.Picks.GetValueOrDefault(key) + by + values.Length) % values.Length;
+                if (key == "origin" && !ownFace) Settle(Governor.Picks[key]);
                 Redraw();
                 return;
         }
@@ -228,43 +318,53 @@ public partial class CharacterScreen : Control
     private string Shown(string key, string[] values) => key switch
     {
         "city" => Lexicon.City(Governor.City).Name,
-        "background" => G.Background == "" ? "—" : Lexicon.GovernorName(G.Background),
+        "background" => G.Background == "" ? "—" : $"{Lexicon.GovernorName(G.Background)}, {Sim.Politics.Governor.StartAge.GetValueOrDefault(G.Background, 35)}",
         "faith" => Lexicon.GovernorName(G.Faith == "" ? "sunni" : G.Faith),
         _ => Pick(key, values),
     };
 
+    /// Another look for the screen tour.
+    public void Preview(int origin, int background, int page)
+    {
+        Set(("origin", origin));
+        Try("background", Sim.Politics.Governor.Backgrounds[background].Id);
+        Settle(origin);
+        Clothe(G.Background);
+        tab = page;
+        Redraw();
+    }
+
+    public static Outfit Worn()
+    {
+        var weaves = GovernorFigure.Weaves;
+        return new(Of("face", GovernorFigure.Faces.Length, 1), GovernorFigure.Hats[Of("hat", GovernorFigure.Offered)].File,
+            Robes[Of("robe", Robes.Length)], Kaftans[Of("kaftan", Kaftans.Length)], Sashes[Of("sash", Sashes.Length)])
+        {
+            RobeWeave = weaves[Of("robe_weave", weaves.Length)].File, KaftanWeave = weaves[Of("kaftan_weave", weaves.Length)].File,
+            Cap = Caps[Of("cap", Caps.Length)], Wrap = Wraps[Of("wrap", Wraps.Length)], Fur = Furs[Of("fur", Furs.Length)],
+            Beard = Beards[Of("beard", Beards.Length)], Grey = Mathf.Clamp((Governor.Age - 42) / 28f, 0, 1) * .85f,
+            Skin = Of("skin", 101, 50) / 50f - 1, Build = Builds[Of("build", Builds.Length, 1)].Width,
+        };
+    }
+
+    private void Dress()
+    {
+        Governor.Age = Sim.Politics.Governor.StartAge.GetValueOrDefault(G.Background, 35);
+        figure.Show(Worn());
+    }
+
     private void Redraw()
     {
         foreach (var child in dynamic.GetChildren()) child.QueueFree();
-        dynamic.Add(Ui.Text(Governor.Name, "AB", 24, Ui.Cream)).At(80, 212, 300, 33);
-        var reroll = dynamic.Add(new RerollButton()).At(398, 212, 28, 30);
-        reroll.Pressed += () => { Governor.Name = Names[(Array.IndexOf(Names, Governor.Name) + 1 + rng.RandiRange(0, Names.Length - 2)) % Names.Length]; Try("name", Governor.Name); Redraw(); };
-
+        Dress();
         for (var i = 0; i < Identity.Length; i++)
         {
             var (key, label, values) = Identity[i];
-            var y = 270 + i * 56f;
-            var row = dynamic.Add(new GlowRow()).At(60, y - 8, 380, 48);
+            var y = 248 + i * 34f;
+            var row = dynamic.Add(new GlowRow()).At(60, y - 5, 380, 34);
             var name = dynamic.Add(Ui.Text(label, "AR", 18, Ui.Dim, .9f)).At(80, y, 130, 24);
             row.HoverChanged = lit => Ui.Style(name, lit ? "AB" : "AR", 18, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .9f);
-            if (i < Identity.Length - 1) dynamic.Add(Ui.Fill(Ui.RuleColor.A(.15f))).At(80, y + 38, 340, 1);
-            if (key == "age")
-            {
-                // The simulation sets the starting age from the background.
-                var age = Sim.Politics.Governor.StartAge.GetValueOrDefault(G.Background, 35);
-                dynamic.Add(Ui.Text($"{age}  ·  set by background", "FR", 14, Ui.Cream, 1, HorizontalAlignment.Center)).At(226, y + 1, 188, 17);
-                continue;
-            }
-            if (key == "robe")
-            {
-                for (var r = 0; r < Robes.Length; r++)
-                {
-                    var index = r;
-                    var swatch = dynamic.Add(new Swatch { Fill = Robes[r], Chosen = Governor.Robe == r }).At(218 + r * 40, y - 2, 26, 26);
-                    swatch.Pressed += () => { Governor.Robe = index; Redraw(); };
-                }
-                continue;
-            }
+            if (i < Identity.Length - 1) dynamic.Add(Ui.Fill(Ui.RuleColor.A(.15f))).At(80, y + 28, 340, 1);
             dynamic.Add(Ui.Text(Shown(key, values), "FR", 14, Ui.Cream, 1, HorizontalAlignment.Center)).At(226, y + 1, 188, 17);
             var left = dynamic.Add(new TextItem { Text = "‹", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(202, y - 4, 22, 30);
             var right = dynamic.Add(new TextItem { Text = "›", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(412, y - 4, 22, 30);
@@ -272,6 +372,22 @@ public partial class CharacterScreen : Control
             right.Pressed += () => Step(key, 1);
             row.Pressed += () => Step(key, 1);
         }
+
+        for (var i = 0; i < Tabs.Length; i++)
+        {
+            var page = i;
+            var item = dynamic.Add(new TextItem { Text = Tabs[i], NormalSize = 19, SelectedSize = 19, Selected = tab == i, RuleSide = 24, RuleOffset = 2 }).At(80 + i * 113, 394, 113, 27);
+            item.Pressed += () =>
+            {
+                tab = page;
+                if (close != page < 2) Approach();
+                Redraw();
+            };
+        }
+        dynamic.Add(Ui.Fill(Ui.RuleColor.A(.3f))).At(80, 430, 340, 1);
+        if (tab == 0) FacePage();
+        else if (tab == 1) HeadPage();
+        else DressPage();
 
         // Career: what the chosen background and faith do, in the simulation's numbers.
         dynamic.Add(Ui.Text(G.PointsLeft.ToString(), "AB", 22, G.PointsLeft < 0 ? Ui.Red : Ui.Cream, 1, HorizontalAlignment.Right)).At(1470, 190, 50, 30);
@@ -297,9 +413,9 @@ public partial class CharacterScreen : Control
             var trait = Choosable[i];
             var chosen = G.Picks.Contains(trait.Id);
             var flaw = trait.Kind == "flaw";
-            var x = i % 2 == 0 ? 1174 : 1350;
-            var y = 550 + i / 2 * 52f;
-            var cell = dynamic.Add(new GlowRow { Chosen = chosen, Strength = .1f }).At(x, y, 168, 48);
+            var x = i % 2 == 0 ? 1168 : 1338;
+            var y = 548 + i / 2 * 47f;
+            var cell = dynamic.Add(new GlowRow { Chosen = chosen, Strength = .1f }).At(x, y, 168, 45);
             cell.Pressed += () => Choose(chosen ? "remove" : "add", trait.Id);
             var (title, effect) = Lexicon.Governor.GetValueOrDefault(trait.Id, (trait.Title, trait.Summary));
             dynamic.Add(Ui.Text(title, chosen ? "AB" : "AR", 16, chosen ? Ui.Cream : flaw ? new Color("c98a7a") : Ui.Dim, chosen ? 1 : .8f)).At(x + 10, y + 6, 130, 22);
@@ -309,7 +425,102 @@ public partial class CharacterScreen : Control
         }
 
         if (notice != "")
-            dynamic.Add(Ui.Text(notice, "AI", 17, new("e0907a"), 1, HorizontalAlignment.Center)).At(480, 900, 640, 24);
+            dynamic.Add(Ui.Text(notice, "AI", 17, new("e0907a"), 1, HorizontalAlignment.Center)).At(480, 932, 640, 24);
+    }
+
+    private void Caption(string label, float y, string value = "")
+    {
+        dynamic.Add(Ui.Text(label, "AR", 18, Ui.Dim, .9f)).At(80, y, 100, 24);
+        if (value != "") dynamic.Add(Ui.Text(value, "AI", 14, Ui.Dim, .85f, HorizontalAlignment.Right)).At(200, y + 4, 220, 19);
+    }
+
+    private void Dyes(string label, string key, Color[] colors, float y, string[]? names = null, bool face = false)
+    {
+        Caption(label, y);
+        for (var i = 0; i < colors.Length; i++)
+        {
+            var index = i;
+            var swatch = dynamic.Add(new Swatch { Fill = colors[i], Chosen = Of(key, colors.Length) == i, TooltipText = names?[i] ?? (colors[i].A == 0 ? "As it was made" : "") })
+                .At(178 + i * 35, y - 1, 26, 26);
+            swatch.Pressed += () => { Pick(key, index, face); };
+        }
+    }
+
+    private void Pick(string key, int value, bool face = false)
+    {
+        Governor.Picks[key] = value;
+        if (face) ownFace = true; else ownDress = true;
+        Redraw();
+    }
+
+    private void FacePage()
+    {
+        var chosen = Of("face", GovernorFigure.Faces.Length, 1);
+        for (var i = 0; i < GovernorFigure.Faces.Length; i++)
+        {
+            var look = i;
+            var face = dynamic.Add(new FaceButton { Face = GovernorFigure.FaceThumb(i), Chosen = chosen == i, TooltipText = GovernorFigure.Faces[i].Name })
+                .At(80 + i % 5 * 69 + (i > 4 ? 34 : 0), 442 + i / 5 * 70, 64, 64);
+            face.Pressed += () => Pick("face", look, true);
+        }
+        dynamic.Add(Ui.Text(GovernorFigure.Faces[chosen].Name, "AI", 15, Ui.Dim, .85f, HorizontalAlignment.Center)).At(80, 582, 340, 20);
+        Caption("Skin", 618);
+        var skin = dynamic.Add(new GoldSlider { Min = 0, Max = 100, Step = 2, Value = Of("skin", 101, 50) }).At(172, 615, 252, 30);
+        skin.Changed = v => { Governor.Picks["skin"] = v; ownFace = true; Dress(); };
+        Dyes("Beard", "beard", Beards, 664, BeardNames, true);
+        Caption("Build", 710);
+        for (var i = 0; i < Builds.Length; i++)
+        {
+            var index = i;
+            var on = Of("build", Builds.Length, 1) == i;
+            var item = dynamic.Add(new TextItem { Text = Builds[i].Name, NormalSize = 16, SelectedSize = 16, Selected = on, RuleOnHover = false, SelectedColor = Ui.GoldLight }).At(172 + i * 84, 711, 84, 22);
+            item.Pressed += () => Pick("build", index, true);
+        }
+        dynamic.Add(Ui.Text("The beard turns grey with age.", "AI", 14, Ui.Dim, .55f)).At(80, 754, 340, 19);
+    }
+
+    private void HeadPage()
+    {
+        var chosen = Of("hat", GovernorFigure.Offered);
+        for (var i = 0; i < GovernorFigure.Offered; i++)
+        {
+            var look = i;
+            var hat = dynamic.Add(new FaceButton { Face = GovernorFigure.HatThumb(i), Chosen = chosen == i, TooltipText = GovernorFigure.Hats[i].Name })
+                .At(80 + i % 5 * 69, 440 + i / 5 * 69, 64, 64);
+            hat.Pressed += () => Pick("hat", look);
+        }
+        var piece = GovernorFigure.Hats[chosen];
+        dynamic.Add(Ui.Text(piece.Name, "AI", 15, Ui.Dim, .85f, HorizontalAlignment.Center)).At(80, 650, 340, 20);
+        if (piece.Cap > 0) Dyes("Cap", "cap", Caps, 688);
+        if (piece.Wrap > 0) Dyes(piece.File == "cap_felt" ? "Felt" : "Cloth", "wrap", Wraps, piece.Cap > 0 ? 730 : 688);
+        if (piece.Cap + piece.Wrap == 0) dynamic.Add(Ui.Text("The corps wears it white, with a gold band.", "AI", 14, Ui.Dim, .55f)).At(80, 690, 340, 19);
+    }
+
+    private void DressPage()
+    {
+        Cloth("Robe", "robe", Robes, 444, new(590, 392, 74, 74));
+        Cloth("Kaftan", "kaftan", Kaftans, 546, new(420, 730, 74, 74));
+        Dyes("Sash", "sash", Sashes, 652);
+        Dyes("Fur", "fur", Furs, 698, FurNames);
+        dynamic.Add(Ui.Text(FurNames[Of("fur", Furs.Length)], "AI", 14, Ui.Dim, .85f, HorizontalAlignment.Right)).At(330, 702, 90, 19);
+        var part = dynamic.Add(new TextItem { Text = "Dress for the calling", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
+            NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(80, 748, 200, 22);
+        part.Pressed += () => { Clothe(G.Background); ownDress = false; Redraw(); };
+    }
+
+    private void Cloth(string label, string key, Color[] colors, float y, Rect2 sample)
+    {
+        Dyes(label, key, colors, y);
+        var weaves = GovernorFigure.Weaves;
+        var chosen = Of(key + "_weave", weaves.Length);
+        dynamic.Add(Ui.Text(weaves[chosen].Name, "AI", 14, Ui.Dim, .85f)).At(80, y + 44, 98, 19);
+        for (var i = 0; i < weaves.Length; i++)
+        {
+            var index = i;
+            var weave = dynamic.Add(new WeaveButton { Weave = weaves[i].File, Sample = sample, Dye = colors[Of(key, colors.Length)], Chosen = chosen == i, TooltipText = weaves[i].Name })
+                .At(174 + i * 35, y + 36, 34, 34);
+            weave.Pressed += () => Pick(key + "_weave", index);
+        }
     }
 }
 
@@ -327,8 +538,97 @@ public partial class Swatch : Button
     public override void _Draw()
     {
         var c = Size / 2;
-        DrawCircle(c, 11, Fill);
+        if (Fill.A > 0) DrawCircle(c, 11, Fill);
+        else this.DrawDiamond(c, 9, Ui.Gold.A(.8f)); // left as it was made
         DrawArc(c, 11, 0, Mathf.Tau, 32, Chosen ? new Color("e9d2a0") : new Color(0, 0, 0, .4f), Chosen ? 2 : 1, true);
+    }
+}
+
+/// A piece of cloth to choose the motif by.
+public partial class WeaveButton : Button
+{
+    public string Weave = "";
+    public Rect2 Sample;
+    public Color Dye;
+    public bool Chosen;
+    private static readonly StyleBoxEmpty Bare = new();
+    public WeaveButton()
+    {
+        Flat = true;
+        FocusMode = FocusModeEnum.None;
+        MouseDefaultCursorShape = CursorShape.PointingHand;
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        foreach (var state in new[] { "normal", "hover", "pressed", "focus", "hover_pressed" }) AddThemeStyleboxOverride(state, Bare);
+        MouseEntered += QueueRedraw;
+        MouseExited += QueueRedraw;
+    }
+    public override void _Draw()
+    {
+        var box = new Rect2(Vector2.Zero, Size).Grow(-3);
+        if (Weave == "") DrawTextureRectRegion(Ui.Tex("Characters/Governor/body.png"), box, Sample);
+        else
+        {
+            DrawRect(box, Dye);
+            // The tile holds the metal thread in red and the second colour in green.
+            if (Weave != "plain") Motif(box);
+        }
+        DrawRect(box, Chosen ? new Color("e9d2a0") : IsHovered() ? Ui.Gold : new Color(0, 0, 0, .5f), false, Chosen ? 2 : 1);
+    }
+    private void Motif(Rect2 box)
+    {
+        if (!shown.TryGetValue(Weave, out var gold))
+        {
+            var image = GovernorFigure.Weave(Weave).GetImage();
+            if (image.IsCompressed()) image.Decompress();
+            image.ClearMipmaps();
+            image.Convert(Image.Format.Rgba8);
+            for (var y = 0; y < image.GetHeight(); y++)
+                for (var x = 0; x < image.GetWidth(); x++)
+                {
+                    var c = image.GetPixel(x, y);
+                    image.SetPixel(x, y, c.R >= c.G ? new Color(.90f, .72f, .36f, c.R) : new Color(0, 0, 0, c.G * .45f));
+                }
+            image.GenerateMipmaps();
+            shown[Weave] = gold = ImageTexture.CreateFromImage(image);
+        }
+        DrawTextureRect(gold, box, false);
+    }
+    private static readonly Dictionary<string, Texture2D> shown = [];
+}
+
+/// A round portrait to choose a face by.
+public partial class FaceButton : Button
+{
+    public Texture2D Face = null!;
+    public bool Chosen;
+    private static readonly StyleBoxEmpty Bare = new();
+    public FaceButton()
+    {
+        Flat = true;
+        FocusMode = FocusModeEnum.None;
+        MouseDefaultCursorShape = CursorShape.PointingHand;
+        TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+        foreach (var state in new[] { "normal", "hover", "pressed", "focus", "hover_pressed" }) AddThemeStyleboxOverride(state, Bare);
+        MouseEntered += QueueRedraw;
+        MouseExited += QueueRedraw;
+    }
+    public override void _Draw()
+    {
+        var c = Size / 2;
+        var radius = Size.X / 2 - 2;
+        var atlas = (AtlasTexture)Face;
+        var whole = atlas.Atlas.GetSize();
+        var points = new Vector2[48];
+        var uvs = new Vector2[48];
+        for (var i = 0; i < 48; i++)
+        {
+            var way = Vector2.FromAngle(i * Mathf.Tau / 48);
+            points[i] = c + way * radius;
+            uvs[i] = (atlas.Region.Position + (way * .5f + new Vector2(.5f, .5f)) * atlas.Region.Size) / whole;
+        }
+        DrawColoredPolygon(points, new Color("3a2c20"));
+        DrawPolygon(points, Enumerable.Repeat(Chosen || IsHovered() ? Colors.White : new Color(.78f, .76f, .74f), 48).ToArray(), uvs, atlas.Atlas);
+        DrawArc(c, radius, 0, Mathf.Tau, 64, Chosen ? new Color("e9d2a0") : IsHovered() ? Ui.Gold : Ui.Gold.A(.35f), Chosen ? 2.5f : 1.2f, true);
     }
 }
 

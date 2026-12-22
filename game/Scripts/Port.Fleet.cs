@@ -2,21 +2,22 @@ using Godot;
 using static System.MathF;
 namespace Victoria;
 
-internal enum BoatKind { Lateen, Fluyt, Lighter, Dhow, Gondola }
+internal enum BoatKind { Lateen, Fluyt, Pinnace, Lighter, Dhow, Gondola }
 
 internal sealed partial class Port
 {
     // Sections run from bow to stern. Each boat has its own beam, sheer and rig.
-    public static MeshInstance3D MakeBoat(Node parent,Material material,BoatKind kind)
+    public static Node3D MakeBoat(Node parent,Material material,BoatKind kind)
     {
         if(kind==BoatKind.Lateen)return Vessel(parent,material);
+        if(kind is BoatKind.Fluyt or BoatKind.Pinnace)return Merchantman(parent,kind);
         bool cargo=kind==BoatKind.Fluyt, dhow=kind==BoatKind.Dhow, narrow=kind==BoatKind.Gondola;
         float length=cargo?4.1f:dhow?3.36f:narrow?2.32f:2.12f;
         float width=cargo?1.29f:dhow?.95f:narrow?.38f:.79f;
         float deck=cargo?1.05f:dhow?.76f:narrow?.29f:.41f;
         var m=new CityMesh();
-        Color hull=narrow?new("302b28"):cargo?new("67371c"):new("875135");
-        Color trim=cargo?new("bc8c42"):new("b28a5f");
+        Color hull=narrow?new("26211e"):cargo?new("5a4130"):new("71543c");
+        Color trim=cargo?new("9a7c50"):new("937a5a");
         Vector3 Rail(float u,int side,float v)
         {
             float beam=Pow(Max(0,1-u*u),cargo?.47f:.71f);
@@ -50,8 +51,8 @@ internal sealed partial class Port
                 float u=j/4f,v=i/8f;
                 var tint=j%2==0?fabric:fabric.Darkened(.06f);
                 if(dhow && i==0)
-                    m.Face(a,Point(u+.25f,.125f),Point(u,.125f),Point(u,.125f),tint);
-                else m.Face(Point(u,v),Point(u+.25f,v),Point(u+.25f,v+.125f),Point(u,v+.125f),tint);
+                    m.Face(a,Point(u+.25f,.125f),Point(u,.125f),Point(u,.125f),tint,CityMesh.Cloth);
+                else m.Face(Point(u,v),Point(u+.25f,v),Point(u+.25f,v+.125f),Point(u,v+.125f),tint,CityMesh.Cloth);
             }
         }
         if(cargo || dhow)
@@ -84,9 +85,9 @@ internal sealed partial class Port
                     Vector3 a=mast+new Vector3(.13f,.35f,1.64f);
                     Vector3 b=new(-.2f,1.45f,z-2.27f);
                     m.Beam(a,b,.081f,Wood);
-                    Cloth(a,a,b,new(.05f,1.48f,z+1.52f),i==0?new("f3daa6"):new("b67946"));
+                    Cloth(a,a,b,new(.05f,1.48f,z+1.52f),i==0?new("e2d6ba"):new("c9ae85"));
                 }
-                m.Face(mast,mast-Vector3.Up*.41f,mast+Vector3.Back*1.12f,mast+Vector3.Back*1.12f,new("913928"));
+                m.Face(mast,mast-Vector3.Up*.41f,mast+Vector3.Back*1.12f,mast+Vector3.Back*1.12f,new("8a4032"));
             }
             for(int j=-1;j<=1;j++)m.Box(j*.39f,deck+.23f,length*.73f,.21f,.28f,.08f,Dark);
             for(int j=0;j<3;j++)
@@ -116,9 +117,35 @@ internal sealed partial class Port
         return m.Finish(parent,material,kind.ToString());
     }
 
-    public static Vector4 WaterContact(MeshInstance3D ship, BoatKind kind)
+    // No two ships were tarred and rigged alike.
+    private static int launched;
+    private static readonly Color[] Tar=[new("fff6ea"),new("c9a37c"),new("e2c9a4"),new("a98f7c"),new("ffe2b8"),new("d8b48c")];
+    private static readonly Color[] Canvas=[new("fff3dc"),new("f0d2a0"),new("ffffff"),new("d9a878"),new("e9dcc0")];
+
+    // Scanned-quality models of seventeenth century ships, with occlusion baked into the vertex colours.
+    private static Node3D Merchantman(Node parent,BoatKind kind)
     {
-        float size=kind switch {BoatKind.Fluyt=>4.1f,BoatKind.Dhow=>3.36f,BoatKind.Lateen=>2.66f,_=>2.12f};
+        int turn=launched++;var ship=new Node3D{Name=kind.ToString()};
+        var model=GD.Load<PackedScene>($"res://Art/City/{(kind==BoatKind.Fluyt?"dutch_ship_large_01":"ship_pinnace")}.glb").Instantiate<Node3D>();
+        // Both bows point along -z once the pinnace is turned round.
+        if(kind==BoatKind.Pinnace)model.Rotation=new(0,PI,0);
+        foreach(var part in model.FindChildren("*","MeshInstance3D",true,false).Cast<MeshInstance3D>())
+            if(part.Mesh.SurfaceGetMaterial(0) is StandardMaterial3D shared)
+            {
+                var skin=(StandardMaterial3D)shared.Duplicate();part.MaterialOverride=skin;
+                skin.VertexColorUseAsAlbedo=true;
+                skin.VertexColorIsSrgb=false;
+                skin.CullMode=BaseMaterial3D.CullModeEnum.Disabled;
+                skin.AlbedoColor=((string)part.Name).Contains("sails")?Canvas[turn*3%Canvas.Length]:Tar[turn*5%Tar.Length];
+            }
+        ship.AddChild(model);
+        parent.AddChild(ship);
+        return ship;
+    }
+
+    public static Vector4 WaterContact(Node3D ship, BoatKind kind)
+    {
+        float size=kind switch {BoatKind.Fluyt or BoatKind.Pinnace=>4.1f,BoatKind.Dhow=>3.36f,BoatKind.Lateen=>2.66f,_=>2.12f};
         return new(ship.Position.X,ship.Position.Z,ship.Rotation.Y,size*ship.Scale.X);
     }
 }
