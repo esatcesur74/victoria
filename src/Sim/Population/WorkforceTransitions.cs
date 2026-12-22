@@ -71,6 +71,7 @@ public static class WorkforceTransitions
                 s.Pops.Add(target);
             }
             p.Size -= people; target.Size += people;
+            if (selected.Job == "esnaf_ustasi") s.Labour.Count("graduation", p.District, people);
         }
     }
 }

@@ -43,6 +43,7 @@ public sealed class TaxSystem : ISimSystem
             book.Measure(s, "provisioning", () => RuleSystem.CloseProvisioningYear(s));
         }
         book.Measure(s, "term_credit", () => TermCredit.CloseWeek(s));
+        s.Fiscal.Pump(s);
     }
 
     private static void Procurement(SimState s)

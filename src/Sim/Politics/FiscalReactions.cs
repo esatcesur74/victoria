@@ -39,6 +39,17 @@ public sealed class FiscalReactions
     // never draws a second reaction to the same debt.
     public HashSet<string> Seen { get; set; } = [];
     public List<FiscalReaction> Active { get; set; } = [];
+    // INT-19: ledger records already passed to React. The ledger (s.FiscalRecords) is read only.
+    public int Fed { get; set; }
+
+    public void Pump(SimState s)
+    {
+        for (; Fed < s.FiscalRecords.Count; Fed++)
+        {
+            var r = s.FiscalRecords[Fed];
+            React(s, new(r.DebtId, r.Kind, r.Lender, r.Guarantor, r.Amount, r.WeeksLate, r.Collected, r.GuarantorPaid));
+        }
+    }
 
     public static string? Estate(string owner) => owner switch
     {

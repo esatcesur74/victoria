@@ -19,7 +19,11 @@ public sealed class TradeSystem : ISimSystem
         RevenueBook.Credit(owner, payment);
         if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
         if (route == "venice" && good is "wheat" or "barley")
+        {
             s.Lagoon.Receive(quantity, payment, assignedFace);
+            // INT-18: the Senate weighs grain in the week it lands (POL-45).
+            if (s.Venice.ArrivalFeed) s.Venice.Expect(s.Week, quantity);
+        }
         if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity, payment, assignedFace);
     }
 

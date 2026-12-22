@@ -41,6 +41,29 @@ public sealed class WorkforceReactions
         return true;
     }
 
+    // INT-19/POL-46 feed: the economy tallies people who arrive, leave or become masters; once a
+    // quarter each district's tally becomes one event, so a steady trickle is judged once.
+    public const int TallyWeeks = 13;
+    public Dictionary<string, int> Tally { get; set; } = [];
+
+    public void Count(string kind, string district, int people)
+    {
+        if (!Enabled || people <= 0) return;
+        var key = $"{kind}|{district}";
+        Tally[key] = Tally.GetValueOrDefault(key) + people;
+    }
+
+    public void Flush(SimState s)
+    {
+        if ((s.Week + 1) % TallyWeeks != 0 || Tally.Count == 0) return;
+        foreach (var (key, count) in Tally.OrderBy(t => t.Key, StringComparer.Ordinal))
+        {
+            var parts = key.Split('|');
+            React(s, new($"{key}:{s.Week}", parts[0], parts[1], count));
+        }
+        Tally.Clear();
+    }
+
     public int Opinion(int week, string estate) =>
         Math.Clamp(Active.Where(r => r.Estate == estate && week < r.Until).Sum(r => r.Amount), Floor, Ceiling);
 

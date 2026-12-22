@@ -26,9 +26,11 @@ public sealed class PopulationSystem : ISimSystem
             var rate = pull >= 0 ? .0002 * pull : .001 * pull * friction;
             p.MigrationRemainder += p.Size * rate;
             var migration = (int)Math.Truncate(p.MigrationRemainder);
+            var before = p.Size;
             p.Size = Math.Max(0, p.Size + migration); p.MigrationRemainder -= migration;
+            if (p.Size != before) s.Labour.Count(p.Size > before ? "arrival" : "departure", p.District, Math.Abs(p.Size - before));
         }
-        if (s.Features.Politics) WorkforceTransitions.Step(s);
+        if (s.Features.Politics) { WorkforceTransitions.Step(s); s.Labour.Flush(s); }
         Districts.ReviewHousing(s);
     }
 }

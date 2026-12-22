@@ -109,7 +109,7 @@ public class TreatyConflictTests
         s.Diplomacy.Influence["venice"] = 60;
         for (var i = 0; i < 26 && s.Diplomacy.Pending("venice") is null && s.Diplomacy.Offer("venice") is null; i++)
         {
-            s.Routes.First(r => r.Id == "venice").SettledVolumes["wheat"] = 10;
+            s.Venice.Expect(s.Week, 10);   // INT-18: new games read landed grain
             s.Diplomacy.Step(s);
             s.Venice.Step(s);
             s.Week++;

@@ -166,7 +166,7 @@ public sealed class SimState
         if (s.CityId == "izmir_1600")
             foreach (var pop in s.Pops) pop.EnsureResidence();
         Economy.CityEconomy.EnsureCities(s);
-        if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; s.Diplomacy.RepairOffers = true; }
+        if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Venice.ArrivalFeed = true; s.Diplomacy.Envoys = true; s.Diplomacy.RepairOffers = true; }
         s.Petitions.Enabled = s.Features.Politics && Politics.Petitions.Covers(s.CityId);
         s.Chains.Enabled = s.Features.Politics && (s.CityId == "izmir_1600" || Politics.CityProfiles.Chains.ContainsKey(s.CityId));
         if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; s.Sakiz = Politics.RivalPort.Create(s.CityId); s.Pledge.Enabled = true; s.Steward.Decisions = true; s.Fiscal.Enabled = true; s.Labour.Enabled = true; s.War = Politics.WarYears.Create(s.CityId); s.Governor.Enabled = true; s.Courts = Politics.ForeignCourts.Create(); s.Crisis.Enabled = true; s.Petitions.Escalate = true; }
