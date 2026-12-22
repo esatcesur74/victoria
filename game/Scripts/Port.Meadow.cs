@@ -28,7 +28,7 @@ internal sealed partial class Port
             if(R()<Rise(52,92,far)*.62f)continue;
             if(!Cell(px,pz,out int at))continue;
             float land=DryLand(px,pz)+(site==CitySite.Izmir?1:.35f);
-            if(land<-.25f)continue;
+            if(land<-.25f||site==CitySite.Izmir&&land<2.2f&&px is >-9.6f and <24.6f)continue;
             byte use=plan[at];
             float drift=Folds(px,pz,9,3),patch=Folds(px+60,pz-20,3.4f,2);
             float urban=town(new(px,pz)),trodden=mask[at*4+2]/255f;

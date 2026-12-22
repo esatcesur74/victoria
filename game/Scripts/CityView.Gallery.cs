@@ -4,6 +4,8 @@ namespace Victoria;
 
 public partial class CityView
 {
+    private ShaderMaterial[] regionalMaterials=[];
+    private DirectionalLight3D? regionalSun;
     private readonly CanvasLayer gallery = new() { Layer=7, Visible=false };
     private readonly SubViewport previewWorld = new() {
         OwnWorld3D=true, Msaa3D=Viewport.Msaa.Msaa4X, RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled
@@ -95,10 +97,11 @@ public partial class CityView
         if(!gallery.Visible)return;
         model=new Node3D();
         previewWorld.AddChild(model);
-        model.AddChild((DirectionalLight3D)sun.Duplicate());
+        model.AddChild(regionalSun=(DirectionalLight3D)sun.Duplicate());
         var ground=(ShaderMaterial)land.Duplicate();
         var water=(ShaderMaterial)sea.Duplicate();
         var leaf=(ShaderMaterial)foliage.Duplicate();
+        regionalMaterials=[ground,water,leaf];
         new Port().BuildRegion(id,model,ground,water,leaf,visitingBoats);
         model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });

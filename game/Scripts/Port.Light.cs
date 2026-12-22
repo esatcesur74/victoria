@@ -75,6 +75,61 @@ internal sealed partial class Port
         return ImageTexture.CreateFromImage(image);
     }
 
+    // Lanterns line the inhabited streets and stand on the squares and landing stages.
+    private readonly List<Vector2> lanterns=[];
+    private void HangLanterns()
+    {
+        var pick=new Random(1669); // Never shares a sequence with the layout.
+        bool Near(float x,float z,float r,byte use)
+        {
+            for(int i=0;i<8;i++){float a=Tau*i/8;if(Cell(x+r*Cos(a),z+r*Sin(a),out int at)&&plan[at]==use)return true;}
+            return false;
+        }
+        void Hang(Vector2 p)
+        {
+            if(DryLand(p.X,p.Y)<.1f)return;
+            foreach(var q in lanterns)if(q.DistanceSquaredTo(p)<6.2f)return;
+            lanterns.Add(p);
+            mesh.At(Surface(p.X,p.Y));
+            mesh.Beam(new(0,-.2f,0),new(0,.80f,0),.045f,Dark);
+            mesh.Box(0,.78f,0,.12f,.15f,.12f,Wood,CityMesh.Lamp);mesh.Box(0,.93f,0,.16f,.035f,.16f,Dark);
+        }
+        foreach(var (line,half) in streets)
+        {
+            int side=1;
+            for(int i=3;i<line.Length-1;i+=5)
+            {
+                var p=line[i];
+                if(Max(Abs(p.X),Abs(p.Y))>66||!Near(p.X,p.Y,half+.9f,Built))continue;
+                side=-side;Hang(p+(line[i+1]-line[i-1]).Normalized().Orthogonal()*side*half*.86f);
+            }
+        }
+        for(float x=-50;x<50;x+=4.2f)for(float z=-40;z<44;z+=4.2f)
+        {
+            float u=x+pick.NextSingle(),v=z+pick.NextSingle();
+            if(Cell(u,v,out int at)&&plan[at]==Way&&!Near(u,v,1.1f,Open)&&!Near(u,v,.8f,Built))Hang(new(u,v));
+        }
+    }
+    private ImageTexture LanternGlow()
+    {
+        const int n=512;const float cell=LightSpan/n;
+        var sum=new float[n*n];
+        foreach(var p in lanterns)
+        {
+            float cx=(p.X+LightSpan/2)/cell-.5f,cz=(p.Y+LightSpan/2)/cell-.5f;int k=(int)(5/cell);
+            for(int z=Math.Max(0,(int)cz-k);z<=Math.Min(n-1,(int)cz+k);z++)
+            for(int x=Math.Max(0,(int)cx-k);x<=Math.Min(n-1,(int)cx+k);x++)
+            {
+                float d=((x-cx)*(x-cx)+(z-cz)*(z-cz))*cell*cell;
+                sum[z*n+x]+=Max(0,1-d/25)/Pow(1+d/.7f,1.15f);
+            }
+        }
+        var bytes=new byte[n*n];
+        for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)(255*(1-Exp(-sum[i]*1.1f)));
+        using var image=Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     // Upload the ground mask and sky map once every building and tree is in place.
     private void FinishGround(params ShaderMaterial?[] materials)
     {
@@ -82,11 +137,14 @@ internal sealed partial class Port
         using var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
         field.GenerateMipmaps();
         var layout=ImageTexture.CreateFromImage(field);
+        HangLanterns();
         var sky=OpenSky();
+        var glow=LanternGlow();
         foreach(var m in materials)
         {
             m?.SetShaderParameter("ground",layout);
             m?.SetShaderParameter("skylight",sky);
+            m?.SetShaderParameter("lanterns",glow);
             m?.SetShaderParameter("ground_span",(float)MaskSize/SamplesPerUnit);
             m?.SetShaderParameter("light_span",LightSpan);
         }

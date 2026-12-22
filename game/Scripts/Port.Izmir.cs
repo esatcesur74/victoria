@@ -571,12 +571,14 @@ internal sealed partial class Port
         Woods(Town);
         Herds(7,Town,Sheep);Herds(2,Town,Cow,5,10);
         Traffic(26);Caravan(0,28,9);Caravan(0,148,7);
+        Quayside(Shore,-8.4f,23.4f,-1,17,2,false,2,1,0,1,2,4,4,5);
+        Quayside(Shore,-30,-10,-1,2,0,false,7,5);Quayside(Shore,25,36,-1,3,1,false,5,3,3,0,5);
         Meadow(.46f,.55f,.42f,Town);
 
         for(int i=0;i<120;i++)
         {
             float x=R(-8.6f,23.6f),z=Shore(x)-R(.55f,1.9f);
-            if(R()<.5f)Person(x,z);else{mesh.At(Ground(x,z),R(0,Tau));Cargo(0,.02f,0);}
+            if(R()<.62f)Person(x,z);else if(Free(new(x,z),.2f)){mesh.At(Ground(x,z),R(0,Tau));Cargo(0,.02f,0);}
         }
         for(int i=0;i<90;i++)Person(R(2.6f,13),R(6.9f,11.4f));
         foreach(var (line,_) in streets)

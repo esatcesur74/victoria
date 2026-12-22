@@ -74,7 +74,7 @@ public partial class CityView : Control
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
             var lamp=new OmniLight3D{Position=Port.Ground(x,z)+Vector3.Up*2.5f,LightColor=new("ff913e"),
-                LightEnergy=2.6f,OmniRange=7,OmniAttenuation=1.24f};
+                LightEnergy=1.1f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
         var contacts=new Vector4[16];
@@ -113,10 +113,13 @@ public partial class CityView : Control
     private void Lighting()
     {
         lamps.Visible=night;
-        sun.LightEnergy=night?.17f:.92f;
-        sun.LightColor=night?new("b4c4ee"):new("ffe9cd");
-        sky.BackgroundEnergyMultiplier=night?.075f:.50f;
+        Port.Twilight=night?1:0;
+        sun.LightEnergy=night?.34f:.92f;
+        sun.LightColor=night?new("a9bff2"):new("ffe9cd");
+        sky.BackgroundEnergyMultiplier=night?.115f:.50f;
         foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
+        foreach(var m in regionalMaterials)m.SetShaderParameter("twilight",night?1f:0f);
+        if(regionalSun!=null&&IsInstanceValid(regionalSun)){regionalSun.LightEnergy=sun.LightEnergy;regionalSun.LightColor=sun.LightColor;}
     }
 
     private void MoveCamera()

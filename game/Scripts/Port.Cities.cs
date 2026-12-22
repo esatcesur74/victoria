@@ -191,6 +191,8 @@ internal sealed partial class Port
             float z=22;while(z>5&&Inland(x,z)<.1f)z-=.25f;
             Wharf(x,2.8f,z-.4f);
         }
+        float Riva(float x){float z=22;while(z>-30&&Inland(x,z)<.1f)z-=.25f;return z;}
+        Quayside(Riva,-41,-20,-1,8,1,true,0,1,0,1,2,4);Quayside(Riva,17.5f,44,-1,12,2,true,0,2,0,1,3,4);Quayside(Riva,1,12,-1,3,0,true,0,0,0,4);
         // Striped mooring poles before the palaces.
         foreach(var bank in Contour(-.45f))
             for(int i=3;i<bank.Length;i+=random.Next(3,9))
@@ -435,6 +437,7 @@ internal sealed partial class Port
             if(x is >-3.5f and <2.5f or >17 and <21)continue;
             foreach(float off in new[]{0f,.5f}){mesh.At(new(x+off*.4f,0,36.5f+off+1.2f*Sin(x*.06f)));mesh.Box(0,-1,0,.10f,R(1.35f,1.6f),.10f,new("5d5042"));}
         }
+        Quayside(x=>Harbour(x)-.2f,-35,35,-1,40,5,true,0,0,0,0,1,2,3,4);
         for(int i=0;i<70;i++)Person(R(-2.2f,2.6f),R(.8f,3.5f));
         for(int i=0;i<110;i++){var p=harbour[random.Next(harbour.Count)];float z=p.Y+R(-.4f,.4f);if(R()<.5f)Person(p.X,z);else{mesh.At(Surface(p.X,z),R(0,Tau));Cargo(0,.02f,0);}}
         Crowd(.4f);
@@ -748,6 +751,7 @@ internal sealed partial class Port
             float x=R(-60,60),q=R()<.5f?-1:1,z=Tapti(x)+q*(7.5f+R(-.4f,.6f));
             Boulder(x,RegionalHeight(x,z)-.03f,z,R(.08f,.26f),.7f);
         }
+        Quayside(x=>Tapti(x)-7.6f,-40,34,-1,26,3,false,9,5,1,2,2,4,4,5);
         Crowd(.45f);
     }
 }

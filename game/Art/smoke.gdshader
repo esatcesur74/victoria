@@ -21,5 +21,5 @@ void fragment(){
     vec2 p=UV*2.-1.;
     float body=1.-smoothstep(.05,1.,length(p)+.55*(fractal(UV*2.6+puff.y*40.+puff.z)-.5));
     ALBEDO=mix(mix(vec3(.52,.51,.49),vec3(.74,.75,.76),puff.z),vec3(.030,.034,.050),twilight);
-    ALPHA=body*puff.x*mix(1.,.55,twilight);
+    ALPHA=body*puff.x*mix(.78,.5,twilight);
 }

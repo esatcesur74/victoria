@@ -5,6 +5,7 @@ uniform sampler2DArray surfaces : source_color, filter_linear_mipmap_anisotropic
 uniform sampler2DArray relief : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D ground : filter_linear_mipmap, repeat_disable;   // road, stream, built-up, woodland
 uniform sampler2D skylight : filter_linear, repeat_disable;        // open sky at .15, 1.1, 2.2 and on the roofs
+uniform sampler2D lanterns : filter_linear, repeat_disable;         // warm light of the street lanterns at night
 uniform sampler2D waves : filter_linear_mipmap, repeat_enable;
 uniform float ground_span=256.;
 uniform float light_span=144.;
@@ -208,6 +209,11 @@ void fragment(){
     // Light returned by the sunlit ground, strongest on walls and under the eaves.
     float day=1.-twilight;
     EMISSION+=ALBEDO*vec3(.115,.088,.060)*(.55-.45*up.y)*(.35+.65*vis)*sun*day;
+    if(twilight>0.){
+        float glow=texture(lanterns,(world.xz+up.xz*.35)/light_span+.5).r*step(max(rim.x,rim.y),.499);
+        glow*=exp(-max(0.,height-.25)*.85)*mix(1.,.35,step(.8,height)*smoothstep(.3,.7,up.y));
+        EMISSION+=ALBEDO*vec3(1.,.50,.17)*glow*twilight*.52;
+    }
     AO=vis*mix(.72,1.,b.a);
     AO_LIGHT_AFFECT=.12;
     ROUGHNESS=rough>=0.?rough:mix(clamp(b.b*.45+.52,.0,1.),.28,wet);

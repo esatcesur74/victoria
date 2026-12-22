@@ -5,6 +5,7 @@ uniform float twilight : hint_range(0,1);
 uniform sampler2D bay : filter_linear, repeat_disable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D skylight : filter_linear, repeat_disable;
+uniform sampler2D lanterns : filter_linear, repeat_disable;
 uniform float light_span=144.;
 uniform vec3 deep : source_color=vec3(.056,.125,.155);
 uniform vec3 shelf : source_color=vec3(.150,.315,.335);
@@ -43,14 +44,18 @@ void fragment(){
     vec3 col=mix(body,floor_col*vec3(.86,1.,.93),absorb*.72);
     col*=.86+.30*crest;
 
-    // Surf laps on the stones in broken lines.
+    // Surf laps on the stones and leaves a net of foam that thins out over the shelf.
     float beat=sin(t*.8+p.x*.35+shoal*6.);
-    float line=depth-.22-.16*beat-.8*(b.a-.45);
-    float lace=smoothstep(.36,.66,c.a*.6+d.a*.45);
-    float surf=exp(-abs(line)*2.5)*lace*1.25;
-    float second=exp(-abs(line-1.25-.3*beat)*2.6)*smoothstep(.50,.78,c.a*.55+d.a*.5)*.55;
-    float exposure=regional ? .62 : .72+.28*smoothstep(13.,30.,abs(p.x-5.));
-    float foam=(surf+second)*exposure*(canals?.18:1.);
+    vec2 net=p+slope*1.6+vec2(t*.03,-t*.02);
+    float mesh_a=abs(coastal_noise(net*1.55)*.65+coastal_noise(net*3.7+9.)*.35-.5);
+    float mesh_b=abs(coastal_noise(net*.62+31.)*.6+coastal_noise(net*2.3+4.)*.4-.5);
+    float lace=clamp(1.-min(mesh_a,mesh_b*1.4)*11.,0.,1.)*.75+smoothstep(.36,.66,c.a*.6+d.a*.45)*.6;
+    float torn=smoothstep(.30,.62,fractal(p*.23+vec2(-t*.015,t*.01)));
+    float line=depth-.20-.16*beat-.8*(b.a-.45);
+    float surf=exp(-abs(line)*2.2)*lace*1.25;
+    float wash=lace*lace*torn*exp(-depth*.48)*smoothstep(.1,.5,depth)*1.15;
+    float exposure=regional ? .62 : .80+.20*smoothstep(13.,30.,abs(p.x-5.));
+    float foam=(surf+wash*swell)*exposure*(canals?.20:1.);
     foam+=smoothstep(.70,.92,crest+.24*gust)*smoothstep(.48,.78,d.a)*smoothstep(4.,16.,depth)*.62*swell;
 
     float reflection=0.;
@@ -83,11 +88,15 @@ void fragment(){
     vec3 facet=normalize(vec3(slope.x*1.5+(d.r-.5)*.7,1.,-slope.y*1.5-(d.g-.5)*.7));
     float glint=pow(max(0.,dot(facet,normalize(sight+sun_dir))),420.)+.05*pow(max(0.,dot(facet,normalize(sight+sun_dir))),40.);
     vec3 sparkle=vec3(1.,.93,.78)*glint*sun*open*(1.-twilight)*1.1;
-    // Lantern light on the harbour water after dark.
+    // Lanterns ashore draw broken streaks towards the eye.
     float lamps=0.;
-    if(!regional)for(int i=0;i<5;i++){
-        float pier=i==0?-16.:float(i)*8.-12.;
-        lamps+=exp(-abs(p.x-pier+.67+slope.x*6.)*.86);
+    if(twilight>0.){
+        vec2 away=normalize(world.xz-CAMERA_POSITION_WORLD.xz);
+        for(int i=0;i<6;i++){
+            vec2 at=p+away*(.3+float(i)*.95)+slope*vec2(2.6,1.2);
+            lamps+=texture(lanterns,clamp(at/light_span+.5,0.,1.)).r*(1.-float(i)*.14);
+        }
+        lamps*=smoothstep(.40,.60,crest+slope.y*.5)*.55+.10;
     }
-    EMISSION=sparkle+vec3(1.,.50,.18)*lamps*twilight*smoothstep(.44,.62,crest+slope.y*.4)*exp(-depth*.13)*.5;
+    EMISSION=sparkle+vec3(1.,.50,.18)*lamps*twilight*.42;
 }

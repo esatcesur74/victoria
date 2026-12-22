@@ -142,7 +142,7 @@ internal sealed partial class Port
             var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=n*puffs};
             for(int i=0;i<n;i++)
             {
-                float phase=R(),strength=R(.45f,1);
+                float phase=R(),strength=.18f+.82f*Pow(R(),1.7f);
                 for(int k=0;k<puffs;k++)
                 {
                     many.SetInstanceTransform(i*puffs+k,new(Basis.Identity,hearths[i*stride]));
@@ -170,5 +170,18 @@ internal sealed partial class Port
         parent.AddChild(new MultiMeshInstance3D{Name="Birds",Multimesh=flock,MaterialOverride=Drifting("res://Art/birds.gdshader",0),
             CustomAabb=new(new(-90,-5,-90),new(180,60,180))});
     }
-    private static ShaderMaterial Drifting(string path,int priority)=>new(){Shader=GD.Load<Shader>(path),RenderPriority=priority};
+    // Smoke and birds follow the time of day like everything else in the scene.
+    public static float Twilight{set{twilight=value;foreach(var m in drifting)m.SetShaderParameter("twilight",value);}}
+    private static float twilight;
+    private static readonly Dictionary<string,ShaderMaterial> shared=[];
+    private static IEnumerable<ShaderMaterial> drifting=>shared.Values;
+    private static ShaderMaterial Drifting(string path,int priority)
+    {
+        if(!shared.TryGetValue(path,out var m)||!GodotObject.IsInstanceValid(m))
+        {
+            shared[path]=m=new(){Shader=GD.Load<Shader>(path),RenderPriority=priority};
+            m.SetShaderParameter("twilight",twilight);
+        }
+        return m;
+    }
 }

@@ -231,7 +231,7 @@ internal sealed partial class Port
             case CitySite.Venice:
                 Tone("street","9d9384");Tone("meadow","5f6a42");Tone("straw","8d8a62");Tone("soil","8b7d68");
                 land.SetShaderParameter("paved",1.2f);Dry(.3f);
-                Water("1b3a40","356059","5f6850",.75f,.6f);
+                Water("12303a","275055","5a654e",.75f,.75f);
                 Venice();break;
             case CitySite.Amsterdam:
                 Tone("street","8f8374");Tone("meadow","5a6b41");Tone("straw","77874c");Tone("soil","74664f");
@@ -246,7 +246,7 @@ internal sealed partial class Port
             default:
                 Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","94785a");
                 land.SetShaderParameter("paved",0f);Dry(.30f);
-                Water("5b5f4c","7f7a60","93835f",.5f,.6f);
+                Water("2c443f","55674f","7d7050",.6f,.9f);
                 Surat();break;
         }
         Landscape(water);

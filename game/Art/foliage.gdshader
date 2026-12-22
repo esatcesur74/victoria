@@ -5,6 +5,8 @@ render_mode cull_disabled, skip_vertex_transform;
 uniform sampler2D foliage : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D relief : filter_linear_mipmap, repeat_disable;
 uniform sampler2D ground : filter_linear_mipmap, repeat_disable;
+uniform sampler2D lanterns : filter_linear, repeat_disable;
+uniform float light_span=144.;
 uniform float ground_span=256.;
 uniform float species=28.;
 uniform vec3 meadow : source_color=vec3(.37,.41,.235);
@@ -80,6 +82,7 @@ void fragment(){
     AO=shade;
     AO_LIGHT_AFFECT=.35;
     BACKLIGHT=col*vec3(.34,.40,.12)*sun*open;
+    if(twilight>0.)EMISSION=ALBEDO*vec3(1.,.50,.17)*texture(lanterns,clamp(root.xz/light_span+.5,0.,1.)).r*mix(1.,.25,rise)*twilight*.5;
     ROUGHNESS=.92;
     SPECULAR=.18;
 }

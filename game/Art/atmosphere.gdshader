@@ -47,7 +47,7 @@ void fragment(){
         float w=1.-smoothstep(1.5,4.,max(abs(a),abs(b)));
         shade+=w*smoothstep(.05,.7,a+b);
     }
-    vec3 light=raw*exposure*(1.-shade*.062);
+    vec3 light=raw*exposure*mix(1.,1.32,twilight)*(1.-shade*.062);
     // Haze gathers in the valleys and thins out towards the summits.
     vec4 seen=INV_PROJECTION_MATRIX*vec4(uv*2.-1.,textureLod(depth_map,uv,0.).r*2.-1.,1.);
     float up=(INV_VIEW_MATRIX*vec4(seen.xyz/seen.w,1.)).y;
@@ -66,6 +66,12 @@ void fragment(){
     }
     vec2 edge=uv-.5;
     light*=1.-.42*dot(edge,edge);
+    // By moonlight the eye sees little colour, lamplight keeps its warmth.
+    if(twilight>0.){
+        float grey=dot(light,vec3(.25,.6,.15));
+        float warm=smoothstep(.02,.30,(light.r-light.b)/(grey+.02)-.80)*smoothstep(.02,.12,light.r);
+        light=mix(light,mix(vec3(grey),light,.34)*vec3(.52,.84,1.58),twilight*(1.-warm));
+    }
     light=agx(light);
     // Cool, slightly green shade against warm sunlight.
     float tone=dot(light,vec3(.3,.6,.1));
