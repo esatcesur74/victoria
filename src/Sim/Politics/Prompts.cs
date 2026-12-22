@@ -51,6 +51,16 @@ public static class Prompts
                 [One($"Soruştur ({Plot.InvestigationCost} akçe, {Plot.InvestigationWeeks} hafta, %{pl.InvestigationChance(s) * 100:0})", new("plot", Choice: "investigate"), pl.Blocker(s, "investigate")),
                  One($"Affet (itibar −{Plot.PardonReputation}, elebaşı +{Plot.Gratitude})", new("plot", Choice: "pardon"), pl.Blocker(s, "pardon"))]));
         }
+        if (s.Meddling.Inbound is { Spotted: true } md && s.Week < md.AnswerBy)
+        {
+            var me = s.Meddling;
+            var power = me.Of(s, md.Power);
+            var who = Bribery.Name(s, md.Estate);
+            list.Add(new($"meddle:{md.Id}", "Yabancı parası", $"{power.Name}, yerel bir aracıyla {who} zümresine para dağıtıyor. Zümre sana karşı cüretleniyor.", md.AnswerBy,
+                [One($"Aracıyı sürgün et ({who} −{Meddling.ExpelOpinion}" + (power.Partner != "" ? $", {power.Name} duruşu −{Meddling.ExpelStanding})" : ")"), new("meddle", Choice: "expel"), me.Blocker(s, "expel")),
+                 One($"Payını al (+{Meddling.Cut} aile kesesi; rüşvet kaydı olur)", new("meddle", Choice: "cut"), me.Blocker(s, "cut")),
+                 One($"Merkeze bildir (itibar +{Meddling.ReportReputation})", new("meddle", Choice: "report"), me.Blocker(s, "report"))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)

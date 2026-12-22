@@ -85,7 +85,7 @@ public sealed class Plot
             if (s.Week + 1 >= c.InvestigationEnds) Investigate(s, c);
             return;
         }
-        c.Progress += ProgressPerMember * (1 + c.Supporters.Count);
+        c.Progress += ProgressPerMember * (1 + c.Supporters.Count) * s.Meddling.Pace(s.Week, c);
         if (c.Progress >= 1) { Attempt(s, c); return; }
         if (!c.Discovered && Roll() < InformantChance + InformantPerFriend * Friends(s, c))
         {

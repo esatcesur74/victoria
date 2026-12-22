@@ -458,3 +458,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Girişim (ilerleme %100): şans %30 + destekçi başına %10 − dost zümre başına %10 (%10–80). Başarısız: itibar +3, elebaşı −3 (2 yıl). Başarılı: azil (`GovernanceSystem.Dismiss`). Biten komplodan sonra 3 yıl sessizlik.
 - Tarihsel çerçeve (şikâyet, mahzar, valiye karşı hizipler) gerçek; eşik ve olasılıklar oyun varsayımı. Kendi zarı var.
 - Testler: PlotTests (7); tam paket 851/851. INT/UI: kart metni Türkçe.
+
+## POL-66 Yabancı müdahalesi (2026-12-22)
+- `Meddling.cs` (`SimState.Meddling`, komut `meddle` expel/cut/report ve `meddle out`, kart `meddle:<id>`).
+- Alıcı: 13 haftada bir %10 olasılıkla şehrin yabancı güçlerinden biri (Osmanlı şehirleri: Levant Kumpanyası, Felemenk konsolosluğu, Venedik balyosu, Fransız konsolosu; Venedik: Babıâli, İspanya; Amsterdam: İspanyol Hollandası, İngiliz kumpanyaları; İsfahan: Babıâli, Hürmüz Portekizlileri, EIC; Surat: EIC, Portekiz, VOC) en hoşnutsuz zümreye 2 yıl para verir: zümre −3, katıldığı komplo ×1,5 hızlı. İhbar haftalık %1,5 + aile bağı başına %1. Sürgün: zümre −3 (2 yıl), ortak güçle duruş −5. Bildir: itibar +3, duruş −10. Pay al: aile kesesi +300 ve gizli rüşvet kaydı (POL-60 ifşası işler).
+- Gönderen: `meddle out` rakip limana aracı (600 akçe + haftada 30, 26 hafta): 4 haftada bir rakip çekimi −1. Haftalık %1 yakalanma (tercüman ya da kapı kethüdası tutuluysa %0,5): itibar −4, rakip +3, 52 hafta bekleme.
+- Tarihsel aktörler gerçek; kimin ne zaman karıştığı ve bütün sayılar oyun varsayımı. Kendi zarı var.
+- Testler: MeddlingTests (7); tam paket 858/858. INT/UI: `meddle out` için arayüz düğmesi yok; kart metni Türkçe.

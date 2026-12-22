@@ -131,6 +131,7 @@ public sealed class SimState
     public Politics.Household Household { get; set; } = new();
     public Politics.Bribery Bribes { get; set; } = new();
     public Politics.Plot Plots { get; set; } = new();
+    public Politics.Meddling Meddling { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Politics.ForeignCourts Courts { get; set; } = new();
     public Politics.PrivilegeCrisis Crisis { get; set; } = new();
