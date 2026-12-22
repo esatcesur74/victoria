@@ -19,6 +19,23 @@ public sealed record CityShipment(string City, string Good, int Quantity, long P
 
 public sealed class CityNetwork
 {
+    public long WeeklyLimit { get; set; } = long.MaxValue;
+    public int SpendingWeek { get; set; } = -1;
+    public long AutomaticSpent { get; set; }
+
+    public long Remaining(SimState s)
+    {
+        if (s.GameOver || s.PendingEvent != null || s.PublicPayrollArrears > .01 || s.Credit?.Overdue == true)
+            return 0;
+        return Math.Max(0, Math.Max(0, WeeklyLimit) - (SpendingWeek == s.Week ? AutomaticSpent : 0));
+    }
+
+    internal void Charge(SimState s, long amount)
+    {
+        if (SpendingWeek != s.Week) { SpendingWeek = s.Week; AutomaticSpent = 0; }
+        AutomaticSpent = checked(AutomaticSpent + amount);
+    }
+
     public HashSet<string> Replenish { get; set; } = [];
 
     public void SetBuffer(SimState s, PlayerCommand command)
@@ -89,13 +106,14 @@ public sealed class CityNetwork
                 var budget = Math.Min(order.Limit - order.Spent, Math.Max(0, buyer - 500));
                 if (!order.ToIzmir && Rivals.Contains(id))
                     budget = Math.Min(budget, LocalPlan.Decide(s.Cities[id]).ImportBudget);
-                var offer = Quote(s, id, order.ToIzmir, budget);
+                var offer = Quote(s, id, order.ToIzmir, Math.Min(budget, Remaining(s)));
                 if (offer != null)
                 {
                     var reference = s.Market[offer.Good].Price * offer.Quantity;
                     if (order.ToIzmir ? offer.Price <= reference : offer.Price >= reference)
                     {
                         Transfer(s, offer);
+                        Charge(s, offer.Price);
                         order.Spent += offer.Price;
                         order.Units += offer.Quantity;
                     }

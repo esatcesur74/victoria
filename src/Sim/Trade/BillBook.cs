@@ -153,9 +153,11 @@ public sealed class BillBook
     {
         if (s.Week >= Until) return;
         var route = s.Routes.Single(r => r.Id == RouteId);
-        if (Quote(s, route, Lender, MandateLimit() - Advanced) is { } bid)
+        var room = Math.Min(MandateLimit() - Advanced, s.Network.Remaining(s));
+        if (room > 0 && Quote(s, route, Lender, room) is { } bid)
         {
-            Discount(s, new("discount_bills", RouteId, bid.Advance, Lender), false, MandateLimit() - Advanced);
+            Discount(s, new("discount_bills", RouteId, bid.Advance, Lender), false, room);
+            s.Network.Charge(s, bid.Advance);
             Advanced += bid.Advance;
         }
         if (s.Week + 1 == Until) s.Notify($"{route.Name} yetkisi doldu. Toplam avans {Advanced} akçe.");

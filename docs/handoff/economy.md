@@ -229,3 +229,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/LocalPlan.cs src/Sim.Tests/LocalPlanTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~LocalPlanTests" geçti. Yerel bütçe ve stokla 13 haftalık karar, yalnız yetkili satış. Kopya ve tekrar testi geçti.
 - Sırada ECO-31.
+
+## ECO-31 · Krizde otomatik ikmal ve senet ödemelerini durdur
+
+- src/Sim.Tests/MandateTests.cs src/Sim/Trade/CityNetwork.cs src/Sim/Trade/BillBook.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~MandateTests|FullyQualifiedName~NetworkEconomyTests|FullyQualifiedName~BillTests" geçti. Krizde otomatik sipariş ve iskonto durur. Ortak haftalık tavan, manuel işlem ve kayıt testi.
+- Sırada ECO-32.
