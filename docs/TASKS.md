@@ -78,7 +78,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-52 | Dalda | Ticari sır ve piyasa bilgisi | ECO-28 sonrası fiyat haberinin yaşını ve kaynağını sakla. Gecikmiş haberle karar veren rakip güncel gizli fiyatı okuyamasın. | b809f39ba35b | Rakipler yalnız teslim edilmiş haberle bütçe seçer. Güncel gizli fiyat, haber yaşı ve kayıt dönüşü sınandı. |
 | ECO-53 | Dalda | Altyapı bakımı | ECO-16 ve 26 sonrası yol ve liman aşınmasını bakım giderine bağla. Erteleme, kapasite kaybı ve onarımda çift masrafı engelle. | 689b451fdd87 | İsteğe bağlı yol ve liman aşınması. Ertelemede kapasite 30→22, onarım ve çift ödeme kontrolü geçti. |
 | ECO-54 | Dalda | Usta göçü | ECO-13 ve 14 sonrası eğitimli işçinin ücret ve konuta göre yer değiştirmesini ölç. İki şehirde kişi ve beceri toplamını koru. | 1005b28ba9e5 | Ücret farkı ve iki konutluk boşlukta yalnız iki usta taşındı. Nüfus ve eğitimli kişi toplamı korundu. |
-| ECO-55 | Açık | Ticaret merkezi rekabeti | ECO-30 ve 53 sonrası tüccarların süre, ücret ve güvenilirliğe göre liman seçimini sına. Tek sevkiyat iki limana gelir yazmasın. | — | — |
+| ECO-55 | Sürüyor | Ticaret merkezi rekabeti | ECO-30 ve 53 sonrası tüccarların süre, ücret ve güvenilirliğe göre liman seçimini sına. Tek sevkiyat iki limana gelir yazmasın. | 1005b28ba9e5 | Liman seçiminde ücret, süre, güvenilirlik ve tek gelir kaydı sınanıyor. |
 
 ## Siyaset, yönetim ve diplomasi
 
