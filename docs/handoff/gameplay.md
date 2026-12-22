@@ -30,7 +30,7 @@ Tohum 1–3, 6 yıl, olay kartında ilk seçenek, dilekçeler cevapsız:
 
 - Boş oyun: hazine ilk yıl sonunda yaklaşık 37.000 akçe (tohum 1). Tohum 1'de 6. yılda azil, diğer ikisi 31 ve 45 itibarla sürüyor.
 - Değirmen ve buğday tarlası (şehir parası): ilk yıl gıda karşılanması %65 yerine %70. Tohum 2 ve 3 sürüyor, tohum 1 azledildi (dilekçeler cevapsız).
-- Fırının kasası 3. yılda yaklaşık −270.000 yerine −29.000 akçe.
+- Fırının kasası 2. yıl sonunda yaklaşık −240.000 yerine −29.000 akçe (tohum 1, boş oyun).
 
 ## Testler
 
