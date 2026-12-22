@@ -746,6 +746,8 @@ internal sealed partial class Port
         Street(.40f,new(27,4.4f),new(28,-7.6f),new(33,-19),new(32,-31));
         Street(.40f,new(-38,-17),new(-26,-18),new(-9,-18.4f),new(7,-20),new(20,-21),new(38,-19));
         Street(.42f,new(-90,30),new(-50,29),new(-20,28),new(10,29.4f),new(40,32),new(90,34));
+        foreach(var (x,w) in new[]{(-31f,3.6f),(-13.6f,4.2f),(26f,3.8f)})Ghat(u=>Tapti(u)-7.6f,x,w);
+        for(int i=0,done=0;i<60&&done<7;i++){float x=R(-40,38);if(Abs(x-13)>7&&DyeYard(x,Tapti(x)-7.6f-R(2.4f,4.6f),R(-.12f,.12f)))done++;}
         var lots=new Fabric(Style.Gujarati,new(1.4f,2.2f),new(1.6f,2.4f),new(0,.12f),.10f,true);
         float City(Vector2 p)=>p.Y>12?0:1-Mathf.SmoothStep(.78f,1.05f,new Vector2((p.X+1)/43,(p.Y+9)/24).Length());
         foreach(var (line,half2) in streets.ToArray())Frontage(line,half2,lots,City);

@@ -30,4 +30,9 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Sınandı: `--smoke-test` (SMOKE PASS), `--regional-preview` (PASS), `--ui-tour`.
 - Geçişler `UI/Motion.cs` içinde: menü sayfaları yana kayar, paneller kısa süzülmeyle gelir, basılan düğme parlar. Şehir ile harita ve şehirler arası geçiş `Passage` (yakınlaşma bulanıklığı, deniz rengi, yaklaşık 1 sn). En uzak görünümde tekerleği bir kez daha çevirmek haritayı açar; haritada en yakın düzeyde bir kez daha çevirmek şehre döner. Otomatik denemelerde `Motion.On` kapalıdır.
 - Ses `Sound.cs`: müzik, şehir sesi ve arayüz sesi ayrı kanallardadır; şehir sesi kameranın yakınlığına, kıyıya ve gece durumuna göre karışır. Ses ayarları üç kanala bağlandı. Kaynaklar `game/Audio/SOURCES.md`.
-- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Yazılımsal çizimde kare başına yaklaşık 1,8 milyon (İzmir) ile 3,4 milyon (Amsterdam) üçgen sayıldı.
+- Limanlar `Port.Harbour.cs` içinde: yük yığınları, ayak vinçleri, ağlar, sandallar. Gece ışığı `Port.Light.cs` içindeki fener haritasından gelir; yeni bir fener `lanterns` listesine eklenince zemini, cepheleri ve suyu aydınlatır.
+- İsfahan meydanına çadırlar, su yolu ve çınarlar, evlere rüzgâr kuleleri ve avlu bahçeleri eklendi. İzmir kalesi ana kaya üstüne oturur. Bunlar görsel yorumdur, belgelenmiş yerleşim planı değildir.
+- Beş müzik ortamı var: İzmir ile dört yabancı şehrin kendi parçası.
+- `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
+- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Kare başına yaklaşık 1,4 milyon (Venedik) ile 4,5 milyon (İzmir) üçgen sayıldı.
+- Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.

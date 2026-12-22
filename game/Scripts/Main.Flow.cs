@@ -119,10 +119,8 @@ public partial class Main
     private async void UiTour(string folder)
     {
         Motion.On = false;
-        // The tour checks the interface; the city behind it is drawn at half resolution to keep it quick.
-        GetViewport().Scaling3DScale = .5f;
         System.IO.Directory.CreateDirectory(folder);
-        async Task Shot(string name, int frames = 12)
+        async Task Shot(string name, int frames = 5)
         {
             for (var i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -150,7 +148,7 @@ public partial class Main
             state.PendingEvent = null;
             CommandHandler.Execute(state, new("pause", Value: 1));
             Refresh();
-            await Shot("5-hud", 20);
+            await Shot("5-hud", 10);
             Open("budget");
             await Shot("6-drawer");
             Open(null);

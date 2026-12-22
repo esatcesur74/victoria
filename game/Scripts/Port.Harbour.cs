@@ -226,4 +226,55 @@ internal sealed partial class Port
             DryingNets(p,Slope(x)+R(-.3f,.3f));done++;
         }
     }
+
+    // Broad stone steps down to the river between two little pavilions, with dyed cloth spread to dry.
+    private void Ghat(Func<float,float> edge,float x,float w)
+    {
+        float z=edge(x),yaw=Atan2(-(edge(x+.6f)-edge(x-.6f)),1.2f),top=Max(.42f,RegionalHeight(x,z-1.5f)+.05f);
+        var stone=new Color("b8a68a");const int steps=8;
+        Claim(x,z-.4f,yaw,w+1.6f,4.0f);
+        mesh.At(new(x,0,z),yaw);
+        mesh.Box(0,-1.2f,-1.75f,w+1.5f,1.2f+top,1.2f,stone.Lightened(.05f),Paving);
+        for(int k=0;k<steps;k++)
+            mesh.Box(0,-1.2f,-1.0f+k*.34f,w,1.2f+top-(k+1)*(top+.12f)/steps,.36f,stone.Darkened(k>5?.22f:.03f*(k%2)),Masonry);
+        foreach(int q in new[]{-1,1})
+        {
+            float u=q*(w/2+.36f);
+            mesh.Box(u,-1.2f,-.35f,.74f,1.2f+top+.10f,2.0f,stone,Masonry);
+            var white=new Color("e6dfd1");
+            foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(new(u+a*.24f,top+.1f,.25f+b*.24f),new(u+a*.24f,top+.82f,.25f+b*.24f),.06f,white);
+            mesh.Box(u,top+.80f,.25f,.80f,.07f,.80f,white.Darkened(.05f),Masonry);mesh.Dome(new(u,top+.87f,.25f),.30f,.32f,white,Plaster,12,5);
+            mesh.Beam(new(u,top+1.17f,.25f),new(u,top+1.36f,.25f),.03f,new("cfa955"));
+        }
+        for(int k=0;k<5;k++)
+        {
+            int at=random.Next(0,5);float y=top-(at+1)*(top+.12f)/steps;
+            mesh.Box(R(-.40f,.40f)*w,y,-1.0f+at*.34f,R(.35f,.7f),.02f,.28f,Pick(Cottons,.06f),Cloth);
+        }
+        for(int k=0;k<6;k++){float u=x+R(-.42f,.42f)*w;Person(u,z-R(1.4f,2.1f));}
+    }
+    private static readonly Color[] Cottons=[new("2f4c78"),new("a63a2e"),new("d39a34"),new("e6ddc8"),new("7a3350"),new("4f7f6a"),new("c96f3b")];
+    // Lengths of printed cotton hung on lines beside the dyers' vats.
+    private bool DyeYard(float x,float z,float yaw)
+    {
+        const float w=2.6f,d=2.0f;
+        if(!Fits(x,z,yaw,w,d,.6f))return false;
+        Claim(x,z,yaw,w,d);mesh.At(Surface(x,z),yaw);
+        for(int row=0;row<3;row++)
+        {
+            float v=(row-1)*.62f-.1f;
+            foreach(float u in new[]{-1.15f,0,1.15f})mesh.Beam(new(u,-.2f,v),new(u,.80f,v),.04f,Wood);
+            mesh.Beam(new(-1.15f,.78f,v),new(1.15f,.78f,v),.025f,Wood);
+            for(int k=0;k<4;k++)
+            {
+                float u=-.86f+k*.575f,drop=R(.42f,.62f),sway=R(-.07f,.07f);var dye=Pick(Cottons,.06f);
+                mesh.Face(new(u-.25f,.78f-drop,v+sway),new(u+.25f,.78f-drop,v+sway),new(u+.25f,.78f,v),new(u-.25f,.78f,v),dye,Cloth);
+                mesh.Face(new(u+.25f,.78f-drop,v+sway-.01f),new(u-.25f,.78f-drop,v+sway-.01f),new(u-.25f,.78f,v-.01f),new(u+.25f,.78f,v-.01f),dye.Darkened(.06f),Cloth);
+            }
+        }
+        for(int k=0;k<3;k++)mesh.Lathe(new(-.7f+k*.7f,0,.82f),new("8a5a40"),Clay,12,new(.20f,0),new(.24f,.22f),new(.19f,.22f),new(.18f,.17f));
+        foreach(float u in new[]{-.7f,0,.7f})mesh.Lathe(new(u,0,.82f),Pick(Cottons),Cloth,10,new(.185f,.18f),new(.01f,.181f));
+        Person(x+1.2f,z+1.1f);
+        return true;
+    }
 }
