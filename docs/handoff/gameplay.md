@@ -1,42 +1,53 @@
 # Oynanış devri
 
-Dal: `feature/gameplay` (taban `balance/fixes-v1`, df79fc7). Ortak dala birleştirilmedi; kullanıcının onayı gerekir. Panoda satırı yok.
+Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens` 23ae209). Ortak dala birleştirilmedi; kullanıcının onayı gerekir. Panoda satırı yok.
 
 ## Kullanıcı kararları (2026-12-22)
 
 - İnşaat odaklı döngü, önce İzmir'in ilk yılı denenir. Ekonomi dosyalarına ayrı dalda dokunmak onaylandı.
 - Oyun tek düze olmayacak, siyaset dengeyi kuracak, her seçimin küçük ve büyük etkisi olacak, bazı kararlar geri alınamayacak.
-- Ekran kodundan önce taslak onayı gerekir. Arayüz metni İngilizce.
+- İnşaat ve rıhtım ekranlarının taslağı onaylandı ve kodlandı. Arayüz metni İngilizce.
+- 20:46: "Oynanış Victoria 3 tarzı olana kadar devam et, kararları kendin ver." Ortak dala birleştirme bunun dışında, ayrıca sorulur.
 
 ## Çalışma biçimi
 
-`src/Sim/Economy/CityWorks.cs` (`s.Works`). Kapalı başlar; yalnız yeni İzmir oyununda, 0. haftada `construction_start` komutu açar. Açılmadıkça eski kayıtlar, diğer şehirler ve denge botları değişmez.
+`src/Sim/Economy/CityWorks.cs` ve `CityWorks.Years.cs` (`s.Works`). Kapalı başlar; yalnız yeni İzmir oyununda, 0. haftada `construction_start` komutu açar. Arayüz yeni İzmir oyununda bunu kendisi çağırır. Açılmadıkça eski kayıtlar, diğer şehirler ve denge botları değişmez.
 
 | Konu | Kural |
 |---|---|
-| Para | 40.000 akçe. Ambardaki açılış tahılı üreticinin emanetidir, satışı hazineye girmez. |
-| İnşaat | `build <bina> --choice city/merchants/vakif`. Aynı anda 2 iş. Her iş sonrakini pahalılaştırır, biten iş haftada 30 akçe bakım ister. |
-| Üretim | Atölye yalnız malzemesi kadar üretir. Zarar eden atölye vardiyasını kısaltır; fırın artık sınırsız borca batmaz. |
-| Kıtlık | `Shortages` darboğazı ve hangi binanın onu gidereceğini tahmin eder. |
+| Para | 40.000 akçe. Ambardaki açılış tahılı üreticinin emanetidir, satışı hazineye girmez. Öşür yılda bir gelir; `Reserve` hasada kadar gereken parayı söyler. Yılbaşında 100.000 akçenin üstündeki paranın %40'ını İstanbul alır. |
+| İnşaat | `build <bina> --choice city/merchants/vakif`, `build_cancel`, `crews ±1`. 2 ekip, en çok 6; ekip sayısının 4 fazlası sırada bekler. Yerli kereste ve taş işi %40'a kadar hızlandırır. Her iş sonrakini pahalılaştırır. Arsa biterse eldeki bina büyür. |
+| Finansör | Tüccar İstanbul'un tahılı için 6.000 akçe ayırır, kalanıyla öder. Tüccar ve vakıf işi iki yılda kendini öder. 26 hafta sipariş gelmezse tüccar kendi başına yapar. |
+| Üretim | Atölye yalnız malzemesi kadar üretir. Zarar eden atölye vardiyasını kısaltır. Tarlalar kendi ambar yerini getirir; önceden hasadın fazlası ambar dolduğu için yok oluyordu. |
+| Dokuma | Bir top kumaş 300 akçe. Tezgâh verimi bu başlangıçta 0,08'e indirildi, yoksa hazineye haftada 50.000+ akçe giriyordu. |
 | Talep | Finansör 1. ve 4. işinden 26 hafta sonra bedel ister. Kabul kalıcıdır, cevapsızlık kabul sayılır. |
+| İaşe | Gemilerin yılbaşına kadar taşımadığı kota, para varsa hazineden 1,5 kat fiyatla tamamlanır. Para yoksa eski itibar cezası sürer. |
 | Rıhtım | 8–52. haftalar arasında `quay venice/amsterdam/local`. Geri alınamaz. |
-| Görevler | İlk yıl için 5 görev, her biri 2 itibar. Bir yıl hiç iş başlatmamak ve ağır kıtlık 6 itibar götürür. |
+| Yıl | Her yılbaşı hesap ve üç plandan biri (`year_plan`). Yılda biten her iş 1 itibar, en çok 4. |
+| Bölümler | İlk yıl görevlerinden sonra dört bölüm: feed, craft, harbour, century. İlkinden sonra şehrin yolu bir kez seçilir (`city_path`). |
 
 Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
 
+## Ekranlar
+
+- `UI/BuildScreen.cs`: menüde "Build" veya B tuşu. `Main.Build.cs`: yeni oyun akışı, defter satırları, rıhtım kartı. `UI/QuayCard.cs`: üç teklif.
+- Diğer kararlar (`works-claim`, `works-path`, `works-year`) genel karar kartını kullanır ve oyunu bir kez durdurur.
+- Görüntüler: `--ui-tour=<klasör> --works-only`.
+
 ## Ölçüm
 
-Tohum 1–3, 6 yıl, olay kartında ilk seçenek, dilekçeler cevapsız:
+Tohum 1–4, olay kartında ilk seçenek:
 
-- Boş oyun: hazine ilk yıl sonunda yaklaşık 37.000 akçe (tohum 1). Tohum 1'de 6. yılda azil, diğer ikisi 31 ve 45 itibarla sürüyor.
-- Değirmen ve buğday tarlası (şehir parası): ilk yıl gıda karşılanması %65 yerine %70. Tohum 2 ve 3 sürüyor, tohum 1 azledildi (dilekçeler cevapsız).
-- Fırının kasası 2. yıl sonunda yaklaşık −240.000 yerine −29.000 akçe (tohum 1, boş oyun).
+- Boş oyun: 1606–1612 arasında azil. İlk yıl sonu hazine yaklaşık 37.000 akçe (tohum 1).
+- Kıtlık listesini izleyen basit bot, üç finansörle: azil 1645–1687. Yalnız şehir parasıyla: 1636–1651.
+- Gıda karşılanması ikinci yılda %65'ten yaklaşık %80'e çıkıyor (tohum 1). Hazine 30.000–350.000 akçe arasında kalıyor.
 
 ## Testler
 
-`CityWorksTests` 19 test. Tüm takım: 946 geçti, 0 başarısız.
+`CityWorksTests` 30 test. Tüm takım 960 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
-- İnşaat ekranı taslağı, onay, sonra ekran kodu. Yeni oyun akışı `construction_start` çağırmalı.
-- Sonraki adımlar (bu denemede yok): kereste ve taş tüketen inşaat ekipleri, uzun hedef.
+- İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
+- Diğer şehirlerde inşaat döngüsü yok.
+- `integration/claude` ile birleştirme, ardından açılmamış ekonomi parçalarının oyunda çalıştırılması.
