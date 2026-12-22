@@ -525,3 +525,15 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - İnceleme `RuleSystem` teftiş bulgusunda `Interests.Review` → `Bribes.Expose` → `Offices.Inspect` sırasıyla.
 - Aile kesesi ile hazine karışmaz: bu dosya ikisi arasında para taşımaz (testlerle doğrulandı).
 - Testler: InterestTests (6); tam paket 902/902.
+
+## POL-71 Hanedan ittifakları (2026-12-22)
+- `src/Sim/Politics/Dynasty.cs`, komut `dynasty` (Target = hanedan, Choice = bekâr çocuğun kimliği ya da `end`). POL-59 yerel bağlarından (`Household.Ties`) ayrıdır.
+- Her yönetimin kendi dış hanedanları var: Osmanlı Giray, Eflak voyvodası, Venedik soylusu; Venedik Raguza, Habsburg; Hollanda Nassau, Londra; Safevî Gürcü, Babür emiri; Babür Racput, Safevî emiri.
+- İzin (yetki): Osmanlı Babıâli itibar 60, Venedik Senato 70, Safevî Şah 60, Babür Padişah 55, Hollanda serbest. İtibar eşiğin 10 altına düşerse izin geri alınır ve ittifak biter.
+- Oğul evlenirse gelin çeyizle gelir (kese +800), kız evlenirse çeyizle gider (−800). Ortak saray varsa (Venedik, Londra) duruşu +5. Her yıl müttefik keseye 200 akçe hediye gönderir.
+- Veraset: ittifak evli çocuk yaşadıkça ve valinin soyundan kaldıkça sürer. Oğul halef olursa devam eder; dışarıdan biri atanırsa ya da çocuk ölürse biter. Oyuncu bozarsa duruş −15 toplam, itibar −2.
+- Tarihsel çerçeve: izin kuralları dönemin pratiğine dayanır; hanedan listesi, eşikler, çeyiz ve hediye oyun varsayımıdır.
+- `Household.Add`, `Wed`, `Blood` bu iş için `internal` yapıldı.
+- Arayüz için: düğme yok; `Dynasty.Of(s)` seçenekleri, `Blocker` engel metnini verir.
+- Testler: DynastyTests (3).
+- Sırada POL-72.

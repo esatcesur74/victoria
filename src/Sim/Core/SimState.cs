@@ -140,6 +140,7 @@ public sealed class SimState
     public Politics.Rumours Rumours { get; set; } = new();
     public Politics.Offices Offices { get; set; } = new();
     public Politics.Interests Interests { get; set; } = new();
+    public Politics.Dynasty Dynasty { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Integration.BankPanic Panic { get; set; } = new();
     public Integration.WarDebt WarDebt { get; set; } = new();
