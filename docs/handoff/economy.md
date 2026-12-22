@@ -307,3 +307,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Tests/RegionalCommandTests.cs src/Sim/Core/CommandHandler.cs docs/economy/YEREL_KOMUTLAR.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCommandTests|FullyQualifiedName~MandateTests" geçti. Release tam paket 473/473, odak testleri 62/62. Komutlar ve kayıt doğrulandı. Arayüz bağlantısı INT-10. ECO-01–43 ekonomi dalında, INT-01 ile birleşim bekliyor.
 - Birleşik sürümde yeniden doğrula.
+
+## ECO-44 · Mevduat rezervini ve panik çekimlerini uzlaştır
+
+- src/Sim/Trade/DepositBank.cs src/Sim.Tests/DepositBankTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~DepositBankTests" geçti. Tek toplu mevduat hesabı, %20 rezerv ve panik sonrası ödeme sınandı. Kurum bağlantısı POL-08 kaynaklarıyla açılır.
+- Sırada ECO-45.

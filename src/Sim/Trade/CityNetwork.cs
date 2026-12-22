@@ -17,7 +17,7 @@ public sealed record Migration(int Week, string From, string To, int Count);
 
 public sealed record CityShipment(string City, string Good, int Quantity, long Price, int Arrival, bool ToIzmir);
 
-public sealed class CityNetwork
+public sealed partial class CityNetwork
 {
     public long WeeklyLimit { get; set; } = long.MaxValue;
     public int SpendingWeek { get; set; } = -1;
