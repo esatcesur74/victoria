@@ -4,6 +4,8 @@
 - `Paintings/title.jpg`: Bonaventura Peeters, *An Oriental Harbour*, 17th century (Web Gallery of Art, via Wikimedia Commons).
 - `Paintings/loading.jpg`, `Paintings/event.jpg`: Thomas Wijck, *A Levantine Harbour*, 17th century, Rijksmuseum SK-A-2113 (via Wikimedia Commons).
 
+- `Paintings/build.jpg`: a softened picture of the game's own harbour of Izmir.
+
 ## Icons (CC BY 3.0)
 `Icons/*.png` are recoloured icons from https://game-icons.net by Lorc, Delapouite and other contributors,
 licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/).

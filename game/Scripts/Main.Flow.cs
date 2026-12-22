@@ -10,7 +10,7 @@ public partial class Main
 {
     private const string SavePath = "user://izmir-save.json";
     private CanvasLayer? front;
-    private bool resumeAfterSettings, played, loading;
+    private bool resumeAfterSettings, played, loading, building;
 
     private static bool Touring => OS.GetCmdlineUserArgs().Any(a => a.Contains("-tour") || a.StartsWith("--city-bench"));
     private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
@@ -79,7 +79,7 @@ public partial class Main
     private void ShowCharacter()
     {
         var screen = new CharacterScreen { Back = ShowTitle, Draft = city => SimState.Create(DefsFor(city)) };
-        screen.Begin = chosen => { Adopt(chosen); ShowLoading(false); };
+        screen.Begin = chosen => { building = BeginWorks(chosen); Adopt(chosen); ShowLoading(false); };
         Swap(screen);
     }
 
@@ -96,7 +96,11 @@ public partial class Main
         loading.Finished = () =>
         {
             CloseFront();
-            if (!load && !Preferences.On("start_paused")) Act(new("pause", Value: 0));
+            // The builders' game opens on its page and waits: the first order comes before the first day.
+            var works = building && !load;
+            building = false;
+            if (works) ShowBuild(true);
+            else if (!load && !Preferences.On("start_paused")) Act(new("pause", Value: 0));
             Refresh();
         };
         Swap(loading);
@@ -133,6 +137,14 @@ public partial class Main
         }
         try
         {
+            // --works-only: just the construction game, for a quick look at its pages.
+            if (OS.GetCmdlineUserArgs().Contains("--works-only"))
+            {
+                CloseFront();
+                await WorksShots(Shot);
+                GetTree().Quit();
+                return;
+            }
             await Shot("1-title");
             ShowSettings(ShowTitle);
             await Shot("2-settings");
@@ -181,6 +193,7 @@ public partial class Main
             await Shot("7-venture-venice");
             ClosePrompt();
             Adopt(izmir);
+            await WorksShots(Shot);
             ShowFamily(true);
             await Shot("7-family");
             ShowFamily(false);

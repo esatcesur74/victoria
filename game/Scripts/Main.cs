@@ -304,6 +304,8 @@ public partial class Main : Control
     {
         if(e is not InputEventKey {Pressed:true,Echo:false} key || front != null) return;
         if(key.Keycode==Key.Escape && family.Visible){ShowFamily(false);GetViewport().SetInputAsHandled();return;}
+        if(key.Keycode==Key.Escape && build.Visible){ShowBuild(false);GetViewport().SetInputAsHandled();return;}
+        if(key.Keycode==Key.B && state.Works.Enabled && promptCard==null && state.PendingEvent is null){ShowBuild(!build.Visible);return;}
         if(key.Keycode==Key.Escape && openPage != null){Open(null);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Space && state.PendingEvent is null) Act(new("pause",Value:state.Paused?0:1));
         if(key.Keycode==Key.N&&!map.Visible){Sound.Play("slip",-4);city.ToggleNight();}
@@ -345,10 +347,10 @@ public partial class Main : Control
     {
         if(type is "event_option" or "pause")return;
         var money=new[]{"borrow","repay","city_repay","city_grant","city_advance","city_trade","city_expand","purchase_claim","discount_bills","pay_term_credit","fair_accept","district_relief"};
-        var sealed_=new[]{"permit","term_credit","bill_registry","bill_mandate","remittance_relief","invite_city","restore_review"};
+        var sealed_=new[]{"permit","term_credit","bill_registry","bill_mandate","remittance_relief","invite_city","restore_review","quay","city_path"};
         if(money.Contains(type))Sound.Play("coins_2",-9);
         else if(sealed_.Contains(type))Sound.Play("seal",-9);
-        else if(type is "public_build" or "method" or "city_road")Sound.Play("hammer",-11);
+        else if(type is "public_build" or "method" or "city_road" or "build" or "crews")Sound.Play("hammer",-11);
         else Sound.Play("quill",-10);
         if(openPage!=null&&pageScrolls.TryGetValue(openPage,out var page))UI.Motion.Turnover(page);
     }
@@ -391,6 +393,7 @@ public partial class Main : Control
         weekClock.Reset();
         map.State=state;
         family.State=state;
+        build.State=state;
         lastPopulation=-1;
         promptsSeen.Clear();
         ClosePrompt();
@@ -426,6 +429,7 @@ public partial class Main : Control
         status.Text=UI.Notices.English(state,state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"");
         RefreshHud();
         if(family.Visible)family.Refresh();
+        if(build.Visible){if(state.Works.Enabled)build.Refresh();else ShowBuild(false);}
         ShowCrisis();
         ShowEnding();
         CheckPrompts();

@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "works-quay", "works-claim", "works-path", "works-year"];
 
     private List<Prompt> PendingPrompts() => state.Features.Politics ? Prompts.All(state) : [];
 
@@ -31,6 +31,7 @@ public partial class Main
         if (promptCard == null) return;
         RemoveChild(promptCard);
         promptCard.QueueFree();
+        if (promptCard is QuayCard) leftPanel.Visible = !(map.Visible && map.World);
         promptCard = null;
     }
 
@@ -64,6 +65,7 @@ public partial class Main
     private void ShowPrompt(Prompt p)
     {
         ClosePrompt();
+        if (p.Key == "works-quay") { ShowQuay(); return; }
         var (title, text, labels) = Words(p);
         promptCard = new Control { ZIndex = 20, MouseFilter = MouseFilterEnum.Stop };
         AddChild(promptCard);
