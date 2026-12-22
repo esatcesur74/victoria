@@ -234,9 +234,9 @@ internal sealed partial class Port
                 Water("12303a","275055","5a654e",.75f,.75f);
                 Venice();break;
             case CitySite.Amsterdam:
-                Tone("street","8f8374");Tone("meadow","5a6b41");Tone("straw","77874c");Tone("soil","74664f");
+                Tone("street","a3957f");Tone("meadow","66793f");Tone("straw","8d9a52");Tone("soil","74664f");
                 land.SetShaderParameter("paved",.95f);Dry(.10f);land.SetShaderParameter("shore_rise",.3f);
-                Water("1f2f34","3a4c48","524f40",.6f,.8f);
+                Water("24424c","45635f","66634e",.65f,.8f);
                 Amsterdam();break;
             case CitySite.Isfahan:
                 Tone("street","b59f7d");Tone("meadow","8a8756");Tone("straw","b7a077");Tone("soil","b49874");Tone("cliff","a48c72");
