@@ -36,3 +36,4 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - Venedik: aynı dosya sütunlu ticaret evi, yuvarlak alınlıklı cemaat evi, Rönesans sarayı, teraslı ev, su deposu ve tersaneyi kurar. Yapıların yeri ve ölçüsü oyun yorumudur.
 - Deniz: kanal köpüğü artık bankın genişliğine göre kısılır, açık liman suyu İzmir ile aynı köpük ve renk düzenini kullanır. Kışın su grileşir.
 - Kar: Amsterdam ve Venedik'te çatılar, tarlalar ve ağaçlar beyazlar; İsfahan'da kuru soğuk kar, İzmir'de yalnız dağlarda (27 birimin üstü) kar görülür; Surat'ta kar yoktur.
+- İzmir: `Port.Homes.East.cs` beş yeni ev biçimi kurar (toprak damlı küp ev, avlulu ev, tüccar evi, katları taşan boyalı konak, işçi odaları). Mahallelere sekiz mescit, iki bazilika ve üç türbe eklendi (`Quarters`). İsfahan'a kubbeli oda, tuğla tüccar evi, bahçeli köşk ve beşik tonozlu dokuma işliği geldi, nehrin rengi koyulaştırıldı. Yerleri ve sayıları oyun yorumudur.

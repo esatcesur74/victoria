@@ -10,7 +10,8 @@ internal sealed partial class Port
 {
     private static readonly Color[] Limewash=[new("efe7d8"),new("e9dfca"),new("e6d3b0"),new("dcc49c"),new("d9b08a"),
         new("e2d6c0"),new("cfc3ab"),new("d3a184"),new("ebe3d3"),new("c9b593")];
-    private static readonly Color[] ClayRoof=[new("a4603f"),new("95553a"),new("b0714d"),new("8a4e36"),new("a86a4a"),new("b98363"),new("9d6448"),new("7f4a36")];
+    private static readonly Color[] ClayRoof=[new("a4603f"),new("95553a"),new("b0714d"),new("8a4e36"),new("a86a4a"),new("b98363"),new("9d6448"),new("7f4a36"),
+        new("7a5846"),new("6d4c3e"),new("a3805f"),new("8c6a50"),new("b98e6c"),new("96604a")];
     private static readonly Color[] VeniceWall=[new("c98a62"),new("b8654a"),new("d8b283"),new("dcc9a4"),new("c47a5a"),new("e0d3ba"),new("a85a45"),new("cfa06e"),
         new("cfc2a8"),new("b9a98c"),new("c7a58c"),new("d9cdb6"),new("9c6a55"),new("c2946a"),new("b98a78"),new("a99a84")];
     private static readonly Color[] DutchBrick=[new("9c5a43"),new("8a4c3a"),new("ab7053"),new("7d4a3b"),new("b57c5e"),new("965e49"),new("c9a27c"),new("d2c2a2"),new("6f463b"),new("865a4a"),new("a5714f"),new("74504a")];
@@ -487,8 +488,9 @@ internal sealed partial class Port
         {
             case Style.Aegean:
                 glazing=1;
-                form=Form(x,z,.95f,.75f-.4f*rich,broad?.55f+rich:0,.55f,d>1.3f?.30f+.4f*rich:.1f,broad?.55f:0,Max(w,d)<2.1f?.30f:0);
-                if(form<2)AegeanHome(w,d,form==0?1:-1);else AegeanForm(form,w,d,rich);break;
+                form=Form(x,z,.95f,.75f-.4f*rich,broad?.55f+rich:0,.55f,d>1.3f?.30f+.4f*rich:.1f,broad?.55f:0,Max(w,d)<2.1f?.30f:0,
+                    .85f-.45f*rich,w>1.75f&&d>1.5f?.55f:0,w<2&&d>1.35f?.25f+.45f*rich:0,w>1.45f?.12f+.85f*rich*rich:0,w>1.85f?.20f:0);
+                if(form<2)AegeanHome(w,d,form==0?1:-1);else if(form>6)AegeanMore(form,w,d,rich);else AegeanForm(form,w,d,rich);break;
             case Style.Venetian:
                 glazing=0;
                 form=Form(x,z,.9f,w>1.55f?.35f+1.1f*rich:0,d>1.3f?.6f:0,w<2.0f?.55f:.1f,.45f-.3f*rich,broad?.6f:0,w>1.95f?.12f+.4f*rich:0,w>1.35f&&d>1.4f?.16f:0,w>1.5f?.25f+.7f*rich:0,.38f,.24f-.15f*rich);
@@ -499,8 +501,9 @@ internal sealed partial class Port
                 if(form==0)DutchHome(w,d,wealth);else if(form>4)DutchMore(form,w,d,rich);else DutchForm(form,w,d,rich);break;
             case Style.Persian:
                 glazing=1;
-                form=Form(x,z,roomy?1.2f:.55f,w>1.8f?.3f+.7f*rich:0,d>1.6f?.5f:0,.40f-.2f*rich,.65f);
-                if(form==0)PersianHome(w,d,wealth);else PersianForm(form,w,d,rich);break;
+                form=Form(x,z,roomy?1.2f:.55f,w>1.8f?.3f+.7f*rich:0,d>1.6f?.5f:0,.40f-.2f*rich,.65f,
+                    Min(w,d)>1.3f?.40f:0,w>1.5f?.15f+.65f*rich:0,w>1.9f&&d>1.7f?.50f:0,.38f);
+                if(form==0)PersianHome(w,d,wealth);else if(form>4)PersianMore(form,w,d,rich);else PersianForm(form,w,d,rich);break;
             default:
                 glazing=1;
                 form=Form(x,z,1.0f,w>1.3f?.20f+.7f*rich:0,.55f+.3f*rich,w>1.4f?.70f:.2f,roomy?.8f:0,area>1.6f?.30f:0,.14f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0,w>1.25f?.45f+.6f*rich:0,w>1.8f?.9f:0,w>1.5f&&d>1.5f?.15f+.45f*rich:0);
