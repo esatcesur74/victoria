@@ -114,6 +114,7 @@ public partial class Main
         city.Clouds = value => { if (city.IsVisibleInTree()) passage.Gather(value); };
         passage = new Passage { Dim = Hush };
         AddChild(passage);
+        AddChild(new Touch());
         passage.FullRect();
         map.WorldChanged = world => { leftPanel.Visible = !world; RefreshLayers(); };
 
@@ -192,7 +193,7 @@ public partial class Main
                 o.DrawRect(new Rect2(9, 2, 4, 12), color);
             }
         }).At(1408, 24, 16, 16);
-        pauseButton.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Act(new("pause", Value: state.Paused ? 0 : 1)); };
+        pauseButton.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { Sound.Play("click", -5); Touch.Spread(pauseButton); Act(new("pause", Value: state.Paused ? 0 : 1)); } };
         var values = new[] { 1, 2, 4 };
         for (var i = 0; i < values.Length; i++)
         {
@@ -229,7 +230,7 @@ public partial class Main
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
                 Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
             portrait.Name = "Estate_" + id;
-            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { Motion.Pulse(portrait); Open("estates"); } };
+            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { Motion.Pulse(portrait); Touch.Spread(portrait); Open("estates"); } };
         }
         leftPanel.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(160, 166), 108, 7, .7f, 12) }).At(0, 0, 330, 620);
         leftPanel.Add(Ui.Text("Ledger", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(20, 174, 280, 33);
@@ -290,10 +291,13 @@ public partial class Main
                 if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
                 Sound.Play("click", -5);
                 Motion.Pulse(icon);
+                Touch.Spread(icon);
                 if (layer.Overlay == "") TravelMap(!map.Visible);
                 else
                 {
                     ShowMap(false);
+                    Touch.Dissolve(city, .35);
+                    Sound.Play("slip", -4);
                     city.Overlay = city.Overlay == layer.Overlay ? "Şehir" : layer.Overlay;
                     city.QueueRedraw();
                 }
@@ -462,7 +466,7 @@ public partial class Main
         goalText.MouseDefaultCursorShape = CursorShape.PointingHand;
         goalText.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open(state.ActiveGoals.Count == 0 ? "decisions" : "politics"); };
         toast = hud.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1244, 870, 340, 70);
-        toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) toast.Visible = false; };
+        toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { Sound.Play("slip", -4); Motion.Hide(toast); } };
         toastPortrait = toast.Add(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Material = CircleMask,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore }).At(6, 8, 46, 46);
         toast.Add(new Ornament { Paint = o => o.DrawArc(new(29, 31), 24, 0, Mathf.Tau, 48, new("a83a33"), 2, true) }).At(0, 0, 60, 60);
@@ -488,7 +492,7 @@ public partial class Main
         }
         if (!toast.Visible) return;
         toastTime += delta;
-        if (toastTime > 9) toast.Visible = false;
+        if (toastTime > 9 && toastTime - delta <= 9) Motion.Hide(toast);
     }
 
     private void RefreshHud()

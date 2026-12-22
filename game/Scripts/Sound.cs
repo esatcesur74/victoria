@@ -6,11 +6,12 @@ namespace Victoria;
 public partial class Sound : Node
 {
     /// What the player is looking at; it decides which places are heard.
-    public record struct Scene(bool Front, bool Map, bool Night, float Closeness, float Coast, float Town, string Region = "");
+    public record struct Scene(bool Front, bool Map, bool Night, float Closeness, float Coast, float Town, string Region = "", float Rain = 0);
 
     private static Sound? current;
-    private static readonly string[] Places = ["sea", "harbour", "wind", "birds", "town", "night"];
+    private static readonly string[] Places = ["sea", "harbour", "lap", "wind", "rain", "birds", "town", "night"];
     private static readonly string[] DayAnimals = ["dove", "rooster", "sheep", "goat"];
+    private static readonly string[] Works = ["hammer", "hooves", "anvil", "hooves"];
     private static readonly string[] Gulls = ["gull_1", "gull_2", "gull_3", "gull_4"];
 
     public Func<Scene>? Look;
@@ -25,7 +26,7 @@ public partial class Sound : Node
     private string lastPiece = "";
 
     /// Sound is off in automated runs and where there is no speaker.
-    public static bool Off => OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--ui-tour") || a.StartsWith("--city-tour") || a is "--smoke-test" or "--atlas-preview" or "--regional-preview" or "--pace-trial");
+    public static bool Off => OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--ui-tour") || a.StartsWith("--motion-tour") || a.StartsWith("--city-tour") || a is "--smoke-test" or "--atlas-preview" or "--regional-preview" or "--pace-trial");
 
     static Sound()
     {
@@ -91,7 +92,7 @@ public partial class Sound : Node
     private void Voice(Node node)
     {
         if (node is not BaseButton button) return;
-        button.ButtonDown += () => { Play("click", -5); UI.Motion.Pulse(button); };
+        button.ButtonDown += () => { Play("click", -5); UI.Motion.Pulse(button); UI.Touch.Spread(button); };
         button.MouseEntered += () =>
         {
             // Lists are rebuilt every week: a row that appears under a resting mouse stays silent.
@@ -121,17 +122,25 @@ public partial class Sound : Node
         var outside = s.Front ? .30f : s.Map ? .22f : 1;
         var inCity = s.Front || s.Map ? 0 : 1;
         Hear("sea", outside * s.Coast * Mathf.Lerp(.30f, .62f, near), delta);
-        Hear("wind", outside * Mathf.Lerp(.34f, .10f, near), delta);
+        Hear("wind", outside * (Mathf.Lerp(.34f, .10f, near) + .16f * s.Rain), delta);
+        Hear("rain", (s.Front ? 0 : s.Map ? .2f : 1) * s.Rain * Mathf.Lerp(.45f, .75f, near), delta);
+        Hear("lap", inCity * s.Coast * near * Mathf.Lerp(.55f, 1, near) * .55f, delta);
         Hear("harbour", inCity * s.Coast * near * near * .75f, delta);
         Hear("town", inCity * s.Town * Mathf.Lerp(.05f, .60f, near) * Mathf.Lerp(.22f, 1, day), delta);
-        Hear("birds", inCity * day * (1 - .6f * s.Town) * Mathf.Lerp(.06f, .30f, near), delta);
+        Hear("birds", inCity * day * (1 - .85f * s.Rain) * (1 - .6f * s.Town) * Mathf.Lerp(.06f, .30f, near), delta);
         Hear("night", inCity * (1 - day) * Mathf.Lerp(.16f, .42f, near), delta);
 
         untilAnimal -= delta;
         if (untilAnimal <= 0)
         {
             untilAnimal = chance.RandfRange(6, 17);
-            if (inCity > 0 && !s.Night)
+            if (inCity > 0 && !s.Night && near > .35f && chance.Randf() < s.Town * near * .55f)
+            {
+                // Work in the streets is heard only from nearby.
+                var work = Works[chance.RandiRange(0, Works.Length - 1)];
+                Start(work, Mathf.Lerp(-27, -15, near) + chance.RandfRange(-3, 1), chance.Randf() < .5f ? "Port side" : "Starboard", .06f);
+            }
+            else if (inCity > 0 && !s.Night && s.Rain < .4f)
             {
                 var gull = chance.Randf() < s.Coast * .62f;
                 var pick = gull ? Gulls[chance.RandiRange(0, 3)] : DayAnimals[chance.RandiRange(0, 3)];
@@ -169,8 +178,9 @@ public partial class Sound : Node
         if (!player.Playing && untilMusic > 1000) untilMusic = mood == "title" ? 6 : chance.RandfRange(25, 60);
         untilMusic -= delta;
         if (untilMusic > 0) return;
-        var pieces = mood switch { "title" => new[] { "music_title" }, "night" => ["music_night"], "venice" or "amsterdam" or "isfahan" or "surat" => ["music_" + mood], _ => ["music_harbour", "music_caravan"] };
-        var piece = pieces.FirstOrDefault(p => p != lastPiece) ?? pieces[0];
+        var pieces = mood switch { "title" => new[] { "music_title" }, "night" => ["music_night", "music_vigil"], "venice" or "amsterdam" or "isfahan" or "surat" => ["music_" + mood], _ => ["music_harbour", "music_market", "music_roads", "music_caravan"] };
+        var others = pieces.Where(p => p != lastPiece).ToArray();
+        var piece = others.Length > 0 ? others[chance.RandiRange(0, others.Length - 1)] : pieces[0];
         lastPiece = piece;
         deck = 1 - deck;
         player = decks[deck];

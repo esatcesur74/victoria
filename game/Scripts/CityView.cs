@@ -125,7 +125,7 @@ public partial class CityView : Control
         QueueRedraw();
     }
 
-    public void ToggleNight(){night=!night;Lighting();}
+    public void ToggleNight(){UI.Touch.Dissolve(this,.9);night=!night;Lighting();}
     private void Lighting()
     {
         lamps.Visible=night;
@@ -329,7 +329,7 @@ public partial class CityView : Control
         }
         if(mouse.ButtonIndex==MouseButton.Left && Hit(mouse.Position) is string id)
         {
-            Active=id;Selected?.Invoke(id);QueueRedraw();
+            Active=id;UI.Touch.Ring(GetGlobalMousePosition());Selected?.Invoke(id);QueueRedraw();
         }
     }
 }

@@ -20,3 +20,11 @@ Makam aralıkları oyun için yaklaşık alındı; ezgiler tarihsel eserlerin ko
 Wikimedia Commons üzerindeki [PDsounds.org](https://commons.wikimedia.org/wiki/Category:PDsounds.org) kayıtlarından kesildi ve gürültüsü temizlendi (kamu malı): Gull 1, Gull 2, Boat by a wharf 1, Boat landing at a wharf, Shaking coins in palm, Bag of coins, Turning a page, Hitting wooden pole, Hardcover books dropped, Wooden desk drawer, Knocking on wood or door, Striking a bell 15cm large, Dull thud, Writing with inkpen, Creaky wooden casket, Medium rooster crowing, Sheep bleating, Herd of goats bleating, Dove cooing, Birdsong mild sunny day, Festival concert people crowd.
 
 `sea`, `wind`, `night`, `travel` ve `harbour` içindeki su sesi bu proje için üretildi.
+
+## Hesapla üretilenler
+`tools/audio/compose.py` kayıt kullanmadan üretir (`blender -b --python tools/audio/compose.py -- game/Audio [ad]`): ud tel modeli, ney, def.
+
+- `music_market`: uşşak, düyek. Gündüz. `music_roads`: nihavend, üç zamanlı. Gündüz. `music_vigil`: hüseyni ney taksimi. Gece.
+- `rain`, `lap` (taşa vuran su), `hammer`, `anvil`, `hooves`, `slip`, `denied`.
+
+`--audio-driver Dummy -- --sound-tour` sesleri çalıp düzeylerini yazar; sessizlik veya taşma varsa 1 ile çıkar.

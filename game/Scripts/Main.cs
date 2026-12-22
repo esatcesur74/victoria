@@ -38,6 +38,7 @@ public partial class Main : Control
             var tour = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ui-tour="));
             var film = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--motion-tour="));
             if (film != null) { StartFrontEnd(); MotionTour(film["--motion-tour=".Length..]); }
+            else if (OS.GetCmdlineUserArgs().Contains("--sound-tour")) { StartFrontEnd(); SoundTour(); }
             else if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
             else if (!AutomatedRun) StartFrontEnd();
         }
@@ -294,6 +295,7 @@ public partial class Main : Control
         if(e is not InputEventKey {Pressed:true,Echo:false} key || front != null) return;
         if(key.Keycode==Key.Escape && openPage != null){Open(null);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Space) Act(new("pause",Value:state.Paused?0:1));
+        if(key.Keycode==Key.N&&!map.Visible){Sound.Play("slip",-4);city.ToggleNight();}
         if(key.Keycode==Key.F5){Sound.Play("quill",-6);Save();}
         if(key.Keycode==Key.F9) Load();
     }
@@ -321,15 +323,29 @@ public partial class Main : Control
         var box=new VBoxContainer{SizeFlagsHorizontal=SizeFlags.ExpandFill};box.AddThemeConstantOverride("separation",8);scroll.AddChild(box);return box;
     }
     private static void Clear(Node node){foreach(var child in node.GetChildren()){node.RemoveChild(child);child.QueueFree();}}
+    /// Each kind of decision has its own sound: coins for money, a seal for permits and treaties, the pen for the rest.
+    private void Answer(string type)
+    {
+        if(type is "event_option" or "pause")return;
+        var money=new[]{"borrow","repay","city_repay","city_grant","city_advance","city_trade","city_expand","purchase_claim","discount_bills","pay_term_credit","fair_accept","district_relief"};
+        var sealed_=new[]{"permit","term_credit","bill_registry","bill_mandate","remittance_relief","invite_city","restore_review"};
+        if(money.Contains(type))Sound.Play("coins_2",-9);
+        else if(sealed_.Contains(type))Sound.Play("seal",-9);
+        else if(type is "public_build" or "method" or "city_road")Sound.Play("hammer",-11);
+        else Sound.Play("quill",-10);
+        if(openPage!=null&&pageScrolls.TryGetValue(openPage,out var page))UI.Motion.Turnover(page);
+    }
+
     private void Act(PlayerCommand c)
     {
         try
         {
             CommandHandler.Execute(state,c);
+            Answer(c.Type);
             if (c.Type == "restore_review") weekClock.Reset();
             Refresh();
         }
-        catch(Exception e){status.Text=e.Message;}
+        catch(Exception e){status.Text=e.Message;Sound.Play("denied",-7);}
     }
     private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath("user://izmir-save.json"));status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=e.Message;}}
     private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));weekClock.Reset();CommandHandler.Execute(state,new("pause",Value:1));map.State=state;lastPopulation=-1;Refresh();}catch(Exception e){status.Text=e.Message;}}
@@ -342,7 +358,7 @@ public partial class Main : Control
         foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
         {
             var chosen=id;var row=new UI.GoodRow(state.Defs.Goods[id].Name,m.Price,m.Sell,m.Buy,m.History.ToArray());
-            row.Pressed+=()=>{selectedGood=chosen;RefreshDetail();UI.Drawer.Dress(detail);};market.AddChild(row);
+            row.Pressed+=()=>{Sound.Play("slip",-6);selectedGood=chosen;RefreshDetail();UI.Drawer.Dress(detail);};market.AddChild(row);
         }
         Clear(budget);budget.AddChild(Text("HAZİNE DEFTERİ",18));
         budget.AddChild(new UI.Figures(("Hazine · akçe",$"{state.Treasury:N0}",null),("Bu hafta",$"{state.TreasuryDelta:+#,0;−#,0;0}",state.TreasuryDelta<0?UI.Ui.Red:UI.Ui.Green),("Toplam borç",$"{state.TotalDebt:N0}",state.TotalDebt>0?UI.Ui.Red:null)));
