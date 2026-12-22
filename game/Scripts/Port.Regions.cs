@@ -74,7 +74,7 @@ internal sealed partial class Port
             case CitySite.Isfahan:
                 return Abs(z-Zayandeh(x))-3.9f+.5f*Sin(.7f*x)+.25f*Sin(1.9f*x);
             default:
-                return Abs(z-Tapti(x))-7.4f+.43f*Sin(.68f*x)+.19f*Sin(1.48f*x);
+                return Max(Tapti(x)-7.4f-z,z-FarBank(x))+.43f*Sin(.68f*x)+.19f*Sin(1.48f*x);
         }
     }
     private void Survey()
@@ -280,9 +280,9 @@ internal sealed partial class Port
                 Water("123a3e","2f726c","a39a74",.95f,.95f);
                 town=Isfahan;break;
             default:
-                Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","94785a");
-                land.SetShaderParameter("paved",0f);Dry(.30f);land.SetShaderParameter("strata",.35f);
-                Water("15302e","3a5c4b","8f8058",.80f,1f);
+                Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","a07850");Tone("cliff","8a6a50");
+                land.SetShaderParameter("paved",0f);Dry(.24f);land.SetShaderParameter("strata",.55f);
+                Water("0c252b","1c4547","86795a",.80f,1.1f);
                 town=Surat;break;
         }
         await Task.Run(()=>{Survey();town();Wilderness();Landscape();});
