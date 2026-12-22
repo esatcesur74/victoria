@@ -123,7 +123,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-49 | Dalda | Halef ve bekleyen işler | f3d647b sonrası ölüm ve azilde taahhütlerin, kararların ve şehir borcunun devrini kayıt dönüşünde sına. | 3bea7a4c226d | TermEnd.Succession: söz devredilir, şehir kararları ve borç kalır, savaş kararı boş makamda düşmez; SuccessionHandoverTests 3/3 |
 | POL-50 | Dalda | Girit dönemi ölçümü | c3ab6bc sonrası POL-48 ölçümünü yinele. 1645–1669 karar boşluklarını, özellik seçeneklerini ve dönem dışı tetiklemeleri kontrol et. | a30a8aa4e73d | Savaş on yıllarında 14-29 karar, dönem dışı 0, özel seçenek liman 90/iaşe 65/lonca 75 (100 içinde); docs/politics/KARAR_YUKU.md |
 | POL-51 | Dalda | Vali yetkileri | Köken, din, özellik ve kusur birleşimlerinde geçersiz komutun durum değiştirmediğini ve engel gerekçesini doğrula. | a30a8aa4e73d | GovernorAuthorityTests: her aşamada reddedilen komut durumu değiştirmez, Blocker metni = hata; 584/584 |
-| POL-52 | Açık | Venedik yönetimi | POL-15 üzerine meclis ve tüccar çıkarlarını çatıştıran iki karar ve yerel hedef ekle. | — | — |
+| POL-52 | Sürüyor | Venedik yönetimi | POL-15 üzerine meclis ve tüccar çıkarlarını çatıştıran iki karar ve yerel hedef ekle. | a30a8aa4e73d | Claude |
 | POL-53 | Açık | Amsterdam yönetimi | POL-05 üzerine şehir yönetimi ile ticaret çevrelerinin ayrıcalık pazarlığını iki sonuçla sına. | — | — |
 | POL-54 | Açık | İsfahan yönetimi | Saray, esnaf ve kervan temsilcileri arasında yükümlülük ve itiraz zincirini iki sonuçla doğrula. | — | — |
 | POL-55 | Açık | Surat yönetimi | Liman görevlileri ve tüccarların imtiyaz pazarlığında kabul, ret ve süre bitimini sına. | — | — |
