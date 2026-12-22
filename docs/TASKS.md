@@ -90,7 +90,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-62 | Dalda | Lüks tüketim ve sınıflar | Temel ihtiyaçları koruyarak sınıfa göre lüks tüketimi hesapla. Stok ve bütçe sınırlarını doğrula. | b9dac6fc6a38 | Aynı haftada önce vadeli satış ve kira, ardından lüks tüketim. Kayıt dönüşünde bakiye doğrulandı. |
 | ECO-63 | Dalda | Ambargoda alternatif güzergâh | Kapalı bağlantıyı atlayan açık aktarmaları maliyet ve kapasiteyle karşılaştır. Yol yoksa sevkiyatı durdur. | 9a46f4fc4d48 | Mevcut aktarma komutu kullanılır. Kapasite, bütçe, yasaklar ve haftalık gecikme maliyeti korunur. |
 | ECO-64 | Dalda | Toprak yorgunluğu | Tek ürün, dönüşümlü ekim ve nadasın verim etkilerini dönemler boyunca karşılaştır. | ef0d8dac94aa | 13 haftalık plan yerel arzı etkiler. Nadas ithalatı kesmez. Yalnız tarımsal şehirlerde etkinleştir. |
-| ECO-65 | Sürüyor | Büyüme ve durgunluk | Üretim ve talep geçmişiyle konjonktür ölç. Daralma, toparlanma ve kayıt devamlılığını çok şehirde sına. | cd88d607b2da | Release sonuçları ve ekonomi bağlantı notları son kez doğrulanıyor. |
+| ECO-65 | Dalda | Büyüme ve durgunluk | Üretim ve talep geçmişiyle konjonktür ölç. Daralma, toparlanma ve kayıt devamlılığını çok şehirde sına. | aee221c9e4de | 520 hafta ve 14 ara kayıt eşleşti. cd88d60 ile 6f95ab6 geçici birleşiminde Release 949/949. docs/economy/UCUNCU_DONEM.md bağlantı notları. |
 
 ## Siyaset, yönetim ve diplomasi
 
