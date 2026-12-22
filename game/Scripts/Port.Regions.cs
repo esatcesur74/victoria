@@ -88,6 +88,7 @@ internal sealed partial class Port
     private static void Sweep(float[] map)
     {
         var seen=new bool[map.Length];var stack=new Stack<int>();var patch=new List<int>();
+        var dredged=new List<int>();
         for(int start=0;start<map.Length;start++)
         {
             if(seen[start]||map[start]<=0)continue;
@@ -99,8 +100,27 @@ internal sealed partial class Port
                 void Visit(int u,int v){if((uint)u<ShoreSize&&(uint)v<ShoreSize&&!seen[v*ShoreSize+u]&&map[v*ShoreSize+u]>0){seen[v*ShoreSize+u]=true;stack.Push(v*ShoreSize+u);}}
                 Visit(i-1,j);Visit(i+1,j);Visit(i,j-1);Visit(i,j+1);
             }
-            if(patch.Count*ShoreCell*ShoreCell<26)foreach(int at in patch)map[at]=-.6f-map[at];
+            if(patch.Count*ShoreCell*ShoreCell<26){foreach(int at in patch)map[at]=-1;dredged.AddRange(patch);}
         }
+        // The old banks must go too, or foam would trace islands that are no longer there: measure again from the shore that is left.
+        const int reach=14;
+        var again=new HashSet<int>();
+        foreach(int at in dredged)
+        for(int v=-reach;v<=reach;v+=2)for(int u=-reach;u<=reach;u+=2)
+        {
+            int i=at%ShoreSize+u,j=at/ShoreSize+v;
+            if((uint)i<ShoreSize&&(uint)j<ShoreSize)for(int k=0;k<4;k++){int q=Math.Min(j+k/2,ShoreSize-1)*ShoreSize+Math.Min(i+k%2,ShoreSize-1);if(map[q]<=0)again.Add(q);}
+        }
+        if(again.Count==0)return;
+        var away=new float[map.Length];
+        for(int i=0;i<map.Length;i++)away[i]=map[i]>0?0:1e6f;
+        void Near(int i,int j,int di,int dj)
+        {
+            if((uint)(i+di)<ShoreSize&&(uint)(j+dj)<ShoreSize)away[j*ShoreSize+i]=Min(away[j*ShoreSize+i],away[(j+dj)*ShoreSize+i+di]+(di!=0&&dj!=0?1.4142f:1)*ShoreCell);
+        }
+        for(int j=0;j<ShoreSize;j++)for(int i=0;i<ShoreSize;i++){Near(i,j,-1,0);Near(i,j,-1,-1);Near(i,j,0,-1);Near(i,j,1,-1);}
+        for(int j=ShoreSize-1;j>=0;j--)for(int i=ShoreSize-1;i>=0;i--){Near(i,j,1,0);Near(i,j,1,1);Near(i,j,0,1);Near(i,j,-1,1);}
+        foreach(int at in again)map[at]=Min(map[at],.12f-away[at]);
     }
     private float Inland(float x,float z)
     {
@@ -178,6 +198,14 @@ internal sealed partial class Port
     // Hump-backed bridge between two points on opposite quays.
     private void Span(Vector2 from,Vector2 to,float width,float rise,Color stone,int layer=Masonry)
     {
+        // Both ends must rest on a bank; a street may start in the water or on a shoal that was dredged away.
+        bool Rest(ref Vector2 foot,Vector2 outward)
+        {
+            for(int i=0;i<9;i++,foot+=outward*.15f)if(Inland(foot.X,foot.Y)>.22f)return true;
+            return false;
+        }
+        var way=(to-from).Normalized();
+        if(!Rest(ref from,-way)||!Rest(ref to,way))return;
         var mid=(from+to)/2;float length=from.DistanceTo(to);var dir=(to-from)/length;
         float yaw=Atan2(-dir.Y,dir.X),y0=Max(Surface(from.X,from.Y).Y,Surface(to.X,to.Y).Y)+.02f;
         mesh.At(new(mid.X,y0,mid.Y),yaw);
@@ -267,6 +295,7 @@ internal sealed partial class Port
         FinishGround(land,water,leaf);
         FinishNature(parent,leaf,land);
         FinishLife(parent,site is CitySite.Isfahan?36:72,new(0,4,4),new(36,5,22));
+        FinishFolk(parent,land);
         mesh.Finish(parent,land,id.ToString());
         if(id==CitySite.Amsterdam)FrostFair(parent,land);
     }

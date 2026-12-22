@@ -75,8 +75,8 @@ void fragment(){
         vec3 grass=mix(lush*blades,parched*scrub,dry*.90)*level;
         // Wild flowers and clover in drifts.
         float drift=smoothstep(.52,.70,fractal(p*.13+71.))*(1.-dry*.75);
-        vec2 seed=floor(p*3.6);
-        float dot_=step(.80,coast_hash(seed+7.))*smoothstep(.42,.12,length(fract(p*3.6)-.5+.5*(vec2(coast_hash(seed),coast_hash(seed+3.))-.5)));
+        vec2 seed=floor(p*11.);
+        float dot_=step(.80,coast_hash(seed+7.))*smoothstep(.40,.16,length(fract(p*11.)-.5+.5*(vec2(coast_hash(seed),coast_hash(seed+3.))-.5)));
         float hue=coast_hash(seed+11.);
         grass=mix(grass,hue<.45?vec3(.62,.60,.48):hue<.78?vec3(.60,.44,.05):hue<.9?vec3(.46,.07,.03):vec3(.30,.20,.40),dot_*drift*.75);
         // Bare earth breaks through on dry crests and slopes.
@@ -140,7 +140,7 @@ void fragment(){
         tint=mix(furrow,tint*mix(surface(1.,world.xz*.31),vec3(1.),.25),row)*(.66+.62*fractal(world.xz*.55))*mix(vec3(1.),vec3(1.10,1.02,.80),smoothstep(.45,.7,fractal(world.xz*.16+9.)));
         b=bump(1.,world.xz*.31);uv=world.xz*.31;trodden=row*.20;
     } else if(layer==5){
-        tint=vec3(.012,.014,.017);
+        tint=mix(vec3(.10,.085,.06),vec3(.02),.55*coast_hash(floor(world.xz*9.)));
         rough=.18;
         EMISSION=vec3(1.,.42,.12)*twilight*1.9*step(.35,coast_hash(floor(world.xz*1.3)));
     } else if(layer==18){
@@ -202,7 +202,18 @@ void fragment(){
     } else if(layer==8){
         // Weathered lead: long seams, pale oxide streaks.
         float streak=fractal(vec2(atan(facing.x,facing.z)*5.,world.y*.5)+world.xz*.2);
-        tint*=.72+.55*streak;rough=.52;spec=.5;
+        // Sheets lie in courses with rolled joints between them, each one weathered on its own.
+        float around=atan(facing.x,facing.z);
+        bool round_=min(fwidth(around),abs(fwidth(around)-6.2832))>1e-6;
+        vec2 sheet=vec2(round_?around*24./6.28319:UV.x*5.2,UV.y*3.6);
+        vec2 edge=abs(fract(sheet)-.5),wide_=min(fwidth(sheet),vec2(.5));
+        float clear=1.-smoothstep(.12,.45,max(wide_.x,wide_.y));
+        float roll=smoothstep(.445-wide_.x,.475,edge.x),lap=smoothstep(.455-wide_.y,.485,edge.y);
+        float own=coast_hash(floor(sheet)+17.);
+        tint*=(.74+.50*streak)*mix(1.,(.86+.26*own)*(1.-.30*lap)*(1.+.22*roll),clear);
+        tint=mix(tint,vec3(.60,.61,.58),.22*smoothstep(.55,.80,streak));
+        b=vec4(.5+.5*sign(fract(sheet.x)-.5)*roll*clear*.55,.5,1.,1.);uv=sheet;
+        rough=.50;spec=.5;
     } else if(layer==9){
         vec2 side=abs(up.x)>abs(up.z)?world.zy:world.xy;
         uv=mix(side,world.xz,step(.7,up.y))*.42;
@@ -211,24 +222,42 @@ void fragment(){
         wet=1.-smoothstep(.08,.55,world.y+.4*(stain-.5));
     } else if(layer==15){
         tint*=.88+.24*stain;rough=.95;
+    } else if(layer==19){
+        // Still water in a stone basin: a breath of wind on it, the sky at a low angle, the glazed floor below.
+        uv=world.xz;
+        vec2 r=world.xz*17.;
+        b=vec4(.5+.17*(fractal(r+TIME*vec2(.21,.13))-.5),.5+.17*(fractal(r*1.1+31.-TIME*vec2(.12,.19))-.5),1.,1.);
+        vec3 sight=normalize(CAMERA_POSITION_WORLD-world);
+        float glance=pow(1.-clamp(sight.y+(b.x+b.y-1.)*.75,0.,1.),2.6);
+        tint=tint*vec3(.34,.46,.48)*(.88+.3*fractal(world.xz*1.7));
+        EMISSION=mix(vec3(.30,.42,.52),vec3(.05,.06,.10),twilight)*glance*.75;
+        rough=.05;spec=.7;
     } else if(layer==16){
-        // Glazed tile: small repeating stars over the base colour.
-        vec2 q=fract(uv*5.4)-.5;
-        float star=smoothstep(.02,.05,abs(max(abs(q.x)+abs(q.y)*.55,abs(q.y)+abs(q.x)*.55)-.34));
-        float vine=smoothstep(.04,.10,abs(length(q)-.16));
-        tint=mix(pigment(vec3(.86,.80,.62)),tint,min(star,vine)*.55+.45)*(.82+.32*stain);
+        // Glazed tile: eight-pointed stars, their straps and a rosette, cut from small pieces that never quite match.
+        vec2 q=fract(uv*6.8)-.5,w_=abs(q);
+        float far=smoothstep(.05,.22,max(fwidth(uv.x),fwidth(uv.y))*6.8),soft=.012+fwidth(uv.x)*6.8;
+        float square=max(w_.x,w_.y),lozenge=(w_.x+w_.y)*.7071,shape=min(max(square,lozenge*.92),max(lozenge,square*.92));
+        float strap=1.-smoothstep(.0,soft,abs(shape-.30)-.016);
+        strap=max(strap,(1.-smoothstep(0.,soft,min(w_.x,w_.y)-.013))*step(.30,shape));
+        float petal=length(q)-.105-.035*cos(8.*atan(q.y,q.x));
+        vec3 inside=mix(tint*vec3(.72,.80,1.0),tint*vec3(1.25,1.35,1.22)+.03,step(.30,shape));
+        vec3 pattern=mix(inside,pigment(vec3(.72,.60,.36))*.8,1.-smoothstep(0.,soft,petal));
+        pattern=mix(pattern,pigment(vec3(.88,.83,.68)),strap*.70);
+        vec2 piece=floor(uv*27.2);
+        pattern*=.84+.32*coast_hash(piece+3.)*(1.-far)+.16*far;
+        tint=mix(pattern,tint*1.12+.012,far)*(.80+.36*stain);
         rough=.24;spec=.5;
     } else {
         float id=0.,scale=.5,contrast=1.;
-        if(layer==2){id=2.;scale=.36;}
+        if(layer==2){id=2.;scale=.56;}
         else if(layer==3){id=3.;scale=.26;contrast=.9;}
-        else if(layer==4){id=4.;scale=.50;contrast=.72;}
-        else if(layer==7){id=7.;scale=.36;}
-        else if(layer==10){id=10.;scale=.52;contrast=.75;}
-        else if(layer==11){id=11.;scale=.40;}
-        else if(layer==12){id=12.;scale=.34;}
-        else if(layer==13){id=15.;scale=.30;}
-        else if(layer==17){id=8.;scale=.21;contrast=.55;}
+        else if(layer==4){id=4.;scale=.72;contrast=.78;}
+        else if(layer==7){id=7.;scale=.52;}
+        else if(layer==10){id=10.;scale=.98;contrast=.80;}
+        else if(layer==11){id=11.;scale=.62;}
+        else if(layer==12){id=12.;scale=.52;}
+        else if(layer==13){id=15.;scale=.46;}
+        else if(layer==17){id=8.;scale=.44;contrast=.42;}
         else {scale=.55;contrast=.8;}
         uv=UV*scale;
         vec3 detail=surface(id,uv);
@@ -250,16 +279,29 @@ void fragment(){
             float foot=1.-smoothstep(.0,.42,height+.25*(stain-.5));
             tint*=mix(vec3(1.),vec3(.62,.56,.49),foot*.65);
             tint*=.80+.34*stain;
+            if(layer==17){
+                // Straw and mud render: yearly coats show as broad patches, rain cuts runs, the bricks come through at the foot.
+                vec2 at=vec2(dot(world.xz,vec2(.83,.56))+dot(world.xz,vec2(-.4,.7))*.3,world.y);
+                float wall=step(abs(up.y),.5);
+                tint*=mix(1.,.80+.36*fractal(at*vec2(.9,1.7)+13.),.9);
+                float run=fractal(vec2(at.x*8.,world.y*.6+4.));
+                tint*=1.-.24*smoothstep(.54,.76,run)*smoothstep(.1,.9,height)*wall;
+                float loss=fractal(at*1.3+57.)+.22*(fractal(at*6.)-.5)+.16*(1.-smoothstep(.05,.7,height));
+                float broken=smoothstep(.62,.65,loss)*wall;
+                tint=mix(tint,tint*dot(surface(10.,uv*2.6),vec3(.3,.6,.1))*vec3(.96,.84,.74),broken*.85);
+                b=mix(b,bump(10.,uv*2.6),broken);
+                bumpy=mix(.7,1.,broken);
+            }
             if(layer==3){
                 bumpy=mix(1.,.30,smoothstep(.05,.45,abs(up.y)));   // domes are floated smooth
                 // Render has fallen away in places, most of all near the ground, and shows the courses beneath.
                 vec2 at=vec2(dot(world.xz,vec2(.83,.56))+dot(world.xz,vec2(-.4,.7))*.3,world.y);
                 float loss=fractal(at*1.15+31.)+.20*(fractal(at*5.3)-.5)+.10*(1.-smoothstep(.1,.8,height));
                 float broken=smoothstep(.655,.675,loss)*step(abs(up.y),.5);
-                vec3 core=mix(pigment(under)*surface(under_layer,uv*1.35),pigment(under)*.8,.15)*(.72+.4*stain);
+                vec3 core=mix(pigment(under)*surface(under_layer,uv*2.3),pigment(under)*.8,.15)*(.72+.4*stain);
                 tint=mix(tint,core,broken*.92);
                 tint*=1.-.34*smoothstep(.60,.655,loss)*(1.-broken)*step(abs(up.y),.5);
-                b=mix(b,bump(under_layer,uv*1.35),broken);
+                b=mix(b,bump(under_layer,uv*2.3),broken);
                 // Rain draws dark runs down from cornices and sills.
                 float run=fractal(vec2(at.x*7.,world.y*.55));
                 tint*=1.-.26*smoothstep(.56,.78,run)*smoothstep(.2,1.4,height)*step(abs(up.y),.5);
@@ -285,7 +327,7 @@ void fragment(){
     vis=clamp(vis*vis*.35+vis*.65,earth?.30:.08,1.);
 
     // Snow lies on whatever faces the sky: thin on steep roofs, none under eaves and arcades.
-    float cover=layer==5||layer==18||(layer==15&&height<.45)?0.:snow_cover(world);
+    float cover=layer==5||layer==18||layer==19||(layer==15&&height<.45)?0.:snow_cover(world);
     float white=0.;
     if(cover>0.){
         float folds=.62*fractal(world.xz*.47+23.)+.38*fractal(world.xz*2.9+world.y*.7);
@@ -303,10 +345,13 @@ void fragment(){
     NORMAL=perturb(n,VERTEX,uv,vec2(-lift.x,lift.y)*fade);
 
     float sun=daylight(world.xz,TIME);
+    if(earth||layer==17)tint=mix(vec3(dot(tint,vec3(.3,.59,.11))),tint,.84);
     ALBEDO=clamp(tint,0.,.92)*mix(.66,1.,sun);
     // Light returned by the sunlit ground, strongest on walls and under the eaves.
     float day=1.-twilight;
-    EMISSION+=ALBEDO*vec3(.115,.088,.060)*(.55-.45*up.y)*(.35+.65*vis)*sun*day;
+    EMISSION+=ALBEDO*vec3(.200,.160,.118)*(.55-.45*up.y)*(.35+.65*vis)*sun*day;
+    // The open sky keeps a shadow blue-grey instead of black.
+    EMISSION+=ALBEDO*vec3(.055,.068,.085)*max(0.,up.y)*vis*day;
     if(twilight>0.){
         float glow=texture(lanterns,(world.xz+up.xz*.35)/light_span+.5).r*step(max(rim.x,rim.y),.499);
         glow*=exp(-max(0.,height-.25)*.85)*mix(1.,.35,step(.8,height)*smoothstep(.3,.7,up.y));

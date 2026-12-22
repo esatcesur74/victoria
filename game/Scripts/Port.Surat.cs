@@ -144,9 +144,7 @@ internal sealed partial class Port
         for(int i=0;i<14;i++)
         {
             float x=1.4f+(i%5)*1.05f+R(-.1f,.1f),z=-2.9f+(i/5)*1.35f+R(-.1f,.1f);if(i%5==2&&i>4)continue;
-            mesh.At(Surface(x,z),R(-.15f,.15f));foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Box(a*.36f,0,b*.28f,.03f,.48f,.03f,Wood);
-            LeanTo(0,0,.92f,.76f,.44f,.54f,Pick(Cottons,.06f),Cloth);mesh.Box(0,0,0,.7f,.15f,.4f,Wood);
-            for(int k=0;k<5;k++)mesh.Dome(new(R(-.28f,.28f),.15f,R(-.14f,.14f)),R(.04f,.07f),R(.04f,.08f),Pick(Cottons,.1f),Cloth,7,2);
+            mesh.At(Surface(x,z),R(-.15f,.15f));Stall(.96f,.80f,R(.44f,.49f),R(.54f,.60f),Cottons);
             Person(x+R(-.3f,.3f),z+.5f);
         }
         Elephant(new(2.0f,.9f),.3f,true);Elephant(new(3.2f,1.5f),.1f,true);Elephant(new(4.5f,.9f),-.25f,false);
@@ -278,18 +276,5 @@ internal sealed partial class Port
         mesh.Face(new(.06f,peak+.45f,shrine.Z),new(.62f,peak+.56f,shrine.Z+.05f),new(.06f,peak+.73f,shrine.Z),new(.06f,peak+.73f,shrine.Z),new("c8452c"),Cloth);
         for(int i=0;i<7;i++)Person(x+R(-1.5f,1.5f)*k,z+R(1.9f,3.2f)*k,i<3?.44f:0);
         Stamp(mask,new(x,z),4.2f*k,2);
-    }
-
-    private void Elephant(Vector2 at,float yaw,bool howdah)
-    {
-        mesh.At(Surface(at.X,at.Y),yaw);var hide=new Color("6d655f").Darkened(R(0,.12f));
-        mesh.Box(0,.30f,0,.52f,.20f,.32f,hide,Cloth);foreach(float u in new[]{-.17f,0,.17f})mesh.Dome(new(u,.42f,0),.20f,.24f,hide,Cloth,10,4);
-        foreach(int q in new[]{-1,1})foreach(int s in new[]{-1,1})mesh.Lathe(new(q*.19f,-.03f,s*.11f),hide.Darkened(.1f),Cloth,7,new(.062f,0),new(.068f,.38f));
-        mesh.Dome(new(.38f,.44f,0),.145f,.20f,hide,Cloth,10,4);mesh.Box(.38f,.34f,0,.20f,.14f,.18f,hide,Cloth);
-        mesh.Beam(new(.50f,.46f,0),new(.58f,.22f,0),.075f,hide);mesh.Beam(new(.58f,.22f,0),new(.55f,.04f,0),.050f,hide);
-        foreach(int s in new[]{-1,1}){mesh.Face(new(.32f,.32f,s*.13f),new(.42f,.34f,s*.13f),new(.38f,.58f,s*.15f),new(.24f,.52f,s*.25f),hide.Lightened(.05f),Cloth);mesh.Beam(new(.48f,.34f,s*.06f),new(.62f,.30f,s*.08f),.022f,new("eee6d2"));}
-        var cloth=Pick([new("a63a2e"),new("7a3350"),new("2f4c78")]);mesh.Box(-.02f,.40f,0,.36f,.27f,.43f,cloth,Cloth);mesh.Box(-.02f,.40f,0,.38f,.04f,.45f,new("d3a848"),Cloth);
-        if(howdah){foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(-.02f+i*.13f,.66f,j*.11f),new(-.02f+i*.13f,.98f,j*.11f),.025f,new("d3a848"));mesh.Box(-.02f,.66f,0,.32f,.08f,.27f,new("d3a848"));mesh.Dome(new(-.02f,.97f,0),.19f,.17f,cloth.Lightened(.08f),Cloth,10,4);}
-        else{mesh.Dome(new(.16f,.64f,0),.05f,.17f,new("ece2cc"),Cloth,6,3);}
     }
 }

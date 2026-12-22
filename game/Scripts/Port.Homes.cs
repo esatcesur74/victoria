@@ -14,7 +14,7 @@ internal sealed partial class Port
     private static readonly Color[] VeniceWall=[new("c98a62"),new("b8654a"),new("d8b283"),new("dcc9a4"),new("c47a5a"),new("e0d3ba"),new("a85a45"),new("cfa06e")];
     private static readonly Color[] DutchBrick=[new("9c5a43"),new("8a4c3a"),new("ab7053"),new("7d4a3b"),new("b57c5e"),new("965e49"),new("c9a27c"),new("d2c2a2")];
     private static readonly Color[] DutchRoof=[new("a4593c"),new("b0694a"),new("5c5858"),new("67605b"),new("944f38"),new("4e5257"),new("a86244")];
-    private static readonly Color[] MudBrick=[new("c9ab80"),new("bd9d72"),new("d3b78e"),new("b6956b"),new("c6a57a"),new("d8c19c")];
+    private static readonly Color[] MudBrick=[new("c9ab80"),new("bd9d72"),new("d3b78e"),new("ab8860"),new("c6a57a"),new("ddcdb0"),new("a88a6c"),new("b98f68"),new("c0b092")];
     private static readonly Color[] Shutter=[new("6a4a34"),new("5a4030"),new("7b5a40"),new("4e5a4c"),new("48606a")];
     private Color Pick(Color[] set,float vary=.10f)
     {
@@ -369,7 +369,7 @@ internal sealed partial class Port
         float cw=w-side*1.6f,cd=d-side*1.9f;
         mesh.Box(0,-.05f,.06f,cw,.08f,cd,new("b7a07c"),Paving);
         mesh.Box(0,.03f,.08f,cw*.30f,.05f,cd*.42f,Stone);
-        mesh.Box(0,.045f,.08f,cw*.24f,.045f,cd*.36f,new("2f6f74"),Lead);
+        mesh.Box(0,.045f,.08f,cw*.24f,.045f,cd*.36f,new("2f6f74"),Pool);
         // Pomegranates, mulberries and cypresses fill the beds beside the pool.
         foreach(int q in new[]{-1,1})
         {
@@ -414,6 +414,40 @@ internal sealed partial class Port
         for(int side=0;side<4;side++)Panel(s,side,0,top-.62f,a,.05f,.015f,blueTile,Faience);
         foreach(int q in new[]{-1,1})mesh.Beam(new(x-.34f,top-.30f*(q+1)-.1f,z+q*.1f),new(x+.34f,top-.30f*(q+1)-.1f,z+q*.1f),.03f,Wood);
     }
+    // What keeps a mud wall from being a plain sheet: a dog-tooth course under the parapet, wooden spouts that
+    // throw the rain clear, roof beams showing through, blind niches and a buttress here and there.
+    private void Weathered(Shell s,float h,Color clay,bool windows)
+    {
+        var pale=clay.Lightened(.10f);
+        Course(s,h-.055f,.048f,.020f,pale,Clay);
+        for(int side=0;side<4;side++)
+        {
+            float length=side<2?s.W:s.D;
+            for(float u=-length/2+.05f;u<length/2-.03f;u+=.088f)Panel(s,side,u,h-.046f,.038f,.028f,.021f,clay.Darkened(.42f),Clay);
+            int spouts=length>1.1f?R()<.5f?2:1:R()<.5f?1:0;
+            for(int i=0;i<spouts;i++)
+            {
+                float u=(spouts==1?R(-.3f,.3f):(i-.5f)*.62f)*length;
+                mesh.Beam(On(s,side,u,h+.012f,-.03f),On(s,side,u,h-.010f,.17f),.032f,Wood);
+            }
+            if(windows&&side<2)continue;
+            float kind=R();
+            if(kind<.34f&&h>.70f)
+            {
+                int n=Math.Max(1,(int)(length/.52f));float w=length/n;
+                for(int i=0;i<n;i++)Arch(s,side,((i+.5f)/n-.5f)*length,h*.20f,w*.58f,h*.58f,clay.Darkened(.16f),.012f,pale);
+            }
+            else if(kind<.54f)
+                for(float u=-length/2+.14f;u<length/2-.08f;u+=.19f)mesh.Beam(On(s,side,u,h-.105f,-.02f),On(s,side,u,h-.105f,.055f),.034f,Wood);
+            else if(kind<.74f)
+                for(int i=0;i<(int)(length/.45f);i++)if(R()<.6f)Pane(s,side,(i+.5f)*.45f-length/2+.02f,h*R(.52f,.60f),.10f,.13f,.02f,3,pale);
+            if(R()<.16f&&length>1.3f)
+            {
+                float u=R(-.35f,.35f)*length;Vector3 a=On(s,side,u-.10f,-.5f,.15f),b=On(s,side,u+.10f,-.5f,.15f),c=On(s,side,u+.08f,h*.74f,.01f),e=On(s,side,u-.08f,h*.74f,.01f);
+                mesh.Face(a,b,c,e,clay,Clay);mesh.Face(On(s,side,u-.10f,-.5f,0),a,e,e,clay,Clay);mesh.Face(b,On(s,side,u+.10f,-.5f,0),c,c,clay,Clay);
+            }
+        }
+    }
     private void FlatBlock(float x,float z,float w,float d,float h,Color clay,bool windows)
     {
         mesh.Box(x,-.8f,z,w,h+.8f,d,clay,Clay);
@@ -423,8 +457,9 @@ internal sealed partial class Port
             mesh.Box(x,h,z+q*(d/2-.035f),w,.13f,.07f,top,Clay);
             mesh.Box(x+q*(w/2-.035f),h,z,.07f,.13f,d,top,Clay);
         }
-        if(!windows)return;
         var s=new Shell(x,z,w,d);
+        if(h>.55f)Weathered(s,h,clay,windows);
+        if(!windows)return;
         int n=Math.Max(2,(int)(w/.62f));
         foreach(int side in new[]{0,1})
         {

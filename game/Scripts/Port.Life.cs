@@ -51,34 +51,6 @@ internal sealed partial class Port
         var fair=new Node3D{Name="FrostFair",Visible=false};parent.AddChild(fair);mesh.Finish(fair,land,"Skaters");mesh=city;
     }
 
-    private void Sheep(float x,float z)
-    {
-        mesh.At(Surface(x,z),R(0,Tau));
-        var wool=Pick([new("e2d9c3"),new("d3c7ab"),new("efe8d6"),new("6b5a4a")],.05f);
-        foreach(float k in new[]{-.05f,.05f})mesh.Dome(new(k,.07f,0),.075f,.105f,wool,Cloth,7,3);
-        mesh.Box(.13f,.10f,0,.065f,.06f,.05f,new("4a3d33"),Cloth);
-        foreach(int q in new[]{-1,1})mesh.Box(q*.06f,-.03f,0,.02f,.10f,.06f,new("4a3d33"),Cloth);
-    }
-    private void Cow(float x,float z)
-    {
-        mesh.At(Surface(x,z),R(0,Tau));
-        var hide=Pick([new("3a2f28"),new("7a4a30"),new("cfc4b2"),new("8f6a48")],.05f);
-        mesh.Box(0,.11f,0,.30f,.14f,.12f,hide,Cloth);mesh.Box(0,.24f,0,.24f,.02f,.09f,hide.Lightened(.05f),Cloth);
-        mesh.Box(.19f,.18f,0,.10f,.08f,.07f,hide,Cloth);
-        foreach(int q in new[]{-1,1})foreach(int s in new[]{-1,1})mesh.Box(q*.11f,-.04f,s*.04f,.028f,.16f,.028f,hide.Darkened(.2f),Cloth);
-    }
-    private void Camel(Vector2 at,float yaw)
-    {
-        mesh.At(Surface(at.X,at.Y),yaw);
-        var hide=Pick([new("b08d5e"),new("a07c50"),new("c09f70")],.05f);
-        mesh.Box(0,.27f,0,.36f,.15f,.14f,hide,Cloth);mesh.Dome(new(0,.40f,0),.10f,.13f,hide,Cloth,7,3);
-        mesh.Beam(new(.17f,.36f,0),new(.30f,.40f,0),.06f,hide);mesh.Beam(new(.30f,.40f,0),new(.35f,.60f,0),.05f,hide);
-        mesh.Box(.39f,.58f,0,.12f,.06f,.05f,hide,Cloth);
-        foreach(int q in new[]{-1,1})foreach(int s in new[]{-1,1})mesh.Box(q*.13f,-.05f,s*.045f,.032f,.34f,.032f,hide.Darkened(.15f),Cloth);
-        var load=Pick([new("8c3a30"),new("cdbb95"),new("36506a"),new("a5793c")]);
-        foreach(int s in new[]{-1,1})mesh.Box(-.01f,.25f,s*.13f,.23f,.17f,.10f,load,Cloth);
-        mesh.Box(-.01f,.42f,0,.20f,.03f,.18f,load.Lightened(.15f),Cloth);
-    }
     // Loaded camels nose to tail behind their driver.
     private void Caravan(int street,float from,int count)
     {
@@ -120,7 +92,7 @@ internal sealed partial class Port
         foreach(int s in new[]{-1,1})
         {
             mesh.Box(0,.19f,s*.145f,.52f,.09f,.02f,timber);
-            mesh.Beam(new(.24f,.17f,s*.11f),new(.66f,.17f,s*.09f),.024f,timber);
+            mesh.Beam(new(.24f,.17f,s*.10f),new(.74f,.265f,s*.062f),.018f,timber);
             for(int i=0;i<8;i++)
             {
                 float a=Tau*i/8,b=Tau*(i+1)/8;Vector3 V(float t)=>new(-.04f+.15f*Cos(t),.13f+.15f*Sin(t),s*.185f);
@@ -129,9 +101,8 @@ internal sealed partial class Port
         }
         if(R()<.5f)mesh.Dome(new(0,.18f,0),.21f,.24f,new("bfa262"),Cloth,8,3);
         else for(int i=0;i<4;i++)Cargo((i%2)*.2f-.1f,.19f,(i/2)*.12f-.06f);
-        var hide=Pick([new("5d4a3a"),new("7a4a30"),new("8f7c66")]);
-        mesh.Box(.62f,.14f,0,.27f,.12f,.10f,hide,Cloth);mesh.Beam(new(.74f,.23f,0),new(.84f,.33f,0),.05f,hide);mesh.Box(.88f,.30f,0,.10f,.05f,.045f,hide,Cloth);
-        foreach(int q in new[]{-1,1})foreach(int s in new[]{-1,1})mesh.Box(.62f+q*.1f,-.03f,s*.035f,.025f,.18f,.025f,hide,Cloth);
+        Horse(.62f,0,yaw,Pick([new("5d4a3a"),new("7a4a30"),new("8f7c66"),new("3a2f2a")]),()=>
+            Tube(Dark,Cloth,7,(new(.118f,.285f,0),.050f,.070f),(new(.132f,.292f,0),.050f,.068f)));
     }
     private void Traffic(int carts,float reach=52)
     {

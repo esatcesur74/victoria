@@ -26,14 +26,16 @@ internal sealed partial class Port
     {
         mesh.At(Surface(x,z),yaw);
         float h=floors*each;var s=new Shell(0,0,w,d);
-        mesh.Box(0,-.8f,0,w,h+.8f,d,wall,layer);
+        // The arcade stands clear of the rooms behind it, so its arches hold real shade.
+        float walk=Min(.34f,d*.22f),deep=back?d-2*walk:d-walk;
+        mesh.Box(0,-.8f,back?0:-walk/2,w,h+.8f,deep,wall,layer);
         int n=Math.Max(2,(int)(w/.62f));
         for(int f=0;f<floors;f++)
         {
             foreach(int side in back?new[]{0,1}:new[]{0})
             {
-                for(int i=0;i<n;i++)Arch(s,side,((i+.5f)/n-.5f)*w,f*each+.02f,w/n*.70f,each*.80f,f==0?new("241e1a"):new("332c27"),.02f,rim);
-                Panel(s,side,0,(f+1)*each-.07f,w,.07f,.05f,rim);
+                Loggia(s,side,n,w,f,each,walk,wall,rim,layer);
+                Ledge(s,side,0,(f+1)*each-.045f,w+.04f,.055f,.05f,rim);
             }
             for(int side=2;side<4;side++)Row(s,side,Math.Max(1,(int)(d/.7f)),f*each+.16f,.15f,.32f,rim,null,.1f);
         }
@@ -46,6 +48,44 @@ internal sealed partial class Port
         Stamp(mask,new(x,z),Max(d,2)*1.3f,2);
     }
 
+    // One storey of open arcade: piers, arches with a moulded edge, their soffits, a parapet upstairs, doors in the shade.
+    private void Loggia(Shell s,int side,int n,float w,int floor,float each,float walk,Color wall,Color rim,int layer)
+    {
+        float y=floor*each,bay=w/n,half=bay*.36f,crown=each*.84f,spring=y+crown-half,top=y+each;
+        var shade=wall.Darkened(.18f);
+        Vector3 P(float u,float v,float o)=>On(s,side,u,v,o);
+        foreach(int q in new[]{-1,1})mesh.Face(P(q*w/2,y-(floor==0?.8f:0),q<0?-walk:0),P(q*w/2,y-(floor==0?.8f:0),q<0?0:-walk),P(q*w/2,top,q<0?0:-walk),P(q*w/2,top,q<0?-walk:0),wall,layer);
+        // Vault over the walk.
+        mesh.Face(P(-w/2,top-.02f,0),P(w/2,top-.02f,0),P(w/2,top-.02f,-walk),P(-w/2,top-.02f,-walk),shade,layer);
+        for(int i=0;i<=n;i++)
+        {
+            float a=i==0?-w/2:(i-.5f)*bay-w/2+half,b=i==n?w/2:(i+.5f)*bay-w/2-half,foot=floor==0?y-.8f:y;
+            mesh.Face(P(a,foot,0),P(b,foot,0),P(b,top,0),P(a,top,0),wall,layer);
+            if(i>0)mesh.Face(P(a,foot,-.12f),P(a,foot,0),P(a,spring,0),P(a,spring,-.12f),shade,layer);
+            if(i<n)mesh.Face(P(b,foot,0),P(b,foot,-.12f),P(b,spring,-.12f),P(b,spring,0),shade,layer);
+            float m=(a+b)/2,k=b-a+.05f;
+            Ledge(s,side,m,spring-.035f,k,.035f,.022f,rim);
+            if(floor==0)Ledge(s,side,m,y+.02f,k,.07f,.022f,rim);
+        }
+        for(int i=0;i<n;i++)
+        {
+            float u=(i+.5f)*bay-w/2;const int steps=8;
+            for(int k=0;k<steps;k++)
+            {
+                float a=PI*k/steps,b=PI*(k+1)/steps;
+                Vector3 A(float t,float r,float o)=>P(u+r*Cos(t),spring+r*Sin(t),o);
+                mesh.Face(A(b,half,0),A(a,half,0),P(u+half*Cos(a),top,0),P(u+half*Cos(b),top,0),wall,layer);
+                mesh.Face(A(a,half,0),A(b,half,0),A(b,half,-.12f),A(a,half,-.12f),shade,layer);
+                mesh.Face(A(b,half-.004f,.014f),A(a,half-.004f,.014f),A(a,half+.035f,.014f),A(b,half+.035f,.014f),rim);
+            }
+            if(floor>0)
+            {
+                Ledge(s,side,u,y+each*.27f,half*2,.028f,.0f,rim);
+                for(int k=0;k<4;k++)mesh.Beam(P(u+((k+.5f)/4-.5f)*half*2,y,-.04f),P(u+((k+.5f)/4-.5f)*half*2,y+each*.27f,-.04f),.022f,rim);
+            }
+            Pane(s,side,u,y+.02f,half*1.05f,crown*.74f,-walk+.015f,R()<.5f?2:3,R()<.5f?new Color("5d4632"):new("4a4a40"));
+        }
+    }
     private void Campanile(float x,float z,float yaw,float height,float w,Color brick,Color cap,bool lead=false)
     {
         mesh.At(Surface(x,z),yaw);
@@ -61,7 +101,7 @@ internal sealed partial class Port
         float base2=shaft+.25f+bell;
         mesh.Box(0,base2,0,w*.92f,height*.06f,w*.92f,brick,Brick);
         HipRoof(new(0,0,w*.92f,w*.92f),base2+height*.06f,height*.15f/(w*.5f),.03f,cap,lead?Lead:Tile);
-        mesh.Beam(new(0,height*.99f,0),new(0,height*1.05f,0),.05f,new("c9a659"));
+        Finial(new(0,height*.985f,0),height*.065f,false);
     }
 
     private void Church(float x,float z,float yaw,float size,Color wall,Color roof,int wallLayer,Color bell)
@@ -216,8 +256,47 @@ internal sealed partial class Port
             float u=i*1.0f,h=i==0?1.30f:1.02f;
             Arch(s,0,u,-.04f,i==0?.84f:.68f,h,new("3b2c20"),.05f,new Color("c9a85e"));
             // Ogee lunettes along the terrace.
-            mesh.Lathe(new(u,1.62f,2.16f),marble,Masonry,12,new(.44f,0),new(.40f,.20f),new(.22f,.42f),new(.03f,.62f));
-            mesh.Beam(new(u,2.2f,2.16f),new(u,2.5f,2.16f),.05f,marble);
+            Ogee(u,i==0?.52f:.44f,i==0?.92f:.66f);
+        }
+        void Ogee(float u,float half,float tall)
+        {
+            Vector2[] line=[new(1,0),new(.98f,.22f),new(.84f,.42f),new(.58f,.56f),new(.30f,.68f),new(.12f,.82f),new(0,1)];
+            var gold=new Color("a98c55");
+            foreach(int q in new[]{-1,1})for(int k=0;k+1<line.Length;k++)
+            {
+                Vector3 P(Vector2 p,float shrink,float o)=>new(u+q*p.X*half*shrink,1.70f+p.Y*tall*shrink,2.28f+o);
+                Vector3 a=P(line[k],1,0),b=P(line[k+1],1,0),c=new(u,b.Y,2.28f),d=new(u,a.Y,2.28f);
+                mesh.Face(d,a,b,c,marble,Masonry);mesh.Face(a-Vector3.Back*.16f,a,b,b-Vector3.Back*.16f,marble,Masonry);
+                mesh.Face(d-Vector3.Back*.16f,a-Vector3.Back*.16f,b-Vector3.Back*.16f,c-Vector3.Back*.16f,marble,Masonry);
+                Vector3 e=P(line[k],.76f,.012f),f=P(line[k+1],.76f,.012f);
+                mesh.Face(new(u,e.Y,e.Z),e,f,new(u,f.Y,f.Z),i_(k)?gold:gold.Darkened(.12f),Plaster);
+                if(k is 1 or 3)mesh.Dome((a+b)/2+new Vector3(q*.02f,0,-.08f),.055f,.09f,marble,Masonry,6,2);
+            }
+            Finial(new(u,1.70f+tall,2.20f),.26f,false);
+        }
+        static bool i_(int k)=>k%2==0;
+        // Flanks: pilasters, arched windows and slabs of coloured marble; three apses close the choir.
+        Color[] slabs=[new("b99a8c"),new("a9ad9c"),new("cdbfa6"),new("b7a79a")];
+        for(int side=2;side<4;side++)
+        {
+            Ledge(s,side,0,.04f,4.62f,.14f,.05f,marble,Masonry);Ledge(s,side,0,.98f,4.62f,.06f,.045f,marble);Ledge(s,side,0,1.50f,4.66f,.09f,.07f,marble);
+            for(int i=0;i<=4;i++)Ledge(s,side,(i-2)*1.10f,.16f,.13f,1.36f,.045f,marble,Masonry);
+            for(int i=0;i<4;i++)
+            {
+                float u=(i-1.5f)*1.10f;
+                Arch(s,side,u,1.06f,.42f,.40f,new("2b2623"),.02f,marble);
+                Arch(s,side,u,.18f,.70f,.74f,slabs[i],.015f,marble);
+                Panel(s,side,u,.24f,.30f,.40f,.030f,slabs[(i+2)%4],Plaster);
+            }
+        }
+        Ledge(s,1,0,1.50f,5.26f,.09f,.07f,marble);Ledge(s,1,0,.04f,5.22f,.14f,.05f,marble,Masonry);
+        foreach(var (u,r) in new[]{(0f,.86f),(-1.7f,.58f),(1.7f,.58f)})
+        {
+            var c=new Vector3(u,-.8f,-2.3f);float tall=r>.8f?2.24f:1.90f;
+            mesh.Lathe(c,marble.Darkened(.05f),Plaster,24,new(r,0),new(r,tall));
+            foreach(float y in new[]{.98f,1.62f,tall})mesh.Lathe(c,marble,Masonry,24,new(r,y-.05f),new(r+.05f,y-.03f),new(r+.05f,y+.02f),new(r,y+.03f));
+            mesh.Dome(c+Vector3.Up*tall,r*1.03f,r*.52f,new("8f999b"),Lead,24,5);
+            for(int i=0;i<5;i++){float a=PI*(i+.5f)/5;var v=new Vector3(Cos(a),0,-Sin(a))*(r+.012f);mesh.Beam(c+v+Vector3.Up*1.10f,c+v+Vector3.Up*1.50f,.11f,Dark);}
         }
         foreach(var (cx,cz,r) in new[]{(0f,-.1f,.92f),(-1.55f,-.1f,.74f),(1.55f,-.1f,.74f),(0f,1.40f,.74f),(0f,-1.55f,.74f)})
         {
@@ -225,7 +304,7 @@ internal sealed partial class Port
             for(int i=0;i<12;i++){float a=Tau*i/12;var v=new Vector3(Cos(a),0,Sin(a))*r;mesh.Beam(new Vector3(cx,2.34f,cz)+v,new Vector3(cx,2.60f,cz)+v,.08f,Dark);}
             mesh.Lathe(new(cx,2.66f,cz),new("8f999b"),Lead,24,new(r*1.04f,0),new(r*1.06f,.22f*r),new(r*.98f,.55f*r),new(r*.78f,.86f*r),new(r*.46f,1.10f*r),new(.02f,1.22f*r));
             mesh.Lathe(new(cx,2.66f+1.18f*r,cz),new("8f999b"),Lead,10,new(.10f,0),new(.18f,.14f),new(.02f,.34f));
-            mesh.Beam(new(cx,2.95f+1.18f*r,cz),new(cx,3.22f+1.18f*r,cz),.04f,new("c9a659"));
+            Finial(new(cx,2.97f+1.18f*r,cz),.34f,false);
         }
     }
 
@@ -281,7 +360,7 @@ internal sealed partial class Port
         foreach(var (line,half) in streets)
             for(int i=1;i<line.Length-1;i++)
                 if(R()<density*.4f&&Abs(line[i].X)<48&&line[i].Y is >-34 and <42&&DryLand(line[i].X,line[i].Y)>0)
-                    Person(line[i].X+R(-half,half)*.8f,line[i].Y+R(-half,half)*.8f);
+                    Stroll(line,i,half);
     }
 
     private void Amsterdam()
@@ -323,7 +402,7 @@ internal sealed partial class Port
             mesh.Lathe(new(0,shaft+.1f,0),new("cfc3aa"),Masonry,8,new(w*.42f,0),new(w*.40f,h*.12f));
             for(int i=0;i<8;i++){float t=Tau*(i+.5f)/8;var v=new Vector3(Cos(t),0,Sin(t))*w*.385f;mesh.Beam(new Vector3(0,shaft+.2f,0)+v,new Vector3(0,shaft+h*.10f,0)+v,.13f,Dark);}
             mesh.Lathe(new(0,shaft+.1f+h*.12f,0),new("7d8a8a"),Lead,8,new(w*.50f,0),new(w*.46f,h*.03f),new(w*.24f,h*.08f),new(w*.22f,h*.13f),new(w*.27f,h*.15f),new(w*.10f,h*.21f),new(.02f,h*.38f));
-            mesh.Beam(new(0,h*.95f,0),new(0,h*1.04f,0),.05f,new("c9a659"));
+            Finial(new(0,h*.95f,0),h*.09f,false);
         }
 
         // Quays on both sides of every canal, then radial streets with bridges.
@@ -473,30 +552,75 @@ internal sealed partial class Port
     }
 
     // Tall framed portal with a pointed recess.
+    // A great vaulted porch: a tiled screen pierced by a four-centred arch, a deep hall and a hood of stalactites.
     private void Iwan(float x,float z,float w,float h,float d,float face,Color tile,Color clay)
     {
-        mesh.Box(x,-.5f,z,w,h+.5f,d,clay,Clay);
         var s=new Shell(x,z,w,d);int side=face>0?0:1;
-        Panel(s,side,0,0,w*.985f,h*.985f,.02f,tile,Faience);
-        Panel(s,side,0,0,w*.80f,h*.88f,.03f,new("d9c49a"),Clay);
-        Panel(s,side,0,0,w*.74f,h*.84f,.04f,tile.Lightened(.05f),Faience);
-        // Four-centred arch.
-        float a=w*.30f,spring=h*.42f,top=h*.74f,zf=z+face*(d/2+.055f);
-        Vector2[] arch=[new(-a,0),new(-a,spring),new(-a*.86f,spring+(top-spring)*.45f),new(-a*.5f,spring+(top-spring)*.80f),new(0,top),new(a*.5f,spring+(top-spring)*.80f),new(a*.86f,spring+(top-spring)*.45f),new(a,spring),new(a,0)];
-        for(int i=0;i+1<arch.Length;i++)
+        float a=w*.30f,spring=h*.42f,top=h*.74f,deep=Min(d*.70f,w*.30f),head=h*.84f;
+        Vector3 P(float u,float v,float o)=>On(s,side,u,v,o);
+        mesh.Box(x,-.5f,z-face*deep/2,w,h+.5f,d-deep,clay,Clay);
+        foreach(int q in new[]{-1,1})mesh.Box(x+q*(w/2+a)/2,-.5f,z,w/2-a,h+.5f,d,clay,Clay);
+        mesh.Box(x,top,z,w,h-top,d,clay,Clay);
+        void Frame(float outer,float inner,float high,float low,float proud,Color tint,int layer)
         {
-            Vector3 p=new(x+arch[i].X,arch[i].Y,zf),q=new(x+arch[i+1].X,arch[i+1].Y,zf);
-            Vector3 p0=new(p.X,0,zf),q0=new(q.X,0,zf);
-            if(face>0)mesh.Face(p0,q0,q,p,new("27404a"));else mesh.Face(q0,p0,p,q,new("27404a"));
+            foreach(int q in new[]{-1,1})Panel(s,side,q*(outer+inner)/2,0,outer-inner,high,proud,tint,layer);
+            Panel(s,side,0,low,inner*2,high-low,proud,tint,layer);
         }
-        Panel(s,side,0,0,w*.18f,h*.30f,.07f,new("2a1f18"));
+        Frame(w*.4925f,w*.40f,h*.985f,h*.88f,.02f,tile,Faience);
+        Frame(w*.40f,w*.37f,h*.88f,head,.035f,new("d9c49a"),Clay);
+        foreach(int q in new[]{-1,1})Panel(s,side,q*(w*.37f+a)/2,0,w*.37f-a,head,.03f,tile.Lightened(.05f),Faience);
+        const int n=20;
+        Vector2 Curve(int i)
+        {
+            // Haunches turn quickly, then two flat curves meet in a point.
+            float t=Abs(i-n/2)/(n/2f),r=1-t;
+            return new((i<n/2?-1:1)*a*(t>.7f?1-.55f*(1-t)*(1-t)*3.4f:1.187f*t),spring+(top-spring)*(t>.7f?1.5f*r+.0f:.45f+.55f*(1-Pow(t/.7f,1.35f))));
+        }
+        for(int i=0;i<n;i++)
+        {
+            Vector2 p=Curve(i),q=Curve(i+1);
+            mesh.Face(P(p.X,p.Y,.03f),P(q.X,q.Y,.03f),P(q.X,head,.03f),P(p.X,head,.03f),tile.Lightened(.05f),Faience);
+            mesh.Face(P(p.X,p.Y,-deep),P(q.X,q.Y,-deep),P(q.X,q.Y,.03f),P(p.X,p.Y,.03f),new("d8c7a2"),Clay);
+            mesh.Beam(P(p.X,p.Y,.045f),P(q.X,q.Y,.045f),.05f,tile.Lightened(.28f));
+        }
+        foreach(int q in new[]{-1,1})
+        {
+            mesh.Beam(P(q*a,0,.045f),P(q*a,spring,.045f),.05f,tile.Lightened(.28f));
+            float u=q*(a-.012f);
+            void Side(float lo,float hi,Color tint,int layer)
+            {
+                if(q<0)mesh.Face(P(u,lo,0),P(u,lo,-deep),P(u,hi,-deep),P(u,hi,0),tint,layer);
+                else mesh.Face(P(u,lo,-deep),P(u,lo,0),P(u,hi,0),P(u,hi,-deep),tint,layer);
+            }
+            Side(0,spring*.30f,new("c9b893"),Masonry);Side(spring*.30f,spring,tile.Darkened(.06f),Faience);
+        }
+        Panel(s,side,0,0,a*2,spring*.30f,-deep+.012f,new("c9b893"),Masonry);
+        Panel(s,side,0,spring*.30f,a*2,top-spring*.30f,-deep+.010f,tile.Darkened(.06f),Faience);
+        // The hood steps forward as it climbs, every cell hanging to a point.
+        const int tiers=6;
+        for(int k=0;k<tiers;k++)
+        {
+            float t=(k+.15f)/tiers,v0=spring+(top-spring)*t,v1=spring+(top-spring)*(k+1.2f)/tiers,half=0;
+            for(int i=n/2;i<n;i++){Vector2 p=Curve(i),q=Curve(i+1);if(p.Y>=v0&&q.Y<=v0)half=Mathf.Lerp(p.X,q.X,(p.Y-v0)/Max(.001f,p.Y-q.Y));}
+            if(half<.04f)half=a*(1-t)*.8f;
+            float o=-deep*(1-.80f*Pow((k+1f)/tiers,1.25f)),back=k==0?-deep:-deep*(1-.80f*Pow((float)k/tiers,1.25f));
+            int cells=Math.Max(2,(int)(half*2/.21f));float cell=half*2/cells;
+            for(int i=0;i<cells;i++)
+            {
+                float u=-half+(i+.5f)*cell+(k%2==0?0:.0f);var tint=((i+k)%3) switch{0=>new Color("e2d6b8"),1=>tile.Lightened(.18f),_=>tile.Darkened(.10f)};
+                Vector3 l=P(u-cell/2,v1,o),r=P(u+cell/2,v1,o),point=P(u,v0-.04f,back+.01f),ml=P(u-cell/2,(v0+v1)/2,o),mr=P(u+cell/2,(v0+v1)/2,o);
+                mesh.Face(ml,mr,r,l,tint);mesh.Face(point,mr,ml,ml,tint.Darkened(.22f));
+            }
+        }
+        Arch(s with{D=d-2*deep},side,0,0,w*.18f,h*.30f,new("3a281c"),.03f,new("d9c49a"));
+        foreach(int q in new[]{-1,1})Arch(s with{D=d-2*deep},side,q*a*.62f,spring*.36f,w*.10f,h*.16f,new("5a4028"),.03f,new("e2d6b8"));
     }
     private void PersianDome(Vector3 p,float r,float drum,Color tile,Color clay)
     {
         mesh.Lathe(p,clay,Clay,32,new(r*.98f,0),new(r*.98f,drum*.5f));
         mesh.Lathe(p+Vector3.Up*drum*.5f,tile.Darkened(.15f),Faience,32,new(r*.98f,0),new(r*.96f,drum*.5f));
         mesh.Lathe(p+Vector3.Up*drum,tile,Faience,40,new(r*.97f,0),new(r*1.05f,r*.18f),new(r*1.08f,r*.40f),new(r*1.02f,r*.66f),new(r*.86f,r*.92f),new(r*.62f,r*1.14f),new(r*.34f,r*1.32f),new(r*.12f,r*1.44f),new(.01f,r*1.52f));
-        mesh.Beam(p+Vector3.Up*(drum+r*1.5f),p+Vector3.Up*(drum+r*1.82f),.06f,new("d0aa55"));
+        Finial(p+Vector3.Up*(drum+r*1.5f),r*.36f,true);
     }
     private void TileMinaret(Vector3 p,float h,Color tile)
     {
@@ -541,7 +665,7 @@ internal sealed partial class Port
         foreach(int q in new[]{-1,1})TileMinaret(new(q*1.72f,4.2f,.25f),2.9f,blueTile);
         mesh.Box(0,-.5f,-1.6f,3.2f,2.3f,2.4f,clay,Clay);
         mesh.At(Surface(-3.2f,n-10.4f),.72f);
-        mesh.Box(0,-.4f,.6f,6.2f,.48f,5.8f,new("c3b08c"),Paving);mesh.Box(0,.06f,.6f,2.1f,.05f,2.1f,new("35767c"),Lead);
+        mesh.Box(0,-.4f,.6f,6.2f,.48f,5.8f,new("c3b08c"),Paving);mesh.Box(0,.06f,.6f,2.1f,.05f,2.1f,new("35767c"),Pool);
         foreach(var (x,z,a,b) in new[]{(-4.7f,.6f,3.0f,8.4f),(4.7f,.6f,3.0f,8.4f),(0f,-4.2f,12.2f,3.6f),(0f,4.9f,12.2f,2.6f)})
         {
             FlatBlock(x,z,a,b,1.5f,clay,false);
@@ -570,7 +694,7 @@ internal sealed partial class Port
         // Bazaar gate at the near end, then the covered market winding away.
         mesh.At(Surface(0,s+.8f));Iwan(0,0,3.0f,2.9f,1.7f,-1,new("3a7f8c"),clay);
         // Pools and polo posts.
-        mesh.At(Surface(0,-6));mesh.Box(0,-.1f,0,2.4f,.20f,5.6f,pale,Masonry);mesh.Box(0,.06f,0,2.0f,.06f,5.2f,new("3b7d80"),Lead);
+        mesh.At(Surface(0,-6));mesh.Box(0,-.1f,0,2.4f,.20f,5.6f,pale,Masonry);mesh.Box(0,.06f,0,2.0f,.06f,5.2f,new("3b7d80"),Pool);
         foreach(float z in new[]{-14f,11.5f})foreach(int q in new[]{-1,1}){mesh.At(Surface(q*.8f,z));mesh.Lathe(Vector3.Zero,pale,Masonry,8,new(.10f,0),new(.07f,.9f));}
         Vector2[] bazaar=[new(0,17),new(4,19.4f),new(12,20),new(18,17),new(25,17.6f),new(33,14)];
         Vault(bazaar);Vault([new(-9.6f,-19.4f),new(-16,-22),new(-24,-21),new(-31,-24)]);
@@ -602,7 +726,7 @@ internal sealed partial class Port
             if(!Fits(x,z,0,a,b,.3f))return;
             Claim(x,z,0,a+.4f,b+.4f);mesh.At(Surface(x,z));
             foreach(int q in new[]{-1,1}){mesh.Box(q*a/2,-.5f,0,.13f,1.1f,b,clay,Clay);mesh.Box(0,-.5f,q*b/2,a,1.1f,.13f,clay,Clay);}
-            mesh.Box(0,-.1f,.6f,.9f,.18f,b*.5f,pale,Masonry);mesh.Box(0,.0f,.6f,.66f,.1f,b*.47f,new("3b7d80"),Lead);
+            mesh.Box(0,-.1f,.6f,.9f,.18f,b*.5f,pale,Masonry);mesh.Box(0,.0f,.6f,.66f,.1f,b*.47f,new("3b7d80"),Pool);
             mesh.Box(0,-.1f,-b*.28f,a*.34f,1.0f,b*.16f,pale,Clay);
             for(int i=0;i<6;i++)mesh.Beam(new((i-2.5f)*a*.06f,.1f,-b*.28f+b*.17f),new((i-2.5f)*a*.06f,1.0f,-b*.28f+b*.17f),.06f,new("8a6440"));
             mesh.Box(0,1.0f,-b*.25f,a*.40f,.10f,b*.26f,new("8e6a45"));
@@ -738,8 +862,7 @@ internal sealed partial class Port
         for(int i=0;i<34;i++)
         {
             float x=(i%2==0?-1:1)*(1.5f+(i/2%3)*1.35f)+R(-.08f,.08f),z=3.2f+(i/6)*1.55f+R(-.12f,.12f);if(z>9f&&x<-2.4f&&z<11||R()<.1f)continue;mesh.At(Surface(x,z),R(-.08f,.08f));
-            foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Box(a*.5f,0,b*.34f,.03f,.52f,.03f,Wood);
-            LeanTo(0,0,1.2f,.9f,.50f,.60f,Pick([new("d8caa8"),new("b98f55"),new("9c4f3a"),new("e2d8c0")]),Cloth);mesh.Box(0,0,0,.9f,.2f,.4f,Plank);
+            Stall(1.2f,.9f,.50f,.60f,[new("d8caa8"),new("b98f55"),new("9c4f3a"),new("e2d8c0")]);
         }
         Crowd(.3f);
     }

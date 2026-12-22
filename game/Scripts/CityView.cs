@@ -10,6 +10,8 @@ public partial class CityView : Control
     public Action<string>? Selected;
     public Action? Leaving;
     public string? Active { get; set; }
+    private readonly Port town = new();
+    private Port? visited;
     private readonly Camera3D camera = new() { Fov=35, Near=.2f, Far=350 };
     private readonly DirectionalLight3D sun = new()
     {
@@ -71,7 +73,7 @@ public partial class CityView : Control
         foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
         foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
         foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
-        new Port().Build(world,land,sea,foliage);
+        town.Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
@@ -157,8 +159,10 @@ public partial class CityView : Control
     {
         clock+=(float)delta;
         PassSeasons((float)delta);
-        if(gallery.Visible)
+        if(!gallery.Visible)town.Walk((float)delta);
+        else
         {
+            visited?.Walk((float)delta);
             for(int i=0;i<visitingBoats.Count;i++)
             {
                 var vessel=visitingBoats[i];

@@ -8,12 +8,13 @@ internal sealed class CityMesh
 {
     public const int Grass = 1, Tile = 2, Plaster = 3, Masonry = 4, Lamp = 5;
     public const int Crop = 6, Paving = 7, Lead = 8, Rock = 9, Brick = 10, Rubble = 11;
-    public const int DarkTile = 12, Slate = 13, Cloth = 15, Faience = 16, Clay = 17, Opening = 18;
+    public const int DarkTile = 12, Slate = 13, Cloth = 15, Faience = 16, Clay = 17, Opening = 18, Pool = 19;
     private readonly List<Vector3> positions = [], normals = [];
     private readonly List<Vector2> uv = [], layers = [];
     private readonly List<Color> colors = [];
     private readonly List<int> indices = [];
     private Transform3D frame = Transform3D.Identity;
+    public Transform3D Frame { get=>frame; set=>frame=value; }
 
     public void At(Vector3 origin, float yaw = 0) => frame = new(new Basis(Vector3.Up, yaw), origin);
     public Vector3 World(Vector3 p) => frame * p;

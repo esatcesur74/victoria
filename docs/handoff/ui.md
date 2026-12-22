@@ -38,7 +38,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Beş şehrin suyu aynı derinlik ve köpük hesabını kullanır; renkler `Port.Regions.cs` içindeki satırlarda verilir. Kanallar derin, kıyılar sığ okunur.
 - Surat baştan kuruldu (`Port.Surat.cs`): sur, basamaklı havuz, tapınaklar, iki cami, ticaret evi, çarşı. Yapıların yeri ve sayısı görsel yorumdur.
 - 26 yeni ev tipi eklendi (`Port.Homes.More.cs`): İzmir 5, Venedik 5, Amsterdam 4, İsfahan 4, Surat 8. Eski tiplerle birlikte toplam 31.
+- Yakın çekim turu: ağaç atlası iki kat çözünürlükte, sokaklarda yürüyen giyimli insanlar, yeni çarşı tezgâhları ve hayvanlar, derin revaklar ve İran kapıları, kurşun levhalı kubbeler, duvar dibi eşyası. Hepsi yalnız görünümdür; kalabalığın sayısı nüfusla bağlantılı değildir.
 - Beş müzik ortamı var: İzmir ile dört yabancı şehrin kendi parçası.
 - `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
-- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Kare başına yaklaşık 1,65 milyon (Amsterdam) ile 4,8 milyon (İzmir) üçgen sayıldı.
+- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Kare başına gölge geçişleriyle birlikte yaklaşık 2,1 milyon (Amsterdam) ile 5,9 milyon (İzmir) üçgen sayıldı.
 - Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.

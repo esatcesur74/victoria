@@ -29,7 +29,7 @@ void turf(vec2 p,float aridity,vec3 meadow_tone,vec3 straw_tone,float grain,out 
     vec2 q=mat2(vec2(.81,-.59),vec2(.59,.81))*p;
     float broad=fractal(p*.055+11.),patchy=fractal(p*.31),fine=fractal(q*1.35+3.),country=fractal(p*.021+40.);
     dry=smoothstep(.41,.60,broad*.62+patchy*.45+(aridity-.5)*.75+(fine-.5)*.24-grain*.10);
-    lush=meadow_tone*mix(vec3(.74,.94,.74),vec3(1.13,1.05,.72),smoothstep(.28,.70,country+(fine-.5)*.3));
+    lush=meadow_tone*mix(vec3(.62,.76,.62),vec3(.88,.82,.62),smoothstep(.28,.70,country+(fine-.5)*.3));
     parched=straw_tone*mix(vec3(.90,.94,.92),vec3(1.12,.99,.80),smoothstep(.30,.68,broad+(country-.5)*.5));
     level=(.70+.60*patchy)*(.84+.32*fine);
 }

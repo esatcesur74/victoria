@@ -11,8 +11,10 @@ internal sealed partial class Port
     private void Arch(Shell s,int side,float u,float y,float w,float h,Color fill,float proud=.02f,Color? rim=null)
     {
         if(rim is Color c)Arch(s,side,u,y,w+.13f,h+.07f,c,proud*.5f);
+        // Near-black grey stands for an open arch, browns for its plank doors.
+        int layer=fill.Luminance<.2f&&fill.R-fill.B<.10f?Plaster:0;
         float spring=h-w/2;
-        Panel(s,side,u,y,w,spring,proud,fill);
+        Panel(s,side,u,y,w,spring,proud,fill,layer);
         for(int i=0;i<6;i++)
         {
             float a=PI*i/6,b=PI*(i+1)/6,x0=w/2*Cos(a),x1=w/2*Cos(b),h0=w/2*Sin(a),h1=w/2*Sin(b);
@@ -22,14 +24,28 @@ internal sealed partial class Port
                 return side switch{0=>new(s.X+u+t,v2,s.Z+s.D/2+proud),1=>new(s.X-u-t,v2,s.Z-s.D/2-proud),
                     2=>new(s.X+s.W/2+proud,v2,s.Z-u-t),_=>new(s.X-s.W/2-proud,v2,s.Z+u+t)};
             }
-            mesh.Face(P(x1,0),P(x0,0),P(x0,h0),P(x1,h1),fill);
+            mesh.Face(P(x1,0),P(x0,0),P(x0,h0),P(x1,h1),fill,layer);
+        }
+    }
+    // Gilt spike: a stack of turned bulbs, with a crescent on Ottoman and Persian domes.
+    private void Finial(Vector3 p,float h,bool crescent)
+    {
+        var gilt=new Color("a98a4a");
+        mesh.Lathe(p,gilt,Lead,8,new(h*.10f,-h*.06f),new(h*.05f,h*.08f),new(h*.15f,h*.20f),new(h*.13f,h*.28f),new(h*.035f,h*.37f),new(h*.10f,h*.46f),new(h*.03f,h*.56f),new(h*.06f,h*.63f),new(h*.02f,h*.70f),new(.002f,h*(crescent?.76f:1f)));
+        if(!crescent)return;
+        for(int i=0;i<8;i++)
+        {
+            // Open at the top, thick at the foot.
+            float a=Mathf.Lerp(-1.25f,PI+1.25f,i/8f),b=Mathf.Lerp(-1.25f,PI+1.25f,(i+1)/8f);
+            Vector3 At(float t)=>p+new Vector3(-Cos(t)*h*.13f,h*.89f-Sin(t)*h*.13f,0);
+            mesh.Beam(At(a),At(b),h*(.055f-.010f*Abs(i-3.5f)),gilt);
         }
     }
     private void Cupola(float x,float y,float z,float radius,Color metal,int layer=Lead)
     {
         mesh.Lathe(new(x,y,z),Ashlar,Masonry,16,new(radius*1.04f,0),new(radius*1.04f,radius*.26f));
         mesh.Dome(new(x,y+radius*.24f,z),radius,radius*.74f,metal,layer,18,6);
-        mesh.Beam(new(x,y+radius*.95f,z),new(x,y+radius*1.28f,z),.035f,new("b79a55"));
+        Finial(new Vector3(x,y+radius*.97f,z),Mathf.Clamp(radius*.42f,.12f,.62f),true);
     }
 
     private void Minaret(Vector3 p,float height,Color stone,float r=.30f)
@@ -40,7 +56,7 @@ internal sealed partial class Port
         mesh.Lathe(p,stone,Masonry,16,new(r*1.62f,g+.66f),new(r*1.62f,g+.38f));
         mesh.Lathe(p,stone,Masonry,16,new(r*.72f,g+.36f),new(r*.68f,height*.86f));
         mesh.Lathe(p,LeadGrey,Lead,16,new(r*.86f,height*.86f),new(r*.5f,height*.95f),new(.01f,height*1.05f));
-        mesh.Beam(p+Vector3.Up*height*1.04f,p+Vector3.Up*height*1.10f,.04f,new("c8a860"));
+        Finial(p+Vector3.Up*height*1.035f,height*.075f,true);
     }
 
     private void Mosque(float x,float z,float yaw=-.22f,float size=1)
@@ -227,17 +243,6 @@ internal sealed partial class Port
         }
     }
 
-    private void Person(float x,float z,float y=0)
-    {
-        var p=Surface(x,z)+Vector3.Up*y;
-        var robe=Pick([new("7a3a2c"),new("36506a"),new("5b4a34"),new("8a7446"),new("3f5a42"),new("b9a988"),new("6a2f3a")]);
-        if(site==CitySite.Surat)robe=Pick([new("ece4d2"),new("e3d3b0"),new("d98a3a"),new("b5442f"),new("3f6a86"),new("8a3a55"),new("d9b648"),new("5a8068"),new("efe8da")]);
-        mesh.At(p,R(0,Tau));
-        mesh.Lathe(Vector3.Zero,robe,Cloth,7,new(.085f,-.05f),new(.062f,.17f),new(.075f,.30f),new(.03f,.345f));
-        mesh.Dome(new(0,.335f,0),.040f,.06f,new("b98a66"),Cloth,6,3);
-        mesh.Dome(new(0,.375f,0),.058f,.055f,Pick([new("e6dfcf"),new("d8cdb4"),new("8c3a30")]),Cloth,7,3);
-    }
-
     private void Warehouse(float x,float z,float yaw,float w,float d)
     {
         mesh.At(Surface(x,z),yaw);
@@ -266,19 +271,7 @@ internal sealed partial class Port
             Claim(x,z,0,1.0f,.7f);
             float w=R(.9f,1.25f),d=R(.62f,.82f),yaw=R(-.16f,.16f),y=R(.52f,.60f);
             mesh.At(Ground(x,z),yaw);
-            foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Box(i*w*.45f,-.2f,j*d*.45f,.03f,y+.2f+(j<0?.12f:0),.03f,Wood);
-            mesh.Box(0,0,0,w*.86f,.20f,d*.5f,Plank);
-            var tint=cloth[random.Next(cloth.Length)];
-            const int folds=5;
-            for(int i=0;i<folds;i++)
-            {
-                float a=(i/(float)folds-.5f)*w*1.08f,b=((i+1)/(float)folds-.5f)*w*1.08f;
-                float sa=-.045f*Sin(PI*i/folds),sb=-.045f*Sin(PI*(i+1)/folds);
-                var c=i%2==0?tint:tint.Darkened(.05f);
-                mesh.Face(new(a,y+sa,d*.6f),new(b,y+sb,d*.6f),new(b,y+.13f+sb,-d*.55f),new(a,y+.13f+sa,-d*.55f),c,Cloth);
-                mesh.Face(new(a,y-.09f+sa,d*.6f),new(b,y-.09f+sb,d*.6f),new(b,y+sb,d*.6f),new(a,y+sa,d*.6f),c.Darkened(.08f),Cloth);
-                mesh.Dome(new((a+b)/2,.20f,R(-.1f,.1f)),.07f,.07f,Pick([new("a4632f"),new("7c8a3f"),new("9a3a2c"),new("c2a24e")]),Cloth,6,2);
-            }
+            Stall(w*1.06f,d*1.12f,y,y+.13f,cloth);
         }
     }
 
@@ -602,7 +595,7 @@ internal sealed partial class Port
         for(int i=0;i<90;i++)Person(R(2.6f,13),R(6.9f,11.4f));
         foreach(var (line,_) in streets)
             for(int i=2;i<line.Length-2;i+=random.Next(5,15))
-                if(Core(line[i])>.4f)Person(line[i].X+R(-.35f,.35f),line[i].Y+R(-.35f,.35f));
+                if(Core(line[i])>.4f)Stroll(line,i,.42f);
     }
 
     private void Farmsteads()

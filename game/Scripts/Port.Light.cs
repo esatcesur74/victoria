@@ -91,8 +91,12 @@ internal sealed partial class Port
             foreach(var q in lanterns)if(q.DistanceSquaredTo(p)<6.2f)return;
             lanterns.Add(p);
             mesh.At(Surface(p.X,p.Y));
-            mesh.Beam(new(0,-.2f,0),new(0,.80f,0),.045f,Dark);
-            mesh.Box(0,.78f,0,.12f,.15f,.12f,Wood,CityMesh.Lamp);mesh.Box(0,.93f,0,.16f,.035f,.16f,Dark);
+            var iron=new Color("3b3a3c");
+            mesh.Lathe(Vector3.Zero,new("9d958a"),CityMesh.Masonry,8,new(.075f,-.2f),new(.070f,.07f),new(.045f,.10f),new(.01f,.105f));
+            mesh.Lathe(Vector3.Zero,iron,0,8,new(.026f,.08f),new(.020f,.70f),new(.040f,.74f),new(.050f,.775f),new(.01f,.78f));
+            mesh.Box(0,.78f,0,.082f,.125f,.082f,Wood,CityMesh.Lamp);
+            foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(new(a*.043f,.775f,b*.043f),new(a*.050f,.91f,b*.050f),.012f,iron);
+            mesh.Lathe(new(0,.905f,0),iron,0,4,new(.088f,0),new(.030f,.055f),new(.028f,.075f),new(.008f,.10f));
         }
         foreach(var (line,half) in streets)
         {
@@ -141,6 +145,7 @@ internal sealed partial class Port
         field.GenerateMipmaps();
         var layout=ImageTexture.CreateFromImage(field);
         HangLanterns();
+        Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
         var sky=OpenSky();
         var glow=LanternGlow();
         foreach(var m in materials)

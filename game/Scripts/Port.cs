@@ -176,6 +176,7 @@ internal sealed partial class Port
         FinishGround(material,water,foliage);
         FinishNature(parent,foliage,material);
         FinishLife(parent,72,new(4,4,8),new(34,5,16));
+        FinishFolk(parent,material);
         mesh.Finish(parent,material,"İzmir");
     }
 

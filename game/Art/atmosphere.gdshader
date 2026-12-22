@@ -96,6 +96,9 @@ void fragment(){
         }
         light+=sum*vec3(1.,.52,.2)*twilight*.32;
     }
+    // The open sky reaches into every shadow: dark tones rise and cool, sunlit ones stay as they are.
+    float deep=dot(light,vec3(.25,.6,.15));
+    light*=1.+vec3(.85,.98,1.14)*exp(-deep*7.5)*(1.-.8*twilight);
     vec2 edge=uv-.5;
     light*=1.-.42*dot(edge,edge);
     // By moonlight the eye sees little colour, lamplight keeps its warmth.

@@ -103,7 +103,8 @@ public partial class CityView
         var water=(ShaderMaterial)sea.Duplicate();
         var leaf=(ShaderMaterial)foliage.Duplicate();
         regionalMaterials=[ground,water,leaf];
-        new Port().BuildRegion(id,model,ground,water,leaf,visitingBoats);
+        visited=new Port();
+        visited.BuildRegion(id,model,ground,water,leaf,visitingBoats);
         frostFair=model.GetNodeOrNull<Node3D>("FrostFair");
         model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
