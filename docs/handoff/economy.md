@@ -211,3 +211,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - Ekonomi dalında tamamlandı. Directory.Build.props, src/Sim/Economy/RegionalCredit.cs, src/Sim.Tests/RegionalCreditTests.cs ve docs/economy/BOLGESEL_KREDI.md değişti.
 - dotnet test src/Sim.Tests --no-build ile 450/450 geçti. bc95c88 siyaset kaynaklarının geçici kopyasında yeni dosyalarla --filter FullyQualifiedName~RegionalCredit 5/5 geçti.
 - POL-08 kaynakları bulununca Offers etkinleşir. INT-01 sonrasında beş testin de çalıştığını doğrula. Karşılaştırma salt okunur, imza ve arayüz eklenmedi. Sırada ECO-28.
+
+## ECO-28 · Ticaret hattında haber ve yerel deneme sürelerini ayır
+
+- src/Sim/Economy/Technique.cs src/Sim.Tests/TechniqueTests.cs src/Sim/Economy/CityEconomy.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TechniqueTests" geçti. İran hattında 520 hafta gecikme ve kayıt dönüşü sınandı. Teknik ataması senaryo bazlı.
+- Sırada ECO-29.

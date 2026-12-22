@@ -17,6 +17,7 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public Technique? Innovation { get; set; }
     public int RoadUntil { get; set; }
     public bool RoadComplete { get; set; }
     public bool RoadOpen() => RoadComplete && ServiceDebt == 0;
@@ -104,6 +105,7 @@ public sealed class CityEconomy
 
     public void Step(SimState s, double extraDemand = 0)
     {
+        Innovation?.Step(s);
         Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
         ClearMarket(s, extraDemand);
         SettleTaxes();
