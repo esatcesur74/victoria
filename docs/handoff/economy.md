@@ -253,3 +253,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Studies/Program.cs docs/economy/ECO36.csv docs/economy/ECO36.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~EconomicStressTests|FullyQualifiedName~Porterage" geçti. Beş tohumda 0,5 ve 1 tarife karşılaştırması. Varsayılan korundu.
 - Birleşik sürümde yeniden doğrula.
+
+## ECO-37 · Venedik seferinde ortaklık ve kredi risklerini ayır
+
+- src/Sim/Economy/VeniceVoyage.cs src/Sim.Tests/VeniceVoyageTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~VeniceVoyageTests" geçti. 1000 akçede tam kayıp ortaklıkta finansöre, kredide işletmeciye 1060 yük getiriyor. 5 test.
+- Sırada ECO-38.
