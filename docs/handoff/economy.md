@@ -277,3 +277,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/SuratContract.cs src/Sim.Tests/SuratContractTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~SuratContractTests" geçti. 5 testte avans tek sayıldı. İptalde iade, üretim gideri ve bekleme maliyeti ayrıldı.
 - Sırada ECO-41.
+
+## ECO-41 · Şehirler arası kredi defterlerini kur ve ödeme bazında uzlaştır
+
+- src/Sim/Economy/IntercityCredit.cs src/Sim.Tests/IntercityCreditTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~IntercityCreditTests" geçti. Bursa ve Selanik defterleri, kur, temerrüt ve kayıt geçti. Ortak kimlikler için INT-02 bekleniyor.
+- Sırada ECO-42.

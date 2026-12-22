@@ -76,6 +76,7 @@ public sealed class CityNetwork
     }
 
     // Opt in by scenario. Trade still needs an explicit sell mandate from the player.
+    public Dictionary<string, IntercityCredit> Loans { get; set; } = [];
     public HashSet<string> Rivals { get; set; } = [];
     public int LastReview { get; set; } = -1;
 
