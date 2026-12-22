@@ -52,7 +52,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-26 | Dalda | Merkez bütçesi | Şehir katkısı, hizmet, borç ve yatırımları yıllık uzlaştır. Biriken merkez fazlasını ve alternatif kullanımını ölç. | d8432e7e7f6b | CashBook yillik hazine defteri, treasury-<tohum>.csv, atfedilmemis 0; 439/439; docs/economy/HAZINE_DEFTERI.md |
 | ECO-27 | Dalda | Bölgesel finans kurumları | POL-08 koşullarına bağlanan en az iki farklı kredi kurumu için maliyet, kapasite ve kriz riskini karşılaştır. | d3dba3a776e9 | Vakıf ve tüccar teklifleri, limit ve kriz kesintisi. Ekonomi 450/450, bc95c88 kopyasında 5/5. INT-01 sonrası 5 testi yinele. |
 | ECO-28 | Dalda | Bilgi yayılımı | Buluş, haber, yerel deneme ve yaygınlaşmayı ayır. Hat kapanmasının bilgi gecikmesini ölç. | a41f8fbdaa3d | İran hattında 520 hafta gecikme ve kayıt dönüşü sınandı. Teknik ataması senaryo bazlı. |
-| ECO-29 | Sürüyor | Erken benimseme | Yatırım ve eğitim masrafı nedeniyle öncünün hem kazandığı hem kaybettiği iki senaryo kur. | a41f8fbdaa3d | Erken eğitim maliyeti ve ek üretim getirisi ölçülüyor. |
+| ECO-29 | Dalda | Erken benimseme | Yatırım ve eğitim masrafı nedeniyle öncünün hem kazandığı hem kaybettiği iki senaryo kur. | f9637acc93a6 | 200 araç ve 100 eğitim maliyeti, 13 haftalık %10 girdi tasarrufu. |
 | ECO-30 | Açık | Rakip ekonomi yönetimi | Farklı şehirlerin bütçe, üretim ve ticaret tercihlerini yerel bilgiyle belirle. Aynı tohumla aynı kararı üret. | — | — |
 | ECO-31 | Açık | Otomasyon ve istisnalar | Rutin sipariş ve ödemelere limit ile durdurma koşulu ekle. Krizde manuel karar önceliğini sına. | — | — |
 | ECO-32 | Açık | Ekonomi dayanıklılığı | En az 20 tohumda kıtlık, fiyat sınırları, iflas, gelir dağılımı ve tek baskın stratejiyi raporla. | — | — |
