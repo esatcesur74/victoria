@@ -138,6 +138,7 @@ public sealed class SimState
     public Politics.Embargo Embargo { get; set; } = new();
     public Politics.WarFinance WarFinance { get; set; } = new();
     public Politics.Rumours Rumours { get; set; } = new();
+    public Politics.Offices Offices { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Politics.ForeignCourts Courts { get; set; } = new();
     public Politics.PrivilegeCrisis Crisis { get; set; } = new();

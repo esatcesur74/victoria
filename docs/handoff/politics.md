@@ -509,3 +509,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Aynı söylenti 104 hafta hatırlanır: bu sürede tekrar çıkmaz ve tekrar ceza yazmaz (test).
 - Söylentiler ve sayılar oyun varsayımı (kahvehane/çarşı haberi, münadi, kadı ilanı çerçevesi). Kendi zarı var.
 - Testler: RumourTests (5); tam paket 891/891.
+
+## POL-69 Bürokrasi ve atamalar (2026-12-22)
+- `Offices.cs` (`SimState.Offices`, komut `office <makam>` liyakat/sadakat/dismiss). Makamlar: kadı naibi, gümrük emini, muhtesip; berat harcı 100 akçe.
+- Liyakat: gündem süresi ×0,95, teftiş riski haftada −0,0005. Sadakat: patron zümre +2 (makam sürdükçe), gündem ×1,05, risk haftada +0,001. Sadık aday önce valinin evlilikle bağlandığı aileden (POL-59), yoksa en hoşnut zümreden.
+- Teftiş bulgusu (`RuleSystem` → `Offices.Inspect`): her sadık memur %50 yolsuzluktan bir kez azledilir, itibar −2. Görevden alma: sadık memurda patron −4 (1 yıl), liyakatlide bedelsiz. Boş makam hiçbir şeyi değiştirmez (eski kayıt ve bot koşuları aynı).
+- `FocusTree.Start` süreyi `Offices.Weeks` ile çarpar.
+- Makamlar tarihsel, intisap–liyakat tartışması dönemin nasihatnamelerinde var; sayılar oyun varsayımı.
+- INT/UI: atama düğmeleri arayüzde yok. Testler: OfficeTests (5); tam paket 896/896.
