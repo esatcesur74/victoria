@@ -11,6 +11,8 @@ public sealed class Technique
     public string Route { get; init; } = "";
     public int Invented { get; init; }
     public int LastWeek { get; set; } = -1;
+    public bool Trained { get; set; }
+    public bool Productive => Widespread.HasValue || (Trained && Trial.HasValue);
     public int ClosedWeeks { get; set; }
     public int Travel { get; set; }
     public int? Reported { get; set; }

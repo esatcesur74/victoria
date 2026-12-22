@@ -217,3 +217,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/Technique.cs src/Sim.Tests/TechniqueTests.cs src/Sim/Economy/CityEconomy.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~TechniqueTests" geçti. İran hattında 520 hafta gecikme ve kayıt dönüşü sınandı. Teknik ataması senaryo bazlı.
 - Sırada ECO-29.
+
+## ECO-29 · Erken üretim eğitimini yatırım ve malzeme hesabına bağla
+
+- src/Sim.Tests/PioneerTests.cs src/Sim/Economy/Technique.cs src/Sim/Economy/CityEconomy.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PioneerTests" geçti. 200 araç ve 100 eğitim maliyeti, 13 haftalık %10 girdi tasarrufu.
+- Sırada ECO-30.

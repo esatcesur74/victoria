@@ -167,7 +167,7 @@ public sealed class CityEconomy
     {
         var raw = Goods[Material];
         var finished = Goods[Product];
-        raw.Demand = WorkshopCapacity * InputPerUnit;
+        raw.Demand = WorkshopCapacity * InputRate;
         var seasonalNeed = s.Season switch { "winter" => 1 + WinterPremium, "summer" => 1 - WinterPremium, _ => 1 };
         finished.Demand = Residents * NeedPerResident * seasonalNeed + extraDemand;
         static double Quote(double basis, LocalGood good, double available, double costFactor = 1)
@@ -202,6 +202,18 @@ public sealed class CityEconomy
     public double WorkshopCapacity { get; set; }
     public double InputPerUnit { get; set; } = 1;
 
+    public void TrainEarly(SimState s)
+    {
+        const long tools = 200, tuition = 100;
+        if (s.GameOver || !s.Features.Investment || Innovation is not { Stage: KnowledgeStage.Reported, Trained: false }
+            || Treasury < tools + tuition || ServiceDebt > 0)
+            throw new InvalidOperationException("Erken eğitim koşulları sağlanmadı.");
+        Treasury -= tools + tuition;
+        Innovation.Trained = true;
+    }
+
+    private double InputRate => InputPerUnit * (Innovation?.Productive == true ? .9 : 1);
+
     public void Produce(string season, double availability = 1)
     {
         foreach (var good in Goods.Values)
@@ -218,8 +230,8 @@ public sealed class CityEconomy
         var weeklyNeed = Residents * NeedPerResident;
         if (weeklyNeed > 0 && finished.Stock > weeklyNeed)
             planned = Math.Clamp(weeklyNeed * 1.25 - (finished.Stock - weeklyNeed) * .5, 0, WorkshopCapacity);
-        finished.Output = Math.Min(planned, raw.Stock / InputPerUnit);
-        raw.Used = finished.Output * InputPerUnit;
+        finished.Output = Math.Min(planned, raw.Stock / InputRate);
+        raw.Used = finished.Output * InputRate;
         raw.Stock = Math.Max(0, raw.Stock - raw.Used);
         finished.Stock += finished.Output;
     }
