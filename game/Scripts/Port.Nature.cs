@@ -53,6 +53,7 @@ internal sealed partial class Port
             foreach(var block in plants.GroupBy(c=>((int)Floor(c.Place.Origin.X/size),(int)Floor(c.Place.Origin.Z/size))))
                 Forest(block.ToList(),name+block.Key.Item1+"_"+block.Key.Item2,shadows);
         }
+        static (int,int,int) Region(Vector3 p){int size=Max(Abs(p.X),Abs(p.Z))<96?48:192;return(size,(int)Floor(p.X/size),(int)Floor(p.Z/size));}
         void Forest(List<(Transform3D Place,Color Look)> plants,string name,bool shadows)
         {
             if(plants.Count==0)return;
@@ -81,9 +82,14 @@ internal sealed partial class Port
         for(int k=0;k<stones.Length;k++)
         {
             if(stones[k].Count==0)continue;
-            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=shapes[k%shapes.Length],InstanceCount=stones[k].Count};
-            for(int i=0;i<stones[k].Count;i++)many.SetInstanceTransform(i,stones[k][i]);
-            parent.AddChild(new MultiMeshInstance3D{Name="Rocks"+k,Multimesh=many,MaterialOverride=land});
+            // In blocks too: a block out of view is skipped and a far one is drawn from the simpler forms of its mesh.
+            foreach(var block in stones[k].GroupBy(s=>Region(s.Origin)))
+            {
+                var place=block.ToArray();
+                var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=shapes[k%shapes.Length],InstanceCount=place.Length};
+                for(int i=0;i<place.Length;i++)many.SetInstanceTransform(i,place[i]);
+                parent.AddChild(new MultiMeshInstance3D{Name="Rocks"+k,Multimesh=many,MaterialOverride=land});
+            }
         }
     }
 
@@ -104,8 +110,9 @@ internal sealed partial class Port
         arrays[(int)Mesh.ArrayType.TexUV2]=codes;
         arrays[(int)Mesh.ArrayType.Color]=colors;
         arrays[(int)Mesh.ArrayType.Tangent]=default;
-        var mesh=new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-        return mesh;
+        var mesh=new ImporterMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles,arrays);
+        mesh.GenerateLods(60,25,[]);
+        return mesh.GetMesh();
     }
 }

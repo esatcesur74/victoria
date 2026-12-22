@@ -60,4 +60,4 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 
 ## Tıklama geçişleri ve ses
 - `UI/Touch.cs`: basılan düğmede yayılan ışık, şehirde halka, katman ve gece değişiminde eriyen görüntü. `Main.Answer` her karar türüne ses verir ve açık sayfayı tazeler. N tuşu gece ile gündüzü değiştirir.
-- Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Venedik, Amsterdam ve Surat limanları, yeni evleri, denizi ve kış görünümü tamamlandı. Sancak haritası gerçek yükseklik verisiyle yeniden çizildi ([ayrıntı](../WORLD_MAP.md)). İzmir ile İsfahan'a dokuz yeni ev biçimi eklendi. Sıradaki iş: başarım.
+- Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Venedik, Amsterdam ve Surat limanları, yeni evleri, denizi ve kış görünümü tamamlandı. Sancak haritası gerçek yükseklik verisiyle yeniden çizildi ([ayrıntı](../WORLD_MAP.md)). İzmir ile İsfahan'a dokuz yeni ev biçimi eklendi. Kare süresi ve şehir açılışı kısaltıldı ([ölçümler](../CITY_PREVIEWS.md)). Sıradaki iş: ince ayar.
