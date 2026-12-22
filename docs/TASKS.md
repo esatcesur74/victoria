@@ -232,7 +232,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | QA-06 | Açık | Yayın kararı | Kritik hataları, açık denge risklerini, kayıt geçiş sonuçlarını ve sürüm kapsamını tek raporda değerlendir. | — | — |
 | QA-07 | Açık | Birleşik mali regresyon | INT-19 sonrası POL-44 koşularını aynı tohumlarla yinele. Azil, hazine ve çift ceza farklarını önceki raporlarla karşılaştır. | — | — |
 | QA-08 | Dalda | Vali kayıt matrisi | INT-25 sonrası eski İzmir, yeni vali, ölüm öncesi ve halef sonrası kayıtları aç. Yaş, yetki ve kararları karşılaştır. | b0cdf476a139 | 0065fda QaMatrixTests: eski kayıt, yeni vali, ölüm öncesi/sonrası, halef; yaş, yetki, kararlar aynı |
-| QA-09 | Açık | Avrupa kabulü | INT-27–28 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-20 için kanıt ekle. | — | — |
+| QA-09 | Dalda | Avrupa kabulü | INT-27–28 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-20 için kanıt ekle. | 4f3233f4a6fc | 525b98c Venedik/Amsterdam 1600–1700 5/5 PASS, ara kayıt aynı, azil yok, itibar 100; docs/qa/QA-09-10-12.md |
 | QA-10 | Açık | Asya kabulü | INT-29–30 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-21 için kanıt ekle. | — | — |
 | QA-11 | Dalda | Şehirler arası yalıtım | INT-31 sonrası beş başlangıcı sırayla aç. Önceki şehrin borç, olay, hedef ve seçimlerinin taşınmadığını doğrula. | df79fc744bbb | 0065fda QaMatrixTests: 5 başlangıç tek başına ve yoğun İzmir sonrası bayt bayt aynı; docs/qa/QA-08-11.md |
 | QA-12 | Açık | Kampanya karşılaştırması | QA-09–11 ve ECO-43 sonrası beş şehirde karar yoğunluğu, iflas ve bitirme oranlarını karşılaştır. QA-05 insan ölçümlerini ayrı tut. | — | — |
