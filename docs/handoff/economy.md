@@ -325,3 +325,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/MarinePolicy.cs src/Sim.Tests/MarinePolicyTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~MarinePolicyTests" geçti. Venedik ortaklık ve kredi seferleri, muafiyet, tavan, kayıt sonrası mükerrer başvuru sınandı.
 - Sırada ECO-47.
+
+## ECO-47 · Fiziksel arz kaybını piyasadan çekilen stoktan ayır
+
+- src/Sim/Trade/SpeculativeStock.cs src/Sim.Tests/SpeculativeStockTests.cs src/Sim/Economy/NetworkStock.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SpeculativeStockTests|FullyQualifiedName~NetworkStockTests" geçti. Bursa stok ve nakit uzlaştı. Toplam envanterde özel stok bir kez sayılıyor.
+- Sırada ECO-48.
