@@ -22,6 +22,7 @@ static int Run(string[] args)
         return 0;
     }
     if (args[0] == "politics") return PoliticsReport.Run(args);
+    if (args[0] == "accept") return AcceptanceRun.Run(args);
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");
     var options = new Dictionary<string, string>();
     var known = new[] { "city", "years", "seed", "seeds", "scenario", "policy", "output", "data", "load", "save", "event-mode", "event-shift-years", "trace" };
