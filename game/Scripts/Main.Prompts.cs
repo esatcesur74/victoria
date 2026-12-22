@@ -23,7 +23,6 @@ public partial class Main
         var fresh = PendingPrompts().FirstOrDefault(p => !promptsSeen.Contains(p.Key) && Interrupting.Contains(p.Key.Split(':')[0]));
         if (fresh == null) return;
         promptsSeen.Add(fresh.Key);
-        if (!state.Paused) Act(new("pause", Value: 1));
         ShowPrompt(fresh);
     }
 

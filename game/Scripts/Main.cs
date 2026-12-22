@@ -294,9 +294,10 @@ public partial class Main : Control
             return;
         }
         UpdateToast(delta);
-        bool running = front == null && GetWindow().HasFocus() && !state.Paused && !state.GameOver
+        bool running = front == null && promptCard == null && GetWindow().HasFocus() && !state.Paused && !state.GameOver
             && state.PendingEvent is null;
         if (weekClock.Step(delta, speed, running) && runner.Advance(state)) { AutosaveIfDue(); Refresh(); }
+        ShowDate();
     }
 
     public override void _UnhandledKeyInput(InputEvent e)
@@ -304,8 +305,9 @@ public partial class Main : Control
         if(e is not InputEventKey {Pressed:true,Echo:false} key || front != null) return;
         if(key.Keycode==Key.Escape && family.Visible){ShowFamily(false);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Escape && openPage != null){Open(null);GetViewport().SetInputAsHandled();return;}
-        if(key.Keycode==Key.Space) Act(new("pause",Value:state.Paused?0:1));
+        if(key.Keycode==Key.Space && state.PendingEvent is null) Act(new("pause",Value:state.Paused?0:1));
         if(key.Keycode==Key.N&&!map.Visible){Sound.Play("slip",-4);city.ToggleNight();}
+        if(key.Keycode==Key.M && state.PendingEvent is null) TravelMap(!map.Visible);
         if(key.Keycode==Key.F5){Sound.Play("quill",-6);Save();}
         if(key.Keycode==Key.F9) Load();
     }

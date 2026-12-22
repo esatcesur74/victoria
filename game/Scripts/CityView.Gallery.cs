@@ -107,6 +107,7 @@ public partial class CityView
         Enter();
         if(OS.GetCmdlineUserArgs().Contains("--regional-preview"))TestRegions();
         if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--city-tour="))is string tour)Tour(tour["--city-tour=".Length..]);
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--city-bench="))is string bench)Bench(bench["--city-bench=".Length..]);
     }
 
     /// The other city is built while the view is hidden by the colour of the sea.

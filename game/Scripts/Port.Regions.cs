@@ -277,7 +277,7 @@ internal sealed partial class Port
             case CitySite.Isfahan:
                 Tone("street","b59f7d");Tone("meadow","8a8756");Tone("straw","b7a077");Tone("soil","b49874");Tone("cliff","a48c72");
                 land.SetShaderParameter("paved",0f);Dry(.86f);land.SetShaderParameter("strata",1f);
-                Water("123a3e","2f726c","a39a74",.95f,.95f);
+                Water("1d3a33","3f5f50","9b8b68",.72f,.55f);
                 town=Isfahan;break;
             default:
                 Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","a07850");Tone("cliff","8a6a50");

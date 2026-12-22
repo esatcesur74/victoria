@@ -12,7 +12,7 @@ public partial class Main
     private CanvasLayer? front;
     private bool resumeAfterSettings, played, loading;
 
-    private static bool Touring => OS.GetCmdlineUserArgs().Any(a => a.Contains("-tour"));
+    private static bool Touring => OS.GetCmdlineUserArgs().Any(a => a.Contains("-tour") || a.StartsWith("--city-bench"));
     private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
 
     private void StartFrontEnd()
@@ -60,7 +60,7 @@ public partial class Main
         try
         {
             var saved = SaveGame.Read(DefsFor(SaveGame.CityOf(path)), path);
-            return $"{Lexicon.City(saved.CityId).Name} · {Ui.Month(saved.WeekOfYear)} {saved.Year} · {saved.Governor.Name}";
+            return $"{Lexicon.City(saved.CityId).Name} · {Ui.Date(saved.WeekOfYear, saved.Year)} · {saved.Governor.Name}";
         }
         catch { return "Saved city"; }
     }

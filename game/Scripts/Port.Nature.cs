@@ -131,8 +131,9 @@ internal sealed partial class Port
         arrays[(int)Mesh.ArrayType.TexUV2]=codes;
         arrays[(int)Mesh.ArrayType.Color]=colors;
         arrays[(int)Mesh.ArrayType.Tangent]=default;
-        var mesh=new ArrayMesh();
-        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-        return mesh;
+        var mesh=new ImporterMesh();
+        mesh.AddSurface(Mesh.PrimitiveType.Triangles,arrays);
+        mesh.GenerateLods(60,25,[]);
+        return mesh.GetMesh();
     }
 }

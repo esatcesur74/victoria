@@ -16,7 +16,8 @@ public partial class CityView : Control
     private readonly DirectionalLight3D sun = new()
     {
         RotationDegrees=new(-38,-58,0), ShadowEnabled=true, DirectionalShadowMaxDistance=230,
-        DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel2Splits,
+        // The camera never comes nearer than 45 units, so one map serves better than a near and a far one.
+        DirectionalShadowMode=DirectionalLight3D.ShadowMode.Orthogonal,
         ShadowBias=.05f, ShadowNormalBias=2.2f, ShadowBlur=1.2f, LightAngularDistance=.5f
     };
     // The scene is lit at half exposure, atmosphere.gdshader restores it with a filmic curve.
@@ -51,6 +52,7 @@ public partial class CityView : Control
         tag.SetBorderWidthAll(1);
         MouseFilter=MouseFilterEnum.Stop;
         MouseExited+=()=>{hover=null; QueueRedraw();};
+        Port.PrepareNoise();
         AddChild(world);
         world.AddChild(camera);
         world.AddChild(sun);

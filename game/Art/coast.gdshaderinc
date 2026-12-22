@@ -5,15 +5,11 @@ float coast_hash(vec2 p) {
     q += dot(q,q.yzx + 33.33);
     return fract((q.x+q.y)*q.z);
 }
-float coastal_noise(vec2 p) {
-    vec2 a=floor(p), f=fract(p);
-    f=f*f*(3.-2.*f);
-    return mix(mix(coast_hash(a),coast_hash(a+vec2(1,0)),f.x),
-               mix(coast_hash(a+vec2(0,1)),coast_hash(a+1.),f.x),f.y);
-}
-float fractal(vec2 p) {
-    return .5*coastal_noise(p)+.27*coastal_noise(p*2.13+7.1)+.15*coastal_noise(p*4.37+3.7)+.08*coastal_noise(p*9.1+1.9);
-}
+// Value noise and four octaves of it, painted by Port.PrepareNoise. A tile spans 64 cells.
+global uniform sampler2D noise_map : filter_linear_mipmap, repeat_enable;
+global uniform sampler2D fractal_map : filter_linear_mipmap, repeat_enable;
+float coastal_noise(vec2 p) { return texture(noise_map,p/64.).r; }
+float fractal(vec2 p) { return texture(fractal_map,p/64.).r; }
 // Slow cloud shadows stay aligned across the hills, treetops and gulf.
 float daylight(vec2 p, float t) {
     vec2 v=p*.021+vec2(.21-t*.006,1.72+t*.002);

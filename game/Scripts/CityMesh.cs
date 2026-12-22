@@ -13,6 +13,13 @@ internal sealed class CityMesh
     private readonly List<Vector2> uv = [], layers = [];
     private readonly List<Color> colors = [];
     private readonly List<int> indices = [];
+    // Index ranges of rails, glazing bars and mouldings that are thinner than a texel of the shadow map.
+    private readonly List<(int From,int To)> fine = [];
+    private void Thin(int from)
+    {
+        if(fine.Count>0&&fine[^1].To==from)fine[^1]=(fine[^1].From,indices.Count);
+        else fine.Add((from,indices.Count));
+    }
     private Transform3D frame = Transform3D.Identity;
     public Transform3D Frame { get=>frame; set=>frame=value; }
 
@@ -210,13 +217,18 @@ internal sealed class CityMesh
         var c=b+Vector3.Forward*depth;
         var d=a+Vector3.Forward*depth;
         var h=Vector3.Up*height;
+        int from=indices.Count;
         Face(a,b,b+h,a+h,tint,layer);
         Face(b,c,c+h,b+h,tint,layer);
         Face(c,d,d+h,c+h,tint,layer);
         Face(d,a,a+h,d+h,tint,layer);
         Face(a+h,b+h,c+h,d+h,tint,layer);
-        Face(d,c,b,a,tint,layer);
+        // The underside of whatever starts below its own ground is never seen.
+        if(y>-.3f)Face(d,c,b,a,tint,layer);
+        float least=Min(width,Min(height,depth)),most=Max(width,Max(height,depth));
+        if(width+height+depth-least-most<Slim)Thin(from);
     }
+    private const float Slim=.062f;
 
     public void Branch(Vector3 center, Vector3 side, Vector3 up, int cell, Color tint)
     {
@@ -271,12 +283,14 @@ internal sealed class CityMesh
         var x=axis.Cross(Abs(axis.Y)>.95f?Vector3.Right:Vector3.Up).Normalized()*width*.5f;
         var y=axis.Cross(x);
         var offset=x+y;
+        int from=indices.Count;
         for(int i=0;i<4;i++)
         {
             var next=axis.Cross(offset);
             Face(a+offset,a+next,b+next,b+offset,color);
             offset=next;
         }
+        if(width<Slim)Thin(from);
     }
 
     // A small mesh of its own, such as a boat or a figure.
@@ -294,6 +308,8 @@ internal sealed class CityMesh
         foreach(var part in parts)
         {
             var instance=new MeshInstance3D { Mesh=part.Upload(), MaterialOverride=material };
+            // Rails and ropes are too thin for the shadow map.
+            if(part.Fine)instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
             if(root==null){root=instance;root.Name=name;parent.AddChild(root);}
             else root.AddChild(instance);
         }
@@ -301,17 +317,19 @@ internal sealed class CityMesh
 
     public Part[] Tiles(float size)
     {
-        var tiles=new Dictionary<(float,int,int),List<int>>();
+        var tiles=new Dictionary<(float,int,int,bool),List<int>>();
+        int range=0;
         for(int i=0;i<indices.Count;i+=3)
         {
             var middle=(positions[indices[i]]+positions[indices[i+1]]+positions[indices[i+2]])/3;
             // Large tiles for the far country, small ones where the houses stand.
             float side=Max(Abs(middle.X),Abs(middle.Z))<96?size:size*5;
-            var key=(side,(int)Floor(middle.X/side),(int)Floor(middle.Z/side));
+            while(range<fine.Count&&fine[range].To<=i)range++;
+            var key=(side,(int)Floor(middle.X/side),(int)Floor(middle.Z/side),range<fine.Count&&fine[range].From<=i);
             if(!tiles.TryGetValue(key,out var tile))tiles[key]=tile=[];
             tile.Add(indices[i]);tile.Add(indices[i+1]);tile.Add(indices[i+2]);
         }
-        return tiles.Values.AsParallel().AsOrdered().Select(Pick).ToArray();
+        return tiles.AsParallel().AsOrdered().Select(tile=>Pick(tile.Value) with{Fine=tile.Key.Item4}).ToArray();
     }
 
     // Only the corners in use, numbered in the order they are met, which also suits the vertex cache.
@@ -329,7 +347,7 @@ internal sealed class CityMesh
         return new(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),index);
     }
 
-    public sealed record Part(Vector3[] Positions,Vector3[] Normals,Vector2[] Uv,Vector2[] Layers,Color[] Colors,int[] Index)
+    public sealed record Part(Vector3[] Positions,Vector3[] Normals,Vector2[] Uv,Vector2[] Layers,Color[] Colors,int[] Index,bool Fine=false)
     {
         public ArrayMesh Upload()
         {
@@ -342,7 +360,7 @@ internal sealed class CityMesh
             arrays[(int)Mesh.ArrayType.Color]=Colors;
             arrays[(int)Mesh.ArrayType.Index]=Index;
             var mesh=new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,Mesh.ArrayFormat.FlagCompressAttributes);
             return mesh;
         }
     }
