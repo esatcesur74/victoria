@@ -403,3 +403,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/ForwardSale.cs src/Sim.Tests/ForwardSaleTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~ForwardSaleTests|FullyQualifiedName~SpeculativeStockTests" geçti. Vadede özel stok teslim edilir. Teslim edilemezse alıcı bedel ve teminat alır.
 - Sırada ECO-59.
+
+## ECO-59 · Ortak sermaye, pay satışı ve kâr dağıtımı
+
+- src/Sim/Trade/TradingCompany.cs src/Sim.Tests/TradingCompanyTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TradingCompanyTests" geçti. Ortaklık payları satışta el değiştirir, dağıtım sermayeyi korur. Kesirler şirkette kalır.
+- Sırada ECO-60.
