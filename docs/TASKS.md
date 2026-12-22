@@ -236,7 +236,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | QA-10 | Dalda | Asya kabulü | INT-29–30 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-21 için kanıt ekle. | e125268ad1c9 | 525b98c İsfahan/Surat 1600–1700 5/5 PASS, ara kayıt aynı; İsfahan hazinesi 7M; docs/qa/QA-09-10-12.md |
 | QA-11 | Dalda | Şehirler arası yalıtım | INT-31 sonrası beş başlangıcı sırayla aç. Önceki şehrin borç, olay, hedef ve seçimlerinin taşınmadığını doğrula. | df79fc744bbb | 0065fda QaMatrixTests: 5 başlangıç tek başına ve yoğun İzmir sonrası bayt bayt aynı; docs/qa/QA-08-11.md |
 | QA-12 | Dalda | Kampanya karşılaştırması | QA-09–11 ve ECO-43 sonrası beş şehirde karar yoğunluğu, iflas ve bitirme oranlarını karşılaştır. QA-05 insan ölçümlerini ayrı tut. | 39b32b380809 | 525b98c 5 şehir×5 tohum: İzmir 4/5 azil 1690'lar, yabancılar kolay, karar yoğunluğu yarı; docs/qa/QA-09-10-12.md |
-| QA-13 | Açık | Sürüm paketi | INT-16 öncesi temiz kurulumda oyun açılışı, veri dosyaları, lisanslar, kayıt dizini ve önceki sürüme dönüşü doğrula. | — | — |
+| QA-13 | Kısmi | Sürüm paketi | INT-16 öncesi temiz kurulumda oyun açılışı, veri dosyaları, lisanslar, kayıt dizini ve önceki sürüme dönüşü doğrula. | 5f042287b4f5 | a008a2e içe aktarma ve smoke geçti, kayıt 1–5 açılıyor; eksik: export_presets, lisans dosyaları ortak dalda yok, grafik/UI dalları birleşmedi |
 
 ## Koşullu genişleme
 
