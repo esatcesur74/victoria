@@ -89,3 +89,5 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Düzeltildi: oyun sürerken kurulan bina şehirde görünmüyordu, çünkü `CityView.Sync` yalnız açılışta çağrılıyordu. Artık `Refresh` çağırır. Yabancı şehirde anahtar bakılan şehri de içerir; başka şehre bakıp dönünce binalar yeniden kurulur.
 - Ölçüm (RTX 4060 Ti, 1920×1152, kare sınırı yok): Decrees 4,64 ms, Affairs 4,82 ms ortalama; en uzun kare 27,7 ve 25,9 ms, yalnız bazı hafta dönüşlerinde. Başlık ekranı 6,1 sn.
 - Sınandı: derleme, `--smoke-test`, `--regional-preview`, `--play-tour`. 1046 birim testi 9bd8f3b üzerinde geçti; sonrasında `src` değişmedi.
+- Açılış: İzmir başlık ekranının arkasında kurulur (`Port.Build(..., aside)`, `CityView.raising`). `CityView.Stands` şehir bitene kadar yanlıştır; yükleme ekranı ve turlar onu bekler. Otomatik denemelerde (`AutomatedRun`) şehir eskisi gibi beklenerek kurulur. İki şehir aynı anda kurulmaz.
+- Sınandı: 1046 simülasyon testi, `--smoke-test`, `--regional-preview`.
