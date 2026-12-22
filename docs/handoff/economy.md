@@ -295,3 +295,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Data/CityIdentity.cs src/Sim/Economy/IntercityCredit.cs src/Sim.Tests/IntercityCreditTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~IntercityCreditTests" geçti. INT-02 (9b6232c) kimlik dosyası aynı. Pazar ve takma ad reddi, kısmi ödeme, temerrüt, kur ve kayıt geçti.
 - Birleşik sürümde yeniden doğrula.
+
+## ECO-43 · Beş başlangıcın ilk on yılını eşlenmiş şoklarla karşılaştır
+
+- src/Sim.Cli/OpeningStudy.cs src/Sim.Tests/OpeningStudyTests.cs src/Sim.Studies/Program.cs docs/economy/ECO43.csv docs/economy/ECO43.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~OpeningStudyTests" geçti. 5 şehir ve 5 ortak tohumda 520 haftalık ekonomik senaryo. Oynanabilirlik INT-20/21 kapsamında.
+- Birleşik sürümde yeniden doğrula.

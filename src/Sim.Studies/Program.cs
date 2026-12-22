@@ -12,5 +12,8 @@ switch (args)
             .SelectMany(seed => new[] { .5, 1 }.Select(rate => EconomicStress.Measure(seed, "regional", rate)));
         File.WriteAllLines(path, rows.Prepend(EconomicStress.Header));
         break;
-    default: throw new ArgumentException("loom|porterage <csv>");
+    case ["openings", var path]:
+        File.WriteAllLines(path, OpeningStudy.Rows());
+        break;
+    default: throw new ArgumentException("loom|porterage|openings <csv>");
 }
