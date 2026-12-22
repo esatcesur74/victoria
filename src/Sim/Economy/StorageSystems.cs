@@ -113,6 +113,7 @@ public sealed class WarehouseSystem : ISimSystem
     public void Step(SimState s)
     {
         if (!s.Features.Storage) return;
+        s.Works.PlanGranary(s);
         foreach (var w in s.Warehouses)
         {
             w.PostedSells.Clear(); w.PostedBuys.Clear();

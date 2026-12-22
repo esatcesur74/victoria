@@ -55,6 +55,7 @@ public static class CommandHandler
             case "price_cap":
                 if (c.Target is not ("bread" or "flour" or "meat" or "olive_oil" or "soap" or "coffee")) throw new InvalidOperationException("Bu mala narh uygulanamaz.");
                 Good(s, c.Target);
+                if (c.Target == "bread" && s.Works.BreadCeiling) throw new InvalidOperationException("The bread ceiling was promised to the vakıf for good.");
                 if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
                 break;
             case "invite_city": s.Network.Invite(s, c.Target, c.Choice); break;
@@ -107,6 +108,10 @@ public static class CommandHandler
                     throw new InvalidOperationException("Bu şehirde yerel zümre yok.");
                 patronCity.Estates.Patronize(s, patronCity, c.Choice);
                 break;
+            case "construction_start": s.Works.Begin(s); break;
+            case "build": s.Works.Build(s, c.Target, c.Choice); break;
+            case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
+            case "quay": s.Works.ChooseQuay(s, c.Choice); break;
             case "venture":
                 s.Ventures.Start(s, c.Target, (long)c.Value, c.Choice);
                 break;
@@ -213,6 +218,7 @@ public static class CommandHandler
                 Good(s, c.Choice);
                 if (!s.Defs.Goods[c.Choice].Storable || c.Value < 0) throw new InvalidOperationException("Geçersiz ambar emri.");
                 var warehouse = s.Warehouses.First(w => w.Id == c.Target);
+                if (s.Works.Enabled && c.Type == "warehouse_sell") s.Works.ManualGoods.Add(c.Choice);
                 (c.Type == "warehouse_sell" ? warehouse.SellOrders : warehouse.BuyOrders)[c.Choice] = c.Value;
                 break;
             case "granary_relief": GranaryRelief.Start(s, c.Target); break;

@@ -8,6 +8,7 @@ public sealed class GovernanceSystem : ISimSystem
     public void Step(SimState s)
     {
         if(!s.Features.Politics)return;
+        s.Works.Step(s);
         s.Compact.Review(s);
         s.Steward.Review(s);
         s.Relief.Review(s);

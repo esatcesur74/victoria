@@ -33,6 +33,26 @@ public static class Prompts
             list.Add(new("governor:heir", "Valinin halefi", "Vali öldü. Oğullarından biri mi geçsin, yoksa İstanbul mu atasın?", g.SetupUntil, options));
         }
 
+        // The construction start: the one-time quay decision and the bill a funder presents later.
+        var works = s.Works;
+        if (works.Enabled && works.QuayPending(s))
+            list.Add(new("works-quay", "Who gets the quay?", "The new quay has room for one privileged fleet. This cannot be undone.", works.Began + Economy.CityWorks.QuayCloses,
+                [.. Economy.CityWorks.Paths.Select(p => One($"{p.Title}. {p.Text}", new("quay", Choice: p.Id), works.QuayBlocker(s, p.Id)))]));
+        if (works.Enabled && works.PendingClaim(s) is { } claim)
+        {
+            var (title, text, yes, no) = claim.Funder switch
+            {
+                "merchants" => ("The merchants present their bill", "They paid for the city's works. Now they want their food works freed from the guild levy.",
+                    "Grant it. They never pay this levy again", "Refuse. They stop paying for works for two years and hold a grudge for three"),
+                "vakif" => ("The vakıf asks for a promise", "It fed the city from its own chest. Now it wants the price of bread fixed for good.",
+                    "Promise it. The bread ceiling can never be lifted", "Refuse. It stops paying for works for two years and the ulema hold a grudge for three"),
+                _ => ("The guilds protest", "The city's own works take their trade. They want a third of the profit.",
+                    "Share it. A third of the profit is theirs for good", "Refuse. The guilds hold a grudge for three years")
+            };
+            list.Add(new($"works-claim:{claim.Funder}:{claim.Opens}", title, text, claim.Deadline,
+                [One(yes + " (cannot be undone)", new("works_claim", claim.Funder, Choice: "concede"), null), One(no, new("works_claim", claim.Funder, Choice: "refuse"), null)]));
+        }
+
         // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.
         var h = s.Household;
         if (s.Interests.Pending(s))
