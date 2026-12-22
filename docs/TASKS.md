@@ -234,7 +234,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | QA-08 | Açık | Vali kayıt matrisi | INT-25 sonrası eski İzmir, yeni vali, ölüm öncesi ve halef sonrası kayıtları aç. Yaş, yetki ve kararları karşılaştır. | — | — |
 | QA-09 | Açık | Avrupa kabulü | INT-27–28 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-20 için kanıt ekle. | — | — |
 | QA-10 | Açık | Asya kabulü | INT-29–30 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-21 için kanıt ekle. | — | — |
-| QA-11 | Açık | Şehirler arası yalıtım | INT-31 sonrası beş başlangıcı sırayla aç. Önceki şehrin borç, olay, hedef ve seçimlerinin taşınmadığını doğrula. | — | — |
+| QA-11 | Dalda | Şehirler arası yalıtım | INT-31 sonrası beş başlangıcı sırayla aç. Önceki şehrin borç, olay, hedef ve seçimlerinin taşınmadığını doğrula. | df79fc744bbb | 0065fda QaMatrixTests: 5 başlangıç tek başına ve yoğun İzmir sonrası bayt bayt aynı; docs/qa/QA-08-11.md |
 | QA-12 | Açık | Kampanya karşılaştırması | QA-09–11 ve ECO-43 sonrası beş şehirde karar yoğunluğu, iflas ve bitirme oranlarını karşılaştır. QA-05 insan ölçümlerini ayrı tut. | — | — |
 | QA-13 | Açık | Sürüm paketi | INT-16 öncesi temiz kurulumda oyun açılışı, veri dosyaları, lisanslar, kayıt dizini ve önceki sürüme dönüşü doğrula. | — | — |
 
