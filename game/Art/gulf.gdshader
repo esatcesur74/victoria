@@ -10,9 +10,10 @@ uniform sampler2D bay : filter_linear, repeat_disable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D skylight : filter_linear, repeat_disable;
 uniform sampler2D lanterns : filter_linear, repeat_disable;
+uniform sampler2D works : filter_linear, repeat_disable, hint_default_white;   // distance to walls and piles, 6 units at most
 uniform float light_span=144.;
-uniform vec3 deep : source_color=vec3(.056,.125,.155);
-uniform vec3 shelf : source_color=vec3(.150,.315,.335);
+uniform vec3 deep : source_color=vec3(.052,.092,.098);
+uniform vec3 shelf : source_color=vec3(.095,.195,.200);
 uniform vec3 bed : source_color=vec3(.50,.49,.39);
 uniform float clarity=1.;
 uniform float swell=1.;
@@ -36,11 +37,15 @@ void fragment(){
     // Four crossing wave trains. Mip-mapping turns distant ripples into roughness.
     vec2 q=mat2(vec2(.91,-.41),vec2(.41,.91))*p,r=mat2(vec2(.54,.84),vec2(-.84,.54))*p;
     float gust=smoothstep(.30,.72,fractal(p*.034+vec2(t*.012,-t*.007)));
+    vec4 swellmap=texture(waves,q*.0125+vec2(.0030,-.0021)*t);
     vec4 a=texture(waves,p*.031+vec2(.0045,.0032)*t),b=texture(waves,q*.083+vec2(-.007,.010)*t);
     vec4 c=texture(waves,r*.21+vec2(.015,-.017)*t),d=texture(waves,q*.47+vec2(-.031,.026)*t);
     float calm=swell*mix(.45,1.,smoothstep(.2,5.,depth))*(1.+.25*rain);
-    vec2 slope=((a.rg-.5)*.62+(b.rg-.5)*.62+(c.rg-.5)*(.34+.42*gust)+(d.rg-.5)*(.16+.36*gust))*calm;
+    vec2 slope=((swellmap.rg-.5)*.55+(a.rg-.5)*.74+(b.rg-.5)*.62+(c.rg-.5)*(.34+.42*gust)+(d.rg-.5)*(.16+.36*gust))*calm;
     float crest=a.b*.5+b.b*.3+c.b*.2;
+    // Masonry throws the sea back: foam gathers along it in torn sheets, and its shade lies on the water.
+    vec2 b_at=p/light_span+.5;
+    float wall=max(abs(b_at.x-.5),abs(b_at.y-.5))<.495?texture(works,b_at+slope*.0035).r*6.:6.;
 
     // Beer-Lambert falloff from the sandy bed through turquoise into the deep.
     vec3 absorb=exp(-depth*vec3(1.05,.42,.36)/clarity);
@@ -48,7 +53,8 @@ void fragment(){
     vec3 body=mix(deep,shelf,exp(-depth*.33/clarity));
     body*=.82+.36*shoal;
     vec3 col=mix(body,floor_col*vec3(.86,1.,.93),absorb*.72);
-    col*=.86+.30*crest;
+    col*=.72+.58*smoothstep(.25,.75,.7*crest+.3*swellmap.b);
+    col*=1.-.38*exp(-wall*1.3);
 
     // Surf laps on the stones and leaves a net of foam that thins out over the shelf.
     float beat=sin(t*.8+p.x*.35+shoal*6.);
@@ -62,6 +68,13 @@ void fragment(){
     float wash=lace*lace*torn*exp(-depth*.48)*smoothstep(.1,.5,depth)*1.15;
     float exposure=regional ? .92 : .80+.20*smoothstep(13.,30.,abs(p.x-5.));
     float foam=(surf+wash*swell)*exposure*(canals?mix(.22,1.,smoothstep(3.,9.,depth)):1.);
+    float churn=exp(-wall*.62)*smoothstep(.32,.60,fractal(p*.30+vec2(t*.03,-t*.02))+.20*exp(-wall*2.2));
+    vec2 broad=p*.55+slope*1.4+vec2(t*.05,-t*.03);
+    float web=clamp(1.-abs(coastal_noise(broad)*.62+coastal_noise(broad*2.3+7.)*.38-.5)*8.5,0.,1.);
+    foam+=(churn*mix(web,lace,.30)*.95+exp(-abs(wall-.16-.10*beat)*7.)*(.35+.65*lace)*.75)*(canals?.35:1.)*smoothstep(.02,.4,depth);
+    // Patches where the wind has whipped the surface.
+    float field=smoothstep(.50,.74,fractal(p*.055+vec2(-t*.010,t*.006)));
+    foam+=field*web*web*(.4+.6*lace)*smoothstep(3.,9.,depth)*.24*swell;
     foam+=smoothstep(.70,.92,crest+.24*gust)*smoothstep(.48,.78,d.a)*smoothstep(4.,16.,depth)*.62*swell;
 
     float reflection=0.;
@@ -74,7 +87,7 @@ void fragment(){
         vec2 s=vec2(dot(rel,axis),dot(rel,vec2(axis.y,-axis.x)));
         float shell=length(s*vec2(1.,3.1));
         reflection=max(reflection,1.-smoothstep(.82,1.75,shell));
-        foam+=exp(-abs(shell-1.05)*10.)*lace*.28;
+        foam+=exp(-abs(shell-1.08)*7.)*(.25+.75*lace)*.50;
     }
     vec2 k=p/light_span+.5;
     float open=mix(texture(skylight,k).r,1.,smoothstep(.44,.49,max(abs(k.x-.5),abs(k.y-.5))));
@@ -106,7 +119,7 @@ void fragment(){
     vec3 n=normalize(vec3(slope.x,1.,-slope.y));
     NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
     ROUGHNESS=mix(mix(.13,.21,gust)+.10*frozen,.8,foam);
-    SPECULAR=.5;
+    SPECULAR=.28;
     AO=open;
     AO_LIGHT_AFFECT=.25;
     // The low sun breaks up on the crests.

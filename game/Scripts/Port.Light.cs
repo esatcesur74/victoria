@@ -10,7 +10,7 @@ internal sealed partial class Port
     private const float LightSpan=144;
     private static readonly float[] Reach=[.22f,.45f,.8f,1.3f,2.1f,3.4f,5.4f];
 
-    private Image OpenSky()
+    private (Image Sky,Image Works) OpenSky()
     {
         const int n=LightSize;
         const float cell=LightSpan/n;
@@ -22,6 +22,7 @@ internal sealed partial class Port
                 top[z*n+x]=floor[z*n+x]=Max(0,Surface((x+.5f)*cell-LightSpan/2,(z+.5f)*cell-LightSpan/2).Y);
         });
         mesh.Raster(top,n,LightSpan);
+        var works=Shoals(top,n,cell);
         foreach(var tree in planted)
         {
             float r=tree.Height*tree.Kind.Spread*.62f;
@@ -71,7 +72,37 @@ internal sealed partial class Port
                 for(int k=0;k<4;k++)open[at*4+k]=(byte)(255*sum[k]/rays);
             }
         });
-        return Image.CreateFromData(n,n,false,Image.Format.Rgba8,open);
+        return(Image.CreateFromData(n,n,false,Image.Format.Rgba8,open),works);
+    }
+
+    // How far every point of the water lies from the nearest wall, pile or deck that stands in it.
+    private Image Shoals(float[] top,int n,float cell)
+    {
+        var far=new float[n*n];
+        bool izmir=site==CitySite.Izmir;
+        System.Threading.Tasks.Parallel.For(0,n,z=>
+        {
+            for(int x=0;x<n;x++)
+            {
+                float px=(x+.5f)*cell-LightSpan/2,pz=(z+.5f)*cell-LightSpan/2;
+                bool wet=izmir?pz>Shore(px)-.1f:Inland(px,pz)<.1f;
+                far[z*n+x]=wet&&top[z*n+x]>.12f?0:99;
+            }
+        });
+        float side=cell,slant=cell*1.4142f;
+        for(int z=1;z<n;z++)for(int x=1;x<n-1;x++)
+        {
+            int at=z*n+x;
+            far[at]=Min(far[at],Min(Min(far[at-1],far[at-n])+side,Min(far[at-n-1],far[at-n+1])+slant));
+        }
+        for(int z=n-2;z>=0;z--)for(int x=n-2;x>0;x--)
+        {
+            int at=z*n+x;
+            far[at]=Min(far[at],Min(Min(far[at+1],far[at+n])+side,Min(far[at+n+1],far[at+n-1])+slant));
+        }
+        var bytes=new byte[n*n];
+        for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)(255*Min(1,far[i]/6));
+        return Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
     }
 
     private void Lantern(Vector3 p,float k,bool footed)
@@ -142,21 +173,23 @@ internal sealed partial class Port
     }
 
     // The ground mask and the light maps, once every building and tree is in place. Safe away from the main thread.
-    private (Image Ground,Image Sky,Image Glow,Image Relief) Bake()
+    private (Image Ground,Image Sky,Image Works,Image Glow,Image Relief) Bake()
     {
         foreach(var tree in planted)Stamp(mask,new(tree.X,tree.Z),tree.Height*tree.Kind.Spread*.95f,3);
         var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
         field.GenerateMipmaps();
         HangLanterns();
         Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
-        return(field,OpenSky(),LanternGlow(),Terrain.Relief((x,z)=>Earth(x,z).Y));
+        var (sky,works)=OpenSky();
+        return(field,sky,works,LanternGlow(),Terrain.Relief((x,z)=>Earth(x,z).Y));
     }
 
-    private static void Upload((Image Ground,Image Sky,Image Glow,Image Relief) baked,params ShaderMaterial?[] materials)
+    private static void Upload((Image Ground,Image Sky,Image Works,Image Glow,Image Relief) baked,params ShaderMaterial?[] materials)
     {
-        using var field=baked.Ground;using var open=baked.Sky;using var lit=baked.Glow;using var shape=baked.Relief;
+        using var field=baked.Ground;using var open=baked.Sky;using var built=baked.Works;using var lit=baked.Glow;using var shape=baked.Relief;
         var layout=ImageTexture.CreateFromImage(field);
         var sky=ImageTexture.CreateFromImage(open);
+        var works=ImageTexture.CreateFromImage(built);
         var glow=ImageTexture.CreateFromImage(lit);
         var relief=ImageTexture.CreateFromImage(shape);
         foreach(var m in materials)
@@ -164,6 +197,7 @@ internal sealed partial class Port
             m?.SetShaderParameter("ground",layout);
             m?.SetShaderParameter("skylight",sky);
             m?.SetShaderParameter("landform",relief);
+            if(m!=null&&m.Shader.ResourcePath.EndsWith("gulf.gdshader",StringComparison.Ordinal))m.SetShaderParameter("works",works);
             m?.SetShaderParameter("lanterns",glow);
             m?.SetShaderParameter("ground_span",(float)MaskSize/SamplesPerUnit);
             m?.SetShaderParameter("light_span",LightSpan);

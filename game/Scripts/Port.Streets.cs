@@ -16,7 +16,7 @@ internal sealed partial class Port
         at=v*MaskSize+u;
         return (uint)u<MaskSize&&(uint)v<MaskSize;
     }
-    private float DryLand(float x,float z)=>site==CitySite.Izmir?z>150?Height(x,z)-.4f:Min(Shore(x)-z-1.0f,Abs(x-Stream(z))-.75f):Inland(x,z)-.35f;
+    private float DryLand(float x,float z)=>OnDeck(x,z,out _)?1:site==CitySite.Izmir?z>150?Height(x,z)-.4f:Min(Shore(x)-z-1.0f,Abs(x-Stream(z))-.75f):Inland(x,z)-.35f;
 
     private bool Fits(float x,float z,float yaw,float w,float d,float margin=.4f)
     {
@@ -190,6 +190,22 @@ internal sealed partial class Port
         }
         foreach(var line in fresh)Street(half,line);
         foreach(var line in fresh)Frontage(line,half,f,Density);
+    }
+
+    // Trees in even rows on one or both sides of a street.
+    private void Allee(Vector2[] line,float half,float gap,bool left,bool right,Func<Vector2,float> density)
+    {
+        float total=0;
+        for(int i=1;i<line.Length;i++)total+=line[i-1].DistanceTo(line[i]);
+        for(float s=gap*.5f;s<total;s+=gap)foreach(int side in new[]{-1,1})
+        {
+            if(side<0?!left:!right)continue;
+            var (p,t)=Along(line,s);if(density(p)<.12f)continue;
+            var q=p+t.Orthogonal()*side*(half+.32f);
+            if(!Fits(q.X,q.Y,0,.3f,.3f,.2f))continue;
+            Claim(q.X,q.Y,0,.55f,.55f);
+            Plant(Plane,q.X,q.Y,R(1.25f,1.55f));
+        }
     }
 
     // Trees in the gaps behind the houses.

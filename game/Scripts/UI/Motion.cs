@@ -6,15 +6,17 @@ namespace Victoria.UI;
 public static class Motion
 {
     public static bool On = true;
-    private const float Slide = 240;
+    private const float Slide = 460;
     private static readonly List<Tween> running = [];
 
-    /// Changes one menu page for another: its parts leave sideways while the new ones come in; a shared painting only pans.
-    public static void Turn(CanvasLayer layer, Control? old, Control next, bool overGame)
+    /// Changes one menu page for another: the old parts are swept off to the left while the new ones follow from the right,
+    /// the other way round when going back; a shared painting only pans.
+    public static void Turn(CanvasLayer layer, Control? old, Control next, bool overGame, bool back = false)
     {
         layer.AddChild(next);
         if (!On) { old?.QueueFree(); return; }
         Settle();
+        var way = back ? 1f : -1f;
         var stay = old?.GetChildren().OfType<TextureRect>().ToList() ?? [];
         TextureRect? Twin(Control c) => c is TextureRect t ? stay.FirstOrDefault(o => o.Texture == t.Texture && o.Texture is CompressedTexture2D) : null;
         var kept = new HashSet<Control>();
@@ -27,7 +29,7 @@ public static class Motion
                 twin.Visible = false;
                 Pan(part, twin.Position, twin.Size);
             }
-            else if (!Backdrop(part)) Enter(part);
+            else if (!Backdrop(part)) Enter(part, way);
             else if (overGame) Fade(part, 0, part.Modulate.A, .28f, 0);
         }
         if (old == null) return;
@@ -39,10 +41,10 @@ public static class Motion
             if (kept.Contains(part)) continue;
             // The same shade lies over both pages: one of them is enough.
             if (Backdrop(part) && kept.Count > 0) { part.Visible = false; continue; }
-            Fade(part, part.Modulate.A, 0, Backdrop(part) ? .45f : .22f, 0);
-            if (Backdrop(part) || Side(part) == 0) continue;
-            Tween(part).TweenProperty(part, "position:x", part.Position.X + Side(part) * Slide, .26)
-                .SetTrans(Godot.Tween.TransitionType.Quad).SetEase(Godot.Tween.EaseType.In);
+            Fade(part, part.Modulate.A, 0, Backdrop(part) ? .45f : .28f, 0);
+            if (Backdrop(part) || part.Size.X >= 1200) continue;
+            Tween(part).TweenProperty(part, "position:x", part.Position.X + way * Slide, .30)
+                .SetTrans(Godot.Tween.TransitionType.Cubic).SetEase(Godot.Tween.EaseType.In);
         }
         layer.CreateTween().TweenCallback(Callable.From(old.QueueFree)).SetDelay(.5);
     }
@@ -115,9 +117,6 @@ public static class Motion
 
     private static bool Backdrop(Control c) => c is TextureRect or ColorRect && c.Size.X >= Ui.W && c.Size.Y >= Ui.H;
 
-    /// -1 for the left part of a page, 1 for the right part, 0 for ornaments that span it.
-    private static int Side(Control c) => c.Size.X >= 1200 ? 0 : c.Position.X + c.Size.X / 2 <= Ui.W / 2 + 1 ? -1 : 1;
-
     // A node keeps moving while its page is disabled, so the page tree drives the tween and not the node.
     private static Tween Tween(Control c)
     {
@@ -133,18 +132,22 @@ public static class Motion
         Tween(c).TweenProperty(c, "modulate:a", to, time).SetDelay(delay);
     }
 
-    private static void Enter(Control c)
+    private static void Enter(Control c, float way)
     {
-        var side = Side(c);
-        // A tall figure in the middle walks in from the left, a little behind the panels.
-        var figure = c is TextureRect && c.Size.Y > 600 && c.Position.X > 300;
-        var (delay, time) = figure ? (.16f, .62f) : side == 0 ? (.30f, .30f) : (.12f, .40f);
+        // Ornaments that span the page only fade in.
+        var wide = c.Size.X >= 1200;
+        // A tall figure in the middle walks in from the other side, a little behind the panels.
+        var figure = c.HasMeta("figure") || c is TextureRect && c.Size.Y > 600 && c.Position.X > 300;
+        // What lies nearer to the side it comes from arrives later, so the page unrolls.
+        var place = Mathf.Clamp((c.Position.X + c.Size.X / 2) / Ui.W, 0, 1);
+        var lag = way < 0 ? place : 1 - place;
+        var (delay, time) = figure ? (.16f, .70f) : wide ? (.34f, .30f) : (.08f + .14f * lag, .52f);
         var end = c.Position.X;
-        Fade(c, 0, c.Modulate.A, time * .8f, delay);
-        if (side == 0) return;
-        c.Position = new(end + side * (figure ? 1.9f : 1) * Slide, c.Position.Y);
+        Fade(c, 0, c.Modulate.A, time * .7f, delay);
+        if (wide) return;
+        c.Position = new(end + (figure ? 1.2f * way : -way) * Slide, c.Position.Y);
         Tween(c).TweenProperty(c, "position:x", end, time).SetDelay(delay)
-            .SetTrans(Godot.Tween.TransitionType.Cubic).SetEase(Godot.Tween.EaseType.Out);
+            .SetTrans(Godot.Tween.TransitionType.Quint).SetEase(Godot.Tween.EaseType.Out);
     }
 
     private static void Pan(Control c, Vector2 position, Vector2 size)
@@ -158,58 +161,3 @@ public static class Motion
     }
 }
 
-/// Lies between the map and the interface. Travelling blurs the view towards its centre, passes through the
-/// colour of the sea and opens on the other view, while the bands of the interface stay in place.
-public partial class Passage : ColorRect
-{
-    private readonly ShaderMaterial blur = new();
-    public bool Travelling { get; private set; }
-
-    public Passage()
-    {
-        blur.Shader = GD.Load<Shader>("res://Art/passage.gdshader");
-        Material = blur;
-        Visible = false;
-        MouseFilter = MouseFilterEnum.Stop;
-    }
-
-    public void Travel(bool outward, Action change) => Travel(outward, () => { change(); return Task.CompletedTask; });
-
-    /// The far view may take a while to build; the passage waits for it.
-    public async void Travel(bool outward, Func<Task> change)
-    {
-        if (Travelling) return;
-        if (!Motion.On)
-        {
-            Travelling = true;
-            await Finish(change);
-            Travelling = false;
-            return;
-        }
-        Travelling = Visible = true;
-        Sound.Play("travel", -4);
-        var way = outward ? 1f : -1f;
-        Amount(0, way);
-        var tween = CreateTween();
-        tween.TweenMethod(Callable.From<float>(a => Amount(a, way)), 0f, 1f, .42).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        await ToSignal(tween, Tween.SignalName.Finished);
-        await Finish(change);
-        // The first frame of the other view can be slow; hold the sea colour until it is there.
-        tween = CreateTween();
-        tween.TweenInterval(.08);
-        tween.TweenMethod(Callable.From<float>(a => Amount(a, -way)), 1f, 0f, .55).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-        tween.TweenCallback(Callable.From(() => Travelling = Visible = false));
-    }
-
-    private static async Task Finish(Func<Task> change)
-    {
-        try { await change(); }
-        catch (Exception error) { GD.PushError(error.ToString()); }
-    }
-
-    private void Amount(float value, float way)
-    {
-        blur.SetShaderParameter("amount", value);
-        blur.SetShaderParameter("way", way);
-    }
-}

@@ -19,10 +19,11 @@ public partial class CityView
     private Node3D? model;
     private readonly List<Node3D> visitingBoats=[];
     private CitySite viewed;
-    private float range, bearing, elevation;
+    private float range, reach, bearing, elevation;
     private Vector3 pivot;
     // A low camera looks above the roofs, which brings the hills and the sky into the frame.
-    private static float Raise(float angle,float most)=>most*(1-Mathf.SmoothStep(.30f,.75f,angle));
+    // Close to the houses it keeps them in the middle.
+    private static float Raise(float angle,float most,float away)=>most*(1-Mathf.SmoothStep(.30f,.75f,angle))*Mathf.SmoothStep(20,95,away);
 
     private void InstallGallery()
     {
@@ -143,7 +144,9 @@ public partial class CityView
         PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
-        range=id==CitySite.Amsterdam?116:110;
+        range=reach=id==CitySite.Amsterdam?116:110;
+        if(UI.Motion.On)range=150;
+        if(UI.Motion.On)range=150;
         elevation=.33f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         PlaceCamera();
@@ -165,14 +168,21 @@ public partial class CityView
         var place=pivot+new Vector3(0,Mathf.Sin(elevation),Mathf.Cos(elevation)).Rotated(Vector3.Up,bearing)*range;
         place.Y=Mathf.Max(place.Y,(visited?.GroundAt(place.X,place.Z)??0)+5);
         regionalCamera.Position=place;
-        regionalCamera.LookAt(pivot+Vector3.Up*Raise(elevation,12));
+        regionalCamera.LookAt(pivot+Vector3.Up*Raise(elevation,12,range));
         regionalAtmosphere.SetShaderParameter("focus_distance",range);
+    }
+
+    private void Drift(float delta)
+    {
+        if(Mathf.Abs(range-reach)<.02f)return;
+        range=UI.Motion.On?Mathf.Lerp(range,reach,1-Mathf.Exp(-6.5f*Mathf.Min(delta,.05f))):reach;
+        PlaceCamera();
     }
 
     private void GalleryInput(InputEvent e)
     {
         if(e is InputEventMouseButton {Pressed:true} b)
-            range=Mathf.Clamp(range*(b.ButtonIndex==MouseButton.WheelUp?.88f:b.ButtonIndex==MouseButton.WheelDown?1/.88f:1),Closest,135);
+            reach=Mathf.Clamp(reach*(b.ButtonIndex==MouseButton.WheelUp?.88f:b.ButtonIndex==MouseButton.WheelDown?1/.88f:1),Closest,135);
         if(e is InputEventMouseMotion m)
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))

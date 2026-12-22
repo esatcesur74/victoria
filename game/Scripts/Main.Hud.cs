@@ -111,7 +111,8 @@ public partial class Main
         map.Closed = () => TravelMap(false);
         map.Travel = (outward, change) => passage.Travel(outward, change);
         city.Leaving = () => TravelMap(true);
-        passage = new Passage();
+        city.Clouds = value => { if (city.IsVisibleInTree()) passage.Gather(value); };
+        passage = new Passage { Dim = Hush };
         AddChild(passage);
         passage.FullRect();
         map.WorldChanged = world => { leftPanel.Visible = !world; RefreshLayers(); };
@@ -431,7 +432,16 @@ public partial class Main
     /// The same change as ShowMap, seen as a journey between the city and the map.
     private void TravelMap(bool visible)
     {
-        if (map.Visible != visible) passage.Travel(visible, () => ShowMap(visible));
+        if (map.Visible != visible) passage.Travel(visible, () => { ShowMap(visible); if (!visible) city.Arrive(); }, visible ? null : new Vector2(Ui.W, Ui.H) / 2);
+    }
+
+    /// The lower bands step back while the view travels.
+    private void Hush(float value)
+    {
+        foreach (var part in hud.GetChildren().OfType<Control>())
+            if (part.Position.Y >= 840) part.Modulate = part.Modulate.A(value);
+        foreach (var item in menu.Values) item.Icon.Modulate = item.Icon.Modulate.A(value * .7f);
+        if (value >= 1) RefreshMenu();
     }
 
     private void ShowMap(bool visible)

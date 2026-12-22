@@ -45,10 +45,10 @@ void fragment() {
 		c = mix(c, vec3(0.95, 0.74, 0.40), float(id == home) * smoothstep(1.0, 0.4, own) * (0.34 + 0.10 * sin(TIME * 1.4)));
 	}
 	float thick = 1.0 - smoothstep(1.3, 3.2, zoom);
-	vec2 drift = sheet / 230.0 + vec2(TIME * 0.010, TIME * 0.003);
-	float veil = smoothstep(0.52, 0.80, cloud(drift)) * thick, shadow = smoothstep(0.52, 0.80, cloud(drift + vec2(0.05, 0.07))) * thick;
-	c *= 1.0 - 0.20 * shadow;
-	c = mix(c, vec3(0.93, 0.91, 0.84), 0.26 * veil);
+	vec2 drift = sheet * vec2(1.0, 1.7) / 170.0 + vec2(TIME * 0.010, TIME * 0.003);
+	float veil = smoothstep(0.53, 0.86, cloud(drift)) * thick, shadow = smoothstep(0.52, 0.80, cloud(drift + vec2(0.05, 0.07))) * thick;
+	c *= 1.0 - 0.30 * shadow;
+	c = mix(c, vec3(0.93, 0.91, 0.84), (0.34 + 0.40 * sea) * veil);
 	// The lamp stands over the middle of the table, wherever the sheet lies.
 	vec2 q = (UV - corner) * zoom - 0.5;
 	c *= 1.06 - 0.95 * pow(dot(q, q), 1.25);

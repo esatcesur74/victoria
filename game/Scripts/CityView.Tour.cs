@@ -14,6 +14,9 @@ public partial class CityView
         new("close",new(-4,1,-22),52,.35f,.42f),
         new("back",new(4,1,-6),104,2.9f,.27f),
         new("low",new(-6,1,-10),62,-.25f,.20f),
+        new("harbour",id==CitySite.Izmir?new(9,1,17):new(0,1,12),id==CitySite.Izmir?52:70,-.55f,.50f),
+        new("limit",new(-6,1,0),id==CitySite.Izmir?186:135,-.29f,.42f),
+        // Last, because the frame time is taken here.
         new("top",new(0,1,-8),135,0,1.0f)
     ];
 
@@ -25,6 +28,7 @@ public partial class CityView
             var parts=request.Split(';');
             System.IO.Directory.CreateDirectory(parts[0]);
             if(parts.Length>2)WeekOnShow=int.Parse(parts[2]);
+            if(parts.Length>3&&parts[3]=="night"&&!night)ToggleNight();
             async Task Shot(string name)
             {
                 for(int i=0;i<4;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -47,9 +51,9 @@ public partial class CityView
                 {
                     if(id==CitySite.Izmir)
                     {
-                        focus=stop.Pivot;distance=stop.Range;yaw=stop.Bearing;pitch=stop.Elevation;MoveCamera();
+                        focus=stop.Pivot;distance=stop.Range;yaw=stop.Bearing;pitch=stop.Elevation;Settle();
                     }
-                    else{pivot=stop.Pivot;range=stop.Range;bearing=stop.Bearing;elevation=stop.Elevation;PlaceCamera();}
+                    else{pivot=stop.Pivot;range=reach=stop.Range;bearing=stop.Bearing;elevation=stop.Elevation;PlaceCamera();}
                     await Shot($"{id}-{++n}-{stop.Name}");
                 }
                 DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);

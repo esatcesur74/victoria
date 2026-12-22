@@ -24,3 +24,8 @@
 - Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers.
 - Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration.
 - United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+## Şehir ve harita arasındaki geçiş
+
+`UI/Passage.cs` ve `Art/passage.gdshader`: kamera uzaklık sınırına yaklaşınca bulutlar kenarlardan toplanır; tekerlek bir kez daha çevrilince alt şerit söner, görüntü merkeze doğru bulanıklaşır, deniz renginden geçer ve harita yavaşça durulur. Şehre dönüşte kamera bulutların arasından alçalır. Tekerlek hedef uzaklığı değiştirir, kamera oraya kayar (`CityView.Glide`). Dünya haritasında açık deniz koyulaşır, kıyıda köpük, üstte ince bulutlar vardır.
+
+`--fixed-fps 25 -- --motion-tour=<klasör>` menü ve harita geçişlerini kare kare PNG olarak yazar; harita açılmazsa 1 ile çıkar.
