@@ -146,6 +146,9 @@ public partial class CityView : Control
         sun.LightEnergy=night?.40f:.92f;
         sun.LightColor=night?new("6f95ee"):new("ffe9cd");
         sky.BackgroundEnergyMultiplier=night?.115f:.50f;
+        // Walls in the shade are lit by the town around them as well as by the blue of the sky.
+        sky.AmbientLightSkyContribution=night?1:.45f;
+        sky.AmbientLightColor=new(.37f,.345f,.315f);
         foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
         foreach(var m in regionalMaterials)m.SetShaderParameter("twilight",night?1f:0f);
         if(regionalSun!=null&&IsInstanceValid(regionalSun)){regionalSun.LightEnergy=sun.LightEnergy;regionalSun.LightColor=sun.LightColor;}

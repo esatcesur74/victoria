@@ -419,7 +419,7 @@ void fragment(){
     ALBEDO=clamp(tint,0.,.92)*mix(.66,1.,sun);
     // Light returned by the sunlit ground, strongest on walls and under the eaves.
     float day=1.-twilight;
-    EMISSION+=ALBEDO*vec3(.200,.160,.118)*(.55-.45*up.y)*(.35+.65*vis)*sun*day;
+    EMISSION+=ALBEDO*vec3(.330,.258,.176)*(.55-.48*up.y)*(.35+.65*vis)*sun*day;
     // The open sky keeps a shadow blue-grey instead of black.
     EMISSION+=ALBEDO*vec3(.055,.068,.085)*max(0.,up.y)*vis*day;
     if(twilight>0.){

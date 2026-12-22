@@ -129,10 +129,10 @@ void fragment(){
     light=agx(light);
     // Cool, slightly green shade against warm sunlight.
     float tone=dot(light,vec3(.3,.6,.1));
-    light*=mix(mix(vec3(.86,1.02,1.03),vec3(1.045,1.,.93),smoothstep(.04,.46,tone)),vec3(1.),twilight);
+    light*=mix(mix(vec3(.95,1.,.98),vec3(1.045,1.,.93),smoothstep(.04,.46,tone)),vec3(1.),twilight);
     // By day the open sky fills the shade and sunlit plaster and sails gain a little sparkle.
     float day=1.-twilight;
-    light+=vec3(.046,.066,.078)*exp(-tone*7.)*day;
+    light+=vec3(.060,.067,.072)*exp(-tone*7.)*day;
     light*=1.+.15*smoothstep(.12,.55,tone)*(1.-.5*smoothstep(.55,.85,tone))*day;
     light=mix(vec3(dot(light,vec3(.2126,.7152,.0722))),light,1.-.10*day);
     if(snowfall>0.)light=mix(light,vec3(.93,.95,.98)*mix(1.,.38,twilight),flurry(uv,TIME,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*snowfall*.80);
