@@ -59,6 +59,14 @@ public static class Prompts
                 [One(yes, new("works_claim", claim.Funder, Choice: "concede"), null), One(no, new("works_claim", claim.Funder, Choice: "refuse"), null)]));
         }
 
+        if (s.Houses.Heirs != "")
+        {
+            var who = Integration.MerchantHouses.HouseName(s.Houses.Heirs);
+            list.Add(new($"works-heirs:{s.Houses.HeirDeadline}", "A house changes hands", $"The head of the {who} has died and the heirs divide the fortune. What does the city ask of them?", s.Houses.HeirDeadline,
+                [One(FormattableString.Invariant($"Tax the inheritance ({s.Houses.HeirDue(s):N0} akçe for the treasury. Merchants −5 for two years)"), new("houses", "heirs", Choice: "tax"), null),
+                 One("Ask for nothing (merchants +3 for a year)", new("houses", "heirs", Choice: "waive"), null)]));
+        }
+
         // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.
         var h = s.Household;
         if (s.Interests.Pending(s))

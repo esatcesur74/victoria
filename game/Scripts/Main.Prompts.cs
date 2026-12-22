@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "works-quay", "works-claim", "works-path", "works-year"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "works-quay", "works-claim", "works-path", "works-year", "works-heirs"];
 
     private List<Prompt> PendingPrompts() => state.Features.Politics ? Prompts.All(state) : [];
 

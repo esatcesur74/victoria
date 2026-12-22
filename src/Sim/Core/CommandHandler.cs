@@ -115,6 +115,8 @@ public static class CommandHandler
             case "city_path": s.Works.ChoosePath(s, c.Choice); break;
             case "year_plan": s.Works.ChooseYear(s, c.Choice); break;
             case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
+            case "houses_start": s.Houses.Open(s); break;
+            case "houses": s.Houses.Act(s, c.Target, c.Choice); break;
             case "quay": s.Works.ChooseQuay(s, c.Choice); break;
             case "venture":
                 s.Ventures.Start(s, c.Target, (long)c.Value, c.Choice);

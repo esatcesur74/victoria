@@ -49,6 +49,7 @@ public static class Affairs
         }
         if (s.Features.Trade) ProvinceAffairs(s, list);
         TradeAffairs(s, list);
+        if (s.Houses.Enabled) HouseAffairs(s, list);
         SocietyAffairs(s, list);
         if (s.Week == 0) SetupAffairs(s, list);
         return list;
@@ -280,6 +281,57 @@ public static class Affairs
         }
         if (s.Panic.Runs.Count > 0) list.Add(new("panic", Trade, "Run on the bank", $"Depositors have demanded {s.Panic.Demanded:N0}; {s.Panic.Paid:N0} paid out so far.", [], []));
     }
+
+    private static AffairAction House(SimState s, string label, string action, string choice = "") =>
+        new(label, new("houses", action, Choice: choice), s.Houses.Blocker(s, action, choice));
+
+    // The merchant houses and the three cities they work in (MerchantHouses).
+    private static void HouseAffairs(SimState s, List<Affair> list)
+    {
+        var h = s.Houses;
+        var net = s.Network;
+        var bank = net.PrivateBanks.GetValueOrDefault("armenian");
+        list.Add(new("houses:bank", Trade, "The Armenian bank", h.Bank ? "It gathers savings and lends to the merchants who build in İzmir." : "A licence lets them lend to the merchants who build here. The ulema call it usury. It cannot be taken back.",
+            bank is null ? [] : [$"Deposits {bank.Book.Deposits:N0}, lent out {bank.Book.Advances:N0}", $"Selanik money-changers hold {net.Banks["selanik"].Reserve:N0} against {net.Banks["selanik"].Deposits:N0} of savings"],
+            h.Bank ? [] : [House(s, $"Grant the licence · they pay {MerchantHouses.BankFee:N0}", "bank")]));
+        var company = net.Companies.GetValueOrDefault("silk");
+        list.Add(new("houses:company", Trade, "The silk company", h.Company ? "Trade +6% for good. Its partners share what it earns." : "Three houses pool their money. Trade +6% for good, merchants stronger, guilds angry. It cannot be taken back.",
+            company is null ? [] : [.. company.Shares.OrderByDescending(x => x.Value).Select(x => $"{MerchantHouses.HouseName(x.Key)}: {100 * x.Value / company.Capital}%")],
+            h.Company ? [] : [House(s, $"Grant the charter · they pay {MerchantHouses.CompanyFee:N0}", "company")]));
+        list.Add(new("houses:insurance", Trade, "Ships to the west", "Each autumn a merchant ship sails west. If it is lost uninsured, the merchants blame the city. The Franks write the policies.",
+            [h.InsuranceLaw ? "Insurance is required" : "Insurance is not required", .. h.Voyages.TakeLast(3).Reverse().Select(v => v.Sale == 0 ? $"{v.Year}: lost, {(v.Insured ? $"insurers paid {v.Claim:N0}" : "not insured")}" : $"{v.Year}: sold for {v.Sale:N0}, cost {v.Outlay:N0}")],
+            [h.InsuranceLaw ? House(s, "Drop the requirement", "insurance", "off") : House(s, "Require insurance", "insurance", "on")]));
+        if (s.Works.Enabled)
+        {
+            var cost = MerchantHouses.TenderUnits * MerchantHouses.TenderAsk(s);
+            list.Add(new("houses:tender", Trade, "Tender for timber and stone", $"Half a year of material for the crews, who then work up to {CityWorksSpeed:P0} faster.",
+                s.Works.SuppliedUntil > s.Week ? [$"Supplied for {s.Works.SuppliedUntil - s.Week} more weeks"] : [],
+                [House(s, $"Open tender · up to {cost:N0}", "tender", "open"), .. PublicTender.Connected(s) ? new[] { House(s, "Favour the merchants you are tied to (an inspector may notice)", "tender", "merchant") } : []]));
+        }
+        var port = net.Port!;
+        list.Add(new("houses:port", Province, "İzmir harbour works", "Quays wear down. Without repair fewer goods pass between the cities.", [$"Wear {port.Wear}%, handles {port.Capacity(35)} units a load"],
+            [port.Defer ? House(s, "Pay for repairs again", "upkeep", "izmir:pay") : House(s, "Put off repairs", "upkeep", "izmir:defer")]));
+        foreach (var (id, city) in s.Cities.OrderBy(c => c.Key, StringComparer.Ordinal))
+        {
+            var fields = city.Fields!;
+            var lines = new List<string> { $"Soil {fields.Fertility}%, worked by {fields.Current.ToString().ToLowerInvariant()}", $"Business: {city.Cycle!.Phase switch { Sim.Trade.CyclePhase.Contraction => "shrinking", Sim.Trade.CyclePhase.Recovery => "recovering", Sim.Trade.CyclePhase.Growth => "growing", _ => "steady" }}" };
+            if (net.Specialties.TryGetValue(id, out var craft)) lines.Add($"Masters {net.Trades[id].Masters} of {craft.RequiredMasters} needed for fine cloth, quality {craft.Grade} of 20");
+            lines.AddRange(net.Hoards.Where(x => x.City == id).OrderBy(x => x.Trader, StringComparer.Ordinal).Select(x => $"{MerchantHouses.HouseName(x.Trader)} hold back {x.Units} {x.Good.Replace('_', ' ')}"));
+            if (net.Leases.TryGetValue(id, out var lease) && lease.Arrears > 0) lines.Add($"{MerchantHouses.HouseName(lease.Tenant)} owe {lease.Arrears:N0} in rent");
+            var actions = new List<AffairAction>
+            {
+                House(s, "Rest a third of the land each year (steady)", "fields", $"{id}:rotation"),
+                House(s, "Plough everything (more now, tired soil later)", "fields", $"{id}:continuous"),
+                House(s, "Leave the land fallow (no harvest, soil recovers)", "fields", $"{id}:fallow"),
+            };
+            if (craft is not null) actions.Add(House(s, $"Pay masters to settle there · {MerchantHouses.Stipend}", "masters", id));
+            if (net.Hoards.Any(x => x.City == id)) actions.Add(House(s, "Force the stores open (merchants −6, peasants +3)", "release", id));
+            if (city.RoadComplete) actions.Add(net.Roads[id].Defer ? House(s, "Repair the road again", "upkeep", $"{id}:pay") : House(s, "Put off road repairs", "upkeep", $"{id}:defer"));
+            list.Add(new($"houses:{id}", Province, $"Fields and workshops of {city.Name}", "Its harvest, craftsmen and traders shape what İzmir can buy and what Istanbul demands.", [.. lines], [.. actions]));
+        }
+    }
+
+    private static double CityWorksSpeed => Sim.Economy.CityWorks.MaterialSpeed;
 
     private static void SocietyAffairs(SimState s, List<Affair> list)
     {

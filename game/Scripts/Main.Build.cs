@@ -32,6 +32,7 @@ public partial class Main
     {
         if (fresh.CityId != "izmir_1600" || fresh.Week != 0 || !fresh.Features.Trade || !fresh.Features.Storage || !fresh.Features.Politics) return false;
         CommandHandler.Execute(fresh, new("construction_start"));
+        CommandHandler.Execute(fresh, new("houses_start"));
         return true;
     }
 

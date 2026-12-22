@@ -161,6 +161,8 @@ public sealed partial class CityWorks
     private double Pace(string funder) => (1 + MaterialSpeed * MaterialShare) * YearPace / (funder == "merchants" ? MerchantSpeed : 1);
     // Share of last week's timber and stone the crews found in the city.
     public double MaterialShare { get; set; }
+    // Until this week a tender keeps the crews in timber and stone.
+    public int SuppliedUntil { get; set; }
     public IEnumerable<CityProject> Active => Projects.Where(p => !p.Done);
 
     // Orders are worked in the order they were given, one crew to each.
@@ -257,7 +259,7 @@ public sealed partial class CityWorks
     private void Work(SimState s)
     {
         var working = Working.ToArray();
-        MaterialShare = working.Length == 0 ? 0 : (s.Market["timber"].Fulfillment + s.Market["stone"].Fulfillment) / 2;
+        MaterialShare = working.Length == 0 ? 0 : s.Week < SuppliedUntil ? 1 : (s.Market["timber"].Fulfillment + s.Market["stone"].Fulfillment) / 2;
         foreach (var p in working)
         {
             p.Begun = true;
