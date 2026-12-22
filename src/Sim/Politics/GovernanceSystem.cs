@@ -28,6 +28,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Dynasty.Step(s);
         s.Society.Step(s);
         s.Law.Step(s);
+        s.Schools.Step(s);
         s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);

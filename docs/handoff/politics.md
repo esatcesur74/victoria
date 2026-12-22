@@ -557,3 +557,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Testler: LawCourtTests (4).
 - Arayüz notu: yeni kartların (society, court ve sonrakiler) İngilizcesi feature/ui-screens'teki `game/Scripts/UI/PromptWords.cs` ve `Notices.cs` dosyalarına eklenmeli.
 - Sırada POL-74.
+
+## POL-74 Dinî mülkler ve eğitim (2026-12-22)
+- `src/Sim/Politics/Endowments.cs` (`s.Schools`), komut `endow` (found / close).
+- Okul şehrin vakıf sahibinden (`Owner.Type == "vakif"`, sekiz şehirde de var) ödenir: kuruluş 1000, yıllık 400 vakıf kasasından; hazine yalnız 100 akçe hamilik öder. Yerel adlar: vakıf mektebi, scuola, Latin okulu, vakf medresesi, mektep (madad-i maaş).
+- Gelir iki kez sayılmaz: vakfın mülk geliri ekonomide sahibinin hesabına zaten yazılıyor; okul gideri o kasadan çıkar, hazineye gelir olarak eklenmez. Yıllık gider bir kez alınır (`Paid`), kayıt yüklemede tekrar alınmaz. Vakıf ödeyemezse okul kapanır, hazine devreye girmez.
+- Etki: okul başına 20 öğrenci; erişim = yer / (nüfus × 0,1). Din zümresi okul başına +2, yoksullar +1. Her yıl yerlerin dörtte biri mezun olur (`Graduates`). INT-38 ve usta göçü için okunabilir.
+- En çok 3 okul. Sayılar oyun varsayımı; vakıf, scuola, Latin okulu ve madad-i maaş tarihsel kurumlardır.
+- Testler: EndowmentTests (3).
+- Sırada POL-75.
