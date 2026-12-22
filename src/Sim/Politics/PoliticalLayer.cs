@@ -25,6 +25,8 @@ public static class PoliticalLayer
         s.Labour = new();
         s.War = new();
         s.Governor = new();
+        s.Courts = new();
+        s.Modifiers.RemoveAll(m => m.Id.StartsWith("court:"));
         s.Modifiers.RemoveAll(m => m.Id.StartsWith("governor:"));
     }
 

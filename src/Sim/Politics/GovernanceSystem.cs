@@ -16,6 +16,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);
         s.Venice.Step(s);
+        s.Courts.Step(s);
         s.Chains.Step(s);
         s.Focus.Step(s);
         s.Agents.Step(s);

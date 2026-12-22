@@ -139,6 +139,19 @@ public static class PoliticsReport
                     s.Treasury >= s.War.Cost(s, o) + AgendaReserve) is { } special) pick = special.Id;
             if (s.War.Blocker(s, pick) == null) CommandHandler.Execute(s, new("war_event", "", Choice: pick));
         }
+        // POL-52..55: the port branch backs the side that opens its own routes; it takes Surat's concession.
+        if (On(skip, "court") && branch == "liman")
+        {
+            foreach (var c in s.Courts.Courts.Where(c => c.Pending != null))
+            {
+                var d = ForeignCourts.Def(c.Id).Decisions.First(x => x.Id == c.Pending!.Decision);
+                var pick = d.A.Multiplier > d.B.Multiplier ? d.A : d.B;
+                if (s.Courts.LobbyBlocker(s, c.Id, pick.Id) == null && s.Treasury >= s.Governor.Price(ForeignCourts.LobbyCost) + AgendaReserve)
+                    CommandHandler.Execute(s, new("court_lobby", c.Id, Choice: pick.Id));
+            }
+            if (s.Courts.ConcessionBlocker(s, "accept") == null && s.Treasury >= ForeignCourts.ConcessionCost + AgendaReserve)
+                CommandHandler.Execute(s, new("surat_concession", "", Choice: "accept"));
+        }
         if (On(skip, "pact") && s.Sakiz.PactBlocker(s, "sign") == null && s.Sakiz.Rivalry < 1 - RivalPort.Band * 1.5 && s.Treasury >= RivalPort.PactCost + AgendaReserve)
             CommandHandler.Execute(s, new("sakiz_pact", "", Choice: "sign"));
     }
@@ -208,7 +221,7 @@ public static class PoliticsReport
     public static readonly HashSet<string> Political =
     [
         "pledge", "appoint_steward", "steward_decision", "guild_mediation", "institution_objection", "city_institution",
-        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron", "war_event", "governor",
+        "diplomacy", "sakiz_pact", "focus", "agent", "city_crisis", "event_chain", "petition", "city_patron", "war_event", "governor", "court_lobby", "surat_concession",
     ];
 
     // One line per decade: decisions, and how many repeat the previous decision of the same type.

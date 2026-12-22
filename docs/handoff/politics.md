@@ -406,3 +406,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 ## POL-51 Vali yetkileri (2026-12-22)
 
 - `GovernorAuthorityTests`: köken, din, özellik ve kusur birleşimlerinin her aşamasında bütün işlem × kimlik çiftlerini dener; reddedilen komut bütün durumu (JSON) değiştirmez ve `Blocker` metniyle aynı hatayı verir. Kod değişmedi. Tam paket 584/584.
+
+## POL-52..56 Yabancı saraylar (2026-12-22)
+
+- `ForeignCourts`: Venedik, Amsterdam, İsfahan ve Surat aynı derinlikte (3 zümre, 2 çatışmalı karar, yerel hedef, yönetici değişimi, İzmir'le pazarlık). Komutlar: `court_lobby <saray> <seçenek>`, `surat_concession accept|reject`. Tablo ve kurallar: [YABANCI_SARAYLAR.md](../politics/YABANCI_SARAYLAR.md).
+- Testler `ForeignCourtTests` 13/13; tam paket 597/597. Regional 5/5.
+- INT/UI: sarayların bekleyen kararı `s.Courts.Courts[i].Pending`, sonuçlar `Outcomes`, Surat teklifi `Concession`. Arayüzde dış ilişkiler panelinde gösterilmeli.

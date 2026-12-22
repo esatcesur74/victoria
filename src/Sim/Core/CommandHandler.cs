@@ -96,6 +96,8 @@ public static class CommandHandler
             case "sakiz_pact": s.Sakiz.Pact(s, c.Choice); break;
             case "war_event": s.War.Choose(s, c.Choice); break;
             case "governor": s.Governor.Edit(s, c.Target, c.Choice); break;
+            case "court_lobby": s.Courts.Lobby(s, c.Target, c.Choice); break;
+            case "surat_concession": s.Courts.Answer(s, c.Choice); break;
             case "agent":
                 if (c.Choice == "dismiss") s.Agents.Dismiss(s, c.Target); else s.Agents.Hire(s, c.Target);
                 break;
