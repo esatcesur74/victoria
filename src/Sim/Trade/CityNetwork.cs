@@ -144,8 +144,10 @@ public sealed partial class CityNetwork
         if (!s.Features.Trade || !s.Features.Politics || s.GameOver || s.CityId != "izmir_1600" ||
             !s.Cities.TryGetValue(origin, out var town) || district is not ("port" or "inland"))
             return "Geçersiz göç daveti.";
+        if (OtherResidents(origin,town) < Arrivals)
+            return "Davet için yeterli usta dışı nüfus yok.";
         if (s.Week < InvitationUntil) return $"Yeni davet için {InvitationUntil - s.Week} hafta kaldı.";
-        if (town.Residents < 120 || OtherResidents(origin,town) < Arrivals || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
+        if (town.Residents < 120 || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
         if (s.Treasury < Passage) return "İzmir hazinesi yetersiz.";
         var census = Population.Districts.Census(s, district);
         if (census.Capacity - census.Residents < Arrivals) return "Mahallede yeterli yer yok.";

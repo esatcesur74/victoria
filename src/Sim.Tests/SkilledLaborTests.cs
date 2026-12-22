@@ -8,6 +8,16 @@ namespace Sim.Tests;
 public class SkilledLaborTests
 {
     [Fact]
+    public void OrdinaryInvitationsCannotRemoveTheTrainedCohort()
+    {
+        var s = SimulationTests.City();
+        var town = s.Cities["bursa"];
+        town.Support = 40;
+        s.Network.Trades["bursa"] = new() { Masters = town.Residents - 1 };
+        Assert.Contains("usta", s.Network.InvitationBlocker(s,"bursa","port"));
+    }
+
+    [Fact]
     public void OnlyVacanciesAtHigherWagesAttractTrainedWorkers()
     {
         var s = SimulationTests.City();

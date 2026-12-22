@@ -379,3 +379,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/PortBid.cs src/Sim.Tests/PortBidTests.cs  docs/economy/IKINCI_DONEM.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PortBidTests" geçti. Liman geliri tekilleşti. Release 489/489, ortak kopyada 37/37. docs/economy/IKINCI_DONEM.md bağlantı notları.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-54 · Göç davetinde eğitimli nüfus sınırını ayrı doğrula
+
+- src/Sim/Trade/SkilledLabor.cs src/Sim.Tests/SkilledLaborTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/IKINCI_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SkilledLaborTests|FullyQualifiedName~NetworkEconomyTests" geçti. Göç daveti usta sayısını koruyor. Release 490/490. Ortak dal 6ecc1f5 geçici kopyasında 38/38. ECO-44–55 entegrasyonu Claude sorumluluğunda.
+- Ortak sürümde yeniden doğrula.

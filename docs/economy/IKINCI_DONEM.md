@@ -19,4 +19,4 @@ Bu özellikler ekonomi dalındadır. Ortak dala taşıma ve oyuncu arayüzüne b
 
 ## Birleşik doğrulama
 
-Ortak dalın a361785 anlık kopyası ile yeni ekonomi testleri ve mevcut kurum, şehir kimliği ve ikmal testlerinden 37 tanesi geçti. CityNetwork.InvitationBlocker içinde dinamik şehir adı korunmalı. Birleşim sonrası TradeSystem.Settle içinde izinli ticaret ile kaçak yükü ayrı sınayın. Tam birleşik sürümün testi INT sorumlusundadır.
+Ortak dalın 6ecc1f5 anlık kopyasında yeni ekonomi testleri ve mevcut kurum, şehir kimliği ve ikmal testlerinden 38 tanesi geçti. Ekonomi dalının tam Release sonucu 490/490. CityNetwork.InvitationBlocker içinde dinamik şehir adı korunmalı. Birleşim sonrası TradeSystem.Settle içinde izinli ticaret ile kaçak yükü ayrı sınayın. Tam birleşik sürümün testi INT sorumlusundadır.
