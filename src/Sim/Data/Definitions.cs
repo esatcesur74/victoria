@@ -218,6 +218,9 @@ public sealed class Definitions
         return result;
     }
 
+    // Legal systems a city file may name; each has its own rules folder (or none).
+    public static readonly string[] Jurisdictions = ["ottoman", "venetian", "dutch", "safavid", "mughal"];
+
     public void Validate()
     {
         void Require(bool valid, string error) { if (!valid) throw new InvalidDataException(error); }
@@ -265,6 +268,20 @@ public sealed class Definitions
             { Require(point.Length == 2 && point[0] > last && point[1] >= 0, $"Invalid need table: {n.Id}"); last = point[0]; }
         }
         Require(City.Market.Length == 0 || City.Routes.All(r => r.Id != City.Market), $"City {City.Id} has a route to its own market: {City.Market}");
+        // INT-05: dates, countries and the references a city file makes to the shared catalogue.
+        Require(City.StartYear < City.EndYear, $"City {City.Id}: start year {City.StartYear} must be before end year {City.EndYear}");
+        Require(Jurisdictions.Contains(City.Jurisdiction), $"City {City.Id}: unknown jurisdiction {City.Jurisdiction}");
+        Require(Estates.Count == 0 || Estates.ContainsKey(City.Guild), $"City {City.Id}: guild estate {City.Guild} is not among its estates");
+        Require(City.Routes.Select(r => r.Id).Distinct().Count() == City.Routes.Count, $"City {City.Id}: duplicate route id");
+        foreach (var route in City.Routes)
+        {
+            Require(route.ExportGoods.Concat(route.ImportGoods).All(Goods.ContainsKey),
+                $"Route {route.Id}: unknown good {route.ExportGoods.Concat(route.ImportGoods).FirstOrDefault(g => !Goods.ContainsKey(g))}");
+            Require(route.OpensYear <= City.EndYear && (route.ClosedFrom is null) == (route.ClosedThrough is null)
+                && (route.ClosedFrom is null || route.ClosedFrom <= route.ClosedThrough), $"Route {route.Id}: invalid years");
+        }
+        foreach (var ship in City.Ships)
+            Require(ownerIds.Contains(ship.OwnerId) && City.Routes.Any(r => r.Id == ship.RouteId), $"Ship {ship.Id}: unknown owner or route {ship.RouteId}");
         foreach (var route in City.Routes)
             Require(ownerIds.Contains(route.OwnerId) && Millets.ContainsKey(route.Millet) && route.Prices.All(p => Goods.ContainsKey(p.Key) && p.Value > 0) && route.Capacity >= 0, $"Invalid route: {route.Id}");
         foreach (var w in City.Warehouses)
