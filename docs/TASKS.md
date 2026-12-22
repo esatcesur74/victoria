@@ -226,7 +226,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 |---|---|---|---|---|---|
 | QA-01 | Açık | Tempo ölçümü | Arka plan, bekleme ve tekrar oynanan süreyi ayır. Yerel kayıt verisini doğrula. | — | — |
 | QA-02 | Açık | İlk 10 yıl | 1600–1610 için altı oyuncuyla iki hız dene. İlk karar, boş bekleme, 40–55 dakika ve 10–20 anlamlı seçim hedeflerini ölç. | — | — |
-| QA-03 | Açık | Orta ve geç dönem | 1650 ve 1690 başlangıçlarında 10 yıllık kesitlerle karar çeşitliliğini ve tekrarları ölç. | — | — |
+| QA-03 | Dalda | Orta ve geç dönem | 1650 ve 1690 başlangıçlarında 10 yıllık kesitlerle karar çeşitliliğini ve tekrarları ölç. | 9a539517efd8 | fe753c5 1650/1690 kesitleri 5 şehir×3 tohum: mal bildirimi yılda bir, aile kartları 1650'lerde 17–38; docs/qa/QA-03.md |
 | QA-04 | Açık | Tarihsel denetim | Kurum ve olayların dönem, bölge, kaynak ve denge varsayımlarını ayır. Alternatif tarihte önkoşulları test et. | — | — |
 | QA-05 | Açık | Tam kampanya | En az 20 bağımsız tamamlanmış insan kaydında 10–35 saat oranını ve 18–22 saat medyan hedefini ölç. Terk ve azilleri ayrıca say. | — | — |
 | QA-06 | Açık | Yayın kararı | Kritik hataları, açık denge risklerini, kayıt geçiş sonuçlarını ve sürüm kapsamını tek raporda değerlendir. | — | — |
