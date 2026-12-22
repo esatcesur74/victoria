@@ -247,3 +247,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Studies/Sim.Studies.csproj src/Sim.Studies/Program.cs src/Sim.Cli/LoomStudy.cs docs/economy/ECO33.csv docs/economy/ECO33.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~Textile" geçti. Tohum 4 ve iki yatırım haftası, üç reçete. Taban fiyatı aynı.
 - Sırada ECO-36.
+
+## ECO-36 · İki hamaliye tarifesini beş ortak tohumda ölç
+
+- src/Sim.Studies/Program.cs docs/economy/ECO36.csv docs/economy/ECO36.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~EconomicStressTests|FullyQualifiedName~Porterage" geçti. Beş tohumda 0,5 ve 1 tarife karşılaştırması. Varsayılan korundu.
+- Birleşik sürümde yeniden doğrula.
