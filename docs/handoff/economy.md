@@ -427,3 +427,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/LuxuryBasket.cs src/Sim.Tests/LuxuryBasketTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~LuxuryBasketTests" geçti. Dört geçim grubu stok ve harcanabilir nakitle sınırlı. INT-38 sınıf kaynağını bağlayacak.
 - Sırada ECO-63.
+
+## ECO-63 · Kapalı rotalarda uygun aktarmaları karşılaştır
+
+- src/Sim/Trade/TransitMarket.cs src/Sim.Tests/TransitMarketTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~TransitMarketTests|FullyQualifiedName~DiversionTests" geçti. Mevcut aktarma komutu kullanılır. Kapasite, bütçe, yasaklar ve haftalık gecikme maliyeti korunur.
+- Sırada ECO-64.
