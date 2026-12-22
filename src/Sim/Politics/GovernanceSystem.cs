@@ -20,7 +20,9 @@ public sealed class GovernanceSystem : ISimSystem
         s.Autonomy.Step(s);
         s.Embargo.Step(s);
         s.WarFinance.Step(s);
+        s.WarDebt.Step(s);
         s.Rumours.Step(s);
+        s.Panic.Step(s);
         s.Offices.Step(s);
         s.Interests.Step(s);
         s.Plots.Step(s);

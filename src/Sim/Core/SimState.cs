@@ -141,6 +141,10 @@ public sealed class SimState
     public Politics.Offices Offices { get; set; } = new();
     public Politics.Interests Interests { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
+    public Integration.BankPanic Panic { get; set; } = new();
+    public Integration.WarDebt WarDebt { get; set; } = new();
+    public Integration.PublicTender Tenders { get; set; } = new();
+    public Integration.PortPower PortPower { get; set; } = new();
     public Politics.ForeignCourts Courts { get; set; } = new();
     public Politics.PrivilegeCrisis Crisis { get; set; } = new();
     public Politics.Petitions Petitions { get; set; } = new();

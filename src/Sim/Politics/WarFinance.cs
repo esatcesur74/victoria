@@ -118,7 +118,7 @@ public sealed class WarFinance
         var (opinion, now, reputation) = Outcome(s, way);
         foreach (var (estate, amount) in opinion) Terms.Add(new() { Estate = estate, Amount = amount, Until = s.Week + TermWeeks, Way = way });
         if (now != 0) s.AddTreasury(now);
-        if (way == "loan") Loans.Add(new() { Weekly = Cost * LoanRate / LoanWeeks, Until = s.Week + LoanWeeks });
+        if (way == "loan" && !s.WarDebt.Finance(s, PendingYear)) Loans.Add(new() { Weekly = Cost * LoanRate / LoanWeeks, Until = s.Week + LoanWeeks });
         s.Reputation = Math.Clamp(s.Reputation + reputation, 0, 100);
         Chosen[way] = Chosen.GetValueOrDefault(way) + 1;
         Done.Add(PendingYear);

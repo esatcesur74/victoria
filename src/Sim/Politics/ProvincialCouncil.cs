@@ -113,7 +113,7 @@ public sealed class ProvincialCouncil
         if (!Counters.TryGetValue(id, out var c) || c.State != "pending") return;
         if (city.PetitionDeadline != c.Petition) { c.State = "expired"; return; }
         if (s.Week + 1 < c.Decision) return;
-        if (city.Support >= CounterAcceptSupport)
+        if (city.Support + s.PortPower.Leverage(s, id) >= CounterAcceptSupport)
         {
             c.State = "accepted";
             c.Until = s.Week + 1 + CounterWeeks;
@@ -128,11 +128,11 @@ public sealed class ProvincialCouncil
         }
     }
 
-    private static void Review(SimState s, Economy.CityEconomy city, bool countered)
+    private static void Review(SimState s, Economy.CityEconomy city, bool countered, int leverage = 0)
     {
         if (city.PetitionDeadline > 0)
         {
-            if (city.Support >= 55)
+            if (city.Support + leverage >= 55)
             {
                 city.PetitionDeadline = city.DissentWeeks = 0;
                 s.Notify($"{city.Name} desteği toparlandı. İtiraz geri çekildi.");
@@ -146,7 +146,7 @@ public sealed class ProvincialCouncil
             }
             return;
         }
-        city.DissentWeeks = !countered && city.CentralShare == 30 && city.Support < 50 && s.Week >= city.ResistanceUntil
+        city.DissentWeeks = !countered && city.CentralShare == 30 && city.Support + leverage < 50 && s.Week >= city.ResistanceUntil
             ? city.DissentWeeks + 1 : 0;
         if (city.DissentWeeks < 13) return;
         city.PetitionDeadline = s.Week + 14;
@@ -221,6 +221,7 @@ public sealed class ProvincialCouncil
     {
         if (!s.Features.Politics || s.Week == LastWeek) return;
         LastWeek = s.Week;
+        s.PortPower.Observe(s);
         foreach (var (id, city) in s.Cities)
         {
             if (city.RoadUntil > 0 && s.Week + 1 >= city.RoadUntil)
@@ -235,7 +236,7 @@ public sealed class ProvincialCouncil
             var rate = s.Week < city.ResistanceUntil ? share / 2 : share;
             city.AccruedHundredths = checked(city.AccruedHundredths + city.LastTax * rate);
             Deliberate(s, id, city);
-            Review(s, city, EffectiveShare(s, id, city) != city.CentralShare);
+            Review(s, city, EffectiveShare(s, id, city) != city.CentralShare, s.PortPower.Leverage(s, id));
             if ((s.Week + 1) % 52 != 0) continue;
             var due = city.AccruedHundredths / 100 + city.Arrears;
             city.AccruedHundredths %= 100;

@@ -118,3 +118,18 @@ Kullanıcı: "ekonomi ve politik dallar şimdilik bitti, entegrasyon adımların
 - Pano: INT-01 ve INT-03..31 Bitti. INT-32..37 açık; ECO-44..55 ve POL-59..70 önkoşulları bekleniyor.
 - Birleştirilmeyenler: feature/city-graphics ve feature/graphics (aynı şehir sahnesi dosyalarında çakışma bekleniyor).
 - Sırada: ECO-44 ve POL-59 dalları bu ortak dal ucundan devam etmeli; yeni dallar `balance/fixes-v1`'den güncellenmeli.
+
+## INT-32..37 İkinci dönem bağlantıları (2026-12-22)
+- Önce `origin/feature/economy` (ECO-44..55, 4624e82) bu dala çakışmasız birleşti; birleşik paket 919/919.
+- Yeni dosyalar `src/Sim/Integration/`: HouseInfluence, BankPanic, WarDebt, PublicTender, PortPower. Ortak dosyalarda yalnız bağlantı satırları: SimState (Panic, WarDebt, Tenders, PortPower), EstateSystem (iki görüş terimi), GovernanceSystem (WarDebt ve Panic adımı), RuleSystem (teftişte ihale), WarFinance (borç seçimi), ProvincialCouncil (liman kaldıracı), TradeSystem (ambargoda kaçak yük).
+- Hepsi ekonomi senaryo verisi varken çalışır (senet, banka, kaçak halkası, liman çağrısı, borç veren hane). Bu veriler boşken eski oyun ve bot koşuları değişmez.
+- INT-32: hanenin açık alacağı (tuttuğu senet + bankadaki mevduatı) 1000 akçe başına 1 puan, hane başına en çok 3, tüccar zümresine toplam en çok +6. Hane anahtarı mirasta korunur: iki mirasçı olsa da hane bir kez sayılır. İki nesil boyunca sürer; borç kapanınca puan hemen düşer. Hane reisinin ölüm bildirimi oyunda henüz otomatik değil (`Succeed` senaryo çağrısı).
+- INT-33: liman söylentisi (rüşvet, veba) bir hafta sonra şehir bankalarında toplu çekim başlatır. O hafta içinde yalanlama çekimi önler; sonra yalanlama kuyruğu dağıtır (mevduat yerinde kalır, güven 100). Her söylenti bir kez vurur, kayıt yüklemede yeniden başlamaz (`Panic.Struck`). Mahalle söylentileri bankaya ulaşmaz.
+- INT-34: senaryo bir borç veren hane verirse savaş yılı "loan" seçimi tek senet olur (`war:<yıl>`): hane merkeze öder, merkez 52 hafta sonra %6 faizle döner. Savaşta anapara aynı senette yenilenir, ödenmeyen faiz cezasız bekler. Barışta yenileme yok; kalan borç temerrüttür ve tüccarlar senet başına bir kez küser (−3, 52 hafta). Şehrin haftalık borç ödemesi bu durumda alınmaz (çift tahsilat yok). Borç veren yoksa eski davranış.
+- INT-35: tam ambargolu hatta kaçak halkası varsa kalan yük kaçaktır: gümrük ve hamaliye yok, halka bir kez geçirir ya da el koyar. El konan yük yola çıkmaz. İstisna ve kaldırmada yük yeniden yasal; kapasite ve gümrük geri gelir.
+- INT-36: `Tenders.Tender` kamu ihalesini kartel piyasasıyla kapatır. Vali ailesi veya sadakat memuru tüccar zümresine bağlıysa bir haneyi kayırabilir: hane önce kendi fiyatıyla doldurur, en ucuz rakibe göre fark "prim" ve çıkar çatışması kaydı olur. Çekilen hane aldığını iade eder, teftiş primi bir kez geri alır (itibar −2). Her adımda kamu defteri = hane defterleri + ödenemeyen borç.
+- INT-37: son 52 haftanın liman çağrı payı, adil payın (1/şehir sayısı) üstünde her 10 puan için 1 güç (en çok ±3). Her güç puanı merkez payı itirazında 5 destek puanı sayılır. Pay düşünce güç de düşer; çağrı bir kez sayılır.
+- Arayüz: bu köprülerin oyuncu komutu ve kartı yok (ihale, senet ve banka senaryo API'si). Oyuncuya açılması ayrı bir iş.
+- Oranlar oyun varsayımıdır, tarihsel veri değildir.
+- Test: SecondTermIntegrationTests (8). Tam paket 927/927, oyun derlemesi 0 hata.
+- Önerilen pano durumu: INT-32..37 Dalda (integration/claude).

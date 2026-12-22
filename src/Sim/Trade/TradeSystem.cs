@@ -156,6 +156,9 @@ public sealed class TradeSystem : ISimSystem
                     if(s.Diplomacy.Licensed(s,r.Id,id)&&Math.Min(qty,Politics.Diplomacy.LicenseQuota)>=qty*share)qty=Math.Min(qty,Politics.Diplomacy.LicenseQuota);
                     else{restricted=true;qty*=share;}
                 }
+                // INT-35: under a full embargo the line's remaining trickle is contraband; where a
+                // smuggling ring serves the line it goes through the ring, never through customs.
+                if(!restricted&&s.Network.Smuggling.ContainsKey(r.Id)&&s.Embargo.Get(r.Id) is {Exempt:false})restricted=true;
                 qty=Math.Min(qty,Math.Min(s.Charter.Exportable(s,id),budget/(s.Defs.Goods[id].BasePrice*1.75)));
                 mandatory=Math.Min(mandatory,qty);
             }
