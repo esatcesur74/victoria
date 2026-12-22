@@ -336,16 +336,20 @@ public partial class Main : Control
     {
         Clear(market);
         RefreshRegionalMarkets();
-        market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Mal                         Fiyat     Arz / Talep",12));
+        market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Fiyatın bir yıllık seyri · fiyat · arz ve talep",12));
         foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
         {
-            var chosen=id;var row=Button($"{state.Defs.Goods[id].Name,-17} {m.Price,6:F1}    {m.Sell:F0}/{m.Buy:F0}",()=>{selectedGood=chosen;RefreshDetail();});
-            row.Alignment=HorizontalAlignment.Left;market.AddChild(row);
-            var line=new Sparkline{Values=m.History.ToArray(),CustomMinimumSize=new(0,22)};market.AddChild(line);
+            var chosen=id;var row=new UI.GoodRow(state.Defs.Goods[id].Name,m.Price,m.Sell,m.Buy,m.History.ToArray());
+            row.Pressed+=()=>{selectedGood=chosen;RefreshDetail();UI.Drawer.Dress(detail);};market.AddChild(row);
         }
         Clear(budget);budget.AddChild(Text("HAZİNE DEFTERİ",18));
-        budget.AddChild(Text($"Mevcut: {state.Treasury:N0} akçe\nHaftalık fark: {state.TreasuryDelta:+0;-0;0}\nToplam borç: {state.TotalDebt:N0} akçe\nYıllık irsaliye: {state.Policies.AnnualRemittance:N0}\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
-        foreach(var (tax,income) in state.TaxIncome)budget.AddChild(Text($"{tax}: {income:N1} akçe"));
+        budget.AddChild(new UI.Figures(("Hazine · akçe",$"{state.Treasury:N0}",null),("Bu hafta",$"{state.TreasuryDelta:+#,0;−#,0;0}",state.TreasuryDelta<0?UI.Ui.Red:UI.Ui.Green),("Toplam borç",$"{state.TotalDebt:N0}",state.TotalDebt>0?UI.Ui.Red:null)));
+        budget.AddChild(Text($"Yıllık irsaliye: {state.Policies.AnnualRemittance:N0} akçe\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
+        if(state.TaxIncome.Values.Any(v=>v>0))
+        {
+            budget.AddChild(Text("Haftalık gelir",16));
+            budget.AddChild(new UI.Shares(state.TaxIncome.Select(t=>(t.Key switch{"customs"=>"Gümrük","tithe"=>"Öşür","guild"=>"Lonca resmi","cizye"=>"Cizye",_=>t.Key},(double)t.Value))));
+        }
         budget.AddChild(Button("Para vakfından 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
         budget.AddChild(Button("Vakıf borcuna 5.000 akçe öde",()=>Act(new("repay",Value:5000))));
         RefreshRevenue();

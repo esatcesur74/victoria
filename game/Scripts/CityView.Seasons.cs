@@ -51,18 +51,18 @@ public partial class CityView
                 s.Crop=.85f*Max(During(w,33,37,10,15),0);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter);s.Light=1-.10f*winter;
                 s.Falling=s.Snow>.4f&&chance<.45f?.9f:0;s.Rain=s.Falling==0&&s.Snow<.1f&&chance>.86f?.5f:0;break;
             case CitySite.Venice:
-                s.Snow=.72f*During(w,50.5f,1,4.5f,8);s.Line=Mathf.Lerp(30,5,During(w,43,49,10,21));
+                s.Snow=.72f*During(w,50.5f,1,4.5f,8);s.Line=Mathf.Lerp(50,13,During(w,43,49,10,21));
                 s.Bare=During(w,45,49,11,15);s.Autumn=During(w,39,44,48,51);
                 s.Turf=Vector3.One.Lerp(new(.92f,.90f,.80f),winter).Lerp(new(1.02f,1.10f,.88f),spring*.7f);s.Dry=.10f*winter+.10f*summer-.05f*spring;
                 s.Crop=.8f*During(w,29,34,9,14);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter);s.Light=1-.08f*winter;
                 s.Falling=s.Snow>.3f&&chance<.35f?.7f:0;s.Rain=s.Falling==0&&autumn>.6f&&chance>.7f?.6f:0;break;
             case CitySite.Isfahan:
-                s.Snow=.74f*During(w,49.5f,.5f,6,9.5f);s.Line=Mathf.Lerp(200,3.5f,During(w,44,49,10,17));
+                s.Snow=.74f*During(w,49.5f,.5f,6,9.5f);s.Line=Mathf.Lerp(200,16,During(w,44,49,10,17));
                 s.Bare=During(w,45,49,11,14);s.Autumn=During(w,40,45,48,51);
                 s.Turf=Vector3.One.Lerp(new(.86f,1.12f,.72f),spring);s.Dry=-.30f*spring+.06f*summer;s.Crop=.75f*During(w,27,32,10,14);
                 s.CropTone=new(.58f,.48f,.32f);s.Falling=s.Snow>.35f&&chance<.30f?.6f:0;break;
             case CitySite.Izmir:
-                s.Line=Mathf.Lerp(200,20,During(w,47,51,8,14));s.Bare=.92f*During(w,46,50,9,13);s.Autumn=During(w,42,46,49,52);
+                s.Line=Mathf.Lerp(200,38,During(w,47,51,8,14));s.Bare=.92f*During(w,46,50,9,13);s.Autumn=During(w,42,46,49,52);
                 s.Turf=Vector3.One.Lerp(new(.88f,1.10f,.80f),Max(winter*.8f,spring));s.Dry=-.20f*winter-.28f*spring+.20f*summer+.08f*autumn;
                 s.Crop=.75f*Max(During(w,23,27,42,46),0);s.CropTone=new(.66f,.54f,.30f);s.Light=1-.05f*winter;
                 s.Rain=winter>.5f&&chance>.74f?.7f:0;break;

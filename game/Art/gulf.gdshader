@@ -29,7 +29,8 @@ void fragment(){
     vec2 p=world.xz;
     float t=TIME;
     float shoal=fractal(p*.16);
-    float inland=regional ? (texture(bay,p/256.+.5).r-.5)*32. : shoreline(p.x)-p.y;
+    float chart=1.-smoothstep(118.,127.,max(abs(p.x),abs(p.y)));
+    float inland=regional ? mix(-9.,(texture(bay,p/256.+.5).r-.5)*32.,chart) : shoreline(p.x)-p.y;
     // Canals are dredged between walls and drop straight to their full depth.
     float depth=max(0.,-inland*(canals?mix(3.2,1.,smoothstep(3.,8.,-inland)):1.)+(shoal-.5)*2.2);
     // Four crossing wave trains. Mip-mapping turns distant ripples into roughness.

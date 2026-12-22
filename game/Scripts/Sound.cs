@@ -25,7 +25,7 @@ public partial class Sound : Node
     private string lastPiece = "";
 
     /// Sound is off in automated runs and where there is no speaker.
-    public static bool Off => OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--ui-tour") || a is "--smoke-test" or "--atlas-preview" or "--regional-preview" or "--pace-trial");
+    public static bool Off => OS.GetCmdlineUserArgs().Any(a => a.StartsWith("--ui-tour") || a.StartsWith("--city-tour") || a is "--smoke-test" or "--atlas-preview" or "--regional-preview" or "--pace-trial");
 
     static Sound()
     {

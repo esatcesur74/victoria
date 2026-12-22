@@ -58,6 +58,7 @@ vec3 agx(vec3 c){
            vec3(-.0990297440797205,-.0989611768448433,1.15107367264116))*c;
     return pow(max(c,1e-5),vec3(2.2));
 }
+#include "coast.gdshaderinc"
 void fragment(){
     vec2 uv=SCREEN_UV;
     vec3 raw=textureLod(scene,uv,0.).rgb;
@@ -74,17 +75,35 @@ void fragment(){
         shade+=w*smoothstep(.05,.7,a+b);
     }
     vec3 light=raw*exposure*mix(1.,1.32,twilight)*(1.-shade*.062);
-    // Haze gathers in the valleys and thins out towards the summits.
     vec4 seen=INV_PROJECTION_MATRIX*vec4(uv*2.-1.,textureLod(depth_map,uv,0.).r*2.-1.,1.);
-    float up=(INV_VIEW_MATRIX*vec4(seen.xyz/seen.w,1.)).y;
-    float beyond=max(0.,z-focus_distance*.90);
-    float air=1.-exp(-beyond*(.0042+.0085*exp(-max(0.,up-1.)*.16)));
-    light=mix(light,mix(haze*.95,vec3(.045,.06,.09),twilight),air*mix(.62,.88,overcast));
+    vec3 at=(INV_VIEW_MATRIX*vec4(seen.xyz/seen.w,1.)).xyz;
+    vec3 rim=mix(mix(haze*3.6,vec3(2.3,3.3,4.7),.8),vec3(.050,.068,.105),twilight);   // sky just above the horizon
+    if(z>900.){
+        // Sky: pale at the horizon, deeper above, with thin sheets of cloud.
+        vec3 ray=normalize(at-CAMERA_POSITION_WORLD);
+        float up=max(ray.y,0.);
+        vec3 zenith=mix(vec3(.42,1.15,3.2),vec3(.010,.016,.034),twilight);
+        light=mix(rim,zenith,1.-exp(-up*6.5));
+        vec2 q=ray.xz/(up+.13)*1.25+vec2(TIME*.004,0.);
+        float cover=smoothstep(.46-.22*overcast,.80-.25*overcast,fractal(q*1.4)+.22*fractal(q*5.3)-.10)*smoothstep(.0,.16,up);
+        vec3 cloud=mix(vec3(6.2,6.0,5.8)*mix(1.,.45,overcast),vec3(.075,.085,.11),twilight)*(.72+.25*fractal(q*3.1+4.));
+        light=mix(light,cloud,cover*.72);
+        light=mix(light,mix(vec3(2.1,2.3,2.5),vec3(.05,.06,.08),twilight),overcast*.7);
+    }
+    else{
+        // Haze gathers in the valleys and thins out towards the summits. Near haze is blue, the last
+        // kilometres dissolve into the horizon.
+        float ahead=max(0.,z-focus_distance*.92);
+        float air=1.-exp(-ahead*(.0021+.0030*exp(-max(0.,at.y-1.)*.09))-ahead*ahead*.0000062);
+        float last=smoothstep(180.,620.,ahead);
+        vec3 veil=mix(mix(haze*vec3(2.1,2.45,3.0),vec3(.045,.06,.09),twilight),rim,last);
+        light=mix(light,veil,air*mix(mix(.62,.88,overcast),1.,last));
+    }
     // Under cloud the colours sink and the distance closes in.
-    if(overcast>0.){
+    if(overcast>0.&&z<=900.){
         float level=dot(light,vec3(.25,.6,.15));
         light=mix(light,vec3(level)*vec3(.95,1.,1.07),overcast*.26);
-        light=mix(light,mix(haze*.80,vec3(.04,.05,.07),twilight),overcast*(1.-exp(-max(0.,z-6.)*.0042)));
+        light=mix(light,mix(haze*1.5,vec3(.04,.05,.07),twilight),overcast*(1.-exp(-max(0.,z-6.)*.0036)));
     }
     // Lantern bloom at night.
     if(twilight>0.){
@@ -98,7 +117,7 @@ void fragment(){
     }
     // The open sky reaches into every shadow: dark tones rise and cool, sunlit ones stay as they are.
     float deep=dot(light,vec3(.25,.6,.15));
-    light*=1.+vec3(.85,.98,1.14)*exp(-deep*7.5)*(1.-.8*twilight);
+    light*=1.+vec3(.92,.98,1.06)*exp(-deep*7.5)*(1.-.8*twilight);
     vec2 edge=uv-.5;
     light*=1.-.42*dot(edge,edge);
     // By moonlight the eye sees little colour, lamplight keeps its warmth.

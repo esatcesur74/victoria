@@ -13,7 +13,6 @@ internal sealed class CityMesh
     private readonly List<Vector2> uv = [], layers = [];
     private readonly List<Color> colors = [];
     private readonly List<int> indices = [];
-    private readonly Dictionary<(float,float),int> corners = [];
     private Transform3D frame = Transform3D.Identity;
     public Transform3D Frame { get=>frame; set=>frame=value; }
 
@@ -135,24 +134,73 @@ internal sealed class CityMesh
         }
     }
 
-    // The heights are continuous between cells, including the steep headlands.
-    public void TerrainCell(float x,float z,float step,Func<float,float,float>? sample=null)
+    // Square cells of any size on a shared lattice. Corners are measured once, in parallel, and joined between cells.
+    public void Ground(List<(float X,float Z,float Step)> cells,Func<float,float,float> sample)
     {
-        sample ??= Port.Height;
-        int Corner(float u,float v)
+        var known=new Dictionary<(int,int),int>(cells.Count);
+        var points=new List<Vector2>(cells.Count);
+        int first=positions.Count;
+        int Corner(float x,float z)
         {
-            // Neighbouring cells share their corners.
-            if(corners.TryGetValue((u,v),out int known))return known;
-            var point=new Vector3(u,sample(u,v),v);
-            float dx=sample(u-.25f,v)-sample(u+.25f,v);
-            float dz=sample(u,v-.25f)-sample(u,v+.25f);
-            var normal=new Vector3(dx,.5f,dz).Normalized();
-            Vertex(point,normal,new(u,v),Colors.White,Grass);
-            return corners[(u,v)]=positions.Count-1;
+            // Twelfths hold both the quarter and the third steps of the shore cells.
+            var key=((int)Round(x*12),(int)Round(z*12));
+            if(!known.TryGetValue(key,out int at)){known[key]=at=points.Count;points.Add(new(x,z));}
+            return first+at;
         }
-        int a=Corner(x,z+step),b=Corner(x+step,z+step),c=Corner(x+step,z),d=Corner(x,z);
-        indices.Add(a);indices.Add(c);indices.Add(b);
-        indices.Add(a);indices.Add(d);indices.Add(c);
+        indices.EnsureCapacity(indices.Count+6*cells.Count);
+        foreach(var (x,z,step) in cells)
+        {
+            int a=Corner(x,z+step),b=Corner(x+step,z+step),c=Corner(x+step,z),d=Corner(x,z);
+            indices.Add(a);indices.Add(c);indices.Add(b);
+            indices.Add(a);indices.Add(d);indices.Add(c);
+        }
+        var found=new (float Y,Vector3 Normal)[points.Count];
+        System.Threading.Tasks.Parallel.For(0,(points.Count+255)/256,block=>
+        {
+            for(int i=block*256;i<Math.Min(points.Count,block*256+256);i++)
+            {
+                float u=points[i].X,v=points[i].Y;
+                float dx=sample(u-.25f,v)-sample(u+.25f,v),dz=sample(u,v-.25f)-sample(u,v+.25f);
+                found[i]=(sample(u,v),new Vector3(dx,.5f,dz).Normalized());
+            }
+        });
+        for(int i=0;i<found.Length;i++)
+            Vertex(new(points[i].X,found[i].Y,points[i].Y),found[i].Normal,points[i],Colors.White,Grass);
+    }
+
+    // Regular grid with shared corners. Cells bordering a skipped one drop a short skirt.
+    public void Sheet(float[] level,int n,float step,float reach,Func<float,float,bool> skip)
+    {
+        int row=n+1;
+        var used=new int[row*row];
+        Array.Fill(used,-1);
+        int Corner(int i,int j)
+        {
+            int at=j*row+i;
+            if(used[at]>=0)return used[at];
+            float dx=level[j*row+Math.Max(0,i-1)]-level[j*row+Math.Min(n,i+1)],dz=level[Math.Max(0,j-1)*row+i]-level[Math.Min(n,j+1)*row+i];
+            var p=new Vector3(i*step-reach,level[at],j*step-reach);
+            Vertex(p,new Vector3(dx,2*step,dz).Normalized(),new(p.X,p.Z),Colors.White,Grass);
+            return used[at]=positions.Count-1;
+        }
+        bool Gone(int i,int j)=>i>=0&&j>=0&&i<n&&j<n&&skip(i*step-reach,j*step-reach);
+        void Skirt(int a,int b)
+        {
+            int c=positions.Count;
+            foreach(int k in new[]{a,b}){positions.Add(positions[k]+Vector3.Down*step);normals.Add(normals[k]);colors.Add(Colors.White);uv.Add(uv[k]);layers.Add(layers[k]);}
+            indices.Add(a);indices.Add(b);indices.Add(c+1);indices.Add(a);indices.Add(c+1);indices.Add(c);
+        }
+        for(int j=0;j<n;j++)for(int i=0;i<n;i++)
+        {
+            if(Gone(i,j))continue;
+            int a=Corner(i,j+1),b=Corner(i+1,j+1),c=Corner(i+1,j),d=Corner(i,j);
+            indices.Add(a);indices.Add(c);indices.Add(b);
+            indices.Add(a);indices.Add(d);indices.Add(c);
+            if(Gone(i-1,j))Skirt(d,a);
+            if(Gone(i+1,j))Skirt(b,c);
+            if(Gone(i,j-1))Skirt(c,d);
+            if(Gone(i,j+1))Skirt(a,b);
+        }
     }
 
     public void Box(float x,float y,float z,float width,float height,float depth,Color tint,int layer=0)
@@ -253,11 +301,13 @@ internal sealed class CityMesh
 
     public Part[] Tiles(float size)
     {
-        var tiles=new Dictionary<(int,int),List<int>>();
+        var tiles=new Dictionary<(float,int,int),List<int>>();
         for(int i=0;i<indices.Count;i+=3)
         {
             var middle=(positions[indices[i]]+positions[indices[i+1]]+positions[indices[i+2]])/3;
-            var key=((int)Floor(middle.X/size),(int)Floor(middle.Z/size));
+            // Large tiles for the far country, small ones where the houses stand.
+            float side=Max(Abs(middle.X),Abs(middle.Z))<96?size:size*5;
+            var key=(side,(int)Floor(middle.X/side),(int)Floor(middle.Z/side));
             if(!tiles.TryGetValue(key,out var tile))tiles[key]=tile=[];
             tile.Add(indices[i]);tile.Add(indices[i+1]);tile.Add(indices[i+2]);
         }

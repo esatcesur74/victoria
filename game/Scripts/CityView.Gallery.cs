@@ -11,7 +11,7 @@ public partial class CityView
         OwnWorld3D=true, Msaa3D=Viewport.Msaa.Msaa4X, RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled
     };
     private readonly SubViewportContainer panel = new() { Stretch=true, MouseFilter=MouseFilterEnum.Stop };
-    private readonly Camera3D regionalCamera = new() { Fov=35, Near=.2f, Far=350 };
+    private readonly Camera3D regionalCamera = new() { Fov=35, Near=.6f, Far=1100 };
     private readonly Label placeTitle = new();
     private readonly UI.Passage voyage = new();
     private readonly ShaderMaterial regionalAtmosphere = new();
@@ -21,6 +21,8 @@ public partial class CityView
     private CitySite viewed;
     private float range, bearing, elevation;
     private Vector3 pivot;
+    // A low camera looks above the roofs, which brings the hills and the sky into the frame.
+    private static float Raise(float angle,float most)=>most*(1-Mathf.SmoothStep(.30f,.75f,angle));
 
     private void InstallGallery()
     {
@@ -66,6 +68,7 @@ public partial class CityView
         strip.GrowHorizontal=GrowDirection.Both;
         strip.GrowVertical=GrowDirection.Begin;
         if(OS.GetCmdlineUserArgs().Contains("--regional-preview"))TestRegions();
+        if(OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--city-tour="))is string tour)Tour(tour["--city-tour=".Length..]);
     }
 
     /// The other city is built while the view is hidden by the colour of the sea.
@@ -130,7 +133,7 @@ public partial class CityView
         visitingBoats.AddRange(fleet);
         regionalMaterials=[ground,water,leaf];
         model.AddChild(regionalSun=(DirectionalLight3D)sun.Duplicate());
-        model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
+        model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(1500,1500)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         previewWorld.AddChild(model);
         frostFair=model.GetNodeOrNull<Node3D>("FrostFair");
@@ -140,8 +143,8 @@ public partial class CityView
         PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
-        range=id==CitySite.Amsterdam?113:105;
-        elevation=.65f;
+        range=id==CitySite.Amsterdam?116:110;
+        elevation=.33f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         PlaceCamera();
     }
@@ -159,8 +162,10 @@ public partial class CityView
 
     private void PlaceCamera()
     {
-        regionalCamera.Position=pivot+new Vector3(0,Mathf.Sin(elevation),Mathf.Cos(elevation)).Rotated(Vector3.Up,bearing)*range;
-        regionalCamera.LookAt(pivot);
+        var place=pivot+new Vector3(0,Mathf.Sin(elevation),Mathf.Cos(elevation)).Rotated(Vector3.Up,bearing)*range;
+        place.Y=Mathf.Max(place.Y,(visited?.GroundAt(place.X,place.Z)??0)+5);
+        regionalCamera.Position=place;
+        regionalCamera.LookAt(pivot+Vector3.Up*Raise(elevation,12));
         regionalAtmosphere.SetShaderParameter("focus_distance",range);
     }
 
@@ -173,7 +178,7 @@ public partial class CityView
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))
             {
                 bearing-=m.Relative.X*.005f*panel.Scale.X;
-                elevation=Mathf.Clamp(elevation+m.Relative.Y*.005f*panel.Scale.X,.49f,1.18f);
+                elevation=Mathf.Clamp(elevation+m.Relative.Y*.005f*panel.Scale.X,.17f,1.18f);
             }
             if((m.ButtonMask&(MouseButtonMask.Left|MouseButtonMask.Middle))!=0)
             {

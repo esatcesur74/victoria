@@ -142,26 +142,28 @@ internal sealed partial class Port
     }
 
     // The ground mask and the light maps, once every building and tree is in place. Safe away from the main thread.
-    private (Image Ground,Image Sky,Image Glow) Bake()
+    private (Image Ground,Image Sky,Image Glow,Image Relief) Bake()
     {
         foreach(var tree in planted)Stamp(mask,new(tree.X,tree.Z),tree.Height*tree.Kind.Spread*.95f,3);
         var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
         field.GenerateMipmaps();
         HangLanterns();
         Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
-        return(field,OpenSky(),LanternGlow());
+        return(field,OpenSky(),LanternGlow(),Terrain.Relief((x,z)=>Earth(x,z).Y));
     }
 
-    private static void Upload((Image Ground,Image Sky,Image Glow) baked,params ShaderMaterial?[] materials)
+    private static void Upload((Image Ground,Image Sky,Image Glow,Image Relief) baked,params ShaderMaterial?[] materials)
     {
-        using var field=baked.Ground;using var open=baked.Sky;using var lit=baked.Glow;
+        using var field=baked.Ground;using var open=baked.Sky;using var lit=baked.Glow;using var shape=baked.Relief;
         var layout=ImageTexture.CreateFromImage(field);
         var sky=ImageTexture.CreateFromImage(open);
         var glow=ImageTexture.CreateFromImage(lit);
+        var relief=ImageTexture.CreateFromImage(shape);
         foreach(var m in materials)
         {
             m?.SetShaderParameter("ground",layout);
             m?.SetShaderParameter("skylight",sky);
+            m?.SetShaderParameter("landform",relief);
             m?.SetShaderParameter("lanterns",glow);
             m?.SetShaderParameter("ground_span",(float)MaskSize/SamplesPerUnit);
             m?.SetShaderParameter("light_span",LightSpan);

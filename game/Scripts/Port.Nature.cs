@@ -46,18 +46,38 @@ internal sealed partial class Port
 
     private void FinishNature(Node parent,Material foliage,Material land,bool leads=true)
     {
-        Forest(cards,"Trees",true);
-        Forest(sward,"Meadow",false);
-        if(cards.Count>0&&foliage is ShaderMaterial leaves)parent.AddChild(new NearTrees(cards,leaves,leads));
+        // Distant woods skip the shadow pass, the haze hides the difference.
+        bool Distant((Transform3D Place,Color Look) c)=>Max(Abs(c.Place.Origin.X),Abs(c.Place.Origin.Z))>126;
+        Blocks(cards.Where(c=>!Distant(c)),"Trees",true,32);
+        Blocks(cards.Where(Distant),"Woods",false,96);
+        Blocks(sward,"Meadow",false,32);
+        if(foliage is ShaderMaterial leaves&&cards.Any(c=>!Distant(c)))parent.AddChild(new NearTrees(cards.Where(c=>!Distant(c)),leaves,leads));
+        // Plants stand in square blocks like the houses, so that only those in view are drawn.
+        void Blocks(IEnumerable<(Transform3D Place,Color Look)> plants,string name,bool shadows,float size)
+        {
+            foreach(var block in plants.GroupBy(c=>((int)Floor(c.Place.Origin.X/size),(int)Floor(c.Place.Origin.Z/size))))
+                Forest(block.ToList(),name+block.Key.Item1+"_"+block.Key.Item2,shadows);
+        }
         void Forest(List<(Transform3D Place,Color Look)> plants,string name,bool shadows)
         {
-            var card=new QuadMesh{Size=new(2,2)};
-            foreach(var (many,box) in Spread(plants.Select(p=>p.Place).ToList(),card,2*Parcel,true,6))
+            if(plants.Count==0)return;
+            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,
+                Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=plants.Count};
+            // One upload replaces two engine calls per plant.
+            var buffer=new float[plants.Count*16];
+            var reach=new Aabb(plants[0].Place.Origin,Vector3.Zero);
+            for(int i=0;i<plants.Count;i++)
             {
-                parent.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many.Stand,MaterialOverride=foliage,CustomAabb=box,
-                    CastShadow=shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off});
-                for(int i=0;i<many.From.Count;i++)many.Stand.SetInstanceCustomData(i,plants[many.From[i]].Look);
+                var (place,look)=plants[i];var b=place.Basis;var o=place.Origin;
+                ReadOnlySpan<float> row=[b.X.X,b.Y.X,b.Z.X,o.X,b.X.Y,b.Y.Y,b.Z.Y,o.Y,b.X.Z,b.Y.Z,b.Z.Z,o.Z,look.R,look.G,look.B,look.A];
+                row.CopyTo(buffer.AsSpan(i*16));
+                float tall=2.2f*Max(b.X.X,b.Y.Y);
+                reach=reach.Merge(new Aabb(o-new Vector3(tall,tall,tall),new Vector3(2*tall,2.5f*tall,2*tall)));
             }
+            many.Buffer=buffer;
+            parent.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many,MaterialOverride=foliage,
+                CastShadow=shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off,
+                CustomAabb=reach});
         }
         if(stones.All(s=>s.Count==0))return;
         // Stones smaller than a barrel make do with fewer faces.

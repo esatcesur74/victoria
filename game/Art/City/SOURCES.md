@@ -10,3 +10,4 @@ Taranmış yüzeyler, modeller ve gökyüzü [Poly Haven](https://polyhaven.com)
 - `sky.hdr`: kloofendal_48d_partly_cloudy_puresky.
 - `waves.png`: bu proje için üretildi.
 - `trees_near.glb`, `trees_sprays.webp`: aynı ağaçların kameraya yakın 3B halleri ve sekiz yaprak demeti. `trees.webp` ile aynı modellerden bu proje için Blender'da üretildi; satır başına bir model, köşe renginde yaprak tonunun karekökü ve gölge, UV2 içinde demet boyu ve dönüşü durur.
+- `Country/country_*.png`: beş şehrin çevresindeki aşınmış arazi. Bu proje için `tools/terrain/bake_country.py` ile Blender'da üretildi, dış kaynak veya ölçülmüş yükseklik verisi içermez.

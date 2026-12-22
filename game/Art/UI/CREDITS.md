@@ -15,10 +15,11 @@ licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/lic
 `Characters/*.png` are renders of 3D figures made for this project in Blender. Base human mesh, shape targets, eyes and
 skin photographs: MakeHuman system assets (CC0, http://www.makehumancommunity.org). Hair, clothing, headwear and
 textile patterns were made for the game; they are inspired by the period, not exact reconstructions.
+`Characters/Governor/` holds layers cut from the same renders by `tools/characters/governor_layers.py`.
 
 ## Maps
 - `Maps/sanjaks.jpg`: rendered from Natural Earth 10m data (public domain) and AWS Terrain Tiles elevation (Mapzen terrarium).
-- `Maps/old_world.jpg`: borders after aourednik/historical-basemaps `world_1600` (GPL-3.0 data) plus about 60 approximate polities added for the game. These are game assumptions, not exact history.
+- `Maps/world.jpg`, `Maps/world_realms.png`, `Maps/world_names.json`: painted by `tools/maps/bake_world.py` from `Relief.jpg` (Natural Earth II, public domain) and the earlier political sheet `tools/maps/political_1600.jpg`. That sheet follows aourednik/historical-basemaps `world_1600` (GPL-3.0 data) plus about 60 approximate polities added for the game. Sweden, Siberia, the Kamchatka peninsula and the Mughal provinces were adjusted by hand. These are game assumptions, not exact history. Trade lanes are representative.
 
 ## Fonts (SIL Open Font License 1.1)
 - Alegreya by Huerta Tipográfica (`Fonts/OFL-Alegreya.txt`).

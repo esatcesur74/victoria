@@ -60,7 +60,18 @@ internal sealed partial class Port
     }
 
     // Izmir: the castle hill over the town, knolls among the fields, a river valley and the mountain wall behind.
+    // The modelled ground around the town passes into the baked mountains beyond it.
+    private static float Beyond(float x,float z)=>Rise(76,122,Max(Abs(x),Abs(z)));
+    // Old limestone hills with rounded tops, unlike the sharp peaks of the Alps.
+    private static float Worn(float y)=>y<30?y:30+38*(1-Exp(-(y-30)/38));
     public static float Height(float x,float z)
+    {
+        var country=Country.Of(CitySite.Izmir);
+        if(z>150)return Max(-4,Worn(country.Height(x,z)));   // the opposite shore of the gulf
+        float y=Foreland(x,z),inland=Shore(x)-z,k=Beyond(x,z);
+        return k<=0||inland<0?y:Mathf.Lerp(y,Min(inland*.9f,1.4f+Worn(country.Height(x,z))),k);
+    }
+    private static float Foreland(float x,float z)
     {
         float inland=Shore(x)-z;
         if(inland<0)return Max(-4,inland*.55f);
@@ -78,7 +89,8 @@ internal sealed partial class Port
             float range=Rise(0,66,back);
             y+=range*(4+36*Crests(x,z,46))+Rise(0,24,back)*3.5f*Crests(x+90,z,15);
         }
-        y=Ledges(x,z,y,3.4f,.85f*open*Rise(3.5f,8,y));
+        // Broken ledges only, a full flight of steps would line the trees up in rows.
+        y=Ledges(x,z,y,3.4f,.75f*open*Rise(3.5f,8,y)*Rise(.52f,.72f,Folds(x-30,z,17,2)));
         float headland=Rise(26,44,Abs(x))*Rise(8,21,z);
         y+=headland*(1.8f+3.9f*Crests(x,z+40,24)+.8f*Sin(x*.37f));
         // The river keeps a gentle fall through a valley of its own.
@@ -88,7 +100,22 @@ internal sealed partial class Port
         return Max(.02f,Min(inland*beach,y));
     }
 
+    private Country Terrain=>Country.Of(site);
     private float RegionalHeight(float x,float z)
+    {
+        float y=Outskirts(x,z),k=Beyond(x,z);
+        if(k<=0)return y;
+        float inland=Inland(x,z),far=Terrain.Height(x,z);
+        if(inland<.12f)return y;
+        return Mathf.Lerp(y,site switch
+        {
+            CitySite.Venice=>Max(.4f+y*(1-Rise(150,215,-z)),far),
+            CitySite.Amsterdam=>.34f+Min(far,inland*.35f),
+            _=>Min(1.05f+far,inland*.55f)
+        },k);
+    }
+    public float GroundAt(float x,float z)=>Earth(x,z).Y;
+    private float Outskirts(float x,float z)
     {
         float inland=Inland(x,z);
         switch(site)

@@ -12,7 +12,7 @@ public partial class Main
     private CanvasLayer? front;
     private bool resumeAfterSettings, played, loading;
 
-    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview");
+    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
 
     private void StartFrontEnd()
     {
@@ -134,6 +134,10 @@ public partial class Main
             await Shot("2-settings");
             ShowCharacter();
             await Shot("3-character");
+            foreach (var (look, dye) in new[] { (9, 1), (3, 2), (6, 5) }) { front!.GetChildren().OfType<CharacterScreen>().First().Preview(look, dye); await Shot("3-character-" + look); }
+            front!.GetChildren().OfType<CharacterScreen>().First().Approach();
+            await Shot("3-character-near");
+            front!.GetChildren().OfType<CharacterScreen>().First().Preview(0, 0);
             var loading = new LoadingScreen { Year = state.Year, Duration = 1e6f };
             Swap(loading);
             await Shot("4-loading", 4);
@@ -151,6 +155,7 @@ public partial class Main
             await Shot("5-hud", 10);
             Open("budget");
             await Shot("6-drawer");
+            foreach (var page in Pages.Where(p => p.Key != "budget")) { Open(page.Key); await Shot("6-drawer-" + page.Key); }
             Open(null);
             state.PendingEvent = "celali_migration";
             ShowCrisis();
@@ -165,6 +170,10 @@ public partial class Main
             await Shot("8-map");
             map.ShowWorld(true);
             await Shot("9-world");
+            map._GuiInput(new InputEventMouseMotion { Position = new(700, 300) });
+            await Shot("9-world-realm");
+            for (var i = 0; i < 4; i++) map._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true, Position = new(420, 260) });
+            await Shot("9-world-near");
             GetTree().Quit();
         }
         catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }

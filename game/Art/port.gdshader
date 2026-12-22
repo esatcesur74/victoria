@@ -17,6 +17,9 @@ uniform vec3 cliff : source_color=vec3(.485,.480,.450);
 uniform float dryness=.45;
 uniform float paved=.5;
 uniform float shore_rise=1.;   // how far above the water sand and damp ground reach
+uniform sampler2D landform : filter_linear_mipmap_anisotropic, repeat_disable; // slope x, slope z, running water, sediment
+uniform float country_span=720.;
+uniform float strata=0.;       // visible beds in the rock
 uniform float twilight : hint_range(0,1);
 varying vec3 world;
 varying vec3 facing;
@@ -62,7 +65,16 @@ void fragment(){
     if(layer==1){
         vec2 p=world.xz;
         vec4 mask=texture(ground,p/ground_span+.5)*step(max(abs(p.x),abs(p.y)),ground_span*.498);
-        float slope=1.-facing.y;
+        // Beyond the town the eroded relief carries more detail than the mesh.
+        vec2 span=abs(p);
+        float outside=smoothstep(34.,62.,max(span.x,span.y));
+        vec4 lay=texture(landform,p/country_span+.5);
+        vec2 lean=lay.xy*2.-1.;
+        vec3 relief_n=normalize(vec3(lean.x,sqrt(max(.02,1.-dot(lean,lean))),lean.y));
+        vec3 face=normalize(mix(normalize(facing),relief_n,outside));
+        n=normalize((VIEW_MATRIX*vec4(face,0.)).xyz);
+        float baked=smoothstep(80.,122.,max(span.x,span.y)),gully=lay.z*baked,scree=lay.w*baked;
+        float slope=1.-face.y;
         float broad=fractal(p*.055+11.);
         float patchy=fractal(p*.31);
         vec2 turned=mat2(vec2(.81,-.59),vec2(.59,.81))*p;
@@ -88,15 +100,30 @@ void fragment(){
         uv=p*.19;bumpy=.8;
         float woods=smoothstep(.16,.50,mask.a+(fine-.5)*.34);
         col=mix(col,pigment(vec3(.33,.31,.20))*surface(14.,p*.17)*mix(vec3(1.),vec3(.72,1.,.62),patchy),woods*.88);
+        // Gullies stay green, gravel fans lie below the cliffs.
+        col=mix(col,pigment(meadow)*vec3(.62,.78,.60)*blades*(.8+.4*patchy),smoothstep(.42,.80,gully)*(1.-dryness*.55)*.75);
+        float fan=smoothstep(.34,.70,scree+.35*(patchy-.5))*smoothstep(.05,.16,slope)*(.35+.65*dryness);
+        col=mix(col,mix(pigment(cliff),pigment(soil),.5)*surface(8.,p*.13)*(.86+.3*broad),fan*.8);
+        float grit=fractal(p*.9+world.y*.6);
         float rock=smoothstep(.20,.31,slope+.24*(patchy-.5)+.14*(fine-.5)+smoothstep(11.,30.,world.y)*.09);
         if(rock>.01){
-            vec2 side=abs(facing.x)>abs(facing.z)?world.zy:world.xy;
-            vec3 stone=pigment(cliff)*mix(surface(9.,side*.17),surface(9.,p*.12),smoothstep(.5,.9,facing.y));
-            // Bedding planes, dark clefts and lichen.
-            float bed=fractal(vec2(world.y*1.5+broad*3.,p.x*.05+p.y*.05));
-            stone*=(.50+.80*bed)*(.72+.56*fine)*mix(vec3(1.),vec3(.86,.94,.70),smoothstep(.5,.75,patchy)*.7);
+            // Three projections blended by the direction of the face, at two scales against tiling.
+            vec3 w=pow(abs(face),vec3(4.));w/=w.x+w.y+w.z;
+            vec3 close_=surface(9.,world.zy*.17)*w.x+surface(9.,p*.17)*w.y+surface(9.,world.xy*.17)*w.z;
+            vec3 wide=surface(9.,world.zy*.037)*w.x+surface(9.,p*.037)*w.y+surface(9.,world.xy*.037)*w.z;
+            vec3 stone=pigment(cliff)*mix(close_,wide,.45)*(.66+.56*fine)*(.74+.52*broad);
+            float bed=world.y*.30+dot(p,vec2(.031,-.018))+3.4*fractal(p*.021)+.55*fractal(p*.17+world.y*.21);
+            float layers=.55*coastal_noise(vec2(bed*1.9,p.x*.013))+.30*coastal_noise(vec2(bed*5.3,p.y*.03))+.15*grit;
+            stone*=mix(1.,.62+.76*smoothstep(.22,.78,layers),strata*(.45+.55*broad));
+            stone=mix(stone,stone*vec3(.74,.82,.62),smoothstep(.45,.75,fractal(p*.19+3.))*(1.-dryness)*.7);
+            stone*=1.-.34*gully;
             col=mix(col,stone,rock);
-            b=mix(b,bump(9.,side*.17),rock);
+            vec2 side=w.x>w.z?world.zy:world.xy;
+            // A wide pass of the same scan breaks up the faces that are too far away for the fine one.
+            vec4 rough_face=bump(9.,side*.031);
+            n=perturb(n,VERTEX,side*.031,vec2(.5-rough_face.x,rough_face.y-.5)*2.6*rock);
+            col*=mix(1.,.62+.45*rough_face.a,rock*.8);
+            b=mix(b,bump(9.,side*.17),rock);bumpy=mix(bumpy,1.35,rock);
         }
         float beach=1.-smoothstep(.22,.56,world.y/shore_rise+.6*(patchy-.5)+.3*(fine-.5));
         col=mix(col,pigment(soil)*vec3(1.16,1.18,1.2)*surface(13.,p*.16),beach);
