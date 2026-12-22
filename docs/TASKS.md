@@ -189,7 +189,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-28 | Bitti | Amsterdam verisi | INT-26, ECO-38 ve POL-53 ile amsterdam_1600 başlangıcını kur. İlk karar ve takası doğrula. | 8134e361501f | Amsterdam poliçe takası venture komutu, ECO-38 AmsterdamClearing ile kapanır. |
 | INT-29 | Bitti | İsfahan verisi | INT-26, ECO-39 ve POL-54 ile isfahan_1600 başlangıcını kur. Deniz limanı gerektirmeden kervanı doğrula. | a7702b3c2c8c | İsfahan kara kervanları eklendi; ipek işi ECO-39 IsfahanSilk ile, deniz limanı olmadan. |
 | INT-30 | Bitti | Surat verisi | INT-26, ECO-40 ve POL-55 ile surat_1600 başlangıcını kur. İlk karar ve avansı doğrula. | 54dcad51f418 | Surat dokuma avansı venture komutu, ECO-40 SuratContract ile kapanır. |
-| INT-31 | Açık | Oturum ve şehir görünümü | INT-23 ve INT-27–30 sonrası seçilen şehir ile görünümü eşleştir. Önizleme ve geri dönüşte etkin kampanyanın değişmediğini sına. | — | — |
+| INT-31 | Bitti | Oturum ve şehir görünümü | INT-23 ve INT-27–30 sonrası seçilen şehir ile görünümü eşleştir. Önizleme ve geri dönüşte etkin kampanyanın değişmediğini sına. | 12b3ca7b0099 | Kayıt şehri yüklemeden okunur; HUD amblemi ve zümre satırı şehre göre. |
 | INT-32 | Açık | Servetten siyasi nüfuza | ECO-48 ve POL-59 sonrası hane kimliğiyle alacak ve temsil gücünü bağla. İki nesil boyunca borç kapanınca geçici nüfuz düşsün. | — | — |
 | INT-33 | Açık | Panik ve söylenti | ECO-44 ve POL-68 sonrası tek haberin çekim talebine etkisini ve resmî açıklamayı ölç. Kayıt yükleyince panik yeniden başlamasın. | — | — |
 | INT-34 | Açık | Savaş borcu ve taviz | ECO-45 ve POL-67 sonrası merkez talebini tek borç kimliğiyle işle. Yenileme, barış ve temerrütte çift tahsilat veya ceza oluşmasın. | — | — |
