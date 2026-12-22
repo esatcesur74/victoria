@@ -223,3 +223,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim.Tests/PioneerTests.cs src/Sim/Economy/Technique.cs src/Sim/Economy/CityEconomy.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PioneerTests" geçti. 200 araç ve 100 eğitim maliyeti, 13 haftalık %10 girdi tasarrufu.
 - Sırada ECO-30.
+
+## ECO-30 · Rakip şehirlerde yerel bütçe üretim ve ithalat kararları
+
+- src/Sim/Economy/LocalPlan.cs src/Sim.Tests/LocalPlanTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~LocalPlanTests" geçti. Yerel bütçe ve stokla 13 haftalık karar, yalnız yetkili satış. Kopya ve tekrar testi geçti.
+- Sırada ECO-31.

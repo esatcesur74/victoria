@@ -58,8 +58,27 @@ public sealed class CityNetwork
         Orders.Add(c.Target, new() { ToIzmir = c.Choice == "buy", Limit = (long)c.Value, Until = s.Week + 13 });
     }
 
+    // Opt in by scenario. Trade still needs an explicit sell mandate from the player.
+    public HashSet<string> Rivals { get; set; } = [];
+    public int LastReview { get; set; } = -1;
+
+    private void ReviewRivals(SimState s)
+    {
+        if (Rivals.Count == 0 || s.Week % 13 != 0 || LastReview == s.Week || s.GameOver) return;
+        LastReview = s.Week;
+        foreach (var id in Rivals.Order(StringComparer.Ordinal))
+        {
+            if (!s.Cities.TryGetValue(id, out var city)) continue;
+            var plan = LocalPlan.Decide(city);
+            if (s.Features.Politics && city.PolicyUntil <= s.Week && city.Policy != plan.Policy)
+                city.SetPolicy(s, plan.Policy);
+            if (plan.Expand && city.ExpansionBlocker(s) == null) city.Expand(s);
+        }
+    }
+
     public void Supply(SimState s)
     {
+        ReviewRivals(s);
         if (Orders.Count == 0) return;
         foreach (var (id, order) in Orders.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToArray())
         {
@@ -68,6 +87,8 @@ public sealed class CityNetwork
                 order.LastWeek = s.Week;
                 var buyer = order.ToIzmir ? s.Treasury : s.Cities[id].Treasury;
                 var budget = Math.Min(order.Limit - order.Spent, Math.Max(0, buyer - 500));
+                if (!order.ToIzmir && Rivals.Contains(id))
+                    budget = Math.Min(budget, LocalPlan.Decide(s.Cities[id]).ImportBudget);
                 var offer = Quote(s, id, order.ToIzmir, budget);
                 if (offer != null)
                 {
