@@ -349,3 +349,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/Contraband.cs src/Sim.Tests/ContrabandTests.cs src/Sim/Trade/TradeSystem.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~ContrabandTests" geçti. İsteğe bağlı rota. Tam yakalama ve geçişte aracı, ceza ve belgeli sevkiyat kontrol edildi.
 - Sırada ECO-51.
+
+## ECO-51 · Kartel çözülmesi ve yeni girişin piyasa payını ölç
+
+- src/Sim/Trade/CartelMarket.cs src/Sim.Tests/CartelMarketTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~CartelMarketTests" geçti. 100 birim piyasada toplam marj kartelde 600, ayrılmada 420, rakip girişinde 200.
+- Sırada ECO-52.
