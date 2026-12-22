@@ -167,11 +167,24 @@ internal sealed partial class Port
         }
     }
     private Vector3 Earth(float x,float z)=>site==CitySite.Izmir?Ground(x,z):new(x,RegionalHeight(x,z),z);
+    private readonly record struct Deck(Vector2 Centre,float Yaw,float W,float D,float Top);
+    private readonly List<Deck> decks=[];   // Moles and stages that people walk on.
+    private bool OnDeck(float x,float z,out float top)
+    {
+        top=0;
+        foreach(var d in decks)
+        {
+            float u=x-d.Centre.X,v=z-d.Centre.Y,c=Cos(d.Yaw),s=Sin(d.Yaw);
+            if(Abs(u*c-v*s)<=d.W/2&&Abs(u*s+v*c)<=d.D/2)top=Max(top,d.Top);
+        }
+        return top>0;
+    }
     // Where people and goods stand: the earth, or the paved top of Izmir's quay wall, which lies above it.
     private Vector3 Surface(float x,float z)
     {
         var at=Earth(x,z);
         if(site==CitySite.Izmir&&x is >-9 and <24.5f&&z-Shore(x) is >-1.32f and <.09f)at.Y=Max(at.Y,.67f);
+        if(OnDeck(x,z,out float deck))at.Y=Max(at.Y,deck);
         return at;
     }
 

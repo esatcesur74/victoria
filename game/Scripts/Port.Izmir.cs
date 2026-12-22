@@ -508,7 +508,7 @@ internal sealed partial class Port
         Claim(18,-2.6f,-.22f,7.0f,8.6f);Claim(-3.6f,-.6f,-.09f,5.9f,3.5f);Claim(7,4.5f,-.045f,7.9f,4.9f);
         Claim(-3.9f,5.0f,.02f,8.7f,4.7f);Claim(19.6f,5.7f,.03f,7.5f,3.3f);
         foreach(var (x,z,w,d) in new[]{(15.3f,9.7f,3.2f,3.5f),(18.9f,9.6f,3.3f,3.6f),(22.5f,9.4f,3.0f,3.3f)})Claim(x,z,.04f,w+.15f,d+.15f);
-        for(int i=0;i<40;i++){float t=Tau*i/40;for(float k=.1f;k<1;k+=.09f){}}
+        IzmirHarbour();
 
         Street(.62f,new(-117,-4),new(-91,-7),new(-66,-11),new(-54,-8),new(-43,-4),new(-34,-3),new(-22,-6),new(-14,-5),new(-11,1),new(1,1.55f),new(13.4f,1.9f),new(27,4),new(41,2),new(55,-4),new(72,-6),new(95,-21),new(116,-26));
         Street(.50f,new(-105,27),new(-72,20),new(-58,11),new(-50,7),new(-41,7),new(-29,5),new(-21,5.65f),new(-16,2.6f),new(-13.4f,2.3f),new(-11,1));
@@ -538,17 +538,24 @@ internal sealed partial class Port
 
         // Houses along the principal streets, thinning towards the open country.
         var town=new Fabric(Style.Aegean,new(1.35f,2.25f),new(1.35f,1.95f),new(.02f,.30f));
-        float Core(Vector2 p)=>Mathf.Clamp(1.03f-Mathf.SmoothStep(.55f,1.05f,new Vector2((p.X-4)/36,(p.Y+4)/17).Length()),0,1);
-        foreach(var (line,half) in streets.ToArray())Frontage(line,half,town,Core);
+        float Core(Vector2 p)=>Mathf.Clamp(1.03f-Mathf.SmoothStep(.55f,1.05f,new Vector2((p.X-3)/41,(p.Y+5)/20).Length()),0,1);
+        // The road from the quay to the castle and the promenade are lined with plane trees; houses stand back behind them.
+        var avenue=streets[5].Line;var shore=streets[^1].Line;
+        Allee(avenue,.55f,2.1f,true,true,Core);Allee(shore,.62f,2.6f,true,false,Core);
+        foreach(var (line,half) in streets.ToArray())Frontage(line,line==avenue?half+.62f:half,town,Core);
         // Old quarters: the bazaar back streets, the Frankish shore, the slope below the castle and the western suburb.
         Quarter(new(1,-5.8f),new(12.5f,5.2f),.03f,3.7f,6.5f,town);
         Quarter(new(24.5f,-14.6f),new(12.5f,6.4f),-.16f,3.6f,6,town);
         Quarter(new(27.5f,1),new(7.5f,9),-.12f,3.8f,6.5f,town,.95f);
         Quarter(new(-23.5f,1.2f),new(8.5f,7.6f),-.17f,3.8f,7,town,.90f);
-        Quarter(new(4,-15.4f),new(14,4.6f),.02f,3.8f,7,town,.85f);
-        Quarter(new(-17,-14.5f),new(7,3.8f),.05f,3.8f,7,town,.65f);
-        Quarter(new(-38,3.4f),new(6.5f,5.5f),.15f,4.2f,8,town,.65f);
-        Quarter(new(40,2.5f),new(6,6.5f),.1f,4.2f,8,town,.6f);
+        Quarter(new(4,-15.4f),new(14,4.6f),.02f,3.8f,7,town);
+        Quarter(new(-17,-14.5f),new(8.5f,5.2f),.05f,3.7f,7,town,.92f);
+        Quarter(new(-38,3.4f),new(9.5f,6.5f),.15f,3.9f,7.5f,town,.85f);
+        Quarter(new(40,2.5f),new(8.5f,8.5f),.1f,3.9f,7.5f,town,.85f);
+        Quarter(new(12.5f,-22),new(10,4.6f),-.10f,3.7f,6.5f,town,.9f);
+        Quarter(new(-28.5f,-8.5f),new(7.5f,5),-.10f,3.8f,7,town,.8f);
+        Quarter(new(41,-10),new(7.5f,5.5f),-.20f,3.8f,7,town,.8f);
+        Quarter(new(-5,-22.5f),new(9,4.2f),.05f,3.8f,7,town,.7f);
 
         void Garden(float x,float z)
         {

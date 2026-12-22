@@ -10,7 +10,7 @@ internal sealed partial class Port
     private const float LightSpan=144;
     private static readonly float[] Reach=[.22f,.45f,.8f,1.3f,2.1f,3.4f,5.4f];
 
-    private ImageTexture OpenSky()
+    private (ImageTexture Sky,ImageTexture Works) OpenSky()
     {
         const int n=LightSize;
         const float cell=LightSpan/n;
@@ -22,6 +22,7 @@ internal sealed partial class Port
                 top[z*n+x]=floor[z*n+x]=Max(0,Surface((x+.5f)*cell-LightSpan/2,(z+.5f)*cell-LightSpan/2).Y);
         });
         mesh.Raster(top,n,LightSpan);
+        var works=Shoals(top,n,cell);
         foreach(var tree in planted)
         {
             float r=tree.Height*tree.Kind.Spread*.62f;
@@ -72,6 +73,37 @@ internal sealed partial class Port
             }
         });
         using var image=Image.CreateFromData(n,n,false,Image.Format.Rgba8,open);
+        return (ImageTexture.CreateFromImage(image),works);
+    }
+
+    // How far every point of the water lies from the nearest wall, pile or deck that stands in it.
+    private ImageTexture Shoals(float[] top,int n,float cell)
+    {
+        var far=new float[n*n];
+        bool izmir=site==CitySite.Izmir;
+        System.Threading.Tasks.Parallel.For(0,n,z=>
+        {
+            for(int x=0;x<n;x++)
+            {
+                float px=(x+.5f)*cell-LightSpan/2,pz=(z+.5f)*cell-LightSpan/2;
+                bool wet=izmir?pz>Shore(px)-.1f:Inland(px,pz)<.1f;
+                far[z*n+x]=wet&&top[z*n+x]>.12f?0:99;
+            }
+        });
+        float side=cell,slant=cell*1.4142f;
+        for(int z=1;z<n;z++)for(int x=1;x<n-1;x++)
+        {
+            int at=z*n+x;
+            far[at]=Min(far[at],Min(Min(far[at-1],far[at-n])+side,Min(far[at-n-1],far[at-n+1])+slant));
+        }
+        for(int z=n-2;z>=0;z--)for(int x=n-2;x>0;x--)
+        {
+            int at=z*n+x;
+            far[at]=Min(far[at],Min(Min(far[at+1],far[at+n])+side,Min(far[at+n+1],far[at+n-1])+slant));
+        }
+        var bytes=new byte[n*n];
+        for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)(255*Min(1,far[i]/6));
+        using var image=Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
         return ImageTexture.CreateFromImage(image);
     }
 
@@ -152,7 +184,7 @@ internal sealed partial class Port
         var layout=ImageTexture.CreateFromImage(field);
         HangLanterns();
         Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
-        var sky=OpenSky();
+        var (sky,works)=OpenSky();
         var relief=Terrain.Relief((x,z)=>Earth(x,z).Y);
         var glow=LanternGlow();
         foreach(var m in materials)
@@ -160,6 +192,7 @@ internal sealed partial class Port
             m?.SetShaderParameter("ground",layout);
             m?.SetShaderParameter("skylight",sky);
             m?.SetShaderParameter("landform",relief);
+            if(m!=null&&m.Shader.ResourcePath.EndsWith("gulf.gdshader",StringComparison.Ordinal))m.SetShaderParameter("works",works);
             m?.SetShaderParameter("lanterns",glow);
             m?.SetShaderParameter("ground_span",(float)MaskSize/SamplesPerUnit);
             m?.SetShaderParameter("light_span",LightSpan);

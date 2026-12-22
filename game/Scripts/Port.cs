@@ -168,7 +168,7 @@ internal sealed partial class Port
         Izmir();
         Wilderness();
         Land();
-        foreach(float x in new[]{-16f,-4f,4f,12f,20f})Wharf(x,R(5,9));
+        foreach(float x in new[]{-16f,-1.4f,16.2f,26f})Wharf(x,R(4.5f,7));
         FinishGround(material,water,foliage);
         FinishNature(parent,foliage,material);
         FinishLife(parent,72,new(4,4,8),new(34,5,16));
