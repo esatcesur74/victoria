@@ -96,6 +96,7 @@ public sealed partial class CityNetwork
 
     public void Supply(SimState s)
     {
+        if (Rivals.Count > 0) SendPrices(s);
         ReviewRivals(s);
         if (Orders.Count == 0) return;
         foreach (var (id, order) in Orders.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToArray())
@@ -106,7 +107,7 @@ public sealed partial class CityNetwork
                 var buyer = order.ToIzmir ? s.Treasury : s.Cities[id].Treasury;
                 var budget = Math.Min(order.Limit - order.Spent, Math.Max(0, buyer - 500));
                 if (!order.ToIzmir && Rivals.Contains(id))
-                    budget = Math.Min(budget, LocalPlan.Decide(s.Cities[id]).ImportBudget);
+                    budget = Math.Min(budget, RivalBudget(id,s.Cities[id],s.Week));
                 var offer = Quote(s, id, order.ToIzmir, Math.Min(budget, Remaining(s)));
                 if (offer != null)
                 {

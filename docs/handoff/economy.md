@@ -355,3 +355,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/CartelMarket.cs src/Sim.Tests/CartelMarketTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~CartelMarketTests" geçti. 100 birim piyasada toplam marj kartelde 600, ayrılmada 420, rakip girişinde 200.
 - Sırada ECO-52.
+
+## ECO-52 · Rakiplerin siparişlerini ulaşan fiyat haberleriyle sınırla
+
+- src/Sim/Trade/MarketLetter.cs src/Sim.Tests/MarketLetterTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~MarketLetterTests|FullyQualifiedName~LocalPlanTests" geçti. Rakipler yalnız teslim edilmiş haberle bütçe seçer. Güncel gizli fiyat, haber yaşı ve kayıt dönüşü sınandı.
+- Sırada ECO-53.
