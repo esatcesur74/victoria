@@ -77,6 +77,14 @@ public static class Motion
         item.CreateTween().TweenProperty(item, "self_modulate", Colors.White, .32).SetEase(Godot.Tween.EaseType.Out);
     }
 
+    /// New figures on a page that stays open: a short dip of the light.
+    public static void Turnover(CanvasItem page)
+    {
+        if (!On || !page.IsInsideTree()) return;
+        page.Modulate = new(1, 1, 1, .45f);
+        page.CreateTween().TweenProperty(page, "modulate", Colors.White, .26).SetEase(Godot.Tween.EaseType.Out);
+    }
+
     /// A panel arrives with a short glide and a fade; it leaves with a fade alone.
     public static void Show(Control panel, Vector2 home, Vector2 from)
     {
@@ -160,4 +168,3 @@ public static class Motion
             Tween(c).TweenProperty(c, name, end, .7).SetTrans(Godot.Tween.TransitionType.Cubic).SetEase(Godot.Tween.EaseType.Out);
     }
 }
-

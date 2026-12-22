@@ -54,3 +54,7 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - RTX 4060 Ti, 1600×960, aynı anda üç sahne çizilirken: kare 5,3 ile 8,3 ms, şehir açılışı 2,7 ile 5,1 sn. Venedik açılışı 18,8 saniyeden 3,1 saniyeye indi.
 - `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
 - Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.
+
+## Tıklama geçişleri ve ses
+- `UI/Touch.cs`: basılan düğmede yayılan ışık, şehirde halka, katman ve gece değişiminde eriyen görüntü. `Main.Answer` her karar türüne ses verir ve açık sayfayı tazeler. N tuşu gece ile gündüzü değiştirir.
+- Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Sıradaki iş: Venedik, Amsterdam ve Surat limanlarına taş yapılar, İzmir'de ışık ve zemin ince ayarı.

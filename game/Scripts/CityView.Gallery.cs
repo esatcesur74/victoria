@@ -83,9 +83,9 @@ public partial class CityView
     public Sound.Scene Listen()
     {
         if(gallery.Visible)
-            return new(false,false,night,Mathf.Clamp((135-range)/85,0,1),viewed==CitySite.Isfahan?.12f:.9f,Mathf.Clamp(1.15f-pivot.Length()/45,.2f,1),viewed!.ToString()!.ToLowerInvariant());
+            return new(false,false,night,Mathf.Clamp((135-range)/85,0,1),viewed==CitySite.Isfahan?.12f:.9f,Mathf.Clamp(1.15f-pivot.Length()/45,.2f,1),viewed!.ToString()!.ToLowerInvariant(),weather.Rain);
         // The gulf lies to the south of the quay, at about z=12; the houses stand around the origin.
-        return new(false,false,night,Mathf.Clamp((160-distance)/105,0,1),Mathf.Clamp(1-(8-focus.Z)/42,.05f,1),Mathf.Clamp(1.2f-new Vector2(focus.X,focus.Z).Length()/48,.1f,1));
+        return new(false,false,night,Mathf.Clamp((160-distance)/105,0,1),Mathf.Clamp(1-(8-focus.Z)/42,.05f,1),Mathf.Clamp(1.2f-new Vector2(focus.X,focus.Z).Length()/48,.1f,1),"",weather.Rain);
     }
 
     private void ShowRegion(CitySite id)
