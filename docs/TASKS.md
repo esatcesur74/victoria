@@ -231,7 +231,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | QA-05 | Açık | Tam kampanya | En az 20 bağımsız tamamlanmış insan kaydında 10–35 saat oranını ve 18–22 saat medyan hedefini ölç. Terk ve azilleri ayrıca say. | — | — |
 | QA-06 | Açık | Yayın kararı | Kritik hataları, açık denge risklerini, kayıt geçiş sonuçlarını ve sürüm kapsamını tek raporda değerlendir. | — | — |
 | QA-07 | Açık | Birleşik mali regresyon | INT-19 sonrası POL-44 koşularını aynı tohumlarla yinele. Azil, hazine ve çift ceza farklarını önceki raporlarla karşılaştır. | — | — |
-| QA-08 | Açık | Vali kayıt matrisi | INT-25 sonrası eski İzmir, yeni vali, ölüm öncesi ve halef sonrası kayıtları aç. Yaş, yetki ve kararları karşılaştır. | — | — |
+| QA-08 | Dalda | Vali kayıt matrisi | INT-25 sonrası eski İzmir, yeni vali, ölüm öncesi ve halef sonrası kayıtları aç. Yaş, yetki ve kararları karşılaştır. | b0cdf476a139 | 0065fda QaMatrixTests: eski kayıt, yeni vali, ölüm öncesi/sonrası, halef; yaş, yetki, kararlar aynı |
 | QA-09 | Açık | Avrupa kabulü | INT-27–28 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-20 için kanıt ekle. | — | — |
 | QA-10 | Açık | Asya kabulü | INT-29–30 sonrası iki şehirde 1600–1700 koşusu, yerel karar ve ara kayıt dönüşünü ayrı raporla. INT-21 için kanıt ekle. | — | — |
 | QA-11 | Dalda | Şehirler arası yalıtım | INT-31 sonrası beş başlangıcı sırayla aç. Önceki şehrin borç, olay, hedef ve seçimlerinin taşınmadığını doğrula. | df79fc744bbb | 0065fda QaMatrixTests: 5 başlangıç tek başına ve yoğun İzmir sonrası bayt bayt aynı; docs/qa/QA-08-11.md |
