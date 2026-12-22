@@ -4,8 +4,10 @@ blender --background --factory-startup --python tools/terrain/bake_country.py --
 
 The PNG covers 720 x 720 world units around the city at 1024 x 1024 pixels.
 R, G: height as 16 bits (0 = -12, 65535 = +116 units). B: running water. A: loose sediment.
-Everything is generated here from noise and simulated rainfall; no survey data is used.
+Everything is generated here from noise, a balance of uplift and river erosion (Izmir, Isfahan, Venice) and
+simulated rainfall; no survey data is used.
 """
+import heapq
 import struct
 import sys
 import zlib
@@ -140,6 +142,103 @@ def slump(h, cell, limit, rounds):
     return h
 
 
+def drain(h, sink):
+    """Order of the cells from the outlets upwards, and the neighbour each one drains to. Hollows spill over their lowest rim."""
+    n = h.shape[0]
+    level = np.pad(h, 1, constant_values=np.inf).ravel().tolist()
+    m = n + 2
+    done = np.pad(sink, 1, constant_values=True).ravel()
+    near = [(-1, 1.), (1, 1.), (-m, 1.), (m, 1.), (-m - 1, 1.4142), (-m + 1, 1.4142), (m - 1, 1.4142), (m + 1, 1.4142)]
+    sinks = np.flatnonzero(np.pad(sink, 1).ravel()).tolist()
+    done = bytearray(done.astype(np.uint8).tobytes())
+    heap = [(level[k], k) for k in sinks]
+    heapq.heapify(heap)
+    into, order, run = list(range(m * m)), [], [1.] * (m * m)
+    pop, push = heapq.heappop, heapq.heappush
+    while heap:
+        at, k = pop(heap)
+        order.append(k)
+        for d, far in near:
+            q = k + d
+            if not done[q]:
+                done[q] = 1
+                into[q] = k
+                run[q] = far
+                push(heap, (level[q] if level[q] > at else at + 1e-4, q))
+    # Off the hollows water takes the steepest way down.
+    grid = np.array(level).reshape(m, m)
+    best = np.zeros((m, m))
+    pick = np.array(into).reshape(m, m)
+    length = np.array(run).reshape(m, m)
+    rank = np.zeros(m * m, int)
+    rank[order] = np.arange(len(order))
+    rank = rank.reshape(m, m)
+    here = np.arange(m * m).reshape(m, m)
+    inner = np.pad(np.ones((n, n), bool) & ~sink, 1)
+    for d, far in near:
+        other = np.roll(grid, -d) if abs(d) == 1 else np.roll(grid.ravel(), -d).reshape(m, m)
+        other = np.where(np.isfinite(other), other, 1e9)
+        fall = (np.where(np.isfinite(grid), grid, 0) - other) / far
+        take = inner & (fall > best) & (np.roll(rank.ravel(), -d).reshape(m, m) < rank)
+        best = np.where(take, fall, best)
+        pick = np.where(take, here + d, pick)
+        length = np.where(take, far, length)
+    return order, pick.ravel(), length.ravel()
+
+
+def uplift(h, rise, sink, cell, rounds, cut, creep):
+    """Mountains as rivers leave them: the ground rises while every stream cuts down in step with the land it drains.
+
+    The balance of the two gives branching valleys, spurs that fall away from one crest and passes between the summits."""
+    n = h.shape[0]
+    m = n + 2
+    for _ in range(rounds):
+        order, into, run = drain(h, sink)
+        area = np.pad(np.ones((n, n)) * cell * cell, 1).ravel().tolist()
+        to = into.tolist()
+        for k in reversed(order):
+            if to[k] != k:
+                area[to[k]] += area[k]
+        area = np.array(area)
+        k_cut = (cut * area ** .45 / (run * cell)).tolist()
+        level = np.pad(h + rise, 1).ravel().tolist()
+        for k in order:
+            q = to[k]
+            if q != k and level[k] > level[q]:
+                level[k] = (level[k] + k_cut[k] * level[q]) / (1 + k_cut[k])
+        new = np.array(level).reshape(m, m)[1:-1, 1:-1]
+        h = np.where(sink, h, new * (1 - creep) + blur(new) * creep)
+    return h, area.reshape(m, m)[1:-1, 1:-1]
+
+
+def ranges(h, plain, city):
+    """Carves the mountains of a first relief out of its own uplift and keeps the plain as it is."""
+    tall = {'Izmir': 50, 'Isfahan': 47, 'Venice': 47}[city]
+    start = resize(plain, 256)
+    wish = np.maximum(resize(blur(h - plain), 256), 0)
+    # Soft and hard rock in broad bodies keep the valleys from all being alike.
+    grid = (np.arange(256) + .5) * SPAN / 256 - SPAN / 2
+    x, z = np.meshgrid(grid, grid)
+    rise = wish ** .8 * (1 + .55 * fbm(x, z, 64, 77, 3))
+    rise = rise / rise.max()
+    sink = wish < 1.0
+    low, _ = uplift(start + wish * .15 + .4 * fbm(x, z, 14, 78, 4), rise * 1.5, sink, SPAN / 256, 90, .16, .16)
+    mid_sink = resize(sink.astype(float), 512) > .5
+    grid = (np.arange(512) + .5) * SPAN / 512 - SPAN / 2
+    x, z = np.meshgrid(grid, grid)
+    mid = resize(low, 512) + resize(rise, 512) * 3 * fbm(x, z, 9, 79, 3)
+    mid, area = uplift(mid, resize(rise, 512) * 1.5, mid_sink, SPAN / 512, 16, .16, .22)
+    above = np.maximum(mid - resize(plain, 512), 0)
+    above = above * tall / np.percentile(above, 99.8)
+    above = np.where(above > tall, tall + (above - tall) * .5, above)
+    big = resize(above, SIZE)
+    grid = (np.arange(SIZE) + .5) * SPAN / SIZE - SPAN / 2
+    x, z = np.meshgrid(grid, grid)
+    # Broken rock on the heights.
+    big = big + step(10, 45, big) * (3.4 * ridged(x, z, 19, 80, 5) - 1.6)
+    return plain + big, np.log1p(resize(area, SIZE) / 40)
+
+
 # Coast and river lines repeat the formulas of Port.cs and Port.Regions.cs.
 def izmir_shore(x):
     x = np.clip(x, -96, 96)
@@ -216,16 +315,23 @@ def bake(city):
     x, z = np.meshgrid(grid, grid)
     h, limit = country(city, x, z)
     first = h
+    trunk = None
+    if city in ('Izmir', 'Isfahan', 'Venice'):
+        # Heights under a few units stay with the formulas above, everything higher is carved anew.
+        plain = np.minimum(h, 3.5 + .06 * (h - 3.5))
+        plain = np.where(h < 3.5, h, plain)
+        h, trunk = ranges(h, plain, city)
     # Broad valleys at low resolution, gullies at full resolution.
-    low = resize(h, 256)
-    carved, _, _ = erode(low, cell, 26000, 50, rng, .2)
-    h = h + resize(carved - low, SIZE)
+    if trunk is None:
+        low = resize(h, 256)
+        carved, _, _ = erode(low, cell, 26000, 50, rng, .2)
+        h = h + resize(carved - low, SIZE)
     mid = resize(h, 512)
-    carved, flow, silt = erode(mid, SPAN / 512, 110000, 48, rng, .26)
+    carved, flow, silt = erode(mid, SPAN / 512, 110000 if trunk is None else 50000, 48, rng, .26 if trunk is None else .10)
     h = h + resize(carved - mid, SIZE)
     flow, silt = resize(flow, SIZE), resize(silt, SIZE)
-    h, fine, fresh = erode(h, SPAN / SIZE, 330000, 34, rng, .3)
-    h = slump(h, SPAN / SIZE, limit, 10)
+    h, fine, fresh = erode(h, SPAN / SIZE, 330000 if trunk is None else 200000, 34, rng, .3 if trunk is None else .14)
+    h = slump(h, SPAN / SIZE, limit if trunk is None else .82, 10 if trunk is None else 30)
     h = h * .8 + blur(h) * .2
     flow = np.log1p(flow * .5 + fine)
     silt = np.sqrt(silt * .5 + fresh)

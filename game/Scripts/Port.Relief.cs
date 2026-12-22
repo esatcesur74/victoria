@@ -42,7 +42,9 @@ internal sealed partial class Port
             sum+=r*gain*weight;all+=gain;weight=Mathf.Clamp(r*1.7f,0,1);gain*=.5f;
             (x,z)=(1.58f*x+1.23f*z+5.3f,1.58f*z-1.23f*x+19.1f);
         }
-        return sum/all;
+        float crest=sum/all;
+        // Where several creases meet the sum would shoot up into a needle.
+        return crest<.46f?crest:.46f+.30f*(1-Exp(-(crest-.46f)/.30f));
     }
     private static float Rise(float from,float to,float at)=>Mathf.SmoothStep(from,to,at);
     // Hard beds stand out as walls with grassy ledges between them.
@@ -130,7 +132,7 @@ internal sealed partial class Port
                 float y=.10f+Min(inland*.22f,.10f+.9f*Rise(3,9,inland)*Folds(x,z,8,2));
                 float back=-z-84;
                 if(back>0)y+=Rise(0,14,inland)*((Folds(x,z,20)-.35f)*4*Rise(0,24,back)+Rise(10,64,back)*(3+34*Crests(x,z,44)));
-                return Max(.1f,Ledges(x,z,y,4,.8f*Rise(4,9,y)));
+                return Max(.1f,Ledges(x,z,y,4,.6f*Rise(4,9,y)));
             }
             case CitySite.Amsterdam:
             {
@@ -151,8 +153,8 @@ internal sealed partial class Port
                 float y=1.05f+.12f*Sin(.13f*x)*Cos(.16f*z)+(Folds(x,z,19)-.5f)*(.5f+4.6f*wild*front);
                 y+=wild*(Knoll(x,z,-58,-28,16,9)+Knoll(x,z,57,-14,13,8)+Knoll(x,z,14,-52,14,7)+Knoll(x,z,-72,18,12,5));
                 float back=Max(edge-56-26*Rise(10,50,z),-z-48);
-                if(back>0)y+=Rise(0,58,back)*front*(3+40*Crests(x,z,40))+Rise(0,16,back)*front*3.4f*Crests(x,z+70,12);
-                y=Ledges(x,z,y,3.8f,.8f*wild*Rise(3.5f,8,y));
+                if(back>0)y+=Rise(0,58,back)*front*(3+33*Crests(x,z,40))+Rise(0,16,back)*front*3.4f*Crests(x,z+70,12);
+                y=Ledges(x,z,y,3.8f,.6f*wild*Rise(3.5f,8,y));
                 return Max(-3,Min(Max(.55f,y),inland*(.42f+.35f*Folds(x,z,6,2))));
             }
             default:
