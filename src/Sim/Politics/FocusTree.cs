@@ -204,7 +204,7 @@ public sealed class FocusTree
         var f = Get(id);
         if (Blocker(s, f) is { } reason) throw new InvalidOperationException(reason);
         s.Treasury -= s.Governor.Price(f.Cost);
-        var weeks = s.Governor.AgendaWeeks(f.Weeks);
+        var weeks = s.Offices.Weeks(s.Governor.AgendaWeeks(f.Weeks));
         Active = f.Id; StartWeek = s.Week; DoneWeek = s.Week + weeks;
         s.Notify($"Vali Gündemi: {f.Title} başladı ({weeks} hafta).");
     }

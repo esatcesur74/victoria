@@ -69,6 +69,7 @@ public sealed class Governor
             Opinion: AllEstates.ToDictionary(e => e, _ => 1)),
         new("savas_gazisi", "Savaş gazisi", "earned", 0, "Girit Savaşı'nda donanma bedelini en az 5 kez hazineden ödedi: yeniçeri +4, itibar +3.",
             Opinion: O(("yeniceri", 4)), Reputation: 3),
+        new("zeki", "Zeki", "earned", 0, "Çocukken zekâsıyla öne çıktı: gündem odakları %10 daha kısa sürer.", AgendaTime: .9),
         new("arabulucu", "Arabulucu", "earned", 0, "Esnaf ile tüccarı en az 5 kez uzlaştırdı: loncalar +2, tüccar +2.",
             Opinion: O(("loncalar", 2), ("tuccarlar", 2))),
     ];
@@ -125,6 +126,14 @@ public sealed class Governor
             case "heir":
                 if (Generation == 0) return "Halef yalnız vali öldüğünde seçilir.";
                 if (id == "atama") return null;
+                if (!id.StartsWith("ogul")) return "Halef oğul ya da İstanbul ataması olabilir.";
+                // POL-59: with a recorded family the heir is one of the dead governor's grown sons.
+                if (s.Household.Head != 0)
+                {
+                    var sons = s.Household.Sons(s, s.Household.Head).ToList();
+                    if (sons.Count == 0) return "Ölen valinin yetişkin oğlu yok.";
+                    return id == "ogul" || sons.Any(x => id == $"ogul:{x.Id}") ? null : "Bu oğul halef olamaz.";
+                }
                 if (id != "ogul") return "Halef oğul ya da İstanbul ataması olabilir.";
                 return ParentAge >= HeirMinParentAge ? null : $"Ölen valinin yetişkin oğlu yok (en az {HeirMinParentAge} yaşında ölmeli).";
             case "name":
@@ -148,7 +157,15 @@ public sealed class Governor
             case "name": Name = id.Trim(); break;
             case "faith": Faith = id; break;
             case "heir":
-                Succession = id;
+                Succession = id == "atama" ? "atama" : "ogul";
+                Heir = 0;
+                if (Succession == "ogul" && s.Household.Head != 0)
+                {
+                    var son = id == "ogul" ? s.Household.Sons(s, s.Household.Head).First() : s.Household.Get(int.Parse(id[5..]))!;
+                    Heir = son.Id;
+                    Name = son.Name;
+                    if (son.Education != "") Background = son.Education;
+                }
                 while (PointsLeft < 0) Picks.RemoveAt(Picks.Count - 1);
                 break;
             case "confirm":
@@ -158,6 +175,7 @@ public sealed class Governor
     }
 
     public int ParentAge { get; set; }
+    public int Heir { get; set; }   // POL-59: the son chosen from the family record, 0 if none
 
     private void Lock(SimState s)
     {
@@ -169,11 +187,14 @@ public sealed class Governor
         if (Succession == "pending") Succession = "atama";
         Age = Succession switch
         {
+            "ogul" when s.Household.Get(Heir) is { } son => son.Age(s.Year),
             "ogul" => Math.Max(MinAge, ParentAge - HeirGap),
             "atama" => AppointedAge,
             _ => StartAge.GetValueOrDefault(Background, 35),
         };
         WarPaidAtStart = s.War.Paid;
+        if (Generation > 0) s.Household.Succeeded(s, Succession == "ogul" && Heir != 0);
+        s.Household.TakeOffice(s, this, Succession == "ogul" ? Heir : 0);
         if (Succession == "ogul") s.Reputation = Math.Clamp(s.Reputation + HeirReputation, 0, 100);
         foreach (var t in Active) Gain(s, t);
         Renew(s);
@@ -182,15 +203,17 @@ public sealed class Governor
 
     // A dead governor leaves the office open for SetupWeeks; the player builds the successor
     // with the same commands. If nobody does, Istanbul appoints one at random.
-    private void Die(SimState s)
+    // POL-59: illness in the family record can end the governor too (cause in the notice).
+    public void Die(SimState s, string cause = "")
     {
         Line.Add($"{Name} ({1600 + (s.Week + 1) / 52 - Age}–{1600 + (s.Week + 1) / 52})");
-        s.Notify($"{Name} {Age} yaşında öldü. Halef için {SetupWeeks} hafta var: oğlu ya da İstanbul'un ataması.");
+        s.Household.Bury(s);
+        s.Notify($"{Name} {Age} yaşında {(cause == "" ? "" : cause + " ")}öldü. Halef için {SetupWeeks} hafta var: oğlu ya da İstanbul'un ataması.");
         s.Reputation = Math.Clamp(s.Reputation + DeathReputation, 0, 100);
         ParentAge = Age;
         Generation++;
         Locked = false; Succession = "pending"; SetupUntil = s.Week + 1 + SetupWeeks;
-        Name = ""; Background = ""; Picks = []; Gained = []; Mediations = 0; Exposed = false;
+        Name = ""; Background = ""; Picks = []; Gained = []; Mediations = 0; Exposed = false; Heir = 0;
         s.Modifiers.RemoveAll(m => m.Id.StartsWith("governor:"));
         TermEnd.Succession(s, SetupUntil);
     }
@@ -263,6 +286,8 @@ public sealed class Governor
             return;
         }
         Renew(s);
+        s.Household.Weekly(s);
+        if (!Locked) return;
         if (s.Week + 1 - LastYearlyWeek >= 52)
         {
             LastYearlyWeek = s.Week + 1;
@@ -270,6 +295,8 @@ public sealed class Governor
             if (drift != 0) s.Reputation = Math.Clamp(s.Reputation + drift, 0, 100);
             Age++;
             if (Fate.NextDouble() < DeathChance(Age)) { Die(s); return; }
+            s.Household.Yearly(s);
+            if (!Locked) return;
             // Only a hidden heretic draws from the shared random stream, so other runs are unchanged.
             if (Belief?.Faith is string f && Religion.Status(s, f) == Religion.Heretic && !Exposed && s.Random.NextDouble() < Religion.ExposureRisk)
             {

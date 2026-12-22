@@ -21,12 +21,161 @@ public static class Prompts
         // A governor died: choose the successor, then the office opens again.
         var g = s.Governor;
         // The son then gets the governor screen (background and traits); an appointee is set at once.
+        // POL-59: with a family record each grown son is his own option.
         if (g.Enabled && g.Generation > 0 && !g.Locked && g.Succession == "pending" && s.Week < g.SetupUntil)
-            list.Add(new("governor:heir", "Valinin halefi", "Vali öldü. Oğlu mu geçsin, yoksa İstanbul mu atasın?", g.SetupUntil,
-            [
-                One("Oğlu geçsin", new("governor", "heir", Choice: "ogul"), g.Blocker(s, "heir", "ogul")),
-                One("İstanbul atasın", new("governor", "heir", Choice: "atama"), g.Blocker(s, "heir", "atama")),
-            ]));
+        {
+            var sons = s.Household.Head != 0 ? s.Household.Sons(s, s.Household.Head).ToList() : [];
+            PromptOption[] options = sons.Count > 0
+                ? [.. sons.Select(x => One($"Oğlu {x.Name} ({x.Age(s.Year)})", new("governor", "heir", Choice: $"ogul:{x.Id}"), g.Blocker(s, "heir", $"ogul:{x.Id}"))),
+                   One("İstanbul atasın", new("governor", "heir", Choice: "atama"), g.Blocker(s, "heir", "atama"))]
+                : [One("Oğlu geçsin", new("governor", "heir", Choice: "ogul"), g.Blocker(s, "heir", "ogul")),
+                   One("İstanbul atasın", new("governor", "heir", Choice: "atama"), g.Blocker(s, "heir", "atama"))];
+            list.Add(new("governor:heir", "Valinin halefi", "Vali öldü. Oğullarından biri mi geçsin, yoksa İstanbul mu atasın?", g.SetupUntil, options));
+        }
+
+        // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.
+        var h = s.Household;
+        if (s.Interests.Pending(s))
+        {
+            var it = s.Interests;
+            list.Add(new($"declare:{it.PendingYear}", "Mal bildirimi", $"Aile kesesi: {s.Household.Purse} akçe. Müfettiş bildirimi gelecek teftişte karşılaştırır.", it.Deadline,
+                [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
+                 One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
+        }
+        if (s.Bribes.Pending is { } bribe)
+        {
+            var b = s.Bribes;
+            var who = Bribery.Name(s, bribe.Estate);
+            list.Add(new($"bribe:{bribe.Id}", "Gizli teklif", $"{who} {bribe.Amount} akçe teklif ediyor; karşılığında {Bribery.FavourText(bribe.Favour)} istiyorlar.", bribe.Deadline,
+                [One($"Kabul et (+{bribe.Amount} aile kesesi, hazine −{b.Cost(bribe)}, {who} +{Bribery.Favour}; ortaya çıkabilir)", new("bribe", Choice: "accept"), b.Blocker(s, "accept")),
+                 One($"Sessizce reddet ({who} −{Bribery.Snub})", new("bribe", Choice: "refuse"), b.Blocker(s, "refuse")),
+                 One($"İstanbul'a bildir (itibar +{Bribery.ReportReputation}, {who} −{Bribery.Enmity})", new("bribe", Choice: "report"), b.Blocker(s, "report")),
+                 .. Interests.Tied(s, bribe.Estate) ? [One("Karardan çekil (kadı reddeder; çıkar çatışması kaydı olmaz)", new("recuse", Choice: "bribe"), s.Interests.RecuseBlocker(s, "bribe"))] : Array.Empty<PromptOption>()]));
+        }
+        if (s.Plots.Active is { Discovered: true, InvestigationEnds: 0 } plot && s.Week < plot.AnswerBy)
+        {
+            var pl = s.Plots;
+            list.Add(new($"plot:{plot.Id}", "Komplo ihbarı", $"{Plot.Names(s, plot)} sana karşı İstanbul'a şikâyet hazırlıyor (ilerleme %{plot.Progress * 100:0}, başarı şansı %{pl.AttemptChance(s, plot) * 100:0}).", plot.AnswerBy,
+                [One($"Soruştur ({Plot.InvestigationCost} akçe, {Plot.InvestigationWeeks} hafta, %{pl.InvestigationChance(s) * 100:0})", new("plot", Choice: "investigate"), pl.Blocker(s, "investigate")),
+                 One($"Affet (itibar −{Plot.PardonReputation}, elebaşı +{Plot.Gratitude})", new("plot", Choice: "pardon"), pl.Blocker(s, "pardon"))]));
+        }
+        if (s.Meddling.Inbound is { Spotted: true } md && s.Week < md.AnswerBy)
+        {
+            var me = s.Meddling;
+            var power = me.Of(s, md.Power);
+            var who = Bribery.Name(s, md.Estate);
+            list.Add(new($"meddle:{md.Id}", "Yabancı parası", $"{power.Name}, yerel bir aracıyla {who} zümresine para dağıtıyor. Zümre sana karşı cüretleniyor.", md.AnswerBy,
+                [One($"Aracıyı sürgün et ({who} −{Meddling.ExpelOpinion}" + (power.Partner != "" ? $", {power.Name} duruşu −{Meddling.ExpelStanding})" : ")"), new("meddle", Choice: "expel"), me.Blocker(s, "expel")),
+                 One($"Payını al (+{Meddling.Cut} aile kesesi; rüşvet kaydı olur)", new("meddle", Choice: "cut"), me.Blocker(s, "cut")),
+                 One($"Merkeze bildir (itibar +{Meddling.ReportReputation})", new("meddle", Choice: "report"), me.Blocker(s, "report"))]));
+        }
+        if (s.Communities.Pending is { } req)
+        {
+            var cm = s.Communities;
+            var com = cm.Get(s, req.Community);
+            string Label(string answer, string title)
+            {
+                var (op, fee) = Communities.Outcome(s, com, req.Kind, answer);
+                var parts = op.Select(x => $"{Bribery.Name(s, x.Key)} {x.Value:+0;−0}").ToList();
+                if (fee > 0) parts.Add($"+{fee} akçe harç");
+                return parts.Count == 0 ? title : $"{title} ({string.Join(", ", parts)})";
+            }
+            list.Add(new($"community:{req.Id}", "Cemaat dilekçesi", $"{com.Name} {Communities.KindText(req.Kind)} istiyor.", req.Deadline,
+                [One(Label("grant", "Kabul et"), new("community", Choice: "grant"), cm.Blocker(s, "grant")),
+                 One(Label("limited", "Sınırlı izin"), new("community", Choice: "limited"), cm.Blocker(s, "limited")),
+                 One(Label("refuse", "Reddet"), new("community", Choice: "refuse"), cm.Blocker(s, "refuse"))]));
+        }
+        if (s.Accession.Pending(s).ToList() is { Count: > 0 } grants)
+        {
+            var ac = s.Accession;
+            list.Add(new($"accession:{ac.Accessions}", $"Cülus: {ac.Ruler}", $"Yeni hükümdar tahta çıktı. Yenilenmeyen imtiyazlar süre sonunda düşer.", ac.ReviewUntil,
+                [.. grants.Select(g => One($"{g.Label} yenile ({g.Fee} akçe)", new("accession", Choice: g.Key), ac.Blocker(s, g.Key)))]));
+        }
+        if (s.Autonomy.Pending(s.Week))
+        {
+            var au = s.Autonomy;
+            var d = au.Open!;
+            var who = Bribery.Name(s, d.Estate);
+            string Label(string answer, string title)
+            {
+                var (wage, op, rep) = au.Terms(d, answer);
+                var parts = new List<string>();
+                if (wage > 0) parts.Add($"2 yıl haftada {wage} akçe");
+                if (op > 0) parts.Add($"{who} +{op}");
+                if (answer == "refuse") parts.Add($"{who} −{Autonomy.RefuseOpinion}");
+                if (rep != 0) parts.Add($"itibar {rep}");
+                if (answer == "refuse" && d.Level == 3) parts.Add($"bastırma {Autonomy.Suppression} akçe");
+                return $"{title} ({string.Join(", ", parts)})";
+            }
+            list.Add(new($"autonomy:{d.Id}:{d.Level}", $"Özerklik: {Autonomy.LevelText(d.Level)}", $"{who} {Autonomy.KindText(d.Kind)} istiyor.", d.Deadline,
+                [One(Label("concede", "Taviz ver"), new("autonomy", Choice: "concede"), au.Blocker(s, "concede")),
+                 One(Label("bargain", "Pazarlık et"), new("autonomy", Choice: "bargain"), au.Blocker(s, "bargain")),
+                 One(Label("refuse", "Reddet"), new("autonomy", Choice: "refuse"), au.Blocker(s, "refuse")),
+                 .. Interests.Tied(s, d.Estate) ? [One("Karardan çekil (kadı pazarlık eder; çıkar çatışması kaydı olmaz)", new("recuse", Choice: "autonomy"), s.Interests.RecuseBlocker(s, "autonomy"))] : Array.Empty<PromptOption>()]));
+        }
+        foreach (var ban in s.Embargo.Bans.Where(b => s.Embargo.Offered(s, b)))
+            list.Add(new($"embargo:{ban.Route}:{ban.OfferUntil}", "Ambargo uzlaşması", $"{ban.Route} tarafı ambargonun kalkması için {Embargo.Indemnity} akçe tazminat öneriyor.", ban.OfferUntil,
+                [One($"Kabul et (+{Embargo.Indemnity} akçe, duruş +{Embargo.LiftStanding}, ambargo kalkar)", new("embargo", ban.Route, Choice: "accept"), s.Embargo.Blocker(s, ban.Route, "accept")),
+                 One("Reddet (ambargo sürer)", new("embargo", ban.Route, Choice: "reject"), s.Embargo.Blocker(s, ban.Route, "reject"))]));
+        if (s.WarFinance.Pending(s))
+        {
+            var wf = s.WarFinance;
+            string Label(string way, string title)
+            {
+                var (op, now, rep) = wf.Outcome(s, way);
+                var parts = op.Select(x => $"{Bribery.Name(s, x.Key)} {x.Value:+0;−0}").ToList();
+                if (now != 0) parts.Add($"hazine {now:+0;−0}");
+                if (way == "loan") parts.Add($"bir yıl {WarFinance.Cost * WarFinance.LoanRate:0} akçe geri ödeme");
+                if (rep != 0) parts.Add($"itibar {rep:+0;−0}");
+                return $"{title} ({string.Join(", ", parts)})";
+            }
+            list.Add(new($"war_finance:{wf.PendingYear}", "Harp masrafı", $"Şehrin bu yılki savaş masrafı {WarFinance.Cost} akçe.", wf.Deadline,
+                [One(Label("treasury", "Hazineden öde"), new("war_finance", Choice: "treasury"), wf.Blocker(s, "treasury")),
+                 One(Label("imdad", "İmdad topla"), new("war_finance", Choice: "imdad"), wf.Blocker(s, "imdad")),
+                 One(Label("loan", "Tüccarlardan borç al"), new("war_finance", Choice: "loan"), wf.Blocker(s, "loan")),
+                 One(Label("exempt", "Muafiyet sat"), new("war_finance", Choice: "exempt"), wf.Blocker(s, "exempt"))]));
+        }
+        foreach (var rumour in s.Rumours.Live.Where(r => s.Week < r.Until))
+        {
+            var story = Rumours.Get(rumour.Id);
+            list.Add(new($"rumour:{rumour.Id}:{rumour.Started}", "Söylenti", $"{story.Text} ({story.Source}; {rumour.Until - s.Week} hafta içinde unutulur)", rumour.Until,
+                [One($"Yalanla ({Rumours.DenyCost} akçe; yanlışsa itibar +{Rumours.DenyReputation}, doğruysa −{Rumours.BackfireReputation})", new("rumour", Choice: rumour.Id), s.Rumours.Blocker(s, rumour.Id))]));
+        }
+        if (h.Active)
+        {
+            if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)
+                list.Add(new($"family:suitors:{daughter.Id}:{bid.Deadline}", $"{daughter.Name} için görücüler",
+                    $"{daughter.Name} ({daughter.Age(s.Year)}) için {bid.Suitors.Count} aile görücü gönderdi. Kabul edilen aile bağ kurar ve hediye verir, diğerleri küser.", bid.Deadline,
+                    [.. bid.Suitors.Select(x => One($"{x.Name} ({x.Age}) · {s.Defs.Estates[x.Estate].Name} · {x.Gift} akçe" +
+                        (x.Traits.Count > 0 ? " · " + string.Join(", ", x.Traits.Select(id => Household.Trait(id).Title)) : ""),
+                        new("family", "accept", Choice: x.Estate), h.Blocker(s, "accept", x.Estate))),
+                     One("Hepsini geri çevir", new("family", "decline"), h.Blocker(s, "decline", ""))]));
+            foreach (var son in h.Bachelors(s))
+            {
+                var families = s.Estates.OrderByDescending(e => e.Value.Satisfaction).ThenBy(e => e.Key, StringComparer.Ordinal).Take(3).Select(e => e.Key);
+                list.Add(new($"family:bride:{son.Id}", $"{son.Name} için gelin", $"{son.Name} ({son.Age(s.Year)}) evlenecek yaşta. Bir aileye dünürcü gönder; kabul şansı itibara, hediyeye, yaşa ve özelliklere bağlı.",
+                    s.Week + 52, [.. families.SelectMany(e => Household.Offers.Skip(1).Select(gift =>
+                        One($"{s.Defs.Estates[e].Name} · {gift} akçe hediye · %{h.Acceptance(s, son, e, gift) * 100:0}", new("family", "propose", gift, $"{son.Id}:{e}"), h.Blocker(s, "propose", $"{son.Id}:{e}", gift))))]));
+            }
+            foreach (var ill in h.Illnesses)
+            {
+                var sick = h.Get(ill.Person)!;
+                var child = sick.Age(s.Year) < Household.AdultAge;
+                list.Add(new($"family:ill:{sick.Id}:{ill.Deadline}", $"{sick.Name} hasta", $"{sick.Name} ({sick.Age(s.Year)}) {ill.Name} hastalığına yakalandı. Daha iyi tedavi iyileşme şansını artırır.", ill.Deadline,
+                    [.. Household.Treatments.Select((x, i) => One($"{x.Label} ({x.Cost} akçe) · %{(child ? x.Child : x.Adult) * 100:0}", new("family", "treat", Choice: $"{sick.Id}:{i}"), h.Blocker(s, "treat", $"{sick.Id}:{i}")))]));
+            }
+            foreach (var grow in h.Growing)
+            {
+                var kid = h.Get(grow.Person)!;
+                var e = Household.Events.First(x => x.Id == grow.Event);
+                list.Add(new($"family:grow:{kid.Id}:{grow.Event}:{grow.Deadline}", $"{kid.Name} büyüyor", string.Format(e.Text, kid.Name), grow.Deadline,
+                    [One(e.A + (e.TraitA != "" ? $" → {Household.Trait(e.TraitA).Title}" : ""), new("family", "raise", Choice: $"{kid.Id}:A"), h.Blocker(s, "raise", $"{kid.Id}:A")),
+                     One(e.B + (e.TraitB != "" ? $" → {Household.Trait(e.TraitB).Title}" : ""), new("family", "raise", Choice: $"{kid.Id}:B"), h.Blocker(s, "raise", $"{kid.Id}:B"))]));
+            }
+            foreach (var boy in h.Children(h.Head).Where(x => x.Sex == "m" && x.Alive && x.Education == "" && x.Age(s.Year) >= 12))
+                list.Add(new($"family:education:{boy.Id}", $"{boy.Name} için eğitim", "Oğlun ileride vali olursa kökeni bu eğitimden gelir.",
+                    s.Week + 52, [.. Governor.Backgrounds.Select(b => One(b.Title, new("family", "educate", Choice: $"{boy.Id}:{b.Id}"), h.Blocker(s, "educate", $"{boy.Id}:{b.Id}")))]));
+        }
 
         if (s.War.Pending is { } w)
         {

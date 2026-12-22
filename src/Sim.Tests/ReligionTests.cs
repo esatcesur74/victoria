@@ -87,6 +87,7 @@ public class ReligionTests
         Assert.Equal(state, sunni.Random.State);
 
         var s = Made("alevi");
+        s.Household = new();   // keep this governor alive for the whole search (family illness can end him)
         Assert.Equal(6 - 1, s.Governor.Opinion(s, "ulema"));
         Assert.Equal(4, s.Governor.Opinion(s, "yeniceri"));
         for (var i = 0; i < 52 * 300 && !s.Governor.Exposed; i++) { s.Reputation = 50; s.Governor.Age = 0; s.Governor.Step(s); s.Week++; }

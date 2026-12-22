@@ -13,6 +13,17 @@ public sealed class GovernanceSystem : ISimSystem
         s.Relief.Review(s);
         s.Petitions.Step(s);
         s.Favors.Step(s);
+        s.Bribes.Step(s);
+        s.Meddling.Step(s);
+        s.Communities.Step(s);
+        s.Accession.Step(s);
+        s.Autonomy.Step(s);
+        s.Embargo.Step(s);
+        s.WarFinance.Step(s);
+        s.Rumours.Step(s);
+        s.Offices.Step(s);
+        s.Interests.Step(s);
+        s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);
         s.Venice.Step(s);
@@ -66,7 +77,7 @@ public sealed class GovernanceSystem : ISimSystem
         }
     }
 
-    private static void Dismiss(SimState s,string reason)
+    internal static void Dismiss(SimState s,string reason)
     {s.GameOver=true;s.Dismissed=true;s.Paused=true;s.EndReason=reason;TermEnd.Close(s);s.FinalScore=Legacy.Apply(s,Score(s));}
 
     public static ScoreCard Score(SimState s)

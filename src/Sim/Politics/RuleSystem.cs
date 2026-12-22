@@ -29,6 +29,9 @@ public sealed class RuleSystem : ISimSystem
             s.InspectionProbationUntil = s.Week + 26;
             s.InspectionRisk*=.25;
             s.Favors.Expose(s);
+            s.Interests.Review(s);
+            s.Bribes.Expose(s);
+            s.Offices.Inspect(s);
             s.Flags.Add("inspection_report");s.Notify("Müfettiş raporu: gevşek uygulamalar itibarınızı düşürdü.");
         }
         if(s.Enforcement.GetValueOrDefault("lonca_izni")=="strict") s.Flags.Add("guild_protection");

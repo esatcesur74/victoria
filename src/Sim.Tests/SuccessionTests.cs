@@ -44,6 +44,8 @@ public class SuccessionTests
     {
         var s = Made("enderun", "comert", "gozupek");
         s.Governor.Age = 70;
+        var h = s.Household;
+        h.People.Add(new() { Id = h.NextId++, Name = "Osman", Sex = "m", Born = s.Year - 40, Father = h.Head, Traits = ["saglam"] });
         UntilDeath(s);
         var g = s.Governor;
         Assert.False(g.Locked);
@@ -61,7 +63,8 @@ public class SuccessionTests
         var rep = s.Reputation;
         CommandHandler.Execute(s, new("governor", "confirm", Choice: ""));
         Assert.True(g.Locked);
-        Assert.Equal(Math.Max(Governor.MinAge, g.ParentAge - Governor.HeirGap), g.Age);
+        // POL-59: the heir is a recorded son and keeps his own age.
+        Assert.Equal(s.Household.Get(g.Heir)!.Age(s.Year), g.Age);
         Assert.Equal(rep + Governor.HeirReputation, s.Reputation);
     }
 
@@ -69,6 +72,7 @@ public class SuccessionTests
     public void AYoungDeathLeavesNoHeirAndIstanbulAppointsIfNobodyChooses()
     {
         var s = Made("sipahi");
+        s.Household = new();   // no family record: the rule before POL-59 (a young father has no grown son)
         s.Governor.Age = 20;
         s.Governor.Fate = new(7);
         for (var i = 0; i < 52 * 400 && s.Governor.Generation == 0; i++) { s.Governor.Age = Math.Min(s.Governor.Age, 36); s.Governor.Step(s); s.Week++; }

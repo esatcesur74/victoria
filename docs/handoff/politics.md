@@ -429,3 +429,99 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Her şehre iki olay zinciri (`CityProfiles.Chains`, `EventChains.Catalogue`) ve dilekçe zümreleri (`Petitions.Estate(city, kind)`). İzmir zincirleri değişmedi.
 - Testler: CityDepthTests 39/39; tam paket 642/642.
 - Kalan siyasi fark: yabancı saray kararlarının yabancı şehirden görünümü ve bölge sistemleri (INT). Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).
+
+## POL-59 Siyasi aileler ve hane (2026-12-22)
+- `Household.cs`: valinin ailesi (kişiler, bağlar, aile kesesi, görücü, dünürcü, hastalık, büyüme olayları). Komut `family` (accept/decline/propose/treat/raise/educate). Kararlar `Prompts` üzerinden (`family:*`). Halef artık kayıtlı oğullardan biri (`heir ogul:<id>`); aile kaydı yoksa eski kural. Kurallar ve sayılar: [AILE_PLANI.md](../politics/AILE_PLANI.md).
+- Bağlar aileye ait: oğul halef yarısını, atanan vali hiçbirini almaz; aracılık, söz ve kazanılmış sıfatlar geçmez.
+- Aile kesesi şehir hazinesinden ayrı (yıllık 1000 has geliri, oyun varsayımı). Aile kendi zarını kullanır; onaylanmamış vali ile şehir eskisi gibi koşar.
+- Testler: HouseholdTests (10), Succession ve Religion testleri aile kaydına göre güncellendi; tam paket 832/832.
+- INT/UI: `family:*` kartlarının İngilizce sözcükleri `Main.Prompts.Words` içinde yok (şimdilik Türkçe veri metni). Soy ağacı ekranı taslak bekliyor.
+- Sırada: POL-70 miras bölüşümü (şehre göre tarihsel kural, kullanıcı kararı).
+
+## POL-70 Kişisel servet (Kısmi, 2026-12-22)
+- Yapılan: ölümde aile kesesinin şehre göre bölüşümü (`Household.Divide`, `Law`, `Joint`, `Person.Wealth`); halef oğul payını yeni kese yapar. Kurallar AILE_PLANI §6.
+- `Governor.Die` artık public (testler ölüm başlatıyor).
+- Kalan: mal bildirimi, çekilme ve inceleme kararları (POL-60 rüşvet ve POL-69 bürokrasi sonrası). Aile kesesi kamu hazinesinden ayrı; ekonomi bağlantısı yok.
+- Testler: HouseholdTests +5 (feraiz, Amsterdam, Venedik ortak kese ve halef, Surat, halef payı); tam paket 837/837.
+
+## POL-60 Rüşvet ve gizli anlaşma (2026-12-22)
+- `Bribery.cs` (`SimState.Bribes`, komut `bribe` accept/refuse/report, kart `bribe:<id>`). Onaylı valiye yaklaşık iki yılda bir (rüşvetçi kusuruyla yılda bir) bir zümre 300–1500 akçe teklif eder.
+- Kabul: para aile kesesine (POL-70), hazine 1,5 katını kaybeder, zümre +4 (2 yıl), gizli kayıt kalır. Ret: zümre −2. İhbar: itibar +2, zümre −5. 8 hafta yanıtsız kalırsa ret sayılır.
+- İfşa: yıllık teftiş bulgusu (`RuleSystem` → `Bribes.Expose`) ya da kayıt başına yıllık %8 muhbir. Her kayıt bir kez işlenir: itibar −6, rüşvetin iki katı tazmin (önce aile kesesinden, kalanı `InspectionRestitution`), 52 hafta gözetim; ikinci kayıt azil (`GovernanceSystem.Dismiss` internal yapıldı).
+- Tarihsel çerçeve (pişkeş, rüşvet, teftiş) gerçek; tutarlar, olasılıklar ve iki ihlal kuralı oyun varsayımı. Kendi zarı var, şehir zarına dokunmaz.
+- Testler: BriberyTests (7); tam paket 844/844.
+- INT/UI: kart metinleri Türkçe; `Main.Prompts.Words` İngilizce karşılık bekliyor.
+
+## POL-61 Yöneticiye komplo (2026-12-22)
+- `Plot.cs` (`SimState.Plots`, komut `plot` investigate/pardon, kart `plot:<id>`). Hoşnutluğu 35 altı, aileye bağlı olmayan zümre (13 haftada bir %25) komplo kurar; 45 altı bağsız zümreler destekçi olur. İlerleme haftada (1 + destekçi) × %1.
+- İhbar: haftalık %2 + aileye bağlı ya da 70 üstü hoşnut her zümre için %1. Kart: soruştur (400 akçe, 8 hafta, %60 + aile bağı başına %10, en çok %90) ya da affet (itibar −2, elebaşı +3). Başarısız soruşturma komployu gizler ve %20 hızlandırır.
+- Girişim (ilerleme %100): şans %30 + destekçi başına %10 − dost zümre başına %10 (%10–80). Başarısız: itibar +3, elebaşı −3 (2 yıl). Başarılı: azil (`GovernanceSystem.Dismiss`). Biten komplodan sonra 3 yıl sessizlik.
+- Tarihsel çerçeve (şikâyet, mahzar, valiye karşı hizipler) gerçek; eşik ve olasılıklar oyun varsayımı. Kendi zarı var.
+- Testler: PlotTests (7); tam paket 851/851. INT/UI: kart metni Türkçe.
+
+## POL-66 Yabancı müdahalesi (2026-12-22)
+- `Meddling.cs` (`SimState.Meddling`, komut `meddle` expel/cut/report ve `meddle out`, kart `meddle:<id>`).
+- Alıcı: 13 haftada bir %10 olasılıkla şehrin yabancı güçlerinden biri (Osmanlı şehirleri: Levant Kumpanyası, Felemenk konsolosluğu, Venedik balyosu, Fransız konsolosu; Venedik: Babıâli, İspanya; Amsterdam: İspanyol Hollandası, İngiliz kumpanyaları; İsfahan: Babıâli, Hürmüz Portekizlileri, EIC; Surat: EIC, Portekiz, VOC) en hoşnutsuz zümreye 2 yıl para verir: zümre −3, katıldığı komplo ×1,5 hızlı. İhbar haftalık %1,5 + aile bağı başına %1. Sürgün: zümre −3 (2 yıl), ortak güçle duruş −5. Bildir: itibar +3, duruş −10. Pay al: aile kesesi +300 ve gizli rüşvet kaydı (POL-60 ifşası işler).
+- Gönderen: `meddle out` rakip limana aracı (600 akçe + haftada 30, 26 hafta): 4 haftada bir rakip çekimi −1. Haftalık %1 yakalanma (tercüman ya da kapı kethüdası tutuluysa %0,5): itibar −4, rakip +3, 52 hafta bekleme.
+- Tarihsel aktörler gerçek; kimin ne zaman karıştığı ve bütün sayılar oyun varsayımı. Kendi zarı var.
+- Testler: MeddlingTests (7); tam paket 858/858. INT/UI: `meddle out` için arayüz düğmesi yok; kart metni Türkçe.
+
+## POL-62 Dinî topluluklar ve temsil (2026-12-22)
+- `Communities.cs` (`SimState.Communities`, komut `community` grant/limited/refuse, kart `community:<id>`). 13 haftada bir %12 olasılıkla bir cemaat temsil ya da ticaret (mahalle dışı dükkân/depo) ister; yanıtlanınca 1 yıl sessizlik, 8 hafta yanıtsız kalırsa ret.
+- Cemaatler ve statüleri yönetime göre (`City.Jurisdiction`): Osmanlı Rum/Ermeni/Yahudi tanınan, Frenk müstemin; Venedik Rum ve Ermeni hoşgörülen, Yahudi kısıtlı, Osmanlı tüccarları yabancı; Hollanda Katolik kısıtlı, Sefarad ve Lutherci hoşgörülen; Safevî Culfa Ermenileri tanınan, Yahudi ve Zerdüştî kısıtlı, misyoner yabancı; Babür Banya ve Bohra tanınan, Parsi hoşgörülen, Avrupa fabrikaları yabancı.
+- Hukuk engeli (`Communities.Law`): Osmanlı'da müstemin temsil yalnız konsolosla; Venedik'te Ghetto temsili ve ticareti condotta ile sınırlı; Amsterdam'da Katolik açık ibadet yok; Safevî'de kısıtlı ve yabancı cemaate yalnız sınırlı temsil. Ret her yerde açık.
+- Etki (2 yıl, şehrin zümre rolleriyle): kabul tüccar +3, din zümresi −2 (kısıtlıda −3), ticarette lonca −2 ve 300 akçe harç; sınırlı tüccar +1, kısıtlıda din −1, ticarette 100 harç; ret tüccar −2, din +1. Surat'ta din zümresi yok.
+- Statüler 1600–1650 uygulamasına dayanır (millet başları, ahidname, Scuola dei Greci, Ghetto condotta, Fondaco dei Turchi, Hollanda gizli kiliseleri, Culfa kalantarı, mahajan); ağırlıklar, harç ve olasılıklar oyun varsayımı.
+- Testler: CommunityTests (6), aynı Yahudi ticaret dilekçesi İzmir ve Venedik'te karşılaştırıldı; tam paket 864/864.
+
+## POL-63 Hükümdar değişimi (2026-12-22)
+- `Accession.cs` (`SimState.Accession`, komut `accession <anahtar>`, kart `accession:<n>`). Tarihsel saltanat yılları: Osmanlı (III. Mehmed … II. Mustafa), Safevî (I. Abbas … Sultan Hüseyin), Babür (Ekber … Evrengzib), Venedik doçları, Hollanda stathouderleri. Aynı yıl iki cülus varsa sonraki sayılır.
+- Osmanlı, Safevî, Babür: cülusta valinin verdiği imtiyazlar (liman imtiyazı, etkin antlaşmalar, son 2 yılın cemaat hakları) 26 hafta içinde harçla yenilenmezse düşer (300/400/200 akçe). Düşen cemaat hakkı tüccar −3 (1 yıl). Venedik ve Hollanda'da imtiyazlar devletindir, kalır. Her değişim saray zümresini (yeniçeri, kızılbaş, liman, patrizi, Orange yanlıları) 1 yıl −2 yapar.
+- Merkez değişimi vali ve aileye dokunmaz; vali ölümü cülus açmaz (test).
+- Saltanat yılları tarihsel; hangi imtiyazın düştüğü, harç, süre ve zümre etkisi oyun varsayımı. Cülus vali onaysız da işler (merkez olayı).
+- Testler: AccessionTests (6); tam paket 870/870.
+
+## POL-64 Özerklik ve ayrılma talepleri (2026-12-22)
+- `Autonomy.cs` (`SimState.Autonomy`, komut `autonomy` concede/bargain/refuse, kart `autonomy:<id>:<seviye>`). 26 haftada bir %15: hoşnutluğu 40 altı en güçlü zümre yetki (mahkeme/muhafız) ya da vergi payı ister.
+- Taviz: 2 yıl haftada 25 (vergi) / 10 (yetki) akçe, zümre +5; yetki teftiş riskini +%5 artırır. Pazarlık yarısı, zümre +2. Ret: zümre −3 (2 yıl) ve 13 hafta sonra itiraz olarak döner; itiraz reddi itibar −3.
+- Ayrılma talebi (3. seviye) yalnız zayıf dönemlerde: Osmanlı 1600–10, 1622–32, 1648–56; Venedik 1606–07; Hollanda 1672–73; Safevî 1629–32, 1694–1700; Babür 1657–59, 1664, 1670. Taviz haftada 60 akçe, zümre +8, itibar −8; ret bastırma 1000 akçe, itibar −4. Dönem dışı itirazdan sonra biter.
+- Dönemler tarihsel olaylara dayanır; hangi zümrenin istediği ve sayılar oyun varsayımı. Kendi zarı var.
+- Testler: AutonomyTests (6); tam paket 876/876.
+
+## POL-65 Ambargo müzakeresi (2026-12-22)
+- `Embargo.cs` (`SimState.Embargo`, komut `embargo <hat>` impose/exempt/lift/accept/reject, kart `embargo:<hat>:<hafta>`). Ambargo hattın kapasitesini %10'a, istisna %50'ye indirir (haftalık `route:<hat>` çarpanı). Ortak güçle duruş −10, tüccar zümresi −4 (istisnada −2).
+- 13 hafta sonra karşı taraf 500 akçe tazminatla uzlaşma önerir (8 hafta); kabul ambargoyu kaldırır ve duruş +5, ret 26 hafta sonra yeni teklif.
+- Devletin kendi hatları (Osmanlı: istanbul, alexandria, north_africa) ve kapalı hatlar ambargolanamaz. Tarafsız hatlar etkilenmez; yoldaki yüklere dokunulmaz, varır (test).
+- Ekonomi kodu değişmedi; yalnız mevcut hat çarpanı kullanılır. Kart ve komut düğmesi arayüzde yok (INT/UI).
+- Tarihsel çerçeve (Osmanlı ihracat yasakları, İspanya'nın Hollanda ambargoları); oranlar ve tazminat oyun varsayımı.
+- Testler: EmbargoTests (5); tam paket 881/881.
+
+## POL-67 Savaş finansmanı siyaseti (2026-12-22)
+- `WarFinance.cs` (`SimState.WarFinance`, komut `war_finance` treasury/imdad/loan/exempt, kart `war_finance:<yıl>`). Savaş yıllarında (İzmir 1645–69; diğer şehirler kendi savaş olaylarının ilk–son yılı) yılın 30. haftasında şehrin kendi harp masrafı 800 akçe sorulur; merkezin `WarYears` bedelinden ayrı.
+- Hazine: −800, itibar +1. İmdad: lonca ve yoksul zümre −3 (1 yıl), para yok; yalnız sefer yetkisiyle. Borç: tüccar +2, bir yıl haftada ~18 akçe (toplam 960). Muafiyet satışı: hazine +200, tüccar +2, lonca ve yoksul −4, itibar −1.
+- Savaş başlayınca sefer yetkisi verilir; barışta biter ve süren imdad yükü (zümre etkisi) kalkar. Yanıtsız kalan masraf imdad sayılır (şehir parası oynamaz; BugHuntMoney mutabakatı için). Autonomy'de yanıtsız ayrılma talebi de artık bastırma parası çekmez.
+- Tarihsel çerçeve (imdad-ı seferiye, avarız, muafiyet) gerçek; tutarlar ve tepkiler oyun varsayımı. Ekonomi bağlantısı: borç `FiscalObligations.Pay("war_loan")`.
+- Testler: WarFinanceTests (5); tam paket 886/886.
+
+## POL-68 Söylenti ve kamuoyu (2026-12-22)
+- `Rumours.cs` (`SimState.Rumours`, komut `rumour <id>` yalanlama, kart `rumour:<id>:<hafta>`). 13 haftada bir %20: rüşvet, veba, komplo, vergi, kıtlık söylentileri; oyunda doğru olan söylenti iki kat sık çıkar (rüşvet: gizli kayıt, komplo: etkin komplo, vergi: bekleyen savaş kararı).
+- Mahalle haberi lonca ve yoksul zümreye 13 hafta, liman haberi tüccar ve yabancı topluluğa 26 hafta −2; çıkışta itibar −1. Yalanlama 150 akçe: yanlışsa söylenti biter, itibar +1; doğruysa teper: itibar −3, teftiş riski +%5, söylenti sürer.
+- Aynı söylenti 104 hafta hatırlanır: bu sürede tekrar çıkmaz ve tekrar ceza yazmaz (test).
+- Söylentiler ve sayılar oyun varsayımı (kahvehane/çarşı haberi, münadi, kadı ilanı çerçevesi). Kendi zarı var.
+- Testler: RumourTests (5); tam paket 891/891.
+
+## POL-69 Bürokrasi ve atamalar (2026-12-22)
+- `Offices.cs` (`SimState.Offices`, komut `office <makam>` liyakat/sadakat/dismiss). Makamlar: kadı naibi, gümrük emini, muhtesip; berat harcı 100 akçe.
+- Liyakat: gündem süresi ×0,95, teftiş riski haftada −0,0005. Sadakat: patron zümre +2 (makam sürdükçe), gündem ×1,05, risk haftada +0,001. Sadık aday önce valinin evlilikle bağlandığı aileden (POL-59), yoksa en hoşnut zümreden.
+- Teftiş bulgusu (`RuleSystem` → `Offices.Inspect`): her sadık memur %50 yolsuzluktan bir kez azledilir, itibar −2. Görevden alma: sadık memurda patron −4 (1 yıl), liyakatlide bedelsiz. Boş makam hiçbir şeyi değiştirmez (eski kayıt ve bot koşuları aynı).
+- `FocusTree.Start` süreyi `Offices.Weeks` ile çarpar.
+- Makamlar tarihsel, intisap–liyakat tartışması dönemin nasihatnamelerinde var; sayılar oyun varsayımı.
+- INT/UI: atama düğmeleri arayüzde yok. Testler: OfficeTests (5); tam paket 896/896.
+
+## POL-70 Kişisel servet ve çıkar çatışması, ikinci kısım (2026-12-22)
+- `Interests.cs` (`SimState.Interests`, komutlar `declare full|short`, `recuse bribe|autonomy`, kart `declare:<yıl>`; rüşvet ve özerklik kartlarına aileye bağlı zümrede "Karardan çekil" seçeneği).
+- Mal bildirimi her yıl 26. hafta: tam bildirim gizli rüşvet yoksa itibar +1; varsa itiraf sayılır, para aile kesesinden geri verilir, o kayıtlar artık cezalanmaz. Eksik bildirim teftiş bulursa ayrıca itibar −3 (bir kez). Yanıtsız kalırsa eksik bildirim (rüşvet yoksa etkisiz; bot koşuları değişmez).
+- Çıkar çatışması: evlilikle bağlı zümreden rüşvet kabulü, ona özerklik tavizi ya da o aileden sadık memur ataması kayıt bırakır; teftiş bulgusunda kayıt başına itibar −1 (bir kez). Çekilme kadıya bırakır (rüşvette ret, özerklikte pazarlık), kayıt bırakmaz.
+- İnceleme `RuleSystem` teftiş bulgusunda `Interests.Review` → `Bribes.Expose` → `Offices.Inspect` sırasıyla.
+- Aile kesesi ile hazine karışmaz: bu dosya ikisi arasında para taşımaz (testlerle doğrulandı).
+- Testler: InterestTests (6); tam paket 902/902.
