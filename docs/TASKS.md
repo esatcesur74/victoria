@@ -129,7 +129,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-55 | Dalda | Surat yönetimi | Liman görevlileri ve tüccarların imtiyaz pazarlığında kabul, ret ve süre bitimini sına. | cdeb57de7521 | Surat: imtiyaz kabul, ret, süre dolumu ve bitiş; ForeignCourtTests 13/13; 597/597; docs/politics/YABANCI_SARAYLAR.md |
 | POL-56 | Dalda | Yerel görev devri | POL-52–55 sonrası yönetici değişiminde yerel hedeflerin korunmasını ve ilgisiz Osmanlı olaylarının elenmesini doğrula. | cdeb57de7521 | Yönetici değişiminde hedef, karar ve imtiyaz korunur; Osmanlı olayları sarayda yok; ForeignCourtTests 13/13; 597/597; docs/politics/YABANCI_SARAYLAR.md |
 | POL-57 | Dalda | Uluslararası kriz | POL-18 sonrası üç taraflı ayrıcalık çatışmasında tarafsızlık, misilleme ve uzlaşmayı karşılaştır. | e97807a1caca | PrivilegeCrisis: tarafsız -2/-2, misilleme +3/-8 ve x0.92, uzlaşma 300 ve x1.02; her ayrıcalığa bir kriz; PrivilegeCrisisTests 3/3; 604/604 |
-| POL-58 | Açık | Mahalleden merkeze itiraz | POL-30 sonrası talebin merkeze taşınmasını, uzlaşınca kapanmasını ve tekrar ceza üretmemesini sına. | — | — |
+| POL-58 | Dalda | Mahalleden merkeze itiraz | POL-30 sonrası talebin merkeze taşınmasını, uzlaşınca kapanmasını ve tekrar ceza üretmemesini sına. | e97807a1caca | Ortak dilekçe kötü biterse İstanbul şikâyeti; uzlaşma/sıkıntı geçince cezasız kapanır, yanıtsız tek kınama, zümre cezası tekrarlanmaz; PetitionCentreTests 4/4 |
 
 ## Ortak altyapı ve entegrasyon
 
