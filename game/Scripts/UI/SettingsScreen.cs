@@ -145,9 +145,10 @@ public partial class SettingsScreen : Control
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleSide = 30 }).At(60, 880, 340, 27);
         back.Pressed += Close;
 
-        this.Add(Ui.Panel()).At(560, 96, 960, 770);
-        heading = this.Add(Ui.Text("", "AB", 32, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(560, 136, 960, 44);
-        this.Add(new Ornament
+        var page = this.Frame(.5f);
+        page.Add(Ui.Panel()).At(560, 96, 960, 770);
+        heading = page.Add(Ui.Text("", "AB", 32, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(560, 136, 960, 44);
+        page.Add(new Ornament
         {
             Paint = o =>
             {
@@ -155,21 +156,21 @@ public partial class SettingsScreen : Control
                 o.DrawLine(new(630, 722.5f), new(1450, 722.5f), Ui.RuleColor.A(.4f), 1);
             }
         }).At(0, 0, 1600, 960);
-        rows = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
-        caption = this.Add(Ui.Text("", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(630, 738, 520, 13);
-        help = this.Add(Ui.Text("", "AI", 16, Ui.Dim, .8f)).At(630, 756, 540, 44);
+        rows = page.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
+        caption = page.Add(Ui.Text("", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(630, 738, 520, 13);
+        help = page.Add(Ui.Text("", "AI", 16, Ui.Dim, .8f)).At(630, 756, 540, 44);
         help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        var reset = this.Add(new TextItem { Text = "Reset to defaults", NormalFont = "AI", SelectedFont = "AI", NormalSize = 17, SelectedSize = 17,
+        var reset = page.Add(new TextItem { Text = "Reset to defaults", NormalFont = "AI", SelectedFont = "AI", NormalSize = 17, SelectedSize = 17,
             NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .75f, RuleOnHover = false }).At(1190, 754, 120, 23);
         reset.Pressed += () =>
         {
             foreach (var row in Preferences.Categories[category].Rows) Preferences.Set(row.Key, row.Default);
             Show(category);
         };
-        var apply = this.Add(new TextItem { Text = "Apply", NormalFont = "AB", SelectedFont = "AB", NormalSize = 22, SelectedSize = 22,
+        var apply = page.Add(new TextItem { Text = "Apply", NormalFont = "AB", SelectedFont = "AB", NormalSize = 22, SelectedSize = 22,
             NormalColor = Ui.Cream, SelectedColor = new("fff3d8"), NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(1360, 750, 90, 30);
         apply.Pressed += () => { Preferences.Save(); Preferences.Apply(GetWindow()); };
-        this.Add(new Ornament { Paint = o => o.DrawLine(new(1396, 780.5f), new(1450, 780.5f), Ui.Gold, 1) }).At(0, 0, 1600, 960);
+        page.Add(new Ornament { Paint = o => o.DrawLine(new(1396, 780.5f), new(1450, 780.5f), Ui.Gold, 1) }).At(0, 0, 1600, 960);
         Show(category);
     }
 

@@ -13,6 +13,13 @@ internal sealed class CityMesh
     private readonly List<Vector2> uv = [], layers = [];
     private readonly List<Color> colors = [];
     private readonly List<int> indices = [];
+    // Index ranges of rails, glazing bars and mouldings that are thinner than a texel of the shadow map.
+    private readonly List<(int From,int To)> fine = [];
+    private void Thin(int from)
+    {
+        if(fine.Count>0&&fine[^1].To==from)fine[^1]=(fine[^1].From,indices.Count);
+        else fine.Add((from,indices.Count));
+    }
     private Transform3D frame = Transform3D.Identity;
     public Transform3D Frame { get=>frame; set=>frame=value; }
 
@@ -210,13 +217,18 @@ internal sealed class CityMesh
         var c=b+Vector3.Forward*depth;
         var d=a+Vector3.Forward*depth;
         var h=Vector3.Up*height;
+        int from=indices.Count;
         Face(a,b,b+h,a+h,tint,layer);
         Face(b,c,c+h,b+h,tint,layer);
         Face(c,d,d+h,c+h,tint,layer);
         Face(d,a,a+h,d+h,tint,layer);
         Face(a+h,b+h,c+h,d+h,tint,layer);
-        Face(d,c,b,a,tint,layer);
+        // The underside of whatever starts below its own ground is never seen.
+        if(y>-.3f)Face(d,c,b,a,tint,layer);
+        float least=Min(width,Min(height,depth)),most=Max(width,Max(height,depth));
+        if(width+height+depth-least-most<Slim)Thin(from);
     }
+    private const float Slim=.062f;
 
     public void Branch(Vector3 center, Vector3 side, Vector3 up, int cell, Color tint)
     {
@@ -271,49 +283,56 @@ internal sealed class CityMesh
         var x=axis.Cross(Abs(axis.Y)>.95f?Vector3.Right:Vector3.Up).Normalized()*width*.5f;
         var y=axis.Cross(x);
         var offset=x+y;
+        int from=indices.Count;
         for(int i=0;i<4;i++)
         {
             var next=axis.Cross(offset);
             Face(a+offset,a+next,b+next,b+offset,color);
             offset=next;
         }
+        if(width<Slim)Thin(from);
     }
 
     // The city is cut into square blocks, so that the camera and each shadow map only draw the blocks they see.
-    public MeshInstance3D Finish(Node parent, Material material, string name)
+    public MeshInstance3D Finish(Node parent, Material material, string name, bool whole=false)
     {
-        var blocks=new Dictionary<(int,int,int),List<int>>();
+        var blocks=new Dictionary<(int,int,int,bool),List<int>>();
+        int range=0;
         for(int t=0;t<indices.Count;t+=3)
         {
             var c=(positions[indices[t]]+positions[indices[t+1]]+positions[indices[t+2]])/3;
             // Large blocks for the far country, small ones where the houses stand.
             int size=Max(Abs(c.X),Abs(c.Z))<96?32:128;
-            var key=(size,(int)Floor(c.X/size),(int)Floor(c.Z/size));
+            if(whole)c=Vector3.Zero;
+            while(range<fine.Count&&fine[range].To<=t)range++;
+            var key=(size,(int)Floor(c.X/size),(int)Floor(c.Z/size),!whole&&range<fine.Count&&fine[range].From<=t);
             if(!blocks.TryGetValue(key,out var list))blocks[key]=list=[];
             list.Add(t);
         }
-        var parts=blocks.OrderBy(b=>b.Key).Select(b=>b.Value).ToArray();
+        var order=blocks.OrderBy(b=>b.Key).ToArray();
+        var parts=order.Select(b=>b.Value).ToArray();
         var ready=new (Vector3[] P,Vector3[] N,Vector2[] T,Vector2[] L,Color[] C,int[] I)[parts.Length];
         System.Threading.Tasks.Parallel.For(0,parts.Length,()=>new int[positions.Count],(k,_,place)=>
         {
             // place holds the new number of a vertex plus one, and is wiped again after each block.
             var source=new List<int>();
-            var order=new int[parts[k].Count*3];
+            var turns=new int[parts[k].Count*3];
             int at=0;
             foreach(int t in parts[k])for(int j=0;j<3;j++)
             {
                 int v=indices[t+j];
                 if(place[v]==0){source.Add(v);place[v]=source.Count;}
-                order[at++]=place[v]-1;
+                turns[at++]=place[v]-1;
             }
             T[] Take<T>(List<T> all){var some=new T[source.Count];for(int i=0;i<some.Length;i++)some[i]=all[source[i]];return some;}
-            ready[k]=(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),order);
+            ready[k]=(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),turns);
             foreach(int v in source)place[v]=0;
             return place;
         },_=>{});
         MeshInstance3D? first=null;
-        foreach(var (p,n,t,l,c,i) in ready)
+        for(int k=0;k<ready.Length;k++)
         {
+            var (p,n,t,l,c,i)=ready[k];
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
             arrays[(int)Mesh.ArrayType.Vertex]=p;
@@ -323,8 +342,9 @@ internal sealed class CityMesh
             arrays[(int)Mesh.ArrayType.Color]=c;
             arrays[(int)Mesh.ArrayType.Index]=i;
             var mesh=new ArrayMesh();
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,Mesh.ArrayFormat.FlagCompressAttributes);
             var instance=new MeshInstance3D { Mesh=mesh, MaterialOverride=material };
+            if(order[k].Key.Item4)instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
             if(first==null){first=instance;instance.Name=name;parent.AddChild(instance);}
             else first.AddChild(instance);
         }

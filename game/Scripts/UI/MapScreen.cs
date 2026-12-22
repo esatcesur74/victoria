@@ -57,7 +57,7 @@ public partial class MapScreen : Control
             if (b.ButtonIndex == MouseButton.Left)
             {
                 if (Current.AtHome(b.Position)) { if (World) Go(false); else Closed?.Invoke(); return; }
-                if (World && ZoomBar.Grow(6).HasPoint(b.Position)) { sheet.Wheel(new Vector2(Ui.W, Ui.H) / 2, b.Position.Y < ZoomBar.GetCenter().Y); return; }
+                if (World && ZoomBar.Grow(6).HasPoint(b.Position)) { sheet.Wheel(Size / 2, b.Position.Y < ZoomBar.GetCenter().Y); return; }
             }
             Current.Drag(b.ButtonIndex is MouseButton.Left or MouseButton.Middle);
         }
@@ -95,7 +95,7 @@ public partial class MapScreen : Control
         g.DrawRect(new Rect2(ZoomBar.Position - new Vector2(6, 6), ZoomBar.Size + new Vector2(12, 12)), Ui.Gold.A(.45f), false, 1);
         g.DrawLine(new(x, top), new(x, bottom), Ui.Track, 2);
         foreach (var t in new[] { 0f, .33f, .66f, 1f }) g.DrawLine(new(x - 4, Mathf.Lerp(top, bottom, t)), new(x + 4, Mathf.Lerp(top, bottom, t)), Ui.RuleColor.A(.6f), 1);
-        var here = Mathf.Lerp(bottom, top, (sheet.Zoom - 1) / (sheet.MaxZoom - 1));
+        var here = Mathf.Lerp(bottom, top, sheet.Near);
         g.DrawLine(new(x, here), new(x, bottom), Ui.Gold, 2);
         g.DrawDiamond(new(x, here), 11, new("e9d2a0"));
         var font = Ui.Font("AR");

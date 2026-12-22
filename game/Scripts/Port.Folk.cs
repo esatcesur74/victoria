@@ -96,7 +96,7 @@ internal sealed partial class Port
         {
             mesh=new CityMesh();
             Figure(dress);
-            var body=mesh.Finish(group,cloth,dress.ToString());
+            var body=mesh.Finish(group,cloth,dress.ToString(),true);
             var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,Mesh=body.Mesh,InstanceCount=souls.Count};
             body.Free();
             for(int i=0;i<souls.Count;i++)

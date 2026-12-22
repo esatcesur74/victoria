@@ -98,6 +98,9 @@ public partial class Main
         return theme;
     }
 
+    /// Parts of the interface that keep to the middle and to the right edge of a wide window.
+    private Control middle = null!, right = null!;
+
     private void BuildHud()
     {
         Theme = BuildTheme();
@@ -123,9 +126,11 @@ public partial class Main
         hud.FullRect();
         leftPanel = hud.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 330, 620);
         leftPanel.Add(Ui.Image("Bands/left.png")).At(0, 0, 330, 620);
-        hud.Add(Ui.Image("Bands/top.png")).At(0, 0, 1600, 72);
-        hud.Add(Ui.Image("Bands/bottom.png")).At(0, 842, 1600, 118);
-        hud.Add(Ui.Image("Bands/strip.png")).At(1544, 300, 56, 300);
+        hud.Add(Ui.Image("Bands/top.png")).Across(0, 72);
+        hud.Add(Ui.Image("Bands/bottom.png")).Across(842, 118);
+        middle = hud.Frame(.5f);
+        right = hud.Frame(1);
+        right.Add(Ui.Image("Bands/strip.png")).At(1544, 300, 56, 300);
         BuildTopBand();
         BuildLeftPanel();
         BuildLayers();
@@ -181,9 +186,9 @@ public partial class Main
             resources.Add((value, delta));
         }
 
-        date = hud.Add(Ui.Text("", "AB", 22, Ui.Cream, 1, HorizontalAlignment.Right)).At(1180, 18, 193, 30);
+        date = right.Add(Ui.Text("", "AB", 22, Ui.Cream, 1, HorizontalAlignment.Right)).At(1180, 18, 193, 30);
         date.MouseFilter = MouseFilterEnum.Stop;
-        pauseButton = hud.Add(new Ornament
+        pauseButton = right.Add(new Ornament
         {
             MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = "Pause · Space",
             Paint = o =>
@@ -198,12 +203,12 @@ public partial class Main
         for (var i = 0; i < values.Length; i++)
         {
             var value = values[i];
-            var item = hud.Add(new TextItem { Text = $"{value}×", NormalFont = "FR", SelectedFont = "FS", NormalSize = 14, SelectedSize = 14,
+            var item = right.Add(new TextItem { Text = $"{value}×", NormalFont = "FR", SelectedFont = "FS", NormalSize = 14, SelectedSize = 14,
                 NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .55f, RuleOnHover = false, TooltipText = $"Speed {value}" }).At(1434 + i * 26, 20, 26, 22);
             item.Pressed += () => { speed = value; Act(new("pause", Value: 0)); };
             speeds.Add(item);
         }
-        hud.Add(new Ornament
+        right.Add(new Ornament
         {
             Paint = o =>
             {
@@ -212,7 +217,7 @@ public partial class Main
                 o.DrawLine(new(1528.5f, 18), new(1528.5f, 50), Ui.RuleColor.A(.5f), 1);
             }
         }).FullRect();
-        var gears = hud.Add(new TextureButton { TextureNormal = Ui.Tex("Icons/gears.png"), IgnoreTextureSize = true,
+        var gears = right.Add(new TextureButton { TextureNormal = Ui.Tex("Icons/gears.png"), IgnoreTextureSize = true,
             StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered, TooltipText = "Settings",
             MouseDefaultCursorShape = CursorShape.PointingHand }).At(1548, 20, 28, 28);
         gears.MouseEntered += () => gears.Modulate = new("fff3d8");
@@ -288,17 +293,17 @@ public partial class Main
 
     private void BuildLayers()
     {
-        layerName = hud.Add(Ui.Text("", "AI", 13, Ui.Gold, 1, HorizontalAlignment.Right)).At(1380, 326, 160, 18);
+        layerName = right.Add(Ui.Text("", "AI", 13, Ui.Gold, 1, HorizontalAlignment.Right)).At(1380, 326, 160, 18);
         layerName.AddThemeConstantOverride("outline_size", 6);
         layerName.AddThemeColorOverride("font_outline_color", new("14100ce6"));
         for (var i = 0; i < Layers.Length; i++)
         {
             var layer = Layers[i];
             var y = 322 + i * 54;
-            var icon = hud.Add(new TextureRect { Texture = Ui.Tex($"Icons/{layer.Icon}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            var icon = right.Add(new TextureRect { Texture = Ui.Tex($"Icons/{layer.Icon}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Stop,
                 MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = layer.Name }).At(1558, y, 26, 26);
-            var bar = hud.Add(Ui.Fill(Ui.Gold)).At(1552, y, 2, 26);
+            var bar = right.Add(Ui.Fill(Ui.Gold)).At(1552, y, 2, 26);
             icon.GuiInput += e =>
             {
                 if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
@@ -338,7 +343,7 @@ public partial class Main
 
     private void BuildMenu()
     {
-        menuRule = hud.Add(new Ornament
+        menuRule = middle.Add(new Ornament
         {
             Paint = o =>
             {
@@ -351,9 +356,9 @@ public partial class Main
         {
             var (key, title, iconName) = Pages[i];
             var x = 464 + i * 96;
-            var icon = hud.Add(new TextureRect { Texture = Ui.Tex($"Icons/{iconName}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            var icon = middle.Add(new TextureRect { Texture = Ui.Tex($"Icons/{iconName}.png"), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore }).At(x + 34, 878, 28, 28);
-            var label = hud.Add(new TextItem { Text = title, NormalFont = "AR", SelectedFont = "AB", NormalSize = 16, SelectedSize = 18,
+            var label = middle.Add(new TextItem { Text = title, NormalFont = "AR", SelectedFont = "AB", NormalSize = 16, SelectedSize = 18,
                 NormalColor = Ui.Dim, SelectedColor = Ui.Cream, NormalAlpha = .7f, RuleOnHover = false }).At(x, 866, 96, 72);
             label.Name = "Menu_" + key;
             label.AddThemeConstantOverride("h_separation", 0);
@@ -366,7 +371,7 @@ public partial class Main
             label.Pressed += () => Open(openPage == key ? null : key);
             label.MouseEntered += () => icon.Modulate = Colors.White;
             label.MouseExited += RefreshMenu;
-            var badge = hud.Add(new Ornament
+            var badge = middle.Add(new Ornament
             {
                 Paint = o =>
                 {
@@ -455,7 +460,7 @@ public partial class Main
     /// The lower bands step back while the view travels.
     private void Hush(float value)
     {
-        foreach (var part in hud.GetChildren().OfType<Control>())
+        foreach (var part in hud.GetChildren().Concat(middle.GetChildren()).Concat(right.GetChildren()).OfType<Control>())
             if (part.Position.Y >= 840) part.Modulate = part.Modulate.A(value);
         foreach (var item in menu.Values) item.Icon.Modulate = item.Icon.Modulate.A(value * .7f);
         if (value >= 1) RefreshMenu();
@@ -478,7 +483,7 @@ public partial class Main
         goalText.MouseFilter = MouseFilterEnum.Stop;
         goalText.MouseDefaultCursorShape = CursorShape.PointingHand;
         goalText.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open(state.ActiveGoals.Count == 0 ? "decisions" : "politics"); };
-        toast = hud.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1244, 870, 340, 70);
+        toast = right.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1244, 870, 340, 70);
         toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { Sound.Play("slip", -4); Motion.Hide(toast); } };
         toastPortrait = toast.Add(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Material = CircleMask,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore }).At(6, 8, 46, 46);

@@ -74,7 +74,7 @@ public partial class WorldSheet : PaintedSheet
     public override void Point(Vector2 at, Vector2 moved)
     {
         Follow(at, moved);
-        var p = (at - offset) / Zoom * realms.GetWidth() / Ui.W;
+        var p = (at - offset) / Zoom * realms.GetWidth() / Paper.X;
         var under = at.Y is > 62 and < 842 && p.X >= 0 && p.Y >= 0 && p.X < realms.GetWidth() && p.Y < realms.GetHeight()
             ? Mathf.RoundToInt(realms.GetPixel((int)p.X, (int)p.Y).R * 255) : 0;
         var close = Ports.Where(q => Shown(q)).MinBy(q => Screen(Place(q.Longitude, q.Latitude)).DistanceTo(at));
@@ -93,13 +93,13 @@ public partial class WorldSheet : PaintedSheet
             var open = Sim.Trade.TradeSystem.IsOpen(State, route);
             var chosen = port?.Id == route.Id;
             var line = lane.Select(Screen).ToArray();
-            var width = Mathf.Lerp(1.6f, 3f, (Zoom - 1) / (MaxZoom - 1)) * (chosen ? 1.6f : 1);
+            var width = Mathf.Lerp(1.6f, 3f, Near) * (chosen ? 1.6f : 1);
             // Lanes to closed harbours stay on the sheet as a faint pencil line.
             Dashes(g, line, width + 1.6f, new Color("150b06", open ? .42f : .15f));
             Dashes(g, line, width, open ? new Color(chosen ? "ffe2a0" : "e8c27a") : new Color("d8cba6", .35f));
         }
         for (var i = 0; i < names.Count; i++) DrawName(g, names[i], i + 1 == hovered);
-        DrawCompass(g, Screen(new(1068, 750)), 40 * Mathf.Lerp(1, 1.7f, (Zoom - 1) / (MaxZoom - 1)));
+        DrawCompass(g, Screen(new(1068, 750)), 40 * Mathf.Lerp(1, 1.7f, Near));
         Sea(g, "INDIAN OCEAN", new(812, 640), 21, 0, 11);
         Sea(g, "ATLANTIC OCEAN", new(118, 500), 17, -1.15f, 7);
         Sea(g, "PACIFIC OCEAN", new(1465, 430), 17, 1.15f, 7);
@@ -127,7 +127,7 @@ public partial class WorldSheet : PaintedSheet
         if (shown <= 0) return;
         size = Mathf.Clamp(size, 9, 64);
         var center = Screen(n.At);
-        if (center.X < -300 || center.X > Ui.W + 300 || center.Y < -80 || center.Y > Ui.H + 80) return;
+        if (center.X < -300 || center.X > Size.X + 300 || center.Y < -80 || center.Y > Ui.H + 80) return;
         var color = lit ? new Color("fff3d2") : new Color("1b0f07", .86f * shown);
         var halo = lit ? new Color("1b0f07", .85f) : new Color("f3e4bd", .30f * shown);
         Letters(g, Ui.Font("AB"), n.Text, center, n.Angle, n.Bend / Zoom, n.Length * Zoom, (int)size, color, halo);
@@ -148,7 +148,7 @@ public partial class WorldSheet : PaintedSheet
         g.DrawCircle(at, lit ? 5.6f : 3.8f, lit ? new Color("ffe7ad") : new Color("f2dfb0"), true, -1, true);
         g.DrawCircle(at, 1.7f, new Color("7a1f1c"), true, -1, true);
         var font = Ui.Font("AB");
-        var size = (int)Mathf.Lerp(12, 17, (Zoom - 1) / (MaxZoom - 1));
+        var size = (int)Mathf.Lerp(12, 17, Near);
         var width = font.GetStringSize(p.Name, HorizontalAlignment.Left, -1, size).X;
         var pen = at + new Vector2(p.Shift.X > 0 ? p.Shift.X : p.Shift.X - width, p.Shift.Y + size * .32f);
         g.DrawStringOutline(font, pen, p.Name, HorizontalAlignment.Left, -1, size, 5, new Color("120a05", .85f));
@@ -213,7 +213,7 @@ public partial class WorldSheet : PaintedSheet
     /// Ships and camels go back and forth along the open lanes.
     private void DrawTraffic(CanvasItem g)
     {
-        var scale = Mathf.Lerp(1, 1.9f, (Zoom - 1) / (MaxZoom - 1));
+        var scale = Mathf.Lerp(1, 1.9f, Near);
         var seed = 0;
         foreach (var route in State.Routes)
         {

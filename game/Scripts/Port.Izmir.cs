@@ -535,6 +535,7 @@ internal sealed partial class Port
         Han(19.6f,5.7f,.03f,7.2f,3.6f,true);
         Warehouse(15.3f,9.7f,.04f,3.1f,3.4f);Warehouse(18.9f,9.6f,.04f,3.2f,3.5f);Warehouse(22.5f,9.4f,.09f,2.9f,3.2f);
         Market();
+        Quarters();
 
         // Houses along the principal streets, thinning towards the open country.
         var town=new Fabric(Style.Aegean,new(1.35f,2.25f),new(1.35f,1.95f),new(.02f,.30f));

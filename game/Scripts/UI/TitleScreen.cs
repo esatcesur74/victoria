@@ -43,14 +43,15 @@ public partial class TitleScreen : Control
             if (text == "Load Game") item.Disabled = !hasSave;
             item.Pressed += action;
         }
-        this.Add(Ui.Text("v0.7.3 · prototype", "FR", 12, new("e8dcc0"), .55f)).At(1460, 925, 120, 14);
-        this.Add(Ui.Text("Bonaventura Peeters, An Oriental Harbour (17th c.)", "AI", 13, new("f2e8d0"), .6f, HorizontalAlignment.Right)).At(1220, 22, 360, 18);
+        var right = this.Frame(1);
+        right.Add(Ui.Text("v0.7.3 · prototype", "FR", 12, new("e8dcc0"), .55f)).At(1460, 925, 120, 14);
+        right.Add(Ui.Text("Bonaventura Peeters, An Oriental Harbour (17th c.)", "AI", 13, new("f2e8d0"), .6f, HorizontalAlignment.Right)).At(1220, 22, 360, 18);
     }
 
     private void ShowAbout()
     {
-        if (about != null) { about.QueueFree(); about = null; return; }
-        about = this.Add(new Control()).At(600, 300, 760, 360);
+        if (about != null) { about.GetParent().QueueFree(); about = null; return; }
+        about = this.Frame(.5f).Add(new Control()).At(600, 300, 760, 360);
         about.Add(Ui.Panel()).At(0, 0, 760, 360);
         about.Add(Ui.Text("About", "AB", 30, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(0, 34, 760, 40);
         about.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(380, 84), 90, 7) }).At(0, 0, 760, 360);
@@ -95,20 +96,21 @@ public partial class LoadingScreen : Control
         this.FullRect();
         MouseFilter = MouseFilterEnum.Stop;
         this.Add(Ui.Image("Paintings/loading.jpg", true)).FullRect();
-        this.Add(Ui.Image("Bands/title_bottom.png")).At(0, 700, 1600, 260);
-        this.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(798, 790), 220, 9, .6f, 18) }).At(0, 0, 1600, 960);
-        this.Add(Ui.Text($"Izmir, {Year}", "AB", 30, new("efe0bc"), 1, HorizontalAlignment.Center)).At(300, 804, 1000, 41);
-        this.Add(Ui.Text($"{Hijri(Year)} AH · Reign of {Sultan(Year)}", "FR", 13, new("b9a888"), 1, HorizontalAlignment.Center, 6)).At(300, 844, 1000, 16);
-        this.Add(Ui.Text(Tips[(int)(Time.GetTicksMsec() / 1000 % (ulong)Tips.Length)], "AI", 19, new("e4d6b6"), 1, HorizontalAlignment.Center)).At(260, 872, 1080, 26);
-        this.Add(Ui.Fill(new("2a1f17"))).At(0, 948, 1600, 12);
+        this.Add(Ui.Image("Bands/title_bottom.png")).Across(700, 260);
+        var page = this.Frame(.5f);
+        page.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(798, 790), 220, 9, .6f, 18) }).At(0, 0, 1600, 960);
+        page.Add(Ui.Text($"Izmir, {Year}", "AB", 30, new("efe0bc"), 1, HorizontalAlignment.Center)).At(300, 804, 1000, 41);
+        page.Add(Ui.Text($"{Hijri(Year)} AH · Reign of {Sultan(Year)}", "FR", 13, new("b9a888"), 1, HorizontalAlignment.Center, 6)).At(300, 844, 1000, 16);
+        page.Add(Ui.Text(Tips[(int)(Time.GetTicksMsec() / 1000 % (ulong)Tips.Length)], "AI", 19, new("e4d6b6"), 1, HorizontalAlignment.Center)).At(260, 872, 1080, 26);
+        this.Add(Ui.Fill(new("2a1f17"))).Across(948, 12);
         var gradient = new Gradient();
         gradient.SetColor(0, new("661a1f"));
         gradient.SetColor(1, new("9e3333"));
         glow = this.Add(new TextureRect { Texture = new GradientTexture2D { Gradient = gradient, Width = 256, Height = 4 },
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = MouseFilterEnum.Ignore }).At(0, 948, 1, 12);
-        bar = this.Add(Ui.Fill(Ui.RuleColor.A(.55f))).At(0, 947, 1600, 1);
+        bar = this.Add(Ui.Fill(Ui.RuleColor.A(.55f))).Across(947, 1);
         tip = this.Add(Ui.Fill(new Color("e9d2a0", .9f))).At(0, 946, 6, 16);
-        percent = this.Add(Ui.Text("", "FR", 13, new("d8c9a8"), .85f, HorizontalAlignment.Right)).At(1260, 918, 320, 16);
+        percent = this.Frame(1).Add(Ui.Text("", "FR", 13, new("d8c9a8"), .85f, HorizontalAlignment.Right)).At(1260, 918, 320, 16);
         this.Add(Ui.Text("Thomas Wijck, A Levantine Harbour (17th c.)", "AI", 13, new("f2e8d0"), .6f)).At(20, 20, 400, 18);
         SetProgress(0);
     }
@@ -116,7 +118,7 @@ public partial class LoadingScreen : Control
     public void SetProgress(float value)
     {
         value = Mathf.Clamp(value, 0, 1);
-        var width = Mathf.Max(1, value * 1600);
+        var width = Mathf.Max(1, value * Ui.W);
         glow.Size = new(width, 12);
         tip.Position = new(width - 4, 946);
         percent.Text = $"{Stages[Math.Min(Stages.Length - 1, (int)(value * Stages.Length))]}  {value * 100:0}%";
