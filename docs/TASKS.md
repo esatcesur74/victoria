@@ -65,7 +65,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-39 | Dalda | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | 4b832f974d03 | 10 top maliyeti normal 380, kuraklıkta 460, iki kesintide 520. Karma siparişte miktar sınırı doğrulandı. |
 | ECO-40 | Dalda | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | 7ec1084d2ecd | 5 testte avans tek sayıldı. İptalde iade, üretim gideri ve bekleme maliyeti ayrıldı. |
 | ECO-41 | Kısmi | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | 0b0e44d1496a | Bursa ve Selanik defterleri, kur, temerrüt ve kayıt geçti. Ortak kimlikler için INT-02 bekleniyor. |
-| ECO-42 | Açık | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | — | — |
+| ECO-42 | Sürüyor | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | 0b0e44d1496a | İzmir deposu ve bölge üretiminde kesinti, transit mal ve toparlanma ölçülüyor. |
 | ECO-43 | Açık | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | — | — |
 
 ## Siyaset, yönetim ve diplomasi
