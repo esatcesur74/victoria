@@ -83,7 +83,7 @@ public partial class CharacterScreen : Control
     private bool close;
     private static readonly Sim.Politics.Trait[] Choosable = [.. Sim.Politics.Governor.Traits, .. Sim.Politics.Governor.Flaws];
 
-    private Control dynamic = null!;
+    private Control dynamic = null!, desk = null!;
     private readonly RandomNumberGenerator rng = new();
     private SimState draft = null!;
     private string notice = "";
@@ -93,16 +93,19 @@ public partial class CharacterScreen : Control
     {
         this.FullRect();
         MouseFilter = MouseFilterEnum.Stop;
-        this.Add(Ui.Image("Paintings/title.jpg", true)).At(-260, 0, 1860, 960);
+        var painting = this.Add(Ui.Image("Paintings/title.jpg", true));
+        painting.FullRect();
+        painting.OffsetLeft = -260;
         this.Add(Ui.Vignette()).FullRect();
         this.Add(Ui.Fill(new Color("0d0907", .5f))).FullRect();
+        desk = this.Frame(.5f);
         var light = new Gradient();
         light.SetColor(0, new Color("d9a661", .28f));
         light.SetColor(1, new Color(0, 0, 0, 0));
-        this.Add(new TextureRect { Texture = new GradientTexture2D { Gradient = light, Fill = GradientTexture2D.FillEnum.Radial,
+        desk.Add(new TextureRect { Texture = new GradientTexture2D { Gradient = light, Fill = GradientTexture2D.FillEnum.Radial,
             FillFrom = new(.5f, .5f), FillTo = new(1, .5f), Width = 128, Height = 160 },
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore }).At(480, 80, 640, 820);
-        this.Add(new Ornament
+        desk.Add(new Ornament
         {
             Paint = o =>
             {
@@ -117,7 +120,7 @@ public partial class CharacterScreen : Control
                 o.DrawLine(new(1440, 934.5f), new(1540, 934.5f), Ui.Gold, 1);
             }
         }).FullRect();
-        this.Add(new Ornament
+        desk.Add(new Ornament
         {
             Paint = o =>
             {
@@ -129,34 +132,34 @@ public partial class CharacterScreen : Control
                 o.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
             }
         }).FullRect();
-        stage = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore, ClipContents = true }).At(440, 96, 720, 864);
+        stage = desk.Add(new Control { MouseFilter = MouseFilterEnum.Ignore, ClipContents = true }).At(440, 96, 720, 864);
         stage.SetMeta("figure", true);
         figure = stage.Add(new GovernorFigure()).At(60, 29, 600, 750);
-        this.Add(Ui.Text("Create Your Governor", "AB", 34, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(400, 34, 800, 46);
+        desk.Add(Ui.Text("Create Your Governor", "AB", 34, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(400, 34, 800, 46);
 
-        this.Add(Ui.Panel()).At(40, 110, 420, 760);
-        this.Add(Ui.Text("Identity", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 136, 420, 33);
-        this.Add(Ui.Text("NAME", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(80, 190, 60, 13);
+        desk.Add(Ui.Panel()).At(40, 110, 420, 760);
+        desk.Add(Ui.Text("Identity", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 136, 420, 33);
+        desk.Add(Ui.Text("NAME", "FM", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(80, 190, 60, 13);
         AddName();
-        this.Add(Ui.Panel()).At(1140, 110, 420, 760);
-        this.Add(Ui.Text("Career", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(1140, 136, 420, 33);
-        this.Add(Ui.Text("Points to spend", "AI", 15, Ui.Dim, .8f)).At(1180, 194, 160, 20);
-        this.Add(Ui.Text("Traits", "AB", 20, Ui.GoldLight)).At(1180, 520, 120, 27);
-        this.Add(Ui.Text("Flaws give a point · one at most", "AI", 13, Ui.Dim, .7f, HorizontalAlignment.Right)).At(1300, 524, 220, 18);
+        desk.Add(Ui.Panel()).At(1140, 110, 420, 760);
+        desk.Add(Ui.Text("Career", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(1140, 136, 420, 33);
+        desk.Add(Ui.Text("Points to spend", "AI", 15, Ui.Dim, .8f)).At(1180, 194, 160, 20);
+        desk.Add(Ui.Text("Traits", "AB", 20, Ui.GoldLight)).At(1180, 520, 120, 27);
+        desk.Add(Ui.Text("Flaws give a point · one at most", "AI", 13, Ui.Dim, .7f, HorizontalAlignment.Right)).At(1300, 524, 220, 18);
 
-        var back = this.Add(new TextItem { Text = "‹  Back", NormalFont = "AI", SelectedFont = "AI", NormalSize = 20, SelectedSize = 20,
+        var back = desk.Add(new TextItem { Text = "‹  Back", NormalFont = "AI", SelectedFont = "AI", NormalSize = 20, SelectedSize = 20,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(60, 900, 120, 27);
         back.Pressed += () => Back?.Invoke();
-        var begin = this.Add(new TextItem { Text = "Begin  ›", NormalFont = "AB", SelectedFont = "AB", NormalSize = 28, SelectedSize = 28,
+        var begin = desk.Add(new TextItem { Text = "Begin  ›", NormalFont = "AB", SelectedFont = "AB", NormalSize = 28, SelectedSize = 28,
             NormalColor = Ui.Cream, SelectedColor = new("fff3d8"), NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(1360, 894, 180, 38);
         begin.Pressed += Start;
-        var random = this.Add(new TextItem { Text = "Randomize all", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
+        var random = desk.Add(new TextItem { Text = "Randomize all", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(80, 806, 140, 22);
         random.Pressed += Randomize;
-        view = this.Add(new TextItem { Text = "Look closer", NormalFont = "AI", SelectedFont = "AI", NormalSize = 17, SelectedSize = 17,
+        view = desk.Add(new TextItem { Text = "Look closer", NormalFont = "AI", SelectedFont = "AI", NormalSize = 17, SelectedSize = 17,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false }).At(700, 906, 200, 24);
         view.Pressed += Approach;
-        dynamic = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
+        dynamic = desk.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
         if (!Governor.Picks.ContainsKey("robe")) Clothe("tuccar_ailesi");
         Open(Governor.City, "tuccar_ailesi", "sunni", []);
     }
@@ -208,7 +211,7 @@ public partial class CharacterScreen : Control
     /// The name can be typed or drawn from the list.
     private void AddName()
     {
-        name = this.Add(new LineEdit { Text = Governor.Name, MaxLength = 18, ContextMenuEnabled = false, CaretBlink = true, SelectAllOnFocus = true }).At(76, 204, 300, 36);
+        name = desk.Add(new LineEdit { Text = Governor.Name, MaxLength = 18, ContextMenuEnabled = false, CaretBlink = true, SelectAllOnFocus = true }).At(76, 204, 300, 36);
         Ui.Style(name, "AB", 24, Ui.Cream);
         name.AddThemeColorOverride("caret_color", Ui.GoldLight);
         name.AddThemeColorOverride("selection_color", Ui.Gold.A(.35f));
@@ -218,7 +221,7 @@ public partial class CharacterScreen : Control
         name.TextChanged += text => { if (text.Trim() != "") Governor.Name = text.Trim(); };
         name.TextSubmitted += _ => name.ReleaseFocus();
         name.FocusExited += () => name.Text = Governor.Name;
-        var reroll = this.Add(new RerollButton()).At(398, 208, 28, 30);
+        var reroll = desk.Add(new RerollButton()).At(398, 208, 28, 30);
         reroll.Pressed += () => { Governor.Name = Names[(Array.IndexOf(Names, Governor.Name) + 1 + rng.RandiRange(0, Names.Length - 2)) % Names.Length]; name.Text = Governor.Name; };
     }
 

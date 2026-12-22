@@ -6,6 +6,7 @@ uniform float hovered = 0.0;
 uniform float home = 1.0;
 uniform float zoom = 1.0;
 uniform vec2 corner;
+uniform vec2 window = vec2(1.0);
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float value(vec2 p) {
@@ -50,7 +51,7 @@ void fragment() {
 	c *= 1.0 - 0.30 * shadow;
 	c = mix(c, vec3(0.93, 0.91, 0.84), (0.34 + 0.40 * sea) * veil);
 	// The lamp stands over the middle of the table, wherever the sheet lies.
-	vec2 q = (UV - corner) * zoom - 0.5;
+	vec2 q = (UV - corner) / window - 0.5;
 	c *= 1.06 - 0.95 * pow(dot(q, q), 1.25);
 	COLOR = vec4(c, 1.0);
 }

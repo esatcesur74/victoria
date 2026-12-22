@@ -70,7 +70,7 @@ public partial class Main
         AddChild(promptCard);
         promptCard.FullRect();
         promptCard.Add(Ui.Fill(new Color(0.03f, 0.02f, 0.015f, .55f))).FullRect();
-        var card = promptCard.Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
+        var card = promptCard.Frame(.5f).Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
         var sheet = card.Add(Ui.Panel());
 
         card.Add(Ui.Text(title, "AB", 28, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 36, 640, 38);

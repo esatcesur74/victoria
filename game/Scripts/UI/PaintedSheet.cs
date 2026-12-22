@@ -3,10 +3,15 @@ using Godot;
 namespace Victoria.UI;
 
 /// A painted map that glides under the wheel and the hand, with ink and moving traffic drawn over it.
-/// Sheet units are the 1600x960 of the interface.
+/// The sheet is 1600x960 units; a wide window shows it larger and cuts it above and below.
 public abstract partial class PaintedSheet : Control
 {
     public abstract float MaxZoom { get; }
+    protected static readonly Vector2 Paper = new(1600, 960);
+    /// The zoom at which the sheet just fills the window.
+    private float Least => Math.Max(1, Math.Max(Size.X / Paper.X, Size.Y / Paper.Y));
+    /// 0 for the whole sheet, 1 for the closest view.
+    public float Near => (Zoom - Least) / (MaxZoom - Least);
     public float Zoom { get; private set; } = 1;
     protected abstract Vector2 Center { get; }
     protected readonly ShaderMaterial paint = new();
@@ -15,7 +20,7 @@ public abstract partial class PaintedSheet : Control
     protected float clock;
     private TextureRect picture = null!;
     private Vector2 aimOffset;
-    private float aim = 1;
+    private float aim = 1, fitted = 1;
     private bool dragging;
 
     protected void Lay(string painting, Texture2D areas, Action<CanvasItem> drawInk, Action<CanvasItem> drawTraffic)
@@ -34,21 +39,34 @@ public abstract partial class PaintedSheet : Control
         traffic = this.Add(new Ornament { Paint = drawTraffic });
         traffic.FullRect();
         VisibilityChanged += () => SetProcess(IsVisibleInTree());
+        Resized += Refit;
+        Refit();
     }
 
     /// Begins close above Izmir and draws back to the whole sheet.
     public void Enter()
     {
-        var near = Motion.On ? 2.6f : 1;
+        var near = Motion.On ? 2.6f : Least;
         Zoom = near;
-        offset = Fit(new Vector2(Ui.W, Ui.H) / 2 - Center * near, near);
-        aim = 1;
-        aimOffset = Vector2.Zero;
+        offset = Fit(Size / 2 - Center * near, near);
+        aim = Least;
+        aimOffset = Fit(Size / 2 - Center * aim, aim);
+        Apply();
+    }
+
+    private void Refit()
+    {
+        // A sheet that filled the window goes on filling it.
+        var whole = aim <= fitted + .001f;
+        fitted = Least;
+        Zoom = aim = whole ? Least : Mathf.Clamp(aim, Least, MaxZoom);
+        if (whole) aimOffset = Size / 2 - Center * aim;
+        offset = aimOffset = Fit(aimOffset, aim);
         Apply();
     }
 
     /// The sheet is drawn back as far as it goes.
-    public bool Whole => aim <= 1.001f;
+    public bool Whole => aim <= Least + .001f;
     public bool AtHome(Vector2 at) => at.DistanceTo(Screen(Center)) < 26;
     public void Drag(bool on) => dragging = on;
     protected Vector2 Screen(Vector2 sheet) => sheet * Zoom + offset;
@@ -63,14 +81,14 @@ public abstract partial class PaintedSheet : Control
         Apply();
     }
 
-    protected static Vector2 Fit(Vector2 at, float zoom) => at.Clamp(new Vector2(Ui.W, Ui.H) * (1 - zoom), Vector2.Zero);
+    protected Vector2 Fit(Vector2 at, float zoom) => at.Clamp((Size - Paper * zoom).Min(Vector2.Zero), Vector2.Zero);
 
     /// False once the sheet cannot come any closer.
     public bool Wheel(Vector2 at, bool inward)
     {
         if (inward && aim >= MaxZoom - .01f) return false;
         var before = (at - aimOffset) / aim;
-        aim = Mathf.Clamp(aim * (inward ? 1.28f : 1 / 1.28f), 1, MaxZoom);
+        aim = Mathf.Clamp(aim * (inward ? 1.28f : 1 / 1.28f), Least, MaxZoom);
         aimOffset = Fit(at - before * aim, aim);
         if (!Motion.On) { Zoom = aim; offset = aimOffset; Apply(); }
         return true;
@@ -94,9 +112,10 @@ public abstract partial class PaintedSheet : Control
     protected void Apply()
     {
         picture.Position = offset;
-        picture.Size = new Vector2(Ui.W, Ui.H) * Zoom;
+        picture.Size = Paper * Zoom;
         paint.SetShaderParameter("zoom", Zoom);
-        paint.SetShaderParameter("corner", -offset / Zoom / new Vector2(Ui.W, Ui.H));
+        paint.SetShaderParameter("corner", -offset / Zoom / Paper);
+        paint.SetShaderParameter("window", Size / Zoom / Paper);
         ink.QueueRedraw();
         traffic.QueueRedraw();
     }
@@ -186,7 +205,7 @@ public abstract partial class PaintedSheet : Control
 
     protected Vector2 Card(CanvasItem g, Vector2 size)
     {
-        var at = (mouse + new Vector2(22, 18)).Clamp(new(10, 74), new Vector2(Ui.W - 70, 836) - size);
+        var at = (mouse + new Vector2(22, 18)).Clamp(new(10, 74), new Vector2(Size.X - 70, 836) - size);
         g.DrawRect(new Rect2(at + new Vector2(3, 4), size), new Color(0, 0, 0, .35f));
         g.DrawRect(new Rect2(at, size), new Color("17120e", .95f));
         g.DrawRect(new Rect2(at, size), Ui.Gold.A(.6f), false, 1);

@@ -39,10 +39,12 @@ public partial class FamilyScreen : Control
         MouseFilter = MouseFilterEnum.Stop;
         this.Add(Ui.Image("Paintings/family.jpg", true)).FullRect();
         this.Add(Ui.Vignette(.3f, .7f)).FullRect();
-        title = this.Add(Ui.Text("", "AB", 34, Ui.Cream, 1, HorizontalAlignment.Center)).At(400, 90, 800, 46);
-        this.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(800, 149), 200, 8, .7f, 10) }).FullRect();
-        subtitle = this.Add(Ui.Text("", "AI", 15, Ui.Dim, 1, HorizontalAlignment.Center)).At(400, 158, 800, 22);
-        var row = this.Add(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }).At(400, 184, 800, 28);
+        this.Add(Ui.Image("Bands/bottom.png")).Across(842, 118);
+        var page = this.Frame(.5f);
+        title = page.Add(Ui.Text("", "AB", 34, Ui.Cream, 1, HorizontalAlignment.Center)).At(400, 90, 800, 46);
+        page.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(800, 149), 200, 8, .7f, 10) }).FullRect();
+        subtitle = page.Add(Ui.Text("", "AI", 15, Ui.Dim, 1, HorizontalAlignment.Center)).At(400, 158, 800, 22);
+        var row = page.Add(new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center }).At(400, 184, 800, 28);
         row.AddThemeConstantOverride("separation", 30);
         for (var i = 0; i < Tabs.Length; i++)
         {
@@ -51,17 +53,16 @@ public partial class FamilyScreen : Control
             item.Pressed += () => { tab = index; Refresh(); };
             tabs.Add(item);
         }
-        var close = this.Add(new TextItem { Text = "×", NormalSize = 30, SelectedSize = 30, NormalColor = Ui.Gold, NormalAlpha = .8f, SelectedFont = "AR",
+        var close = page.Add(new TextItem { Text = "×", NormalSize = 30, SelectedSize = 30, NormalColor = Ui.Gold, NormalAlpha = .8f, SelectedFont = "AR",
             RuleOnHover = false, TooltipText = "Close · Esc" }).At(1526, 92, 34, 40);
         close.Pressed += () => Closed?.Invoke();
 
-        this.Add(Ui.Panel()).At(22, 222, 330, 608);
-        household = Column(this, 56, 258, 262, 540, out _);
-        middle = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(360, 222, 800, 608);
-        this.Add(Ui.Panel()).At(1168, 222, 410, 608);
-        person = Column(this, 1204, 258, 338, 540, out personScroll);
-        this.Add(Ui.Image("Bands/bottom.png")).At(0, 842, 1600, 118);
-        matters = this.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 842, 1600, 118);
+        page.Add(Ui.Panel()).At(22, 222, 330, 608);
+        household = Column(page, 56, 258, 262, 540, out _);
+        middle = page.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(360, 222, 800, 608);
+        page.Add(Ui.Panel()).At(1168, 222, 410, 608);
+        person = Column(page, 1204, 258, 338, 540, out personScroll);
+        matters = page.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 842, 1600, 118);
     }
 
     private static VBoxContainer Column(Control parent, float x, float y, float w, float h, out ScrollContainer scroll)
