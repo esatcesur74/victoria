@@ -88,13 +88,17 @@ internal sealed partial class Port
             case 4:
             {
                 // Corded bales under a cloth.
-                var tone=Pick([new("d8cdb4"),new("c4b28c"),new("8c4a38"),new("4f6070")]);
+                var tone=Pick([new("d8cdb4"),new("c4b28c"),new("a0604c"),new("76808c")]);
                 for(int i=0;i<3;i++)for(int j=0;j<2;j++)for(int t=0;t<2;t++)
                 {
                     if(t==1&&R()<.3f)continue;
                     float x=(i-1)*.40f,z=(j-.5f)*.34f,y=t*.25f;
-                    mesh.Box(x,y,z,.37f,.24f,.31f,tone.Darkened(R(0,.12f)),Cloth);
-                    foreach(int s in new[]{-1,1})mesh.Box(x+s*.09f,y-.002f,z,.022f,.25f,.32f,Dark);
+                    // A stuffed, rounded block that bulges between its cords.
+                    var frame=mesh.Frame;var cloth=(i+j+t)%3==0?new Color("cfc0a0"):tone;
+                    mesh.Frame=frame*new Transform3D(new Basis(new(0,-.165f,0),new(.19f,0,0),new(0,0,.215f))*new Basis(Vector3.Up,PI/4),new(x,y+.12f,z));
+                    mesh.Lathe(Vector3.Zero,cloth.Darkened(R(0,.12f)),Cloth,4,new(.01f,-.98f),new(.86f,-.96f),new(1.04f,-.80f),new(1.0f,-.50f),new(1.10f,0),new(1.0f,.50f),new(1.04f,.80f),new(.86f,.96f),new(.01f,.98f));
+                    foreach(float k in new[]{-.5f,.5f})mesh.Lathe(Vector3.Zero,new("7a6644"),0,4,new(1.05f,k-.05f),new(1.06f,k+.05f));
+                    mesh.Frame=frame;
                 }
                 break;
             }

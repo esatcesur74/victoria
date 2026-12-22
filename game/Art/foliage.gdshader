@@ -81,7 +81,9 @@ void fragment(){
     // Once the picture is magnified, separate leaves with their own light and gaps take over from its pixels.
     float near=smoothstep(1.0,.35,length(fwidth(UV))*181.)*smoothstep(-.02,.05,leaf.g-leaf.r);
     vec3 sprig=vec3(0.);
-    if(near>.01&&!naked&&cell.y<FIRST_HERB-.5){
+    // Palm and banana carry fronds, not small leaves.
+    bool frond=abs(cell.y-7.)<.5||abs(cell.y-19.)<.5;
+    if(near>.01&&!naked&&!frond&&cell.y<FIRST_HERB-.5){
         vec2 g=UV*118.+cell*7.;
         float first=9.,own=0.;vec2 toward=vec2(0.);
         for(int i=0;i<9;i++){
@@ -112,6 +114,7 @@ void fragment(){
     // Light catches the crown, the skirt of the tree stays deep.
     col*=mix(vec3(.80,.88,.88),vec3(1.24,1.27,.96),smoothstep(.12,.80,rise));
     col*=mix(vec3(.90,1.04,.88),vec3(1.22,1.05,.62),leaf_tint.y);
+    if(frond)col=mix(vec3(dot(col,vec3(.3,.6,.1))),col,.88)*.92;
     if(herb){
         shade=mix(.72,1.,b.a)*mix(.74,1.,rise);
         float grey=dot(leaf.rgb,vec3(.3,.6,.1));

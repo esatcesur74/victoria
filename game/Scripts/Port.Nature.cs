@@ -12,7 +12,7 @@ internal sealed partial class Port
         Palm=new(7,.525f,.5f,.30f), Slender=new(8,.525f,.497f,.34f), Scrub=new(9,1.062f,.495f,.8f), Thicket=new(10,1.345f,.494f,1),
         OakA=new(11,.602f,.498f,.42f), OakB=new(12,.769f,.498f,.52f), Spreading=new(13,.713f,.496f,.58f),
         Oak=new(14,.756f,.498f,.62f), Beech=new(15,.557f,.498f,.44f), Willow=new(16,.626f,.499f,.50f), Mango=new(17,.675f,.498f,.54f),
-        Banyan=new(18,1.133f,.498f,.90f), Banana=new(19,1.180f,.5f,.85f), Bramble=new(20,1.471f,.453f,1.0f), Bush=new(21,1.228f,.486f,.85f),
+        Banyan=new(18,1.133f,.498f,.90f), Banana=new(19,.765f,.5f,.62f), Bramble=new(20,1.471f,.453f,1.0f), Bush=new(21,1.228f,.486f,.85f),
         Grass=new(22,2.218f,.5f,1), Hay=new(23,1.797f,.5f,1), Flowers=new(24,2.355f,.5f,1), Reeds=new(25,1.132f,.5f,.6f),
         Fern=new(26,2.429f,.5f,1), Heather=new(27,2.074f,.471f,1);
     // Small growth of a full tree.

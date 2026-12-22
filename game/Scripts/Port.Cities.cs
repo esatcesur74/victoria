@@ -13,13 +13,28 @@ internal sealed partial class Port
             (BoatKind.Gondola,-12.7f,4.4f,1.2f,.62f),(BoatKind.Gondola,1.4f,-5,.2f,.62f),(BoatKind.Gondola,-6,17.3f,1.3f,.62f),(BoatKind.Gondola,-22,-18.8f,1.5f,.62f),(BoatKind.Gondola,-14,-19,1.7f,.62f),
             (BoatKind.Gondola,13.4f,20.9f,.2f,.62f),(BoatKind.Gondola,14.3f,21.1f,.1f,.62f),(BoatKind.Gondola,15.2f,21.3f,.15f,.62f),(BoatKind.Lighter,-40,-14.6f,1.6f,.6f),(BoatKind.Lighter,0,1.6f,.9f,.6f),(BoatKind.Lighter,3,23.6f,1.6f,.7f)],
         CitySite.Amsterdam=>[(BoatKind.Fluyt,-12,21,1.35f,.78f),(BoatKind.Fluyt,9,23,1.7f,.82f),(BoatKind.Pinnace,-27,24,1.2f,.86f),(BoatKind.Pinnace,24,27,1.9f,.8f),(BoatKind.Fluyt,-3,31,1.5f,.86f),(BoatKind.Fluyt,38,22,1.6f,.76f),
-            (BoatKind.Pinnace,-42,31,1.1f,.8f),(BoatKind.Lateen,17,19.5f,1.4f,.62f),(BoatKind.Lateen,-20,18.6f,1.7f,.6f),
+            (BoatKind.Pinnace,-42,31,1.1f,.8f),(BoatKind.Pinnace,12,35,1.4f,.82f),(BoatKind.Fluyt,-21,33,1.7f,.80f),(BoatKind.Fluyt,29,36,1.2f,.84f),(BoatKind.Pinnace,-8,39,1.8f,.8f),(BoatKind.Lateen,1.5f,19.2f,1.5f,.6f),(BoatKind.Lateen,32,20.5f,1.8f,.62f),(BoatKind.Lateen,-33,18.8f,1.3f,.6f),(BoatKind.Lateen,17,19.5f,1.4f,.62f),(BoatKind.Lateen,-20,18.6f,1.7f,.6f),
             (BoatKind.Lighter,.4f,9.5f,.02f,.62f),(BoatKind.Lighter,-6.2f,8.4f,.75f,.6f),(BoatKind.Lighter,12.6f,2.1f,-.8f,.62f),(BoatKind.Lighter,-3,-2.8f,1.4f,.62f),(BoatKind.Lighter,19,-4,-.75f,.62f),(BoatKind.Lighter,-20.6f,-2.5f,.86f,.62f),(BoatKind.Lighter,5,-11.6f,-1.4f,.62f)],
         CitySite.Surat=>[(BoatKind.Dhow,-29,Tapti(-29)+1,1.49f,.80f),(BoatKind.Lighter,-20,Tapti(-20)-3.6f,1.65f,.62f),(BoatKind.Dhow,-9,Tapti(-9)+.6f,1.24f,.95f),(BoatKind.Pinnace,8,Tapti(8)+2.4f,1.5f,.78f),
             (BoatKind.Lateen,19,Tapti(19)-2.6f,1.23f,.66f),(BoatKind.Dhow,28,Tapti(28)+.4f,1.93f,.88f),(BoatKind.Lighter,-3,Tapti(-3)-4.4f,.3f,.6f),(BoatKind.Lighter,1.5f,Tapti(1.5f)-4.5f,.1f,.6f),
             (BoatKind.Dhow,41,Tapti(41)+2,1.7f,.8f),(BoatKind.Lateen,-40,Tapti(-40)-1,1.5f,.7f),(BoatKind.Lighter,14,Tapti(14)-4.5f,1.3f,.6f)],
         _=>[]
     };
+    // Gondolas and barges pass each other along the Grand Canal.
+    private IEnumerable<(BoatKind Kind,float X,float Z,float Angle,float Size)> CanalTraffic()
+    {
+        if(site!=CitySite.Venice||channel is null)yield break;
+        var pass=new Random(1605);int count=0;
+        for(int i=14;i<channel.Length-10&&count<14;i+=9+pass.Next(5))
+        {
+            var t=(channel[i+1]-channel[i-1]).Normalized();int q=count++%2==0?1:-1;
+            var p=channel[i]+t.Orthogonal()*q*(.55f+.5f*pass.NextSingle());
+            if(Inland(p.X,p.Y)>-.8f)continue;
+            bool near=false;foreach(var m in Moorings())near|=new Vector2(m.X,m.Z).DistanceSquaredTo(p)<7;
+            if(near)continue;
+            yield return (pass.NextSingle()<.75f?BoatKind.Gondola:BoatKind.Lighter,p.X,p.Y,Atan2(t.X*q,t.Y*q)+(pass.NextSingle()-.5f)*.2f,.60f);
+        }
+    }
 
     // Long civic range with arcades on every floor.
     private void ArcadeRange(float x,float z,float yaw,float w,float d,int floors,float each,Color wall,Color rim,int layer,Color? roof,bool back=false)
@@ -429,6 +444,10 @@ internal sealed partial class Port
         float Inside(Vector2 p){float r=p.DistanceTo(hub);return r<34.6f?1:0;}
         for(int i=0;i<quays.Count;i++)Frontage(quays[i],i==6?.64f:.40f,row,Inside);
         foreach(var line in radial)Frontage(line,.37f,row,Inside);
+        // Narrow houses close the gaps, then a second row stands behind the first.
+        var slim=new Fabric(Style.Dutch,new(.84f,1.10f),new(1.20f,1.70f),new(0,.02f),.03f,true);
+        for(int i=0;i<quays.Count;i++){Frontage(quays[i],i==6?.64f:.40f,slim,Inside);Frontage(quays[i],i==6?3.0f:2.75f,slim,Inside);}
+        foreach(var line in radial)Frontage(line,.37f,slim,Inside);
         Quarter(new(0,6),new(8,7),0,4.2f,5,row,1,.24f);
         // Trees stand between the houses and the water.
         foreach(var (line,k) in quays.Select((l,k)=>(l,k)))

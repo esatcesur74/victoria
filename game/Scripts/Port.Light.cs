@@ -75,6 +75,17 @@ internal sealed partial class Port
         return ImageTexture.CreateFromImage(image);
     }
 
+    private void Lantern(Vector3 p,float k,bool footed)
+    {
+        var iron=new Color("3b3a3c");
+        Vector2 V(float r,float y)=>new(r*k,y*k);
+        if(footed)mesh.Lathe(p,new("9d958a"),CityMesh.Masonry,8,V(.075f,-.2f),V(.070f,.07f),V(.045f,.10f),V(.01f,.105f));
+        mesh.Lathe(p,iron,0,8,V(.026f,.08f),V(.020f,.70f),V(.040f,.74f),V(.050f,.775f),V(.01f,.78f));
+        mesh.Box(p.X,p.Y+.78f*k,p.Z,.082f*k,.125f*k,.082f*k,Wood,CityMesh.Lamp);
+        foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(p+new Vector3(a*.043f,.775f,b*.043f)*k,p+new Vector3(a*.050f,.91f,b*.050f)*k,.012f*k,iron);
+        mesh.Lathe(p+Vector3.Up*.905f*k,iron,0,4,V(.088f,0),V(.030f,.055f),V(.028f,.075f),V(.008f,.10f));
+    }
+
     // Lanterns line the inhabited streets and stand on the squares and landing stages.
     private readonly List<Vector2> lanterns=[];
     private void HangLanterns()
@@ -91,12 +102,7 @@ internal sealed partial class Port
             foreach(var q in lanterns)if(q.DistanceSquaredTo(p)<6.2f)return;
             lanterns.Add(p);
             mesh.At(Surface(p.X,p.Y));
-            var iron=new Color("3b3a3c");
-            mesh.Lathe(Vector3.Zero,new("9d958a"),CityMesh.Masonry,8,new(.075f,-.2f),new(.070f,.07f),new(.045f,.10f),new(.01f,.105f));
-            mesh.Lathe(Vector3.Zero,iron,0,8,new(.026f,.08f),new(.020f,.70f),new(.040f,.74f),new(.050f,.775f),new(.01f,.78f));
-            mesh.Box(0,.78f,0,.082f,.125f,.082f,Wood,CityMesh.Lamp);
-            foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(new(a*.043f,.775f,b*.043f),new(a*.050f,.91f,b*.050f),.012f,iron);
-            mesh.Lathe(new(0,.905f,0),iron,0,4,new(.088f,0),new(.030f,.055f),new(.028f,.075f),new(.008f,.10f));
+            Lantern(Vector3.Zero,1,true);
         }
         foreach(var (line,half) in streets)
         {

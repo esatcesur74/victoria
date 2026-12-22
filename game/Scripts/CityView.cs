@@ -81,10 +81,10 @@ public partial class CityView : Control
                 LightEnergy=1.1f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
-        var contacts=new Vector4[16];
+        var contacts=new Vector4[32];
         foreach(var (kind,x,z,angle,size) in new[]{(BoatKind.Lighter,-7f,14.6f,.8f,.77f),(BoatKind.Lateen,6.2f,20.5f,-.3f,.80f),(BoatKind.Dhow,25.5f,25,.83f,.84f),
             (BoatKind.Fluyt,-20,25,1.15f,.92f),(BoatKind.Pinnace,13,33,-.75f,.96f),(BoatKind.Lateen,34,30,1.6f,.74f),(BoatKind.Lighter,17.2f,19,-.2f,.62f),
-            (BoatKind.Lighter,1.4f,17.2f,.1f,.6f),(BoatKind.Fluyt,-39,39,-2.1f,.86f)})
+            (BoatKind.Lighter,1.4f,17.2f,.1f,.6f),(BoatKind.Fluyt,-39,39,-2.1f,.86f),(BoatKind.Pinnace,30,41,.5f,.84f),(BoatKind.Dhow,-9,29,2.2f,.78f),(BoatKind.Lateen,46,38,-1.1f,.7f),(BoatKind.Lighter,-29,20.5f,1.9f,.6f)})
         {
             var ship=Port.MakeBoat(world,land,kind);
             ship.Position=new(x,0,z);

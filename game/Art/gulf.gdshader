@@ -20,7 +20,7 @@ uniform vec3 sun_dir=vec3(.5,.6,.4);   // towards the sun
 uniform bool regional;
 uniform bool canals;
 uniform int boat_count;
-uniform vec4 moorings[16];
+uniform vec4 moorings[32];
 varying vec3 world;
 
 void vertex(){ world=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz; }
@@ -121,7 +121,8 @@ void fragment(){
             vec2 at=p+away*(.3+float(i)*.95)+slope*vec2(2.6,1.2);
             lamps+=texture(lanterns,clamp(at/light_span+.5,0.,1.)).r*(1.-float(i)*.14);
         }
-        lamps*=smoothstep(.40,.60,crest+slope.y*.5)*.55+.10;
+        // Fine ripples break the streak into glints instead of large patches.
+        lamps*=.14+.62*smoothstep(.42,.78,.55*d.g+.45*d.r+.22*(crest-.5));
     }
     EMISSION=sparkle+vec3(1.,.50,.18)*lamps*twilight*.32;
 }

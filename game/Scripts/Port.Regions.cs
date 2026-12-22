@@ -279,16 +279,16 @@ internal sealed partial class Port
                 Surat();break;
         }
         Landscape(water);
-        var contacts=new Vector4[16];
+        var contacts=new Vector4[32];
         int count=0;
-        foreach(var (kind,x,z,angle,size) in Moorings())
+        foreach(var (kind,x,z,angle,size) in Moorings().Concat(CanalTraffic()))
         {
             var boat=MakeBoat(parent,land,kind);
             visitingBoats.Add(boat);
             boat.Position=new(x,0,z);
             boat.Scale=Vector3.One*size;
             boat.Rotation=new(0,angle,0);
-            if(count<16)contacts[count++]=WaterContact(boat,kind);
+            if(count<32)contacts[count++]=WaterContact(boat,kind);
         }
         water.SetShaderParameter("moorings",contacts);
         water.SetShaderParameter("boat_count",count);

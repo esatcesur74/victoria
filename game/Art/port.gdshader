@@ -230,7 +230,7 @@ void fragment(){
         vec3 sight=normalize(CAMERA_POSITION_WORLD-world);
         float glance=pow(1.-clamp(sight.y+(b.x+b.y-1.)*.75,0.,1.),2.6);
         tint=tint*vec3(.34,.46,.48)*(.88+.3*fractal(world.xz*1.7));
-        EMISSION=mix(vec3(.30,.42,.52),vec3(.05,.06,.10),twilight)*glance*.75;
+        EMISSION=mix(vec3(.30,.42,.52),vec3(.10,.14,.24),twilight)*(glance+.10*twilight)*.75;
         rough=.05;spec=.7;
     } else if(layer==16){
         // Glazed tile: eight-pointed stars, their straps and a rosette, cut from small pieces that never quite match.

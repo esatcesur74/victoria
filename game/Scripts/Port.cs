@@ -25,10 +25,8 @@ internal sealed partial class Port
     {
         mesh.At(new(x,.734f,start ?? Shore(x)-1.25f),yaw);
         float width=R(1.18f,1.84f);
-        mesh.Box(-width*.46f,.1f,len-.45f,.074f,1.08f,.074f,Dark);
         var head=mesh.World(new(-width*.46f,0,len-.45f));lanterns.Add(new(head.X,head.Z));
-        mesh.Box(-width*.46f,1.04f,len-.45f,.19f,.22f,.19f,Wood,Lamp);
-        mesh.Box(-width*.46f,1.27f,len-.45f,.25f,.056f,.25f,Dark);
+        Lantern(new(-width*.46f,.20f,len-.45f),1.1f,false);
         for(float z=0;z<len;z+=.19f) mesh.Box(0,-.15f,z,width,.15f,.18f,new Color("8d7a62").Darkened(R(0,.24f)));
         for(float z=0;z<len;z+=1.55f)
         foreach(int side in new[]{-1,1})
