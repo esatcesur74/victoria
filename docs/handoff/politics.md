@@ -575,3 +575,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Tarihsel çerçeve: Utrecht Birliği, Hollanda Eyalet Meclisi'nin oy veren şehirleri ve Venedik'e bağlı kara şehirleri. Aidat ve etkiler oyun varsayımıdır.
 - Testler: CityLeagueTests (3).
 - Sırada POL-76.
+
+## POL-76 Yabancı tüccar mahalleleri (2026-12-22)
+- `src/Sim/Politics/ForeignQuarters.cs` (`s.Quarters`), komut `quarter` (`grant:<ulus>:yargi|ticaret`, `revoke:<ulus>`).
+- İmtiyaz yalnız o ulusla yürürlükteki bir antlaşma varken verilir (`Diplomacy.Active`). Antlaşma bitince imtiyazlar kendiliğinden düşer (`Lapsed`).
+- Yargı imtiyazı: yabancı zümre +2, din zümresi −1. Ticaret imtiyazı: o ulusun hattı ×1,05 (`quarter:<ulus>` değiştiricisi), yerli tüccar −1.
+- İptal: ulus duruşu −10, yabancı zümre −5, yerli tüccar +3 (52 hafta).
+- Tarihsel çerçeve: ahidnamelerle konsolos yargısı (İzmir Frenk mahallesi), Venedik Fondaco dei Turchi, Amsterdam'daki ulus evleri, Surat fabrikaları. Etkiler oyun varsayımıdır.
+- Testler: ForeignQuarterTests (3).
+- Sırada POL-77.
