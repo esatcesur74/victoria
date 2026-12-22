@@ -153,7 +153,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-67 | Bitti | Savaş finansmanı siyaseti | POL-50 sonrası zorunlu katkı, borç ve muafiyet seçeneklerinin zümre tepkilerini karşılaştır. Barışta geçici yetkiyi bitir. | 3d3132bd8f1f | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 | POL-68 | Bitti | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | cf00b80a3acd | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 | POL-69 | Bitti | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | ff94d0ebdba4 | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
-| POL-70 | Dalda | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | d620cff92ddb | Miras şehre göre + Interests: mal bildirimi/itiraf, aileye bağlı zümrede çekilme, teftişte bir kez inceleme; kese hazineden ayrı. 902 test. |
+| POL-70 | Bitti | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | 2d03470f8041 | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 
 ## Ortak altyapı ve entegrasyon
 
