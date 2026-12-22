@@ -328,6 +328,24 @@ internal sealed partial class Port
                 for(int side=0;side<4;side++)Panel(s,side,0,th*.55f,.07f,.34f,.02f,Dark);
             }
         }
+        // The walls stand on a bare crag: bedrock crowds their feet, thickest on the seaward face.
+        for(int i=0;i<260;i++)
+        {
+            float t=R(0,Tau),front=.5f+.5f*Sin(t),out_=1.10f+R()*R()*(.22f+.42f*front),k=1+.10f*Sin(t*3+.6f)+.06f*Cos(t*5);
+            float x=cx+8.3f*k*out_*Cos(t),z=cz+5.3f*k*out_*Sin(t)*1.08f;
+            if(R()>.35f+.65f*front||!Cell(x,z,out int at)||plan[at]==Way)continue;
+            float size=R(.38f,.80f)*(1.25f-.6f*(out_-1.10f))*(1+.9f*R()*R());
+            Boulder(x,Height(x,z)-size*.32f,z,size,.85f);
+        }
+        // Banners on the round towers.
+        for(int i=0;i<n;i+=3)
+        {
+            mesh.At(ring[i],-.35f);float th=2.45f+.35f*Sin(i*2.3f);
+            mesh.Beam(new(0,th,0),new(0,th+1.35f,0),.04f,Wood);
+            var red=new Color("9c2a26");
+            mesh.Face(new(.02f,th+.92f,0),new(.40f,th+.88f,.07f),new(.40f,th+1.24f,.07f),new(.02f,th+1.30f,0),red,Cloth);
+            mesh.Face(new(.40f,th+.88f,.07f),new(.78f,th+1.02f,-.02f),new(.78f,th+1.10f,-.02f),new(.40f,th+1.24f,.07f),red.Darkened(.08f),Cloth);
+        }
         // Keep, cistern, a small mosque and the garrison's houses.
         mesh.At(Ground(cx-3.6f,cz-.8f),.3f);
         mesh.Box(0,-1,0,2.1f,4.2f,2.1f,stone.Lightened(.04f),Rubble);mesh.Box(0,3.2f,0,2.24f,.09f,2.24f,stone,Masonry);

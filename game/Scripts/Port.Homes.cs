@@ -108,8 +108,10 @@ internal sealed partial class Port
 
     private void AegeanHome(float w,float d,float wealth)
     {
-        var wall=Pick(Limewash);var roof=Pick(ClayRoof,.16f);var wood=Pick(Shutter);
+        // Most fronts are limewashed; better houses are tinted with ochre, madder or indigo.
+        var wall=R()<.24f?Pick(TintedWash,.06f):Pick(Limewash);var roof=Pick(ClayRoof,.16f);var wood=Pick(Shutter);
         bool stone=R()<.30f;
+        if(R()<.16f)Arbour(w,d);
         if(R()<.34f+wealth*.62f)
         {
             // Rubble ground floor, plastered storey jettied over the lane.
@@ -185,6 +187,18 @@ internal sealed partial class Port
         }
     }
 
+    private static readonly Color[] TintedWash=[new("c98f5a"),new("d6ab6c"),new("bd7f68"),new("ad6a58"),new("9aa9a8"),new("c7b98f"),new("d9b9a0")];
+    // Vines on a light frame at the door, with a mat and a few pots underneath.
+    private void Arbour(float w,float d)
+    {
+        float a=w*.38f,z0=d/2+.12f,z1=d/2+.92f,y=.66f;
+        foreach(int q in new[]{-1,1}){mesh.Beam(new(q*a,-.3f,z1),new(q*a,y,z1),.04f,Wood);mesh.Beam(new(q*a,y,z0),new(q*a,y,z1),.035f,Wood);}
+        mesh.Beam(new(-a,y,z1),new(a,y,z1),.035f,Wood);
+        for(int i=0;i<9;i++){var leaf=Pick([new("5d7336"),new("6f8440"),new("4d642f")],.08f);mesh.Dome(new(R(-a,a),y-.04f,R(z0,z1)),R(.13f,.22f),R(.08f,.15f),leaf,Cloth,7,2);}
+        mesh.Box(0,.01f,(z0+z1)/2,a*.9f,.02f,.42f,Pick([new("8c2f2a"),new("9c4f3a"),new("36506a")]),Cloth);
+        for(int i=0;i<3;i++)mesh.Lathe(new(-a+.1f+i*.15f,0,z1-.05f),new("b0693f"),Clay,7,new(.035f,0),new(.055f,.09f),new(.01f,.10f));
+    }
+
     private static readonly Color[] StoneTone=[new("b5a68a"),new("a89a80"),new("bfae90"),new("9f927b")];
 
     // A walled yard behind or beside the house, with a shed and a fruit tree.
@@ -241,12 +255,21 @@ internal sealed partial class Port
             mesh.Ring(new(cx,h+.67f,cz),.16f,.02f,.05f,roof,8);
             Hearth(.24f,cx,h+.72f,cz);
         }
-        if(R()<.14f)
+        if(R()<.24f)
         {
-            // Altana, the timber roof deck.
+            // Altana, the timber roof deck, often with an awning or the washing out.
             mesh.Box(0,h+.42f,0,w*.5f,.04f,d*.36f,Wood);
             foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Box(i*w*.23f,h+.05f,j*d*.16f,.04f,.62f,.04f,Wood);
             foreach(int j in new[]{-1,1})mesh.Box(0,h+.64f,j*d*.16f,w*.5f,.03f,.03f,Wood);
+            float use=R();
+            if(use<.4f)
+            {
+                var cloth=Pick([new("e2d8c0"),new("b8563c"),new("cfa24c"),new("5b7f86")],.05f);float a=w*.24f,b=d*.17f,y=h+1.02f;
+                foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(i*a,h+.45f,j*b),new(i*a,y,j*b),.03f,Wood);
+                mesh.Face(new(-a,y,b),new(a,y,b),new(a,y+.10f,-b),new(-a,y+.10f,-b),cloth,Cloth);
+            }
+            else if(use<.75f)for(int i=0;i<4;i++)mesh.Box((i-1.5f)*w*.11f,h+.70f,0,w*.08f,.20f,.012f,Pick([new("e6dfcf"),new("d8cdb4"),new("a9574a"),new("6f8792")]),Cloth);
+            else for(int i=0;i<4;i++)mesh.Dome(new((i-1.5f)*w*.12f,h+.46f,d*.12f),.07f,.13f,new Color("5d7336").Darkened(R(0,.2f)),Cloth,7,2);
         }
     }
 
