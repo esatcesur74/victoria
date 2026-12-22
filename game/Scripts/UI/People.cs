@@ -24,6 +24,48 @@ public static class People
             { RobeWeave = "sprigs", KaftanWeave = "plain", Cap = new("3a2f2a") }, new("6e5236"), 102, 258),
         ("mutesellim", new(4, "cap_kallavi", new("9c2a2c"), new("e4dccb"), new("b58a34"))
             { RobeWeave = "cintamani", KaftanWeave = "crescents", Beard = new("1c1714"), Fur = new("e9e2d4") }, new("6b3a2c"), 58, 292),
+        // Venice: crimson and black gowns under the round cap, workmen in felt.
+        ("patrizi", new(2, "cap_bonnet", new("7c1f24"), new("8c2a2c"), new("2a2320"))
+            { RobeWeave = "plain", KaftanWeave = "ogival", Fur = new("d9cfbd"), Grey = .75f, Skin = -.7f }, new("5c3a30"), 92, 266),
+        ("mercanti", new(3, "cap_bonnet", new("1d1c20"), new("2c2a2e"), new("6b2a2a"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("3d2a1e"), Beard = new("5a3a22"), Skin = -.6f, Build = 1.06f }, new("7a6238"), 92, 266),
+        ("arsenale", new(7, "cap_barata", new("5d6a72"), new("cbbfa4"), new("4a3626"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("8c2a26"), Fur = new("55483a"), Beard = new("4a2f1f"), Skin = -.2f }, new("46606a"), 104, 258),
+        ("popolani", new(5, "cap_felt", new("6e4a34"), new("c4b48f"), new("3e4a3a"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("6b5238"), Wrap = new("6b5238"), Fur = new("6e4a34"), Skin = -.3f }, new("6b6a4c"), 112, 248),
+        ("chiesa", new(6, "cap_bonnet", new("5a2348"), new("e8e0d0"), new("5a2348"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("e8e0d0"), Grey = .9f, Skin = -.8f }, new("5a4a5c"), 92, 266),
+        // Amsterdam: black cloth, tall felt hats and fair beards.
+        ("regentler", new(0, "cap_capotain", new("17171b"), new("222126"), new("17171b"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("e6dfd0"), Beard = new("8a5a30"), Grey = .35f, Skin = -1 }, new("4f4a40"), 92, 266),
+        ("voc", new(3, "cap_capotain", new("2a3346"), new("7a2430"), new("b58a34"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Fur = new("5a4030"), Beard = new("9a5a2c"), Skin = -.9f, Build = 1.08f }, new("4a6272"), 92, 266),
+        ("gilden", new(7, "cap_barata", new("54452f"), new("b9b19c"), new("33456e"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("2c3a52"), Fur = new("7a6a50"), Beard = new("a06a38"), Skin = -.8f }, new("6a5a40"), 104, 258),
+        ("predikanten", new(4, "cap_bonnet", new("151517"), new("1c1c1f"), new("151517"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("ece6d8"), Grey = .6f, Skin = -1 }, new("565a58"), 92, 266),
+        ("oranjistler", new(8, "cap_capotain", new("8a6a34"), new("b5662a"), new("c9702a"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Fur = new("4a3626"), Beard = new("7a4a24"), Skin = -.9f }, new("8a4a24"), 92, 266),
+        // Isfahan: silk of the court, the red cap of the Qizilbash, shawls of the bazaar.
+        ("saray", new(1, "cap_shawl", new("b58a34"), new("7c2f4a"), new("e0c98a"))
+            { RobeWeave = "ogival", KaftanWeave = "sprigs", Cap = new("8c2a2c"), Wrap = new("e4dccb"), Fur = new("2a201a"), Beard = new("1c1714") }, new("3f6a6e"), 106, 254),
+        ("kizilbas", new(8, "hat_1", new("7a2a24"), new("c49a3c"), new("2f4a6b"))
+            { RobeWeave = "striped", KaftanWeave = "sprigs", Cap = new("b3201f"), Fur = new("6a4a2c"), Beard = new("2a1a12"), Skin = .1f }, new("6e3a2a"), 40, 312),
+        ("sii_ulema", new(2, "hat_3", new("2c2a28"), new("8a7a5a"), new("3a4a3a"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Wrap = new("3a4a40"), Grey = .7f }, new("4a6058"), 92, 266),
+        ("esnaf", new(5, "cap_yemeni", new("4a6a6a"), new("c9a86a"), new("8c3b34"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("6a4a2c"), Wrap = new("b98a4a"), Fur = new("4a6a6a"), Skin = .25f }, new("7a6a48"), 110, 250),
+        ("kervan", new(3, "cap_kalpak", new("3a2c4a"), new("a8843c"), new("8f2430"))
+            { RobeWeave = "plain", KaftanWeave = "ogival", Cap = new("2c4a4a"), Fur = new("3a2c22"), Beard = new("1c1714"), Build = 1.06f }, new("8a6a3c"), 72, 286),
+        // Surat: white muslin, bright shawls and sun-browned faces.
+        ("liman", new(4, "cap_shawl", new("e6dcc6"), new("2f6a5c"), new("b8353a"))
+            { RobeWeave = "sprigs", KaftanWeave = "sprigs", Cap = new("d8a63a"), Wrap = new("33544c"), Fur = new("d8c08a"), Beard = new("1c1714"), Skin = .45f }, new("8a5a34"), 106, 254),
+        ("tuccar", new(6, "cap_maghribi", new("efe8d8"), new("efe8d8"), new("c9702a"))
+            { RobeWeave = "plain", KaftanWeave = "sprigs", Wrap = new("8f3a30"), Fur = new("efe8d8"), Grey = .4f, Skin = .55f, Build = 1.1f }, new("a87a34"), 110, 252),
+        ("sarraf", new(0, "hat_4", new("a8843c"), new("efe8d8"), new("7a2430"))
+            { RobeWeave = "striped", KaftanWeave = "plain", Cap = new("7a2430"), Wrap = new("b0935a"), Fur = new("a8843c"), Grey = .2f, Skin = .5f }, new("5a4a6a"), 102, 258),
+        ("dokumaci", new(7, "cap_yemeni", new("d8ccb0"), new("2f4c78"), new("a63a2e"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("e6ddc8"), Wrap = new("7d3a30"), Fur = new("d8ccb0"), Beard = new("1c1714"), Skin = .7f }, new("4a6a6a"), 110, 250),
     ];
 
     /// Head and shoulders in a square, for the round frames.

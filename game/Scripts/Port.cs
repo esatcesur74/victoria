@@ -175,46 +175,4 @@ internal sealed partial class Port
         FinishFolk(parent,material);
         CityMesh.Finish(parent,material,"İzmir",mesh.Tiles(Parcel));
     }
-
-    public MeshInstance3D? Businesses(Node parent,Material material,Material foliage,SimState state)
-    {
-        bool any=false, grove=false;
-        foreach(var b in state.Buildings)
-        {
-            if(b.SlotId is "slot_0" or "slot_1" or "slot_5" or "slot_6")continue;
-            var p=Plot(state.Defs.Slots.First(slot=>slot.Id==b.SlotId));
-            float x=p.X,z=p.Y;
-            any=true;
-            if(b.ConstructionWeeks>0)
-            {
-                mesh.At(Ground(x,z));
-                for(int k=-1;k<=1;k++)foreach(int s in new[]{-1,1})
-                    mesh.Box(k,-.4f,s,.1f,2,.1f,Wood);
-                for(int k=0;k<3;k++)mesh.Box(0,k*.55f,0,2.4f,.08f,2.4f,Wood);
-            }
-            else if(b.DefId.EndsWith("_farm",StringComparison.Ordinal) || b.DefId=="olive_grove_press")
-            {
-                grove=true;
-                for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)Plant(b.DefId=="olive_grove_press"?Olive:Orchard,x+i*.95f+R(-.1f,.1f),z+j*.95f+R(-.1f,.1f),R(.85f,1.1f));
-            }
-            else if(b.DefId is "warehouse" or "bedesten")Warehouse(x,z,-.14f,2.6f,2.4f);
-            else
-            {
-                Home(Style.Aegean,x,z,-.14f,2.3f,1.9f,1);
-                if(b.DefId=="water_mill")
-                {
-                    for(int j=0;j<12;j++)
-                    {
-                        Vector3 Rim(int i)=>new(.75f+.62f*Cos(Tau*i/12),.42f+.62f*Sin(Tau*i/12),1.28f);
-                        mesh.Beam(Rim(j),Rim(j+1),.10f,Wood);
-                        mesh.Beam(new(.75f,.42f,1.28f),Rim(j),.05f,Wood);
-                    }
-                }
-            }
-        }
-        if(!any)return null;
-        var group=mesh.Finish(parent,material,"İşletmeler");
-        if(grove)FinishNature(group,foliage,material,false);
-        return group;
-    }
 }

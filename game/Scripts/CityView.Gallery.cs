@@ -157,6 +157,7 @@ public partial class CityView
             Dress();
             Rest();
             PassSeasons(0,true);
+            Sync();
             return;
         }
         var site=new Node3D();
@@ -165,6 +166,7 @@ public partial class CityView
         var leaf=(ShaderMaterial)foliage.Duplicate();
         var town=new Port();
         var fleet=new List<Node3D>();
+        if(id==home)town.Reserve(State.Defs.Slots);
         await town.BuildRegion(id,site,ground,water,leaf,fleet);
         Leave();
         viewed=id;
@@ -189,11 +191,12 @@ public partial class CityView
         elevation=id==CitySite.Surat?.47f:.33f;
         bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         plots.Clear();
-        if(!Visiting)foreach(var slot in State.Defs.Slots)plots[slot.Id]=Site(town,slot);
+        if(!Visiting)foreach(var slot in State.Defs.Slots)plots[slot.Id]=town.PlotAt(slot.Id)??Site(town,slot);
+        Sync();
         PlaceCamera();
     }
 
-    // The plots of every city share one plan. Each mark is moved to the nearest dry ground, or to the shore for a coast plot.
+    // For a plot the city had no room for: the mark alone moves to the nearest dry ground, or to the shore for a coast plot.
     private static Vector3 Site(Port town,Sim.Data.SlotDef slot)
     {
         var plan=Port.Plot(slot);
@@ -215,6 +218,7 @@ public partial class CityView
         visited=null;
         frostFair=null;
         if(model==null)return;
+        if(businesses?.GetParent()==model){businesses=null;signature=null;}
         previewWorld.RemoveChild(model);
         model.QueueFree();
         model=null;

@@ -213,6 +213,7 @@ internal sealed partial class Port
             [new(-7.4f,1.6f),new(-5,6),new(-6,12)],[new(-1.4f,-11.4f),new(-4,-7),new(-6,-3)],[new(26,8),new(33,8),new(39,5)],
             [new(-34,37),new(-22,36.4f),new(-8,38.2f),new(8,37)]];
         foreach(var way in ways){var line=Curve(way);Street(.36f,way);BridgeAlong(line,.9f,stone,.55f);}
+        SetAside();
         // Quays along the water carry palaces with their doors on the canal.
         var palaces=new Fabric(Style.Venetian,new(1.55f,2.5f),new(1.7f,2.4f),new(0,.05f),.02f,true);
         foreach(var bank in Contour(.62f))Frontage(bank,.12f,palaces,p=>Abs(p.X)<47&&p.Y>-33&&p.Y<22&&!(p.X is >1 and <21&&p.Y>5)?.90f:p.Y>30&&p.X<14?.8f:0);
@@ -444,6 +445,7 @@ internal sealed partial class Port
         // Bridges carry the quays across the radial canals.
         foreach(float r in new[]{9f,18f,27f})foreach(int q in new[]{-1,1})BridgeAlong(Ring(r+q*1.60f,-1.4f,1.4f),.75f,stone,.42f,Brick);
 
+        SetAside();
         var row=new Fabric(Style.Dutch,new(1.05f,1.5f),new(1.9f,2.35f),new(0,.02f),.03f,true);
         float Inside(Vector2 p){float r=p.DistanceTo(hub);return r<34.6f?1:0;}
         for(int i=0;i<quays.Count;i++)Frontage(quays[i],i==6?.64f:.40f,row,Inside);
@@ -780,6 +782,7 @@ internal sealed partial class Port
         Street(.32f,new(30,18),new(30,6),new(32,-6),new(30,-20));
         Street(.34f,new(-32.6f,18),new(-34,4),new(-33,-13),new(-36,-30));
         Street(.34f,new(-8,24.4f),new(4,25),new(16,24.8f),new(34,25.6f),new(60,24));
+        SetAside();
         var lots=new Fabric(Style.Persian,new(2.0f,3.6f),new(2.2f,3.5f),new(0,.08f),.02f,true);
         float City(Vector2 p)=>1-Mathf.SmoothStep(.80f,1.05f,new Vector2((p.X+1)/45,(p.Y+4)/32).Length());
         foreach(var (line,half) in streets.ToArray())Frontage(line,half,lots,City);

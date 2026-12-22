@@ -121,7 +121,9 @@ public partial class CityView : Control
         if(key!=signature)
         {
             businesses?.QueueFree();
-            businesses=new Port().Businesses(world,land,foliage,State);
+            // Abroad the bodies belong to the scene of the governed city and come with it.
+            businesses=home==CitySite.Izmir?new Port().Businesses(world,land,foliage,State):Visiting||visited==null||model==null?null:
+                visited.Businesses(model,regionalMaterials[0],regionalMaterials[2],State);
             signature=key;
         }
         QueueRedraw();

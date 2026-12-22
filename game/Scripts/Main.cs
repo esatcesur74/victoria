@@ -388,6 +388,7 @@ public partial class Main : Control
     private void Adopt(SimState next)
     {
         state=next;
+        UI.Lexicon.Governed=state.CityId;
         weekClock.Reset();
         map.State=state;
         family.State=state;
