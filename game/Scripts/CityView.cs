@@ -8,7 +8,10 @@ public partial class CityView : Control
     public SimState State { get; set; } = null!;
     public string Overlay { get; set; } = "Şehir";
     public Action<string>? Selected;
+    public Action? Leaving;
     public string? Active { get; set; }
+    private readonly Port town = new();
+    private Port? visited;
     private readonly Camera3D camera = new() { Fov=35, Near=.6f, Far=1100 };
     private readonly DirectionalLight3D sun = new()
     {
@@ -68,18 +71,20 @@ public partial class CityView : Control
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");
         foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/City/trees.webp"));
         foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
-        new Port().Build(world,land,sea,foliage);
+        foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
+        foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
+        town.Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
             var lamp=new OmniLight3D{Position=Port.Ground(x,z)+Vector3.Up*2.5f,LightColor=new("ff913e"),
-                LightEnergy=2.6f,OmniRange=7,OmniAttenuation=1.24f};
+                LightEnergy=1.1f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
-        var contacts=new Vector4[16];
+        var contacts=new Vector4[32];
         foreach(var (kind,x,z,angle,size) in new[]{(BoatKind.Lighter,-7f,14.6f,.8f,.77f),(BoatKind.Lateen,6.2f,20.5f,-.3f,.80f),(BoatKind.Dhow,25.5f,25,.83f,.84f),
             (BoatKind.Fluyt,-20,25,1.15f,.92f),(BoatKind.Pinnace,13,33,-.75f,.96f),(BoatKind.Lateen,34,30,1.6f,.74f),(BoatKind.Lighter,17.2f,19,-.2f,.62f),
-            (BoatKind.Lighter,1.4f,17.2f,.1f,.6f),(BoatKind.Fluyt,-39,39,-2.1f,.86f)})
+            (BoatKind.Lighter,1.4f,17.2f,.1f,.6f),(BoatKind.Fluyt,-39,39,-2.1f,.86f),(BoatKind.Pinnace,30,41,.5f,.84f),(BoatKind.Dhow,-9,29,2.2f,.78f),(BoatKind.Lateen,46,38,-1.1f,.7f),(BoatKind.Lighter,-29,20.5f,1.9f,.6f)})
         {
             var ship=Port.MakeBoat(world,land,kind);
             ship.Position=new(x,0,z);
@@ -94,6 +99,7 @@ public partial class CityView : Control
         ResetView();
         Sync();
         InstallGallery();
+        PassSeasons(0,true);
     }
 
     public void Sync()
@@ -112,10 +118,14 @@ public partial class CityView : Control
     private void Lighting()
     {
         lamps.Visible=night;
-        sun.LightEnergy=night?.17f:.92f;
-        sun.LightColor=night?new("b4c4ee"):new("ffe9cd");
-        sky.BackgroundEnergyMultiplier=night?.075f:.42f;
+        Port.Twilight=night?1:0;
+        sun.LightEnergy=night?.40f:.92f;
+        sun.LightColor=night?new("6f95ee"):new("ffe9cd");
+        sky.BackgroundEnergyMultiplier=night?.115f:.50f;
         foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
+        foreach(var m in regionalMaterials)m.SetShaderParameter("twilight",night?1f:0f);
+        if(regionalSun!=null&&IsInstanceValid(regionalSun)){regionalSun.LightEnergy=sun.LightEnergy;regionalSun.LightColor=sun.LightColor;}
+        if(shownWeek>=0)ApplySeason();
     }
 
     private void MoveCamera()
@@ -148,8 +158,11 @@ public partial class CityView : Control
     public override void _Process(double delta)
     {
         clock+=(float)delta;
-        if(gallery.Visible)
+        PassSeasons((float)delta);
+        if(!gallery.Visible)town.Walk((float)delta);
+        else
         {
+            visited?.Walk((float)delta);
             for(int i=0;i<visitingBoats.Count;i++)
             {
                 var vessel=visitingBoats[i];
@@ -255,6 +268,8 @@ public partial class CityView : Control
         if(e is not InputEventMouseButton {Pressed:true} mouse)return;
         if(mouse.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
+            // Drawing back beyond the farthest view opens the map.
+            if(mouse.ButtonIndex==MouseButton.WheelDown&&distance>=159.9f){Leaving?.Invoke();return;}
             float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),52,160);
             var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
             if(ray.Y<-.05f)

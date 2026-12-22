@@ -17,13 +17,14 @@ public partial class CityView
         new("top",new(0,1,-8),135,0,1.0f)
     ];
 
-    /// --city-tour=<folder>[;City]: writes PNGs of each city from several angles and prints the frame time.
+    /// --city-tour=<folder>[;City,City[;week]]: writes PNGs of each city from several angles and prints the frame time.
     private async void Tour(string request)
     {
         try
         {
             var parts=request.Split(';');
             System.IO.Directory.CreateDirectory(parts[0]);
+            if(parts.Length>2)WeekOnShow=int.Parse(parts[2]);
             async Task Shot(string name)
             {
                 for(int i=0;i<4;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -38,6 +39,7 @@ public partial class CityView
                 if(parts.Length>1&&!parts[1].Split(',').Contains(id.ToString(),StringComparer.OrdinalIgnoreCase))continue;
                 var watch=System.Diagnostics.Stopwatch.StartNew();
                 ShowRegion(id);
+                PassSeasons(0,true);
                 long build=watch.ElapsedMilliseconds;
                 await Shot($"{id}-0-default");
                 int n=0;

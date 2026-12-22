@@ -204,8 +204,8 @@ def country(city, x, z):
     if city == 'Venice':
         north = -z - 178 + 14 * fbm(x, z, 70, 521, 4)
         plain = step(0, 26, north) * 1.6 + 3 * step(20, 60, north) * (fbm(x, z, 32, 531, 5) + .4)
-        alps = step(38, 140, north) * (8 + 82 * massif(wx, wz, 92, 547) ** 1.45)
-        return np.where(north > 0, plain + alps, -4 * step(0, 12, -north)), 1.25
+        alps = step(38, 140, north) * (8 + 78 * massif(wx, wz, 105, 547) ** 1.2)
+        return np.where(north > 0, plain + alps, -4 * step(0, 12, -north)), .92
     raise SystemExit('unknown city ' + city)
 
 

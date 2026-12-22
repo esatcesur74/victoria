@@ -21,6 +21,8 @@ public partial class Main
 
     private Control hud = null!, leftPanel = null!, drawer = null!, toast = null!;
     private MapScreen map = null!;
+    private Passage passage = null!;
+    private string? shownPage;
     private readonly Dictionary<string, Control> pageScrolls = [];
     private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
     private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
@@ -102,7 +104,12 @@ public partial class Main
 
         map = new MapScreen { State = state, Visible = false };
         AddChild(map);
-        map.Closed = () => ShowMap(false);
+        map.Closed = () => TravelMap(false);
+        map.Travel = (outward, change) => passage.Travel(outward, change);
+        city.Leaving = () => TravelMap(true);
+        passage = new Passage();
+        AddChild(passage);
+        passage.FullRect();
         map.WorldChanged = world => { leftPanel.Visible = !world; RefreshLayers(); };
 
         hud = new Control { MouseFilter = MouseFilterEnum.Ignore };
@@ -126,7 +133,7 @@ public partial class Main
         var emblem = hud.Add(new Button { Flat = true, FocusMode = FocusModeEnum.None, TooltipText = "Open the map of the sanjaks",
             MouseDefaultCursorShape = CursorShape.PointingHand }).At(10, 4, 70, 66);
         foreach (var s in new[] { "normal", "hover", "pressed", "focus" }) emblem.AddThemeStyleboxOverride(s, new StyleBoxEmpty());
-        emblem.Pressed += () => ShowMap(!map.Visible);
+        emblem.Pressed += () => TravelMap(!map.Visible);
         hud.Add(new Ornament
         {
             Paint = o =>
@@ -217,7 +224,7 @@ public partial class Main
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
                 Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
             portrait.Name = "Estate_" + id;
-            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open("estates"); };
+            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { Motion.Pulse(portrait); Open("estates"); } };
         }
         leftPanel.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(160, 166), 108, 7, .7f, 12) }).At(0, 0, 330, 620);
         leftPanel.Add(Ui.Text("Ledger", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(20, 174, 280, 33);
@@ -276,7 +283,9 @@ public partial class Main
             icon.GuiInput += e =>
             {
                 if (e is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) return;
-                if (layer.Overlay == "") ShowMap(!map.Visible);
+                Sound.Play("click", -5);
+                Motion.Pulse(icon);
+                if (layer.Overlay == "") TravelMap(!map.Visible);
                 else
                 {
                     ShowMap(false);
@@ -397,8 +406,13 @@ public partial class Main
     private void Open(string? key)
     {
         openPage = key;
-        drawer.Visible = key != null;
-        foreach (var (page, scroll) in pageScrolls) scroll.Visible = page == key;
+        var opened = key != null && shownPage == null;
+        if (key != shownPage) Sound.Play(key switch { null => "page_2", "budget" or "trade" => "coins_1", "decisions" => "quill", _ => "page_1" }, -8);
+        if (key == null) UI.Motion.Hide(drawer);
+        else if (opened) UI.Motion.Show(drawer, new(338, 84), new(-46, 0));
+        else if (key != shownPage) UI.Motion.Show(pageScrolls[key], new(44, 96), new(0, 14));
+        shownPage = key;
+        foreach (var (page, scroll) in pageScrolls) { if (key != null) scroll.Visible = page == key; }
         if (key != null)
         {
             ShowMap(false);
@@ -408,11 +422,17 @@ public partial class Main
         RefreshMenu();
     }
 
+    /// The same change as ShowMap, seen as a journey between the city and the map.
+    private void TravelMap(bool visible)
+    {
+        if (map.Visible != visible) passage.Travel(visible, () => ShowMap(visible));
+    }
+
     private void ShowMap(bool visible)
     {
         if (map.Visible == visible) return;
         map.Visible = visible;
-        if (visible) { map.ShowWorld(false); drawer.Visible = false; openPage = null; RefreshMenu(); }
+        if (visible) { map.ShowWorld(false); drawer.Visible = false; openPage = shownPage = null; RefreshMenu(); }
         leftPanel.Visible = !(visible && map.World);
         city.Visible = !visible;
         RefreshLayers();
@@ -444,7 +464,7 @@ public partial class Main
             shownToast = status.Text;
             toastTime = 0;
             var notices = UI.Preferences.On("notifications");
-            toast.Visible = shownToast != "" && notices;
+            if (shownToast != "" && notices) Motion.Show(toast, new(1244, 870), new(30, 0)); else toast.Visible = false;
             var estate = Lexicon.EstateOrder.FirstOrDefault(id => state.Defs.Estates.TryGetValue(id, out var e) &&
                 shownToast.Contains(e.Name.Split(' ')[0], StringComparison.OrdinalIgnoreCase));
             toastPortrait.Texture = Ui.Tex(estate != null ? $"Portraits/{Lexicon.Portraits[estate]}.png" : "Portraits/kethuda.png");

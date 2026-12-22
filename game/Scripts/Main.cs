@@ -32,7 +32,9 @@ public partial class Main : Control
             state=SimState.Create(Definitions.Load(root));
             smoke=OS.GetCmdlineUserArgs().Contains("--smoke-test");
             if (OS.GetCmdlineUserArgs().Contains("--pace-trial")) weekClock = new WeekClock(6);
+            UI.Motion.On = !AutomatedRun && DisplayServer.GetName() != "headless";
             Build(); Refresh();
+            if (!Sound.Off && DisplayServer.GetName() != "headless") AddChild(new Sound { Look = Listen });
             var tour = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ui-tour="));
             if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
             else if (!AutomatedRun) StartFrontEnd();
@@ -290,9 +292,11 @@ public partial class Main : Control
         if(e is not InputEventKey {Pressed:true,Echo:false} key || front != null) return;
         if(key.Keycode==Key.Escape && openPage != null){Open(null);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Space) Act(new("pause",Value:state.Paused?0:1));
-        if(key.Keycode==Key.F5) Save();
+        if(key.Keycode==Key.F5){Sound.Play("quill",-6);Save();}
         if(key.Keycode==Key.F9) Load();
     }
+
+    private Sound.Scene Listen()=>city.Listen() with{Front=front!=null,Map=map.Visible};
 
     private void Build()
     {

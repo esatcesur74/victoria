@@ -28,4 +28,18 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - `feature/ui` üzerinden açıldı. Beş şehrin 3D sahnesi baştan kuruldu, yalnız görünüm değişti; `src/Sim` ve kayıt biçimi aynı.
 - Ayrıntı ve dosya listesi: [şehir önizlemeleri](../CITY_PREVIEWS.md). Alt şeritteki şehir adları İngilizce oldu.
 - Sınandı: `--smoke-test` (SMOKE PASS), `--regional-preview` (PASS), `--ui-tour`.
-- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Yazılımsal çizimde kare başına yaklaşık 1,8 milyon (İzmir) ile 3,4 milyon (Amsterdam) üçgen sayıldı.
+- Geçişler `UI/Motion.cs` içinde: menü sayfaları yana kayar, paneller kısa süzülmeyle gelir, basılan düğme parlar. Şehir ile harita ve şehirler arası geçiş `Passage` (yakınlaşma bulanıklığı, deniz rengi, yaklaşık 1 sn). En uzak görünümde tekerleği bir kez daha çevirmek haritayı açar; haritada en yakın düzeyde bir kez daha çevirmek şehre döner. Otomatik denemelerde `Motion.On` kapalıdır.
+- Ses `Sound.cs`: müzik, şehir sesi ve arayüz sesi ayrı kanallardadır; şehir sesi kameranın yakınlığına, kıyıya ve gece durumuna göre karışır. Ses ayarları üç kanala bağlandı. Kaynaklar `game/Audio/SOURCES.md`.
+- Limanlar `Port.Harbour.cs` içinde: yük yığınları, ayak vinçleri, ağlar, sandallar. Gece ışığı `Port.Light.cs` içindeki fener haritasından gelir; yeni bir fener `lanterns` listesine eklenince zemini, cepheleri ve suyu aydınlatır.
+- İsfahan meydanına çadırlar, su yolu ve çınarlar, evlere rüzgâr kuleleri ve avlu bahçeleri eklendi. İzmir kalesi ana kaya üstüne oturur. İsfahan'ın çevresinde duvarlı bahçeler, güvercin kuleleri ve iki kervansaray var. Bunlar görsel yorumdur, belgelenmiş yerleşim planı değildir.
+- `atmosphere.gdshader` çıktısı doğrudan ekran değeridir (0,5 ekranda 128 olur). Gölge açma ve parlaklık değerleri buna göre verilmeli.
+- Şehir dışındaki sık ormanlar `Port.Meadow.cs` içindeki `HighForest` ile kurulur. Her şehir ormanın nereye kadar yayılacağını bir oran fonksiyonuyla verir (Amsterdam, İzmir, Surat, Venedik anakarası). İsfahan kurak olduğu için dışarıda bırakıldı.
+- Mevsimler eklendi (`CityView.Seasons.cs`, `season.gdshaderinc`). Yalnız görünümdür; hava durumunun ekonomi üzerinde etkisi yoktur.
+- Beş şehrin suyu aynı derinlik ve köpük hesabını kullanır; renkler `Port.Regions.cs` içindeki satırlarda verilir. Kanallar derin, kıyılar sığ okunur.
+- Surat baştan kuruldu (`Port.Surat.cs`): sur, basamaklı havuz, tapınaklar, iki cami, ticaret evi, çarşı. Yapıların yeri ve sayısı görsel yorumdur.
+- 26 yeni ev tipi eklendi (`Port.Homes.More.cs`): İzmir 5, Venedik 5, Amsterdam 4, İsfahan 4, Surat 8. Eski tiplerle birlikte toplam 31.
+- Yakın çekim turu: ağaç atlası iki kat çözünürlükte, sokaklarda yürüyen giyimli insanlar, yeni çarşı tezgâhları ve hayvanlar, derin revaklar ve İran kapıları, kurşun levhalı kubbeler, duvar dibi eşyası. Hepsi yalnız görünümdür; kalabalığın sayısı nüfusla bağlantılı değildir.
+- Beş müzik ortamı var: İzmir ile dört yabancı şehrin kendi parçası.
+- `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
+- Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Kare başına gölge geçişleriyle birlikte yaklaşık 2,1 milyon (Amsterdam) ile 5,9 milyon (İzmir) üçgen sayıldı.
+- Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.

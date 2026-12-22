@@ -7,8 +7,8 @@ namespace Victoria;
 
 internal sealed partial class Port
 {
-    private readonly CityMesh mesh = new();
-    private readonly Random random = new(1600); // Cosmetic placement never advances the simulation RNG.
+    private CityMesh mesh = new();
+    private Random random = new(1600); // Cosmetic placement never advances the simulation RNG.
     private float R(float a=0,float b=1) => a+(b-a)*random.NextSingle();
     private static readonly Color Wood=new("5f4a37"), Dark=new("2b231d"), Stone=new("c9bda2");
 
@@ -20,39 +20,20 @@ internal sealed partial class Port
         return 12+3*Sin(x*.115f)+.004f*x*x+.58f*Sin(.51f*x)+.23f*Cos(1.2f*x)
             +cape*(7+1.8f*Sin(.45f*x)+1.2f*Cos(.78f*x)+.37f*Sin(2*x));
     }
-    public static float Height(float x,float z)
-    {
-        float inland=Shore(x)-z;
-        var far=Country.Of(CitySite.Izmir);
-        if(z>150)return Max(-4,far.Height(x,z));   // the opposite shore of the gulf
-        if(inland<0) return Max(-4,inland*.55f);
-        var slope=Max(0,-z-7)*.15f;
-        var hill=Exp(-((x-27)*(x-27)+(z+28)*(z+28))*.004f);
-        var bumps=(Sin(.17f*x+.1f*z)+Cos(.26f*z-.1f*x)+.4f*Sin(.49f*x-.41f*z));
-        float headland=Mathf.SmoothStep(26,44,Abs(x))*Mathf.SmoothStep(8,21,z);
-        float cliff=headland*(2.2f+1.15f*Sin(x*.37f)+.64f*Cos(z*.61f)+.2f*Sin(x*1.67f+z));
-        // The town keeps its own gentle slope, the eroded country takes over beyond the last houses.
-        float away=new Vector2(x*.86f,Min(0,z+4)).Length();
-        float wild=Mathf.SmoothStep(40,84,away),knolls=Mathf.SmoothStep(22,44,away);
-        float town=cliff+.7f+.028f*Min(inland,70)+Min(slope,6)+hill*6.5f+bumps*(.12f+.021f*Min(slope,6));
-        return Min(inland*(.56f+headland*.56f),town+far.Height(x,z)*Mathf.Lerp(.5f*knolls,1,wild)*(1-.7f*headland));
-    }
-
     public static Vector3 Ground(float x,float z) => new(x,Height(x,z),z);
     private void Wharf(float x, float len,float? start=null,float yaw=0)
     {
         mesh.At(new(x,.734f,start ?? Shore(x)-1.25f),yaw);
         float width=R(1.18f,1.84f);
-        mesh.Box(-width*.46f,.1f,len-.45f,.074f,1.08f,.074f,Dark);
-        mesh.Box(-width*.46f,1.04f,len-.45f,.19f,.22f,.19f,Wood,Lamp);
-        mesh.Box(-width*.46f,1.27f,len-.45f,.25f,.056f,.25f,Dark);
+        var head=mesh.World(new(-width*.46f,0,len-.45f));lanterns.Add(new(head.X,head.Z));
+        Lantern(new(-width*.46f,.20f,len-.45f),1.1f,false);
         for(float z=0;z<len;z+=.19f) mesh.Box(0,-.15f,z,width,.15f,.18f,new Color("8d7a62").Darkened(R(0,.24f)));
         for(float z=0;z<len;z+=1.55f)
         foreach(int side in new[]{-1,1})
         {
             mesh.Box(side*width*.46f,-1,z,.15f,1.36f,.15f,Wood);
             mesh.Box(side*width*.46f,.27f,z,.17f,.052f,.17f,Stone);
-            if(R()<.42f)mesh.Box(side*width*.23f,0,z,.43f,R(.31f,.56f),.44f,new("8b6f4d"));
+            if(R()<.42f)PierLoad(side*width*.24f,z);
         }
     }
 
@@ -188,6 +169,8 @@ internal sealed partial class Port
         foreach(float x in new[]{-16f,-4f,4f,12f,20f})Wharf(x,R(5,9));
         FinishGround(material,water,foliage);
         FinishNature(parent,foliage,material);
+        FinishLife(parent,72,new(4,4,8),new(34,5,16));
+        FinishFolk(parent,material);
         mesh.Finish(parent,material,"İzmir");
     }
 

@@ -7,10 +7,16 @@ internal sealed record TreeKind(int Row,float Radius,float Middle,float Spread);
 
 internal sealed partial class Port
 {
-    private static readonly TreeKind Cypress=new(0,.525f,.5f,.11f), Pine=new(1,.581f,.5f,.40f), Poplar=new(2,.525f,.5f,.14f),
-        Plane=new(3,.71f,.5f,.50f), Elm=new(4,.558f,.5f,.42f), Olive=new(5,.851f,.5f,.58f), Orchard=new(6,.876f,.5f,.60f),
+    private static readonly TreeKind Cypress=new(0,.525f,.5f,.11f), Pine=new(1,.583f,.5f,.40f), Poplar=new(2,.525f,.5f,.14f),
+        Plane=new(3,.733f,.499f,.60f), Elm=new(4,.525f,.499f,.42f), Olive=new(5,.808f,.496f,.60f), Orchard=new(6,.679f,.496f,.52f),
         Palm=new(7,.525f,.5f,.30f), Slender=new(8,.525f,.497f,.34f), Scrub=new(9,1.062f,.495f,.8f), Thicket=new(10,1.345f,.494f,1),
-        OakA=new(11,.602f,.498f,.42f), OakB=new(12,.769f,.498f,.52f), Spreading=new(14,.713f,.496f,.58f);
+        OakA=new(11,.602f,.498f,.42f), OakB=new(12,.769f,.498f,.52f), Spreading=new(13,.713f,.496f,.58f),
+        Oak=new(14,.756f,.498f,.62f), Beech=new(15,.557f,.498f,.44f), Willow=new(16,.626f,.499f,.50f), Mango=new(17,.675f,.498f,.54f),
+        Banyan=new(18,1.133f,.498f,.90f), Banana=new(19,.765f,.5f,.62f), Bramble=new(20,1.471f,.453f,1.0f), Bush=new(21,1.228f,.486f,.85f),
+        Grass=new(22,2.218f,.5f,1), Hay=new(23,1.797f,.5f,1), Flowers=new(24,2.355f,.5f,1), Reeds=new(25,1.132f,.5f,.6f),
+        Fern=new(26,2.429f,.5f,1), Heather=new(27,2.074f,.471f,1);
+    // Small growth of a full tree.
+    private static readonly TreeKind Hazel=Beech with{Spread=.45f}, Hedgerow=Oak with{Spread=.60f};
     private readonly record struct Planted(float X,float Z,float Height,TreeKind Kind);
     private readonly List<Planted> planted=[];
     private readonly List<(Transform3D Place,Color Look)> cards=[];
@@ -18,11 +24,14 @@ internal sealed partial class Port
 
     private void Plant(TreeKind kind,float x,float z,float height)
     {
-        var p=Surface(x,z)-Vector3.Up*.03f*height;
         planted.Add(new(x,z,height,kind));
+        cards.Add(Card(kind,x,z,height));
+    }
+    private (Transform3D,Color) Card(TreeKind kind,float x,float z,float height)
+    {
         float radius=kind.Radius*height,middle=kind.Middle*height;
-        cards.Add((new Transform3D(new Basis(Vector3.Right*radius,Vector3.Up*middle,Vector3.Back*radius),p),
-            new Color(kind.Row,R(),Mathf.Clamp(.44f+R(-.25f,.25f)+R(-.1f,.1f),0,1),R()*R())));
+        return(new Transform3D(new Basis(Vector3.Right*radius,Vector3.Up*middle,Vector3.Back*radius),Lay(x,z)-Vector3.Up*.03f*height),
+            new Color(kind.Row,R(),Mathf.Clamp((kind.Row is 9 or 20 or 21?.20f:.44f)+R(-.25f,.25f)+R(-.1f,.1f),0,1),R()*R()*(kind.Row is 9 or 20 or 21?.2f:1)));
     }
 
     private void Boulder(float x,float y,float z,float size,float flat=1)
@@ -34,22 +43,26 @@ internal sealed partial class Port
     private void FinishNature(Node parent,Material foliage,Material land)
     {
         // Distant woods skip the shadow pass, the haze hides the difference.
-        foreach(bool distant in new[]{false,true})
+        bool Distant((Transform3D Place,Color Look) c)=>Max(Abs(c.Place.Origin.X),Abs(c.Place.Origin.Z))>126;
+        Forest(cards.Where(c=>!Distant(c)).ToList(),"Trees",true);
+        Forest(cards.Where(Distant).ToList(),"Woods",false);
+        Forest(sward,"Meadow",false);
+        void Forest(List<(Transform3D Place,Color Look)> plants,string name,bool shadows)
         {
-            var cards=this.cards.Where(c=>Max(Abs(c.Place.Origin.X),Abs(c.Place.Origin.Z))>150==distant).ToArray();
-            if(cards.Length==0)continue;
+            if(plants.Count==0)return;
             var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,
-                Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=cards.Length};
-            // One buffer upload replaces two engine calls per tree.
-            var buffer=new float[cards.Length*16];
-            for(int i=0;i<cards.Length;i++)
+                Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=plants.Count};
+            // One upload replaces two engine calls per plant.
+            var buffer=new float[plants.Count*16];
+            for(int i=0;i<plants.Count;i++)
             {
-                var (place,look)=cards[i];var b=place.Basis;var o=place.Origin;
+                var (place,look)=plants[i];var b=place.Basis;var o=place.Origin;
                 ReadOnlySpan<float> row=[b.X.X,b.Y.X,b.Z.X,o.X,b.X.Y,b.Y.Y,b.Z.Y,o.Y,b.X.Z,b.Y.Z,b.Z.Z,o.Z,look.R,look.G,look.B,look.A];
                 row.CopyTo(buffer.AsSpan(i*16));
             }
             many.Buffer=buffer;
-            parent.AddChild(new MultiMeshInstance3D{Name=distant?"Woods":"Trees",CastShadow=distant?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On,Multimesh=many,MaterialOverride=foliage,
+            parent.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many,MaterialOverride=foliage,
+                CastShadow=shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off,
                 CustomAabb=new(new(-360,-10,-360),new(720,140,720))});
         }
         if(stones.All(s=>s.Count==0))return;

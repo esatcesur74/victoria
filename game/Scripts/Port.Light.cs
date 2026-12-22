@@ -75,6 +75,74 @@ internal sealed partial class Port
         return ImageTexture.CreateFromImage(image);
     }
 
+    private void Lantern(Vector3 p,float k,bool footed)
+    {
+        var iron=new Color("3b3a3c");
+        Vector2 V(float r,float y)=>new(r*k,y*k);
+        if(footed)mesh.Lathe(p,new("9d958a"),CityMesh.Masonry,8,V(.075f,-.2f),V(.070f,.07f),V(.045f,.10f),V(.01f,.105f));
+        mesh.Lathe(p,iron,0,8,V(.026f,.08f),V(.020f,.70f),V(.040f,.74f),V(.050f,.775f),V(.01f,.78f));
+        mesh.Box(p.X,p.Y+.78f*k,p.Z,.082f*k,.125f*k,.082f*k,Wood,CityMesh.Lamp);
+        foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(p+new Vector3(a*.043f,.775f,b*.043f)*k,p+new Vector3(a*.050f,.91f,b*.050f)*k,.012f*k,iron);
+        mesh.Lathe(p+Vector3.Up*.905f*k,iron,0,4,V(.088f,0),V(.030f,.055f),V(.028f,.075f),V(.008f,.10f));
+    }
+
+    // Lanterns line the inhabited streets and stand on the squares and landing stages.
+    private readonly List<Vector2> lanterns=[];
+    private void HangLanterns()
+    {
+        var pick=new Random(1669); // Never shares a sequence with the layout.
+        bool Near(float x,float z,float r,byte use)
+        {
+            for(int i=0;i<8;i++){float a=Tau*i/8;if(Cell(x+r*Cos(a),z+r*Sin(a),out int at)&&plan[at]==use)return true;}
+            return false;
+        }
+        void Hang(Vector2 p)
+        {
+            if(DryLand(p.X,p.Y)<.1f)return;
+            foreach(var q in lanterns)if(q.DistanceSquaredTo(p)<6.2f)return;
+            lanterns.Add(p);
+            mesh.At(Surface(p.X,p.Y));
+            Lantern(Vector3.Zero,1,true);
+        }
+        foreach(var (line,half) in streets)
+        {
+            int side=1;
+            for(int i=3;i<line.Length-1;i+=5)
+            {
+                var p=line[i];
+                if(Max(Abs(p.X),Abs(p.Y))>66||!Near(p.X,p.Y,half+.9f,Built))continue;
+                side=-side;Hang(p+(line[i+1]-line[i-1]).Normalized().Orthogonal()*side*half*.86f);
+            }
+        }
+        // Canal cities light their quays as well.
+        if(site is CitySite.Venice or CitySite.Amsterdam)
+            foreach(var bank in Contour(.55f))for(int i=2;i<bank.Length;i+=9)if(Near(bank[i].X,bank[i].Y,1.7f,Built))Hang(bank[i]);
+        for(float x=-50;x<50;x+=site==CitySite.Isfahan?4.4f:3f)for(float z=-40;z<44;z+=site==CitySite.Isfahan?4.4f:3f)
+        {
+            float u=x+pick.NextSingle(),v=z+pick.NextSingle();
+            if(Cell(u,v,out int at)&&plan[at]==Way&&!Near(u,v,1.1f,Open)&&!Near(u,v,.8f,Built))Hang(new(u,v));
+        }
+    }
+    private ImageTexture LanternGlow()
+    {
+        const int n=512;const float cell=LightSpan/n;
+        var sum=new float[n*n];
+        foreach(var p in lanterns)
+        {
+            float cx=(p.X+LightSpan/2)/cell-.5f,cz=(p.Y+LightSpan/2)/cell-.5f;int k=(int)(5/cell);
+            for(int z=Math.Max(0,(int)cz-k);z<=Math.Min(n-1,(int)cz+k);z++)
+            for(int x=Math.Max(0,(int)cx-k);x<=Math.Min(n-1,(int)cx+k);x++)
+            {
+                float d=((x-cx)*(x-cx)+(z-cz)*(z-cz))*cell*cell;
+                sum[z*n+x]+=Max(0,1-d/25)/Pow(1+d/.7f,1.15f);
+            }
+        }
+        var bytes=new byte[n*n];
+        for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)(255*(1-Exp(-sum[i]*1.1f)));
+        using var image=Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     // Upload the ground mask and sky map once every building and tree is in place.
     private void FinishGround(params ShaderMaterial?[] materials)
     {
@@ -82,13 +150,17 @@ internal sealed partial class Port
         using var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
         field.GenerateMipmaps();
         var layout=ImageTexture.CreateFromImage(field);
+        HangLanterns();
+        Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
         var sky=OpenSky();
-        var relief=Terrain.Relief((x,z)=>Surface(x,z).Y);
+        var relief=Terrain.Relief((x,z)=>Earth(x,z).Y);
+        var glow=LanternGlow();
         foreach(var m in materials)
         {
             m?.SetShaderParameter("ground",layout);
             m?.SetShaderParameter("skylight",sky);
-            m?.SetShaderParameter("country",relief);
+            m?.SetShaderParameter("landform",relief);
+            m?.SetShaderParameter("lanterns",glow);
             m?.SetShaderParameter("ground_span",(float)MaskSize/SamplesPerUnit);
             m?.SetShaderParameter("light_span",LightSpan);
         }

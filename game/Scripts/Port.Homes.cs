@@ -12,10 +12,9 @@ internal sealed partial class Port
         new("e2d6c0"),new("cfc3ab"),new("d3a184"),new("ebe3d3"),new("c9b593")];
     private static readonly Color[] ClayRoof=[new("a4603f"),new("95553a"),new("b0714d"),new("8a4e36"),new("a86a4a"),new("b98363"),new("9d6448"),new("7f4a36")];
     private static readonly Color[] VeniceWall=[new("c98a62"),new("b8654a"),new("d8b283"),new("dcc9a4"),new("c47a5a"),new("e0d3ba"),new("a85a45"),new("cfa06e")];
-    private static readonly Color[] DutchBrick=[new("8a4f3d"),new("7a4334"),new("96604a"),new("6b3f34"),new("a06a50"),new("84523f")];
-    private static readonly Color[] DutchRoof=[new("8c4c34"),new("9a5a3e"),new("4d4a4a"),new("57504c"),new("7c4836"),new("414247")];
-    private static readonly Color[] MudBrick=[new("c9ab80"),new("bd9d72"),new("d3b78e"),new("b6956b"),new("c6a57a"),new("d8c19c")];
-    private static readonly Color[] SuratWall=[new("e4d8c0"),new("d9bf95"),new("c99f74"),new("b98a68"),new("e8dfcd"),new("cfae88")];
+    private static readonly Color[] DutchBrick=[new("9c5a43"),new("8a4c3a"),new("ab7053"),new("7d4a3b"),new("b57c5e"),new("965e49"),new("c9a27c"),new("d2c2a2")];
+    private static readonly Color[] DutchRoof=[new("a4593c"),new("b0694a"),new("5c5858"),new("67605b"),new("944f38"),new("4e5257"),new("a86244")];
+    private static readonly Color[] MudBrick=[new("c9ab80"),new("bd9d72"),new("d3b78e"),new("ab8860"),new("c6a57a"),new("ddcdb0"),new("a88a6c"),new("b98f68"),new("c0b092")];
     private static readonly Color[] Shutter=[new("6a4a34"),new("5a4030"),new("7b5a40"),new("4e5a4c"),new("48606a")];
     private Color Pick(Color[] set,float vary=.10f)
     {
@@ -40,10 +39,21 @@ internal sealed partial class Port
         var a=origin-along*w/2;var b=origin+along*w/2;var top=Vector3.Up*h;
         mesh.Face(a,b,b+top,a+top,tint,layer);
     }
+    // What fills an opening: 0 leaded glass, 1 timber lattice, 2 plank leaves, 3 open to a dark room.
+    // The shader sets it back into the wall, so it needs the true size of the opening.
+    private int glazing;
+    private void Pane(Shell s,int side,float u,float y,float w,float h,float proud,int kind,Color frame)
+    {
+        // Leaves keep their own paint, the other kinds only need to know how light the reveal is.
+        float code=kind==2?.5f+.45f*Mathf.Clamp((frame.R-frame.B)*1.6f+.35f,0,1):kind*.125f+.02f;
+        Panel(s,side,u,y,w,h,proud,new(w/1.25f,h/1.6f,code,Mathf.Clamp(frame.Luminance*1.15f,.05f,1)),Opening);
+    }
     private void Window(Shell s,int side,float u,float y,float w,float h,Color frame,Color? shutter=null)
     {
         Panel(s,side,u,y-.03f,w+.07f,h+.07f,.012f,frame);
-        Panel(s,side,u,y,w,h,.024f,Dark,Lamp);
+        Pane(s,side,u,y,w,h,.024f,glazing,frame);
+        // The sill throws a line of shadow under every opening.
+        Ledge(s,side,u,y-.045f,w+.10f,.028f,.038f,frame);
         if(shutter is Color c)
         {
             Panel(s,side,u-w*.78f,y,w*.5f,h,.03f,c);
@@ -103,13 +113,16 @@ internal sealed partial class Port
         mesh.Box(x,y-.25f,z,.15f,h+.25f,.17f,tint,Plaster);
         mesh.Box(x,y+h,z,.20f,.045f,.22f,tint.Darkened(.25f));
         mesh.Box(x,y+h+.04f,z,.13f,.06f,.15f,new("8a5a40"));
+        Hearth(.5f,x,y+h+.1f,z);
     }
 
     private void AegeanHome(float w,float d,float wealth)
     {
-        var wall=Pick(Limewash);var roof=Pick(ClayRoof,.16f);var wood=Pick(Shutter);
+        // Most fronts are limewashed; better houses are tinted with ochre, madder or indigo.
+        var wall=R()<.24f?Pick(TintedWash,.06f):Pick(Limewash);var roof=Pick(ClayRoof,.16f);var wood=Pick(Shutter);
         bool stone=R()<.30f;
-        if(R()<.34f+wealth*.62f)
+        if(R()<.16f)Arbour(w,d);
+        if(wealth>0)
         {
             // Rubble ground floor, plastered storey jettied over the lane.
             float low=R(.66f,.80f),high=low+R(.70f,.84f),jut=R(.08f,.22f);
@@ -143,7 +156,7 @@ internal sealed partial class Port
                 for(int i=0;i<=n;i++)Panel(upper,0,(i/(float)n-.5f)*w*.97f,low,.045f,high-low,.018f,Wood);
                 Panel(upper,0,0,high-.12f,w,.05f,.018f,Wood);
             }
-            Panel(foot,0,R(-.25f,.25f)*w,-.05f,.30f,.56f,.02f,wood.Darkened(.2f));
+            Pane(foot,0,R(-.25f,.25f)*w,-.05f,.30f,.56f,.02f,2,wood);
             Window(foot,0,.36f*w,.26f,.13f,.18f,Stone);
             Row(foot,2,1,.28f,.12f,.17f,Stone);
             HipRoof(upper,high,R(.40f,.52f),R(.13f,.21f),roof);
@@ -160,7 +173,7 @@ internal sealed partial class Port
             float h=R(.72f,.98f);
             var s=new Shell(0,0,w,d);
             mesh.Box(0,-.8f,0,w,h+.8f,d,stone?Pick(StoneTone):wall,stone?Rubble:Plaster);
-            Panel(s,0,-.12f*w,-.05f,.28f,.60f,.02f,wood.Darkened(.15f));
+            Pane(s,0,-.12f*w,-.05f,.28f,.60f,.02f,2,wood);
             Window(s,0,.27f*w,.30f,.15f,.23f,Wood,R()<.5f?wood:null);
             if(w>1.7f)Window(s,0,-.37f*w,.30f,.15f,.23f,Wood);
             Row(s,1,2,.32f,.14f,.21f,Wood,null,.4f);Row(s,2,2,.32f,.14f,.21f,Wood,null,.45f);Row(s,3,1,.32f,.14f,.21f,Wood,null,.4f);
@@ -182,6 +195,18 @@ internal sealed partial class Port
                 foreach(int q in new[]{-1,1})mesh.Box(q*w*.37f,-.2f,z+.22f,.05f,h*.70f+.2f,.05f,Wood);
             }
         }
+    }
+
+    private static readonly Color[] TintedWash=[new("c98f5a"),new("d6ab6c"),new("bd7f68"),new("ad6a58"),new("9aa9a8"),new("c7b98f"),new("d9b9a0")];
+    // Vines on a light frame at the door, with a mat and a few pots underneath.
+    private void Arbour(float w,float d)
+    {
+        float a=w*.38f,z0=d/2+.12f,z1=d/2+.92f,y=.66f;
+        foreach(int q in new[]{-1,1}){mesh.Beam(new(q*a,-.3f,z1),new(q*a,y,z1),.04f,Wood);mesh.Beam(new(q*a,y,z0),new(q*a,y,z1),.035f,Wood);}
+        mesh.Beam(new(-a,y,z1),new(a,y,z1),.035f,Wood);
+        for(int i=0;i<9;i++){var leaf=Pick([new("5d7336"),new("6f8440"),new("4d642f")],.08f);mesh.Dome(new(R(-a,a),y-.04f,R(z0,z1)),R(.13f,.22f),R(.08f,.15f),leaf,Cloth,7,2);}
+        mesh.Box(0,.01f,(z0+z1)/2,a*.9f,.02f,.42f,Pick([new("8c2f2a"),new("9c4f3a"),new("36506a")]),Cloth);
+        for(int i=0;i<3;i++)mesh.Lathe(new(-a+.1f+i*.15f,0,z1-.05f),new("b0693f"),Clay,7,new(.035f,0),new(.055f,.09f),new(.01f,.10f));
     }
 
     private static readonly Color[] StoneTone=[new("b5a68a"),new("a89a80"),new("bfae90"),new("9f927b")];
@@ -215,7 +240,7 @@ internal sealed partial class Port
         {
             float y=f*each+(f==0?.18f:.16f),wh=f==floors-1?.24f:.36f;
             bool noble=f==1&&wealth>.35f;
-            if(f>0){Panel(s,0,0,f*each+.05f,w,.035f,.02f,trim);Panel(s,1,0,f*each+.05f,w,.035f,.02f,trim);}
+            if(f>0){Ledge(s,0,0,f*each+.05f,w,.035f,.035f,trim);Ledge(s,1,0,f*each+.05f,w,.035f,.035f,trim);}
             foreach(int side in new[]{0,1})
             {
                 Row(s,side,n,y,noble?.17f:.14f,noble?.42f:wh,trim,!noble&&f>0&&R()<.4f?Pick(Shutter):null,f==0?.25f:.04f);
@@ -229,7 +254,7 @@ internal sealed partial class Port
             }
             Row(s,2,Math.Max(1,(int)(d/.75f)),y,.14f,wh,trim,null,.35f);Row(s,3,Math.Max(1,(int)(d/.75f)),y,.14f,wh,trim,null,.35f);
         }
-        Panel(s,0,-.3f*w,-.1f,.26f,.56f,.03f,new("4d3a2c"));
+        Pane(s,0,-.3f*w,-.1f,.26f,.56f,.03f,2,new("4d3a2c"));
         HipRoof(s,h,R(.34f,.44f),.09f,roof);
         // Flared Venetian chimney pots.
         for(int i=0;i<(R()<.4f?2:1);i++)
@@ -238,13 +263,23 @@ internal sealed partial class Port
             mesh.Box(cx,h,cz,.13f,.52f,.13f,wall,Plaster);
             mesh.Ring(new(cx,h+.50f,cz),.07f,.16f,.17f,wall.Lightened(.05f),8,Plaster);
             mesh.Ring(new(cx,h+.67f,cz),.16f,.02f,.05f,roof,8);
+            Hearth(.24f,cx,h+.72f,cz);
         }
-        if(R()<.14f)
+        if(R()<.24f)
         {
-            // Altana, the timber roof deck.
+            // Altana, the timber roof deck, often with an awning or the washing out.
             mesh.Box(0,h+.42f,0,w*.5f,.04f,d*.36f,Wood);
             foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Box(i*w*.23f,h+.05f,j*d*.16f,.04f,.62f,.04f,Wood);
             foreach(int j in new[]{-1,1})mesh.Box(0,h+.64f,j*d*.16f,w*.5f,.03f,.03f,Wood);
+            float use=R();
+            if(use<.4f)
+            {
+                var cloth=Pick([new("e2d8c0"),new("b8563c"),new("cfa24c"),new("5b7f86")],.05f);float a=w*.24f,b=d*.17f,y=h+1.02f;
+                foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(i*a,h+.45f,j*b),new(i*a,y,j*b),.03f,Wood);
+                mesh.Face(new(-a,y,b),new(a,y,b),new(a,y+.10f,-b),new(-a,y+.10f,-b),cloth,Cloth);
+            }
+            else if(use<.75f)for(int i=0;i<4;i++)mesh.Box((i-1.5f)*w*.11f,h+.70f,0,w*.08f,.20f,.012f,Pick([new("e6dfcf"),new("d8cdb4"),new("a9574a"),new("6f8792")]),Cloth);
+            else for(int i=0;i<4;i++)mesh.Dome(new((i-1.5f)*w*.12f,h+.46f,d*.12f),.07f,.13f,new Color("5d7336").Darkened(R(0,.2f)),Cloth,7,2);
         }
     }
 
@@ -273,7 +308,7 @@ internal sealed partial class Port
                     mesh.Box(0,h+i*sh,z,sw,sh+.10f,.12f,wall,pale?Plaster:Brick);
                     foreach(int q in new[]{-1,1})mesh.Box(q*(sw/2-.04f),h+(i+1)*sh+.09f,z,.12f,.035f,.15f,trim);
                 }
-                mesh.Box(0,h+rise+.02f,z,.16f,.20f,.13f,wall,Brick);mesh.Box(0,h+rise+.22f,z,.20f,.04f,.16f,trim);
+                mesh.Box(0,h+rise+.02f,z,.16f,.20f,.13f,wall,Brick);mesh.Box(0,h+rise+.22f,z,.20f,.04f,.16f,trim);Hearth(.26f,0,h+rise+.28f,z);
             }
             else
             {
@@ -292,11 +327,11 @@ internal sealed partial class Port
             for(int i=0;i<n;i++)
             {
                 float u=((i+.5f)/n-.5f)*w*.88f;
-                if(f==0&&i==0){Panel(s,side,u,-.05f,.26f,.60f,.02f,new("3f4a3c"));Panel(s,side,u,.55f,.30f,.05f,.03f,trim);continue;}
+                if(f==0&&i==0){Pane(s,side,u,-.05f,.26f,.60f,.02f,2,new("3f4a3c"));Panel(s,side,u,.55f,.30f,.05f,.03f,trim);continue;}
                 Window(s,side,u,y,.21f,f==0?.40f:.36f,trim);
                 Panel(s,side,u,y+.2f,.22f,.022f,.03f,trim);Panel(s,side,u,y,.022f,.36f,.03f,trim);
             }
-            if(f>0)Panel(s,side,0,f*each+.03f,w,.05f,.015f,trim);
+            if(f>0)Ledge(s,side,0,f*each+.03f,w,.045f,.035f,trim);
         }
         foreach(int side in new[]{0,1})
         {
@@ -317,10 +352,12 @@ internal sealed partial class Port
         {
             float two=R()<.35f?h*1.75f:h;
             FlatBlock(0,0,w,d,two,clay,true);
-            if(R()<.4f)mesh.Dome(new(0,two,0),Min(w,d)*.30f,Min(w,d)*.24f,clay.Darkened(.03f),Clay,14,5);
+            if(R()<.34f)mesh.Dome(new(0,two,0),Min(w,d)*.30f,Min(w,d)*.24f,clay.Darkened(.03f),Clay,14,5);
+            else PersianRoof(0,0,w,d,two,clay);
             return;
         }
         float tall=wealth>.4f&&R()<.6f?h*1.8f:h*1.15f;
+        Hearth(.22f,.2f,h*.5f,.1f);
         FlatBlock(0,-d/2+side/2,w,side,tall,clay,true);
         FlatBlock(0,d/2-side*.4f,w,side*.8f,h,clay,true);
         FlatBlock(-w/2+side*.38f,.05f,side*.76f,d-side*1.8f,h*.96f,clay,false);
@@ -332,7 +369,16 @@ internal sealed partial class Port
         float cw=w-side*1.6f,cd=d-side*1.9f;
         mesh.Box(0,-.05f,.06f,cw,.08f,cd,new("b7a07c"),Paving);
         mesh.Box(0,.03f,.08f,cw*.30f,.05f,cd*.42f,Stone);
-        mesh.Box(0,.045f,.08f,cw*.24f,.045f,cd*.36f,new("2f6f74"),Lead);
+        mesh.Box(0,.045f,.08f,cw*.24f,.045f,cd*.36f,new("2f6f74"),Pool);
+        // Pomegranates, mulberries and cypresses fill the beds beside the pool.
+        foreach(int q in new[]{-1,1})
+        {
+            float bx=q*cw*.32f;
+            mesh.Box(bx,.02f,.08f,cw*.17f,.04f,cd*.62f,new("6f6a3e"),Cloth);
+            foreach(float v in new[]{-.2f,.2f})if(R()<.72f){var p=mesh.World(new(bx,0,.08f+v*cd));Plant(R()<.62f?Orchard:R()<.6f?Plane:Cypress,p.X,p.Z,R(.62f,1.15f));}
+        }
+        PersianRoof(0,d/2-side*.4f,w,side*.8f,h,clay);
+        if(R()<.42f)Windcatcher((R()<.5f?-1:1)*w*.34f,-d/2+side*.5f,tall,clay);
         if(R()<.55f)
         {
             float z=-d/2+side/2;
@@ -340,6 +386,67 @@ internal sealed partial class Port
         }
         else for(int i=-1;i<=1;i++)mesh.Dome(new(i*w*.30f,tall,-d/2+side/2),side*.29f,side*.2f,clay,Clay,10,4);
         for(int i=-1;i<=1;i+=2)if(R()<.6f)mesh.Dome(new(i*w*.27f,h,d/2-side*.4f),side*.26f,side*.17f,clay,Clay,10,4);
+    }
+    // Life on the flat roofs: carpets out to air, sleeping mats, a shade of cloth, a stair room.
+    private void PersianRoof(float x,float z,float w,float d,float h,Color clay)
+    {
+        float kind=R();
+        if(kind<.20f)
+            for(int i=0;i<3;i++)mesh.Box(x+(i-1)*w*.26f,h+.015f,z+R(-.12f,.12f)*d,w*.17f,.03f,d*.42f,Pick([new("8c2f2a"),new("9c4f3a"),new("2f4f63"),new("a87b3a"),new("5d2a35")],.08f),Cloth);
+        else if(kind<.36f)
+        {
+            var cloth=Pick([new("d8caa8"),new("b98f55"),new("9c4f3a"),new("44707a"),new("e2d8c0")],.05f);float a=w*.30f,b=Min(d*.34f,.7f),y=h+.50f;
+            foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Beam(new(x+i*a,h,z+j*b),new(x+i*a,y+(j<0?.10f:0),z+j*b),.03f,Wood);
+            mesh.Face(new(x-a,y,z+b),new(x,y-.08f,z+b),new(x,y+.02f,z-b),new(x-a,y+.10f,z-b),cloth,Cloth);mesh.Face(new(x,y-.08f,z+b),new(x+a,y,z+b),new(x+a,y+.10f,z-b),new(x,y+.02f,z-b),cloth.Darkened(.05f),Cloth);
+        }
+        else if(kind<.52f)
+        {
+            float u=x+(R()<.5f?-1:1)*w*.26f;var hut=new Shell(u,z,Min(.8f,w*.36f),Min(.8f,d*.5f));
+            mesh.Box(hut.X,h,hut.Z,hut.W,.50f,hut.D,clay.Lightened(.04f),Clay);Panel(hut,0,0,h+.02f,.20f,.38f,.02f,new("4b3525"));
+        }
+        else if(kind<.62f&&Min(w,d)>1.2f)Windcatcher(x+w*.28f,z-d*.18f,h,clay);
+    }
+    private void Windcatcher(float x,float z,float h,Color clay)
+    {
+        float top=h+R(1.0f,1.55f);const float a=.46f;var s=new Shell(x,z,a,a);
+        mesh.Box(x,h,z,a,top-h,a,clay.Lightened(.03f),Clay);mesh.Box(x,top,z,a+.12f,.07f,a+.12f,clay.Lightened(.08f),Clay);
+        for(int side=0;side<4;side++)for(int i=-1;i<=1;i++)Panel(s,side,i*.13f,top-.52f,.07f,.44f,.012f,new("33271d"));
+        for(int side=0;side<4;side++)Panel(s,side,0,top-.62f,a,.05f,.015f,blueTile,Faience);
+        foreach(int q in new[]{-1,1})mesh.Beam(new(x-.34f,top-.30f*(q+1)-.1f,z+q*.1f),new(x+.34f,top-.30f*(q+1)-.1f,z+q*.1f),.03f,Wood);
+    }
+    // What keeps a mud wall from being a plain sheet: a dog-tooth course under the parapet, wooden spouts that
+    // throw the rain clear, roof beams showing through, blind niches and a buttress here and there.
+    private void Weathered(Shell s,float h,Color clay,bool windows)
+    {
+        var pale=clay.Lightened(.10f);
+        Course(s,h-.055f,.048f,.020f,pale,Clay);
+        for(int side=0;side<4;side++)
+        {
+            float length=side<2?s.W:s.D;
+            for(float u=-length/2+.05f;u<length/2-.03f;u+=.088f)Panel(s,side,u,h-.046f,.038f,.028f,.021f,clay.Darkened(.42f),Clay);
+            int spouts=length>1.1f?R()<.5f?2:1:R()<.5f?1:0;
+            for(int i=0;i<spouts;i++)
+            {
+                float u=(spouts==1?R(-.3f,.3f):(i-.5f)*.62f)*length;
+                mesh.Beam(On(s,side,u,h+.012f,-.03f),On(s,side,u,h-.010f,.17f),.032f,Wood);
+            }
+            if(windows&&side<2)continue;
+            float kind=R();
+            if(kind<.34f&&h>.70f)
+            {
+                int n=Math.Max(1,(int)(length/.52f));float w=length/n;
+                for(int i=0;i<n;i++)Arch(s,side,((i+.5f)/n-.5f)*length,h*.20f,w*.58f,h*.58f,clay.Darkened(.16f),.012f,pale);
+            }
+            else if(kind<.54f)
+                for(float u=-length/2+.14f;u<length/2-.08f;u+=.19f)mesh.Beam(On(s,side,u,h-.105f,-.02f),On(s,side,u,h-.105f,.055f),.034f,Wood);
+            else if(kind<.74f)
+                for(int i=0;i<(int)(length/.45f);i++)if(R()<.6f)Pane(s,side,(i+.5f)*.45f-length/2+.02f,h*R(.52f,.60f),.10f,.13f,.02f,3,pale);
+            if(R()<.16f&&length>1.3f)
+            {
+                float u=R(-.35f,.35f)*length;Vector3 a=On(s,side,u-.10f,-.5f,.15f),b=On(s,side,u+.10f,-.5f,.15f),c=On(s,side,u+.08f,h*.74f,.01f),e=On(s,side,u-.08f,h*.74f,.01f);
+                mesh.Face(a,b,c,e,clay,Clay);mesh.Face(On(s,side,u-.10f,-.5f,0),a,e,e,clay,Clay);mesh.Face(b,On(s,side,u+.10f,-.5f,0),c,c,clay,Clay);
+            }
+        }
     }
     private void FlatBlock(float x,float z,float w,float d,float h,Color clay,bool windows)
     {
@@ -350,8 +457,9 @@ internal sealed partial class Port
             mesh.Box(x,h,z+q*(d/2-.035f),w,.13f,.07f,top,Clay);
             mesh.Box(x+q*(w/2-.035f),h,z,.07f,.13f,d,top,Clay);
         }
-        if(!windows)return;
         var s=new Shell(x,z,w,d);
+        if(h>.55f)Weathered(s,h,clay,windows);
+        if(!windows)return;
         int n=Math.Max(2,(int)(w/.62f));
         foreach(int side in new[]{0,1})
         {
@@ -365,54 +473,39 @@ internal sealed partial class Port
         }
     }
 
-    private void GujaratiHome(float w,float d,float wealth)
-    {
-        var roof=Pick(ClayRoof,.18f);
-        if(R()<.22f-wealth*.3f)
-        {
-            // Mud walls under deep thatch.
-            var mud=Pick(MudBrick);var s0=new Shell(0,0,w*.86f,d*.86f);
-            mesh.Box(0,-.7f,0,s0.W,1.32f,s0.D,mud,Clay);
-            Panel(s0,0,0,-.05f,.26f,.5f,.02f,new("3e2c20"));
-            HipRoof(s0,.60f,.78f,.20f,Pick([new("a08a5c"),new("8d7a54"),new("b19a68")]),Cloth);
-            return;
-        }
-        var wall=Pick(SuratWall);var wood=Pick([new("6d4a30"),new("5b3c28"),new("7d5638"),new("3f5a55")]);
-        int floors=wealth>.4f&&R()<.6f?3:2;
-        float each=.68f,h=floors*each;
-        var s=new Shell(0,0,w,d);
-        mesh.Box(0,-.8f,0,w+.10f,.90f,d+.10f,new("a8957a"),Masonry);
-        mesh.Box(0,0,0,w,h,d,wall,Plaster);
-        for(int f=0;f<floors;f++)
-        {
-            int n=w>1.9f?4:3;float y=f*each;
-            Row(s,0,n,y+.14f,.17f,.38f,wood,f>0&&R()<.4f?wood:null,.05f);Row(s,1,n-1,y+.17f,.15f,.32f,wood,null,.2f);
-            Row(s,2,2,y+.17f,.14f,.3f,wood,null,.3f);Row(s,3,2,y+.17f,.14f,.3f,wood,null,.3f);
-            if(f==0)continue;
-            // Carved timber gallery on posts.
-            float z=d/2+.17f;
-            mesh.Box(0,y-.03f,z,w*.94f,.05f,.36f,wood);
-            mesh.Box(0,y+.02f,z+.16f,w*.94f,.20f,.03f,wood.Lightened(.08f));
-            for(int i=0;i<=n;i++)mesh.Box((i/(float)n-.5f)*w*.9f,f==1?-.1f:y-each,z+.15f,.045f,f==1?each+.1f:each,.045f,wood);
-        }
-        mesh.Box(0,0,d/2+.22f,w,.06f,.44f,new("b7a387"),Masonry);
-        LeanTo(0,d/2+.20f,w+.08f,.48f,h-.10f,h+.06f,roof);
-        for(int i=0;i<=3;i++)mesh.Box((i/3f-.5f)*w*.9f,h-each,d/2+.32f,.045f,each-.08f,.045f,wood);
-        if(R()<.6f)GableRoof(s,h,R(.55f,.7f),.10f,roof,wall,Plaster);
-        else HipRoof(s,h,R(.5f,.62f),.14f,roof);
-    }
-
+    private static int HashCode(float x,float z)=>unchecked((int)Round(x*64)*73856093^(int)Round(z*64)*19349663);
     private void Home(Style style,float x,float z,float yaw,float w,float d,float wealth)
     {
+        // Every house draws from its own sequence, so its details never move the rest of the city.
+        var shared=random;
+        random=new(HashCode(x,z));
         mesh.At(Surface(x,z),yaw);
+        float area=w*d,rich=Mathf.Clamp(wealth,0,1);bool broad=w>1.75f&&d>1.5f,roomy=Min(w,d)>1.85f;
+        int form;
         switch(style)
         {
-            case Style.Aegean:AegeanHome(w,d,wealth);break;
-            case Style.Venetian:VenetianHome(w,d,wealth);break;
-            case Style.Dutch:DutchHome(w,d,wealth);break;
-            case Style.Persian:PersianHome(w,d,wealth);break;
-            default:GujaratiHome(w,d,wealth);break;
+            case Style.Aegean:
+                glazing=1;
+                form=Form(x,z,.95f,.75f-.4f*rich,broad?.55f+rich:0,.55f,d>1.3f?.30f+.4f*rich:.1f,broad?.55f:0,Max(w,d)<2.1f?.30f:0);
+                if(form<2)AegeanHome(w,d,form==0?1:-1);else AegeanForm(form,w,d,rich);break;
+            case Style.Venetian:
+                glazing=0;
+                form=Form(x,z,.9f,w>1.55f?.35f+1.1f*rich:0,d>1.3f?.6f:0,w<2.0f?.55f:.1f,.45f-.3f*rich,broad?.6f:0);
+                if(form==0)VenetianHome(w,d,wealth);else VenetianForm(form,w,d,rich);break;
+            case Style.Dutch:
+                glazing=0;
+                form=Form(x,z,1.25f,w<1.9f?.5f:0,.45f,w<1.7f?.32f:0,w>1.6f?.5f+.8f*rich:0);
+                if(form==0)DutchHome(w,d,wealth);else DutchForm(form,w,d,rich);break;
+            case Style.Persian:
+                glazing=1;
+                form=Form(x,z,roomy?1.2f:.55f,w>1.8f?.3f+.7f*rich:0,d>1.6f?.5f:0,.40f-.2f*rich,.65f);
+                if(form==0)PersianHome(w,d,wealth);else PersianForm(form,w,d,rich);break;
+            default:
+                glazing=1;
+                form=Form(x,z,1.0f,w>1.3f?.25f+1.0f*rich:0,.55f+.3f*rich,w>1.4f?.75f:.2f,roomy?.8f:0,area>1.6f?.28f:0,.16f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0);
+                SuratForm(form,w,d,rich);break;
         }
+        random=shared;glazing=0;
         Stamp(mask,new(x,z),Max(w,d)*1.05f,2);
     }
 }
