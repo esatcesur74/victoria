@@ -147,3 +147,20 @@ Kullanıcı: "ekonomi ve politik dallar şimdilik bitti, entegrasyon adımların
 - Eşikler ve oranlar oyun varsayımı.
 - Testler: SocialMobilityTests (3).
 - Gerekli arayüz: Zümre panelinde yıllık "Kuşak değişimi" kaydı (`s.Mobility.Log`).
+
+## Affairs kaydı: her komut oyunda (2026-12-22)
+- `src/Sim/Integration/Affairs.cs`: `Affairs.All(s)` bir `Affair(Id, Group, Title, Summary, Lines, Actions, Deadline)` listesi döndürür. Metinler İngilizcedir.
+- Her `AffairAction(Label, Command, Blocker)` doğrudan `CommandHandler.Execute` ile gönderilir. Blocker metni simülasyonun Türkçe ret metnidir ve arayüz onu ret tablosuyla çevirir.
+- Arayüzün yapacağı: tek bir çekmece açması, kayıtları Group'a göre listelemesi ve her eylem için bir düğme koyması. Deadline > 0 olan kayıtlar oyuncunun kararını bekler.
+- Kapsadığı ve daha önce oyunda karşılığı olmayan 29 komut:
+  - kâhya kararı, kayırma şikâyeti, zümre ittifakı, görev sözü
+  - şehir krizi, lonca arabuluculuğu, kurum itirazı
+  - ajanlar, makamlar, hanedan, haklar (meclis, berat, temsil), kuşak kaydı
+  - diplomasi (teklif, kabul, ret, yeniden müzakere, tazminat, onarım), yabancı mahalle, Sakız paktı, şehir birliği
+  - bölge şehirleri: karşı teklif, himaye, yönetim biçimi, kurum, erken eğitim
+  - otomatik alım sınırı, lonca resmi, alım desteği, atölye kapatma, ortaklıktan çıkış, aktarma
+  - vakıf okulu
+  - yeni oyun ayarları: olay kipi, yerel yönetim, teknik
+- `AffairsTests`:
+  - Beş şehirde başlangıçta ve iki yıl sonra her eylem ya çalışır ya simülasyonun kendi gerekçesiyle reddedilir.
+  - CommandHandler'daki her komut ya oyun kodunda ya Prompts'ta ya Affairs'te geçer. Yeni bir komut eklenirse ve karşılığı yazılmazsa bu test kırılır.

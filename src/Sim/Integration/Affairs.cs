@@ -1,0 +1,307 @@
+using Sim.Core;
+using Sim.Politics;
+
+namespace Sim.Integration;
+
+// The game's register of everything the player can see or do outside the prompt cards. Each
+// affair is a short English summary, status lines and the actions with the command they send.
+// The UI draws this list as it is (one drawer, grouped by Group), so a system added to the
+// simulation becomes playable by adding its entry here. A blocker is the simulation's own
+// refusal text (Turkish, translated by the UI's refusal table); when it is null the action may
+// still be refused on press and the UI shows that refusal. Affairs with a Deadline are
+// decisions waiting for the player.
+public sealed record AffairAction(string Label, PlayerCommand Command, string? Blocker = null);
+
+public sealed record Affair(string Id, string Group, string Title, string Summary, string[] Lines, AffairAction[] Actions, int Deadline = 0);
+
+public static class Affairs
+{
+    public const string Decisions = "Decisions", Court = "Court & Family", Estates = "Estates", Diplomacy = "Diplomacy",
+        Province = "Province", Trade = "Trade & Finance", Society = "Society", Setup = "New game";
+
+    public static readonly Dictionary<string, string> EstateNames = new()
+    {
+        ["ulema"] = "Ulema", ["yeniceri"] = "Janissaries", ["loncalar"] = "Guilds", ["tuccarlar"] = "Merchants",
+        ["frenk_konsolosluklari"] = "Frankish consuls", ["koyluler"] = "Peasants",
+    };
+
+    public static string Estate(string id) => EstateNames.GetValueOrDefault(id) ?? id;
+
+    private static string City(SimState s, string id) => s.Cities.TryGetValue(id, out var c) ? c.Name : id;
+
+    private static readonly Dictionary<string, string> AgentNames = new()
+    {
+        ["simsar"] = "Broker", ["kervanbasi"] = "Caravan master", ["tercuman"] = "Dragoman", ["kapi_kethudasi"] = "Agent at the Porte", ["kacakci"] = "Smuggling ring",
+    };
+
+    private static readonly Dictionary<string, string> PostNames = new() { ["naib"] = "Deputy judge", ["emin"] = "Customs intendant", ["muhtesib"] = "Market inspector" };
+
+    public static List<Affair> All(SimState s)
+    {
+        var list = new List<Affair>();
+        if (s.GameOver) return list;
+        if (s.Features.Politics)
+        {
+            Waiting(s, list);
+            CourtAffairs(s, list);
+            EstateAffairs(s, list);
+            DiplomacyAffairs(s, list);
+        }
+        if (s.Features.Trade) ProvinceAffairs(s, list);
+        TradeAffairs(s, list);
+        SocietyAffairs(s, list);
+        if (s.Week == 0) SetupAffairs(s, list);
+        return list;
+    }
+
+    // Decisions that wait for an answer and have no prompt card of their own.
+    private static void Waiting(SimState s, List<Affair> list)
+    {
+        var st = s.Steward;
+        if (st.Failed != "")
+            list.Add(new("steward:decide", Decisions, "A representative failed his pledge",
+                $"The {Estate(st.Failed)}' representative did not keep his promise. Keep him for a new term or replace him.",
+                [], [new("Keep him (the centre is displeased)", new("steward_decision", Choice: "keep")),
+                     new("Replace him (estate barred for a year)", new("steward_decision", Choice: "replace"))], st.DecisionUntil));
+        foreach (var c in s.Favors.Complaints.Where(c => c.State == "open"))
+            list.Add(new($"favor:{c.Group}", Decisions, "Complaint of favouritism",
+                $"Rivals say {Estate(c.Group)} receive favours again and again.",
+                [], [new($"Open a transparent review · {Favoritism.ReviewCost}", new("favor_review", c.Group, Choice: "transparent")),
+                     new($"Cover it up · {Favoritism.CoverCost} (may come out)", new("favor_review", c.Group, Choice: "coverup"))], c.Deadline));
+        var cp = s.Compact;
+        if (cp.Project != "" && cp.Alliance == null)
+        {
+            var actions = new List<AffairAction>();
+            foreach (var leader in s.Estates.Keys.Order(StringComparer.Ordinal).Where(e => CityCompact.Interest(cp.Project, e) > 0))
+                foreach (var partner in s.Estates.Keys.Order(StringComparer.Ordinal).Where(e => CityCompact.Interest(cp.Project, e) < 0))
+                    actions.Add(new($"Bring {Estate(partner)} behind {Estate(leader)} · {EstateAlliance.Cost}", new("estate_alliance", leader, Choice: partner), EstateAlliance.Blocker(s, leader, partner)));
+            if (actions.Count > 0)
+                list.Add(new("compact:alliance", Decisions, "Broker an estate alliance", "A supporter of the city project can win over an opponent for the duration of the consultation.", [], [.. actions]));
+        }
+        if (s.Pledge.Enabled && s.Pledge.Id is null && s.Week < Pledge.OfferWeeks)
+            list.Add(new("pledge", Decisions, "Make a pledge on taking office",
+                "Promise one estate a measurable result for three years. Kept: their trust and your reputation rise. Broken: both fall.",
+                [], [.. Pledge.All.Select(k => new AffairAction($"Pledge to the {Estate(k.Estate)}: {PledgeText(k.Id)}", new("pledge", Choice: k.Id), s.Pledge.Blocker(s, k.Id)))], Pledge.OfferWeeks));
+        foreach (var (id, city) in s.Cities.OrderBy(c => c.Key, StringComparer.Ordinal))
+        {
+            var e = city.Estates;
+            if (e?.Crisis is { } crisis)
+                list.Add(new($"crisis:{id}", Decisions, $"Unrest in {city.Name}",
+                    $"The {Estate(crisis.Estate)} of {city.Name} resist the centre's collections.",
+                    [], [.. LocalCrisis.Options(s, city).Select(o => new AffairAction(o.Id switch
+                        {
+                            "concede" => $"Concede · {o.Cost}", "suppress" => $"Suppress · {o.Cost}", _ => "Wait it out (half the central share is lost)",
+                        }, new("city_crisis", id, Choice: o.Id), o.Blocker))], crisis.Deadline));
+            if (e?.Dispute is { Choice: "" } d && d.Deadline > s.Week)
+                list.Add(new($"guild:{id}", Decisions, $"Guilds and merchants quarrel in {city.Name}", "Choose how to settle the dispute before it lapses.",
+                    [], [new("Fix prices: the guilds are protected", new("guild_mediation", id, Choice: "narh")),
+                         new("Give the merchants a partnership share", new("guild_mediation", id, Choice: "ortaklik")),
+                         new("Judge's arbitration · 200", new("guild_mediation", id, Choice: "kadi"))], d.Deadline));
+            if (e?.Objection is { Choice: "" } o)
+                list.Add(new($"objection:{id}", Decisions, $"Objection to a new institution in {city.Name}",
+                    $"The {Estate(o.Loser)} lose by it. Negotiate a compensation or postpone the opening.",
+                    [], [new($"Negotiate · {InstitutionObjection.Compensation(Institution.Get(o.Id).Cost(s, e))}", new("institution_objection", id, Choice: "negotiate")),
+                         new($"Postpone {InstitutionObjection.PostponeWeeks} weeks", new("institution_objection", id, Choice: "postpone"))], o.Deadline));
+        }
+    }
+
+    private static string PledgeText(string id) => id switch
+    {
+        "bread" => "basic needs at 90% for three years",
+        "trade" => "trade 20% higher for three years",
+        "guild_rate" => "no rise in the guild levy",
+        _ => "wages and public debt paid on time",
+    };
+
+    private static void CourtAffairs(SimState s, List<Affair> list)
+    {
+        if (s.Agents.Enabled)
+            list.Add(new("agents", Court, "Agents", $"Keep up to {Agents.MaxAgents} agents on a weekly wage.",
+                [.. s.Agents.Hired.Select(id => $"Employed: {AgentNames.GetValueOrDefault(id, id)}")],
+                [.. Agents.All.Select(a => s.Agents.Hired.Contains(a.Id)
+                    ? new AffairAction($"Dismiss the {AgentNames.GetValueOrDefault(a.Id, a.Id).ToLowerInvariant()}", new("agent", a.Id, Choice: "dismiss"))
+                    : new AffairAction($"Hire a {AgentNames.GetValueOrDefault(a.Id, a.Id).ToLowerInvariant()} · {s.Governor.Price(a.Hire)} + {a.Wage}/week", new("agent", a.Id), s.Agents.Blocker(s, a.Id)))]));
+        if (s.Governor.Locked)
+        {
+            var actions = new List<AffairAction>();
+            var lines = new List<string>();
+            foreach (var p in Offices.Posts)
+            {
+                var name = PostNames.GetValueOrDefault(p.Id, p.Id);
+                if (s.Offices.Holder(p.Id) is { } holder)
+                {
+                    lines.Add($"{name}: held ({(holder.Kind == Offices.Merit ? "merit" : "loyalty")})");
+                    actions.Add(new($"Dismiss the {name.ToLowerInvariant()}", new("office", p.Id, Choice: "dismiss"), s.Offices.Blocker(s, p.Id, "dismiss")));
+                }
+                else
+                {
+                    lines.Add($"{name}: vacant");
+                    actions.Add(new($"{name}: appoint on merit · {Offices.AppointCost}", new("office", p.Id, Choice: Offices.Merit), s.Offices.Blocker(s, p.Id, Offices.Merit)));
+                    actions.Add(new($"{name}: appoint a loyal man · {Offices.AppointCost}", new("office", p.Id, Choice: Offices.Loyal), s.Offices.Blocker(s, p.Id, Offices.Loyal)));
+                }
+            }
+            list.Add(new("offices", Court, "Offices", "Merit works faster and is honest; loyalty pleases patrons but risks corruption.", [.. lines], [.. actions]));
+        }
+        if (s.Governor.Locked && s.Household.Active)
+        {
+            var actions = new List<AffairAction>();
+            var lines = s.Dynasty.Live.Select(p => $"Allied by marriage with {p.House}").ToList();
+            var single = s.Household.People.Where(p => p.Alive && s.Household.Blood(p) && p.Spouse == 0 && p.Id != s.Household.Head && p.Age(s.Year) >= Household.MarryFrom).ToList();
+            foreach (var house in Dynasty.Of(s))
+            {
+                if (s.Dynasty.Live.Any(p => p.House == house.Id)) { actions.Add(new($"End the alliance with {house.Id}", new("dynasty", house.Id, Choice: "end"), s.Dynasty.Blocker(s, house.Id, "end"))); continue; }
+                foreach (var child in single)
+                    actions.Add(new($"Marry {child.Name} into the house of {house.Id}" + (child.Sex == "f" ? $" · dowry {Dynasty.Dowry}" : ""), new("dynasty", house.Id, Choice: child.Id.ToString()), s.Dynasty.Blocker(s, house.Id, child.Id.ToString())));
+            }
+            list.Add(new("dynasty", Court, "Dynastic marriages", "A marriage into a foreign ruling house needs the sovereign's leave and brings standing and yearly gifts.", [.. lines], [.. actions]));
+        }
+    }
+
+    private static void EstateAffairs(SimState s, List<Affair> list)
+    {
+        var c = s.Charters;
+        var rights = new[] { Constitution.Assembly, Constitution.Representation };
+        var actions = new List<AffairAction>();
+        foreach (var kind in rights)
+            actions.Add(c.Has(kind) ? new($"Revoke the {RightName(kind)}", new("rights", Choice: $"revoke:{kind}"), c.Blocker(s, $"revoke:{kind}"))
+                                    : new($"Grant a {RightName(kind)}", new("rights", Choice: $"grant:{kind}"), c.Blocker(s, $"grant:{kind}")));
+        if (c.Has(Constitution.Charter)) actions.Add(new("Revoke the charter", new("rights", Choice: "revoke:berat"), c.Blocker(s, "revoke:berat")));
+        else foreach (var e in s.Estates.Keys.Order(StringComparer.Ordinal))
+            actions.Add(new($"Grant a charter to the {Estate(e)}", new("rights", Choice: $"grant:berat:{e}"), c.Blocker(s, $"grant:berat:{e}")));
+        list.Add(new("rights", Estates, "Assembly, charters and representation", "Which rights can be granted depends on the realm and the period. Taking a right back angers those who held it.",
+            [.. c.Rights.Select(r => $"In force: {RightName(r.Kind)}" + (r.Estate != "" ? $" ({Estate(r.Estate)})" : ""))], [.. actions]));
+        var st = s.Steward;
+        if (st.Patron != "") list.Add(new("steward", Estates, "City representative", $"The {Estate(st.Patron)}' representative serves until week {st.EndWeek}: {st.SuccessfulWeeks} good weeks so far.", [], []));
+        if (s.Mobility.Log.Count > 0)
+            list.Add(new("mobility", Estates, "Generations", "Each year the young may rise by wealth, schooling or office, or fall into debt.",
+                [.. s.Mobility.Log.TakeLast(6).Select(m => $"{m.Year}: {m.People} from {m.From} to {m.To} ({MobilityCause(m.Cause)})")], []));
+    }
+
+    private static string RightName(string kind) => kind switch
+    {
+        Constitution.Assembly => "local assembly", Constitution.Representation => "seat in the higher assembly", _ => "charter",
+    };
+
+    private static string MobilityCause(string cause) => cause switch { "servet" => "wealth", "yetki" => "office", "eğitim" => "schooling", _ => "debt" };
+
+    private static void DiplomacyAffairs(SimState s, List<Affair> list)
+    {
+        var d = s.Diplomacy;
+        foreach (var partner in new[] { "amsterdam", "venice" })
+        {
+            var actions = new List<AffairAction>();
+            var lines = new List<string>();
+            if (d.Offer(partner) != null)
+            {
+                actions.Add(new("Accept their offer", new("diplomacy", partner, Choice: "accept"), d.AcceptBlocker(s, partner)));
+                actions.Add(new("Reject their offer", new("diplomacy", partner, Choice: "reject")));
+            }
+            foreach (var kind in Politics.Diplomacy.Pitches)
+                actions.Add(new($"Propose {(kind == "grain_license" ? "a grain licence" : "a berth for Venice")}", new("diplomacy", partner, Choice: $"offer:{kind}"), d.PitchBlocker(s, partner, kind)));
+            if (d.RenegotiateBlocker(s, partner) is null) actions.Add(new("Renegotiate the treaty", new("diplomacy", partner, Choice: "renegotiate")));
+            if (d.Sanctioned(partner, s.Week)) { lines.Add("Under sanction"); actions.Add(new($"Pay the indemnity · {Politics.Diplomacy.Indemnity}", new("diplomacy", partner, Choice: "compensate"), d.CompensateBlocker(s, partner))); }
+            if (DiplomaticRepair.Open(s, partner) != null) actions.Add(new($"Accept the repair offer · {DiplomaticRepair.Cost}", new("diplomacy", partner, Choice: "repair"), DiplomaticRepair.Blocker(s, partner)));
+            if (d.Pending(partner) is { } t) lines.Add($"Envoy {t.State}");
+            if (s.Defs.City.Jurisdiction == "ottoman" || d.Treaties.Any(t => t.Partner == partner))
+                list.Add(new($"diplomacy:{partner}", Diplomacy, partner == "amsterdam" ? "Amsterdam" : "Venice", "Treaties travel with envoys; answers take weeks.", [.. lines], [.. actions]));
+            foreach (var privilege in new[] { ForeignQuarters.Court, ForeignQuarters.Commerce })
+                if (s.Quarters.Grants.Any(g => g.Partner == partner && g.Privilege == privilege) is var held && (held || s.Quarters.Blocker(s, "grant", partner, privilege) is null))
+                    list.Add(new($"quarter:{partner}:{privilege}", Diplomacy, $"{(partner == "amsterdam" ? "Dutch" : "Venetian")} quarter",
+                        privilege == ForeignQuarters.Court ? "Consular jurisdiction over their own merchants." : "Their own warehouses and trade privileges.",
+                        [held ? "Granted" : "Not granted"],
+                        [held ? new("Revoke the quarter", new("quarter", Choice: $"revoke:{partner}"))
+                              : new("Grant it", new("quarter", Choice: $"grant:{partner}:{privilege}"))]));
+        }
+        var sk = s.Sakiz;
+        if (sk.Enabled && s.Features.Trade)
+            list.Add(new("sakiz", Diplomacy, "Rival port", sk.InPact(s.Week) ? $"A truce limits the rivalry until week {sk.PactUntil}." : "A truce limits the rivalry for a time.",
+                [], [sk.InPact(s.Week) ? new("Break the truce", new("sakiz_pact", Choice: "break"), sk.PactBlocker(s, "break"))
+                                       : new($"Sign a truce · {RivalPort.PactCost}", new("sakiz_pact", Choice: "sign"), sk.PactBlocker(s, "sign"))]));
+        var lg = s.League;
+        if (CityLeague.Allowed(s))
+            list.Add(new("league", Diplomacy, "City league", lg.Member ? $"Member ({(lg.Kind == "savunma" ? "defence" : "trade")}); dues {CityLeague.Dues}/week." : "Join a league of cities for defence or trade.",
+                lg.Owed > 0 ? [$"Owed: {lg.Owed:F0}"] : [],
+                lg.Member ? [new("Leave the league", new("league", Choice: "leave"), lg.Blocker(s, "leave"))]
+                          : [new("Join for defence", new("league", Choice: "savunma"), lg.Blocker(s, "savunma")),
+                             new("Join for trade", new("league", Choice: "ticaret"), lg.Blocker(s, "ticaret")),
+                             .. lg.Owed > 0 ? new[] { new AffairAction("Pay what is owed", new("league", Choice: "pay"), lg.Blocker(s, "pay")) } : []]));
+    }
+
+    private static void ProvinceAffairs(SimState s, List<Affair> list)
+    {
+        foreach (var (id, city) in s.Cities.OrderBy(c => c.Key, StringComparer.Ordinal))
+        {
+            var actions = new List<AffairAction>();
+            if (s.Features.Politics && s.Council.CounterBlocker(s, id) is null)
+                actions.Add(new("Counter-offer on the central share", new("city_counter", id)));
+            if (city.Estates is { } e && s.Features.Politics)
+            {
+                foreach (var estate in e.Members.Keys.Order(StringComparer.Ordinal))
+                    actions.Add(new($"Patronise the {Estate(estate)} · {e.PatronagePrice(estate)}", new("city_patron", id, Choice: estate), e.PatronageBlocker(s, city, estate)));
+                foreach (var form in GovernanceForm.All.Where(f => f.Id != e.Governance))
+                    actions.Add(new($"Govern as {FormName(form.Id)}", new("city_governance", id, Choice: form.Id), GovernanceForm.ChangeBlocker(s, city, form.Id)));
+                foreach (var inst in Institution.All)
+                    if (inst.Blocker(s, city) is null || s.Year >= inst.Year - 10)
+                        actions.Add(new($"Found the {InstitutionName(inst.Id)} · {inst.Cost(s, e)}", new("city_institution", id, Choice: inst.Id), inst.Blocker(s, city)));
+            }
+            actions.Add(new("Train workers early", new("city_training", id)));
+            var lines = new List<string> { $"Treasury {city.Treasury:N0} · support {city.Support:F0}" };
+            if (city.Estates is { } es) lines.Add($"Governed as {FormName(es.Governance)}");
+            list.Add(new($"province:{id}", Province, city.Name, "A city of the province: patronage, form of government and local institutions.", [.. lines], [.. actions]));
+        }
+    }
+
+    private static string FormName(string id) => id switch { "muhafiz" => "a garrison command", "cumhuriyet" => "merchant regents", _ => "a province" };
+    private static string InstitutionName(string id) => id switch { "avariz_vakfi" => "emergency-levy endowment", "malikane" => "life-term tax farm", _ => id };
+
+    private static void TradeAffairs(SimState s, List<Affair> list)
+    {
+        if (s.Features.Trade)
+        {
+            var limit = s.Network.WeeklyLimit;
+            list.Add(new("automation", Trade, "Standing orders", limit == long.MaxValue ? "Automatic purchases have no weekly limit." : $"Automatic purchases stop at {limit:N0} a week.",
+                [], [new("Limit to 200 a week", new("automation_limit", Value: 200)), new("Limit to 500 a week", new("automation_limit", Value: 500)),
+                     new("Remove the limit", new("automation_limit", Value: long.MaxValue - 1))]));
+        }
+        list.Add(new("policies", Trade, "Guild levy and procurement", $"Guild levy {s.Policies.GuildRate:P0}. Procurement subsidy {(s.Policies.SubsidizeProcurement ? "on" : "off")}.",
+            [], [new("Guild levy 5%", new("guild_rate", Value: .05)), new("Guild levy 10%", new("guild_rate", Value: .1)), new("Guild levy 15%", new("guild_rate", Value: .15)),
+                 new(s.Policies.SubsidizeProcurement ? "Stop the procurement subsidy" : "Subsidise procurement", new("procurement_subsidy", Value: s.Policies.SubsidizeProcurement ? 0 : 1))]));
+        var shops = s.Buildings.Where(b => b.PrivatePermit && b.ConstructionWeeks == 0 && s.Defs.Buildings[b.DefId].Sector == "craft").ToList();
+        var joint = s.Buildings.Where(b => b.JointTextile && b.ConstructionWeeks == 0).ToList();
+        if (shops.Count + joint.Count > 0)
+            list.Add(new("workshops", Trade, "Private workshops", "Close a debt-free private workshop or leave a textile partnership.", [],
+                [.. shops.Select(b => new AffairAction($"Close {b.Id}", new("close_workshop", b.Id))), .. joint.Select(b => new AffairAction($"Leave the partnership in {b.Id}", new("leave_partnership", b.Id)))]));
+        foreach (var origin in s.Routes.Select(r => r.Id).Order(StringComparer.Ordinal))
+        {
+            var offers = s.Routes.Where(r => r.Id != origin).Select(r => Sim.Trade.ImportDiversion.Quote(s, origin, r.Id)).OfType<Sim.Trade.ImportDiversion>().ToArray();
+            if (offers.Length > 0)
+                list.Add(new($"reroute:{origin}", Trade, $"Cargo stuck on the {origin} line", "Send it round by another road at a cost.", [],
+                    [.. offers.Select(o => new AffairAction($"Reroute via {o.Via} · +{o.ExtraWeeks} weeks · {o.Cost}", new("reroute_import", o.Origin, o.Cost, o.Via)))]));
+        }
+        if (s.Panic.Runs.Count > 0) list.Add(new("panic", Trade, "Run on the bank", $"Depositors have demanded {s.Panic.Demanded:N0}; {s.Panic.Paid:N0} paid out so far.", [], []));
+    }
+
+    private static void SocietyAffairs(SimState s, List<Affair> list)
+    {
+        if (!s.Features.Politics || !s.Governor.Locked) return;
+        var sc = s.Schools;
+        list.Add(new("schools", Society, "Endowed schools", $"{sc.Schools} school(s), {sc.Graduates} graduates. Built and kept from the endowment's own funds.",
+            [$"Access {sc.Access(s):P0} of school-age children"],
+            [new($"Found a school · {Endowments.FoundCost}", new("endow", Choice: "found"), sc.Blocker(s, "found")),
+             .. sc.Schools > 0 ? new[] { new AffairAction("Close a school", new("endow", Choice: "close"), sc.Blocker(s, "close")) } : []]));
+    }
+
+    private static void SetupAffairs(SimState s, List<Affair> list)
+    {
+        list.Add(new("event_mode", Setup, "Course of history", "Historical events at their dates, or shifted by chance.", [],
+            [new("Historical", new("event_mode", Choice: "historical", Value: 0)), new("Alternative", new("event_mode", Choice: "alternative", Value: 50))]));
+        if (!s.Features.Trade) return;
+        foreach (var (id, city) in s.Cities.OrderBy(c => c.Key, StringComparer.Ordinal))
+        {
+            var rival = s.Network.Rivals.Contains(id);
+            list.Add(new($"setup:{id}", Setup, city.Name, rival ? "Runs its own economy." : "Follows İzmir's lead.", [],
+                [new(rival ? "Let İzmir lead it" : "Let it run its own economy", new("regional_management", id, rival ? 0 : 1)),
+                 .. s.Routes.Where(_ => city.Innovation == null).Select(r => new AffairAction($"Give it a new technique from the {r.Id} line", new("city_technique", id, Choice: r.Id)))]));
+        }
+    }
+}
