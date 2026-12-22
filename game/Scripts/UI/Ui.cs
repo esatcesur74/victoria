@@ -5,7 +5,9 @@ namespace Victoria.UI;
 /// Shared look of the painted interface: fonts, palette, box-less text and gold rules.
 public static class Ui
 {
-    public const float W = 1600, H = 960;
+    public const float H = 960;
+    /// The page is always 960 high; a wide window shows more to the sides than the 1600 the pages are drawn for.
+    public static float W => Engine.GetMainLoop() is SceneTree tree ? Math.Max(1600, tree.Root.GetVisibleRect().Size.X) : 1600;
     public static readonly Color Gold = new("c9a465"), GoldLight = new("e9d6a6"), Cream = new("f1e4c2"),
         Dim = new("cdbd9c"), Green = new("9cbf7a"), Red = new("d98b7a"), RuleColor = new("b8955a"),
         Bordo = new("6b2024"), Ink = new("130f0c"), Track = new("4a3a2a");
@@ -109,10 +111,37 @@ public static class Ui
             StretchMode = TextureRect.StretchModeEnum.Scale, MouseFilter = Control.MouseFilterEnum.Ignore };
     }
 
+    /// A 1600 wide page inside a wider one: 0 keeps to the left edge, .5 to the middle, 1 to the right edge.
+    public static Control Frame(this Control parent, float side)
+    {
+        var frame = parent.Add(new Control { MouseFilter = Control.MouseFilterEnum.Ignore });
+        (frame.AnchorLeft, frame.AnchorRight) = (side, side);
+        (frame.OffsetLeft, frame.OffsetRight, frame.OffsetBottom) = (-1600 * side, 1600 * (1 - side), H);
+        return frame;
+    }
+
+    /// A band from the left edge to the right edge.
+    public static T Across<T>(this T band, float y, float height) where T : Control
+    {
+        (band.AnchorRight, band.OffsetTop, band.OffsetBottom) = (1, y, y + height);
+        return band;
+    }
+
+    /// Wide windows are filled to their edges; only one narrower than the pages keeps a margin above and below.
+    public static void Widen(Window window)
+    {
+        var aspect = window.Size.X * H >= window.Size.Y * 1600 ? Window.ContentScaleAspectEnum.KeepHeight : Window.ContentScaleAspectEnum.Keep;
+        if (window.ContentScaleAspect != aspect) window.ContentScaleAspect = aspect;
+    }
+
     public static void FullRect(this Control control) => control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-    public static string Month(int weekOfYear) =>
-        new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }[Math.Min(11, weekOfYear * 12 / 52)];
+    /// Calendar day of a week of the 52-week year; progress is the part of that week already gone.
+    public static string Date(int weekOfYear, int year, double progress = 0)
+    {
+        var day = new DateTime(1601, 1, 1).AddDays((int)((weekOfYear + Math.Clamp(progress, 0, .999)) * 365 / 52));
+        return $"{day.Day} {day.ToString("MMM", System.Globalization.CultureInfo.InvariantCulture)} {year}";
+    }
 
     /// Horizontal gold gradient that fades to the right, with an optional 2 px bar on the left.
     public static void DrawGlow(this CanvasItem item, Rect2 rect, float strength = .16f, bool bar = true)

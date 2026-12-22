@@ -23,7 +23,6 @@ public partial class Main
         var fresh = PendingPrompts().FirstOrDefault(p => !promptsSeen.Contains(p.Key) && Interrupting.Contains(p.Key.Split(':')[0]));
         if (fresh == null) return;
         promptsSeen.Add(fresh.Key);
-        if (!state.Paused) Act(new("pause", Value: 1));
         ShowPrompt(fresh);
     }
 
@@ -39,20 +38,16 @@ public partial class Main
     private (string Title, string Text, string[] Labels) Words(Prompt p)
     {
         var parts = p.Key.Split(':');
+        if (PromptWords.For(state, p) is { } words) return words;
         var labels = p.Options.Select(o => o.Label).ToArray();
         switch (parts[0])
         {
             case "governor":
                 return ("The governor has died", "Choose the successor: his son, who gets fewer points to spend, or a governor appointed by Istanbul.",
                     ["His son succeeds", "Istanbul appoints"]);
-            case "crisis":
-                return ("Harbour privilege dispute", p.Text, labels);
             case "court" when parts[2] == "concession":
                 return ("Customs concession", $"A customs concession for {ForeignCourts.ConcessionWeeks} weeks, {ForeignCourts.ConcessionCost:N0} akçe paid up front.",
                     ["Accept", "Decline"]);
-            case "court":
-                return ($"A decision at the {Lexicon.City(parts[1] + "_1600").Name} court", $"Sending an envoy is optional ({ForeignCourts.LobbyCost} akçe). {p.Text}",
-                    [.. labels.Select(l => "Lobby: " + l)]);
             case "petition":
                 var kind = parts[2] == "bread" ? "Bread is short in the district." : "People are losing their work.";
                 return ("A neighbourhood petition", $"{Petitions.Place(parts[1])}: {kind} Promise relief, or dismiss it.", ["Promise relief", "Dismiss"]);
@@ -74,7 +69,7 @@ public partial class Main
         AddChild(promptCard);
         promptCard.FullRect();
         promptCard.Add(Ui.Fill(new Color(0.03f, 0.02f, 0.015f, .55f))).FullRect();
-        var card = promptCard.Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
+        var card = promptCard.Frame(.5f).Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
         var sheet = card.Add(Ui.Panel());
 
         card.Add(Ui.Text(title, "AB", 28, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 36, 640, 38);
@@ -84,18 +79,24 @@ public partial class Main
             HorizontalAlignment.Center)).At(40, 92, 640, 19);
         var body = Ui.Text(text, "AR", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        card.Add(body.At(56, 126, 608, 96));
-        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 232, 640, 1);
+        var tall = text.Length switch { < 80 => 30, < 170 => 54, < 260 => 78, _ => 102 };
+        card.Add(body.At(56, 126, 608, tall));
+        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 138 + tall, 640, 1);
 
-        var y = 244f;
+        var y = 150f + tall;
         for (var i = 0; i < p.Options.Length; i++)
         {
             var option = p.Options[i];
             var blocked = option.Blocker != null;
             var row = card.Add(new GlowRow { Name = $"Prompt_{i}", Disabled = blocked }).At(40, y, 640, 50);
             var numeral = row.Add(Ui.Text(Numerals[Math.Min(i, Numerals.Length - 1)], "AB", 18, new("a8553f"))).At(16, 12, 30, 24);
-            var label = row.Add(Ui.Text(i < labels.Length ? labels[i] : option.Label, "AR", 20, blocked ? Ui.Dim.A(.45f) : Ui.Dim, .9f)).At(52, 10, 570, 28);
-            if (blocked) row.TooltipText = "Not possible now: " + option.Blocker;
+            // What an option costs or brings stands in brackets at its end: that goes on a line of its own.
+            var words = i < labels.Length ? labels[i] : option.Label;
+            var bracket = words.EndsWith(')') ? words.LastIndexOf(" (", StringComparison.Ordinal) : -1;
+            var note = bracket > 0 ? words[(bracket + 2)..^1] : "";
+            var label = row.Add(Ui.Text(bracket > 0 ? words[..bracket] : words, "AR", 20, blocked ? Ui.Dim.A(.45f) : Ui.Dim, .9f)).At(52, note == "" ? 10 : 2, 570, 28);
+            if (note != "") row.Add(Ui.Text(char.ToUpperInvariant(note[0]) + note[1..], "FR", 13, blocked ? Ui.Dim.A(.4f) : Ui.Dim, .85f)).At(52, 29, 570, 18);
+            if (blocked) row.TooltipText = $"Not possible now: {PromptWords.Blocker(state, option.Blocker)}.";
             row.HoverChanged = lit =>
             {
                 Ui.Style(label, lit ? "AB" : "AR", 20, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .9f);
@@ -104,7 +105,7 @@ public partial class Main
             row.Pressed += () =>
             {
                 try { Prompts.Take(state, option); status.Text = ""; }
-                catch (Exception e) { status.Text = e.Message; }
+                catch (Exception e) { status.Text = Why(e.Message); }
                 ClosePrompt();
                 Refresh();
             };
@@ -149,6 +150,9 @@ public partial class Main
         return options.Any(o => o.Blocker == null) ? new($"venture:{k.Id}", "", "", state.Week + 13, options) : null;
     }
 
+    private string Heading(Prompt p) => p.Key.StartsWith("family:") && state.Household.Get(int.Parse(p.Key.Split(':')[2])) is { } who
+        ? FamilyWords.Card(state, p, who).Item1 : Words(p).Title;
+
     /// The ledger line for waiting decisions: the nearest deadline first.
     private (string Title, string Text, string Meta, bool Urgent, double Progress, Action Click)? PromptEntry()
     {
@@ -158,8 +162,8 @@ public partial class Main
         if (list.Count == 0) return null;
         var first = list[0];
         var weeks = Math.Max(0, first.Deadline - state.Week);
-        var title = list.Count == 1 ? Words(first).Title : $"{list.Count} decisions are waiting";
-        return (title, list.Count == 1 ? "Awaiting your decision" : $"Nearest: {Words(first).Title}", weeks <= 4 ? $"{weeks} WEEKS" : "WAITING",
-            weeks <= 4, -1, () => ShowPrompt(first));
+        var title = list.Count == 1 ? Heading(first) : $"{list.Count} decisions are waiting";
+        return (title, list.Count == 1 ? "Awaiting your decision" : $"Nearest: {Heading(first)}", weeks <= 4 ? $"{weeks} WEEKS" : "WAITING",
+            weeks <= 4, -1, () => { if (first.Key.StartsWith("family:")) ShowFamily(true, int.Parse(first.Key.Split(':')[2])); else ShowPrompt(first); });
     }
 }

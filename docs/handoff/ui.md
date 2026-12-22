@@ -14,6 +14,14 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Ayarlar `user://settings.cfg`, vali seçimleri `user://governor.cfg` içinde. Simülasyon bu dalda vali verisini okumuyor
   (feature/politics'teki `Governor.cs` ile bağlanmalı).
 
+## Soy ağacı ekranı ve İngilizce metinler (dal: feature/ui-screens)
+- Alt menüdeki Family düğmesi `UI/FamilyScreen.cs` ekranını açar: ağaç, evlilikler, servet ve miras, kronik; altta bekleyen aile kararları.
+  Kararlar `Prompts.Take` ile uygulanır, simülasyon kodu değişmedi.
+- Portreler `game/Art/UI/Family/` (kendi Blender üretimimiz, yaş ve cinsiyete göre seçilir).
+- `UI/PromptWords.cs` siyasi karar kartlarının, `UI/FamilyWords.cs` aile kararlarının, `UI/Notices.cs` şehir bildirimlerinin İngilizcesidir.
+  Simülasyona yeni metin eklenince karşılığı buraya yazılır; karşılığı olmayan metin Türkçe görünür.
+- Karar kartında seçeneğin sonundaki parantez (maliyet ve etki) ikinci satıra yazılır.
+
 ## Test
 - `dotnet build game/Victoria.csproj`
 - `xvfb-run Godot --path game -- --smoke-test` → `SMOKE PASS`
@@ -21,5 +29,48 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 
 ## Açık işler
 - Çekmece içeriği (pazar, hazine, kararlar…) ve simülasyon verisi (mal, bina, olay varyantı, bildirim metinleri) hâlâ Türkçe.
-- Vali ekranındaki figür tek sabit render. Yüz, sakal, başlık, kaftan rengi ve yaş seçimleri figürü değiştirmiyor, döndürme yok.
+- Vali figürü döndürülemiyor. Origin ve Background seçimi görünüşü değiştirmiyor, simülasyon da vali kaydını henüz okumuyor.
+- Ekrandaki bütün yazılar İngilizce, simülasyon verisi Türkçe kalır. Veri adları `UI/Names.cs` (`En(...)`), ret gerekçeleri `UI/Refusals.cs` (`Why(...)`), şehir bildirimleri `UI/Notices.cs`, karar kartları `UI/PromptWords.cs` içinde çevrilir. Yeni bir mal, bina veya ret cümlesi eklenince karşılığı buraya yazılmalı.
+- `--atlas-preview` bu dalda geçmiyor ("Outward zoom did not open atlas"): tekerlek artık eski `WorldAtlas` yerine `MapScreen` açıyor. Bu çalışmadan önceki `7421825` kaydında da aynı sonuç alındı.
 - Hız düğmeleri 1×/2×/4× (WeekClock yalnız 1, 2, 4 kabul ediyor; tasarımdaki 3× yerine 4×).
+
+## Dünya haritası, paneller ve vali ekranı
+- Dünya haritası `UI/WorldSheet.cs` ve `Maps/world.gdshader` ile çizilir: gerçek kabartma, ülke adları ve bilgisi, işaretli ticaret yolları, 4,2 kata kadar yakınlaşma. Resim `tools/maps/bake_world.py` ile üretilir, ayrıntı [WORLD_MAP.md](../WORLD_MAP.md).
+- `UI/Drawer.cs` çekmece sayfalarındaki düz etiketleri sayfa kurulduktan sonra defter düzenine çevirir (başlık, ad ve rakam). Sayfayı kuran kod düz `Label` eklemeye devam edebilir. Düğme adları değişmedi, `--smoke-test` onları kullanıyor.
+- Vali katmanlardan kurulur (`UI/GovernorFigure.cs`): tek gövde, dokuz yüz, on beş başlık (iki Frenk başlığı yalnız başka karakterlerde), kaftan ve üstlük için yedi renk ile yedi desen, kuşak, kürk, sakal, ten ve yapı. Yaş sakalı ağartır. Köken ve geçmiş, oyuncu elle seçim yapana kadar görünümü önerir. Yüzler ile başlıklar `tools/characters/wardrobe_layers.py` ile eski katmanlardan ayrılır; yeni başlıklar `headwear.py` ile Blender'da modellenir; desenler `weaves.py` ile çizilir. Başlıkların kime ait olduğu dönem albümlerine dayanan görsel yorumdur.
+- Zümre portreleri `UI/People.cs` içindeki kıyafetlerden üretilir: `--portraits=<klasör>` sekiz resmi yazar, `game/Art/UI/Portraits` içine kopyalanır. Valinin portresi Politics sayfasının başında durur. Bütün seçimler `user://governor.cfg` içine yazılır ve geri okunur.
+- Şehir geometrisi ve ağaçlar bloklara bölündü (`CityMesh.Finish`, `Port.Nature.cs`), kamera ve gölge haritası yalnız gördüğünü çizer. Tek sahne, 1600×960, RTX 4060 Ti: kare 4,1 ile 6,2 ms; üçgen İzmir 5,3, İsfahan 4,8, Surat 2,7, Amsterdam 2,1, Venedik 1,7 milyon.
+
+- Menü sayfaları ileri giderken sola, geri dönerken sağa kayar (`Motion.Turn`, `back`); yeni sayfanın parçaları sırayla gelir, valinin resmi öbür yandan girer (`figure` meta işareti).
+
+## Şehir grafikleri (feature/city-graphics)
+- `feature/ui` üzerinden açıldı. Beş şehrin 3D sahnesi baştan kuruldu, yalnız görünüm değişti; `src/Sim` ve kayıt biçimi aynı.
+- Ayrıntı ve dosya listesi: [şehir önizlemeleri](../CITY_PREVIEWS.md). Alt şeritteki şehir adları İngilizce oldu.
+- Sınandı: `--smoke-test` (SMOKE PASS), `--regional-preview` (PASS), `--ui-tour`.
+- Geçişler `UI/Motion.cs` içinde: menü sayfaları yana kayar, paneller kısa süzülmeyle gelir, basılan düğme parlar. Şehir ile harita ve şehirler arası geçiş `Passage` (yakınlaşma bulanıklığı, deniz rengi, yaklaşık 1 sn). En uzak görünümde tekerleği bir kez daha çevirmek haritayı açar; haritada en yakın düzeyde bir kez daha çevirmek şehre döner. Otomatik denemelerde `Motion.On` kapalıdır.
+- Ses `Sound.cs`: müzik, şehir sesi ve arayüz sesi ayrı kanallardadır; şehir sesi kameranın yakınlığına, kıyıya ve gece durumuna göre karışır. Ses ayarları üç kanala bağlandı. Kaynaklar `game/Audio/SOURCES.md`.
+- Limanlar `Port.Harbour.cs` içinde: yük yığınları, ayak vinçleri, ağlar, sandallar. Gece ışığı `Port.Light.cs` içindeki fener haritasından gelir; yeni bir fener `lanterns` listesine eklenince zemini, cepheleri ve suyu aydınlatır.
+- İsfahan meydanına çadırlar, su yolu ve çınarlar, evlere rüzgâr kuleleri ve avlu bahçeleri eklendi. İzmir kalesi ana kaya üstüne oturur. İsfahan'ın çevresinde duvarlı bahçeler, güvercin kuleleri ve iki kervansaray var. Bunlar görsel yorumdur, belgelenmiş yerleşim planı değildir.
+- `atmosphere.gdshader` çıktısı doğrudan ekran değeridir (0,5 ekranda 128 olur). Gölge açma ve parlaklık değerleri buna göre verilmeli.
+- Şehir dışındaki sık ormanlar `Port.Meadow.cs` içindeki `HighForest` ile kurulur. Her şehir ormanın nereye kadar yayılacağını bir oran fonksiyonuyla verir (Amsterdam, İzmir, Surat, Venedik anakarası). İsfahan kurak olduğu için dışarıda bırakıldı.
+- Mevsimler eklendi (`CityView.Seasons.cs`, `season.gdshaderinc`). Yalnız görünümdür; hava durumunun ekonomi üzerinde etkisi yoktur.
+- Beş şehrin suyu aynı derinlik ve köpük hesabını kullanır; renkler `Port.Regions.cs` içindeki satırlarda verilir. Kanallar derin, kıyılar sığ okunur.
+- Surat baştan kuruldu (`Port.Surat.cs`): sur, basamaklı havuz, tapınaklar, iki cami, ticaret evi, çarşı. Yapıların yeri ve sayısı görsel yorumdur.
+- 26 yeni ev tipi eklendi (`Port.Homes.More.cs`): İzmir 5, Venedik 5, Amsterdam 4, İsfahan 4, Surat 8. Eski tiplerle birlikte toplam 31.
+- Yakın çekim turu: ağaç atlası iki kat çözünürlükte, sokaklarda yürüyen giyimli insanlar, yeni çarşı tezgâhları ve hayvanlar, derin revaklar ve İran kapıları, kurşun levhalı kubbeler, duvar dibi eşyası. Hepsi yalnız görünümdür; kalabalığın sayısı nüfusla bağlantılı değildir.
+- Beş müzik ortamı var: İzmir ile dört yabancı şehrin kendi parçası.
+- Şehirlerin arkasına aşınmış dağlar, ufka kadar orman ve bulutlu gökyüzü eklendi. Dağların biçimi ve uzaklığı görsel yorumdur; Amsterdam ve Venedik çevresindeki yükseltiler gerçek araziden belirgin biçimde yüksektir.
+- RTX 4060 Ti, 1600×960, aynı anda üç sahne çizilirken: kare 5,3 ile 8,3 ms, şehir açılışı 2,7 ile 5,1 sn. Venedik açılışı 18,8 saniyeden 3,1 saniyeye indi.
+- `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
+- Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.
+
+- Geniş pencereler artık kenarlara kadar dolar. Yükseklik hep 960, genişlik en az 1600 birimdir. `Ui.Frame(0 | .5 | 1)` 1600 birimlik düzeni sola, ortaya veya sağa yaslar; yeni ekranlarda sabit 1600 yerine bunu kullan. Geniş deneme: `--resolution 2580x1045 -- --ui-tour=<klasör>`.
+
+## Tıklama geçişleri ve ses
+- `UI/Touch.cs`: basılan düğmede yayılan ışık, şehirde halka, katman ve gece değişiminde eriyen görüntü. `Main.Answer` her karar türüne ses verir ve açık sayfayı tazeler. N tuşu gece ile gündüzü değiştirir.
+- Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Venedik, Amsterdam ve Surat limanları, yeni evleri, denizi ve kış görünümü tamamlandı. Sancak haritası gerçek yükseklik verisiyle yeniden çizildi ([ayrıntı](../WORLD_MAP.md)). İzmir ile İsfahan'a dokuz yeni ev biçimi eklendi. Kare süresi ve şehir açılışı kısaltıldı ([ölçümler](../CITY_PREVIEWS.md)). Sıradaki iş: ince ayar.
+
+## Birleşik sürüm (feature/ui-screens)
+- Şehir grafikleri, geniş pencere düzeni, hata düzeltmeleri ve yeni dağlar bu dalda birleşti. Oyun hangi şehirle başlarsa HUD arkasında o şehrin sahnesi, haritada o şehrin işareti ve yükleme ekranında adı görünür (`CityView.Gallery.cs`, `Enter`).
+- Yabancı şehirlerde kurulan binaların henüz üç boyutlu gövdesi yok, yalnız arsa işareti görünür.
+- Sınandı: derleme, `--smoke-test`, İzmir, İsfahan ve Amsterdam açılışı, soy ağacı ve bütün menü sayfalarının görüntüsü.

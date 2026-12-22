@@ -23,5 +23,8 @@ public sealed class WeekClock
         return true;
     }
 
+    /// Part of the current week already gone, 0 to 1.
+    public double Progress => Math.Min(1, elapsed / period);
+
     public void Reset() => elapsed = 0;
 }

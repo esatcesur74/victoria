@@ -8,27 +8,38 @@ public partial class CityView : Control
     public SimState State { get; set; } = null!;
     public string Overlay { get; set; } = "Şehir";
     public Action<string>? Selected;
+    public Action? Leaving;
     public string? Active { get; set; }
-    private readonly Camera3D camera = new() { Fov=35, Near=.2f, Far=350 };
+    private readonly Port town = new();
+    private Port? visited;
+    private readonly Camera3D camera = new() { Fov=35, Near=.6f, Far=1100 };
     private readonly DirectionalLight3D sun = new()
     {
-        RotationDegrees=new(-33,-54,0), ShadowEnabled=true, DirectionalShadowMaxDistance=222,
-        ShadowBias=.036f, ShadowNormalBias=1.3f, LightColor=new("ffe0b1")
+        RotationDegrees=new(-38,-58,0), ShadowEnabled=true, DirectionalShadowMaxDistance=230,
+        // The camera never comes nearer than 45 units, so one map serves better than a near and a far one.
+        DirectionalShadowMode=DirectionalLight3D.ShadowMode.Orthogonal,
+        ShadowBias=.05f, ShadowNormalBias=2.2f, ShadowBlur=1.2f, LightAngularDistance=.5f
     };
+    // The scene is lit at half exposure, atmosphere.gdshader restores it with a filmic curve.
     private readonly Godot.Environment sky=new()
     {
-        BackgroundMode=Godot.Environment.BGMode.Color, BackgroundColor=new("a3b5c9"),
-        AmbientLightSource=Godot.Environment.AmbientSource.Color, AmbientLightColor=new("d2dbf8"),
-        FogEnabled=true, FogDensity=.00055f, FogLightColor=new("b3bac4"), FogSkyAffect=0,
-        TonemapMode=Godot.Environment.ToneMapper.Linear
+        BackgroundMode=Godot.Environment.BGMode.Sky, AmbientLightSource=Godot.Environment.AmbientSource.Sky,
+        ReflectedLightSource=Godot.Environment.ReflectionSource.Sky, TonemapMode=Godot.Environment.ToneMapper.Linear
     };
     private readonly ShaderMaterial land=new(), sea=new(), foliage=new(), atmosphere=new();
     private readonly Node3D world=new();
-    private readonly List<(MeshInstance3D ship,Vector3 origin)> boats=[];
+    private readonly List<(Node3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
+    private const float Closest=16;   // near enough to walk the streets with the townspeople
     private Vector3 focus;
     private float distance, yaw, pitch, clock;
+    // Where the camera is going. The view glides there instead of jumping from step to step.
+    private const float Farthest=186;
+    private float goal;
+    private Vector3 bound;
+    /// Clouds gather as the view nears its limit: 0 is a clear sky.
+    public Action<float>? Clouds;
     private readonly StyleBoxFlat tag=new() { BgColor=new("121a25f7"), BorderColor=new("ffffff36") };
     private bool night, showPlots;
     public bool IsNight => night;
@@ -41,6 +52,7 @@ public partial class CityView : Control
         tag.SetBorderWidthAll(1);
         MouseFilter=MouseFilterEnum.Stop;
         MouseExited+=()=>{hover=null; QueueRedraw();};
+        Port.PrepareNoise();
         AddChild(world);
         world.AddChild(camera);
         world.AddChild(sun);
@@ -50,35 +62,47 @@ public partial class CityView : Control
             Mesh=new QuadMesh{Size=new(2,2)}, MaterialOverride=atmosphere,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off, ExtraCullMargin=500
         });
+        sky.Sky=new Sky{SkyMaterial=new PanoramaSkyMaterial{Panorama=GD.Load<Texture2D>("res://Art/City/sky.hdr")},RadianceSize=Sky.RadianceSizeEnum.Size256};
+        sky.SkyRotation=new(0,2.2f,0);
         world.AddChild(new WorldEnvironment{Environment=sky});
+        RenderingServer.DirectionalShadowAtlasSetSize(4096,true);
+        RenderingServer.DirectionalSoftShadowFilterSetQuality(RenderingServer.ShadowQuality.SoftMedium);
         GetViewport().Msaa3D=Viewport.Msaa.Msaa4X;
         land.Shader=GD.Load<Shader>("res://Art/port.gdshader");
         sea.Shader=GD.Load<Shader>("res://Art/gulf.gdshader");
-        land.SetShaderParameter("atlas",GD.Load<Texture2D>("res://Art/materials.png"));
-        foreach(string surface in new[]{"aerial_grass_rock","brick_wall_02","clay_roof_tiles",
-            "grassy_cobblestone","rock_face_03","rough_plaster_03"})
-            land.SetShaderParameter(surface,GD.Load<Texture2D>($"res://Art/Surfaces/{surface}.jpg"));
-        world.AddChild(new MeshInstance3D{ Mesh=new PlaneMesh{Size=new(500,500)},MaterialOverride=sea,
+        var waves=GD.Load<Texture2D>("res://Art/City/waves.png");
+        land.SetShaderParameter("surfaces",GD.Load<TextureLayered>("res://Art/City/surfaces.webp"));
+        land.SetShaderParameter("relief",GD.Load<TextureLayered>("res://Art/City/surface_relief.webp"));
+        land.SetShaderParameter("waves",waves);
+        sea.SetShaderParameter("waves",waves);
+        world.AddChild(new MeshInstance3D{ Mesh=new PlaneMesh{Size=new(1500,1500)},MaterialOverride=sea,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");
-        foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/foliage.png"));
-        new Port().Build(world,land,foliage);
+        foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/City/trees.webp"));
+        foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
+        foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
+        foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
+        foliage.SetShaderParameter("tufts",GD.Load<Texture2D>("res://Art/City/trees_sprays.webp"));
+        town.Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
             var lamp=new OmniLight3D{Position=Port.Ground(x,z)+Vector3.Up*2.5f,LightColor=new("ff913e"),
-                LightEnergy=2.6f,OmniRange=7,OmniAttenuation=1.24f};
+                LightEnergy=1.1f,OmniRange=7,OmniAttenuation=1.24f};
             lamps.AddChild(lamp);
         }
-        BoatKind[] fleet=[BoatKind.Lighter,BoatKind.Lateen,BoatKind.Dhow,BoatKind.Fluyt,BoatKind.Lateen];
-        var contacts=new Vector4[12];
-        foreach(var (x,z,angle) in new[]{(-7,14,.8f),(6,20,-.3f),(25,26,.83f),(-20,24,1.1f),(34,31,1.6f)})
+        var contacts=new Vector4[32];
+        foreach(var (kind,x,z,angle,size) in new[]{
+            // Merchantmen alongside the moles, lighters between them and the rest at anchor in the roads.
+            (BoatKind.Fluyt,11.9f,26f,-.07f,.92f),(BoatKind.Pinnace,5.2f,28.5f,3.07f,.90f),(BoatKind.Dhow,18.0f,21.5f,3.24f,.80f),(BoatKind.Lateen,23.6f,20f,.10f,.80f),
+            (BoatKind.Lighter,-3.2f,15.2f,-.22f,.70f),(BoatKind.Lighter,15.0f,18.5f,.9f,.62f),(BoatKind.Lighter,1.6f,21.5f,2.3f,.62f),(BoatKind.Lateen,-14.5f,19.5f,1.2f,.74f),
+            (BoatKind.Lighter,25.2f,26.5f,-.5f,.62f),(BoatKind.Lateen,29.8f,24.5f,.4f,.74f),(BoatKind.Pinnace,-20,28,1.15f,.92f),(BoatKind.Fluyt,19.5f,36,-.95f,.90f),(BoatKind.Fluyt,-39,39,-2.1f,.86f),
+            (BoatKind.Dhow,-4.5f,34,2.2f,.80f),(BoatKind.Lateen,46,38,-1.1f,.70f),(BoatKind.Lighter,-29,20.5f,1.9f,.60f),(BoatKind.Lighter,-10.5f,33.5f,.6f,.60f),(BoatKind.Pinnace,2,46,.7f,.86f),(BoatKind.Lateen,30,46,2.4f,.74f)})
         {
-            var kind=fleet[boats.Count];
             var ship=Port.MakeBoat(world,land,kind);
             ship.Position=new(x,0,z);
             ship.Rotation=new(0,angle,0);
-            ship.Scale=Vector3.One*new[]{.77f,.77f,.86f,.90f,.74f}[boats.Count];
+            ship.Scale=Vector3.One*size;
             contacts[boats.Count]=Port.WaterContact(ship,kind);
             boats.Add((ship,new(x,0,z)));
         }
@@ -88,6 +112,7 @@ public partial class CityView : Control
         ResetView();
         Sync();
         InstallGallery();
+        PassSeasons(0,true);
     }
 
     public void Sync()
@@ -102,17 +127,18 @@ public partial class CityView : Control
         QueueRedraw();
     }
 
-    public void ToggleNight(){night=!night;Lighting();}
+    public void ToggleNight(){UI.Touch.Dissolve(this,.9);night=!night;Lighting();}
     private void Lighting()
     {
-        atmosphere.SetShaderParameter("twilight",night?1f:0f);
         lamps.Visible=night;
-        sun.LightEnergy=night?.21f:.91f;
-        sun.LightColor=night?new("88a6ee"):new("ffecd7");
-        sky.AmbientLightEnergy=night?.17f:.38f;
-        sky.FogLightColor=night?new("364463"):new("aeb7c0");
-        land.SetShaderParameter("twilight",night?1f:0f);
-        sea.SetShaderParameter("twilight",night?1f:0f);
+        Port.Twilight=night?1:0;
+        sun.LightEnergy=night?.40f:.92f;
+        sun.LightColor=night?new("6f95ee"):new("ffe9cd");
+        sky.BackgroundEnergyMultiplier=night?.115f:.50f;
+        foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
+        foreach(var m in regionalMaterials)m.SetShaderParameter("twilight",night?1f:0f);
+        if(regionalSun!=null&&IsInstanceValid(regionalSun)){regionalSun.LightEnergy=sun.LightEnergy;regionalSun.LightColor=sun.LightColor;}
+        if(shownWeek>=0)ApplySeason();
     }
 
     private void MoveCamera()
@@ -122,7 +148,7 @@ public partial class CityView : Control
         focus.Y=Mathf.Max(1,Port.Height(focus.X,focus.Z));
         camera.Position=focus+new Vector3(0,Mathf.Sin(pitch),Mathf.Cos(pitch)).Rotated(Vector3.Up,yaw)*distance;
         camera.Position=new(camera.Position.X,Mathf.Max(camera.Position.Y,Port.Height(camera.Position.X,camera.Position.Z)+4),camera.Position.Z);
-        camera.LookAt(focus);
+        camera.LookAt(focus+Vector3.Up*Raise(pitch,8,distance));
         hover=null;
         atmosphere.SetShaderParameter("focus_distance",camera.Position.DistanceTo(focus));
         QueueRedraw();
@@ -130,23 +156,67 @@ public partial class CityView : Control
 
     internal void InspectHarbour()
     {
-        focus=new(5,1,2);distance=67;yaw=-.49f;pitch=.56f;MoveCamera();
+        focus=new(5,1,2);distance=67;yaw=-.49f;pitch=.56f;Settle();
     }
 
     public void HillView()
     {
-        focus=new(3,1,-6);distance=103;yaw=2.71f;pitch=.545f;MoveCamera();
+        focus=new(3,1,-6);distance=103;yaw=2.71f;pitch=.33f;Settle();
     }
 
     public void ResetView()
     {
-        focus=new(-10,1,-6);distance=112;yaw=-.29f;pitch=.55f;MoveCamera();
+        focus=new(-6,1,0);distance=112;yaw=-.29f;pitch=.42f;Settle();
+    }
+
+    private void Settle()
+    {
+        MoveCamera();
+        goal=distance;bound=focus;
+        Clouds?.Invoke(Shroud);
+    }
+
+    private float Shroud=>.62f*Mathf.SmoothStep(138,Farthest,distance);
+
+    /// Comes down out of the clouds onto the city.
+    public void Arrive()
+    {
+        if(gallery.Visible)
+        {
+            reach=Mathf.Min(reach,102);
+            range=UI.Motion.On?128:reach;
+            PlaceCamera();
+            Clouds?.Invoke(0);
+            return;
+        }
+        goal=Mathf.Min(goal,124);
+        if(UI.Motion.On)distance=172;else distance=goal;
+        focus=bound;
+        MoveCamera();
+        Clouds?.Invoke(0);
+    }
+
+    private float Aside=>new Vector2(focus.X-bound.X,focus.Z-bound.Z).Length();
+
+    private void Glide(float delta)
+    {
+        if(Mathf.Abs(distance-goal)<.02f&&Aside<.02f)return;
+        float k=UI.Motion.On?1-Mathf.Exp(-6.5f*Mathf.Min(delta,.05f)):1;
+        distance=Mathf.Lerp(distance,goal,k);
+        focus=focus.Lerp(bound,k);
+        MoveCamera();
+        Clouds?.Invoke(Shroud);
     }
     public override void _Process(double delta)
     {
         clock+=(float)delta;
-        if(gallery.Visible)
+        if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
+        PassSeasons((float)delta);
+        if(!gallery.Visible){town.Regard(distance);town.Walk((float)delta);}
+        else
         {
+            visited?.Regard(range);
+            visited?.Walk((float)delta);
             for(int i=0;i<visitingBoats.Count;i++)
             {
                 var vessel=visitingBoats[i];
@@ -165,6 +235,11 @@ public partial class CityView : Control
 
     internal Vector2 Screen(Sim.Data.SlotDef slot)
     {
+        if(gallery.Visible)
+        {
+            if(!plots.TryGetValue(slot.Id,out var plot)||regionalCamera.IsPositionBehind(plot))return new(-900,-900);
+            return regionalCamera.UnprojectPosition(plot)*panel.Scale-GlobalPosition;
+        }
         var point=Port.Plot(slot);
         var pos=Port.Ground(point.X,point.Y)+Vector3.Up*1.15f;
         return camera.IsPositionBehind(pos)?new(-900,-900):camera.UnprojectPosition(pos)-GlobalPosition;
@@ -173,12 +248,12 @@ public partial class CityView : Control
     private string? Hit(Vector2 point)
     {
         var nearest=State.Defs.Slots.MinBy(s=>Screen(s).DistanceSquaredTo(point));
-        return nearest!=null && Screen(nearest).DistanceTo(point)<Mathf.Clamp(2600/distance,19,54)?nearest.Id:null;
+        return nearest!=null && Screen(nearest).DistanceTo(point)<Mathf.Clamp(2600/(gallery.Visible?range:distance),19,54)?nearest.Id:null;
     }
 
     public override void _Draw()
     {
-        if(State is null || !camera.IsInsideTree())return;
+        if(State is null || !camera.IsInsideTree() || Visiting)return;
         var labels=new List<(Vector2 Point, string Text, Color Color)>();
         foreach(var slot in State.Defs.Slots)
         {
@@ -233,18 +308,30 @@ public partial class CityView : Control
 
     public override void _GuiInput(InputEvent e)
     {
+        if(gallery.Visible)
+        {
+            GalleryInput(e);
+            if(e is InputEventMouse at&&Hit(at.Position) is var under&&under!=hover){hover=under;QueueRedraw();}
+            if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Left}&&hover is string plot)
+            {
+                Active=plot;UI.Touch.Ring(GetGlobalMousePosition());Selected?.Invoke(plot);QueueRedraw();
+            }
+            return;
+        }
         if(e is InputEventMouseMotion m)
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))
             {
                 yaw-=m.Relative.X*.005f;
-                pitch=Mathf.Clamp(pitch+m.Relative.Y*.004f,.43f,1.28f);
+                pitch=Mathf.Clamp(pitch+m.Relative.Y*.004f,.17f,1.28f);
                 MoveCamera();
             }
             if(m.ButtonMask.HasFlag(MouseButtonMask.Middle))
             {
-                focus-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(pitch)).Rotated(Vector3.Up,yaw)*distance*.00068f;
+                var shift=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(pitch)).Rotated(Vector3.Up,yaw)*distance*.00068f;
+                focus-=shift;
                 MoveCamera();
+                bound=(bound-shift).Clamp(new Vector3(-39,0,-24),new Vector3(43,60,24));
             }
             var next=Hit(m.Position);
             if(next!=hover){hover=next;QueueRedraw();}
@@ -252,20 +339,22 @@ public partial class CityView : Control
         if(e is not InputEventMouseButton {Pressed:true} mouse)return;
         if(mouse.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
-            float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),52,160);
+            // Drawing back beyond the farthest view opens the map.
+            if(mouse.ButtonIndex==MouseButton.WheelDown&&goal>=Farthest-.1f&&distance>Farthest-14){Leaving?.Invoke();return;}
+            float next=Mathf.Clamp(goal*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),Closest,Farthest);
             var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
             if(ray.Y<-.05f)
             {
                 var target=camera.Position+ray*((focus.Y-camera.Position.Y)/ray.Y);
-                focus=focus.Lerp(target,1-next/distance);
+                bound=bound.Lerp(target,1-next/goal).Clamp(new Vector3(-39,0,-24),new Vector3(43,60,24));
             }
-            distance=next;
-            MoveCamera();
+            goal=next;
+            if(!UI.Motion.On)Glide(1);
             hover=Hit(mouse.Position);
         }
         if(mouse.ButtonIndex==MouseButton.Left && Hit(mouse.Position) is string id)
         {
-            Active=id;Selected?.Invoke(id);QueueRedraw();
+            Active=id;UI.Touch.Ring(GetGlobalMousePosition());Selected?.Invoke(id);QueueRedraw();
         }
     }
 }

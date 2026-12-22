@@ -10,13 +10,15 @@ public partial class Main
 {
     private const string SavePath = "user://izmir-save.json";
     private CanvasLayer? front;
-    private bool resumeAfterSettings;
+    private bool resumeAfterSettings, played, loading;
 
-    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview");
+    private static bool Touring => OS.GetCmdlineUserArgs().Any(a => a.Contains("-tour") || a.StartsWith("--city-bench"));
+    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
 
     private void StartFrontEnd()
     {
-        if (Godot.FileAccess.FileExists("user://settings.cfg")) Preferences.Apply(GetWindow());
+        // Tours keep the window they were given.
+        if (!Touring && Godot.FileAccess.FileExists("user://settings.cfg")) Preferences.Apply(GetWindow());
         Governor.Load();
         OpenFront();
         ShowTitle();
@@ -27,20 +29,28 @@ public partial class Main
         front ??= new CanvasLayer { Layer = 40 };
         if (front.GetParent() == null) AddChild(front);
         city.ProcessMode = ProcessModeEnum.Disabled;
+        // Nothing is drawn behind a full screen once it has settled.
+        var layer = front;
+        layer.CreateTween().TweenCallback(Callable.From(() => { if (front == layer && !loading) city.Visible = false; })).SetDelay(.5);
     }
 
     private void CloseFront()
     {
         if (front == null) return;
-        front.QueueFree();
+        // The game opens with a descent through the clouds.
+        if (loading && !map.Visible && !AutomatedRun) city.Arrive();
+        loading = false;
+        city.Visible = !map.Visible;
+        Motion.Leave(front);
         front = null;
+        played = true;
         city.ProcessMode = ProcessModeEnum.Inherit;
     }
 
-    private void Swap(Control screen)
+    private void Swap(Control screen, bool back = false)
     {
-        foreach (var child in front!.GetChildren()) child.QueueFree();
-        front.AddChild(screen);
+        var old = front!.GetChildren().OfType<Control>().LastOrDefault(c => c.ProcessMode != ProcessModeEnum.Disabled);
+        Motion.Turn(front, old, screen, played, back);
     }
 
     private string? SaveInfo()
@@ -50,7 +60,7 @@ public partial class Main
         try
         {
             var saved = SaveGame.Read(DefsFor(SaveGame.CityOf(path)), path);
-            return $"{Lexicon.City(saved.CityId).Name} · {Ui.Month(saved.WeekOfYear)} {saved.Year} · {saved.Governor.Name}";
+            return $"{Lexicon.City(saved.CityId).Name} · {Ui.Date(saved.WeekOfYear, saved.Year)} · {saved.Governor.Name}";
         }
         catch { return "Saved city"; }
     }
@@ -63,7 +73,7 @@ public partial class Main
         title.NewGame = ShowCharacter;
         title.Settings = () => ShowSettings(ShowTitle);
         title.Quit = () => GetTree().Quit();
-        Swap(title);
+        Swap(title, true);
     }
 
     private void ShowCharacter()
@@ -78,7 +88,11 @@ public partial class Main
     private void ShowLoading(bool load)
     {
         if (load) Load();
-        var loading = new LoadingScreen { Year = state.Year };
+        // The city draws its first frames behind this screen, so that it opens without a stutter.
+        this.loading = true;
+        city.Visible = !map.Visible;
+        Sound.Play("book", -8);
+        var loading = new LoadingScreen { Year = state.Year, City = state.CityId, Awaited = () => city.Stands };
         loading.Finished = () =>
         {
             CloseFront();
@@ -108,8 +122,9 @@ public partial class Main
     /// --ui-tour=<folder>: visits every screen once and writes a PNG of each, then quits.
     private async void UiTour(string folder)
     {
+        Motion.On = false;
         System.IO.Directory.CreateDirectory(folder);
-        async Task Shot(string name, int frames = 12)
+        async Task Shot(string name, int frames = 5)
         {
             for (var i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
@@ -123,7 +138,11 @@ public partial class Main
             await Shot("2-settings");
             ShowCharacter();
             await Shot("3-character");
-            var loading = new LoadingScreen { Year = state.Year, Duration = 1e6f };
+            for (var k = 1; k < 6; k++) { front!.GetChildren().OfType<CharacterScreen>().First().Preview(k, k % 5, k % 3); await Shot("3-character-" + k); }
+            front!.GetChildren().OfType<CharacterScreen>().First().Approach();
+            await Shot("3-character-near");
+            front!.GetChildren().OfType<CharacterScreen>().First().Preview(0, 0, 0);
+            var loading = new LoadingScreen { Year = state.Year, City = state.CityId, Duration = 1e6f };
             Swap(loading);
             await Shot("4-loading", 4);
             loading.SetProgress(.65f);
@@ -137,10 +156,12 @@ public partial class Main
             state.PendingEvent = null;
             CommandHandler.Execute(state, new("pause", Value: 1));
             Refresh();
-            await Shot("5-hud", 60);
+            await Shot("5-hud", 10);
             Open("budget");
             await Shot("6-drawer");
+            foreach (var page in Pages.Where(p => p.Key != "budget")) { Open(page.Key); await Shot("6-drawer-" + page.Key); }
             Open(null);
+            ShowFamily(false);
             state.PendingEvent = "celali_migration";
             ShowCrisis();
             await Shot("7-event");
@@ -160,11 +181,29 @@ public partial class Main
             await Shot("7-venture-venice");
             ClosePrompt();
             Adopt(izmir);
+            ShowFamily(true);
+            await Shot("7-family");
+            ShowFamily(false);
+            passage.Pose(.62f, 0, true);
+            await Shot("8-passage-1-clouds");
+            passage.Pose(.8f, .45f, true);
+            await Shot("8-passage-2-rush");
+            passage.Pose(0, 0, true);
             ShowMap(true);
+            passage.Pose(0, .45f, false);
+            await Shot("8-passage-3-arrive");
+            passage.Pose(0, 0, true);
             map.CallDeferred(Control.MethodName._GuiInput, new InputEventMouseMotion { Position = new(700, 470) });
             await Shot("8-map");
+            for (var i = 0; i < 4; i++) map._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true, Position = new(800, 520) });
+            map._GuiInput(new InputEventMouseMotion { Position = new(20, 900) });
+            await Shot("8-map-near");
             map.ShowWorld(true);
             await Shot("9-world");
+            map._GuiInput(new InputEventMouseMotion { Position = new(700, 300) });
+            await Shot("9-world-realm");
+            for (var i = 0; i < 4; i++) map._GuiInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true, Position = new(420, 260) });
+            await Shot("9-world-near");
             GetTree().Quit();
         }
         catch (Exception e) { GD.PushError(e.ToString()); GetTree().Quit(2); }
