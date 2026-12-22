@@ -457,3 +457,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/HouseSuccession.cs src/Sim.Tests/HouseSuccessionTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~TradingCompanyTests|FullyQualifiedName~PrivateBankTests|FullyQualifiedName~UrbanLeaseTests|FullyQualifiedName~ForwardSaleTests" geçti. Özel banka özkaynağı, mevduat, şirket payları, vadeli emanet, kira alacağı ve borcu mirasta bir kez sayılır. INT-38 için hazır.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Mevduat getirisini özel bankanın özkaynağından öde
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests|FullyQualifiedName~HouseSuccessionTests" geçti. Yıllık oran haftalık paylara ayrılır. Getiri banka özkaynağı ve likidite ile sınırlı. Çekim kuyruğunda durur.
+- Ortak sürümde yeniden doğrula.

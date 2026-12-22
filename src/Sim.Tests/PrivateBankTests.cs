@@ -7,6 +7,29 @@ namespace Sim.Tests;
 
 public class PrivateBankTests
 {
+    [Theory]
+    [InlineData(100, 25)]
+    [InlineData(1, 1)]
+    public void AnnualYieldUsesOnlyFundedEquity(int equity, int expected)
+    {
+        var s = SimulationTests.City();
+        s.Network.Charter(s, "bursa", "merchant", 5, 100, RegionalCredit.Compare(1, false, true, false));
+        s.Network.PlaceDeposit(s, "bursa", "armenian", 500);
+        s.Network.PrivateBanks["merchant"].Book.Reserve = 500 + equity;
+        long Balance() => s.Owners.Single(o => o.Id == "armenian").Cash;
+        long before = Balance();
+        for (int i = 0; i < 52; i++, s.Week++)
+        {
+            s.Network.Supply(s);
+            if (i == 24) s = s.Copy();
+            s.Network.Supply(s);
+        }
+        var bank = s.Network.PrivateBanks["merchant"].Book;
+        Assert.Equal(before + expected, Balance());
+        Assert.Equal(500 + equity - expected, bank.Reserve);
+        Assert.Equal(500, bank.Deposits);
+    }
+
     [Fact]
     public void RiskOffsetsHigherRate()
     {

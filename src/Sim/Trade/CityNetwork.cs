@@ -100,6 +100,8 @@ public sealed partial class CityNetwork
         // Settle contractual obligations before discretionary purchases.
         ReviewQuality(s);
         ClearForwards(s);
+        if (s.Features.Trade && !s.GameOver)
+            foreach (var bank in PrivateBanks.Values) bank.PayYield(s);
         CollectRent(s);
         BuyLuxuries(s);
         if (Rivals.Count > 0) SendPrices(s);
