@@ -7,6 +7,8 @@ namespace Sim.Cli;
 public sealed class AnalysisTrace : IDisposable
 {
     private readonly StreamWriter fiscal;
+    private readonly StreamWriter reputation;
+    private readonly ReputationTrace audit = new();
     private readonly StreamWriter events;
     private readonly StreamWriter states;
     private readonly string output;
@@ -17,6 +19,7 @@ public sealed class AnalysisTrace : IDisposable
 
     public void BeforePolicy(SimState s)
     {
+        audit.Begin(s);
         foreach (var app in s.Applications)
         {
             if (!permits.TryGetValue(app.BuildingId, out var a)) permits[app.BuildingId] = a = new double[2];
@@ -30,6 +33,8 @@ public sealed class AnalysisTrace : IDisposable
     public AnalysisTrace(string output, ulong seed)
     {
         this.output = output; this.seed = seed;
+        reputation = File.CreateText(Path.Combine(output, $"trace-reputation-{seed}.csv"));
+        reputation.WriteLine(ReputationTrace.Header);
         fiscal = File.CreateText(Path.Combine(output, $"trace-fiscal-{seed}.csv"));
         events = File.CreateText(Path.Combine(output, $"trace-events-{seed}.csv"));
         states = File.CreateText(Path.Combine(output, $"trace-states-{seed}.csv"));
@@ -40,11 +45,13 @@ public sealed class AnalysisTrace : IDisposable
 
     public void Policy(SimState s, string? pending, (long Treasury, int Population, double Reputation, int Levels) before)
     {
+        audit.Commands(s);
         if (pending is not null) events.WriteLine(FormattableString.Invariant($"{s.Week},{pending},{s.Treasury-before.Treasury},{s.Population-before.Population},{s.Reputation-before.Reputation},{s.Buildings.Sum(b=>b.Level)-before.Levels}"));
     }
 
     public void Week(SimState s)
     {
+        audit.Write(reputation, s);
         fiscal.WriteLine(FormattableString.Invariant($"{s.Week},{s.Treasury},{s.Reputation},{s.TaxIncome.Values.Sum():F6},{s.Policies.AnnualRemittance},{s.MissedRemittances},{s.LastProvisioningRatio},{s.Estates.Values.Min(e=>e.Satisfaction)},{s.Population}"));
         foreach (var (id, m) in s.Market)
         {
@@ -72,7 +79,7 @@ public sealed class AnalysisTrace : IDisposable
 
     public void Dispose()
     {
-        fiscal.Dispose(); events.Dispose(); states.Dispose();
+        reputation.Dispose(); fiscal.Dispose(); events.Dispose(); states.Dispose();
         Write("goods", "good,price_sum,price_base_ratio_sum,receipts,household_orders,production_orders,export_orders,warehouse_orders,supply,weeks", goods);
         Write("buildings", "building,revenue,input_cost,profit,labor_and_procurement,level_weeks", buildings);
         Write("permits", "building,applications,workforce_blocked", permits);

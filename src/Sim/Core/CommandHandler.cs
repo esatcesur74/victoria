@@ -7,6 +7,11 @@ public static class CommandHandler
     public static void Execute(SimState s, PlayerCommand c)
     {
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
+        s.CashBook.Measure(s, "command:" + c.Type, () => Run(s, c));
+    }
+
+    private static void Run(SimState s, PlayerCommand c)
+    {
         switch (c.Type)
         {
             case "schedule_remittance": s.Remittance.Sign(s, c.Value); break;
@@ -53,8 +58,34 @@ public static class CommandHandler
                 break;
             case "invite_city": s.Network.Invite(s, c.Target, c.Choice); break;
             case "city_buffer": s.Network.SetBuffer(s, c); break;
+            case "automation_limit":
+                if (s.GameOver || !s.Features.Trade || c.Value < 0 || c.Value >= long.MaxValue ||
+                    Math.Truncate(c.Value) != c.Value)
+                    throw new InvalidOperationException("Haftalık sınır negatif olmayan tam akçe olmalı.");
+                s.Network.WeeklyLimit = (long)c.Value;
+                break;
+            case "regional_management":
+                if (s.GameOver || s.Week != 0 || !s.Features.Trade || !s.Cities.ContainsKey(c.Target) ||
+                    c.Value is not (0 or 1))
+                    throw new InvalidOperationException("Yerel yönetim başlangıçta seçilir.");
+                if (c.Value == 1) s.Network.Rivals.Add(c.Target);
+                else s.Network.Rivals.Remove(c.Target);
+                break;
+            case "city_technique":
+                if (s.GameOver || s.Week != 0 || !s.Features.Trade || !s.Features.Investment ||
+                    !s.Cities.TryGetValue(c.Target, out var recipient) || recipient.Innovation != null ||
+                    !s.Routes.Any(r => r.Id == c.Choice))
+                    throw new InvalidOperationException("Teknik için geçerli bir başlangıç hattı seç.");
+                recipient.Innovation = new Technique { Route = c.Choice, Invented = s.Week };
+                break;
+            case "city_training":
+                if (!s.Cities.TryGetValue(c.Target, out var trainee))
+                    throw new InvalidOperationException("Şehir bulunamadı.");
+                trainee.TrainEarly(s);
+                break;
             case "city_order": s.Network.SetOrder(s, c); break;
             case "fair_accept": s.Fairs.Accept(s, c); break;
+            case "reroute_import": Trade.ImportDiversion.Accept(s, c); break;
             case "city_trade": s.Network.Dispatch(s, c); break;
             case "city_concede": s.Council.Concede(s, c.Target); break;
             case "city_road": s.Council.ImproveRoad(s, c.Target); break;
@@ -85,6 +116,7 @@ public static class CommandHandler
             case "port_charter": s.Charter.Enact(s, c.Target); break;
             case "textile_training": Textiles.Train(s, c.Target); break;
             case "cloth_order": s.Cloth.Sign(s, c.Target); break;
+            case "leave_partnership": Textiles.Withdraw(s, c.Target); break;
             case "textile_partnership":
                 var offer = Textiles.Offer(s, c.Target);
                 if (offer.Refusal != null) throw new InvalidOperationException(offer.Refusal);
@@ -93,6 +125,7 @@ public static class CommandHandler
                 partner.Cash -= Textiles.PartnerCapital;
                 s.Treasury -= offer.TreasuryCost;
                 s.Buildings[^1].Cash = 2 * Textiles.PartnerCapital;
+                s.Buildings[^1].JointTextile = true;
                 break;
             case "cotton_grant":
                 var project = Trade.AmsterdamMarket.FarmProject(s);
@@ -121,14 +154,16 @@ public static class CommandHandler
                 break;
             case "granary_relief": GranaryRelief.Start(s, c.Target); break;
             case "event_option": EventEngine.Resolve(s, checked((int)c.Value)); break;
+            case "close_workshop": WorkshopExit.Close(s, c.Target); break;
             case "permit":
                 var application = s.Applications.First(a => a.Id == c.Target);
                 if (c.Choice != "reject")
                 {
                     var owner = s.Owners.First(o => o.Id == application.OwnerId);
-                    if (owner.Cash < application.Cost || s.Buildings.Any(b => b.SlotId == application.SlotId)) throw new InvalidOperationException("Yatırım artık mümkün değil.");
+                    if (Politics.TermCredit.Investable(s, owner) < application.Cost || s.Buildings.Any(b => b.SlotId == application.SlotId)) throw new InvalidOperationException("Yatırım artık mümkün değil.");
                     owner.Cash -= application.Cost;
                     Construct(s, application.BuildingId, application.OwnerId, application.SlotId, c.Choice == "conditional" ? s.Week + 52 : 0);
+                    s.Buildings[^1].PrivatePermit = true;
                 }
                 s.Applications.Remove(application); break;
             case "public_build":
@@ -146,7 +181,7 @@ public static class CommandHandler
                 if (!s.Defs.Buildings[b.DefId].ProductionMethods.Contains(c.Choice)) throw new InvalidOperationException("Geçersiz üretim yöntemi.");
                 if (method.Requires.TryGetValue("slot_type", out var type) && s.Defs.Slots.First(sl => sl.Id == b.SlotId).Type != type) throw new InvalidOperationException("Yöntem slotla uyumsuz.");
                 b.MethodId = c.Choice; break;
-            case "term_credit": Politics.TermCredit.Sign(s, c.Target); break;
+            case "term_credit": Politics.TermCredit.Sign(s, c.Target, c.Value, c.Choice); break;
             case "restore_credit": s.CreditHistory.Restore(s); break;
             case "appoint_steward": s.Steward.Appoint(s, c.Target); break;
             case "milling": s.Milling.Start(s, c.Target); break;
@@ -180,7 +215,10 @@ public static class CommandHandler
     private static void Construct(SimState s, string id, string owner, string slot, int exemption)
     {
         var d = s.Defs.Buildings[id];
-        var newId = $"{id}_{s.Week}_{s.Buildings.Count}";
+        var suffix = s.Buildings.Count;
+        var newId = $"{id}_{s.Week}_{suffix}";
+        while (s.Buildings.Any(b => b.Id == newId) || s.Flags.Contains("retired:" + newId))
+            newId = $"{id}_{s.Week}_{++suffix}";
         s.Buildings.Add(new() { Id = newId, DefId = id, OwnerId = owner, SlotId = slot, MethodId = d.ProductionMethods.FirstOrDefault() ?? "", ConstructionWeeks = d.BuildWeeks, TaxExemptUntil = exemption, Cash = 0 });
         if (d.StorageCapacity > 0) s.Warehouses.Add(new() { Id = newId, BuildingId = newId, OwnerId = owner, Capacity = d.StorageCapacity });
     }

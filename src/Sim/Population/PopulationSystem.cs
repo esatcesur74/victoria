@@ -29,5 +29,6 @@ public sealed class PopulationSystem : ISimSystem
             p.Size = Math.Max(0, p.Size + migration); p.MigrationRemainder -= migration;
         }
         if (s.Features.Politics) WorkforceTransitions.Step(s);
+        Districts.ReviewHousing(s);
     }
 }

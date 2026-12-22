@@ -142,7 +142,8 @@ public class RevisedSpecTests
         Assert.Equal(65,r.SettledVolumes["olive_oil"],8);
         // Fixed-price provisioning pays 65*15; purchases cost 50*5+15*10,
         // customs apply only to legal 50*5 at 5 percent, rounded up.
-        Assert.Equal(before-413+975,owner.Cash);
+        // ECO-34: hamaliye on the 50 legal units only; smuggled-free black market pays no porters.
+        Assert.Equal(before-413+975-(long)(50*s.Policies.Porterage),owner.Cash);
     }
 
     [Fact]

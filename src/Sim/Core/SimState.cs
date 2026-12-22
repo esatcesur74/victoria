@@ -23,6 +23,9 @@ public sealed class SimState
     public double CurrencyValue { get; set; } = 1;
     public long Debt { get; set; }
     public Politics.TermCredit? Credit { get; set; }
+    // ECO-35: signed-bill counter and the read-only fiscal outbox for the political layer.
+    public int CreditSequence { get; set; }
+    public List<Politics.FiscalRecord> FiscalRecords { get; set; } = [];
     public Politics.CreditHistory CreditHistory { get; set; } = new();
     public Politics.Stewardship Steward { get; set; } = new();
     public Economy.MillingPractice Milling { get; set; } = new();
@@ -61,6 +64,7 @@ public sealed class SimState
     public List<Ship> Ships { get; set; } = [];
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BalanceLedger? Accounts { get; set; }
+    public Economy.CashBook CashBook { get; set; } = new();
     public Politics.CityCompact Compact { get; set; } = new();
     public Politics.ProvincialCouncil Council { get; set; } = new();
     public Trade.RegionalFairs Fairs { get; set; } = new();
@@ -99,6 +103,7 @@ public sealed class SimState
     public Trade.BillBook Bills { get; set; } = new();
     public Trade.PortCharter Charter { get; set; } = new();
     public Trade.ClothOrder Cloth { get; set; } = new();
+    public Trade.LagoonMarket Lagoon { get; set; } = new();
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
     public int NextRelocationWeek { get; set; }
     public Politics.DistrictRelief Relief { get; set; } = new();
@@ -126,7 +131,7 @@ public sealed class SimState
             StartYear = city.StartYear, EndYear = city.EndYear, Treasury = city.Treasury,
             Pops = city.Pops, Buildings = city.Buildings, Owners = city.Owners,
             Warehouses = city.Warehouses, Routes = city.Routes, Ships = city.Ships,
-            Policies = new() { AnnualRemittance = city.AnnualRemittance },
+            Policies = new() { AnnualRemittance = city.AnnualRemittance, Porterage = Policies.DefaultPorterage },
             Random = new(seed), Features = features ?? new()
         };
         foreach (var g in defs.Goods.Values) s.Market[g.Id] = new() { Price = g.BasePrice, FreePrice = g.BasePrice };

@@ -183,6 +183,7 @@ public sealed class EventEngine : ISimSystem
                         b.Level -= loss;
                         if (b.Level <= 0)
                         {
+                            if (b.JointTextile) Sim.Economy.Textiles.ReturnPublicCash(s, b);
                             var owner = s.Owners.First(o => o.Id == b.OwnerId);
                             owner.MoneyRemainder += b.MoneyRemainder;
                             var whole = checked((long)Math.Truncate(owner.MoneyRemainder));

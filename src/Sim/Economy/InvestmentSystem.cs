@@ -95,6 +95,7 @@ public sealed class InvestmentSystem : ISimSystem
         foreach (var owner in s.Owners.Where(o => o.Type is "merchant" or "vakif"))
         {
             if (s.Applications.Any(a => a.OwnerId == owner.Id)) continue;
+            var capital = Politics.TermCredit.Investable(s, owner);
             var candidates = new List<(Investment Proposal, double Score)>();
 
             foreach (var building in s.Defs.Buildings.Values.Where(b => !b.PublicWorks && b.AvailableFrom <= s.Year && b.OwnerTypes.Contains(owner.Type)))
@@ -105,7 +106,7 @@ public sealed class InvestmentSystem : ISimSystem
                 if (slot is null) continue;
                 var (profit, cost) = Forecast(s, building);
                 var score = profit / cost * s.Defs.Millets[owner.Millet].InvestmentWeights.GetValueOrDefault(building.Id, 1);
-                if (owner.Cash < cost || score <= 0) continue;
+                if (capital < cost || score <= 0) continue;
 
                 candidates.Add((new() { Id = $"permit_{s.Week}_{owner.Id}_{building.Id}", OwnerId = owner.Id, BuildingId = building.Id, SlotId = slot.Id, Cost = cost, ExpectedProfit = profit }, score));
             }

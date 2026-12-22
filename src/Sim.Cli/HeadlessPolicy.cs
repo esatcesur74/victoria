@@ -5,7 +5,7 @@ namespace Sim.Cli;
 /// <summary>A repeatable administrator for balance runs, using only player commands.</summary>
 public sealed class HeadlessPolicy(string name)
 {
-    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional"];
+    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional", "finance"];
     private bool Managed => name != "baseline";
 
     public void Initialize(SimState s)
@@ -64,7 +64,8 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s,new("permit",a.Id,Choice:approve?"approve":"reject"));
         }
         if (!Managed) return;
-        if (name == "regional" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
+        if (name is "regional" or "finance" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
+        if (name == "finance") FinancePolicy.Manage(s);
         if (s.Week % 13 == 0 && name != "caretaker")
         {
             if (name == "grain")
@@ -130,12 +131,11 @@ public sealed class HeadlessPolicy(string name)
 
     private static void ManageRegions(SimState s)
     {
+        RegionalBudget.ReviewTithe(s);
         // Preserve a season of payroll before committing cash to old remittances or new works.
         if (s.MissedRemittances > 0 && s.DeferredRemittance > 0)
         {
-            var reserve = 500 + (long)Math.Ceiling(s.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks)
-                .Sum(b => b.Employment.Values.Sum() * b.Wage / s.CurrencyValue) * 13);
-            var available = s.Treasury - reserve;
+            var available = RegionalBudget.PayableCash(s);
             var deposit = s.Remittance.Deposit(s);
             if (available >= s.DeferredRemittance)
                 CommandHandler.Execute(s, new("pay_deferred", Value: s.DeferredRemittance));
@@ -164,9 +164,15 @@ public sealed class HeadlessPolicy(string name)
             if (s.Council.GrantBlocker(s, id) == null)
                 CommandHandler.Execute(s, new("city_grant", id));
             if (s.Week == 0 && id == "bursa") CommandHandler.Execute(s, new("central_share", id, 30));
-            if (s.Week == 0 && id == "selanik") CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            if (s.Week == 0 && id == "selanik" && town.Policy == "balanced" && town.PolicyUntil <= s.Week)
+                CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            // Distinguish seasonal unrest from sustained discontent. Wait a full year
+            // before reversing relief for support, but act on unpaid services immediately.
+            if (town.Policy == "relief" && s.Week >= town.PolicyUntil &&
+                ((town.Support < 55 && s.Week >= town.PolicyUntil + 39) || town.ServiceDebt > 0 || town.AdvanceDue > 0))
+                CommandHandler.Execute(s, new("city_tax", id, Choice: "balanced"));
             if (!solvent || !s.Features.Storage || s.Network.Orders.ContainsKey(id) ||
-                s.Treasury < 5000 + s.Policies.AnnualRemittance) continue;
+                RegionalBudget.PurchasingRoom(s) < 500) continue;
             if (s.Warehouses.Any(w => w.Id == "state_granary"))
             {
                 CommandHandler.Execute(s, new("city_order", id, 500, "buy"));

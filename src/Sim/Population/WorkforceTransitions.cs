@@ -43,7 +43,27 @@ public static class WorkforceTransitions
             if (people <= 0) continue;
             if (s.CityId == "izmir_1600") p.EnsureResidence();
             var target = s.Pops.FirstOrDefault(x => x.Profession == selected.Job && x.Millet == p.Millet &&
-                x.District == p.District);
+                x.District == p.District && x.WorkerRatio == p.WorkerRatio);
+            // Cohorts round separately. Transfer only a batch whose workers leave the
+            // source in exactly the number that will enter the new profession.
+            int Workers(int size) => (int)Math.Round(size * p.WorkerRatio, MidpointRounding.AwayFromZero);
+            bool ConservesWorkers(int count)
+            {
+                var leaving = p.Workers - Workers(p.Size - count);
+                var joining = Workers((target?.Size ?? 0) + count) - (target?.Workers ?? 0);
+                return leaving > 0 && leaving == joining && joining <= selected.Vacancy;
+            }
+            var preferred = people;
+            while (people > 0 && !ConservesWorkers(people)) people--;
+            if (people == 0)
+            {
+                // Allow one worker's household to finish together when rounding
+                // makes the normal batch too small to transfer even one worker.
+                var limit = Math.Min(p.Size / 4, preferred + Math.Ceiling(1 / p.WorkerRatio));
+                people = preferred + 1;
+                while (people <= limit && !ConservesWorkers(people)) people++;
+                if (people > limit) continue;
+            }
             if (target is null)
             {
                 target = new() { Id = $"trained_{selected.Job}_{p.Millet}_{s.Pops.Count}", Profession = selected.Job, Millet = p.Millet, Wealth = p.Wealth, WorkerRatio = p.WorkerRatio };
