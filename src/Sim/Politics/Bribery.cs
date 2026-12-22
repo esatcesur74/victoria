@@ -114,6 +114,7 @@ public sealed class Bribery
         {
             case "accept":
                 deal.State = "hidden";
+                s.Interests.Note(s, "bribe", o.Estate);
                 s.Household.Purse += o.Amount;
                 s.AddTreasury(-Cost(o));
                 s.Notify($"{who} ile gizli anlaşma: aile kesesine {o.Amount} akçe girdi, hazine {Cost(o)} akçe kaybetti.");

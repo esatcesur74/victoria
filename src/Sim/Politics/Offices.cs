@@ -106,6 +106,7 @@ public sealed class Offices
         var patron = kind == Loyal ? Patron(s) : "";
         var name = Names.Pick(s.CityId, "m", Dice);
         Holders.Add(new() { Post = post, Kind = kind, Estate = patron, Name = name, Since = s.Week });
+        if (kind == Loyal) s.Interests.Note(s, "office", patron);
         s.Notify(kind == Merit
             ? $"{title}: işini bilen {name} liyakatle atandı (gündem daha hızlı, teftiş riski düşer)."
             : $"{title}: {Bribery.Name(s, patron)} adamı {name} atandı ({Bribery.Name(s, patron)} +{Patronage}; işler yavaşlar, teftiş riski artar).");

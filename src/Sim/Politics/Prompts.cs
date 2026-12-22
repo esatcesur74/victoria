@@ -35,6 +35,13 @@ public static class Prompts
 
         // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.
         var h = s.Household;
+        if (s.Interests.Pending(s))
+        {
+            var it = s.Interests;
+            list.Add(new($"declare:{it.PendingYear}", "Mal bildirimi", $"Aile kesesi: {s.Household.Purse} akçe. Müfettiş bildirimi gelecek teftişte karşılaştırır.", it.Deadline,
+                [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
+                 One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
+        }
         if (s.Bribes.Pending is { } bribe)
         {
             var b = s.Bribes;
@@ -42,7 +49,8 @@ public static class Prompts
             list.Add(new($"bribe:{bribe.Id}", "Gizli teklif", $"{who} {bribe.Amount} akçe teklif ediyor; karşılığında {Bribery.FavourText(bribe.Favour)} istiyorlar.", bribe.Deadline,
                 [One($"Kabul et (+{bribe.Amount} aile kesesi, hazine −{b.Cost(bribe)}, {who} +{Bribery.Favour}; ortaya çıkabilir)", new("bribe", Choice: "accept"), b.Blocker(s, "accept")),
                  One($"Sessizce reddet ({who} −{Bribery.Snub})", new("bribe", Choice: "refuse"), b.Blocker(s, "refuse")),
-                 One($"İstanbul'a bildir (itibar +{Bribery.ReportReputation}, {who} −{Bribery.Enmity})", new("bribe", Choice: "report"), b.Blocker(s, "report"))]));
+                 One($"İstanbul'a bildir (itibar +{Bribery.ReportReputation}, {who} −{Bribery.Enmity})", new("bribe", Choice: "report"), b.Blocker(s, "report")),
+                 .. Interests.Tied(s, bribe.Estate) ? [One("Karardan çekil (kadı reddeder; çıkar çatışması kaydı olmaz)", new("recuse", Choice: "bribe"), s.Interests.RecuseBlocker(s, "bribe"))] : Array.Empty<PromptOption>()]));
         }
         if (s.Plots.Active is { Discovered: true, InvestigationEnds: 0 } plot && s.Week < plot.AnswerBy)
         {
@@ -102,7 +110,8 @@ public static class Prompts
             list.Add(new($"autonomy:{d.Id}:{d.Level}", $"Özerklik: {Autonomy.LevelText(d.Level)}", $"{who} {Autonomy.KindText(d.Kind)} istiyor.", d.Deadline,
                 [One(Label("concede", "Taviz ver"), new("autonomy", Choice: "concede"), au.Blocker(s, "concede")),
                  One(Label("bargain", "Pazarlık et"), new("autonomy", Choice: "bargain"), au.Blocker(s, "bargain")),
-                 One(Label("refuse", "Reddet"), new("autonomy", Choice: "refuse"), au.Blocker(s, "refuse"))]));
+                 One(Label("refuse", "Reddet"), new("autonomy", Choice: "refuse"), au.Blocker(s, "refuse")),
+                 .. Interests.Tied(s, d.Estate) ? [One("Karardan çekil (kadı pazarlık eder; çıkar çatışması kaydı olmaz)", new("recuse", Choice: "autonomy"), s.Interests.RecuseBlocker(s, "autonomy"))] : Array.Empty<PromptOption>()]));
         }
         foreach (var ban in s.Embargo.Bans.Where(b => s.Embargo.Offered(s, b)))
             list.Add(new($"embargo:{ban.Route}:{ban.OfferUntil}", "Ambargo uzlaşması", $"{ban.Route} tarafı ambargonun kalkması için {Embargo.Indemnity} akçe tazminat öneriyor.", ban.OfferUntil,

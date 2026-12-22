@@ -517,3 +517,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `FocusTree.Start` süreyi `Offices.Weeks` ile çarpar.
 - Makamlar tarihsel, intisap–liyakat tartışması dönemin nasihatnamelerinde var; sayılar oyun varsayımı.
 - INT/UI: atama düğmeleri arayüzde yok. Testler: OfficeTests (5); tam paket 896/896.
+
+## POL-70 Kişisel servet ve çıkar çatışması, ikinci kısım (2026-12-22)
+- `Interests.cs` (`SimState.Interests`, komutlar `declare full|short`, `recuse bribe|autonomy`, kart `declare:<yıl>`; rüşvet ve özerklik kartlarına aileye bağlı zümrede "Karardan çekil" seçeneği).
+- Mal bildirimi her yıl 26. hafta: tam bildirim gizli rüşvet yoksa itibar +1; varsa itiraf sayılır, para aile kesesinden geri verilir, o kayıtlar artık cezalanmaz. Eksik bildirim teftiş bulursa ayrıca itibar −3 (bir kez). Yanıtsız kalırsa eksik bildirim (rüşvet yoksa etkisiz; bot koşuları değişmez).
+- Çıkar çatışması: evlilikle bağlı zümreden rüşvet kabulü, ona özerklik tavizi ya da o aileden sadık memur ataması kayıt bırakır; teftiş bulgusunda kayıt başına itibar −1 (bir kez). Çekilme kadıya bırakır (rüşvette ret, özerklikte pazarlık), kayıt bırakmaz.
+- İnceleme `RuleSystem` teftiş bulgusunda `Interests.Review` → `Bribes.Expose` → `Offices.Inspect` sırasıyla.
+- Aile kesesi ile hazine karışmaz: bu dosya ikisi arasında para taşımaz (testlerle doğrulandı).
+- Testler: InterestTests (6); tam paket 902/902.

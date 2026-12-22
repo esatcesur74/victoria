@@ -119,7 +119,7 @@ public sealed class Autonomy
         return null;
     }
 
-    public void Answer(SimState s, string answer, bool quiet = false)
+    public void Answer(SimState s, string answer, bool quiet = false, bool recused = false)
     {
         if (!quiet && Blocker(s, answer) is { } why) throw new InvalidOperationException(why);
         var d = Open!;
@@ -129,6 +129,7 @@ public sealed class Autonomy
         s.Reputation = Math.Clamp(s.Reputation + reputation, 0, 100);
         if (answer != "refuse")
         {
+            if (!recused) s.Interests.Note(s, "autonomy", d.Estate);
             Concessions.Add(new() { Estate = d.Estate, Kind = d.Kind, Wage = wage, Opinion = opinion, Until = s.Week + TermWeeks });
             if (d.Kind == "yetki") s.InspectionRisk = Math.Min(1, s.InspectionRisk + AuthorityRisk * (answer == "bargain" ? .5 : 1));
             Finish(s, $"{who} ile {(answer == "concede" ? "anlaşıldı" : "orta yolda uzlaşıldı")}: 2 yıl haftada {wage} akçe, {who} +{opinion}" +
