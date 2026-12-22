@@ -231,22 +231,23 @@ internal sealed partial class Port
             case CitySite.Venice:
                 Tone("street","9d9384");Tone("meadow","5f6a42");Tone("straw","8d8a62");Tone("soil","8b7d68");
                 land.SetShaderParameter("paved",1.2f);Dry(.3f);
-                Water("12303a","275055","5a654e",.75f,.75f);
+                Water("0b2229","1a4647","5f6a50",.80f,1.1f);
                 Venice();break;
             case CitySite.Amsterdam:
                 Tone("street","a3957f");Tone("meadow","66793f");Tone("straw","8d9a52");Tone("soil","74664f");
                 land.SetShaderParameter("paved",.95f);Dry(.10f);land.SetShaderParameter("shore_rise",.3f);
-                Water("24424c","45635f","66634e",.65f,.8f);
+                Water("102730","2b4e50","6b6850",.80f,1f);
+                water.SetShaderParameter("ice_edge",14f);
                 Amsterdam();break;
             case CitySite.Isfahan:
                 Tone("street","b59f7d");Tone("meadow","8a8756");Tone("straw","b7a077");Tone("soil","b49874");Tone("cliff","a48c72");
                 land.SetShaderParameter("paved",0f);Dry(.86f);
-                Water("254f50","56827a","8f8562",.7f,.7f);
+                Water("123a3e","2f726c","a39a74",.95f,.95f);
                 Isfahan();break;
             default:
                 Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","94785a");
                 land.SetShaderParameter("paved",0f);Dry(.30f);
-                Water("2c443f","55674f","7d7050",.6f,.9f);
+                Water("15302e","3a5c4b","8f8058",.80f,1f);
                 Surat();break;
         }
         Landscape(water);
@@ -267,5 +268,6 @@ internal sealed partial class Port
         FinishNature(parent,leaf,land);
         FinishLife(parent,site is CitySite.Isfahan?36:72,new(0,4,4),new(36,5,22));
         mesh.Finish(parent,land,id.ToString());
+        if(id==CitySite.Amsterdam)FrostFair(parent,land);
     }
 }

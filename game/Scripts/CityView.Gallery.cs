@@ -94,7 +94,8 @@ public partial class CityView
         gallery.Visible=id!=CitySite.Izmir;
         Rest();
         previewWorld.RenderTargetUpdateMode=gallery.Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
-        if(!gallery.Visible)return;
+        frostFair=null;
+        if(!gallery.Visible){PassSeasons(0,true);return;}
         model=new Node3D();
         previewWorld.AddChild(model);
         model.AddChild(regionalSun=(DirectionalLight3D)sun.Duplicate());
@@ -103,9 +104,11 @@ public partial class CityView
         var leaf=(ShaderMaterial)foliage.Duplicate();
         regionalMaterials=[ground,water,leaf];
         new Port().BuildRegion(id,model,ground,water,leaf,visitingBoats);
+        frostFair=model.GetNodeOrNull<Node3D>("FrostFair");
         model.AddChild(new MeshInstance3D { Mesh=new PlaneMesh{Size=new(400,400)},MaterialOverride=water,
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         regionalAtmosphere.SetShaderParameter("twilight",night?1f:0f);
+        PassSeasons(0,true);
         placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
         pivot=new(0,1,id==CitySite.Amsterdam?1:-3);
         range=id==CitySite.Amsterdam?113:105;

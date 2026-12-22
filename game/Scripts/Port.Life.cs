@@ -13,6 +13,44 @@ internal sealed partial class Port
         if(embers.NextSingle()<chance)hearths.Add(mesh.World(new(x,y,z)));
     }
 
+    // Skaters, sledges and a tent selling hot drinks on the frozen canals. Shown only while the ice holds.
+    private void FrostFair(Node parent,ShaderMaterial land)
+    {
+        var city=mesh;mesh=new CityMesh();random=new(1608);
+        Color[] coats=[new("7a2f28"),new("2f3f58"),new("2b2622"),new("6d5a3c"),new("8c6a3a"),new("4a3444"),new("39503f"),new("a34a30")];
+        void Skater(Vector2 p,float yaw,bool child=false)
+        {
+            float k=child?.72f:1;mesh.At(new(p.X,.03f,p.Y),yaw);var coat=Pick(coats);
+            foreach(int q in new[]{-1,1})mesh.Beam(new(q*.05f*k,0,q*.06f*k),new(0,.17f*k,0),.032f,new("2b2622"));
+            mesh.Lathe(new(.015f,.13f*k,0),coat,Cloth,7,new(.070f*k,0),new(.058f*k,.08f*k),new(.070f*k,.19f*k),new(.024f*k,.235f*k));
+            foreach(int q in new[]{-1,1})mesh.Beam(new(.015f,.32f*k,q*.05f*k),new(.03f+q*.07f*k,.22f*k,q*.13f*k),.026f*k,coat);
+            mesh.Dome(new(.02f,.36f*k,0),.038f*k,.055f*k,new("d2a684"),Cloth,6,3);mesh.Lathe(new(.02f,.395f*k,0),new("2b2622"),Cloth,8,new(.062f*k,0),new(.040f*k,.012f*k),new(.034f*k,.055f*k),new(.01f,.06f*k));
+        }
+        int done=0;
+        for(int i=0;i<9000&&done<260;i++)
+        {
+            float a=R(-1.45f,1.45f),r=new[]{9f,18f,27f,36.5f}[random.Next(4)]+R(-.8f,.8f);var p=new Vector2(r*Sin(a),15-r*Cos(a));
+            if(Inland(p.X,p.Y)>-.22f||p.Y>Harbour(p.X)-1.5f)continue;
+            Skater(p,-a+(R()<.5f?0:PI)+R(-.4f,.4f),R()<.25f);done++;
+            if(done%14==0)
+            {
+                // A sledge pushed over the ice.
+                mesh.At(new(p.X,.02f,p.Y),-a);foreach(int q in new[]{-1,1})mesh.Beam(new(.12f,.03f,q*.08f),new(.52f,.03f,q*.08f),.022f,Wood);
+                mesh.Box(.32f,.07f,0,.34f,.05f,.19f,new("7a3a2c"));mesh.Box(.44f,.10f,0,.05f,.17f,.19f,new("7a3a2c"));mesh.Dome(new(.30f,.12f,0),.06f,.18f,Pick(coats),Cloth,7,3);
+            }
+        }
+        for(int i=0,tents=0;i<4000&&tents<4;i++)
+        {
+            float a=R(-1.2f,1.2f),r=new[]{18f,27f,36.5f}[random.Next(3)];var p=new Vector2(r*Sin(a),15-r*Cos(a));
+            if(Inland(p.X,p.Y)>-.85f||p.Y>Harbour(p.X)-3)continue;
+            var cloth=Pick([new("d8caa8"),new("b98f55"),new("9c4f3a")]);mesh.At(new(p.X,.02f,p.Y),-a);
+            mesh.Face(new(-.36f,0,.34f),new(.36f,0,.34f),new(.36f,.52f,0),new(-.36f,.52f,0),cloth,Cloth);mesh.Face(new(.36f,0,-.34f),new(-.36f,0,-.34f),new(-.36f,.52f,0),new(.36f,.52f,0),cloth.Darkened(.06f),Cloth);
+            mesh.Beam(new(-.36f,.5f,0),new(-.36f,1.0f,0),.025f,Wood);mesh.Box(-.22f,.84f,0,.26f,.13f,.012f,new("c8632c"),Cloth);mesh.Lathe(new(.56f,0,.1f),new("6b4d33"),0,9,new(.08f,0),new(.10f,.12f),new(.08f,.24f),new(.01f,.24f));
+            for(int k=0;k<5;k++)Skater(p+new Vector2(R(.3f,.7f),R(-.5f,.5f)),R(0,Tau));tents++;
+        }
+        var fair=new Node3D{Name="FrostFair",Visible=false};parent.AddChild(fair);mesh.Finish(fair,land,"Skaters");mesh=city;
+    }
+
     private void Sheep(float x,float z)
     {
         mesh.At(Surface(x,z),R(0,Tau));

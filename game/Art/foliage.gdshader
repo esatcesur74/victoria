@@ -20,6 +20,17 @@ varying flat vec3 root;
 varying flat vec3 sod;
 varying float rise;
 #include "coast.gdshaderinc"
+#include "season.gdshaderinc"
+uniform sampler2D winter_foliage : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D winter_relief : filter_linear_mipmap, repeat_disable;
+uniform float bare : hint_range(0,1);     // share of the broad-leaved trees that have shed
+uniform float autumn : hint_range(0,1);
+varying flat vec3 year;   // row of the leafless picture or -1, how far the leaf has turned, a number of its own
+// Leafless pictures: poplar, plane, elm, orchard, oak, beech, willow. Evergreens have none.
+float leafless(float kind){
+    int k=int(kind+.5);
+    return k==2?0.:k==3?1.:(k==4||k==8)?2.:k==6?3.:(k>=11&&k<=14)?4.:k==15?5.:k==16?6.:-1.;
+}
 const float FIRST_HERB=22.;   // rows from here on are grasses and flowers, coloured by the soil they stand on
 
 void vertex(){
@@ -43,17 +54,30 @@ void vertex(){
     cell=vec2(tier*8.+view,INSTANCE_CUSTOM.x);
     leaf_tint=vec4(INSTANCE_CUSTOM.zw,0.,0.);
     turn=vec2(cos(yaw),sin(yaw));
+    float own=fract(INSTANCE_CUSTOM.y*7.31+INSTANCE_CUSTOM.z*3.7),shed=leafless(INSTANCE_CUSTOM.x);
+    year=vec3(shed>=0.&&bare>own*.96+.02?shed:-1.,shed>=0.?clamp(autumn*1.7-own*.7,0.,1.):0.,own);
+    // Grass and flowers disappear under the snow.
+    if(INSTANCE_CUSTOM.x>FIRST_HERB-.5&&max(snow*1.25,snow_cover(root)*.9)>.15+own*.8)VERTEX=vec3(0.,0.,1e4);
     if(INSTANCE_CUSTOM.x>FIRST_HERB-.5){
         vec3 lush,parched;float dry,level;
-        turf(root.xz,dryness,pigment(meadow),pigment(straw),0.,lush,parched,dry,level);
+        turf(root.xz,dryness+dry_season,pigment(meadow)*turf_tone,pigment(straw),0.,lush,parched,dry,level);
         sod=(INSTANCE_CUSTOM.x<FIRST_HERB+.5?mix(lush,parched,dry*.45):INSTANCE_CUSTOM.x<FIRST_HERB+1.5?mix(lush,parched*vec3(.66,.70,.78),.2+.45*dry):vec3(.13))*level;
     }
 }
 void fragment(){
     vec2 uv=(cell+clamp(vec2(UV.x,UV.y),.004,.996))/vec2(24.,species);
-    vec4 leaf=texture(foliage,uv,-.6);
-    if(leaf.a<.42)discard;
-    vec4 b=texture(relief,uv,-.6);
+    bool naked=year.x>-.5;
+    vec4 leaf,b;
+    if(naked){
+        uv=(vec2(cell.x,year.x)+clamp(vec2(UV.x,UV.y),.004,.996))/vec2(24.,7.);
+        leaf=texture(winter_foliage,uv,-.9);
+        if(leaf.a<.30)discard;
+        b=texture(winter_relief,uv,-.9);
+    } else {
+        leaf=texture(foliage,uv,-.6);
+        if(leaf.a<.42)discard;
+        b=texture(relief,uv,-.6);
+    }
     vec3 n=normalize(b.xyz*2.-1.);
     n=vec3(n.x*turn.x+n.z*turn.y,n.y,-n.x*turn.y+n.z*turn.x);
     n=normalize(n+vec3(0.,.12,0.));
@@ -77,11 +101,26 @@ void fragment(){
         // Grass takes the colour of the turf, so a tuft reads as texture and not as a separate plant.
         col=mix(own,sod*(.55+grey*3.6),blade?.88:bloom?.25:0.)*(.86+leaf_tint.x*.32);
     }
+    float grey_=dot(col,vec3(.3,.6,.1));
+    if(naked)col=mix(vec3(grey_),leaf.rgb,.55)*vec3(.62,.56,.52)*(.75+.5*leaf_tint.x);
+    else if(year.y>0.){
+        // Leaves turn yellow, copper or russet, each tree in its own time.
+        vec3 turned=year.z<.42?vec3(1.55,1.02,.16):year.z<.75?vec3(1.70,.72,.12):vec3(1.42,.42,.10);
+        if(cell.y>1.5&&cell.y<2.5||cell.y>15.5)turned=vec3(1.62,1.20,.18);
+        col=mix(col,turned*(grey_*1.15+.012),year.y*(.72+.28*b.a));
+    }
+    // Snow settles on the upper side of crowns and branches.
+    float frost=0.;
+    if(!herb){
+        float cover=snow_cover(root);
+        frost=cover*smoothstep(naked?.05:.12,naked?.62:.70,n.y+.35*(b.a-.5)+.25*(leaf.g-.3))*(naked?.80:.92)*smoothstep(.02,.30,rise+.2);
+        col=mix(col,vec3(.80,.84,.90),frost);
+    }
     float sun=daylight(root.xz,TIME);
     ALBEDO=col*mix(.66,1.,sun)*mix(.42,1.,shade);
     AO=shade;
     AO_LIGHT_AFFECT=.35;
-    BACKLIGHT=col*vec3(.34,.40,.12)*sun*open;
+    BACKLIGHT=naked?vec3(0.):col*mix(vec3(.34,.40,.12),vec3(.44,.32,.08),year.y)*sun*open*(1.-frost);
     if(twilight>0.)EMISSION=ALBEDO*vec3(1.,.50,.17)*texture(lanterns,clamp(root.xz/light_span+.5,0.,1.)).r*mix(1.,.25,rise)*twilight*.5;
     ROUGHNESS=.92;
     SPECULAR=.18;

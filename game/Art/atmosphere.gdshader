@@ -7,6 +7,9 @@ uniform float focus_distance;
 uniform float exposure=3.55;
 uniform vec3 haze : source_color=vec3(.70,.78,.86);
 uniform float twilight : hint_range(0,1);
+uniform float snowfall : hint_range(0,1);
+uniform float rain : hint_range(0,1);
+uniform float overcast : hint_range(0,1);
 
 void vertex(){ POSITION=vec4(VERTEX.xy,1.,1.); }
 
@@ -14,6 +17,29 @@ void vertex(){ POSITION=vec4(VERTEX.xy,1.,1.); }
 float linear_depth(float d,mat4 inverse_projection){
     vec4 p=inverse_projection*vec4(0.,0.,d*2.-1.,1.);
     return -p.z/p.w;
+}
+float speck(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+// Flakes and drops in four sheets between the eye and the city.
+float flurry(vec2 uv,float t,float shape){
+    float sum=0.;
+    for(int i=0;i<4;i++){
+        float k=float(i),cells=16.+11.*k;
+        vec2 p=vec2(uv.x*shape,uv.y);
+        p=p*cells+vec2(t*(.5+.12*k)+1.3*sin(t*.35+k*2.),-t*(2.6+.5*k));
+        vec2 id=floor(p),f=fract(p)-.5;float a=speck(id+k*37.);
+        vec2 off=.32*vec2(sin(a*40.+t*(.7+a)),cos(a*70.));
+        sum+=step(.58,a)*smoothstep(.115-.012*k,.02,length(f-off))*(.95-.16*k);
+    }
+    return min(1.,sum);
+}
+float shower(vec2 uv,float t,float shape){
+    float sum=0.;
+    for(int i=0;i<3;i++){
+        float k=float(i);vec2 p=vec2(uv.x*shape+uv.y*.12,uv.y)*vec2(80.+38.*k,3.4+1.1*k)+vec2(k*7.3,-t*(8.5+k));
+        vec2 id=floor(vec2(p.x,0.));p.y+=speck(id+k*11.)*9.;float a=speck(vec2(id.x,floor(p.y))+k*5.);
+        sum+=step(.72,a)*smoothstep(.34,.0,abs(fract(p.x)-.5))*smoothstep(0.,.5,fract(p.y))*smoothstep(1.,.55,fract(p.y))*(.6-.13*k);
+    }
+    return min(1.,sum);
 }
 // AgX, Troy Sobotka's display transform, in the compact fit by Benjamin Wrensch.
 vec3 agx(vec3 c){
@@ -53,7 +79,13 @@ void fragment(){
     float up=(INV_VIEW_MATRIX*vec4(seen.xyz/seen.w,1.)).y;
     float beyond=max(0.,z-focus_distance*.90);
     float air=1.-exp(-beyond*(.0042+.0085*exp(-max(0.,up-1.)*.16)));
-    light=mix(light,mix(haze*.95,vec3(.045,.06,.09),twilight),air*.62);
+    light=mix(light,mix(haze*.95,vec3(.045,.06,.09),twilight),air*mix(.62,.88,overcast));
+    // Under cloud the colours sink and the distance closes in.
+    if(overcast>0.){
+        float level=dot(light,vec3(.25,.6,.15));
+        light=mix(light,vec3(level)*vec3(.95,1.,1.07),overcast*.26);
+        light=mix(light,mix(haze*.80,vec3(.04,.05,.07),twilight),overcast*(1.-exp(-max(0.,z-6.)*.0042)));
+    }
     // Lantern bloom at night.
     if(twilight>0.){
         vec3 sum=vec3(0.);
@@ -81,6 +113,8 @@ void fragment(){
     light+=vec3(.066,.078,.084)*exp(-tone*7.)*day;
     light*=1.+.15*smoothstep(.12,.55,tone)*(1.-.5*smoothstep(.55,.85,tone))*day;
     light=mix(vec3(dot(light,vec3(.2126,.7152,.0722))),light,1.-.10*day);
+    if(snowfall>0.)light=mix(light,vec3(.93,.95,.98)*mix(1.,.38,twilight),flurry(uv,TIME,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*snowfall*.80);
+    if(rain>0.)light=mix(light,vec3(.78,.83,.88)*mix(1.,.4,twilight),shower(uv,TIME,VIEWPORT_SIZE.x/VIEWPORT_SIZE.y)*rain*.20);
     // One 8-bit step of noise removes banding in the haze and the water.
     light+=(fract(52.9829189*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))-.5)/512.;
     ALBEDO=clamp(light,0.,1.);

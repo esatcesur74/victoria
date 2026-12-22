@@ -1,0 +1,106 @@
+using Godot;
+using static System.MathF;
+namespace Victoria;
+
+// The look of each city through the year. It only reads the calendar of the simulation and never writes to it.
+// Climate, by city: Amsterdam has snow and frozen canals (the cold decades around 1600), Venice a light
+// cover for a few weeks, Isfahan at 1,570 metres a dry cold winter with white mountains, Izmir a mild green
+// winter with snow on the summits and a parched summer, Surat a dry spring and a lush monsoon without any snow.
+public partial class CityView
+{
+    private struct Season
+    {
+        public float Snow,Line,Dry,Bare,Autumn,Ice,Falling,Rain,Crop,Light;
+        public Vector3 Turf,CropTone,Sun,Haze;
+        public static Season Blend(Season a,Season b,float t)=>new()
+        {
+            Snow=Mathf.Lerp(a.Snow,b.Snow,t),Line=Mathf.Lerp(a.Line,b.Line,t),Dry=Mathf.Lerp(a.Dry,b.Dry,t),Bare=Mathf.Lerp(a.Bare,b.Bare,t),
+            Autumn=Mathf.Lerp(a.Autumn,b.Autumn,t),Ice=Mathf.Lerp(a.Ice,b.Ice,t),Falling=Mathf.Lerp(a.Falling,b.Falling,t),Rain=Mathf.Lerp(a.Rain,b.Rain,t),
+            Crop=Mathf.Lerp(a.Crop,b.Crop,t),Light=Mathf.Lerp(a.Light,b.Light,t),Turf=a.Turf.Lerp(b.Turf,t),CropTone=a.CropTone.Lerp(b.CropTone,t),
+            Sun=a.Sun.Lerp(b.Sun,t),Haze=a.Haze.Lerp(b.Haze,t)
+        };
+    }
+    private Season weather;
+    private int shownWeek=-1;
+    private float settling;
+    private Node3D? frostFair;
+    /// Shows another week of the year than the simulation's, for screenshots and tests.
+    internal int? WeekOnShow { get; set; }
+
+    // 0 outside the span and 1 inside it, across the turn of the year if need be.
+    private static float During(float week,float start,float full,float ebb,float end)
+    {
+        float At(float w)=>((w-start)%52+52)%52;
+        float x=At(week),a=At(full),b=At(ebb),c=At(end);
+        return x<a?Mathf.SmoothStep(0,a,x):x<=b?1:x<c?1-Mathf.SmoothStep(b,c,x):0;
+    }
+    private static Season Climate(CitySite city,int week)
+    {
+        float w=week+.5f;
+        float winter=During(w,46,51,7,12),spring=During(w,9,13,20,25),summer=During(w,21,26,34,39),autumn=During(w,36,41,46,50);
+        // Weather changes from week to week but is the same every time a week is seen.
+        float chance=((week*7919+(int)city*104729)%97+97)%97/97f;
+        var s=new Season{Line=200,Light=1,Turf=Vector3.One,CropTone=new(.45f,.37f,.26f),Sun=new(1,.914f,.804f),Haze=new(.70f,.78f,.86f)};
+        s.Sun=s.Sun.Lerp(new(.97f,.94f,.90f),winter*.8f).Lerp(new(1,.885f,.74f),autumn*.7f);
+        switch(city)
+        {
+            case CitySite.Amsterdam:
+                s.Snow=.97f*During(w,47.5f,50.5f,6.5f,10.5f);s.Ice=During(w,50,1.5f,6,9);
+                s.Bare=During(w,42,47,13,17);s.Autumn=During(w,37,42,46,49);
+                s.Turf=Vector3.One.Lerp(new(.92f,.86f,.74f),winter).Lerp(new(1.04f,1.10f,.90f),spring*.7f);s.Dry=.14f*winter+.06f*summer;
+                s.Crop=.85f*Max(During(w,33,37,10,15),0);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter);s.Light=1-.10f*winter;
+                s.Falling=s.Snow>.4f&&chance<.45f?.9f:0;s.Rain=s.Falling==0&&s.Snow<.1f&&chance>.86f?.5f:0;break;
+            case CitySite.Venice:
+                s.Snow=.72f*During(w,50.5f,1,4.5f,8);s.Line=Mathf.Lerp(30,5,During(w,43,49,10,21));
+                s.Bare=During(w,45,49,11,15);s.Autumn=During(w,39,44,48,51);
+                s.Turf=Vector3.One.Lerp(new(.92f,.90f,.80f),winter).Lerp(new(1.02f,1.10f,.88f),spring*.7f);s.Dry=.10f*winter+.10f*summer-.05f*spring;
+                s.Crop=.8f*During(w,29,34,9,14);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter);s.Light=1-.08f*winter;
+                s.Falling=s.Snow>.3f&&chance<.35f?.7f:0;s.Rain=s.Falling==0&&autumn>.6f&&chance>.7f?.6f:0;break;
+            case CitySite.Isfahan:
+                s.Snow=.74f*During(w,49.5f,.5f,6,9.5f);s.Line=Mathf.Lerp(200,3.5f,During(w,44,49,10,17));
+                s.Bare=During(w,45,49,11,14);s.Autumn=During(w,40,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(.86f,1.12f,.72f),spring);s.Dry=-.30f*spring+.06f*summer;s.Crop=.75f*During(w,27,32,10,14);
+                s.CropTone=new(.58f,.48f,.32f);s.Falling=s.Snow>.35f&&chance<.30f?.6f:0;break;
+            case CitySite.Izmir:
+                s.Line=Mathf.Lerp(200,20,During(w,47,51,8,14));s.Bare=.92f*During(w,46,50,9,13);s.Autumn=During(w,42,46,49,52);
+                s.Turf=Vector3.One.Lerp(new(.88f,1.10f,.80f),Max(winter*.8f,spring));s.Dry=-.20f*winter-.28f*spring+.20f*summer+.08f*autumn;
+                s.Crop=.75f*Max(During(w,23,27,42,46),0);s.CropTone=new(.66f,.54f,.30f);s.Light=1-.05f*winter;
+                s.Rain=winter>.5f&&chance>.74f?.7f:0;break;
+            default:
+                float monsoon=During(w,22,26,36,41),heat=During(w,7,13,21,24);
+                s.Turf=Vector3.One.Lerp(new(.82f,1.10f,.78f),monsoon).Lerp(new(1.10f,.98f,.82f),heat*.7f);s.Dry=.34f*heat-.22f*monsoon+.06f*winter;
+                s.Autumn=.35f*heat;s.Crop=.7f*Max(During(w,8,12,22,26),During(w,43,46,49,51)*.4f);s.CropTone=new(.62f,.49f,.31f);
+                s.Haze=s.Haze.Lerp(new(.84f,.80f,.72f),heat).Lerp(new(.72f,.80f,.84f),monsoon);s.Light=1-.10f*monsoon;
+                s.Rain=monsoon>.6f&&chance<.55f?.85f:0;break;
+        }
+        return s;
+    }
+
+    // The year turns slowly under the eye instead of jumping from week to week.
+    private void PassSeasons(float delta,bool atOnce=false)
+    {
+        int week=WeekOnShow??State.WeekOfYear;
+        if(week!=shownWeek||atOnce){shownWeek=week;settling=4;}
+        if(settling<=0)return;
+        settling-=delta;
+        weather=Season.Blend(weather,Climate(viewed,week),atOnce||settling<=0?1:1-Exp(-delta*1.5f));
+        ApplySeason();
+    }
+    private void ApplySeason()
+    {
+        var w=weather;
+        IEnumerable<ShaderMaterial> shown=viewed==CitySite.Izmir?[land,sea,foliage]:regionalMaterials;
+        foreach(var m in shown)
+        {
+            m.SetShaderParameter("snow",w.Snow);m.SetShaderParameter("snow_line",w.Line);m.SetShaderParameter("dry_season",w.Dry);
+            m.SetShaderParameter("turf_tone",w.Turf);m.SetShaderParameter("crop_tone",new Color(w.CropTone.X,w.CropTone.Y,w.CropTone.Z));m.SetShaderParameter("crop_turn",w.Crop);
+            m.SetShaderParameter("bare",w.Bare);m.SetShaderParameter("autumn",w.Autumn);m.SetShaderParameter("ice",w.Ice);m.SetShaderParameter("rain",w.Rain);
+        }
+        var air=viewed==CitySite.Izmir?atmosphere:regionalAtmosphere;
+        air.SetShaderParameter("snowfall",w.Falling);air.SetShaderParameter("rain",w.Rain);
+        air.SetShaderParameter("haze",new Color(w.Haze.X,w.Haze.Y,w.Haze.Z));air.SetShaderParameter("overcast",Max(w.Falling*.75f,w.Rain*.55f));
+        var light=viewed==CitySite.Izmir?sun:regionalSun;
+        if(light!=null&&IsInstanceValid(light)&&!night){light.LightEnergy=.92f*w.Light*(1-Max(.34f*w.Falling,.24f*w.Rain));light.LightColor=new(w.Sun.X,w.Sun.Y,w.Sun.Z);}
+        if(frostFair!=null&&IsInstanceValid(frostFair))frostFair.Visible=w.Ice>.72f;
+    }
+}

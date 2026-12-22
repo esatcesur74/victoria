@@ -69,6 +69,8 @@ public partial class CityView : Control
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");
         foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/City/trees.webp"));
         foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
+        foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
+        foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
         new Port().Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
@@ -95,6 +97,7 @@ public partial class CityView : Control
         ResetView();
         Sync();
         InstallGallery();
+        PassSeasons(0,true);
     }
 
     public void Sync()
@@ -120,6 +123,7 @@ public partial class CityView : Control
         foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
         foreach(var m in regionalMaterials)m.SetShaderParameter("twilight",night?1f:0f);
         if(regionalSun!=null&&IsInstanceValid(regionalSun)){regionalSun.LightEnergy=sun.LightEnergy;regionalSun.LightColor=sun.LightColor;}
+        if(shownWeek>=0)ApplySeason();
     }
 
     private void MoveCamera()
@@ -152,6 +156,7 @@ public partial class CityView : Control
     public override void _Process(double delta)
     {
         clock+=(float)delta;
+        PassSeasons((float)delta);
         if(gallery.Visible)
         {
             for(int i=0;i<visitingBoats.Count;i++)

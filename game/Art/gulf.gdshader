@@ -2,6 +2,10 @@ shader_type spatial;
 render_mode specular_schlick_ggx;
 #include "coast.gdshaderinc"
 uniform float twilight : hint_range(0,1);
+uniform float ice : hint_range(0,1);
+uniform float ice_edge=-1000.;   // the canals north of this line freeze over
+uniform float snow : hint_range(0,1);
+uniform float rain : hint_range(0,1);
 uniform sampler2D bay : filter_linear, repeat_disable;
 uniform sampler2D waves : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D skylight : filter_linear, repeat_disable;
@@ -26,13 +30,14 @@ void fragment(){
     float t=TIME;
     float shoal=fractal(p*.16);
     float inland=regional ? (texture(bay,p/256.+.5).r-.5)*32. : shoreline(p.x)-p.y;
-    float depth=max(0.,-inland+(shoal-.5)*2.2);
+    // Canals are dredged between walls and drop straight to their full depth.
+    float depth=max(0.,-inland*(canals?mix(3.2,1.,smoothstep(3.,8.,-inland)):1.)+(shoal-.5)*2.2);
     // Four crossing wave trains. Mip-mapping turns distant ripples into roughness.
     vec2 q=mat2(vec2(.91,-.41),vec2(.41,.91))*p,r=mat2(vec2(.54,.84),vec2(-.84,.54))*p;
     float gust=smoothstep(.30,.72,fractal(p*.034+vec2(t*.012,-t*.007)));
     vec4 a=texture(waves,p*.031+vec2(.0045,.0032)*t),b=texture(waves,q*.083+vec2(-.007,.010)*t);
     vec4 c=texture(waves,r*.21+vec2(.015,-.017)*t),d=texture(waves,q*.47+vec2(-.031,.026)*t);
-    float calm=swell*mix(.45,1.,smoothstep(.2,5.,depth));
+    float calm=swell*mix(.45,1.,smoothstep(.2,5.,depth))*(1.+.25*rain);
     vec2 slope=((a.rg-.5)*.62+(b.rg-.5)*.62+(c.rg-.5)*(.34+.42*gust)+(d.rg-.5)*(.16+.36*gust))*calm;
     float crest=a.b*.5+b.b*.3+c.b*.2;
 
@@ -54,8 +59,8 @@ void fragment(){
     float line=depth-.20-.16*beat-.8*(b.a-.45);
     float surf=exp(-abs(line)*2.2)*lace*1.25;
     float wash=lace*lace*torn*exp(-depth*.48)*smoothstep(.1,.5,depth)*1.15;
-    float exposure=regional ? .62 : .80+.20*smoothstep(13.,30.,abs(p.x-5.));
-    float foam=(surf+wash*swell)*exposure*(canals?.20:1.);
+    float exposure=regional ? .92 : .80+.20*smoothstep(13.,30.,abs(p.x-5.));
+    float foam=(surf+wash*swell)*exposure*(canals?mix(.22,1.,smoothstep(3.,9.,depth)):1.);
     foam+=smoothstep(.70,.92,crest+.24*gust)*smoothstep(.48,.78,d.a)*smoothstep(4.,16.,depth)*.62*swell;
 
     float reflection=0.;
@@ -77,9 +82,29 @@ void fragment(){
 
     float sun=daylight(p,t);
     ALBEDO=mix(col,vec3(.80,.84,.84),foam*.85)*mix(.66,1.,sun)*(1.-.45*reflection);
+    // Ice: a grey sheet with trodden snow, skate marks and refrozen cracks. Loose floes drift in the open harbour.
+    float frozen=0.;
+    if(ice>0.){
+        float sheet=1.-smoothstep(-1.5,.5,p.y-ice_edge-.04*p.x+(shoal-.5)*3.);
+        float grow=smoothstep(1.02-ice*1.1,1.12-ice*1.1,.35+.5*fractal(p*.45+3.)+.5*exp(-depth*.35))*sheet;
+        // Broken plates of very different size, angular at the edge.
+        vec2 bent=p*.78+vec2(fractal(p*.5),fractal(p*.5+40.))*2.6;
+        vec2 raft=floor(bent),within=abs(fract(bent)-.5);
+        float size_=.16+.30*coast_hash(raft+3.);
+        float floe=step(.52,coast_hash(raft))*(1.-smoothstep(size_-.05,size_,max(max(within.x,within.y),(within.x+within.y)*.72)+.16*(coastal_noise(p*3.3)-.5)))*(1.-sheet)*exp(-max(0.,-inland-3.)*.13);
+        frozen=max(grow,floe*ice);
+        float powder=smoothstep(.40,.62,fractal(p*.8+17.)*.75+fractal(p*3.1)*.25)*min(1.,snow*1.2);
+        float crack=1.-smoothstep(.0,.030,abs(coastal_noise(p*.85+5.)*.65+coastal_noise(p*2.1)*.35-.5));
+        float skate=1.-smoothstep(.0,.05,abs(fract(dot(p,vec2(.7,.71))*1.9+2.2*coastal_noise(p*.5))-.5));
+        vec3 sheet_col=mix(vec3(.36,.44,.48),vec3(.50,.57,.61),shoal);
+        sheet_col=mix(sheet_col,vec3(.72,.78,.82),max(crack*.55,skate*.25));
+        sheet_col=mix(sheet_col,vec3(.82,.86,.90),powder*.9);
+        ALBEDO=mix(ALBEDO,sheet_col*mix(.66,1.,sun),frozen);
+        slope*=1.-frozen*.96;reflection*=1.-frozen;foam=mix(foam,powder,frozen);
+    }
     vec3 n=normalize(vec3(slope.x,1.,-slope.y));
     NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
-    ROUGHNESS=mix(mix(.13,.21,gust),.8,foam);
+    ROUGHNESS=mix(mix(.13,.21,gust)+.10*frozen,.8,foam);
     SPECULAR=.5;
     AO=open;
     AO_LIGHT_AFFECT=.25;
@@ -87,7 +112,7 @@ void fragment(){
     vec3 sight=normalize(CAMERA_POSITION_WORLD-world);
     vec3 facet=normalize(vec3(slope.x*1.5+(d.r-.5)*.7,1.,-slope.y*1.5-(d.g-.5)*.7));
     float glint=pow(max(0.,dot(facet,normalize(sight+sun_dir))),420.)+.05*pow(max(0.,dot(facet,normalize(sight+sun_dir))),40.);
-    vec3 sparkle=vec3(1.,.93,.78)*glint*sun*open*(1.-twilight)*1.1;
+    vec3 sparkle=vec3(1.,.93,.78)*glint*sun*open*(1.-frozen)*(1.-rain)*(1.-twilight)*1.1;
     // Lanterns ashore draw broken streaks towards the eye.
     float lamps=0.;
     if(twilight>0.){
