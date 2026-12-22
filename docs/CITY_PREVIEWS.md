@@ -21,3 +21,4 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - [Doku, model ve gökyüzü kaynakları](../game/Art/City/SOURCES.md). Yapıların ölçüsü, konumu ve sayısı yorumdur, ölçülü bir rekonstrüksiyon değildir.
 - Işık yarı pozlamada hesaplanır, atmosphere.gdshader AgX eğrisiyle geri açar. Yeni malzemelerde renkler gerçek yüzey rengi olarak verilmelidir.
 - Godot .NET ile `--path game -- --regional-preview` dört şehri sırayla yükler ve İzmir'e dönüşü kontrol eder. Grafik modunda önceden oluşturulmuş `.tools` klasörüne her şehir için PNG yazar. `--city-preview` ve `--smoke-test` İzmir seçimini ve simülasyonu doğrular.
+- Ağaçlar iki aşamalıdır. Uzaktakiler `trees.webp` resimleridir. Kameraya 50 birimden yakın olanların yerine `NearTrees.cs` en çok 260 model koyar (`trees_near.glb`), geçişi `foliage.gdshader` yumuşatır. Yapraksız kış ağaçları her uzaklıkta resimdir, gölgeyi hep resim düşürür. Yakınlaşma sınırı `CityView.Closest` (16) değeridir.

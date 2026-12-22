@@ -216,7 +216,7 @@ internal sealed partial class Port
         }
         if(!any)return null;
         var group=mesh.Finish(parent,material,"İşletmeler");
-        if(grove)FinishNature(group,foliage,material);
+        if(grove)FinishNature(group,foliage,material,false);
         return group;
     }
 }

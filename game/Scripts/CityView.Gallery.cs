@@ -128,7 +128,7 @@ public partial class CityView
     private void GalleryInput(InputEvent e)
     {
         if(e is InputEventMouseButton {Pressed:true} b)
-            range=Mathf.Clamp(range*(b.ButtonIndex==MouseButton.WheelUp?.88f:b.ButtonIndex==MouseButton.WheelDown?1/.88f:1),50,135);
+            range=Mathf.Clamp(range*(b.ButtonIndex==MouseButton.WheelUp?.88f:b.ButtonIndex==MouseButton.WheelDown?1/.88f:1),Closest,135);
         if(e is InputEventMouseMotion m)
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))

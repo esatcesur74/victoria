@@ -30,6 +30,7 @@ public partial class CityView : Control
     private readonly List<(Node3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
+    private const float Closest=16;   // near enough to walk the streets with the townspeople
     private Vector3 focus;
     private float distance, yaw, pitch, clock;
     private readonly StyleBoxFlat tag=new() { BgColor=new("121a25f7"), BorderColor=new("ffffff36") };
@@ -73,6 +74,7 @@ public partial class CityView : Control
         foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
         foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
         foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
+        foliage.SetShaderParameter("tufts",GD.Load<Texture2D>("res://Art/City/trees_sprays.webp"));
         town.Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
@@ -270,7 +272,7 @@ public partial class CityView : Control
         {
             // Drawing back beyond the farthest view opens the map.
             if(mouse.ButtonIndex==MouseButton.WheelDown&&distance>=159.9f){Leaving?.Invoke();return;}
-            float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),52,160);
+            float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),Closest,160);
             var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
             if(ray.Y<-.05f)
             {
