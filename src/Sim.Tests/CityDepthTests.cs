@@ -152,6 +152,63 @@ public class CityDepthTests
         Assert.Equal("Bombay henüz rakip değil.", s.Sakiz.PactBlocker(s, "sign"));
     }
 
+    [Theory, MemberData(nameof(Cities))]
+    public void EachCityHasTwoChainsShapedLikeIzmirs(string city)
+    {
+        var chains = CityProfiles.Chains[city];
+        var estates = CityProfiles.Estates[city].Select(e => e.Id).ToHashSet();
+        Assert.Equal(EventChains.All.Length, chains.Length);
+        foreach (var c in chains)
+        {
+            Assert.Equal(2, c.Stages.Length);
+            Assert.InRange(c.FirstYear, 1600, 1700);
+            Assert.All(c.Stages, st => Assert.Contains(st.Options, o => o.Id == st.Default));
+            Assert.Empty(c.Results!.Last().When);
+            Assert.All(c.Results!, r => Assert.All(r.When, w => Assert.Contains(c.Stages.Single(st => st.Id == w.Key).Options, o => o.Id == w.Value)));
+            var moods = c.Stages.SelectMany(st => st.Options).SelectMany(o => o.Moods ?? []).Concat(c.Results!.SelectMany(r => r.Moods ?? []));
+            Assert.All(moods, m => Assert.Contains(m.Estate, estates));
+        }
+    }
+
+    [Theory, MemberData(nameof(Cities))]
+    public void ACitysChainRunsToOneOutcome(string city)
+    {
+        var s = SimulationTests.City();
+        s.CityId = city; s.Chains = new() { Enabled = true }; s.Treasury = 100_000;
+        var chain = CityProfiles.Chains[city][0];
+        s.Week = (chain.FirstYear - s.StartYear) * 52;
+        s.Chains.Step(s);
+        var state = s.Chains.Chains[chain.Id];
+        Assert.Equal(chain.Stages[0].Id, state.Stage);
+        var best = chain.Results![0].When;
+        CommandHandler.Execute(s, new("event_chain", chain.Id, Choice: best.GetValueOrDefault(chain.Stages[0].Id, chain.Stages[0].Default)));
+        for (var i = 0; i < 200 && !state.Done; i++)
+        {
+            if (state.Deadline > 0 && state.Stage == chain.Stages[1].Id)
+                CommandHandler.Execute(s, new("event_chain", chain.Id, Choice: best.GetValueOrDefault(chain.Stages[1].Id, chain.Stages[1].Default)));
+            s.Chains.Step(s); s.Week++;
+        }
+        Assert.True(state.Done);
+        Assert.Contains(s.Notifications, n => n == $"{chain.Title}: {chain.Results[0].Text}");
+        var count = s.Notifications.Count;
+        for (var i = 0; i < 60; i++) { s.Chains.Step(s); s.Week++; }
+        Assert.Equal(count, s.Notifications.Count);
+    }
+
+    [Theory, MemberData(nameof(Cities))]
+    public void PetitionsInACityLandOnItsOwnEstates(string city)
+    {
+        var (bread, jobs) = CityProfiles.PetitionEstates[city];
+        var estates = CityProfiles.Estates[city].Select(e => e.Id).ToHashSet();
+        Assert.Contains(bread, estates); Assert.Contains(jobs, estates);
+        var s = SimulationTests.City();
+        s.CityId = city;
+        for (var i = 0; i < 30; i++) { s.Relief.PortShortage = 5; s.Petitions.Step(s); s.Week++; }
+        Assert.Contains(s.Petitions.Effects, e => e.Estate == bread);
+        Assert.All(s.Petitions.Effects, e => Assert.Contains(e.Estate, new[] { bread, jobs }));
+        Assert.Equal("ulema", Petitions.Estate("izmir_1600", "bread"));
+    }
+
     [Fact]
     public void IzmirAndTheOttomanStartsAreUnchanged()
     {

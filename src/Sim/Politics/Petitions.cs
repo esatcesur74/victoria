@@ -66,6 +66,10 @@ public sealed class Petitions
     }
 
     public static string Estate(string kind) => kind == "bread" ? "ulema" : "loncalar";
+    // City depth: the estate that answers for bread and for jobs in each start.
+    public static string Estate(string city, string kind) => CityProfiles.PetitionEstates.TryGetValue(city, out var e)
+        ? (kind == "bread" ? e.Bread : e.Jobs) : Estate(kind);
+    public static bool Covers(string city) => city == "izmir_1600" || CityProfiles.PetitionEstates.ContainsKey(city);
     private static string Key(string district, string kind) => $"{district}:{kind}";
 
     public Petition? Open(string district, string kind) =>
@@ -87,7 +91,7 @@ public sealed class Petitions
 
     public void Step(SimState s)
     {
-        if (!Enabled || !s.Features.Politics || s.CityId != "izmir_1600") return;
+        if (!Enabled || !s.Features.Politics || !Covers(s.CityId)) return;
         Effects.RemoveAll(e => s.Week >= e.Until);
         var triggers = new Dictionary<(string, string), bool>();
         foreach (var district in new[] { "port", "inland" })
@@ -175,8 +179,10 @@ public sealed class Petitions
             _ => 0
         };
         if (p.District == Joint) amount = (int)Math.Round(amount * 1.5, MidpointRounding.AwayFromZero);
-        if (amount != 0) Effects.Add(new() { Estate = Estate(p.Kind), Amount = amount, Until = s.Week + 1 + Memory });
-        var name = s.Defs.Estates.TryGetValue(Estate(p.Kind), out var d) ? d.Name : Estate(p.Kind);
+        var estate = Estate(s.CityId, p.Kind);
+        if (amount != 0) Effects.Add(new() { Estate = estate, Amount = amount, Until = s.Week + 1 + Memory });
+        var name = s.Defs.Estates.TryGetValue(estate, out var d) ? d.Name
+            : CityProfiles.Estates.GetValueOrDefault(s.CityId)?.FirstOrDefault(e => e.Id == estate)?.Name ?? estate;
         if (Escalate && p.District == Joint && state is "lapsed" or "broken" or "dismissed" && Complaint(p.Kind) == null)
         {
             Escalations.Add(new() { Kind = p.Kind, Opened = s.Week, Deadline = s.Week + 1 + CentreWeeks });

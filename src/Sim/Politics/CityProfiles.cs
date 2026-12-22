@@ -453,6 +453,150 @@ public static class CityProfiles
         }, FromYear: 1668),
     };
 
+    // Two event chains per start, same shape as İzmir's (POL-19): two choices, then a delayed
+    // outcome decided by both. Anchors are historical; effects are game assumptions.
+    private static EventChains.Result R(string text, (string, string)[] when, double reputation = 0,
+        (string, int, int)[]? moods = null, (string, double, int)? route = null, (string, int)? influence = null) =>
+        new(when.ToDictionary(w => w.Item1, w => w.Item2), text, reputation, moods, route, influence);
+
+    public static readonly Dictionary<string, EventChains.Chain[]> Chains = new()
+    {
+        [Venice] =
+        [
+            new("interdetto", "Papalık yasağı", 1606, 1607, NextWeeks: 26, Stages:
+            [
+                new("sarpi", "Papa V. Paulus Cumhuriyeti aforoz etti. Senato, Paolo Sarpi'nin savunmasını bekliyor.",
+                    [new("support", "Sarpi'yi destekle", Moods: [("patrizi", 4, 52), ("chiesa", -6, 52)]),
+                     new("yield", "Papayla uzlaşma ara", Moods: [("chiesa", 4, 52), ("patrizi", -4, 52)])], "yield"),
+                new("jesuits", "Yasağa uymayan Cizvitler ne olacak?",
+                    [new("expel", "Cizvitleri sürgün et", Reputation: 1, Moods: [("chiesa", -4, 52), ("mercanti", 2, 52)]),
+                     new("keep", "Kalmalarına izin ver", Moods: [("chiesa", 2, 52)])], "keep"),
+            ], Results:
+            [
+                R("Fransa'nın arabuluculuğuyla yasak kalktı; Cumhuriyet bağımsızlığını korudu.", [("sarpi", "support"), ("jesuits", "expel")], reputation: 4, moods: [("patrizi", 3, 52)]),
+                R("Yasak kalktı ama Senato geri adım attı.", [("sarpi", "yield")], reputation: -2, moods: [("chiesa", 3, 52)]),
+                R("Yasak sessizce kalktı.", [], reputation: 1),
+            ]),
+            new("lega", "Kutsal İttifak ve Mora", 1684, 1687, Stages:
+            [
+                new("join", "İmparator ve Papa, Cumhuriyeti Kutsal İttifak'a çağırıyor.",
+                    [new("join", "İttifaka katıl", Moods: [("patrizi", 4, 52), ("mercanti", -4, 52)], Influence: ("istanbul", -10)),
+                     new("neutral", "Tarafsız kal", Moods: [("mercanti", 3, 52), ("patrizi", -3, 52)])], "neutral"),
+                new("morosini", "Morosini Mora için kadırga ve para istiyor.",
+                    [new("fleet", "Filoyu ver (300)", Cost: 300, Moods: [("arsenale", 4, 52)]),
+                     new("refuse", "Hazine yetmez", Moods: [("arsenale", -2, 52)])], "refuse"),
+            ], Results:
+            [
+                R("Mora alındı; İstanbul hattı kapandı ama şan büyük.", [("join", "join"), ("morosini", "fleet")], reputation: 5, route: ("istanbul", .8, 104)),
+                R("İttifaka katılan Cumhuriyet sefere güç veremedi.", [("join", "join")], reputation: -3),
+                R("Tarafsız Venedik, Levant'ta ticarete devam etti.", [], route: ("istanbul", 1.05, 52)),
+            ]),
+        ],
+        [Amsterdam] =
+        [
+            new("remonstrant", "Remonstrant tartışması", 1617, 1619, NextWeeks: 26, Stages:
+            [
+                new("side", "Arminiusçular ile Gomaristler arasındaki kavga sokağa taştı.",
+                    [new("remonstrant", "Remonstrantları kolla", Moods: [("regentler", 3, 52), ("predikanten", -6, 52)]),
+                     new("gomarist", "Gomaristlerin yanında dur", Moods: [("predikanten", 5, 52), ("oranjistler", 3, 52), ("regentler", -3, 52)])], "gomarist"),
+                new("oldenbarnevelt", "Oldenbarnevelt yargılanıyor.",
+                    [new("defend", "Lehine dilekçe gönder", Moods: [("regentler", 4, 52), ("oranjistler", -5, 52)]),
+                     new("silent", "Sessiz kal", Moods: [("oranjistler", 2, 52)])], "silent"),
+            ], Results:
+            [
+                R("Naipler sindi, ama şehir kendi sözünü korudu.", [("side", "remonstrant"), ("oldenbarnevelt", "defend")], reputation: 2, moods: [("regentler", 3, 52), ("predikanten", -3, 52)]),
+                R("Dordrecht'in kararı şehre işledi; vaizlerin sözü güçlendi.", [("side", "gomarist")], moods: [("predikanten", 3, 52), ("tuccarlar", -2, 52)]),
+                R("Tartışma yatıştı.", [], reputation: 1),
+            ]),
+            new("tulpen", "Lale çılgınlığı", 1636, 1637, NextWeeks: 13, OutcomeWeeks: 13, Stages:
+            [
+                new("contracts", "Lale vadelileri çöktü; alıcılar ödemek istemiyor.",
+                    [new("honour", "Sözleşmeler geçerli", Moods: [("tuccarlar", 3, 52), ("loncalar", -4, 52)]),
+                     new("void", "Sözleşmeleri askıya al", Moods: [("loncalar", 3, 52), ("tuccarlar", -3, 52)])], "void"),
+                new("settle", "Mahkemeler, alacağın yüzde üç buçuğuyla uzlaşmayı öneriyor.",
+                    [new("accept", "Yüzde üç buçukla uzlaştır", Reputation: 2),
+                     new("courts", "Mahkemeye bırak", Moods: [("regentler", -2, 52)])], "accept"),
+            ], Results:
+            [
+                R("Borsa güvenini korudu.", [("contracts", "honour"), ("settle", "accept")], route: ("india", 1.05, 52)),
+                R("Davalar yıllarca sürdü; ticaret durgunlaştı.", [("settle", "courts")], reputation: -2, route: ("india", .97, 52)),
+                R("Çılgınlık sessizce unutuldu.", [], reputation: 1),
+            ]),
+        ],
+        [Isfahan] =
+        [
+            new("culfa", "Culfa Ermenileri", 1604, 1606, NextWeeks: 26, OutcomeWeeks: 52, Stages:
+            [
+                new("settle", "Şah Abbas, Aras kıyısındaki Culfa Ermenilerini İsfahan'a getirdi.",
+                    [new("quarter", "Zayanderud'un güneyine yerleştir (300)", Cost: 300, Moods: [("kervan", 5, 52)]),
+                     new("outside", "Şehir dışında bırak", Moods: [("kervan", -3, 52)])], "outside"),
+                new("church", "Ermeniler kilise yapmak için izin istiyor.",
+                    [new("allow", "İzin ver", Moods: [("kervan", 3, 52), ("sii_ulema", -4, 52)]),
+                     new("deny", "İzin verme", Moods: [("sii_ulema", 3, 52), ("kervan", -4, 52)])], "deny"),
+            ], Results:
+            [
+                R("Yeni Culfa'nın tüccarları ipeği Halep'ten Amsterdam'a taşıdı.", [("settle", "quarter"), ("church", "allow")], route: ("istanbul", 1.10, 52), moods: [("kervan", 3, 52)]),
+                R("Culfalılar şehre yerleşti ama küskün kaldı.", [("settle", "quarter")], route: ("istanbul", 1.03, 52)),
+                R("Ermeni tüccarlar başka şehirlere dağıldı.", [], route: ("istanbul", .95, 52)),
+            ]),
+            new("cuhulus", "Süleyman'ın cülusu", 1666, 1668, Stages:
+            [
+                new("harem", "II. Abbas öldü; harem ağaları Safi Mirza'yı tahta çıkarıyor.",
+                    [new("harem", "Harem ağalarını kolla", Moods: [("saray", 4, 52), ("kizilbas", -4, 52)]),
+                     new("divan", "Divanın sözünü savun", Moods: [("kizilbas", 3, 52), ("saray", -3, 52)])], "harem"),
+                new("vizier", "Yeni şah sadrazamı değiştirmek istiyor.",
+                    [new("keep", "Sadrazamı koru", Reputation: 1, Moods: [("esnaf", 2, 52)]),
+                     new("replace", "Değişime uy", Moods: [("saray", 3, 52)])], "replace"),
+            ], Results:
+            [
+                R("Divan güçlü kaldı; şehir düzenle yönetildi.", [("harem", "divan"), ("vizier", "keep")], reputation: 4),
+                R("Saray içine kapandı; şehrin işleri ağırlaştı.", [("harem", "harem")], reputation: -2, moods: [("esnaf", -2, 52)]),
+                R("Yeni saltanat yerini buldu.", [], reputation: 1),
+            ]),
+        ],
+        [Surat] =
+        [
+            new("ferman", "İngiliz fabrikası", 1612, 1615, NextWeeks: 26, OutcomeWeeks: 52, Stages:
+            [
+                new("swally", "İngiliz gemileri Swally'de Portekiz filosunu yendi.",
+                    [new("english", "İngilizlere iskele ver", Moods: [("fabrikalar", 5, 52), ("liman", -2, 52)]),
+                     new("portugal", "Portekiz kartazına bağlı kal", Moods: [("liman", 3, 52), ("fabrikalar", -5, 52)])], "portugal"),
+                new("roe", "Kral Jakob'un elçisi Thomas Roe saraya gitmek istiyor.",
+                    [new("escort", "Elçiyi saraya ulaştır", Moods: [("fabrikalar", 3, 52)], Influence: ("london", 5)),
+                     new("delay", "Oyalayıp beklet", Moods: [("tuccar", 2, 52)])], "delay"),
+            ], Results:
+            [
+                R("Babür fermanıyla İngiliz fabrikası Surat'ta kuruldu.", [("swally", "english"), ("roe", "escort")], route: ("london", 1.10, 52)),
+                R("İngilizler kaldı ama ferman gecikti.", [("swally", "english")], route: ("london", 1.03, 52)),
+                R("Portekiz kartazı sürdü; hacı gemileri güvende ama ticaret dar.", [], route: ("alexandria", 1.03, 52)),
+            ]),
+            new("sur", "Şivaji'den sonra", 1670, 1672, Stages:
+            [
+                new("walls", "İkinci yağmadan sonra tüccarlar şehre sur istiyor.",
+                    [new("build", "Sur yaptır (500)", Cost: 500, Moods: [("tuccar", 4, 52)]),
+                     new("refuse", "Tüccar kendini korusun", Moods: [("tuccar", -4, 52)])], "refuse"),
+                new("factories", "Avrupa fabrikaları kendi muhafızlarını istiyor.",
+                    [new("allow", "Muhafıza izin ver", Moods: [("fabrikalar", 4, 52), ("liman", -3, 52)]),
+                     new("deny", "Babür askeri yeter", Moods: [("liman", 3, 52), ("fabrikalar", -3, 52)])], "deny"),
+            ], Results:
+            [
+                R("Sur tamamlandı; tüccarlar şehirde kaldı.", [("walls", "build")], reputation: 3, route: ("persia", 1.05, 52)),
+                R("Tüccarlar fabrikaların gölgesine sığındı.", [("factories", "allow")], moods: [("liman", -2, 52)], route: ("london", 1.04, 52)),
+                R("Bazı büyük tüccarlar Bombay'a taşındı.", [], reputation: -2, route: ("persia", .96, 52)),
+            ]),
+        ],
+    };
+
+    // Petitions (POL-27/30/58): who answers for a bread petition and for a jobs petition. The
+    // triggers come from the district systems, which still need the city's data (INT).
+    public static readonly Dictionary<string, (string Bread, string Jobs)> PetitionEstates = new()
+    {
+        [Venice] = ("popolani", "arsenale"),
+        [Amsterdam] = ("predikanten", "loncalar"),
+        [Isfahan] = ("sii_ulema", "esnaf"),
+        [Surat] = ("liman", "dokumaci"),
+    };
+
     public static readonly Dictionary<string, Focus[]> Trees = new()
     {
         [Venice] = VeniceTree,

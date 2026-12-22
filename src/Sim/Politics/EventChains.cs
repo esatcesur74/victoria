@@ -21,20 +21,29 @@ public sealed class EventChains
 {
     public const int AnswerWeeks = 8;
 
-    public sealed record Option(string Id, string Label);
+    // Effect fields are used by the city chains (CityProfiles.Chains); İzmir's two chains keep
+    // their effects in Apply and Outcome below.
+    public sealed record Option(string Id, string Label, long Cost = 0, double Reputation = 0,
+        (string Estate, int Amount, int Weeks)[]? Moods = null, (string Route, double Multiplier, int Weeks)? Route = null,
+        (string Partner, int Amount)? Influence = null);
     public sealed record Stage(string Id, string Text, Option[] Options, string Default);
-    public sealed record Chain(string Id, string Title, int FirstYear, int LastYear, Stage[] Stages);
+    // The first outcome whose choices all match applies; an empty When is the fallback.
+    public sealed record Result(Dictionary<string, string> When, string Text, double Reputation = 0,
+        (string Estate, int Amount, int Weeks)[]? Moods = null, (string Route, double Multiplier, int Weeks)? Route = null,
+        (string Partner, int Amount)? Influence = null);
+    public sealed record Chain(string Id, string Title, int FirstYear, int LastYear, Stage[] Stages,
+        int NextWeeks = 52, int OutcomeWeeks = 26, Result[]? Results = null);
 
     public static readonly Chain[] All =
     [
-        new("consuls", "Konsoloslar İzmir'e taşınıyor", 1619, 1624,
+        new("consuls", "Konsoloslar İzmir'e taşınıyor", 1619, 1624, NextWeeks: 26, OutcomeWeeks: 52, Stages:
         [
             new("house", "Hollanda konsolosu Sakız'dan İzmir'e taşınmak, gümrük yanında bir ev istiyor.",
                 [new("grant", "Gümrük yanında ev ver (200 akçe)"), new("refer", "İstanbul'a havale et")], "refer"),
             new("bailo", "Venedik balyosu Hollanda'ya tanınan kolaylıktan şikâyetçi.",
                 [new("venice", "Venedik'i kolla"), new("gifts", "İki tarafa hediye ver (300 akçe)"), new("silent", "Yanıt verme")], "silent"),
         ]),
-        new("holy_league", "Viyana seferi ve Kutsal İttifak", 1683, 1686,
+        new("holy_league", "Viyana seferi ve Kutsal İttifak", 1683, 1686, Stages:
         [
             new("levy", "Viyana seferi için imdâd-ı seferiyye istendi: 1200 akçe.",
                 [new("treasury", "Hazineden öde"), new("estates", "Zümrelere yükle")], "estates"),
@@ -50,6 +59,9 @@ public sealed class EventChains
     public int Opinion(int week, string estate) => Effects.Where(e => e.Estate == estate && week < e.Until).Sum(e => e.Amount);
 
     public static Chain Get(string id) => All.FirstOrDefault(c => c.Id == id) ?? throw new InvalidOperationException("Olay zinciri bulunamadı.");
+    // City depth: each start has its own chains; İzmir and unknown cities use All.
+    public static Chain[] Catalogue(string city) => CityProfiles.Chains.GetValueOrDefault(city) ?? All;
+    public static Chain Find(string city, string id) => Catalogue(city).FirstOrDefault(c => c.Id == id) ?? throw new InvalidOperationException("Olay zinciri bulunamadı.");
 
     // The chain's start window, moved in alternative event mode. Drawn once and stored.
     private ChainState Schedule(SimState s, Chain chain)
@@ -75,7 +87,7 @@ public sealed class EventChains
     public void Step(SimState s)
     {
         if (!Enabled || !s.Features.Politics) return;
-        foreach (var chain in All)
+        foreach (var chain in Catalogue(s.CityId))
         {
             var state = Schedule(s, chain);
             if (state.Done) continue;
@@ -114,15 +126,15 @@ public sealed class EventChains
         if (!Enabled || s.GameOver || !s.Features.Politics) return "Olay zincirleri kapalı.";
         if (!Chains.TryGetValue(chainId, out var state) || state.Deadline == 0 || state.Done || state.Stage is "" or "outcome")
             return "Bekleyen karar yok.";
-        var stage = Get(chainId).Stages.First(x => x.Id == state.Stage);
-        if (stage.Options.All(o => o.Id != choice)) return "Geçersiz seçim.";
-        return Cost(stage.Id, choice) > s.Treasury ? "Hazine yetersiz." : null;
+        var stage = Find(s.CityId, chainId).Stages.First(x => x.Id == state.Stage);
+        if (stage.Options.FirstOrDefault(o => o.Id == choice) is not { } o) return "Geçersiz seçim.";
+        return Cost(stage.Id, choice) + o.Cost > s.Treasury ? "Hazine yetersiz." : null;
     }
 
     public void Answer(SimState s, string chainId, string choice)
     {
         if (AnswerBlocker(s, chainId, choice) is string reason) throw new InvalidOperationException(reason);
-        var chain = Get(chainId);
+        var chain = Find(s.CityId, chainId);
         var state = Chains[chainId];
         Apply(s, chain, state, chain.Stages.First(x => x.Id == state.Stage), choice);
     }
@@ -148,8 +160,11 @@ public sealed class EventChains
     {
         state.Choices[stage.Id] = choice;
         state.Deadline = 0;
-        s.Treasury -= Cost(stage.Id, choice);
-        switch (stage.Id, choice)
+        var picked = stage.Options.First(o => o.Id == choice);
+        s.Treasury -= Cost(stage.Id, choice) + picked.Cost;
+        if (chain.Results != null)
+            Effect(s, $"chain_{chain.Id}_{stage.Id}", picked.Reputation, picked.Moods, picked.Route, picked.Influence);
+        else switch (stage.Id, choice)
         {
             case ("house", "grant"):
                 Mood(s, "frenk_konsolosluklari", 6, 52); Mood(s, "ulema", -4, 52);
@@ -178,19 +193,35 @@ public sealed class EventChains
         if (index + 1 < chain.Stages.Length)
         {
             state.Stage = chain.Stages[index + 1].Id;
-            state.Due = s.Week + (chain.Id == "consuls" ? 26 : 52);
+            state.Due = s.Week + chain.NextWeeks;
         }
         else
         {
             state.Stage = "outcome";
-            state.Due = s.Week + (chain.Id == "consuls" ? 52 : 26);
+            state.Due = s.Week + chain.OutcomeWeeks;
         }
+    }
+
+    private void Effect(SimState s, string id, double reputation, (string Estate, int Amount, int Weeks)[]? moods,
+        (string Route, double Multiplier, int Weeks)? route, (string Partner, int Amount)? influence)
+    {
+        if (reputation != 0) Reputation(s, reputation);
+        foreach (var (estate, amount, weeks) in moods ?? []) Mood(s, estate, amount, weeks);
+        if (route is { } r) Route(s, id, r.Route, r.Multiplier, r.Weeks);
+        if (influence is { } i) s.Diplomacy.Adjust(i.Partner, i.Amount);
     }
 
     // The delayed consequence, decided by both earlier choices. Applied once.
     private void Outcome(SimState s, Chain chain, ChainState state)
     {
         var c = state.Choices;
+        if (chain.Results != null)
+        {
+            var r = chain.Results.First(x => x.When.All(w => c.GetValueOrDefault(w.Key) == w.Value));
+            Effect(s, $"chain_{chain.Id}", r.Reputation, r.Moods, r.Route, r.Influence);
+            s.Notify($"{chain.Title}: {r.Text}");
+            return;
+        }
         if (chain.Id == "consuls")
         {
             if (c["bailo"] == "venice")

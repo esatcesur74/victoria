@@ -14,7 +14,8 @@ Amaç: Venedik, Amsterdam, İsfahan ve Surat oynanabilir olduğunda İzmir ile a
 | Savaş olayı / özellik seçeneği | 4 / var | 4 / var | 4 / var | 4 / var | 4 / var |
 | Rakip liman | Sakız | Livorno | Londra | Basra | Bombay (1668'den) |
 | Yabancı saray kararları (POL-52..56) | 4 saray | — | — | — | — |
-| Dilekçe, olay zinciri | var | sırada | sırada | sırada | sırada |
+| Olay zincirleri | 2: konsoloslar 1619, Kutsal İttifak 1683 | 2: Papalık yasağı 1606, Kutsal İttifak 1684 | 2: Remonstrant 1617, lale 1636 | 2: Culfa 1604, Süleyman'ın cülusu 1666 | 2: İngiliz fabrikası 1612, Şivaji sonrası sur 1670 |
+| Dilekçe zümresi (ekmek / iş) | ulema / loncalar | popolani / arsenale | predikanten / loncalar | sii_ulema / esnaf | liman / dokumaci |
 
 ## Tarih ve varsayım
 
@@ -25,5 +26,6 @@ Oyun varsayımı olanlar: zümre ağırlıkları, bütün bedeller, süreler, ç
 ## Ortak dosya ihtiyaçları (INT)
 
 - `data/cities/<şehir>_1600/` ve şehre özel zümre listesi: `CityProfiles.Estates` buna öneri. Şimdilik `zumre.json` tek ve Osmanlı'dır.
-- `Population/Districts.cs`, `DistrictRelief` ve `WorkforceTransitions` İzmir'e bağlı. Dilekçelerin başka şehirde tetiklenmesi bunlara bağlıdır.
-- `SimState.Create` mevcut çağrılarla yeni şehirleri zaten tanır: `FocusTree.Create`, `WarYears.Create` ve `RivalPort.Create` şehir kimliğini kullanır. Eski kayıtlar değişmez.
+- `Population/Districts.cs`, `DistrictRelief` ve `WorkforceTransitions` İzmir'e bağlı. Dilekçeler artık her şehirde açık, ama ekmek ve iş sıkıntısını bu sistemler ölçtüğü için başka şehirde tetiklenmeleri bunlara bağlı.
+- Yabancı saray kararları (POL-52..56) İzmir'den görülen saraylardır. Venedik ya da Surat oynanırken karşı sarayların (İstanbul, öbür ortaklar) nasıl görüneceği INT-27..30 ile birlikte kararlaştırılmalı.
+- `SimState.Create` mevcut çağrılarla yeni şehirleri zaten tanır: `FocusTree.Create`, `WarYears.Create`, `RivalPort.Create`, `EventChains.Catalogue` ve `Petitions.Covers` şehir kimliğini kullanır. Eski kayıtlar değişmez.

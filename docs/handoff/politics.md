@@ -423,3 +423,9 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `CityProfiles`: Venedik, Amsterdam, İsfahan, Surat için zümre önerisi, üç dallı gündem ağacı ve miras sonları, şehre özgü savaş yılları (`WarYears.City`) ve rakip liman (`RivalPort.City`). İzmir ve eski kayıtlar değişmedi. Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).
 - Testler: CityDepthTests 27/27; tam paket 630/630.
 - Sırada: olay zincirleri ve dilekçeler şehre göre. INT ihtiyaçları belgede.
+
+## Şehir derinliği, 2. adım (2026-12-22)
+
+- Her şehre iki olay zinciri (`CityProfiles.Chains`, `EventChains.Catalogue`) ve dilekçe zümreleri (`Petitions.Estate(city, kind)`). İzmir zincirleri değişmedi.
+- Testler: CityDepthTests 39/39; tam paket 642/642.
+- Kalan siyasi fark: yabancı saray kararlarının yabancı şehirden görünümü ve bölge sistemleri (INT). Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).
