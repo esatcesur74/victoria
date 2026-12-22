@@ -30,7 +30,7 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 ## Açık işler
 - Çekmece içeriği (pazar, hazine, kararlar…) ve simülasyon verisi (mal, bina, olay varyantı, bildirim metinleri) hâlâ Türkçe.
 - Vali figürü döndürülemiyor. Origin ve Background seçimi görünüşü değiştirmiyor, simülasyon da vali kaydını henüz okumuyor.
-- Arayüz İngilizce, çekmece ve oyun verisi Türkçe. Tek dile geçiş için karar gerekiyor.
+- Ekrandaki bütün yazılar İngilizce, simülasyon verisi Türkçe kalır. Veri adları `UI/Names.cs` (`En(...)`), ret gerekçeleri `UI/Refusals.cs` (`Why(...)`), şehir bildirimleri `UI/Notices.cs`, karar kartları `UI/PromptWords.cs` içinde çevrilir. Yeni bir mal, bina veya ret cümlesi eklenince karşılığı buraya yazılmalı.
 - `--atlas-preview` bu dalda geçmiyor ("Outward zoom did not open atlas"): tekerlek artık eski `WorldAtlas` yerine `MapScreen` açıyor. Bu çalışmadan önceki `7421825` kaydında da aynı sonuç alındı.
 - Hız düğmeleri 1×/2×/4× (WeekClock yalnız 1, 2, 4 kabul ediyor; tasarımdaki 3× yerine 4×).
 
@@ -69,3 +69,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 ## Tıklama geçişleri ve ses
 - `UI/Touch.cs`: basılan düğmede yayılan ışık, şehirde halka, katman ve gece değişiminde eriyen görüntü. `Main.Answer` her karar türüne ses verir ve açık sayfayı tazeler. N tuşu gece ile gündüzü değiştirir.
 - Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Venedik, Amsterdam ve Surat limanları, yeni evleri, denizi ve kış görünümü tamamlandı. Sancak haritası gerçek yükseklik verisiyle yeniden çizildi ([ayrıntı](../WORLD_MAP.md)). İzmir ile İsfahan'a dokuz yeni ev biçimi eklendi. Kare süresi ve şehir açılışı kısaltıldı ([ölçümler](../CITY_PREVIEWS.md)). Sıradaki iş: ince ayar.
+
+## Birleşik sürüm (feature/ui-screens)
+- Şehir grafikleri, geniş pencere düzeni, hata düzeltmeleri ve yeni dağlar bu dalda birleşti. Oyun hangi şehirle başlarsa HUD arkasında o şehrin sahnesi, haritada o şehrin işareti ve yükleme ekranında adı görünür (`CityView.Gallery.cs`, `Enter`).
+- Yabancı şehirlerde kurulan binaların henüz üç boyutlu gövdesi yok, yalnız arsa işareti görünür.
+- Sınandı: derleme, `--smoke-test`, İzmir, İsfahan ve Amsterdam açılışı, soy ağacı ve bütün menü sayfalarının görüntüsü.

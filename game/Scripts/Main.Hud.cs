@@ -146,7 +146,7 @@ public partial class Main
         family.Decide = option =>
         {
             try { Sim.Politics.Prompts.Take(state, option); status.Text = ""; }
-            catch (Exception e) { status.Text = e.Message; }
+            catch (Exception e) { status.Text = Why(e.Message); }
             Refresh();
         };
     }
@@ -562,8 +562,8 @@ public partial class Main
             toastTime = 0;
             var notices = UI.Preferences.On("notifications");
             if (shownToast != "" && notices) Motion.Show(toast, ToastHome, new(family.Visible ? -30 : 30, 0)); else toast.Visible = false;
-            var estate = Lexicon.EstatesOf(state).FirstOrDefault(id => state.Defs.Estates.TryGetValue(id, out var e) &&
-                shownToast.Contains(e.Name.Split(' ')[0], StringComparison.OrdinalIgnoreCase));
+            var estate = Lexicon.EstatesOf(state).FirstOrDefault(id =>
+                shownToast.Contains(Lexicon.Estate(id, state.Defs).Split(' ')[0], StringComparison.OrdinalIgnoreCase));
             toastPortrait.Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(estate ?? "")}.png");
             toastTitle.Text = estate != null ? Lexicon.Estate(estate, state.Defs) : state.GameOver ? "The term has ended" : "City notice";
         }
@@ -684,7 +684,7 @@ public partial class Main
         Line(tradePage, "Foreign markets", 18, "AB", Ui.GoldLight);
         var volumes = state.Routes.Select(r => r.SettledVolumes.Values.Sum(Math.Abs)).ToArray();
         foreach (var (r, volume) in state.Routes.Zip(volumes))
-            tradePage.Add(new UI.RouteRow(r.Name, Sim.Trade.TradeSystem.IsOpen(state, r), volume, volumes.Max(), r.DelayWeeks));
+            tradePage.Add(new UI.RouteRow(En(r.Name), Sim.Trade.TradeSystem.IsOpen(state, r), volume, volumes.Max(), r.DelayWeeks));
         Line(tradePage, $"Cargoes at sea: {state.Cargoes.Count}");
         Line(tradePage, $"Total trade volume: {state.TotalTradeVolume:N0}");
         Clear(politicsPage);

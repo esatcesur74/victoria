@@ -105,7 +105,7 @@ public partial class Main
             row.Pressed += () =>
             {
                 try { Prompts.Take(state, option); status.Text = ""; }
-                catch (Exception e) { status.Text = e.Message; }
+                catch (Exception e) { status.Text = Why(e.Message); }
                 ClosePrompt();
                 Refresh();
             };

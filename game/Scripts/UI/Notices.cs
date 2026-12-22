@@ -7,7 +7,7 @@ namespace Victoria.UI;
 /// City notices in English. The simulation writes its log in Turkish; each line below pairs the opening of one
 /// notice with its English wording, and {0}, {1}… stand for the names and numbers inside it. Whatever follows
 /// the matched part (option lists, fine print) is left out: the decision card shows it.
-public static class Notices
+public static partial class Notices
 {
     private const string Table = """
         {0} · {1} kişi ayrıldı => {0}: {1} people have left. Guilds and ulema lament the empty streets.
@@ -280,10 +280,12 @@ public static class Notices
         Görev süreniz => Your term has ended.
         """;
 
-    private static readonly (Regex Pattern, string Text)[] Rules =
-        [.. Table.Split('\n').Select(line => line.Trim().Split(" => ")).Where(x => x.Length == 2).Select(x => (Compile(x[0]), x[1]))];
+    private static readonly (Regex Pattern, string Text)[] Rules = Compile(Table);
 
-    private static Regex Compile(string opening)
+    private static (Regex Pattern, string Text)[] Compile(string table) =>
+        [.. table.Split('\n').Select(line => line.Trim().Split(" => ")).Where(x => x.Length == 2).Select(x => (Opening(x[0]), x[1]))];
+
+    private static Regex Opening(string opening)
     {
         var pattern = Regex.Replace(Regex.Escape(opening), @"\\\{(\d)}", "(?<g$1>.+?)");
         return new Regex("^" + (opening.EndsWith('}') ? pattern + "$" : pattern), RegexOptions.CultureInvariant);
@@ -293,6 +295,7 @@ public static class Notices
     {
         ["Venedik"] = "Venice", ["Hollanda"] = "Holland", ["venice"] = "Venice", ["amsterdam"] = "Amsterdam", ["marseille"] = "Marseille",
         ["İskele"] = "the port quarter", ["İç Mahalle"] = "the inner quarter", ["Zahire kapanı"] = "The grain hall", ["Kervansaray"] = "The caravanserai",
+        ["Kuzey Afrika"] = "North Africa", ["İran"] = "Persia",
         ["Sakız"] = "Chios", ["İzmir"] = "Izmir", ["İstanbul"] = "Istanbul", ["Selanik"] = "Salonica", ["İsfahan"] = "Isfahan", ["Marsilya"] = "Marseille",
         ["Hollanda iskele ayrıcalığı"] = "the Dutch berth", ["Venedik tahıl ruhsatı"] = "the Venetian grain licence", ["Venedik iskele önceliği"] = "the Venetian berth",
     };
@@ -301,14 +304,20 @@ public static class Notices
     public static string English(SimState s, string notice)
     {
         if (notice == "") return notice;
-        foreach (var (pattern, text) in Rules)
-            if (pattern.Match(notice) is { Success: true } m)
-                return FamilyWords.Cap(Regex.Replace(text, @"\{(\d)}", x => Name(s, m.Groups["g" + x.Groups[1].Value].Value)));
+        if (Find(s, Rules, notice) is { } known) return known;
         // "Osmanlı-Safevi savaşı · Hazineden öde." and "Venedik: Tavan konur." only record what was decided.
         if (s.War.Enabled && notice.StartsWith(s.War.Name + " · ")) return "Your decision about the war has been carried out.";
         if (ForeignCourts.Defs.FirstOrDefault(d => notice.StartsWith(d.Name + ": ")) is { } court) return $"The court of {Name(s, court.Name)} has made its decision.";
         if (EventChains.Catalogue(s.CityId).Any(c => notice.StartsWith(c.Title + ": "))) return "An affair of state has run its course.";
         return notice;
+    }
+
+    private static string? Find(SimState s, (Regex Pattern, string Text)[] rules, string line)
+    {
+        foreach (var (pattern, text) in rules)
+            if (pattern.Match(line) is { Success: true } m)
+                return FamilyWords.Cap(Regex.Replace(text, @"\{(\d)}", x => Name(s, m.Groups["g" + x.Groups[1].Value].Value)));
+        return null;
     }
 
     private static string Name(SimState s, string word)

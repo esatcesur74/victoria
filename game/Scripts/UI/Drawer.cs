@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
 using Godot;
 
@@ -7,7 +6,6 @@ namespace Victoria.UI;
 /// Sets the plain labels of the drawer pages as a ledger: ruled headings, names on the left and figures on the right.
 public static partial class Drawer
 {
-    private static readonly CultureInfo Turkish = CultureInfo.GetCultureInfo("tr-TR");
 
     [GeneratedRegex(@"^([^:·\n]{2,34}): (.{1,30})$")]
     private static partial Regex Entry();
@@ -78,9 +76,9 @@ public static partial class Drawer
     /// Headings written in capitals read better as words.
     private static string Title(string text)
     {
-        if (text != text.ToUpper(Turkish)) return text;
-        var lower = text.ToLower(Turkish);
-        return lower.Length == 0 ? lower : char.ToUpper(lower[0], Turkish) + lower[1..];
+        if (text != text.ToUpperInvariant()) return text;
+        var lower = text.ToLowerInvariant();
+        return lower.Length == 0 ? lower : char.ToUpperInvariant(lower[0]) + lower[1..];
     }
 
     private static void Replace(Container page, Label old, Control fresh)
@@ -192,7 +190,7 @@ public partial class Shares : Control
             this.DrawDiamond(new(6, y - 5), 8, Tones[i]);
             DrawString(left, new(20, y), name, HorizontalAlignment.Left, -1, 16, Ui.Dim);
             DrawString(right, new(0, y), $"{value:N0}", HorizontalAlignment.Right, Size.X - 60, 14, Ui.Cream);
-            DrawString(right, new(0, y), $"%{share * 100:0}", HorizontalAlignment.Right, Size.X, 13, Ui.Dim.A(.7f));
+            DrawString(right, new(0, y), $"{share * 100:0}%", HorizontalAlignment.Right, Size.X, 13, Ui.Dim.A(.7f));
         }
     }
 }
@@ -209,7 +207,7 @@ public partial class GoodRow : GlowRow
         CustomMinimumSize = new(0, 38);
         SizeFlagsHorizontal = SizeFlags.ExpandFill;
         MouseDefaultCursorShape = CursorShape.PointingHand;
-        TooltipText = $"{good}\nFiyat {price:F2} · Arz {supply:F0} · Talep {demand:F0}";
+        TooltipText = $"{good}\nPrice {price:F2} · Supply {supply:F0} · Demand {demand:F0}";
     }
     public override void _Draw()
     {
