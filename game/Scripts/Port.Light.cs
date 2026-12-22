@@ -104,6 +104,9 @@ internal sealed partial class Port
                 side=-side;Hang(p+(line[i+1]-line[i-1]).Normalized().Orthogonal()*side*half*.86f);
             }
         }
+        // Canal cities light their quays as well.
+        if(site is CitySite.Venice or CitySite.Amsterdam)
+            foreach(var bank in Contour(.55f))for(int i=2;i<bank.Length;i+=9)if(Near(bank[i].X,bank[i].Y,1.7f,Built))Hang(bank[i]);
         for(float x=-50;x<50;x+=site==CitySite.Isfahan?4.4f:3f)for(float z=-40;z<44;z+=site==CitySite.Isfahan?4.4f:3f)
         {
             float u=x+pick.NextSingle(),v=z+pick.NextSingle();

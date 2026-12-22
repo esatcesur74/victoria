@@ -514,6 +514,23 @@ internal sealed partial class Port
         foreach(int q in new[]{-1,1})foreach(var (a,b) in q<0?new[]{(n,-6.4f),(-1.6f,s)}:new[]{(n,-5.4f),(-2.6f,s)})
             ArcadeRange(q*(w+.8f),(a+b)/2,-q*PI/2,b-a,1.5f,2,.66f,clay,pale,Clay,null);
         foreach(int q in new[]{-1,1}){ArcadeRange(q*5.1f,n-.8f,0,4.6f,1.5f,2,.66f,clay,pale,Clay,null);ArcadeRange(q*4.8f,s+.8f,PI,5.2f,1.5f,2,.66f,clay,pale,Clay,null);}
+        // Glazed frieze over the arcades, a stone border, a stream and a row of planes on the long sides.
+        foreach(int q in new[]{-1,1})
+        {
+            foreach(var (a,b) in q<0?new[]{(n,-6.4f),(-1.6f,s)}:new[]{(n,-5.4f),(-2.6f,s)})
+            {
+                mesh.At(Surface(q*(w+.8f),(a+b)/2));float face=-q*.765f;
+                mesh.Box(face,1.33f,0,.04f,.11f,b-a-.1f,blueTile,Faience);mesh.Box(face,.63f,0,.04f,.055f,b-a-.1f,blueTile.Lightened(.1f),Faience);
+            }
+            for(float z=n+.5f;z<s-.5f;z+=1)
+            {
+                if(z is >-7.2f and <-1.2f)continue;
+                mesh.At(Surface(q*(w-1.05f),z));mesh.Box(0,-.12f,0,.42f,.17f,1.0f,pale,Masonry);mesh.Box(0,-.02f,0,.26f,.085f,1.02f,new("3f7f80"),Lead);
+            }
+            for(float z=n+1.2f;z<s-.8f;z+=1.45f)if(z is <-7.6f or >-1f)Plant(Plane,q*(w-1.62f),z+R(-.1f,.1f),R(1.05f,1.35f));
+        }
+        foreach(float z in new[]{n+2.2f,-9.4f,-2.2f,s-1.6f}){mesh.At(Surface(0,z));mesh.Box(0,-.12f,0,2*w-3.8f,.135f,.30f,pale.Lightened(.05f),Masonry);}
+        foreach(int q in new[]{-1,1})for(float z=n+2.5f;z<s-1.8f;z+=1){mesh.At(Surface(q*(w-2.3f),z));mesh.Box(0,-.12f,0,.26f,.135f,1.01f,pale.Lightened(.05f),Masonry);}
         // Shah Mosque: its court turns towards Mecca behind the portal.
         Claim(0,n-3.0f,0,6.4f,4.6f);Claim(-3.2f,n-10.4f,.72f,13.0f,12.6f);
         mesh.At(Surface(0,n-1.4f));
@@ -648,9 +665,16 @@ internal sealed partial class Port
         Herds(8,Oasis,Sheep);Traffic(18);Caravan(0,6,9);Caravan(1,10,8);
         Meadow(.80f,.22f,.36f,Oasis,.9f);
         for(int i=0;i<170;i++){float px=R(-w+.3f,w-.3f),pz=R(n+.5f,s-.5f);if(Abs(px)>1.5f||Abs(pz+6)>3.1f)Person(px,pz);}
-        for(int i=0;i<16;i++)
+        // Rows of booths and the great round tents of the merchants.
+        foreach(var (x,z,r) in new[]{(-3.4f,1.0f,.85f),(3.3f,.6f,.95f),(-3.2f,-12.4f,.8f),(3.4f,-12.2f,.85f),(-3.6f,9.9f,.9f)})
         {
-            float x=R()<.5f?R(-6.4f,-3.4f):R(3.4f,6.4f),z=R(3,12.5f);mesh.At(Surface(x,z),R(-.2f,.2f));
+            mesh.At(Surface(x,z),R(0,Tau));var cloth=Pick([new("e2d8c0"),new("b8563c"),new("cfa24c"),new("49747c")]);
+            mesh.Lathe(Vector3.Zero,cloth,Cloth,14,new(r,0),new(r*.97f,.46f));mesh.Lathe(new(0,.46f,0),cloth.Lightened(.06f),Cloth,14,new(r*1.12f,-.05f),new(r*.55f,.38f),new(r*.10f,.86f),new(.02f,1.0f));
+            mesh.Beam(new(0,1.4f,0),new(0,1.75f,0),.03f,Wood);mesh.Box(.12f,1.62f,0,.22f,.12f,.015f,new("9c2f2a"),Cloth);
+        }
+        for(int i=0;i<34;i++)
+        {
+            float x=(i%2==0?-1:1)*(1.5f+(i/2%3)*1.35f)+R(-.08f,.08f),z=3.2f+(i/6)*1.55f+R(-.12f,.12f);if(z>9f&&x<-2.4f&&z<11||R()<.1f)continue;mesh.At(Surface(x,z),R(-.08f,.08f));
             foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Box(a*.5f,0,b*.34f,.03f,.52f,.03f,Wood);
             LeanTo(0,0,1.2f,.9f,.50f,.60f,Pick([new("d8caa8"),new("b98f55"),new("9c4f3a"),new("e2d8c0")]),Cloth);mesh.Box(0,0,0,.9f,.2f,.4f,Plank);
         }

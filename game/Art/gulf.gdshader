@@ -98,5 +98,5 @@ void fragment(){
         }
         lamps*=smoothstep(.40,.60,crest+slope.y*.5)*.55+.10;
     }
-    EMISSION=sparkle+vec3(1.,.50,.18)*lamps*twilight*.42;
+    EMISSION=sparkle+vec3(1.,.50,.18)*lamps*twilight*.32;
 }
