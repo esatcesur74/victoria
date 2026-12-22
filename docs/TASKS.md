@@ -185,7 +185,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-24 | Bitti | Vali oluşturma | INT-23 ve POL-51 sonrası seçimleri Governor.Catalogue, Religion.Choices ve governor komutlarına bağla. Blocker gerekçesini göster ve kaydı yeniden aç. | 8d33af550c50 | Vali ekranı simülasyonun köken, din, özellik ve puan kurallarını taslak şehirde uygular. |
 | INT-25 | Bitti | Halef seçimi | INT-24 ve POL-49 sonrası ölüm, duraklatma ve halef seçimini bağla. Yüklemede ikinci seçim oluşmasın. | 617fc63457c6 | Halef seçimi karar kartında (oğul / İstanbul ataması). |
 | INT-26 | Bitti | Şehir ve pazar eşlemesi | INT-02 ve INT-18 sonrası beş başlangıcı tekil kent ve pazar kimlikleriyle eşleştir. Kendi pazarına seferi engelle. | aa284f75d382 | tools/make_cities.py yedi başlangıç verisini üretir; kendi pazarına rota yok. |
-| INT-27 | Açık | Venedik verisi | INT-26, ECO-37 ve POL-52 ile venice_1600 başlangıcını kur. İlk karar ve seferi doğrula. | — | — |
+| INT-27 | Bitti | Venedik verisi | INT-26, ECO-37 ve POL-52 ile venice_1600 başlangıcını kur. İlk karar ve seferi doğrula. | a5869e6ac74c | Venedik Levant seferi venture komutu, ECO-37 VeniceVoyage ile kapanır. |
 | INT-28 | Açık | Amsterdam verisi | INT-26, ECO-38 ve POL-53 ile amsterdam_1600 başlangıcını kur. İlk karar ve takası doğrula. | — | — |
 | INT-29 | Açık | İsfahan verisi | INT-26, ECO-39 ve POL-54 ile isfahan_1600 başlangıcını kur. Deniz limanı gerektirmeden kervanı doğrula. | — | — |
 | INT-30 | Açık | Surat verisi | INT-26, ECO-40 ve POL-55 ile surat_1600 başlangıcını kur. İlk karar ve avansı doğrula. | — | — |
