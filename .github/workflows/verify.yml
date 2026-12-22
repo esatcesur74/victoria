@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        policy: [grain, trade, craft, smuggler]
+        policy: [grain, trade, craft, smuggler, regional, finance]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4

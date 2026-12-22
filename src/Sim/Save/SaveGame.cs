@@ -12,7 +12,25 @@ public static class SaveGame
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         var temporary = full + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(new Envelope(5, state), Definitions.Json));
+        // INT-07: the previous good save stays beside the new one as a backup.
+        if (File.Exists(full)) File.Copy(full, full + ".bak", true);
         File.Move(temporary, full, true);
+    }
+
+    public static string Backup(string path) => Path.GetFullPath(path) + ".bak";
+
+    // INT-07: reads the save; if it is missing, half written or corrupt, falls back to the
+    // previous save. Content from another city or catalogue is never silently replaced.
+    public static SimState ReadOrBackup(Definitions defs, string path, out bool fromBackup)
+    {
+        fromBackup = false;
+        try { return Read(defs, path); }
+        catch (Exception e) when ((e is JsonException or IOException || e is InvalidDataException { Message: "Empty save." or "Invalid simulation state." })
+                                  && File.Exists(Backup(path)))
+        {
+            fromBackup = true;
+            return Read(defs, Backup(path));
+        }
     }
     public static SimState Read(Definitions defs, string path)
     {

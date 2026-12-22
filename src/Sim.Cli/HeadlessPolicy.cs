@@ -8,11 +8,19 @@ public sealed class HeadlessPolicy(string name)
     public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional", "finance"];
     private bool Managed => name != "baseline";
 
+    // INT-17: a start without a rule (another jurisdiction) or goal simply skips that step.
+    private static void Try(SimState s, PlayerCommand c)
+    {
+        if (c.Type == "enforcement" && !s.Defs.Rules.ContainsKey(c.Target)) return;
+        if (c.Type == "goal" && !s.Defs.Goals.ContainsKey(c.Target)) return;
+        CommandHandler.Execute(s, c);
+    }
+
     public void Initialize(SimState s)
     {
         if (!Names.Contains(name)) throw new ArgumentException($"Unknown policy: {name}");
         if(!Managed||!s.Features.Politics)return;
-        CommandHandler.Execute(s,new("enforcement","memnu_meta",Choice:name == "smuggler" ? "lax" : "strict"));
+        Try(s,new("enforcement","memnu_meta",Choice:name == "smuggler" ? "lax" : "strict"));
         var goals = name switch
         {
             "grain" => new[] { "population_5000", "crete_provisioning", "plague_survival" },
@@ -20,7 +28,7 @@ public sealed class HeadlessPolicy(string name)
             _ => ["trade_10000", "consulate", "plague_survival"]
         };
         foreach(var id in goals)
-            if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)CommandHandler.Execute(s,new("goal",id,1));
+            if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)Try(s,new("goal",id,1));
         if (name == "grain")
         {
             // Provisional tuned harvest tithe (round 9): 9.95% puts grain survival at 60%; survival is a sharp function of the century-long treasury drain.
@@ -28,11 +36,11 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s, new("procurement_subsidy", Value: 1));
         }
         if (name is "trade" or "smuggler") CommandHandler.Execute(s, new("customs", Value: .03));
-        if (name == "trade") CommandHandler.Execute(s, new("enforcement", "ahidname_customs", Choice: "strict"));
+        if (name == "trade") Try(s, new("enforcement", "ahidname_customs", Choice: "strict"));
         if (name == "craft")
         {
             CommandHandler.Execute(s, new("guild_rate", Value: .02));
-            CommandHandler.Execute(s, new("enforcement", "lonca_izni", Choice: "strict"));
+            Try(s, new("enforcement", "lonca_izni", Choice: "strict"));
         }
     }
 
