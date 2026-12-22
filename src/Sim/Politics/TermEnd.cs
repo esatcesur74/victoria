@@ -27,4 +27,22 @@ public static class TermEnd
         if (closed > 0) s.Notify($"Görev sona erdi: açık {closed} karar halefe devredildi.");
         return closed;
     }
+
+    // POL-49: a governor's death ends his own promise, not the city's business. The pledge is
+    // handed over without reward or penalty; city decisions (petitions, steward, war prompts)
+    // stay open, and a war prompt never lapses while the office is empty; debts are the city's
+    // and are untouched. Returns the number of items affected.
+    public static int Succession(SimState s, int officeOpenUntil)
+    {
+        var n = 0;
+        if (s.Pledge.Id is not null && s.Pledge.Result == "")
+        {
+            s.Pledge.Result = HandedOver; s.Pledge.Judged = s.Week; n++;
+        }
+        if (s.War.Pending is { } war && war.Deadline < officeOpenUntil + WarYears.Window / 2)
+        {
+            war.Deadline = officeOpenUntil + WarYears.Window / 2; n++;
+        }
+        return n;
+    }
 }

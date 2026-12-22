@@ -393,3 +393,8 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Önerilen birleştirme sırası: 1) `feature/politics` + `feature/economy` (hamaliye ve `FiscalRecords` iki tarafa dokunuyor; INT-19 ile `FiscalRecords` → `s.Fiscal.React`), 2) birleşik testler ve politika raporunda azillerin yeniden ölçümü, 3) `feature/ui` en son; vali ekranı `governor` komutlarına ve `Governor.Catalogue`/`Religion.Choices`/`Blocker` metinlerine bağlanır.
 - Ortak dosya dokunuşları (INT dikkat): `SimState`, `CommandHandler`, `TaxSystem` (cizye çarpanı burada, ekonomi tarafında `Execute`→`Run` ve defter ölçümleri), `EstateSystem`, `Diplomacy.Standing`.
 - Sıradaki siyaset önerileri: `Requires` kalıbını dilekçe, kâhya ve lonca kararlarına yaymak; gayrimüslim cemaat olayları.
+
+## POL-49 Halef ve bekleyen işler (2026-12-22)
+
+- `TermEnd.Succession(s, officeOpenUntil)`: vali ölünce söz (`Pledge`) ödülsüz ve cezasız `handed_over` olur. Dilekçe, kâhya ve savaş kararları şehrindir, açık kalır. Savaş kararının süresi makam boşken dolmaz (en az halef süresi + 4 hafta). Şehir borcu (`Debt`, `Credit`) değişmez. Azil `TermEnd.Close` ile bir kez kapanır.
+- Test: `SuccessionHandoverTests` 3/3 (ölüm, boş makamda savaş kararı, kayıt dönüşü ve sonradan azil).

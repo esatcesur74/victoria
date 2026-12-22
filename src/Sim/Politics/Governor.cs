@@ -192,6 +192,7 @@ public sealed class Governor
         Locked = false; Succession = "pending"; SetupUntil = s.Week + 1 + SetupWeeks;
         Name = ""; Background = ""; Picks = []; Gained = []; Mediations = 0; Exposed = false;
         s.Modifiers.RemoveAll(m => m.Id.StartsWith("governor:"));
+        TermEnd.Succession(s, SetupUntil);
     }
 
     private void Appoint(SimState s)
