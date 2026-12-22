@@ -74,7 +74,61 @@ public sealed class ProvincialCouncil
         s.Notify($"{city.Name} itirazı kabul edildi. Merkez payı %20 oldu.");
     }
 
-    private static void Review(SimState s, Economy.CityEconomy city)
+    // POL-12: a timed counter-offer during a share petition. Only future weeks are repriced.
+    public const int CounterRate = 25;
+    public const int CounterWeeks = 26;
+    public const int CounterDeliberation = 2;
+    public const double CounterAcceptSupport = 40;
+    public Dictionary<string, CounterOffer> Counters { get; set; } = [];
+
+    public sealed class CounterOffer
+    {
+        public int Decision { get; set; }
+        public int Until { get; set; }
+        public string State { get; set; } = "pending";
+        public int Petition { get; set; }
+    }
+
+    public int EffectiveShare(SimState s, string id, Economy.CityEconomy city) =>
+        Counters.TryGetValue(id, out var c) && c.State == "accepted" && s.Week < c.Until ? CounterRate : city.CentralShare;
+
+    public string? CounterBlocker(SimState s, string id)
+    {
+        if (s.GameOver || !s.Features.Politics || !s.Cities.TryGetValue(id, out var city) || city.PetitionDeadline <= s.Week)
+            return "Açık bir itiraz yok.";
+        if (Counters.TryGetValue(id, out var c) && c.Petition == city.PetitionDeadline) return "Bu itiraza zaten karşı teklif verildi.";
+        return city.PetitionDeadline - s.Week <= CounterDeliberation ? "Şehrin teklifi görüşmesine vakit kalmadı." : null;
+    }
+
+    public void Counter(SimState s, string id)
+    {
+        if (CounterBlocker(s, id) is string reason) throw new InvalidOperationException(reason);
+        var city = s.Cities[id];
+        Counters[id] = new() { Decision = s.Week + CounterDeliberation, Petition = city.PetitionDeadline };
+        s.Notify($"{city.Name}'a karşı teklif: {CounterWeeks} hafta %{CounterRate} merkez payı. Şehir {CounterDeliberation} hafta içinde yanıt verecek.");
+    }
+
+    private void Deliberate(SimState s, string id, Economy.CityEconomy city)
+    {
+        if (!Counters.TryGetValue(id, out var c) || c.State != "pending") return;
+        if (city.PetitionDeadline != c.Petition) { c.State = "expired"; return; }
+        if (s.Week + 1 < c.Decision) return;
+        if (city.Support >= CounterAcceptSupport)
+        {
+            c.State = "accepted";
+            c.Until = s.Week + 1 + CounterWeeks;
+            city.PetitionDeadline = city.DissentWeeks = 0;
+            city.ShareLockedUntil = Math.Max(city.ShareLockedUntil, c.Until);
+            s.Notify($"{city.Name} karşı teklifi kabul etti. {CounterWeeks} hafta merkez payı %{CounterRate}.");
+        }
+        else
+        {
+            c.State = "rejected";
+            s.Notify($"{city.Name} karşı teklifi reddetti. İtiraz sürüyor.");
+        }
+    }
+
+    private static void Review(SimState s, Economy.CityEconomy city, bool countered)
     {
         if (city.PetitionDeadline > 0)
         {
@@ -92,11 +146,12 @@ public sealed class ProvincialCouncil
             }
             return;
         }
-        city.DissentWeeks = city.CentralShare == 30 && city.Support < 50 && s.Week >= city.ResistanceUntil
+        city.DissentWeeks = !countered && city.CentralShare == 30 && city.Support < 50 && s.Week >= city.ResistanceUntil
             ? city.DissentWeeks + 1 : 0;
         if (city.DissentWeeks < 13) return;
         city.PetitionDeadline = s.Week + 14;
-        s.Notify($"{city.Name} merkez payına itiraz ediyor. 13 hafta içinde payı düşür veya desteği 55 seviyesine çıkar.");
+        var leader = city.Estates?.MostAggrieved(s) is { Length: > 0 } name ? $" İtirazın başını {name} çekiyor." : "";
+        s.Notify($"{city.Name} merkez payına itiraz ediyor.{leader} 13 hafta içinde payı düşür veya desteği 55 seviyesine çıkar.");
     }
 
     public const long Grant = 600;
@@ -112,7 +167,7 @@ public sealed class ProvincialCouncil
         if (city.Treasury < city.ExpansionCost() - Grant) return "Yerel katkı yetersiz.";
         if (city.Support < 55 || city.CompletionWeek > 0 || city.Expansions >= 3 || !s.Features.Investment)
             return "Şehir şu an yatırım yapamıyor.";
-        return null;
+        return city.Estates?.Veto(s, "expansion");
     }
 
     public void CoFund(SimState s, string id)
@@ -176,9 +231,11 @@ public sealed class ProvincialCouncil
             }
             RecoverAdvance(city);
             city.AssessedTax += city.LastTax;
-            var rate = s.Week < city.ResistanceUntil ? city.CentralShare / 2 : city.CentralShare;
+            var share = EffectiveShare(s, id, city);
+            var rate = s.Week < city.ResistanceUntil ? share / 2 : share;
             city.AccruedHundredths = checked(city.AccruedHundredths + city.LastTax * rate);
-            Review(s, city);
+            Deliberate(s, id, city);
+            Review(s, city, EffectiveShare(s, id, city) != city.CentralShare);
             if ((s.Week + 1) % 52 != 0) continue;
             var due = city.AccruedHundredths / 100 + city.Arrears;
             city.AccruedHundredths %= 100;

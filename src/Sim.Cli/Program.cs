@@ -21,6 +21,7 @@ static int Run(string[] args)
         Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler|regional|finance --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
         return 0;
     }
+    if (args[0] == "politics") return PoliticsReport.Run(args);
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");
     var options = new Dictionary<string, string>();
     var known = new[] { "city", "years", "seed", "seeds", "scenario", "policy", "output", "data", "load", "save", "event-mode", "event-shift-years", "trace" };

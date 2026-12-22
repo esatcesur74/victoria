@@ -1,3 +1,4 @@
+using Sim.Politics;
 using Sim.Economy;
 using Sim.Events;
 namespace Sim.Core;
@@ -88,6 +89,7 @@ public static class CommandHandler
             case "reroute_import": Trade.ImportDiversion.Accept(s, c); break;
             case "city_trade": s.Network.Dispatch(s, c); break;
             case "city_concede": s.Council.Concede(s, c.Target); break;
+            case "city_counter": s.Council.Counter(s, c.Target); break;
             case "city_road": s.Council.ImproveRoad(s, c.Target); break;
             case "city_advance": s.Council.Advance(s, c); break;
             case "city_grant": s.Council.CoFund(s, c.Target); break;
@@ -99,6 +101,51 @@ public static class CommandHandler
             case "city_expand":
                 if (!s.Cities.TryGetValue(c.Target, out var town)) throw new InvalidOperationException("Şehir bulunamadı.");
                 town.Expand(s);
+                break;
+            case "city_patron":
+                if (!s.Cities.TryGetValue(c.Target, out var patronCity) || patronCity.Estates is null)
+                    throw new InvalidOperationException("Bu şehirde yerel zümre yok.");
+                patronCity.Estates.Patronize(s, patronCity, c.Choice);
+                break;
+            case "city_governance":
+                if (!s.Cities.TryGetValue(c.Target, out var governed)) throw new InvalidOperationException("Şehir bulunamadı.");
+                GovernanceForm.Change(s, governed, c.Choice);
+                break;
+            case "diplomacy":
+                if (c.Choice == "compensate") { s.Diplomacy.Compensate(s, c.Target); break; }
+                if (c.Choice == "repair") { DiplomaticRepair.Accept(s, c.Target); break; }
+                if (c.Choice == "renegotiate") { s.Diplomacy.Renegotiate(s, c.Target); break; }
+                if (c.Choice.StartsWith("offer:")) { s.Diplomacy.Pitch(s, c.Target, c.Choice["offer:".Length..]); break; }
+                if (c.Choice is not ("accept" or "reject")) throw new InvalidOperationException("Geçersiz yanıt.");
+                s.Diplomacy.Respond(s, c.Target, c.Choice == "accept");
+                break;
+            case "city_institution":
+                if (!s.Cities.TryGetValue(c.Target, out var host)) throw new InvalidOperationException("Şehir bulunamadı.");
+                Institution.Get(c.Choice).Adopt(s, host);
+                break;
+            case "pledge": s.Pledge.Give(s, c.Choice); break;
+            case "sakiz_pact": s.Sakiz.Pact(s, c.Choice); break;
+            case "war_event": s.War.Choose(s, c.Choice); break;
+            case "governor": s.Governor.Edit(s, c.Target, c.Choice); break;
+            case "court_lobby": s.Courts.Lobby(s, c.Target, c.Choice); break;
+            case "surat_concession": s.Courts.Answer(s, c.Choice); break;
+            case "privilege_crisis": s.Crisis.Choose(s, c.Choice); break;
+            case "agent":
+                if (c.Choice == "dismiss") s.Agents.Dismiss(s, c.Target); else s.Agents.Hire(s, c.Target);
+                break;
+            case "focus":
+                if (c.Choice == "cancel") s.Focus.Cancel(s); else s.Focus.Start(s, c.Target);
+                break;
+            case "event_chain": s.Chains.Answer(s, c.Target, c.Choice); break;
+            case "estate_alliance": EstateAlliance.Broker(s, c.Target, c.Choice); break;
+            case "favor_review": s.Favors.Answer(s, c.Target, c.Choice); break;
+            case "petition": s.Petitions.Answer(s, c.Target, c.Choice); break;
+            case "petition_centre": s.Petitions.Settle(s, c.Target); break;
+            case "guild_mediation": Politics.GuildMediation.Settle(s, c.Target, c.Choice); break;
+            case "institution_objection": Politics.InstitutionObjection.Resolve(s, c.Target, c.Choice); break;
+            case "city_crisis":
+                if (!s.Cities.TryGetValue(c.Target, out var crisisCity)) throw new InvalidOperationException("Şehir bulunamadı.");
+                LocalCrisis.Resolve(s, crisisCity, c.Choice);
                 break;
             case "city_tax":
                 if (!s.Cities.TryGetValue(c.Target, out var city)) throw new InvalidOperationException("Şehir bulunamadı.");
@@ -183,7 +230,8 @@ public static class CommandHandler
                 b.MethodId = c.Choice; break;
             case "term_credit": Politics.TermCredit.Sign(s, c.Target, c.Value, c.Choice); break;
             case "restore_credit": s.CreditHistory.Restore(s); break;
-            case "appoint_steward": s.Steward.Appoint(s, c.Target); break;
+            case "steward_decision": s.Steward.Decide(s, c.Choice); break;
+            case "appoint_steward": s.Steward.Appoint(s, c.Target, c.Choice); break;
             case "milling": s.Milling.Start(s, c.Target); break;
             case "pay_term_credit": Politics.TermCredit.Pay(s); break;
             case "borrow":

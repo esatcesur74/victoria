@@ -1,6 +1,431 @@
 # Siyaset devri
 
-- Durum: POL-01 hazır, henüz başlanmadı.
-- Başlangıç: ed57df2. CityCompact, EstateSystem, ProvincialCouncil ve Stewardship sınıflarını incele.
-- Risk: Mali ortaklıkların zümre gücüne etkisi zaten mevcut. Aynı etkiyi iki defa uygulama.
-- Sonraki iş: [görev panosundaki](../TASKS.md) iki öneriyi ve entegrasyon gereksinimlerini kullanıcıya sun.
+Görev listesi: `origin/balance/fixes-v1:docs/TASKS.md`. Pano satırları `scripts/Update-Task.ps1` ile güncellenir.
+
+## Durum
+
+| Görev | Durum | Commit |
+|---|---|---|
+| POL-01 | Tamam. Kullanıcı A önerisini seçti. | – |
+| POL-02 | Tamam. [Yerel zümreler](../politics/YEREL_ZUMRELER.md), himaye, ayaklanma. | 74ec644–7d9aeef |
+| POL-03 | Tamam. Yerel kriz karar olayı. | 2dd493d |
+| POL-04 | Tamam. [Yönetim biçimleri](../politics/YONETIM_BICIMLERI.md). | 55afde4 |
+| POL-05 | Tamam. [Amsterdam naip meclisi](../politics/AMSTERDAM.md). | a1aaee0 |
+| POL-06 | Tamam. [Diplomasi](../politics/DIPLOMASI.md). | 8c96f1b |
+| POL-07 | Tamam. Nüfuz ve yaptırım (aynı belge). | 605ca09 |
+| POL-08 | Tamam. [Kurumlar](../politics/KURUMLAR.md). | 243f5c7 |
+| POL-09 | Tamam. [Dilekçeler](../politics/DILEKCELER.md). | c759f53 |
+| POL-10 | Tamam. [İttifaklar](../politics/ITTIFAKLAR.md). | 9cd7c9d |
+| POL-11 | Tamam. [Temsilci](../politics/TEMSILCI.md). | 7dbadc7 |
+| POL-12 | Tamam. [Merkezle pazarlık](../politics/MERKEZ_PAZARLIK.md). | 13fda41 |
+| POL-13 | Tamam. [Kayırma](../politics/KAYIRMA.md). | e42dae5 |
+| POL-14 | Tamam. [Göç](../politics/GOC.md). | 7e60a3f |
+| POL-15 | Tamam. [Venedik](../politics/VENEDIK.md). | e516774 |
+| POL-16 | Tamam. [Elçiler](../politics/ELCILER.md). | 0531159 |
+| POL-17 | Tamam. [Çatışan anlaşmalar](../politics/CATISMA.md). | 7b7aeab |
+| POL-18 | Tamam. [Karşı taraf kararları](../politics/KARSI_TARAF.md). | aa5cee9 |
+| POL-19 | Tamam. [Olay zincirleri](../politics/OLAY_ZINCIRLERI.md). | 1afea57 |
+| POL-20 | Tamam. [Denge raporu](../politics/DENGE_RAPORU.md). | 06568e7 |
+| POL-21 | Tamam. [Vali Gündemi](../politics/VALI_GUNDEMI.md) çekirdeği, İzmir'in üç kolu. | 5f62184 |
+| POL-22 | Tamam. Vali'nin mirası (aynı belge). | 9175e70 |
+| POL-23 | Tamam. Şehir ve dönem odakları (aynı belge). | 600774e |
+| POL-24 | Tamam. Odakların diplomatik duruşu (aynı belge). | f03e744 |
+| POL-25 | Tamam. [Ajanlar](../politics/AJANLAR.md). | 1bd3116 |
+| POL-26 | Tamam. [Rakip liman Sakız](../politics/SAKIZ.md). | 6bd139c |
+| POL-27 | Tamam. [Hazinedeki sapma](../politics/HAZINE_SAPMA.md). | 4c4ec5a |
+| POL-28 | Tamam. [Strateji botu](../politics/STRATEJI_BOTU.md). | 9f78a5f |
+| POL-29 | Tamam. [Taahhüt](../politics/TAAHHUT.md). | 6b0ca0b |
+| POL-30 | Tamam. [Ortak dilekçe](../politics/DILEKCELER.md). | d355e03 |
+| POL-31 | Tamam. [Lonca arabuluculuğu](../politics/LONCA_ARABULUCULUK.md). | bu dalın HEAD'i |
+
+## POL-03 · Yerel kriz
+
+- 13 hafta ağır küskünlük artık doğrudan ceza değil, 4 haftalık bir karar açar (`LocalCrisis.cs`, komut `city_crisis`).
+- Seçenekler: **taviz** (200 + 600 × ağırlık akçe, zümre 45'e çıkar, rakibi −5), **bastır** (150 akçe; garnizon güçlüyse itibar −1, destek −5, isyancı zümre ağırlığı −0,05; zayıfsa itibar −3 ve merkez payı 26 hafta yarıda), **bekle** (merkez payı 13 hafta yarıda). Karar verilmezse bekle uygulanır.
+- Bastırma için yeniçeri ağırlığı en az 0,30 ve memnuniyeti en az 40 olmalı. Aynı bastırma Selanik'te başarılı, Bursa'da başarısız (test).
+- Açık kriz varken ikinci kriz açılmaz ve ceza yazılmaz. Kriz bir kez kapanır; süre dolunca tek bir 13 haftalık direniş uygulanır (test).
+- Açık kriz kayda girer; kayıttan sonra aynı seçim aynı sonucu verir (test).
+
+## POL-04 · Yönetim biçimleri
+
+- `GovernanceForm.cs`: eyalet (varsayılan), muhafız, tüccar naipleri. Her biçimin bir avantajı ve bir dezavantajı var. Vergi tepkisi, zümre eğilimi, himaye/taviz fiyatı ve bastırma kuralını değiştirir.
+- Komut `city_governance`: 800 akçe, 156 hafta kilit, açık krizde kapalı, naipler Osmanlı şehrine seçilemez.
+- Eski kayıt `eyalet` ile açılır, önceki tepkiler ve fiyatlar aynı (test). Bölgesel `balance.csv` POL-03 ile birebir aynı.
+- INT-03 bağlantısı: yönetim değişince yetkilerin yenilenmesi için sözleşme `GovernanceForm.Change` üzerinden kurulabilir.
+
+## POL-05 · Amsterdam
+
+- `AmsterdamCouncil.cs`: naip yönetimli üç zümre, 13 haftalık tutum kararı (olağan, prim, yönelme). İzmir'den arz kesilince prim; güven de düşükse yönelme (testler).
+- Mal ve para çift sayılmaz: meclis yalnız teklif çarpanını değiştirir.
+- Ortak / ekonomi dosyalarına asgari bağlantı: `SimState.Dutch` alanı ve `Create` kurulumu; `AmsterdamMarket.PolicyFactor` ve `Bid` çarpanı; `GovernanceSystem` içinde `s.Dutch.Step(s)`. ECO-18 (Amsterdam piyasası) stok ve ödeme sözleşmesini kurarsa çarpan oraya taşınmalı.
+- Regional 4/5; yalnız 4 numaralı koşu küçük farkla değişti.
+
+## POL-06 · Diplomasi
+
+- `Diplomacy.cs`: genel süreli anlaşma kaydı (teklif, kabul, ret, düşme, bitiş, bekleme süreleri). İlk anlaşma `dutch_berth`.
+- Kabulde mevcut `PortCharter` 104 hafta `dutch` kurulur; liman imtiyazı sürerken kabul engellenir. Böylece kapasite, güven ve zümre etkisi tek kez uygulanır.
+- Bağlantılar: `SimState.Diplomacy`, `AmsterdamMarket.LastReceived`, `CommandHandler` `diplomacy`, `GovernanceSystem` adımı.
+- Ekonomi notu: tahmini prim (`PremiumValue`) rapor içindir, deftere yazılmaz; gerçek para `TradeSystem` üzerinden akar.
+
+## POL-07 · Nüfuz ve yaptırım
+
+- Çeyrek teslim taahhüdü (78 birim), nüfuz (+3/−8), ikinci ihlalde iptal ve 26 haftalık hat yaptırımı (`route:amsterdam` ×0,5), 600 akçe tazminatla erken kaldırma.
+- İlgisiz hatların kapasitesi değişmiyor ve yaptırım tam süresinde bitiyor (testler `SanctionTests`).
+- Risk: yaptırım `Modifier` listesinde; ekonomi kolu `route:` çarpanını başka amaçla kullanırsa çarpımsal birleşir.
+
+## POL-08 · Kurumlar
+
+- `Institutions.cs`: avarız vakfı (1620) ve malikâne (1695). Hazırlık, erken benimseme primi ve ulema tepkisi; komut `city_institution`.
+- Senet sicili ve İzmir hazinesi değişmiyor. ECO-27 (bölgesel finans kurumları) aynı `Institution` kaydını kredi kurumları için kullanabilir.
+- Risk: tarihsel yıllar birincil kaynakla doğrulanmadı (belgede ayrı).
+
+## POL-09 · Dilekçeler
+
+- `Petitions.cs`: liman ve iç mahallede ekmek ve iş dilekçesi; tekrar yok, kendiliğinden kapanma, söz/ret/yanıtsız etkileri İzmir zümre görüşüne gider.
+- Ortak dosya bağlantıları: `SimState.Petitions` ve `Create`, `EstateSystem` hedefi, `GovernanceSystem` adımı, `CommandHandler` `petition`.
+- Arayüz ihtiyacı: açık dilekçe listesi ve iki düğme (söz, reddet).
+
+## POL-10 · İttifak
+
+- `EstateAlliance.cs`, `CityCompact.Alliance`: tek istişarelik ittifak, ortaklardan biri 35 altına düşünce dağılır. Güç bir kez sayılır.
+- Arayüz ihtiyacı: istişare panelinde destekleyen/karşı çıkan zümre seçimi.
+
+## POL-11 · Temsilci vaadi
+
+- `Stewardship.cs`: olağan/iddialı vaat, başarıda ucuz yenileme, başarısızlıkta 52 hafta yasak; tek değerlendirme.
+- `CommandHandler` `appoint_steward` artık `Choice` ile vaadi alır (boş = eski davranış).
+
+## POL-12 · Merkezle pazarlık
+
+- `ProvincialCouncil`: `Counters`, `Counter`, `Deliberate`, `EffectiveShare`. Komut `city_counter`. Tahakkuk eden haftalar değişmez.
+- Ekonomi notu: merkez geliri kabul süresince %25 ile tahsil edilir; regional bot karşı teklif vermediği için koşular değişmedi.
+
+## POL-13 · Kayırma
+
+- `Favoritism.cs`: ayrıcalık defteri, şikâyet, şeffaf inceleme / örtbas, yıllık teftişte tek seferlik ifşa.
+- Bağlantılar: `SimState.Favors`, `RuleSystem` bulgu anı, `LocalEstates.Patronize`, `Stewardship.Appoint`, `CommandHandler` `favor_review`.
+- Risk: bot politikaları temsilciyi aynı zümreye tekrar atarsa teftiş riski artar; regional koşuda etkisi görülmedi.
+
+## POL-14 · Göç
+
+- `LocalEstates.Migrate`: `CityNetwork.Moves` kayıtlarından geçici zümre tepkisi; küçük hareket sessiz, tek okuma, yavaş sönüm.
+- Regional: 2 numaralı koşunun azli 1675 → 1677 (destek farkı göç yönünü etkiliyor). ECO kolu göç kuralını değiştirirse bu tepki kendiliğinden uyar.
+
+## POL-15 · Venedik
+
+- `VeniceSenate.cs`: patrizi, mercanti, arsenale. Venedik hattına giden tahılı izler; 8 hafta açıkta tahıl ruhsatı ister.
+- `Diplomacy.cs`: `grain_license` türü, İzmir'in kendi teklifi (`Pitch`, komut `diplomacy` + `offer:<tür>`), karşı tarafın zümre puanı (`VeniceSenate.Weigh`, `AmsterdamCouncil.Weigh`), ruhsat resmi, Girit Savaşı'nda ihlalsiz askı.
+- Aynı teklifi Amsterdam reddeder, Venedik kabul eder; Venedik'in yanıtı nüfuza ve tahıl açığına bağlı. Frenk gümrüğü %3 korunur (testler `VeniceTests`, 7).
+- Ortak dosya bağlantıları: `TradeSystem.Dispatch` memnu meta koşuluna `!s.Diplomacy.Licensed(...)`; `SimState.Venice` ve `Create` kurulumu; `GovernanceSystem` içinde `s.Venice.Step`; `EstateSystem` içinde `s.Diplomacy.Opinion`; `CommandHandler` `offer:` seçimi. INT onayı gerekir.
+- Ekonomi notu: ruhsat İstanbul iaşesiyle aynı buğdaya talip olur. ECO tarafı tahıl dengesi kurarsa ruhsatlı ihracat oraya bağlanmalı.
+
+## POL-16 · Elçiler
+
+- `Diplomacy.cs`: `Envoys`, `TravelWeeks` (Venedik 4, Amsterdam 8), yoldaki durumlar (`travelling`, `accepting`, `pitched`, `answering`), varışta yeniden denetim ve `lost`. `Pitch` artık antlaşma kaydını döndürür.
+- Karşı taraf elçi vardığında karar verir; yanıt penceresi varıştan açılır; geç ulaşan kabul bir kez uygulanır; yoldayken kayıt/yükleme aynı sonuca varır (testler `EnvoyTests`, 6).
+- Ortak dosya: `SimState.Create` içinde `Diplomacy.Envoys = true`. Eski kayıt anlık haberle kalır.
+- UI notu (yalnız kayıt): yoldaki teklifler `Diplomacy.Pending(partner)` ile gösterilebilir; arayüze dokunulmadı.
+
+## POL-17 · Çatışan anlaşmalar
+
+- `Diplomacy.cs`: `Privilege`, `Holder`, `Conflict` (mevcut yükümlülük + ihlal maliyeti metni), `Renegotiate`/`Buyout`, `Withdraw`; yeni `venice_berth` antlaşması (+%15 hat, 150 akçe/çeyrek kira). `VeniceSenate` doyurulmuş ve dost iken iskele önceliği ister.
+- Komut: `diplomacy` + `renegotiate`. Vazgeçme mevcut `reject` ile.
+- Testler `TreatyConflictTests` (6): çatışma metni, vazgeç, yeniden müzakere (yaptırımsız), süresi dolanın engellememesi, farklı ayrıcalıkların bir arada olması, elçi varışında kayıp.
+- Risk: `venice_berth` çarpanı `route:venice` üzerinde; POL-07 yaptırımıyla çarpımsal birleşir (tasarım gereği).
+
+## POL-18 · Karşı tarafın kararları
+
+- `Counterparts.cs`, `EventChains.cs`, `PoliticalLayer.cs`: `PartnerView` (yalnız karşı tarafın gördükleri), saf `Decide` (teklif / bekle / reddet), `Consider` (kayıt, askıya alma, teklif). Amsterdam ve Venedik teklifleri artık buradan geçer.
+- `Diplomacy.cs`: `Decisions` (son 60), `RefusingUntil`, `Treaty.Initiator`; askıdaki taraf İzmir elçisini reddeder.
+- Sıklık: 104 haftada en çok 2 teklif, aralarında en az 26 hafta.
+- Testler `CounterpartTests` (5).
+- UI notu (yalnız kayıt): `Decisions` kaydı "karşı tarafın gerekçesi" paneline uygundur; arayüze dokunulmadı.
+
+## POL-19 · Olay zincirleri
+
+- `EventChains.cs`: "Konsoloslar İzmir'e taşınıyor" (1619–1624) ve "Viyana seferi ve Kutsal İttifak" (1683–1686). Her biri iki seçim ve gecikmeli sonuç; kaynaklar belgede.
+- Komut `event_chain`; 8 hafta yanıt süresi, sonra varsayılan. Alternatif kipte kayma bir kez çekilir ve saklanır; zincir bir kez başlar.
+- Bağlantılar: `SimState.Chains` (+ `Create` içinde etkin), `GovernanceSystem` adımı, `EstateSystem` görüş terimi, `Diplomacy.Adjust`.
+- Bölgesel koşu değişti (bot varsayılanları alıyor): 1 numara hazine 31662 → 9083 (geçiyor), 3 numara itibar 56 → 75. Ayrıntı belgede.
+- Ortak dosya notu: zincirler `data/events` katalogunu kullanmıyor; veri katalogu sahibi isterse INT aşamasında JSON'a taşınabilir. Kutsal İttifak yıllarında Venedik hattı veride açık; ECO/veri sahibi isterse kapanış eklenebilir.
+
+## POL-20 · Yüzyıllık denge raporu
+
+- `PoliticalLayer.cs` (katmanı kapatır), `src/Sim.Cli/PoliticsReport.cs` (açık/kapalı beş başlangıç ve kayıttan devam), `Program.cs` içinde `politics` alt komutu (ortak dosya, tek satır). `Diplomacy.Refusals` tam oyun sayacı.
+- Sonuç: açık kipte 5/5, kapalıda 4/5 (2 numara 1676 azil). Açıkken ortalama destek 55, kapalıda 63. Kriz 0. Antlaşmaların hepsi Venedik'ten; Amsterdam güveni düşük kaldığı için 347 kez reddediyor. 1650 kaydından devam kesintisiz koşuyla aynı.
+- Sorunlar ve açık ihtiyaçlar rapordaki listede; özetle: Amsterdam bot oyununda ölü, kriz eşiğine ulaşılmıyor, ruhsat/kira gelirleri cömert, tohumlar arası çeşitlilik düşük.
+- Testler `PoliticsReportTests` (3).
+
+## Denge ayarı (POL-20 sonrası)
+
+- Kriz eşiği 27, ruhsat kotası haftada 4 (`Diplomacy.LicenseQuota`), taahhüt 26, kira 100, düşük teslimat güveni artık "bekle". Ayrıntı ve tablo `DENGE_RAPORU.md` sonunda.
+- `PoliticsReport` içinde `active` test botu (krizleri ve zincirleri yanıtlar, ruhsat elçisi gönderir).
+- Ortak dosya: `TradeSystem` memnu meta satırı kota mantığıyla değişti.
+- 450/450 test. Sıradaki: rakip liman Sakız (kullanıcı onaylı, başlanmadı). Arayüz ayrı thread'de.
+
+## Liste sonu
+
+POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına bağlı: rapordaki denge ayarları, ECO-18/19 bağlantıları ve INT onayları.
+
+## Değişen yollar (POL-02–20)
+
+- Siyaset: `src/Sim/Politics/LocalEstates.cs`, `LocalCrisis.cs`, `GovernanceForm.cs`, `AmsterdamCouncil.cs`, `Diplomacy.cs`, `Institutions.cs`, `Petitions.cs`, `EstateAlliance.cs`, `CityCompact.cs`, `Stewardship.cs`, `Favoritism.cs`, `VeniceSenate.cs`, `Counterparts.cs`, `RuleSystem.cs`, `EstateSystem.cs`, `ProvincialCouncil.cs`, `src/Sim.Tests/LocalEstateTests.cs`, `GovernanceFormTests.cs`, `AmsterdamCouncilTests.cs`, `DiplomacyTests.cs`, `SanctionTests.cs`, `InstitutionTests.cs`, `PetitionTests.cs`, `EstateAllianceTests.cs`, `StewardPledgeTests.cs`, `CounterOfferTests.cs`, `FavoritismTests.cs`, `MigrationMoodTests.cs`, `VeniceTests.cs`, `EnvoyTests.cs`, `TreatyConflictTests.cs`, `CounterpartTests.cs`, `EventChainTests.cs`, `PoliticsReportTests.cs`, `docs/politics/`.
+- Ortak / ekonomi dosyaları, entegrasyonda onay gerekir:
+  - `src/Sim/Core/CommandHandler.cs`: `city_patron`, `city_crisis`, `city_governance`, `diplomacy`, `city_institution`, `petition`, `estate_alliance`, `city_counter`, `favor_review` case'leri.
+  - `src/Sim/Economy/CityEconomy.cs`: `Estates` alanı, `Step` içinde `Estates?.Step`, `SettleTaxes` siyasi terimi, `EnsureCities` atama.
+  - `src/Sim.Cli/Program.cs`: `politics` alt komutu; `src/Sim.Cli/PoliticsReport.cs` yeni (POL-20).
+  - `src/Sim/Trade/TradeSystem.cs`: memnu meta koşulunda `Diplomacy.Licensed` (POL-15).
+  - `src/Sim/Core/SimState.cs`: `Venice` alanı ve `Create` kurulumu (POL-15).
+  - `src/Sim.Tests/CouncilEconomyTests.cs`: `ChangingTheShareCannotRepricePreviousWeeks` son satırı.
+
+## Doğrulama
+
+- `dotnet test src/Sim.Tests -c Release -m:1` → 450/450 (POL-20).
+- `balance --scenario full --years 100 --seed 1 --seeds 5 --policy regional` → 4/5; POL-14 sonrası 2 numara 1677'de azil, ayrıntı GOC.md. POL-15–18 sonrası bütün CSV dosyaları POL-14 ile aynı. POL-19 zincir varsayılanları sonuçları değiştirdi (OLAY_ZINCIRLERI.md).
+
+## Açık riskler
+
+- Ekonomi dalı (4662ddd) ile 7d9aeef birleşik denemesi 393/393 ve regional 5/5 verdi; POL-03 sonrası tekrar denenmeli.
+- Godot arayüzü zümreleri, himayeyi ve kriz seçeneklerini göstermiyor. `LocalCrisis.Options` arayüz için hazır.
+- Ağırlıklar kodda; `data/` altına taşınırsa parmak izi ve `SaveGame` geçişi gerekir.
+
+## POL-21 · Vali Gündemi çekirdeği
+
+- Yeni: `src/Sim/Politics/FocusTree.cs`, `src/Sim.Tests/FocusTreeTests.cs`, `docs/politics/VALI_GUNDEMI.md`.
+- Ortak dosya dokunuşları (INT bilgisine): `SimState.Focus` özelliği ve `Create` içinde `FocusTree.Create(CityId)`; `CommandHandler` `focus` komutu; `GovernanceSystem.Step` içinde `Focus.Step`; `EstateSystem` görüş terimi; `PoliticalLayer.Disable` ağacı kapatır.
+- Kayıt: eski kayıtta `focus` yok, ağaç kapalı. Etkiler `focus:<id>:<n>` kimlikli kalıcı modifier olarak kayıtta durur; tamamlanan liste ikinci uygulamayı engeller.
+- Ağaç şimdilik kodda; INT-05 veri doğrulaması gelince `data/focus/<şehir>.json` dosyasına taşınabilir.
+- Test: `dotnet test src/Sim.Tests -c Release -m:1` 458/458. Bölgesel 5 tohum POL-20 ile aynı.
+- INT-17 için sözleşme: başka şehir seçilince `FocusTree.Create(cityId)` ağaç bulamazsa kapalı kalır; şehir ağacı POL-23'te eklenecek. Arayüz için `Blocker(s, focus)` gerekçe metni verir.
+
+
+## POL-22 · Vali'nin mirası
+
+- Yeni: `src/Sim/Politics/Legacy.cs`, `src/Sim.Tests/LegacyTests.cs`. `FocusTree.Ending` kayıtta durur.
+- Ortak dosya dokunuşu: `GovernanceSystem.Dismiss/FinishPeriod` puanı `Legacy.Apply` ile çarpar. Ağaç kapalıysa veya odak yoksa puan aynı; bölgesel 5 tohum POL-20 ile aynı.
+- `politics` raporuna `focus_liman/iase/lonca` kipleri ve `focuses,ending,score` sütunları eklendi (6 kip × 5 tohum, ~5 dk).
+- Sonuç: kol puan ortalamaları 30 940 / 33 055 / 33 015 (%7 fark). Denge için İaşe hasat çarpanı un/arpa üretimine, Levant ticareti ×1.07'ye, Zanaatkârlar ticaret bedeli kaldırılıp üretim ×1.06'ya çekildi.
+- ECO açık soru: genel hasat artışı bölgesel politikada hazineyi eritiyor (ayrıntı belgede).
+- Test: 464/464. Kayıttan devam aynı.
+
+## POL-23 · Şehir ve dönem odakları
+
+- `FocusTree.cs`: Bursa (İpek), Selanik (Çuha), İstanbul (Payitaht) kolları; ortak İaşe ve Lonca; 7 dönem odağı (`ToYear`, `Shifts`). `Legacy.cs` yeni kol sonlarını tanır, dönem odaklarını saymaz.
+- INT-17 sözleşmesi: `SimState.Create` yeni şehir kimliğiyle `FocusTree.Create("bursa_1600" | "selanik_1600" | "istanbul_1600")` çağırınca ağaç hazır. Hat çarpanları (`route:persia`, `route:istanbul`) o şehrin hat kimlikleri farklıysa etkisiz kalır; şehir verisi gelince eşleştirilmeli.
+- Kayıt: alternatif kipte dönem kaymaları bir kez çekilir ve saklanır; tarihsel kipte rastgele çekim yok (bölgesel 5 tohum aynı).
+- Denge: kol puanları 32 054 / 28 047 / 31 931 (%12.5). Tohum 4'te Liman ve İaşe 1693'te azil; hazine erimesi ECO sorusu olarak açık.
+- Test: 469/469 (sonraki küçük denge ayarından sonra odak testleri 23/23).
+
+## POL-24 · Odakların diplomatik duruşu
+
+- `FocusTree.Stance/StanceLabel`, `Focus.Stance` alanı; `Diplomacy.Standing(s, partner)` nüfuz + duruş. `Counterparts.View`, `Diplomacy.CanOffer`, Venedik `Weigh` ve `VeniceSenate` bunu okur. Kayıtlı `Influence` değişmez.
+- Amsterdam'ın teslim güveni (`Amsterdam.Trust`) ekonomi ölçüsü olarak bırakıldı; duruş yalnız nüfuza eklenir.
+- Test: 472/472. Bölgesel 5 tohum aynı. Politics: odaksız satırlar aynı; kol puanları 32 054 / 29 333 / 31 922 (%9).
+
+## POL-25 · Ajanlar
+
+- Yeni: `src/Sim/Politics/Agents.cs`, `src/Sim.Tests/AgentTests.cs`, `docs/politics/AJANLAR.md`.
+- Ortak dosya dokunuşları: `SimState.Agents` (Create'te siyaset açıksa etkin), `CommandHandler` `agent` komutu, `GovernanceSystem.Step` içinde `Agents.Step`, `EstateSystem` görüş terimi, `Diplomacy.Standing` duruş terimi, `PoliticalLayer.Disable`.
+- ECO sözleşme ihtiyacı: fiyat artıran simsar için tek yoldan okunan bir fiyat çarpanı (`price:<mal>` ya da hat fiyatı). Gelene kadar simsar kapasite çarpanı kullanır.
+- Test: 477/477. Bölgesel 5 tohum aynı (bot ajan tutmuyor).
+
+## POL-26 · Rakip liman Sakız
+
+- Yeni: `src/Sim/Politics/RivalPort.cs`, `src/Sim.Tests/RivalPortTests.cs`, `docs/politics/SAKIZ.md`; İzmir ağacına `rakip_sakiz` odağı (sonlara sayılmaz).
+- Ortak dosya dokunuşları: `SimState.Sakiz` (Create'te yalnız İzmir'de etkin), `GovernanceSystem.Step` içinde `Sakiz.Weekly`, `PoliticalLayer.Disable`.
+- Denge: `Legacy.FadedReputation` 40 → 30; Sakız'da narh etkisi +2. Kol puanları 33 439 / 30 770 / 32 424 (%8.7).
+- Test: 482/482. Bölgesel 5 tohum aynı; politics odaksız satırlar aynı, devam kontrolü aynı.
+- POL-21–26 tamam. Açık bağımlılıklar: INT-17 başlangıç şehri seçimi; ECO fiyat çarpanı (simsar); ECO hasat artışının hazineyi eritmesi; bölgesel politikada 1630 sonrası hazine erimesi (azilleri birkaç tohumda şansa bırakıyor). Arayüz: `FocusTree.Blocker`, `Agents.Blocker`, `StanceLabel`, `Sakiz.Label` metin döndürür.
+
+## POL-27 · Hazinedeki sapma
+
+- Tohum 4 açık/kapalı yan yana: ilk ayrışma hafta 21 (Venedik tahıl ruhsatı gümrüğü). Asıl fark: ilk dokuma tezgâhı açıkta 1666, kapalıda 1683; tek tezgâh haftada ~24 bin hasılat, bez 300 → 525, lonca resmi ~100 kat. 1660–1690 vergi farkı +787 bin.
+- **ECO için kanıt:** tezgâh hasılatı ve bez fiyat sıçraması, yatırım eşiğinin duyarlılığı. Ayrıntı `docs/politics/HAZINE_SAPMA.md`. Siyaset kodu değişmedi.
+- Test: `SeedFourFirstDivergesWhenTheVeniceLicenceArrives`.
+
+## POL-28 · Strateji botları
+
+- `PoliticsReport.Agenda` stratejiye göre ajan tutar (`AgentsFor`); rapora `agent_wages, agents_caught, sakiz_pull`; `Resume` yardımcı yöntemi düz ve `focus_liman` için 1650 devamını doğrular (ikisi de aynı).
+- Sonuç: Liman 33 113, İaşe 25 812 (2 azil), Lonca 33 398. Ajan ücreti 104–140 bin/yüzyıl.
+- Test 484/484.
+
+## POL-29 · Görev başında taahhüt
+
+- Yeni `Pledge.cs`, `pledge` komutu, `SimState.Pledge` (Create'te etkin), `GovernanceSystem` adımı, `EstateSystem` terimi, `PoliticalLayer`.
+- Test: `PledgeTests` 5/5. Söz verilmezse etki yok (bölgesel bot söz vermiyor).
+
+## POL-30 · Mahallelerin ortak talebi
+
+- `Petitions.cs`: iki mahalle aynı sıkıntıda tek ortak dilekçe ("both"), açık mahalle dilekçesi cezasız birleşir, sonuç ×1.5, kapanışta iki mahalle sessiz.
+- Bölgesel: tohum 5 küçük fark (hazine 159 574 → 159 481), diğerleri aynı. `PetitionTests` 8/8.
+
+## POL-31 · Lonca arabuluculuğu
+
+- Yeni `GuildMediation.cs`; `LocalEstates.Dispute`; hedefe tek terim; `guild_mediation` komutu.
+- Bölgesel değişti (bot anlaşmazlığı yanıtlamıyor): t1 hazine 9 083 → 45 485, t2 azil 1677 → 1678, t4 717 933 → 1 445 820 (POL-27 dokuma duyarlılığı); 4/5 geçer korunur. Tam takım 498/498.
+
+
+## POL-32 · Temsilci değişimi
+
+- `Stewardship.cs`: başarısız dönemde tut/değiştir kararı (8 hafta, varsayılan değiştir), `Trust` terimi `EstateSystem` hedefinde, `steward_decision` komutu (`CommandHandler`), `SimState.Create` içinde `Decisions=true`. Ayrıntı `docs/politics/TEMSILCI.md`.
+- Test: `StewardDecisionTests` 5/5; eski temsilci testleri `Decisions=false` ile aynı. Kayıt sürekliliği doğrulandı.
+- Arayüz: karar bekleyen temsilci `Steward.Failed`, son tarih `DecisionUntil`.
+
+## POL-33 · Elçi vekâleti
+
+- `Diplomacy.cs`: `Treaty.Leg` ve `Treaty.Credentials` gidişte sabit; `Travel(s, partner)` tercümanla −1 hafta (yalnız yeni görev); `Standing(s, partner, credentials)`. `Agents.cs` tercüman metni.
+- Test: `EnvoyCredentialTests` 5/5 (yolda tutma, yolda çıkarma, yeni görev farkı, süresi dolan teklif, kayıt). Eski elçi testleri aynı.
+- Politics raporundaki liman stratejisi tercüman tutar; sonuçları POL-38'de yeniden ölçülecek.
+
+## POL-34 · Diplomatik itibarın onarımı
+
+- Yeni `DiplomaticRepair.cs` (`Repair`, `Diplomacy.Repairs`, `RepairOffers` yeni oyunda açık); bozulmada `Offer`, haftalık `Weekly` (Diplomacy.Step içinde), `diplomacy` komutunda `repair`; `PoliticalLayer` kapatır.
+- Test: `DiplomaticRepairTests` 4/4 (süreli teklif, taraf bağımsızlığı, yeniden yüklemede tek taksit, eski kayıt). Bölgesel 5 tohum aynı.
+- Arayüz: `DiplomaticRepair.Open(s, partner)` ve `Blocker` metin döndürür.
+
+## POL-35 · Sakız ile geçici mutabakat
+
+- `RivalPort.cs`: `Rivalry` (eski `Factor`), `Effective(week)` pakt bandı, `Pact`/`PactBlocker`, süre bitiminde bildirim ve 52 hafta bekleme; tek `Apply` değiştiricisi. `sakiz_pact` komutu.
+- Test: `SakizPactTests` 4/4, `RivalPortTests` aynı. Tam takım 516/516.
+
+## POL-36 · Mali krizde siyasi tepki
+
+- Yeni `FiscalReactions.cs` (`FiscalEvent` salt okunur kayıt, `SimState.Fiscal`, yeni oyunda açık); `EstateSystem` hedefine tek terim; `GovernanceSystem` süresi biteni siler; `PoliticalLayer` kapatır. Ayrıntı `docs/politics/MALI_KRIZ_TEPKI.md`.
+- Test: `FiscalReactionTests` 5/5 (gecikme, kefil kaybı, mükerrer engeli, yeniden yükleme, salt okunur / eski kayıt). Henüz olay üreten yok, koşular değişmez.
+- **INT için defter bağlantısı:** gerçek borç defteri (ECO) her gecikmede ve kefil çekilmesinde bir kez `s.Fiscal.React(s, new FiscalEvent(...))` çağırmalı. `DebtId` borç başına kalıcı olmalı (kayıtta değişmemeli). Mevcut `TermCredit` için uyarlama noktaları: `TermCredit.Pay` içinde `Overdue` true olduğu an (`late`, `WeeksLate = s.Week - DueWeek`) ve `CreditHistory.Default` içinde `GuarantorClaim > 0` (`guarantor_lost`). Bu bağlantı ortak dosya değil ama ekonomi defterine dokunduğu için INT sorumlusu yapmalı; tepki çift sayılmasın diye `TermCredit.Pressure` ile birlikte değerlendirilmeli.
+
+## POL-37 · Kurumlara yerel itiraz
+
+- Yeni `InstitutionObjection.cs`; `Institution` kaydına `Loser`, `Adopt` itirazı açar, `Open` tek açılış noktası; `LocalEstates.Objections` (yeni oyunda açık) ve `Objection`, hedefe tek terim, haftalık `Review`; `institution_objection` komutu. `EstateName` internal oldu.
+- Test: `InstitutionObjectionTests` 4/4 (kaybeden ve açılış öncesi etkisizlik, müzakere/erteleme süre ve destek farkı, dayatma, kayıt). `InstitutionTests` itirazsız kurgu ile aynı. Bölgesel 5 tohum aynı (bot kurum kurmuyor).
+
+## POL-38 · Yeni katmanların dengesi
+
+- `PoliticsReport.Decide(s, branch, skip)`: söz, temsilci (itibar < 80), temsilci kararı, arabuluculuk, kurum ve itiraz, onarım, Sakız paktı; rapora 8 yeni sütun. `Stewardship.KeptTerm`: tutulan temsilciye tek şans.
+- Sonuç ve bulgular `docs/politics/DENGE_POL38.md`. Krizler belirgin düştü; arabuluculuk çok sık (öneri: bekleme 104 hafta, karar bekliyor); kalan aziller hazine erimesine bağlı (ECO).
+- Test: `LegacyTests.EachStrategyAnswersTheNewDecisionsItsOwnWay`, `StewardDecisionTests.AKeptRepresentativeGetsOnlyOneSecondChance`. Tam takım 527/527. Devam kontrolleri aynı.
+- POL-27–38 tamam. Açık: INT-17, ECO fiyat çarpanı, ECO hazine erimesi/dokuma hasılatı, INT mali defter bağlantısı (POL-36).
+- Kullanıcı kararı: arabuluculuk bekleme süresi 52 → 104 hafta (`GuildMediation.Cooldown`). Bölgesel 4/5 geçer; t1 hazine 8 927, t4 717 963. Tam takım 527/527.
+
+## POL-40 · Mali tepki sözleşmesi
+
+- `FiscalReactions.cs`: `FiscalEvent.Collected` (varsayılan 0), yeni aşamalar `partial` ve `written_off`, `Closed` kümesi. Kısmi tahsilat −2/−4, kesin kayıp −8 (52 hafta) ve önceki tepkileri değiştirir.
+- Test: `FiscalStageTests` 4/4; POL-36 testleri aynı. Örnek girişler `docs/politics/MALI_KRIZ_TEPKI.md`.
+- **INT:** `TermCredit` ve ekonomi dosyaları bilinçli olarak değiştirilmedi; bağlantı noktaları POL-36 notunda.
+
+## POL-41 · Liman rekabeti ve kıtlık
+
+- `RivalPort.Apply`: yaptırımlı hatta Sakız kesintisi atlanır (çifte yaptırım yok). Yalnız siyaset karar yolu değişti.
+- Test: `PortRivalryShortageTests` 3/3 (yaptırım + güçlü Sakız, pakt + tahıl ruhsatı aynı hafta, yaptırım kalkınca dönüş).
+
+## POL-42 · Vali devrinde bekleyen kararlar
+
+- Yeni `TermEnd.cs`, `Petitions.HandOver`; `GovernanceSystem.Dismiss/FinishPeriod` devri miras öncesi bir kez çağırır. Ayrıntı `docs/politics/GOREV_DEVRI.md`.
+- Test: `TermEndTests` 3/3 (azil, 1700 + serbest oyun + azil tek miras, yeniden yükleme).
+
+## POL-43 · Yerel temsil ve göç
+
+- Yalnız doğrulama: `LocalRepresentationTests` 3/3 (kazanan/kaybeden şehir tutarlılığı, göçsüz tarafsızlık, yüklemede tek etki). Kod ve nüfus hesabı değişmedi; tutarsızlık bulunmadı.
+- Not (Trade/INT): `CityNetwork.Moves` son 8 kaydı tutar; çeyrekte bir göç olduğu için kayıp yok, ama göç sıklığı artarsa sınır gözden geçirilmeli.
+
+## POL-39 · Arabuluculuk sıklığı
+
+- 104 hafta korundu. 52/104 beş tohum karşılaştırması `docs/politics/ARABULUCULUK_SIKLIGI.md`: arabuluculuk −%30–40, kriz aktif modlarda arttı (lonca 1 → 7), toplam azil 10 → 7. Kod değişmedi.
+
+## POL-45 · Venedik teslim zamanı
+
+- `VeniceSenate`: `ArrivalFeed` (kapalı), `Expect(week, amount)` salt okunur giriş, `Arrivals` kuyruğu; açıkken senato `LastReceived`'ı o hafta gerçekten varan tahıldan okur. Piyasa kodu değişmedi; varsayılan davranış aynı.
+- Test: `VeniceArrivalTests` 2/2 (sevkiyat değil teslim haftası, yolda yük kayıt sonrası bir kez iner).
+- **INT-18 için:** ticaret tarafı Venedik'e tahıl gönderirken `s.Venice.Expect(varış_haftası, miktar)` çağırmalı ve bağlantı kurulunca `s.Venice.ArrivalFeed = true` (yeni oyunlarda `SimState.Create`). Varış haftası, gemi süresiyle (`Diplomacy.TravelWeeks("venice")` = 4, ya da ekonominin gerçek yol süresi) hesaplanmalı.
+
+## POL-46 · Zümre ve meslek hareketi
+
+- Yeni `WorkforceReactions.cs` (`WorkforceEvent`, `SimState.Labour`, yeni oyunda açık), `EstateSystem` hedefine tek terim, `GovernanceSystem` süre sonu, `PoliticalLayer` kapatır. Ayrıntı ve INT bağlantısı `docs/politics/ISGUCU_TEPKISI.md`.
+- Test: `WorkforceReactionTests` 4/4 (mezuniyet ≠ göç, nüfus iki kez artmaz, küçük hareket/eski kayıt, yeniden yükleme). Ekonomi dalındaki `WorkforceTransitions` birleştirilmedi.
+
+## POL-47 · Borç sonrası güven
+
+- `FiscalReactions.cs`: `settled` aşaması, `FiscalEvent.GuarantorPaid` ve `Loss`; kesin kayıpta yalnız kimsenin ödemediği tutar sayılır (yarısından az → −4). Kapanış tek seferlik.
+- Test: `DebtTrustTests` 3/3; POL-36/40 testleri aynı.
+
+## POL-44 · Siyasi regresyon raporu
+
+- `docs/politics/REGRESYON_POL44.md`: POL-40–47 koşuları değiştirmedi (girdiler beslenmedikçe); INT için 7 maddelik dosya/test listesi. Ekonomi birleştirilmedi.
+
+## POL-48 · Siyasi karar yükü
+
+- `PoliticsReport.Decades` ve `politics-decades.csv` (karar, tekrar, seyrek/yoğun). Bulgu `docs/politics/KARAR_YUKU.md`: 1645–1669 seyrek (7–11 karar/on yıl, Girit Savaşı), yoğun dönem yok. Test `LegacyTests.DecadeLoadCountsOnlyPoliticalDecisionsAndRepeats`. Tam takım 550/550.
+
+## Girit Savaşı olayları (kullanıcı onayı 15 Aralık, panoda satırı yok)
+
+- Yeni `WarYears.cs` (`SimState.War`, yeni oyunda İzmir için açık), `war_event` komutu, `EstateSystem` hedefine tek terim, `GovernanceSystem` adımı, `PoliticalLayer` kapatır, `TermEnd` devreder. Bot (`Decide`) stratejiye göre yanıtlar; `war_event` karar yükü sayımına eklendi.
+- Test: `WarYearsTests` 7/7, tam takım 557/557. Ölçüm ve tarih/varsayım ayrımı `docs/politics/GIRIT_SAVASI.md`: 1645–1669 karar yükü 7–13 → 14–22 / on yıl; bölgesel 4/5 korunur; pasif oyuncuda bir azil.
+
+## Vali karakteri ve din (2026-12-15, panoda satırı yok)
+
+- Ne: oyun başında vali oluşturma. Köken, 3 puanlık özellik, en çok 1 kusur, oyunda kazanılan sıfatlar, din. Din ülke kabulüne (Osmanlı: devlet/zimmî/müstemin/sapkın) ve şehrin nüfus payına bağlı. Mühtedi vali doğduğu cemaatin cizyesini ×1.10 toplar.
+- Dosyalar: `src/Sim/Politics/Governor.cs`, `src/Sim/Politics/Religion.cs`, testler `GovernorTests.cs`, `ReligionTests.cs`. Belge: [KARAKTER.md](../politics/KARAKTER.md), Codex ve arayüz için komut ve katalog tabloları içerir.
+- Ortak dosyalara tek satırlık bağlantılar: `SimState.Governor`, `CommandHandler` `governor` komutu, `TaxSystem` cizye çarpanı, `EstateSystem` görüş terimi, `Diplomacy.Standing`.
+- Testler: tam paket 569/569. Bölgesel koşu değişmedi (4/5, t1 5,887, t4 695,145). Siyaset raporu: devam kontrolleri aynı. Azil: on 1/5, active 1/5, liman 1/5, iaşe 3/5, lonca 3/5; iaşe ve lonca azilleri 1689–1699 arası, hazine sıfıra yakın (ECO hazine erimesi).
+- Sıradaki: arayüzde karakter ekranı bu kataloğa bağlanmalı (INT/UI). Başka ülke tablosu (ör. Venedik) eklenirse `Religion.Countries` genişletilir.
+
+## Vali yaşı, ölüm ve halef (2026-12-21, panoda satırı yok, kullanıcı seçti)
+
+- Ne: valiye yaş ve yıllık ölüm ihtimali. Ölünce 4 haftalık halef penceresi: `governor heir ogul|atama`, sonra aynı oluşturma komutları; süre dolarsa İstanbul rastgele atar. Kurallar: [KARAKTER.md](../politics/KARAKTER.md).
+- Dosyalar: `src/Sim/Politics/Governor.cs`, `src/Sim.Cli/PoliticsReport.cs` (bot halef seçer), test `SuccessionTests.cs`.
+- Testler: tam paket 574/574. Siyaset raporu: devam kontrolleri aynı. Azil: on 1/5, active 1/5, off 1/5, liman 2/5, iaşe 2/5, lonca 3/5; hepsi 1676 sonrası, hazine erimesi döneminde.
+- Pano: POL-48 satırı Dalda olarak düzeltildi.
+- Arayüz/INT: `Succession == "pending"` iken halef ekranı açılmalı; hanedan listesi `Governor.Line`.
+
+## Özelliğe bağlı olay seçenekleri (2026-12-21, panoda satırı yok)
+
+- Ne: Girit Savaşı olaylarına valinin köken ve özelliğine bağlı 7 seçenek. Tablo: [KARAKTER.md](../politics/KARAKTER.md).
+- Dosyalar: `src/Sim/Politics/WarYears.cs` (`Requires`, `Open`, `Options`), `src/Sim.Cli/PoliticsReport.cs`, test `TraitOptionTests.cs`.
+- Testler: 579/579. Rapor: devam kontrolleri aynı; azil on 1/5, active 1/5, off 1/5, liman 2/5, iaşe 2/5, lonca 2/5.
+- Sıradaki öneri: aynı `Requires` kalıbı dilekçe, kâhya ve lonca arabuluculuğu kararlarına; gayrimüslim cemaat olayları.
+
+## Durum özeti (2026-12-21 akşam)
+
+- Pano: POL-01..48 hepsi Dalda. Panoda olmayan, kullanıcının istediği eklemeler de dalda: Girit Savaşı olayları (815f71b), vali karakteri ve din (4617f93), yaş/ölüm/halef (f3d647b), Girit olaylarında özelliğe bağlı seçenekler (c3ab6bc). Son tam test 579/579.
+- Codex için tek kaynak: [KARAKTER.md](../politics/KARAKTER.md) (komutlar, kataloglar, din kuralları, halef, özel seçenekler).
+- Ekonomi kolunu da Claude devraldı (kullanıcı kararı). ECO-26, 34, 35 `feature/economy` dalında; ayrıntı `docs/handoff/economy.md`.
+- Arayüz `feature/ui` dalında (f9200b6): giriş, vali oluşturma, yükleme, ayarlar, ana HUD, olay kartı, 2D harita. Vali oluşturma ekranı simülasyona bağlı değil.
+- Önerilen birleştirme sırası: 1) `feature/politics` + `feature/economy` (hamaliye ve `FiscalRecords` iki tarafa dokunuyor; INT-19 ile `FiscalRecords` → `s.Fiscal.React`), 2) birleşik testler ve politika raporunda azillerin yeniden ölçümü, 3) `feature/ui` en son; vali ekranı `governor` komutlarına ve `Governor.Catalogue`/`Religion.Choices`/`Blocker` metinlerine bağlanır.
+- Ortak dosya dokunuşları (INT dikkat): `SimState`, `CommandHandler`, `TaxSystem` (cizye çarpanı burada, ekonomi tarafında `Execute`→`Run` ve defter ölçümleri), `EstateSystem`, `Diplomacy.Standing`.
+- Sıradaki siyaset önerileri: `Requires` kalıbını dilekçe, kâhya ve lonca kararlarına yaymak; gayrimüslim cemaat olayları.
+
+## POL-49 Halef ve bekleyen işler (2026-12-22)
+
+- `TermEnd.Succession(s, officeOpenUntil)`: vali ölünce söz (`Pledge`) ödülsüz ve cezasız `handed_over` olur. Dilekçe, kâhya ve savaş kararları şehrindir, açık kalır. Savaş kararının süresi makam boşken dolmaz (en az halef süresi + 4 hafta). Şehir borcu (`Debt`, `Credit`) değişmez. Azil `TermEnd.Close` ile bir kez kapanır.
+- Test: `SuccessionHandoverTests` 3/3 (ölüm, boş makamda savaş kararı, kayıt dönüşü ve sonradan azil).
+
+## POL-50 Girit dönemi ölçümü (2026-12-22)
+
+- `PoliticsReport.Decades` savaş kararlarını, özel seçenekleri ve dönem dışı tetiklemeyi sayar. Sonuç [KARAR_YUKU.md](../politics/KARAR_YUKU.md): savaş on yıllarında 14–29 karar, dönem dışı 0, özel seçenekler dal botlarında kullanılıyor.
+
+## POL-51 Vali yetkileri (2026-12-22)
+
+- `GovernorAuthorityTests`: köken, din, özellik ve kusur birleşimlerinin her aşamasında bütün işlem × kimlik çiftlerini dener; reddedilen komut bütün durumu (JSON) değiştirmez ve `Blocker` metniyle aynı hatayı verir. Kod değişmedi. Tam paket 584/584.
+
+## POL-52..56 Yabancı saraylar (2026-12-22)
+
+- `ForeignCourts`: Venedik, Amsterdam, İsfahan ve Surat aynı derinlikte (3 zümre, 2 çatışmalı karar, yerel hedef, yönetici değişimi, İzmir'le pazarlık). Komutlar: `court_lobby <saray> <seçenek>`, `surat_concession accept|reject`. Tablo ve kurallar: [YABANCI_SARAYLAR.md](../politics/YABANCI_SARAYLAR.md).
+- Testler `ForeignCourtTests` 13/13; tam paket 597/597. Regional 5/5.
+- INT/UI: sarayların bekleyen kararı `s.Courts.Courts[i].Pending`, sonuçlar `Outcomes`, Surat teklifi `Concession`. Arayüzde dış ilişkiler panelinde gösterilmeli.
+
+## POL-57 İskele krizi ve POL-58 merkeze şikâyet (2026-12-22)
+
+- `PrivilegeCrisis`: tarafsız / misilleme / uzlaşma karşılaştırması; `Petitions.Escalations`: ortak dilekçe kötü biterse İstanbul'a şikâyet, uzlaşma veya sıkıntı geçince cezasız kapanır, yanıtsızsa tek kınama. Ayrıntı: [ISKELE_KRIZI.md](../politics/ISKELE_KRIZI.md).
+- Testler: PrivilegeCrisisTests 3/3, PetitionCentreTests 4/4; tam paket 604/604.
+
+## Şehir derinliği, 1. adım (2026-12-22)
+
+- `CityProfiles`: Venedik, Amsterdam, İsfahan, Surat için zümre önerisi, üç dallı gündem ağacı ve miras sonları, şehre özgü savaş yılları (`WarYears.City`) ve rakip liman (`RivalPort.City`). İzmir ve eski kayıtlar değişmedi. Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).
+- Testler: CityDepthTests 27/27; tam paket 630/630.
+- Sırada: olay zincirleri ve dilekçeler şehre göre. INT ihtiyaçları belgede.
+
+## Şehir derinliği, 2. adım (2026-12-22)
+
+- Her şehre iki olay zinciri (`CityProfiles.Chains`, `EventChains.Catalogue`) ve dilekçe zümreleri (`Petitions.Estate(city, kind)`). İzmir zincirleri değişmedi.
+- Testler: CityDepthTests 39/39; tam paket 642/642.
+- Kalan siyasi fark: yabancı saray kararlarının yabancı şehirden görünümü ve bölge sistemleri (INT). Ayrıntı: [SEHIR_DERINLIGI.md](../politics/SEHIR_DERINLIGI.md).

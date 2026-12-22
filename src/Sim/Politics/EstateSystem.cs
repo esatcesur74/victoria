@@ -13,8 +13,14 @@ public sealed class EstateSystem : ISimSystem
             estate.Power += s.Relief.Influence(s.Week, id);
             foreach (var share in s.Compact.Shares) estate.Power += share.Influence(s.Week, id);
             var target = 60 + estate.EventOpinion + s.Charter.Opinion(s.Week, id);
-            target += s.Steward.Opinion(id);
+            target += s.Steward.Opinion(id) + s.Steward.Trust(s.Week, id) + s.Fiscal.Opinion(s.Week, id) + s.Labour.Opinion(s.Week, id) + s.War.Opinion(s.Week, id) + s.Governor.Opinion(s, id);
+            target += s.Petitions.Opinion(s.Week, id);
+            target += s.Diplomacy.Opinion(s.Week, id);
+            target += s.Chains.Opinion(s.Week, id);
             target += s.Compact.Opinion(id);
+            target += s.Focus.Opinion(id);
+            target += s.Agents.Opinion(s.Week, id);
+            target += s.Pledge.Opinion(s.Week, id);
             if (s.Credit is { } credit)
             {
                 estate.Power += credit.Influence(id);

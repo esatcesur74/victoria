@@ -59,7 +59,7 @@ public class CashBookTests
     public void CommandsAreBookedByType()
     {
         var s = SimulationTests.City();
-        s.CashBook.Measure(s, "x", () => { });
+        s.CashBook.Current(s);
         var before = CashBook.Cash(s);
         CommandHandler.Execute(s, new("pause"));
         Assert.Equal(before, CashBook.Cash(s));

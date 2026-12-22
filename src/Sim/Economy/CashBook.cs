@@ -27,14 +27,16 @@ public sealed class CashBook
     public int PeakYear { get; set; } = -1;
     public int FirstArrearsWeek { get; set; } = -1;
     [JsonIgnore] private readonly Stack<double> inner = new();
+    [JsonIgnore] private double rootBefore;
 
     public static double Cash(SimState s) => s.Treasury + s.TreasuryRemainder;
 
-    public Year Current(SimState s)
+    public Year Current(SimState s) => Current(s, Cash(s));
+
+    private Year Current(SimState s, double open)
     {
         if (Years.Count == 0 || Years[^1].Number != s.Year)
         {
-            var open = Cash(s);
             Years.Add(new() { Number = s.Year, Opening = open, Closing = open });
             if (Years.Count > Keep) Years.RemoveAt(0);
         }
@@ -43,17 +45,23 @@ public sealed class CashBook
 
     public void Measure(SimState s, string category, Action act)
     {
-        var year = Current(s);
+        // INT-01: a step that moves no cash (e.g. a refused command) leaves the book untouched;
+        // a new year still opens at the cash held before the step.
         var before = Cash(s);
+        if (inner.Count == 0) rootBefore = before;
         inner.Push(0);
         try { act(); }
         finally
         {
             var child = inner.Pop();
             var delta = Cash(s) - before;
-            if (delta - child != 0) year.Flows[category] = year.Flows.GetValueOrDefault(category) + delta - child;
+            if (delta != 0 || child != 0)
+            {
+                var year = Current(s, rootBefore);
+                if (delta - child != 0) year.Flows[category] = year.Flows.GetValueOrDefault(category) + delta - child;
+                year.Closing = Cash(s);
+            }
             if (inner.Count > 0) inner.Push(inner.Pop() + delta);
-            year.Closing = Cash(s);
         }
     }
 

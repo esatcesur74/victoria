@@ -24,7 +24,7 @@ public sealed class TaxSystem : ISimSystem
                 foreach (var p in s.Pops.Where(p => s.Defs.Millets[p.Millet].PaysCizye && !s.Defs.Professions[p.Profession].TaxExempt))
                 {
                     // TODO(spec): age/sex cohorts are not supplied; 25% adult males is provisional.
-                    var tax = (long)((long)(p.Size * .25) * s.Policies.CizyePerAdultMale * RuleSystem.Settings(s,"cizye").Compliance);
+                    var tax = (long)((long)(p.Size * .25) * s.Policies.CizyePerAdultMale * RuleSystem.Settings(s,"cizye").Compliance * s.Governor.CizyeFactor(s, p.Millet));
                     p.Tax += tax;
                     s.TaxIncome["cizye"] = s.TaxIncome.GetValueOrDefault("cizye") + tax;
                 }

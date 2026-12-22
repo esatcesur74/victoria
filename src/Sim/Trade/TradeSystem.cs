@@ -145,7 +145,13 @@ public sealed class TradeSystem : ISimSystem
             {
                 if(s.Policies.ExportBans.Contains(id)||(r.ExportGoods.Length>0&&!r.ExportGoods.Contains(id)))continue;
                 if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet))
-                {restricted=true;qty*=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;}
+                {
+                    // A licence (POL-15) makes a weekly quota legal; it does not open the whole hold.
+                    // Where contraband would move more than the quota, the licence changes nothing.
+                    var share=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;
+                    if(s.Diplomacy.Licensed(s,r.Id,id)&&Math.Min(qty,Politics.Diplomacy.LicenseQuota)>=qty*share)qty=Math.Min(qty,Politics.Diplomacy.LicenseQuota);
+                    else{restricted=true;qty*=share;}
+                }
                 qty=Math.Min(qty,Math.Min(s.Charter.Exportable(s,id),budget/(s.Defs.Goods[id].BasePrice*1.75)));
                 mandatory=Math.Min(mandatory,qty);
             }

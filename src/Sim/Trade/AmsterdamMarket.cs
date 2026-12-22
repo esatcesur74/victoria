@@ -22,8 +22,9 @@ public sealed class AmsterdamMarket
     public double Shortfall { get; set; }
     public int Trust { get; set; } = 50;
     public double ReceivedThisWeek { get; set; }
-
+    // Set by Amsterdam's council (POL-05); 1 for older saves and when politics is off.
     public double PolicyFactor { get; set; } = 1;
+    public double LastReceived { get; set; }
     public double Delivered { get; set; }
     public double Consumed { get; set; }
     public double UnfilledNeed { get; set; }
@@ -61,6 +62,7 @@ public sealed class AmsterdamMarket
             if (ReceivedThisWeek >= WeeklyNeed) Trust = Math.Min(100, Trust + 1);
             else if (Shortfall > 0) Trust = Math.Max(0, Trust - 1);
         }
+        LastReceived = ReceivedThisWeek;
         ReceivedThisWeek = 0;
     }
 }

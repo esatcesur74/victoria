@@ -105,6 +105,29 @@ public sealed class SimState
     public Trade.ClothOrder Cloth { get; set; } = new();
     public Trade.LagoonMarket Lagoon { get; set; } = new();
     public Trade.AmsterdamMarket Amsterdam { get; set; } = new();
+    // Empty for older saves, which keep the fixed Amsterdam bid.
+    public Politics.AmsterdamCouncil Dutch { get; set; } = new();
+    public Politics.Diplomacy Diplomacy { get; set; } = new();
+    // Empty for older saves: Venice makes no requests there.
+    public Politics.VeniceSenate Venice { get; set; } = new();
+    // Disabled for older saves.
+    public Politics.EventChains Chains { get; set; } = new();
+    // Disabled for older saves and for cities without a tree.
+    public Politics.FocusTree Focus { get; set; } = new();
+    // Disabled for older saves.
+    public Politics.Agents Agents { get; set; } = new();
+    // Disabled for older saves and outside Izmir.
+    public Politics.RivalPort Sakiz { get; set; } = new();
+    // Disabled for older saves.
+    public Politics.Pledge Pledge { get; set; } = new();
+    public Politics.FiscalReactions Fiscal { get; set; } = new();
+    public Politics.WorkforceReactions Labour { get; set; } = new();
+    public Politics.WarYears War { get; set; } = new();
+    public Politics.Governor Governor { get; set; } = new();
+    public Politics.ForeignCourts Courts { get; set; } = new();
+    public Politics.PrivilegeCrisis Crisis { get; set; } = new();
+    public Politics.Petitions Petitions { get; set; } = new();
+    public Politics.Favoritism Favors { get; set; } = new();
     public int NextRelocationWeek { get; set; }
     public Politics.DistrictRelief Relief { get; set; } = new();
     public BreadReport PortBread { get; set; } = new();
@@ -143,6 +166,10 @@ public sealed class SimState
         if (s.CityId == "izmir_1600")
             foreach (var pop in s.Pops) pop.EnsureResidence();
         Economy.CityEconomy.EnsureCities(s);
+        if (s.Features.Politics && s.Features.Trade) { s.Dutch = Politics.AmsterdamCouncil.Create(); s.Venice = Politics.VeniceSenate.Create(); s.Diplomacy.Envoys = true; s.Diplomacy.RepairOffers = true; }
+        s.Petitions.Enabled = s.Features.Politics && Politics.Petitions.Covers(s.CityId);
+        s.Chains.Enabled = s.Features.Politics && (s.CityId == "izmir_1600" || Politics.CityProfiles.Chains.ContainsKey(s.CityId));
+        if (s.Features.Politics) { s.Focus = Politics.FocusTree.Create(s.CityId); s.Agents.Enabled = true; s.Sakiz = Politics.RivalPort.Create(s.CityId); s.Pledge.Enabled = true; s.Steward.Decisions = true; s.Fiscal.Enabled = true; s.Labour.Enabled = true; s.War = Politics.WarYears.Create(s.CityId); s.Governor.Enabled = true; s.Courts = Politics.ForeignCourts.Create(); s.Crisis.Enabled = true; s.Petitions.Escalate = true; }
         Politics.GovernanceSystem.Checkpoint(s);
         return s;
     }
