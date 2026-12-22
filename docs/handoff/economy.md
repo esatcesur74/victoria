@@ -271,3 +271,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/IsfahanSilk.cs src/Sim.Tests/IsfahanSilkTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~IsfahanSilkTests" geçti. 10 top maliyeti normal 380, kuraklıkta 460, iki kesintide 520. Karma siparişte miktar sınırı doğrulandı.
 - Sırada ECO-40.
+
+## ECO-40 · Surat dokuma avansını gecikme ve iptalde uzlaştır
+
+- src/Sim/Economy/SuratContract.cs src/Sim.Tests/SuratContractTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SuratContractTests" geçti. 5 testte avans tek sayıldı. İptalde iade, üretim gideri ve bekleme maliyeti ayrıldı.
+- Sırada ECO-41.
