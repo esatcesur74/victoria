@@ -111,3 +111,10 @@ Kullanıcı: "ekonomi ve politik dallar şimdilik bitti, entegrasyon adımların
 - Açık: yabancı hazineler hâlâ çok yüksek (ECO-43/QA-12). Yabancı şehirlerin 3B sahnesi ve portreleri yok.
 - Önerilen pano durumu: INT-03, 04, 05, 10, 11, 12, 16, 20, 21, 27, 28, 29, 30 Dalda (integration/claude).
 - Test: tam paket 817/817.
+
+## Ortak dala birleşim (2026-12-22)
+- Kullanıcı onayıyla `integration/claude` `balance/fixes-v1`'e hızlı ileri sarmayla gönderildi (geçmiş yeniden yazılmadı). İçinde: feature/economy 4cf2688, feature/politics 980cfec, feature/ui cfb4aa6 ve bütün INT işleri.
+- Ortak sürümde tam paket 822/822.
+- Pano: INT-01 ve INT-03..31 Bitti. INT-32..37 açık; ECO-44..55 ve POL-59..70 önkoşulları bekleniyor.
+- Birleştirilmeyenler: feature/city-graphics ve feature/graphics (aynı şehir sahnesi dosyalarında çakışma bekleniyor).
+- Sırada: ECO-44 ve POL-59 dalları bu ortak dal ucundan devam etmeli; yeni dallar `balance/fixes-v1`'den güncellenmeli.
