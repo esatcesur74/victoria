@@ -5,6 +5,7 @@ namespace Sim.Trade;
 
 public sealed record PrivateBank(string City, string Founder, int Rate, DepositBank Book)
 {
+    public bool UsesLocalCharter { get; set; }
     public int? LoanDue { get; set; }
     public long FeeDue { get; set; }
     public int LastCollectionWeek { get; set; } = -1;
@@ -66,6 +67,15 @@ public sealed partial class CityNetwork
 {
     public Dictionary<string, PrivateBank> PrivateBanks { get; set; } = [];
 
+#if LOCAL_INSTITUTIONS
+    public void Charter(SimState s, string city, string founder, int rate, long capital)
+    {
+        Charter(s, city, founder, rate, capital, RegionalCredit.Offers(s, city, 1));
+        PrivateBanks[founder].UsesLocalCharter = true;
+    }
+#endif
+
+    // Explicit offers are for scenarios without the local institution model.
     public void Charter(SimState s, string city, string founder, int rate, long capital,
         IEnumerable<RegionalCredit> localOffers)
     {
@@ -86,7 +96,16 @@ public sealed partial class CityNetwork
             !PrivateBanks.TryGetValue(founder, out var bank) || bank.LoanDue != null ||
             bank.Book.Advances != 0 || bank.Book.Waiting != 0 || bank.Book.Saver == borrower)
             throw new InvalidOperationException();
-        var quote = RegionalCredit.Compare(principal, false, true, false).Single();
+        RegionalCredit quote;
+        if (bank.UsesLocalCharter)
+        {
+#if LOCAL_INSTITUTIONS
+            quote = RegionalCredit.Offers(s, bank.City, principal).Single(q => q.Source == "merchant");
+#else
+            throw new InvalidOperationException("Yerel finans yetkisi doğrulanamadı.");
+#endif
+        }
+        else quote = RegionalCredit.Compare(principal, false, true, false).Single();
         if (principal > quote.Limit) throw new InvalidOperationException();
         int due = checked(s.Week + 26);
         bank.Book.Advance(s.Owners.Single(o => o.Id == borrower), principal);

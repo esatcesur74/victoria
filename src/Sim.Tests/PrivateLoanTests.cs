@@ -7,6 +7,28 @@ namespace Sim.Tests;
 
 public class PrivateLoanTests
 {
+#if LOCAL_INSTITUTIONS
+    [Fact]
+    public void CharterAndLoanCeilingFollowTheOriginCity()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["bursa"];
+        city.Treasury = 10000;
+        city.Estates!.Objections = false;
+        Assert.Throws<InvalidOperationException>(() => s.Network.Charter(s, "bursa", "merchant", 4, 2000));
+        s.Week = (1695 - s.StartYear) * 52;
+        CommandHandler.Execute(s, new("city_institution", "bursa", Choice: "malikane"));
+        Assert.Throws<InvalidOperationException>(() => s.Network.Charter(s, "istanbul", "merchant", 4, 2000));
+        s.Network.Charter(s, "bursa", "merchant", 4, 2000);
+        s = s.Copy();
+        s.Cities["bursa"].Estates!.Crisis = new();
+        Assert.Throws<InvalidOperationException>(() => s.Network.FinanceTrade(s, "merchant", "armenian", 1001));
+        Assert.Equal(2000, s.Network.PrivateBanks["merchant"].Book.Reserve);
+        s.Network.FinanceTrade(s, "merchant", "armenian", 1000);
+        Assert.Equal(60, s.Network.PrivateBanks["merchant"].FeeDue);
+    }
+#endif
+
     private static SimState Open(out string borrower)
     {
         var s = SimulationTests.City();

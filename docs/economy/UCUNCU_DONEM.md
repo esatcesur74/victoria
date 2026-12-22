@@ -32,3 +32,11 @@ ECO-48 miras hesabı mevduatı, borcu, özel banka özkaynağını, şirket pay�
 - Ekonomi dalı 3fe9ddb üzerinde Release 511/511. cd88d60 ile eklenen RegionalCycleTests ve BusinessCycleTests birlikte Release 3/3.
 - 520 hafta boyunca iki bölgesel koşu karşılaştırıldı. İkinci koşuda 14 ara kayıt kullanıldı. İlk nadas döneminde 13 haftalık sipariş düşüşü uygulandı. Haftalık nakit, kira borcu, banka rezervi, tüketim, üretim, ciro, verimlilik, kalite ve döngü eşleşti.
 - integration/claude 6f95ab6 ve feature/economy cd88d60 geçici birleşim ağacı 587572e338e4f285d80063577ad525005f991bac. Seçili 53/53, ardından dotnet test src/Sim.Tests -c Release --no-build ile 949/949, atlanan 0. Bu doğrulama ortak dala kod göndermedi.
+
+## Özel banka bağlantısı · ECO-57
+
+- Yerel kurumların bulunduğu oyun sürümünde beş parametreli CityNetwork.Charter(s, city, founder, rate, capital) kullan. Bu yöntem şehrin kendi RegionalCredit.Offers sonucunu denetler. Elle teklif verilen eski çağrı, kurum modelini içermeyen senaryolara ayrıldı. Mevcut kayıtlarda UsesLocalCharter varsayılan olarak kapalı.
+- FinanceTrade tek ticari kredi açar. Bir bankanın aynı anda tek borçlusu ve tek toplu tasarruf hesabı olabilir. Kurucu ve o hesabın sahibi yeni kredi kullanamaz. Yeni yerel kredinin üst sınırı kriz anında yeniden hesaplanır. Eski sözleşmenin anaparası ve ücreti korunur.
+- Vade 26 hafta. Mevcut tüccar tarifesinin yüzde 6 ücreti bir kez belirlenir. Bunlar denge varsayımlarıdır. Vade gelince kefalet dışı nakitten önce anapara, sonra ücret tahsil edilir. Kalan kısım için haftada bir kez yeniden denenir. Tahsilat çekim kuyruğuna öncelik verir. Ödeme geciktiğinde yeni mevduat kabul edilmez.
+- Mevduat puanı son 13 vadesi gelen faiz ödemesinin gerçekleşme oranını, güveni ve nakit riskini içerir. Ödenmeyen getiri mevduat bakiyesine eklenmez. Kurucunun alacağı ile borçlunun yükümlülüğü mirasta aynı ücret tutarını içerir.
+- Senaryo bağlantıları için PrivateLoanTests ve PrivateBankTests örneklerine bak. Yerel kurum testi LOCAL_INSTITUTIONS ile çalışır. Oyuncu komutu ve arayüz ayrı entegrasyon işidir.

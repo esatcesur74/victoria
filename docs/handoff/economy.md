@@ -487,3 +487,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~HouseSuccessionTests" geçti. Son 13 ödeme oranı mevduat seçimini etkiler. Geciken ticari kredi kapanana kadar yeni mevduat kabul edilmez.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-57 · Özel banka ruhsatı ve kredi sınırını yerel kurumlara bağla
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateLoanTests.cs docs/economy/UCUNCU_DONEM.md
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~PrivateLoanTests|FullyQualifiedName~HouseSuccessionTests|FullyQualifiedName~RegionalCycleTests" geçti. Yerel ruhsat ve kriz limiti, 26 haftalık kredi ve gerçekleşen getiri. Ortak 77805da ile geçici birleşimde Release 954/954. Oyuncu komutu entegrasyonda.
+- Ortak sürümde yeniden doğrula.
