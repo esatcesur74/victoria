@@ -593,3 +593,13 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Kartın yanıtsız kalması para oynatmaz. Tarihsel çerçeve: balyosun muhbirleri, iki tarafa çalışan tercümanlar, İzmir konsoloslarının muhabirleri. Sayılar oyun varsayımı.
 - Testler: CounterIntelTests (3).
 - Sırada POL-78.
+
+## POL-78 Siyasi sürgün ve sığınma (2026-12-22)
+- `src/Sim/Politics/Asylum.cs`, komut `asylum` (accept / extradite / refuse; iade talebinde handover / keep), kartlar `asylum:<grup>` ve `asylum-return:<grup>`.
+- Gruplar kendi yıllarında, her 26 haftada %15 ihtimalle gelir; her grup oyunda en çok bir kez gelir: Moriskolar 1609–14 (60 usta), Portekizli conversolar 1600–40 (25 tüccar), Venedik sürgünleri (15 tüccar, Venedik), Huguenotlar 1685–1700 (40 usta, Fransa/marseille).
+- Kabul: kişiler tek bir nüfus grubuna (usta → esnaf_ustasi, diğerleri kalfa_cirak) bir kez eklenir ve kayda yazılır. Uzmanlığa göre lonca, tüccar ya da din zümresi +2 (104 hafta), ustalar `Skilled` sayacına eklenir. Kaçtıkları devletin duruşu −5. İade: duruş +5, itibar −1. Geri çevirme ya da yanıtsız kalma: değişiklik yok.
+- Ortak devletli gruplarda 26 hafta sonra %30 ihtimalle iade talebi gelir. Teslim tam olarak eklenen kişileri bir kez çıkarır: duruş +5, itibar −2. Koruma: duruş −5 ve talep yinelenmez. Yanıtsız talep korunmuş sayılır.
+- Gruplar ve tarihler tarihsel olaylara dayanır. Gelecekleri şehir, kişi sayıları ve etkiler oyun varsayımıdır.
+- INT notu: `Asylum.Skilled` usta göçü (ECO-54) ve INT-38 için okunabilir; nüfus doğrudan `Pops` üzerinde değişir.
+- Testler: AsylumTests (4).
+- Sırada POL-79.

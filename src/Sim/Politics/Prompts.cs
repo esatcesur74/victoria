@@ -42,6 +42,22 @@ public static class Prompts
                 [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
                  One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
         }
+        if (s.Asylum.Asking(s))
+        {
+            var ay = s.Asylum; var gr = Asylum.Get(ay.Pending);
+            var who = gr.Partner != "" ? $", {gr.Origin} duruşu −{Asylum.Standing}" : "";
+            list.Add(new($"asylum:{gr.Id}", "Sığınma talebi", $"{gr.Name} ({gr.People} kişi) şehre sığınmak istiyor.", ay.AnswerBy,
+                [One($"Kabul et (+{gr.People} kişi{who})", new("asylum", Choice: "accept"), ay.Blocker(s, "accept")),
+                 One($"İade et (itibar −{Asylum.ReturnReputation}" + (gr.Partner != "" ? $", {gr.Origin} duruşu +{Asylum.Standing})" : ")"), new("asylum", Choice: "extradite"), ay.Blocker(s, "extradite")),
+                 One("Geri çevir", new("asylum", Choice: "refuse"), ay.Blocker(s, "refuse"))]));
+        }
+        if (s.Asylum.Demand(s) is { } back)
+        {
+            var ay = s.Asylum; var gr = Asylum.Get(back.Group);
+            list.Add(new($"asylum-return:{gr.Id}", "İade talebi", $"{gr.Origin}, sığınan {back.Added} kişiyi geri istiyor.", back.DemandBy,
+                [One($"Teslim et (−{back.Added} kişi, duruş +{Asylum.Standing}, itibar −{Asylum.HandOverReputation})", new("asylum", Choice: "handover"), ay.Blocker(s, "handover")),
+                 One($"Koru (duruş −{Asylum.Standing})", new("asylum", Choice: "keep"), ay.Blocker(s, "keep"))]));
+        }
         if (s.Intel.Pending(s))
         {
             var ci = s.Intel; var lk = ci.Active!;
