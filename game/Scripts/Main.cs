@@ -48,6 +48,7 @@ public partial class Main : Control
             if (faces != null) { await UI.People.Paint(this, faces["--portraits=".Length..]); GetTree().Quit(); }
             else if (film != null) { StartFrontEnd(); MotionTour(film["--motion-tour=".Length..]); }
             else if (OS.GetCmdlineUserArgs().Contains("--sound-tour")) { StartFrontEnd(); SoundTour(); }
+            else if (Trial) { StartFrontEnd(); PlayTour(OS.GetCmdlineUserArgs().First(a => a.StartsWith("--play-tour="))["--play-tour=".Length..]); }
             else if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
             else if (!AutomatedRun) StartFrontEnd();
         }
@@ -294,7 +295,7 @@ public partial class Main : Control
             return;
         }
         UpdateToast(delta);
-        bool running = front == null && promptCard == null && GetWindow().HasFocus() && !state.Paused && !state.GameOver
+        bool running = front == null && promptCard == null && Attended && !state.Paused && !state.GameOver
             && state.PendingEvent is null;
         FollowPage(delta);
         if (weekClock.Step(delta, speed, running) && runner.Advance(state)) { AutosaveIfDue(); Refresh(true); }
