@@ -38,19 +38,25 @@ public static class Prompts
         if (works.Enabled && works.QuayPending(s))
             list.Add(new("works-quay", "Who gets the quay?", "The new quay has room for one privileged fleet. This cannot be undone.", works.Began + Economy.CityWorks.QuayCloses,
                 [.. Economy.CityWorks.Paths.Select(p => One($"{p.Title}. {p.Text}", new("quay", Choice: p.Id), works.QuayBlocker(s, p.Id)))]));
+        if (works.PathPending(s))
+            list.Add(new("works-path", "What kind of city is Izmir?", "The city can feed itself. Now it needs a trade to live by. This cannot be undone.", s.Week + 52,
+                [.. Economy.CityWorks.CityPaths.Select(p => One($"{p.Title} ({p.Text})", new("city_path", Choice: p.Id), null))]));
+        if (works.YearPending(s))
+            list.Add(new($"works-year:{works.YearAsked}", $"The account of {s.StartYear + (works.YearAsked - 1) / 52}", works.YearReport(s), works.YearAsked + Economy.CityWorks.YearWeeks,
+                [.. works.YearOffers(s).Select(p => One($"{p.Title} ({p.Text})", new("year_plan", Choice: p.Id), works.YearBlocker(s, p.Id)))]));
         if (works.Enabled && works.PendingClaim(s) is { } claim)
         {
             var (title, text, yes, no) = claim.Funder switch
             {
                 "merchants" => ("The merchants present their bill", "They paid for the city's works. Now they want their food works freed from the guild levy.",
-                    "Grant it. They never pay this levy again", "Refuse. They stop paying for works for two years and hold a grudge for three"),
+                    "Grant it (they never pay this levy again. Cannot be undone)", "Refuse (they pay for no works for two years and hold a grudge for three)"),
                 "vakif" => ("The vakıf asks for a promise", "It fed the city from its own chest. Now it wants the price of bread fixed for good.",
-                    "Promise it. The bread ceiling can never be lifted", "Refuse. It stops paying for works for two years and the ulema hold a grudge for three"),
+                    "Promise it (the bread ceiling can never be lifted. Cannot be undone)", "Refuse (it pays for no works for two years and the ulema hold a grudge for three)"),
                 _ => ("The guilds protest", "The city's own works take their trade. They want a third of the profit.",
-                    "Share it. A third of the profit is theirs for good", "Refuse. The guilds hold a grudge for three years")
+                    "Share it (a third of the profit is theirs for good. Cannot be undone)", "Refuse (the guilds hold a grudge for three years)")
             };
             list.Add(new($"works-claim:{claim.Funder}:{claim.Opens}", title, text, claim.Deadline,
-                [One(yes + " (cannot be undone)", new("works_claim", claim.Funder, Choice: "concede"), null), One(no, new("works_claim", claim.Funder, Choice: "refuse"), null)]));
+                [One(yes, new("works_claim", claim.Funder, Choice: "concede"), null), One(no, new("works_claim", claim.Funder, Choice: "refuse"), null)]));
         }
 
         // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.

@@ -114,6 +114,7 @@ public sealed class WarehouseSystem : ISimSystem
     {
         if (!s.Features.Storage) return;
         s.Works.PlanGranary(s);
+        s.Works.PostMaterials(s);
         foreach (var w in s.Warehouses)
         {
             w.PostedSells.Clear(); w.PostedBuys.Clear();

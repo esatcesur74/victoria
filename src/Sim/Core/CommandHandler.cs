@@ -110,6 +110,10 @@ public static class CommandHandler
                 break;
             case "construction_start": s.Works.Begin(s); break;
             case "build": s.Works.Build(s, c.Target, c.Choice); break;
+            case "build_cancel": s.Works.Cancel(s, c.Target); break;
+            case "crews": s.Works.ChangeCrews(s, (int)c.Value); break;
+            case "city_path": s.Works.ChoosePath(s, c.Choice); break;
+            case "year_plan": s.Works.ChooseYear(s, c.Choice); break;
             case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
             case "quay": s.Works.ChooseQuay(s, c.Choice); break;
             case "venture":

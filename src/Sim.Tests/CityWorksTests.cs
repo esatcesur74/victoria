@@ -134,7 +134,16 @@ public class CityWorksTests
         CommandHandler.Execute(s, new("build", "water_mill", Choice: "city"));
         Refused(s, new("build", "water_mill", Choice: "city"));
         CommandHandler.Execute(s, new("build", "wheat_farm", Choice: "city"));
-        Assert.Contains("crews", s.Works.Blocker(s, "barley_farm", "city"));
+        // The third order waits in the queue; only a full queue refuses.
+        foreach (var def in new[] { "barley_farm", "bakery", "fishing_boat", "lumberyard" })
+        {
+            Assert.Null(s.Works.Blocker(s, def, "city"));
+            CommandHandler.Execute(s, new("build", def, Choice: "city"));
+        }
+        Assert.Contains("crews", s.Works.Blocker(s, "quarry", "city"));
+        s.Owners.First(o => o.Id == "merchant").Cash = s.Works.CostOf(CityWorks.Plan("quarry")!) + 10;
+        s.Works.Projects.RemoveAt(5);
+        Assert.Contains("grain", s.Works.Blocker(s, "quarry", "merchants"));
     }
 
     [Fact]
@@ -214,7 +223,7 @@ public class CityWorksTests
         Refused(vakif, new("price_cap", "bread"));
         Refused(vakif, new("works_claim", "vakif", Choice: "refuse"));
         Run(vakif, 3);
-        Assert.Equal(vakif.Defs.Goods["bread"].BasePrice, vakif.Policies.PriceCaps["bread"]);
+        Assert.Equal(vakif.Defs.Goods["bread"].BasePrice * CityWorks.CeilingFactor, vakif.Policies.PriceCaps["bread"]);
 
         var merchants = Claiming("merchants");
         CommandHandler.Execute(merchants, new("works_claim", "merchants", Choice: "concede"));
@@ -301,5 +310,177 @@ public class CityWorksTests
         Assert.Equal(JsonSerializer.Serialize(s.Works), JsonSerializer.Serialize(copy.Works));
         Assert.Equal(s.Treasury, copy.Treasury);
         Assert.Equal(s.Population, copy.Population);
+    }
+
+    [Fact]
+    public void AnOrderInTheQueueCanBeTakenBackWithItsMoney()
+    {
+        var s = Made();
+        s.Treasury = 100_000;
+        foreach (var def in new[] { "water_mill", "wheat_farm" }) CommandHandler.Execute(s, new("build", def, Choice: "city"));
+        var (before, buildings) = (s.Treasury, s.Buildings.Count);
+        CommandHandler.Execute(s, new("build", "quarry", Choice: "city"));
+        Assert.DoesNotContain(s.Works.Working, p => p.DefId == "quarry");
+        CommandHandler.Execute(s, new("build_cancel", "quarry"));
+        Assert.Equal(before, s.Treasury);
+        Assert.Equal(buildings, s.Buildings.Count);
+        Refused(s, new("build_cancel", "water_mill"));
+        Refused(s, new("build_cancel", "bakery"));
+    }
+
+    [Fact]
+    public void AnotherCrewStartsTheWaitingOrderAndCostsAWage()
+    {
+        var s = Made();
+        s.Treasury = 100_000;
+        foreach (var def in new[] { "water_mill", "wheat_farm", "bakery" }) CommandHandler.Execute(s, new("build", def, Choice: "city"));
+        Refused(s, new("crews", Value: -1));
+        Refused(s, new("crews", Value: 2));
+        var (before, need) = (s.Treasury, s.Works.WeeklyNeed(s));
+        CommandHandler.Execute(s, new("crews", Value: 1));
+        Assert.Equal(before - CityWorks.CrewHire, s.Treasury);
+        Assert.Equal(need + CityWorks.CrewWage, s.Works.WeeklyNeed(s), 6);
+        Assert.Contains(s.Works.Working, p => p.DefId == "bakery");
+    }
+
+    [Fact]
+    public void LocalTimberAndStoneMakeTheCrewsFaster()
+    {
+        var plan = CityWorks.Plan("water_mill")!;
+        var far = new CityWorks();
+        var near = new CityWorks { MaterialShare = 1 };
+        Assert.Equal(plan.Weeks, far.WeeksFor(plan, "city"));
+        Assert.Equal((int)Math.Ceiling(plan.Weeks / (1 + CityWorks.MaterialSpeed)), near.WeeksFor(plan, "city"));
+        var s = Made();
+        CommandHandler.Execute(s, new("build", "water_mill", Choice: "city"));
+        Run(s, 1);
+        Assert.True(s.Market["timber"].Buy >= CityWorks.TimberPerCrew);
+    }
+
+    [Fact]
+    public void AfterHalfAYearWithoutAnOrderTheMerchantsBuildOnTheirOwn()
+    {
+        var s = Made();
+        s.Owners.First(o => o.Id == "merchant").Cash = 100_000;
+        Run(s, 25);
+        Assert.Empty(s.Works.Projects);
+        Run(s, 26);
+        Assert.Contains(s.Works.Projects, p => p is { Private: true, Funder: "merchants" });
+    }
+
+    [Fact]
+    public void ANewFieldBringsRoomForItsHarvest()
+    {
+        var s = Made();
+        var before = s.Warehouses.First(w => w.OwnerId == "state").Capacity;
+        CommandHandler.Execute(s, new("build", "wheat_farm", Choice: "city"));
+        Run(s, 20);
+        Assert.True(s.Works.Projects[0].Done);
+        Assert.True(s.Warehouses.First(w => w.OwnerId == "state").Capacity > before);
+    }
+
+    [Fact]
+    public void WhatTheShipsDidNotCarryIsPaidFor()
+    {
+        var s = Made();
+        Run(s, 1);
+        var quota = new Dictionary<string, double> { ["wheat"] = 100 };
+        s.Provisioning.Clear();
+        var cost = s.Works.ProvisionCost(s, quota, 1);
+        Assert.True(cost > 0);
+        s.Treasury = cost - 1;
+        s.Works.MakeUpProvisions(s, quota, 1);
+        Assert.Empty(s.Provisioning);
+        s.Treasury = cost + 5;
+        s.Works.MakeUpProvisions(s, quota, 1);
+        Assert.InRange(s.Treasury, 4, 6);
+        Assert.Equal(100, s.Provisioning["wheat"]);
+    }
+
+    [Fact]
+    public void TheCityChoosesItsPathOnce()
+    {
+        var s = Made();
+        Refused(s, new("city_path", Choice: "granary"));
+        s.Works.ChaptersDone = 1;
+        var (mill, soap) = (s.Works.CostOf(CityWorks.Plan("water_mill")!), s.Works.CostOf(CityWorks.Plan("soapworks")!));
+        Assert.Contains(Prompts.All(s), p => p.Key == "works-path");
+        CommandHandler.Execute(s, new("city_path", Choice: "granary"));
+        Assert.True(s.Works.CostOf(CityWorks.Plan("water_mill")!) < mill);
+        Assert.True(s.Works.CostOf(CityWorks.Plan("soapworks")!) > soap);
+        Assert.True(s.Multiplier("harvest") > 1);
+        Refused(s, new("city_path", Choice: "harbour"));
+        Assert.DoesNotContain(Prompts.All(s), p => p.Key == "works-path");
+    }
+
+    [Fact]
+    public void EveryNewYearAsksForOnePlanAndTheYearEndsIt()
+    {
+        var s = Made();
+        Run(s, 52);
+        Assert.True(s.Works.YearPending(s));
+        s.Treasury = 100_000;
+        var offers = s.Works.YearOffers(s);
+        Assert.Equal(3, offers.Select(o => o.Id).Distinct().Count());
+        Refused(s, new("year_plan", Choice: CityWorks.YearPlans.First(p => !offers.Contains(p)).Id));
+        CommandHandler.Execute(s, new("year_plan", Choice: offers[0].Id));
+        Assert.Equal(100_000 - offers[0].Cost, s.Treasury);
+        Refused(s, new("year_plan", Choice: offers[1].Id));
+        Run(s, 52);
+        Assert.Equal("", s.Works.Year);
+        Assert.True(s.Works.YearPending(s));
+        Run(s, CityWorks.YearWeeks);
+        Assert.False(s.Works.YearPending(s));
+    }
+
+    [Fact]
+    public void IstanbulTakesAShareOfIdleGold()
+    {
+        var s = Made();
+        s.Treasury = CityWorks.IdleGold;
+        Assert.Equal(0, CityWorks.IdleLevy(s));
+        s.Treasury += 10_000;
+        Assert.Equal((long)(10_000 * CityWorks.IdleShare), CityWorks.IdleLevy(s));
+    }
+
+    [Fact]
+    public void ChaptersCloseInOrderWhenTheirGoalsAreMet()
+    {
+        var s = Made();
+        Assert.Null(s.Works.CurrentChapter(s));
+        s.Works.TasksDone = [.. CityWorks.Tasks.Select(t => t.Id)];
+        s.Works.ChaptersDone = 2;
+        Assert.Equal("harbour", s.Works.CurrentChapter(s)!.Id);
+        Run(s, 1);
+        Assert.Equal(2, s.Works.ChaptersDone);
+        s.TotalTradeVolume = 1_000_000;
+        s.Pops[0].Size += 10_000;
+        foreach (var e in s.Estates.Values) e.Satisfaction = 90;
+        s.Works.StepChapters(s);
+        Assert.Equal("century", s.Works.CurrentChapter(s)!.Id);
+    }
+
+    // A governor who follows the shortage list keeps his post far longer than one who does nothing.
+    [Fact]
+    public void WorkKeepsTheGovernorInOfficeAndIdlenessDoesNot()
+    {
+        var idle = Made(3);
+        Run(idle, 52 * 15);
+        Assert.True(idle.Dismissed);
+
+        var busy = Made(3);
+        for (var week = 0; week < 52 * 15 && !busy.GameOver; week++)
+        {
+            foreach (var p in Prompts.All(busy).Where(p => p.Key.StartsWith("works") || p.Key.StartsWith("petition")))
+                if (p.Options.FirstOrDefault(o => o.Blocker is null) is { } option) Prompts.Take(busy, option);
+            if (busy.Works.Active.Count() <= busy.Works.Crews)
+                foreach (var (def, funder) in busy.Works.Shortages(busy).SelectMany(x => CityWorks.Funders.Select(f => (x.DefId, f))).ToArray())
+                    if (busy.Works.Blocker(busy, def, funder) is null && (funder != "city" || busy.Works.SafeToSpend(busy) > busy.Works.CostOf(CityWorks.Plan(def)!)))
+                        CommandHandler.Execute(busy, new("build", def, Choice: funder));
+            Run(busy, 1);
+        }
+        Assert.False(busy.GameOver);
+        Assert.True(busy.Population > 1.5 * 2_100);
+        Assert.True(busy.Treasury < 400_000);
     }
 }
