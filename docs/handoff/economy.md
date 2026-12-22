@@ -391,3 +391,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/UrbanLease.cs src/Sim.Tests/UrbanLeaseTests.cs src/Sim/Trade/CityNetwork.cs docs/economy/UCUNCU_DONEM.md
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~UrbanLeaseTests" geçti. Kira haftalık ağ adımında tahsil edilir. Ödenmeyen bakiye devreder, kefalet korunur.
 - Sırada ECO-57.
+
+## ECO-57 · Özel bankalarda kuruluş ve mevduat rekabeti
+
+- src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests" geçti. ECO-44 defteri kullanılır. Yerel teklifleri senaryo sağlar. Faiz tercih puanıdır, otomatik ödeme yok.
+- Sırada ECO-58.
