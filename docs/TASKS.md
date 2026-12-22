@@ -90,7 +90,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-62 | Dalda | Lüks tüketim ve sınıflar | Temel ihtiyaçları koruyarak sınıfa göre lüks tüketimi hesapla. Stok ve bütçe sınırlarını doğrula. | 096f6f706406 | Dört geçim grubu stok ve harcanabilir nakitle sınırlı. INT-38 sınıf kaynağını bağlayacak. |
 | ECO-63 | Dalda | Ambargoda alternatif güzergâh | Kapalı bağlantıyı atlayan açık aktarmaları maliyet ve kapasiteyle karşılaştır. Yol yoksa sevkiyatı durdur. | 9a46f4fc4d48 | Mevcut aktarma komutu kullanılır. Kapasite, bütçe, yasaklar ve haftalık gecikme maliyeti korunur. |
 | ECO-64 | Dalda | Toprak yorgunluğu | Tek ürün, dönüşümlü ekim ve nadasın verim etkilerini dönemler boyunca karşılaştır. | ef0d8dac94aa | 13 haftalık plan yerel arzı etkiler. Nadas ithalatı kesmez. Yalnız tarımsal şehirlerde etkinleştir. |
-| ECO-65 | Sürüyor | Büyüme ve durgunluk | Üretim ve talep geçmişiyle konjonktür ölç. Daralma, toparlanma ve kayıt devamlılığını çok şehirde sına. | ef0d8dac94aa | Şehirlerde büyüme ve daralma geçmişi. |
+| ECO-65 | Dalda | Büyüme ve durgunluk | Üretim ve talep geçmişiyle konjonktür ölç. Daralma, toparlanma ve kayıt devamlılığını çok şehirde sına. | 8814307d4422 | Üretim ve talep birlikte yüzde 10 eşiğini aşınca vardiya en çok yüzde 5 değişir. Kayıt ortasında sayaçlar korunur. |
 
 ## Siyaset, yönetim ve diplomasi
 
