@@ -13,7 +13,7 @@ public partial class Main
     private bool resumeAfterSettings, played, loading;
 
     private static bool Touring => OS.GetCmdlineUserArgs().Any(a => a.Contains("-tour") || a.StartsWith("--city-bench"));
-    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
+    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour=") || a.StartsWith("--city-bench="));
 
     private void StartFrontEnd()
     {
@@ -126,6 +126,7 @@ public partial class Main
         System.IO.Directory.CreateDirectory(folder);
         async Task Shot(string name, int frames = 5)
         {
+            while (city?.Stands == false) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             for (var i = 0; i < frames; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(folder, name + ".png"));
@@ -180,10 +181,17 @@ public partial class Main
             ShowPrompt(VenturePrompt()!);
             await Shot("7-venture-venice");
             ClosePrompt();
-            Adopt(izmir);
+            Adopt(SimState.Create(DefsFor("isfahan_1600")));
+            await Shot("5-hud-isfahan", 30);
+            var sworn = SimState.Create(DefsFor("izmir_1600"));
+            CommandHandler.Execute(sworn, new("governor", "background", Choice: Sim.Politics.Governor.Backgrounds[0].Id));
+            CommandHandler.Execute(sworn, new("governor", "name", Choice: "Ahmed"));
+            CommandHandler.Execute(sworn, new("governor", "confirm"));
+            Adopt(sworn);
             ShowFamily(true);
             await Shot("7-family");
             ShowFamily(false);
+            Adopt(izmir);
             passage.Pose(.62f, 0, true);
             await Shot("8-passage-1-clouds");
             passage.Pose(.8f, .45f, true);
