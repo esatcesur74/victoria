@@ -259,3 +259,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/VeniceVoyage.cs src/Sim.Tests/VeniceVoyageTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~VeniceVoyageTests" geçti. 1000 akçede tam kayıp ortaklıkta finansöre, kredide işletmeciye 1060 yük getiriyor. 5 test.
 - Sırada ECO-38.
+
+## ECO-38 · Amsterdam takasında nakit gereksinimini ve masrafı ölç
+
+- src/Sim/Economy/AmsterdamClearing.cs src/Sim.Tests/AmsterdamClearingTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~AmsterdamClearingTests" geçti. 1000 borç ve 800 alacakta nakit gereği 1020 → 205, masraf 20 → 5. Açılış bilgisi çağırandan.
+- Sırada ECO-39.
