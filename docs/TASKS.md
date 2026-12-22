@@ -64,7 +64,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-38 | Dalda | Amsterdam finansı | ECO-27 sonrası kurum açılışı öncesi ve sonrası takas maliyetini ve likiditeyi ölç. | 89e846046969 | 1000 borç ve 800 alacakta nakit gereği 1020 → 205, masraf 20 → 5. Açılış bilgisi çağırandan. |
 | ECO-39 | Dalda | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | 4b832f974d03 | 10 top maliyeti normal 380, kuraklıkta 460, iki kesintide 520. Karma siparişte miktar sınırı doğrulandı. |
 | ECO-40 | Dalda | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | 7ec1084d2ecd | 5 testte avans tek sayıldı. İptalde iade, üretim gideri ve bekleme maliyeti ayrıldı. |
-| ECO-41 | Sürüyor | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | 9311be23efb8 | INT-02 ortak kimlikleriyle şehirler arası kredi yeniden doğrulanıyor. |
+| ECO-41 | Dalda | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | 53e54f47ee01 | INT-02 (9b6232c) kimlik dosyası aynı. Pazar ve takma ad reddi, kısmi ödeme, temerrüt, kur ve kayıt geçti. |
 | ECO-42 | Dalda | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | 9311be23efb8 | Bursa arzı dört hafta kesildi. 20 birim sevkiyat iki hafta sonra açığı kapattı. Çift teslim yok. |
 | ECO-43 | Sürüyor | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | 9311be23efb8 | Beş merkez için 520 haftalık ekonomik başlangıç karşılaştırması ve ortak şoklar hazırlanıyor. |
 
