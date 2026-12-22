@@ -62,7 +62,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-36 | Dalda | Hamaliye dengesi | ECO-33 ve 34 sonrası beş tohumda 0,5 ve 1 tarifelerinde hazine, iflas ve azli karşılaştır. | adbcc829d073 | Beş tohumda 0,5 ve 1 tarife karşılaştırması. Varsayılan korundu. |
 | ECO-37 | Dalda | Venedik finansı | ECO-27 sonrası deniz ortaklığı ve kredi maliyetlerini kayıp ve başarılı seferde karşılaştır. | ba926bd30efe | 1000 akçede tam kayıp ortaklıkta finansöre, kredide işletmeciye 1060 yük getiriyor. 5 test. |
 | ECO-38 | Dalda | Amsterdam finansı | ECO-27 sonrası kurum açılışı öncesi ve sonrası takas maliyetini ve likiditeyi ölç. | 89e846046969 | 1000 borç ve 800 alacakta nakit gereği 1020 → 205, masraf 20 → 5. Açılış bilgisi çağırandan. |
-| ECO-39 | Sürüyor | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | 89e846046969 | İsfahan için su ve kervan kesintisi altında ipek maliyeti ölçülüyor. |
+| ECO-39 | Dalda | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | 4b832f974d03 | 10 top maliyeti normal 380, kuraklıkta 460, iki kesintide 520. Karma siparişte miktar sınırı doğrulandı. |
 | ECO-40 | Açık | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | — | — |
 | ECO-41 | Açık | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | — | — |
 | ECO-42 | Açık | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | — | — |
