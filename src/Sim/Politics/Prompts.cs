@@ -35,6 +35,15 @@ public static class Prompts
 
         // POL-59: the governor's family — suitors for daughters, brides for sons, illness, upbringing, education.
         var h = s.Household;
+        if (s.Bribes.Pending is { } bribe)
+        {
+            var b = s.Bribes;
+            var who = Bribery.Name(s, bribe.Estate);
+            list.Add(new($"bribe:{bribe.Id}", "Gizli teklif", $"{who} {bribe.Amount} akçe teklif ediyor; karşılığında {Bribery.FavourText(bribe.Favour)} istiyorlar.", bribe.Deadline,
+                [One($"Kabul et (+{bribe.Amount} aile kesesi, hazine −{b.Cost(bribe)}, {who} +{Bribery.Favour}; ortaya çıkabilir)", new("bribe", Choice: "accept"), b.Blocker(s, "accept")),
+                 One($"Sessizce reddet ({who} −{Bribery.Snub})", new("bribe", Choice: "refuse"), b.Blocker(s, "refuse")),
+                 One($"İstanbul'a bildir (itibar +{Bribery.ReportReputation}, {who} −{Bribery.Enmity})", new("bribe", Choice: "report"), b.Blocker(s, "report"))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)

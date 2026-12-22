@@ -443,3 +443,11 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - `Governor.Die` artık public (testler ölüm başlatıyor).
 - Kalan: mal bildirimi, çekilme ve inceleme kararları (POL-60 rüşvet ve POL-69 bürokrasi sonrası). Aile kesesi kamu hazinesinden ayrı; ekonomi bağlantısı yok.
 - Testler: HouseholdTests +5 (feraiz, Amsterdam, Venedik ortak kese ve halef, Surat, halef payı); tam paket 837/837.
+
+## POL-60 Rüşvet ve gizli anlaşma (2026-12-22)
+- `Bribery.cs` (`SimState.Bribes`, komut `bribe` accept/refuse/report, kart `bribe:<id>`). Onaylı valiye yaklaşık iki yılda bir (rüşvetçi kusuruyla yılda bir) bir zümre 300–1500 akçe teklif eder.
+- Kabul: para aile kesesine (POL-70), hazine 1,5 katını kaybeder, zümre +4 (2 yıl), gizli kayıt kalır. Ret: zümre −2. İhbar: itibar +2, zümre −5. 8 hafta yanıtsız kalırsa ret sayılır.
+- İfşa: yıllık teftiş bulgusu (`RuleSystem` → `Bribes.Expose`) ya da kayıt başına yıllık %8 muhbir. Her kayıt bir kez işlenir: itibar −6, rüşvetin iki katı tazmin (önce aile kesesinden, kalanı `InspectionRestitution`), 52 hafta gözetim; ikinci kayıt azil (`GovernanceSystem.Dismiss` internal yapıldı).
+- Tarihsel çerçeve (pişkeş, rüşvet, teftiş) gerçek; tutarlar, olasılıklar ve iki ihlal kuralı oyun varsayımı. Kendi zarı var, şehir zarına dokunmaz.
+- Testler: BriberyTests (7); tam paket 844/844.
+- INT/UI: kart metinleri Türkçe; `Main.Prompts.Words` İngilizce karşılık bekliyor.
