@@ -11,6 +11,9 @@ public partial class CityView : Control
     public Action? Leaving;
     public string? Active { get; set; }
     private readonly Port town = new();
+    private Task raising=Task.CompletedTask;
+    /// Draws Izmir behind the title screen instead of holding the window back until it stands.
+    public bool BehindTitle;
     private Port? visited;
     private readonly Camera3D camera = new() { Fov=35, Near=.6f, Far=1100 };
     private readonly DirectionalLight3D sun = new()
@@ -91,7 +94,8 @@ public partial class CityView : Control
         foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
         foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
         foliage.SetShaderParameter("tufts",GD.Load<Texture2D>("res://Art/City/trees_sprays.webp"));
-        town.Build(world,land,sea,foliage);
+        raising=town.Build(world,land,sea,foliage,BehindTitle);
+        raising.ContinueWith(t=>GD.PushError(t.Exception!.ToString()),TaskContinuationOptions.OnlyOnFaulted);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
         {
@@ -222,7 +226,7 @@ public partial class CityView : Control
         clock+=(float)delta;
         if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
         PassSeasons((float)delta);
-        if(!gallery.Visible){town.Regard(distance);Shade(sun,distance);town.Walk((float)delta);}
+        if(!gallery.Visible&&raising.IsCompletedSuccessfully){town.Regard(distance);Shade(sun,distance);town.Walk((float)delta);}
         else
         {
             visited?.Regard(range);

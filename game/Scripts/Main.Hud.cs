@@ -106,7 +106,7 @@ public partial class Main
     private void BuildHud()
     {
         Theme = BuildTheme();
-        city = new CityView { State = state };
+        city = new CityView { State = state, BehindTitle = !AutomatedRun };
         AddChild(city);
         city.FullRect();
         city.Selected = id => { selection = id; stalePages.Add("detail"); Open("detail"); };

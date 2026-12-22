@@ -27,7 +27,7 @@ public partial class CityView
     private readonly Dictionary<string,Vector3> plots=[];
     private bool Visiting=>viewed!=home;
     /// The governed city stands complete and can be shown.
-    public bool Stands=>!entering;
+    public bool Stands=>!entering&&raising.IsCompleted;
     private float range, reach, bearing, elevation;
     private Vector3 pivot;
     // A low camera looks above the roofs, which brings the hills and the sky into the frame.
@@ -160,6 +160,7 @@ public partial class CityView
             Sync();
             return;
         }
+        await raising; // one town at a time
         var site=new Node3D();
         var ground=(ShaderMaterial)land.Duplicate();
         var water=(ShaderMaterial)sea.Duplicate();
