@@ -78,7 +78,27 @@ void fragment(){
         if(leaf.a<.42)discard;
         b=texture(relief,uv,-.6);
     }
+    // Once the picture is magnified, separate leaves with their own light and gaps take over from its pixels.
+    float near=smoothstep(1.0,.35,length(fwidth(UV))*181.)*smoothstep(-.02,.05,leaf.g-leaf.r);
+    vec3 sprig=vec3(0.);
+    if(near>.01&&!naked&&cell.y<FIRST_HERB-.5){
+        vec2 g=UV*118.+cell*7.;
+        float first=9.,own=0.;vec2 toward=vec2(0.);
+        for(int i=0;i<9;i++){
+            vec2 id=floor(g)+vec2(float(i%3)-1.,float(i/3)-1.);
+            float h=coast_hash(id),a=h*6.2831853;
+            vec2 d=g-id-vec2(h,coast_hash(id+19.7));
+            d=vec2(d.x*cos(a)+d.y*sin(a),(d.y*cos(a)-d.x*sin(a))*2.1);   // slim, turned every way
+            float r=dot(d,d);
+            if(r<first){first=r;own=coast_hash(id+5.3);toward=d;}
+        }
+        float gap=smoothstep(.30,.62,first);
+        if(leaf.a-near*gap*.55<.42)discard;
+        leaf.rgb*=mix(1.,(.72+.56*own)*mix(1.10,.55,gap),near);
+        sprig=vec3(toward,0.)*near*(own-.3)*1.5;
+    }
     vec3 n=normalize(b.xyz*2.-1.);
+    n=normalize(n+sprig);
     n=vec3(n.x*turn.x+n.z*turn.y,n.y,-n.x*turn.y+n.z*turn.x);
     n=normalize(n+vec3(0.,.12,0.));
     // Low growth takes the light of the ground it covers.
@@ -99,7 +119,8 @@ void fragment(){
         bool bloom=!blade&&cell.y<FIRST_HERB+2.5,reed=cell.y>FIRST_HERB+2.5&&cell.y<FIRST_HERB+3.5;
         vec3 own=leaf.rgb*(bloom?.72:reed?.60:.85);
         // Grass takes the colour of the turf, so a tuft reads as texture and not as a separate plant.
-        col=mix(own,sod*(.55+grey*3.6),blade?.88:bloom?.25:0.)*(.86+leaf_tint.x*.32);
+        col=mix(own,sod*(.55+grey*3.6),blade?.88:bloom?.25:0.)*(.80+leaf_tint.x*.28);
+        col=mix(vec3(dot(col,vec3(.3,.6,.1))),col,.74);
     }
     float grey_=dot(col,vec3(.3,.6,.1));
     if(naked)col=mix(vec3(grey_),leaf.rgb,.55)*vec3(.62,.56,.52)*(.75+.5*leaf_tint.x);
@@ -121,7 +142,8 @@ void fragment(){
     AO=shade;
     AO_LIGHT_AFFECT=.35;
     BACKLIGHT=naked?vec3(0.):col*mix(vec3(.34,.40,.12),vec3(.44,.32,.08),year.y)*sun*open*(1.-frost);
-    if(twilight>0.)EMISSION=ALBEDO*vec3(1.,.50,.17)*texture(lanterns,clamp(root.xz/light_span+.5,0.,1.)).r*mix(1.,.25,rise)*twilight*.5;
+    EMISSION=ALBEDO*vec3(.115,.125,.105)*mix(.45,1.,shade)*(1.-twilight);
+    if(twilight>0.)EMISSION+=ALBEDO*vec3(1.,.50,.17)*texture(lanterns,clamp(root.xz/light_span+.5,0.,1.)).r*mix(1.,.25,rise)*twilight*.5;
     ROUGHNESS=.92;
     SPECULAR=.18;
 }
