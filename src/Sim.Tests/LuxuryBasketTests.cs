@@ -7,6 +7,23 @@ namespace Sim.Tests;
 
 public class LuxuryBasketTests
 {
+    [Fact]
+    public void RentTakesPriorityOverLuxuryGoods()
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["bursa"];
+        var lease = s.Network.Leases["bursa"] = new("merchant", "armenian", city.Residents, false);
+        var trader = s.Owners.Single(o => o.Id == "merchant");
+        trader.Cash = lease.Value(city) / 52;
+        city.Goods["silk_cloth"].Price = 1;
+        city.Goods["silk_cloth"].Stock = 100;
+        s.Network.Baskets["merchant"] = new("bursa", "silk_cloth", HouseholdRank.Notable, 0);
+        s.Network.Supply(s);
+        Assert.Equal(0, trader.Cash);
+        Assert.Equal(0, lease.Arrears);
+        Assert.Equal(0, s.Network.Baskets["merchant"].Units);
+    }
+
     [Theory]
     [InlineData(HouseholdRank.Laborer, 1)]
     [InlineData(HouseholdRank.Artisan, 5)]

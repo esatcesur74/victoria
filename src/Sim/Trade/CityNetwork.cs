@@ -97,10 +97,11 @@ public sealed partial class CityNetwork
     public void Supply(SimState s)
     {
         Maintain(s);
-        BuyLuxuries(s);
+        // Settle contractual obligations before discretionary purchases.
         ReviewQuality(s);
         ClearForwards(s);
         CollectRent(s);
+        BuyLuxuries(s);
         if (Rivals.Count > 0) SendPrices(s);
         ReviewRivals(s);
         if (Orders.Count == 0) return;

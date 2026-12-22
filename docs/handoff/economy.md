@@ -445,3 +445,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/BusinessCycle.cs src/Sim.Tests/BusinessCycleTests.cs src/Sim/Economy/CityEconomy.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~BusinessCycleTests|FullyQualifiedName~CityEconomyTests|FullyQualifiedName~FieldRotationTests" geçti. Üretim ve talep birlikte yüzde 10 eşiğini aşınca vardiya en çok yüzde 5 değişir. Kayıt ortasında sayaçlar korunur.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-62 · Vadeli ödeme ve kirayı lüks tüketimden önce işle
+
+- src/Sim/Trade/CityNetwork.cs src/Sim.Tests/LuxuryBasketTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~LuxuryBasketTests|FullyQualifiedName~ForwardSaleTests|FullyQualifiedName~UrbanLeaseTests" geçti. Aynı haftada önce vadeli satış ve kira, ardından lüks tüketim. Kayıt dönüşünde bakiye doğrulandı.
+- Ortak sürümde yeniden doğrula.
