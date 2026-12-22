@@ -62,7 +62,7 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.86f,1.12f,.72f),spring);s.Dry=-.30f*spring+.06f*summer;s.Crop=.75f*During(w,27,32,10,14);
                 s.CropTone=new(.58f,.48f,.32f);s.Falling=s.Snow>.35f&&chance<.30f?.6f:0;break;
             case CitySite.Izmir:
-                s.Line=Mathf.Lerp(200,38,During(w,47,51,8,14));s.Bare=.92f*During(w,46,50,9,13);s.Autumn=During(w,42,46,49,52);
+                s.Line=Mathf.Lerp(200,27,During(w,47,51,8,14));s.Bare=.92f*During(w,46,50,9,13);s.Autumn=During(w,42,46,49,52);
                 s.Turf=Vector3.One.Lerp(new(.88f,1.10f,.80f),Max(winter*.8f,spring));s.Dry=-.20f*winter-.28f*spring+.20f*summer+.08f*autumn;
                 s.Crop=.75f*Max(During(w,23,27,42,46),0);s.CropTone=new(.66f,.54f,.30f);s.Light=1-.05f*winter;
                 s.Rain=winter>.5f&&chance>.74f?.7f:0;break;

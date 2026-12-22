@@ -139,7 +139,8 @@ void fragment(){
     float frost=0.;
     if(!herb){
         float cover=snow_cover(root);
-        frost=cover*smoothstep(naked?.05:.12,naked?.62:.70,n.y+.35*(b.a-.5)+.25*(leaf.g-.3))*(naked?.80:.92)*smoothstep(.02,.30,rise+.2);
+        if(!naked)col=mix(col,col*vec3(.58,.68,.74),cover);   // needles darken in the cold
+        frost=cover*smoothstep(naked?.05:.02,naked?.62:.60,n.y+.35*(b.a-.5)+.25*(leaf.g-.3))*(naked?.80:.92)*smoothstep(.02,.30,rise+.2);
         col=mix(col,vec3(.80,.84,.90),frost);
     }
     float sun=daylight(root.xz,TIME);
