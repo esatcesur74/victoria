@@ -47,6 +47,18 @@ public partial class CityView
                 root.Visible=false;line+=$" | nothing {await Take()}";root.Visible=true;
                 GD.Print(line);
             }
+            // Down among the people: the longest single frame of the way in, then the steady time there.
+            var crowd=(id==CitySite.Izmir?town:visited!).Gathering+Vector3.Up*.3f;double worst=0;
+            for(int i=0;i<=60;i++)
+            {
+                float away=Mathf.Lerp(60,Closest,i/60f);
+                if(id==CitySite.Izmir){focus=crowd;distance=away;yaw=.5f;pitch=.5f;Settle();}
+                else{pivot=crowd;range=reach=away;bearing=.5f;elevation=.5f;PlaceCamera();}
+                var step=System.Diagnostics.Stopwatch.StartNew();
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                worst=Math.Max(worst,step.Elapsed.TotalMilliseconds);
+            }
+            GD.Print($"BENCH {id} street: all {await Take()} ({RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame)/1000} k), longest frame on the way in {worst:0.0} ms");
             GD.Print("CITY BENCH DONE");
             GetTree().Quit();
         }

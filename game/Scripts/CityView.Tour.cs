@@ -56,6 +56,14 @@ public partial class CityView
                     else{pivot=stop.Pivot;range=reach=stop.Range;bearing=stop.Bearing;elevation=stop.Elevation;PlaceCamera();}
                     await Shot($"{id}-{++n}-{stop.Name}");
                 }
+                foreach(var (name,range_,bearing_) in new[]{("people",10f,.5f),("people-back",12f,2.6f),("people-side",11f,4.4f)})
+                {
+                    // Among the people, where most of them stand together.
+                    var crowd=(id==CitySite.Izmir?town:visited!).Gathering+Vector3.Up*.3f;
+                    if(id==CitySite.Izmir){focus=crowd;distance=range_;yaw=bearing_;pitch=.5f;Settle();}
+                    else{pivot=crowd;range=reach=range_;bearing=bearing_;elevation=.5f;PlaceCamera();}
+                    await Shot($"{id}-{++n}-{name}");
+                }
                 DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
                 for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 watch.Restart();
