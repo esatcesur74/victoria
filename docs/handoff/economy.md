@@ -331,3 +331,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/SpeculativeStock.cs src/Sim.Tests/SpeculativeStockTests.cs src/Sim/Economy/NetworkStock.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~SpeculativeStockTests|FullyQualifiedName~NetworkStockTests" geçti. Bursa stok ve nakit uzlaştı. Toplam envanterde özel stok bir kez sayılıyor.
 - Sırada ECO-48.
+
+## ECO-48 · Hane varlıklarını borç ve ortaklıkla birlikte devret
+
+- src/Sim/Trade/HouseSuccession.cs src/Sim.Tests/HouseSuccessionTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~HouseSuccessionTests" geçti. İki nesilde işletme hesabı korunur. Hak, ortaklık payı ve banka borcu tek kez devredildi. Ölüm bildirimi POL-59 bağlantısını bekler.
+- Sırada ECO-49.
