@@ -84,7 +84,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-56 | Dalda | Arazi ve kira | Konut baskısı ve liman erişimini arsa değerine bağla. Kiracı bütçesini ve kira tahsilatını haftalık doğrula. | 0f7a81dbf789 | Kira haftalık ağ adımında tahsil edilir. Ödenmeyen bakiye devreder, kefalet korunur. |
 | ECO-57 | Dalda | Özel banka rekabeti | Yerel finans yetkisi ve sermaye ile banka kur. Rakip faiz ve rezerv riskinin mevduat tercihine etkisini sına. | 811779108e9f | ECO-44 defteri kullanılır. Yerel teklifleri senaryo sağlar. Faiz tercih puanıdır, otomatik ödeme yok. |
 | ECO-58 | Dalda | Emtia ve vadeli satış | Pazar erişimi ve teminatla vadeli mal satışı yap. Teslim ve temerrütte çift tahsilatı önle. | 6aab84beba47 | Vadede özel stok teslim edilir. Teslim edilemezse alıcı bedel ve teminat alır. |
-| ECO-59 | Açık | Ticaret şirketleri ve paylar | Ortak sermaye ile şirket kur. Pay devri ve kâr dağıtımında toplam pay ve parayı koru. | — | — |
+| ECO-59 | Sürüyor | Ticaret şirketleri ve paylar | Ortak sermaye ile şirket kur. Pay devri ve kâr dağıtımında toplam pay ve parayı koru. | 6aab84beba47 | Ortak sermaye, pay devri ve temettü. |
 | ECO-60 | Açık | Sikke kırpılması ve maden kıtlığı | Ayar kaybı ile gümüş arzını ithalat maliyetine yansıt. Normalleşmeyi ve sınırları sına. | — | — |
 | ECO-61 | Açık | Bölgesel uzmanlık ve kalite | Yerel hammadde ve ustalarla ürün kalitesi geliştir. Uzmanlık kazancı ve kaybını ölç. | — | — |
 | ECO-62 | Açık | Lüks tüketim ve sınıflar | Temel ihtiyaçları koruyarak sınıfa göre lüks tüketimi hesapla. Stok ve bütçe sınırlarını doğrula. | — | — |
