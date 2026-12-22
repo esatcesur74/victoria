@@ -296,7 +296,8 @@ public partial class Main : Control
         UpdateToast(delta);
         bool running = front == null && promptCard == null && GetWindow().HasFocus() && !state.Paused && !state.GameOver
             && state.PendingEvent is null;
-        if (weekClock.Step(delta, speed, running) && runner.Advance(state)) { AutosaveIfDue(); Refresh(); }
+        FollowPage(delta);
+        if (weekClock.Step(delta, speed, running) && runner.Advance(state)) { AutosaveIfDue(); Refresh(true); }
         ShowDate();
     }
 
@@ -333,7 +334,7 @@ public partial class Main : Control
         if(size>=16){label.AddThemeFontOverride("font",UI.Ui.Font("AB"));label.AddThemeColorOverride("font_color",size>=18?UI.Ui.GoldLight:UI.Ui.Cream);}
         return label;
     }
-    private static Button Button(string text,Action clicked){var button=new Button{Text=Count(text)};button.Pressed+=clicked;return button;}
+    private static UI.Choice Button(string text,Action clicked)=>new(){Text=Count(text),Clicked=clicked};
     private static VBoxContainer Tab(TabContainer tabs,string name)
     {
         var scroll=new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};tabs.AddChild(scroll);
@@ -399,7 +400,79 @@ public partial class Main : Control
         city.Enter();
     }
 
-    private void Refresh()
+    /// Everything the player sees follows the state. Building a page of the drawer costs more than the
+    /// week itself, so only the open page is built; the others wait until they are opened.
+    private void Refresh(bool weekly=false)
+    {
+        stalePages.UnionWith(pageScrolls.Keys);
+        if(smoke)foreach(var page in pageScrolls.Keys)BuildPage(page);
+        else if(openPage!=null&&!weekly)BuildPage(openPage);
+        city.State=state;city.QueueRedraw();
+        status.Text=UI.Notices.English(state,state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"");
+        RefreshHud();
+        if(family.Visible)family.Refresh();
+        ShowCrisis();
+        ShowEnding();
+        CheckPrompts();
+    }
+
+    private readonly HashSet<string> stalePages=[];
+    private double pageAge;
+
+    private void BuildPage(string key)
+    {
+        if(!stalePages.Remove(key))return;
+        pageAge=0;
+        // The page is written on a loose sheet first; the one on screen takes over what changed.
+        ref var page=ref PageBox(key);
+        var shown=page;
+        page=new VBoxContainer();
+        try
+        {
+            switch(key)
+            {
+                case "market":RefreshMarket();break;
+                case "budget":RefreshBudget();break;
+                case "decisions":RefreshDecisions();break;
+                case "detail":RefreshDetail();break;
+                case "estates":RefreshEstates();break;
+                case "trade":RefreshTrade();break;
+                case "politics":RefreshPolitics();break;
+                case "ledger":RefreshNotices();break;
+            }
+            if(key is not ("estates" or "ledger"))UI.Drawer.Dress(page);
+            UI.Revision.Apply(shown,page);
+        }
+        finally{page.Free();page=shown;}
+    }
+
+    private ref VBoxContainer PageBox(string key)
+    {
+        switch(key)
+        {
+            case "market":return ref market;
+            case "budget":return ref budget;
+            case "decisions":return ref decisions;
+            case "detail":return ref detail;
+            case "estates":return ref estatePage;
+            case "trade":return ref tradePage;
+            case "politics":return ref politicsPage;
+            case "ledger":return ref ledgerPage;
+            default:throw new ArgumentOutOfRangeException(nameof(key));
+        }
+    }
+
+    /// The open page follows the passing weeks at most twice a second, never in the frame that ran the
+    /// week, and never under a pressed button or an open list, which would lose the player's click.
+    private void FollowPage(double delta)
+    {
+        pageAge+=delta;
+        if(openPage==null||pageAge<.5||!stalePages.Contains(openPage)||Input.IsMouseButtonPressed(MouseButton.Left))return;
+        if(pageScrolls[openPage].FindChildren("*",nameof(OptionButton),true,false).Any(o=>((OptionButton)o).GetPopup().Visible))return;
+        BuildPage(openPage);
+    }
+
+    private void RefreshMarket()
     {
         Clear(market);
         RefreshRegionalMarkets();
@@ -407,8 +480,12 @@ public partial class Main : Control
         foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
         {
             var chosen=id;var row=new UI.GoodRow(En(state.Defs.Goods[id].Name),m.Price,m.Sell,m.Buy,m.History.ToArray());
-            row.Pressed+=()=>{Sound.Play("slip",-6);selectedGood=chosen;RefreshDetail();UI.Drawer.Dress(detail);};market.AddChild(row);
+            row.Pressed+=()=>{Sound.Play("slip",-6);selectedGood=chosen;stalePages.Add("detail");};market.AddChild(row);
         }
+    }
+
+    private void RefreshBudget()
+    {
         Clear(budget);budget.AddChild(Text("TREASURY LEDGER",18));
         budget.AddChild(new UI.Figures(("Treasury · akçe",$"{state.Treasury:N0}",null),("This week",$"{state.TreasuryDelta:+#,0;−#,0;0}",state.TreasuryDelta<0?UI.Ui.Red:UI.Ui.Green),("Total debt",$"{state.TotalDebt:N0}",state.TotalDebt>0?UI.Ui.Red:null)));
         budget.AddChild(Text($"Yearly remittance: {state.Policies.AnnualRemittance:N0} akçe\nMissed remittances: {state.MissedRemittances}"));
@@ -422,13 +499,6 @@ public partial class Main : Control
         RefreshRevenue();
         RefreshBills();
         RefreshCredit();
-        RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
-        status.Text=UI.Notices.English(state,state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"");
-        RefreshHud();
-        if(family.Visible)family.Refresh();
-        ShowCrisis();
-        ShowEnding();
-        CheckPrompts();
     }
 
     private string regionTab = "Local";
@@ -1469,7 +1539,7 @@ public partial class Main : Control
             var command=new PlayerCommand("price_cap",id,capped?0:cap);
             var button=Button($"{En(state.Defs.Goods[id].Name)}: {(capped?"lift the price cap":$"cap the price at {cap:F1}")}",()=>Act(command));
             button.TooltipText="Hold the pointer over a choice to preview it.";
-            button.MouseEntered+=()=>{try{var p=CommandHandler.Preview(state,command);button.TooltipText=$"Expected change in price {p.PriceDeltas[chosen]:+0.00;-0.00;0}\nGuilds {p.EstateDeltas["loncalar"]:+0;-0;0} · Peasants {p.EstateDeltas["koyluler"]:+0;-0;0}";}catch(Exception e){button.TooltipText=e.Message;}};
+            button.Unique=true;button.MouseEntered+=()=>{try{var p=CommandHandler.Preview(state,command);button.TooltipText=$"Expected change in price {p.PriceDeltas[chosen]:+0.00;-0.00;0}\nGuilds {p.EstateDeltas["loncalar"]:+0;-0;0} · Peasants {p.EstateDeltas["koyluler"]:+0;-0;0}";}catch(Exception e){button.TooltipText=e.Message;}};
             decisions.AddChild(button);
         }
         var banned=state.Policies.ExportBans.Contains("wheat");

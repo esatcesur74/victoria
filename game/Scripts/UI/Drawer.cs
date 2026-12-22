@@ -83,7 +83,7 @@ public static partial class Drawer
 
     private static void Replace(Container page, Label old, Control fresh)
     {
-        fresh.Name = old.Name;
+        if (!old.Name.ToString().StartsWith('@')) fresh.Name = old.Name; // a name given by the engine means nothing
         fresh.TooltipText = old.TooltipText;
         var index = old.GetIndex();
         page.RemoveChild(old);
@@ -94,8 +94,9 @@ public static partial class Drawer
 }
 
 /// A heading with a gold rule that runs out to the right edge.
-public partial class Heading : Control
+public partial class Heading : Control, IPrinted
 {
+    public string Print => $"{major} {text}";
     private readonly string text;
     private readonly bool major;
     public Heading(string text, bool major)
@@ -121,8 +122,9 @@ public partial class Heading : Control
 }
 
 /// One line of the ledger: name, dotted leader, figure.
-public partial class Fact : Control
+public partial class Fact : Control, IPrinted
 {
+    public string Print => $"{tone} {name}\n{value}";
     private readonly string name, value;
     private readonly Color tone;
     public Fact(string name, string value, Color? tone = null)
@@ -273,8 +275,9 @@ public partial class EstateRow : Control
 }
 
 /// A foreign market: whether the way is open, how long it takes and how much moves along it.
-public partial class RouteRow : Control
+public partial class RouteRow : Control, IPrinted
 {
+    public string Print => $"{name} {open} {volume:N1} {busiest:N1} {delay}";
     private readonly string name;
     private readonly bool open;
     private readonly double volume, busiest;
