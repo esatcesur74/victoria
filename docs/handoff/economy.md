@@ -409,3 +409,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/TradingCompany.cs src/Sim.Tests/TradingCompanyTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~TradingCompanyTests" geçti. Ortaklık payları satışta el değiştirir, dağıtım sermayeyi korur. Kesirler şirkette kalır.
 - Sırada ECO-60.
+
+## ECO-60 · Sikke ayarı ve gümüş arzını ithalat teklifine bağla
+
+- src/Sim/Trade/SilverStandard.cs src/Sim.Tests/SilverStandardTests.cs src/Sim/Trade/CityNetwork.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~SilverStandardTests|FullyQualifiedName~NetworkEconomyTests" geçti. İthalat fiyatı en çok iki katına çıkar. Spot kayıt ve eski sevkiyat değişmez.
+- Sırada ECO-61.
