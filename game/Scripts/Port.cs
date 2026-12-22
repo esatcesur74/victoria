@@ -20,19 +20,6 @@ internal sealed partial class Port
         return 12+3*Sin(x*.115f)+.004f*x*x+.58f*Sin(.51f*x)+.23f*Cos(1.2f*x)
             +cape*(7+1.8f*Sin(.45f*x)+1.2f*Cos(.78f*x)+.37f*Sin(2*x));
     }
-    public static float Height(float x,float z)
-    {
-        float inland=Shore(x)-z;
-        if(inland<0) return Max(-4,inland*.55f);
-        z=Max(-108,z);
-        var slope=Max(0,-z-7)*.15f;
-        var hill=Exp(-((x-27)*(x-27)+(z+28)*(z+28))*.004f);
-        var bumps=(Sin(.17f*x+.1f*z)+Cos(.26f*z-.1f*x)+.4f*Sin(.49f*x-.41f*z));
-        float headland=Mathf.SmoothStep(26,44,Abs(x))*Mathf.SmoothStep(8,21,z);
-        float cliff=headland*(2.2f+1.15f*Sin(x*.37f)+.64f*Cos(z*.61f)+.2f*Sin(x*1.67f+z));
-        return Min(inland*(.56f+headland*.56f), cliff+.7f+.028f*inland+slope+hill*6.5f+bumps*(.12f+.021f*slope)+Max(0,-z-45)*(.25f+.13f*Sin(x*.13f)));
-    }
-
     public static Vector3 Ground(float x,float z) => new(x,Height(x,z),z);
     private void Wharf(float x, float len,float? start=null,float yaw=0)
     {
@@ -137,8 +124,8 @@ internal sealed partial class Port
     private void Land()
     {
         mesh.At(Vector3.Zero);
-        for(int x=-200;x<200;x+=4)
-        for(int z=-200;z<84;z+=4)
+        for(int x=-240;x<240;x+=4)
+        for(int z=-240;z<84;z+=4)
         {
             if(x>=-108 && x<108 && z>=-104 || z>Shore(x)+8)continue;
             mesh.TerrainCell(x,z,4);
@@ -187,6 +174,7 @@ internal sealed partial class Port
         foreach(float x in new[]{-16f,-4f,4f,12f,20f})Wharf(x,R(5,9));
         FinishGround(material,water,foliage);
         FinishNature(parent,foliage,material);
+        FinishLife(parent,72,new(4,4,8),new(34,5,16));
         mesh.Finish(parent,material,"İzmir");
     }
 

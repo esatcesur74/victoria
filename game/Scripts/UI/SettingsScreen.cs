@@ -97,7 +97,7 @@ public static class Preferences
         RenderingServer.DirectionalShadowAtlasSetSize(shadows == "Low" ? 1024 : 4096, true);
         foreach (var node in window.FindChildren("*", nameof(DirectionalLight3D), true, false))
             ((DirectionalLight3D)node).ShadowEnabled = shadows != "Off";
-        AudioServer.SetBusVolumeDb(0, Mathf.LinearToDb(int.Parse(Get("master_volume")) / 100f));
+        Sound.SetVolumes(int.Parse(Get("master_volume")) / 100f, int.Parse(Get("music_volume")) / 100f, int.Parse(Get("effects_volume")) / 100f);
     }
 }
 

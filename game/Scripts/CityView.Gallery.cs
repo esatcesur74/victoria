@@ -10,6 +10,7 @@ public partial class CityView
     };
     private readonly Camera3D regionalCamera = new() { Fov=35, Near=.2f, Far=350 };
     private readonly Label placeTitle = new();
+    private readonly UI.Passage voyage = new();
     private readonly ShaderMaterial regionalAtmosphere = new();
     private static readonly string[] PlaceNames = ["Izmir","Venice","Amsterdam","Isfahan","Surat"];
     private Node3D? model;
@@ -50,13 +51,36 @@ public partial class CityView
         {
             var id=(CitySite)i;
             var b=new Button{Text=i==0?"Back to Izmir  [Esc]":PlaceNames[i],Flat=true};
-            b.Pressed+=()=>ShowRegion(id);
+            b.Pressed+=()=>Travel(id);
             row.AddChild(b);
         }
+        var above=new CanvasLayer{Layer=8};
+        AddChild(above);
+        above.AddChild(voyage);
+        voyage.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        VisibilityChanged+=Rest;
         strip.SetAnchorsAndOffsetsPreset(LayoutPreset.CenterBottom);
         strip.GrowHorizontal=GrowDirection.Both;
         strip.GrowVertical=GrowDirection.Begin;
         if(OS.GetCmdlineUserArgs().Contains("--regional-preview"))TestRegions();
+    }
+
+    /// The other city is built while the view is hidden by the colour of the sea.
+    private void Travel(CitySite id)
+    {
+        if(viewed!=id)voyage.Travel(id!=CitySite.Izmir,()=>ShowRegion(id));
+    }
+
+    // Only the view that can be seen is drawn.
+    private void Rest()=>world.Visible=IsVisibleInTree()&&!gallery.Visible;
+
+    /// How near the camera is and what lies in front of it.
+    public Sound.Scene Listen()
+    {
+        if(gallery.Visible)
+            return new(false,false,night,Mathf.Clamp((135-range)/85,0,1),viewed==CitySite.Isfahan?.12f:.9f,Mathf.Clamp(1.15f-pivot.Length()/45,.2f,1));
+        // The gulf lies to the south of the quay, at about z=12; the houses stand around the origin.
+        return new(false,false,night,Mathf.Clamp((160-distance)/105,0,1),Mathf.Clamp(1-(8-focus.Z)/42,.05f,1),Mathf.Clamp(1.2f-new Vector2(focus.X,focus.Z).Length()/48,.1f,1));
     }
 
     private void ShowRegion(CitySite id)
@@ -66,6 +90,7 @@ public partial class CityView
         if(model!=null){previewWorld.RemoveChild(model);model.QueueFree();model=null;}
         viewed=id;
         gallery.Visible=id!=CitySite.Izmir;
+        Rest();
         previewWorld.RenderTargetUpdateMode=gallery.Visible ? SubViewport.UpdateMode.Always : SubViewport.UpdateMode.Disabled;
         if(!gallery.Visible)return;
         model=new Node3D();
@@ -117,12 +142,12 @@ public partial class CityView
     {
         if(e is not InputEventKey {Pressed:true,Echo:false} k || atlas?.Visible==true)return;
         if(k.Keycode is >=Key.F2 and <=Key.F4)
-            ShowRegion((CitySite)((int)k.Keycode-(int)Key.F2+1));
-        else if(k.Keycode==Key.F6) ShowRegion(CitySite.Surat);
+            Travel((CitySite)((int)k.Keycode-(int)Key.F2+1));
+        else if(k.Keycode==Key.F6) Travel(CitySite.Surat);
         else if(!gallery.Visible)return;
-        else if(k.Keycode==Key.Escape)ShowRegion(CitySite.Izmir);
-        else if(k.Keycode==Key.Right)ShowRegion((CitySite)((int)viewed%4+1));
-        else if(k.Keycode==Key.Left)ShowRegion((CitySite)(((int)viewed+2)%4+1));
+        else if(k.Keycode==Key.Escape)Travel(CitySite.Izmir);
+        else if(k.Keycode==Key.Right)Travel((CitySite)((int)viewed%4+1));
+        else if(k.Keycode==Key.Left)Travel((CitySite)(((int)viewed+2)%4+1));
         else if(k.Keycode!=Key.M)return;
         GetViewport().SetInputAsHandled();
     }

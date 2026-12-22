@@ -25,8 +25,8 @@ vec3 agx(vec3 c){
     c=15.5*q*s-40.14*q*c+31.96*q-6.868*s*c+.4298*s+.1191*c-.00232;
     // Slope, power and saturation of the "punchy" look.
     float luma=dot(c,vec3(.2126,.7152,.0722));
-    c=pow(max(c,0.),vec3(1.16));
-    c=luma+(c-luma)*mix(.90,.74,twilight);
+    c=pow(max(c,0.),vec3(1.22));
+    c=luma+(c-luma)*mix(1.0,.76,twilight);
     c=mat3(vec3(1.19687900512017,-.0528968517574562,-.0529716355144438),
            vec3(-.0980208811401368,1.15190312990417,-.0980434501171241),
            vec3(-.0990297440797205,-.0989611768448433,1.15107367264116))*c;
@@ -48,7 +48,11 @@ void fragment(){
         shade+=w*smoothstep(.05,.7,a+b);
     }
     vec3 light=raw*exposure*(1.-shade*.062);
-    float air=1.-exp(-max(0.,z-focus_distance*.86)*.0052);
+    // Haze gathers in the valleys and thins out towards the summits.
+    vec4 seen=INV_PROJECTION_MATRIX*vec4(uv*2.-1.,textureLod(depth_map,uv,0.).r*2.-1.,1.);
+    float up=(INV_VIEW_MATRIX*vec4(seen.xyz/seen.w,1.)).y;
+    float beyond=max(0.,z-focus_distance*.90);
+    float air=1.-exp(-beyond*(.0042+.0085*exp(-max(0.,up-1.)*.16)));
     light=mix(light,mix(haze*.95,vec3(.045,.06,.09),twilight),air*.62);
     // Lantern bloom at night.
     if(twilight>0.){
@@ -63,6 +67,9 @@ void fragment(){
     vec2 edge=uv-.5;
     light*=1.-.42*dot(edge,edge);
     light=agx(light);
+    // Cool, slightly green shade against warm sunlight.
+    float tone=dot(light,vec3(.3,.6,.1));
+    light*=mix(mix(vec3(.84,1.01,1.05),vec3(1.05,1.,.92),smoothstep(.03,.42,tone)),vec3(1.),twilight);
     // One 8-bit step of noise removes banding in the haze and the water.
     light+=(fract(52.9829189*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))-.5)/512.;
     ALBEDO=clamp(light,0.,1.);

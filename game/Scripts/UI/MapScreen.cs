@@ -9,6 +9,7 @@ public partial class MapScreen : Control
     public Sim.Core.SimState State = null!;
     public Action? Closed;
     public Action<bool>? WorldChanged;
+    public Action<bool, Action>? Travel;
     public bool World { get; private set; }
 
     private record Label(string Text, Vector2 At, int Size, bool Italic, Color Color, float Rotation, float Spacing);
@@ -100,6 +101,12 @@ public partial class MapScreen : Control
             new(c[0].GetSingle(), c[1].GetSingle(), c[2].GetSingle()));
     }
 
+    private void Go(bool world)
+    {
+        if (Travel != null) Travel(world, () => ShowWorld(world));
+        else ShowWorld(world);
+    }
+
     public void ShowWorld(bool world)
     {
         if (World == world) return;
@@ -123,8 +130,9 @@ public partial class MapScreen : Control
             if (b.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
             {
                 var factor = b.ButtonIndex == MouseButton.WheelUp ? 1.15f : 1 / 1.15f;
-                if (World) { if (factor > 1) ShowWorld(false); }
-                else if (factor < 1 && zoom <= 1.001f) ShowWorld(true);
+                if (World) { if (factor > 1) Go(false); }
+                else if (factor < 1 && zoom <= 1.001f) Go(true);
+                else if (factor > 1 && zoom >= 2.999f) Closed?.Invoke();
                 else
                 {
                     var before = (b.Position - offset) / zoom;
@@ -138,7 +146,7 @@ public partial class MapScreen : Control
                 return;
             }
             if (b.ButtonIndex == MouseButton.Left && World && (b.Position.DistanceTo(Home(oldWorld)) < 30 ||
-                ZoomBar.Grow(6).HasPoint(b.Position) && b.Position.Y < ZoomBar.End.Y - 60)) ShowWorld(false);
+                ZoomBar.Grow(6).HasPoint(b.Position) && b.Position.Y < ZoomBar.End.Y - 60)) Go(false);
             dragging = b.ButtonIndex is MouseButton.Left or MouseButton.Middle;
         }
         else if (e is InputEventMouseButton { Pressed: false }) dragging = false;

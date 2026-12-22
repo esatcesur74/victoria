@@ -9,16 +9,20 @@ public partial class Main
 {
     private static readonly string[] Numerals = ["I", "II", "III", "IV", "V", "VI"];
 
+    private string? shownEvent;
+
     private void ShowCrisis()
     {
         if (crisis is not null) { RemoveChild(crisis); crisis.QueueFree(); crisis = null; }
-        if (state.PendingEvent is null) return;
+        if (state.PendingEvent is null) { shownEvent = null; return; }
         var e = state.Defs.Events[state.PendingEvent];
         Lexicon.Events.TryGetValue(e.Id, out var english);
 
         crisis = new Control { ZIndex = 20, MouseFilter = MouseFilterEnum.Stop };
         AddChild(crisis);
         crisis.FullRect();
+        var arriving = shownEvent != state.PendingEvent;
+        shownEvent = state.PendingEvent;
         crisis.Add(Ui.Fill(new Color(0.03f, 0.02f, 0.015f, .55f))).FullRect();
         var card = crisis.Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
         var sheet = card.Add(Ui.Panel());
@@ -81,7 +85,7 @@ public partial class Main
                 Ui.Style(title, lit ? "AB" : "AR", 21, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .85f);
                 numeral.AddThemeColorOverride("font_color", new Color(lit ? "d9786a" : "a8553f"));
             };
-            row.Pressed += () => Act(new("event_option", Value: chosen));
+            row.Pressed += () => { Sound.Play("seal", -6); Act(new("event_option", Value: chosen)); };
         }
         if (e.Id == "bad_harvest") AddGranaryOptions(options);
 
@@ -93,6 +97,11 @@ public partial class Main
         var top = Math.Max(96, (Ui.H - cardHeight) / 2 + 10);
         card.At(380, top, 840, cardHeight);
         sheet.At(0, 0, 840, cardHeight);
+        if (arriving)
+        {
+            Sound.Play("bell", -9);
+            Motion.Show(card, card.Position, new(0, 34));
+        }
 
         var ribbon = card.Add(new Ornament
         {

@@ -380,49 +380,82 @@ internal sealed partial class Port
         var grid=new Vector2[cols+1,rows+1];
         for(int i=0;i<=cols;i++)for(int j=0;j<=rows;j++)
             grid[i,j]=corner+across*((i+R(-.16f,.16f))/cols)+along*((j+R(-.16f,.16f))/rows)+new Vector2(.5f*Sin(j*1.3f+corner.X),.5f*Sin(i*1.1f+corner.Y));
+        Vector2 Trace(Vector2 a,Vector2 b,Vector2 c,Vector2 d,float u,float v)=>Wander(d.Lerp(c,u).Lerp(a.Lerp(b,u),v));
         for(int i=0;i<cols;i++)for(int j=0;j<rows;j++)
         {
             Vector2 a=grid[i,j+1],b=grid[i+1,j+1],c=grid[i+1,j],d=grid[i,j],m=(a+b+c+d)/4;
-            Vector2 In(Vector2 p)=>p.Lerp(m,.075f);
+            Vector2 In(Vector2 p)=>p.Lerp(m,.10f);
             a=In(a);b=In(b);c=In(c);d=In(d);
             bool clear=true;
             for(int u=0;u<=6&&clear;u++)for(int v=0;v<=6&&clear;v++)
             {
-                var p=d.Lerp(c,u/6f).Lerp(a.Lerp(b,u/6f),v/6f);
-                p=p.Lerp(m,.06f);
+                var p=Trace(a,b,c,d,.03f+.94f*u/6,.03f+.94f*v/6);
                 clear=Cell(p.X,p.Y,out int at)&&plan[at]==Open&&DryLand(p.X,p.Y)>.35f;
             }
-            if(!clear)continue;
+            var middle=Trace(a,b,c,d,.5f,.5f);
+            float steep=Max(Steepness(middle.X,middle.Y,1.4f),Max(Steepness(Wander(a).X,Wander(a).Y,1),Steepness(Wander(c).X,Wander(c).Y,1)));
+            // Steep ground stays wild, slopes carry trees and vines, some plots rest as pasture.
+            if(!clear||steep>.78f||R()<.06f)continue;
             for(int u=0;u<=30;u++)for(int v=0;v<=30;v++)
             {
-                var p=d.Lerp(c,u/30f).Lerp(a.Lerp(b,u/30f),v/30f);
+                var p=Trace(a,b,c,d,u/30f,v/30f);
                 Claim(p.X,p.Y,0,.16f,.16f);
             }
-            float kind=R();
-            if(kind<.13f)
+            float kind=steep>.46f?R(0,.42f):R();
+            if(kind<(steep>.46f?.26f:.13f))
             {
                 // Olive or fruit grove on a grid.
                 float wide=c.DistanceTo(d),deep=a.DistanceTo(d);int nu=(int)(wide/1.05f),nv=(int)(deep/1.05f);
                 var species=R()<.7f?Olive:Orchard;
                 for(int u=0;u<nu;u++)for(int v=0;v<nv;v++)
                 {
-                    var p=d.Lerp(c,(u+.5f)/nu).Lerp(a.Lerp(b,(u+.5f)/nu),(v+.5f)/nv);
-                    Plant(species,p.X+R(-.12f,.12f),p.Y+R(-.12f,.12f),R(.75f,1.05f));
+                    var p=Trace(a,b,c,d,(u+.5f)/nu,(v+.5f)/nv);
+                    if(R()<.93f)Plant(species,p.X+R(-.2f,.2f),p.Y+R(-.2f,.2f),R(.68f,1.15f));
                 }
             }
-            else CropField(a,b,c,d,palette[random.Next(palette.Length)],kind<.30f,R()<.5f);
+            else
+            {
+                bool vines=kind<(steep>.46f?.42f:.27f);
+                CropField(a,b,c,d,palette[random.Next(palette.Length)],vines,R()<.5f);
+                if(!vines&&R()<.22f)Stooks(a,b,c,d);
+            }
             // Dry-stone boundary or hedge along two sides.
-            if(R()<.55f)Hedge(d,c);
-            if(R()<.55f)Hedge(d,a);
+            if(R()<.62f)Hedge(d,c);
+            if(R()<.62f)Hedge(d,a);
         }
+    }
+    // Sheaves set up to dry, with a rick at the edge of the field.
+    private void Stooks(Vector2 a,Vector2 b,Vector2 c,Vector2 d)
+    {
+        var straw=new Color("c8ac68");
+        for(int i=random.Next(5,14);i>0;i--)
+        {
+            var p=Wander(d.Lerp(c,R(.12f,.88f)).Lerp(a.Lerp(b,R(.12f,.88f)),R(.12f,.88f)));
+            mesh.At(Surface(p.X,p.Y),R(0,Tau));
+            float h=R(.30f,.44f);
+            mesh.Lathe(Vector3.Zero,straw.Darkened(R(0,.18f)),Cloth,7,new(.17f,0),new(.09f,h*.62f),new(.14f,h),new(.02f,h+.03f));
+        }
+        var q=Wander(d.Lerp(a,R(.2f,.8f)));Rick(q.X,q.Y,R(.8f,1.15f));
+    }
+    private void Rick(float x,float z,float size)
+    {
+        if(DryLand(x,z)<.3f)return;
+        mesh.At(Surface(x,z),R(0,Tau));
+        var straw=new Color("bfa262").Darkened(R(0,.2f));
+        mesh.Lathe(new(0,-.15f,0),straw,Cloth,11,new(.50f*size,0),new(.60f*size,.55f*size),new(.50f*size,.85f*size),new(.20f*size,1.25f*size),new(.02f,1.42f*size));
+        mesh.Beam(new(0,1.2f*size,0),new(.03f,1.62f*size,0),.03f,Wood);
     }
     private void Hedge(Vector2 a,Vector2 b)
     {
         float length=a.DistanceTo(b);
-        for(float s=0;s<length;s+=R(.35f,.9f))
+        bool gappy=R()<.4f;
+        for(float s=0;s<length;s+=R(.22f,.62f))
         {
-            var p=a.Lerp(b,s/length);
-            Plant(R()<.62f?Scrub:R()<.5f?Orchard:OakA,p.X+R(-.1f,.1f),p.Y+R(-.1f,.1f),R(.38f,.62f)*(R()<.08f?2.2f:1));
+            if(gappy&&Noise(s*.6f+a.X,a.Y)<.42f)continue;
+            var p=Wander(a.Lerp(b,s/length));
+            if(DryLand(p.X,p.Y)<.2f)continue;
+            float k=R();
+            Plant(k<.30f?Bush:k<.52f?Bramble:k<.70f?Hazel:k<.86f?Scrub:Hedgerow,p.X+R(-.18f,.18f),p.Y+R(-.18f,.18f),k<.86f?R(.30f,.62f):R(.9f,1.9f));
         }
     }
     private void CropField(Vector2 a,Vector2 b,Vector2 c,Vector2 d,Color tint,bool vines,bool turned)
@@ -431,19 +464,27 @@ internal sealed partial class Port
         tint=tint.Darkened(R(0,.12f));
         float width=Max(a.DistanceTo(b),d.DistanceTo(c)),depth=Max(a.DistanceTo(d),b.DistanceTo(c));
         float gauge=vines?.62f:.34f,crown=vines?.24f:.055f;
-        int rows=Math.Max(3,(int)(width/gauge)),steps=Math.Max(3,(int)(depth/.8f));
+        int rows=Math.Max(3,(int)(width/gauge)),steps=Math.Max(4,(int)(depth/.7f));
         if(vines)tint=new Color("6f8240").Darkened(R(0,.15f));
         mesh.At(Vector3.Zero);
-        Vector3 P(float u,float v,float lift){var p=d.Lerp(c,u).Lerp(a.Lerp(b,u),v);return Surface(p.X,p.Y)+Vector3.Up*(.085f+lift);}
-        var gap=new Color(tint,0);var full=new Color(tint,1);
+        Vector3 P(float u,float v,float lift){var p=Wander(d.Lerp(c,u).Lerp(a.Lerp(b,u),v));return Lay(p.X,p.Y)+Vector3.Up*(.075f+lift);}
+        var gap=new Color(tint,0);
+        float seed=R(0,99);
         for(int i=0;i<rows;i++)
         {
             float u0=i/(float)rows,u1=(i+.5f)/rows,u2=(i+1f)/rows;
+            // No plough stops on the same line twice.
+            float from=R(-.018f,.035f),to=1-R(-.018f,.035f);
+            float height=crown*R(.75f,1.3f);
             for(int j=0;j<steps;j++)
             {
-                float v0=j/(float)steps,v1=(j+1f)/steps;
-                mesh.Blend(P(u0,v1-.0f,0),P(u1,v1,crown),P(u1,v0,crown),P(u0,v0,0),gap,full,full,gap,Crop);
-                mesh.Blend(P(u1,v1,crown),P(u2,v1,0),P(u2,v0,0),P(u1,v0,crown),full,gap,gap,full,Crop);
+                float v0=Mathf.Lerp(from,to,j/(float)steps),v1=Mathf.Lerp(from,to,(j+1f)/steps);
+                if(vines&&R()<.05f)continue;
+                // Thin and lush places run across the rows.
+                Color Lush(float u,float v){var p=d.Lerp(c,u).Lerp(a.Lerp(b,u),v);return new Color(tint.Lightened(.13f*Noise(p.X*.7f+seed,p.Y*.7f)).Darkened(.16f*Noise(p.X*.33f,p.Y*.33f+seed)),Mathf.Clamp(1.35f*Noise(p.X*.45f+seed,p.Y*.45f)+.35f,.3f,1));}
+                Color near=Lush(u1,v0),far=Lush(u1,v1);
+                mesh.Blend(P(u0,v1,0),P(u1,v1,height),P(u1,v0,height),P(u0,v0,0),gap,far,near,gap,Crop);
+                mesh.Blend(P(u1,v1,height),P(u2,v1,0),P(u2,v0,0),P(u1,v0,height),far,gap,gap,near,Crop);
             }
         }
     }
@@ -521,8 +562,16 @@ internal sealed partial class Port
         Farmland(new(12,-58),new(28,-3),new(2,18),6,5);
         Farmland(new(-48.5f,7.6f),new(18,-1),new(1,8.5f),5,3);
         Farmland(new(38,6),new(24,1),new(1,10),6,3);
+        Farmland(new(-34,-20),new(22,1),new(1,12),5,4);Farmland(new(-13,-33),new(24,-1),new(0,13),6,4);Farmland(new(44,-14),new(26,-3),new(2,14),6,4);
         Farmsteads();
-        Woods();
+        float Town(Vector2 p)=>Max(Core(p),1-Rise(.7f,1.05f,new Vector2((p.X+38)/8,(p.Y-3)/7).Length()));
+        Avenues(1.7f,k=>k<.55f?Plane:k<.75f?Cypress:k<.9f?Elm:Olive);
+        Kitchen(700,Town);
+        Crags(3600,.7f);
+        Woods(Town);
+        Herds(7,Town,Sheep);Herds(2,Town,Cow,5,10);
+        Traffic(26);Caravan(0,28,9);Caravan(0,148,7);
+        Meadow(.46f,.55f,.42f,Town);
 
         for(int i=0;i<120;i++)
         {
@@ -546,32 +595,14 @@ internal sealed partial class Port
         }
     }
 
-    private void Woods()
+    private void Woods(Func<Vector2,float> town)
     {
-        var clusters=new Vector3[]{new(-52,-20,7),new(-60,3,6),new(-34,15,5),new(-29,-45,8),new(-22,-52,7),new(-2,-49,7),new(41,-33,7),new(57,-14,6),
-            new(46,18,6),new(32,21,4),new(72,12,8),new(-76,-22,9),new(62,-50,10),new(-6,-74,11),new(-66,-58,11),new(25,-62,9),new(-41,-74,10),new(85,-20,10),new(45,-72,11),new(-92,-6,9),new(-86,18,8),new(15,-44,5),new(36,-19.5f,4)};
-        foreach(var c in clusters)
-        {
-            float turn=R(0,PI);
-            int n=(int)(c.Z*c.Z*4.2f);
-            for(int i=0;i<n;i++)
-            {
-                float a=R(0,Tau),r=Sqrt(R())*(1+.35f*Sin(a*3+c.X));
-                var p=new Vector2(c.X,c.Y)+new Vector2(Cos(a)*c.Z*1.5f,Sin(a)*c.Z*.85f).Rotated(turn)*r;
-                if(!Fits(p.X,p.Y,0,.45f,.45f,.5f))continue;
-                Claim(p.X,p.Y,0,.5f,.5f);
-                float k=R();
-                Plant(k<.34f?OakA:k<.60f?OakB:k<.74f?Pine:k<.84f?Spreading:k<.93f?Plane:Cypress,p.X,p.Y,(1-r*.25f)*R(1.2f,2.1f));
-            }
-        }
-        // Maquis over the hills.
-        for(int i=0;i<5200;i++)
-        {
-            var p=new Vector2(R(-112,112),R(-108,24));
-            float cover=.5f+.5f*Sin(p.X*.13f+1.7f*Sin(p.Y*.09f))*Cos(p.Y*.17f+p.X*.05f);
-            if(R()>cover*cover||!Fits(p.X,p.Y,0,.35f,.35f,.4f))continue;
-            float k=R();
-            Plant(k<.46f?Scrub:k<.60f?Olive:k<.80f?OakA:k<.92f?OakB:Pine,p.X,p.Y,k<.46f?R(.4f,.75f):R(.75f,1.45f));
-        }
+        TreeKind Mixed(float k,float y)=>k<.36f?Oak:k<.52f?Hedgerow:k<.66f?Pine:k<.76f?Spreading:k<.86f?Elm:k<.94f?Plane:Cypress;
+        TreeKind High(float k,float y)=>y>9?(k<.62f?Pine:k<.82f?Oak:Scrub):Mixed(k,y);
+        foreach(var c in new Vector3[]{new(-50,-19,6),new(-60,3,5),new(-34,15,4),new(-29,-45,7),new(-20,-54,7),new(-1,-50,6),new(42,-34,7),new(56,-14,5),
+            new(46,18,5),new(32,21,3),new(72,12,7),new(-76,-22,8),new(62,-50,9),new(-6,-74,10),new(-66,-58,10),new(25,-60,8),new(-41,-74,9),new(85,-20,9),new(45,-72,10),new(-92,-6,8),new(-86,18,7),
+            new(16,-41,5),new(37,-21,3.4f),new(20,-33,4),new(-24,-29,4),new(-42,-32,5)})Woodland(new(c.X,c.Y),c.Z,1.45f,High);
+        Scatter(6000,new(-104,-84,208,108),.5f,(k,y)=>k<.14f?Scrub:k<.20f?Bramble:k<.44f?Olive:k<.78f?Oak:k<.92f?Pine:Cypress,town);
+        Mountains(9000,27,52,(k,y)=>y>12?(k<.7f?Pine:Scrub):(k<.4f?Oak:k<.75f?Pine:Scrub));
     }
 }

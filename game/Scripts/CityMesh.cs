@@ -16,6 +16,7 @@ internal sealed class CityMesh
     private Transform3D frame = Transform3D.Identity;
 
     public void At(Vector3 origin, float yaw = 0) => frame = new(new Basis(Vector3.Up, yaw), origin);
+    public Vector3 World(Vector3 p) => frame * p;
 
     private void Vertex(Vector3 p, Vector3 n, Vector2 tex, Color color, int layer)
     {

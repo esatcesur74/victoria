@@ -103,6 +103,7 @@ internal sealed partial class Port
         mesh.Box(x,y-.25f,z,.15f,h+.25f,.17f,tint,Plaster);
         mesh.Box(x,y+h,z,.20f,.045f,.22f,tint.Darkened(.25f));
         mesh.Box(x,y+h+.04f,z,.13f,.06f,.15f,new("8a5a40"));
+        Hearth(.5f,x,y+h+.1f,z);
     }
 
     private void AegeanHome(float w,float d,float wealth)
@@ -238,6 +239,7 @@ internal sealed partial class Port
             mesh.Box(cx,h,cz,.13f,.52f,.13f,wall,Plaster);
             mesh.Ring(new(cx,h+.50f,cz),.07f,.16f,.17f,wall.Lightened(.05f),8,Plaster);
             mesh.Ring(new(cx,h+.67f,cz),.16f,.02f,.05f,roof,8);
+            Hearth(.24f,cx,h+.72f,cz);
         }
         if(R()<.14f)
         {
@@ -273,7 +275,7 @@ internal sealed partial class Port
                     mesh.Box(0,h+i*sh,z,sw,sh+.10f,.12f,wall,pale?Plaster:Brick);
                     foreach(int q in new[]{-1,1})mesh.Box(q*(sw/2-.04f),h+(i+1)*sh+.09f,z,.12f,.035f,.15f,trim);
                 }
-                mesh.Box(0,h+rise+.02f,z,.16f,.20f,.13f,wall,Brick);mesh.Box(0,h+rise+.22f,z,.20f,.04f,.16f,trim);
+                mesh.Box(0,h+rise+.02f,z,.16f,.20f,.13f,wall,Brick);mesh.Box(0,h+rise+.22f,z,.20f,.04f,.16f,trim);Hearth(.26f,0,h+rise+.28f,z);
             }
             else
             {
@@ -321,6 +323,7 @@ internal sealed partial class Port
             return;
         }
         float tall=wealth>.4f&&R()<.6f?h*1.8f:h*1.15f;
+        Hearth(.22f,.2f,h*.5f,.1f);
         FlatBlock(0,-d/2+side/2,w,side,tall,clay,true);
         FlatBlock(0,d/2-side*.4f,w,side*.8f,h,clay,true);
         FlatBlock(-w/2+side*.38f,.05f,side*.76f,d-side*1.8f,h*.96f,clay,false);
@@ -381,6 +384,7 @@ internal sealed partial class Port
         int floors=wealth>.4f&&R()<.6f?3:2;
         float each=.68f,h=floors*each;
         var s=new Shell(0,0,w,d);
+        Hearth(.12f,w*.2f,h+.3f,-d*.2f);
         mesh.Box(0,-.8f,0,w+.10f,.90f,d+.10f,new("a8957a"),Masonry);
         mesh.Box(0,0,0,w,h,d,wall,Plaster);
         for(int f=0;f<floors;f++)

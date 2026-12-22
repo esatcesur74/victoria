@@ -12,7 +12,7 @@ uniform vec3 meadow : source_color=vec3(.37,.41,.235);
 uniform vec3 straw : source_color=vec3(.60,.555,.39);
 uniform vec3 soil : source_color=vec3(.54,.465,.365);
 uniform vec3 street : source_color=vec3(.60,.55,.47);
-uniform vec3 cliff : source_color=vec3(.58,.54,.47);
+uniform vec3 cliff : source_color=vec3(.485,.480,.450);
 uniform float dryness=.45;
 uniform float paved=.5;
 uniform float shore_rise=1.;   // how far above the water sand and damp ground reach
@@ -60,33 +60,45 @@ void fragment(){
         vec2 turned=mat2(vec2(.81,-.59),vec2(.59,.81))*p;
         vec3 blades=mix(surface(1.,p*.19),surface(1.,turned*.071),.45);
         vec3 scrub=mix(surface(5.,turned*.13),surface(5.,p*.043),.4);
-        float dry=smoothstep(.34,.68,broad*.62+patchy*.45+(dryness-.5)*.75);
-        vec3 grass=mix(pigment(meadow)*blades,pigment(straw)*scrub,dry*.86);
-        grass*=.80+.42*patchy;
+        // The scans decide where one cover gives way to the next, so edges break up into tufts and clods.
+        float grain=dot(blades,vec3(.33))-1.,crumb=dot(scrub,vec3(.33))-1.;
+        float fine=fractal(turned*1.35+3.);
+        vec3 lush,parched;float dry,level;
+        turf(p,dryness,pigment(meadow),pigment(straw),grain,lush,parched,dry,level);
+        vec3 grass=mix(lush*blades,parched*scrub,dry*.90)*level;
+        // Wild flowers and clover in drifts.
+        float drift=smoothstep(.52,.70,fractal(p*.13+71.))*(1.-dry*.75);
+        vec2 seed=floor(p*3.6);
+        float dot_=step(.80,coast_hash(seed+7.))*smoothstep(.42,.12,length(fract(p*3.6)-.5+.5*(vec2(coast_hash(seed),coast_hash(seed+3.))-.5)));
+        float hue=coast_hash(seed+11.);
+        grass=mix(grass,hue<.45?vec3(.62,.60,.48):hue<.78?vec3(.60,.44,.05):hue<.9?vec3(.46,.07,.03):vec3(.30,.20,.40),dot_*drift*.75);
         // Bare earth breaks through on dry crests and slopes.
-        float bare=smoothstep(.54,.80,patchy*.62+dry*.27+slope*1.3+dryness*.14);
-        vec3 mud=pigment(soil)*mix(surface(8.,p*.11),surface(6.,turned*.21),.5);
-        vec3 col=mix(grass,mud,bare*.8);
+        float bare=smoothstep(.57,.70,patchy*.62+dry*.20+slope*1.1+dryness*.15+(fine-.5)*.26+crumb*.10);
+        vec3 mud=pigment(soil)*mix(surface(8.,p*.11),surface(6.,turned*.21),.5)*(.78+.44*broad);
+        vec3 col=mix(grass,mud,bare*.86);
         b=mix(bump(1.,p*.19),bump(8.,p*.11),bare);
         uv=p*.19;bumpy=.8;
-        float woods=smoothstep(.10,.62,mask.a);
+        float woods=smoothstep(.16,.50,mask.a+(fine-.5)*.34);
         col=mix(col,pigment(vec3(.33,.31,.20))*surface(14.,p*.17)*mix(vec3(1.),vec3(.72,1.,.62),patchy),woods*.88);
-        float rock=smoothstep(.15,.36,slope+.10*(patchy-.5));
+        float rock=smoothstep(.20,.31,slope+.24*(patchy-.5)+.14*(fine-.5)+smoothstep(11.,30.,world.y)*.09);
         if(rock>.01){
             vec2 side=abs(facing.x)>abs(facing.z)?world.zy:world.xy;
             vec3 stone=pigment(cliff)*mix(surface(9.,side*.17),surface(9.,p*.12),smoothstep(.5,.9,facing.y));
+            // Bedding planes, dark clefts and lichen.
+            float bed=fractal(vec2(world.y*1.5+broad*3.,p.x*.05+p.y*.05));
+            stone*=(.50+.80*bed)*(.72+.56*fine)*mix(vec3(1.),vec3(.86,.94,.70),smoothstep(.5,.75,patchy)*.7);
             col=mix(col,stone,rock);
             b=mix(b,bump(9.,side*.17),rock);
         }
-        float beach=1.-smoothstep(.10,.75,world.y/shore_rise+.5*(patchy-.5));
+        float beach=1.-smoothstep(.22,.56,world.y/shore_rise+.6*(patchy-.5)+.3*(fine-.5));
         col=mix(col,pigment(soil)*vec3(1.16,1.18,1.2)*surface(13.,p*.16),beach);
         // Yards and lanes: trodden earth between the houses, stone setts where carts pass.
-        float edge=patchy*.55+blades.g*.12-.33;
-        float built=smoothstep(.20,.62,mask.b+edge*.6);
+        float edge=patchy*.40+fine*.30+blades.g*.10-.40;
+        float built=smoothstep(.26,.50,mask.b+edge*.8);
         vec3 yard=pigment(street)*vec3(.86,.80,.73)*mix(surface(6.,p*.23),surface(8.,turned*.15),.5)*(.82+.36*patchy);
         col=mix(col,yard,built);
         float road=mask.r+edge*.34;
-        float lane=smoothstep(.10,.34,road);
+        float lane=smoothstep(.14,.27,road);
         float ruts=smoothstep(.09,.0,abs(mask.r-.60))*.5+smoothstep(.93,1.,mask.r+.12*patchy)*.12;
         vec3 track=pigment(soil)*vec3(1.13,1.10,1.06)*mix(surface(8.,p*.17),surface(6.,p*.31),.4)*(1.-ruts*.45);
         float setts=smoothstep(.10,.40,mask.b*1.3+paved-.5)*step(.001,paved);
@@ -112,7 +124,7 @@ void fragment(){
         // Crop rows, tinted per field.
         vec3 furrow=pigment(soil)*.62*surface(6.,world.xz*.3);
         float row=smoothstep(.16,.44,COLOR.a+.16*(fractal(world.xz*2.3)-.5));
-        tint=mix(furrow,tint*mix(surface(1.,world.xz*.31),vec3(1.),.35),row)*(.80+.4*fractal(world.xz*.7));
+        tint=mix(furrow,tint*mix(surface(1.,world.xz*.31),vec3(1.),.25),row)*(.66+.62*fractal(world.xz*.55))*mix(vec3(1.),vec3(1.10,1.02,.80),smoothstep(.45,.7,fractal(world.xz*.16+9.)));
         b=bump(1.,world.xz*.31);uv=world.xz*.31;
     } else if(layer==5){
         tint=vec3(.012,.014,.017);
@@ -192,7 +204,7 @@ void fragment(){
     vis=clamp(vis*vis*.35+vis*.65,earth?.30:.08,1.);
 
     float sun=daylight(world.xz,TIME);
-    ALBEDO=clamp(tint,0.,.92)*mix(.62,1.,sun);
+    ALBEDO=clamp(tint,0.,.92)*mix(.66,1.,sun);
     // Light returned by the sunlit ground, strongest on walls and under the eaves.
     float day=1.-twilight;
     EMISSION+=ALBEDO*vec3(.115,.088,.060)*(.55-.45*up.y)*(.35+.65*vis)*sun*day;

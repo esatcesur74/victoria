@@ -8,6 +8,7 @@ public partial class CityView : Control
     public SimState State { get; set; } = null!;
     public string Overlay { get; set; } = "Şehir";
     public Action<string>? Selected;
+    public Action? Leaving;
     public string? Active { get; set; }
     private readonly Camera3D camera = new() { Fov=35, Near=.2f, Far=350 };
     private readonly DirectionalLight3D sun = new()
@@ -114,7 +115,7 @@ public partial class CityView : Control
         lamps.Visible=night;
         sun.LightEnergy=night?.17f:.92f;
         sun.LightColor=night?new("b4c4ee"):new("ffe9cd");
-        sky.BackgroundEnergyMultiplier=night?.075f:.42f;
+        sky.BackgroundEnergyMultiplier=night?.075f:.50f;
         foreach(var m in new[]{atmosphere,land,sea,foliage,regionalAtmosphere})m.SetShaderParameter("twilight",night?1f:0f);
     }
 
@@ -255,6 +256,8 @@ public partial class CityView : Control
         if(e is not InputEventMouseButton {Pressed:true} mouse)return;
         if(mouse.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
+            // Drawing back beyond the farthest view opens the map.
+            if(mouse.ButtonIndex==MouseButton.WheelDown&&distance>=159.9f){Leaving?.Invoke();return;}
             float next=Mathf.Clamp(distance*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),52,160);
             var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
             if(ray.Y<-.05f)

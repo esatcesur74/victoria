@@ -175,6 +175,17 @@ internal sealed partial class Port
         Gardens(new(-12,37),new(26,4.2f),160,(x,z)=>Plant(R()<.4f?Cypress:Orchard,x,z,R(.8f,1.6f)));
         Gardens(new(86,-44),new(19,8),260,(x,z)=>Plant(R()<.3f?Pine:OakA,x,z,R(1.1f,1.8f)));
         Gardens(new(-18,-52),new(11,4.5f),160,(x,z)=>Plant(R()<.6f?Cypress:OakA,x,z,R(1.1f,2.2f)));
+        // The lagoon beyond the houses: marsh, market gardens and the wooded mainland under the Alps.
+        float Town(Vector2 p)=>new Vector2(p.X/50,(p.Y+6)/29).Length()<1.03f||p.Y>28?1:0;
+        var greens=new Color[]{new("7f9048"),new("95a055"),new("6f8542"),new("a9a35e"),new("8a7a55")};
+        Farmland(new(-78,-104),new(70,4),new(0,18),10,4,greens);Farmland(new(4,-104),new(72,-4),new(0,18),10,4,greens);
+        TreeKind Shore(float k,float y)=>k<.30f?Poplar:k<.52f?Willow:k<.74f?Oak:k<.86f?Elm:Pine;
+        foreach(var c in new Vector3[]{new(70,-46,4),new(92,-42,5),new(-70,-90,6),new(-30,-92,7),new(8,-94,7),new(50,-92,7),new(84,-92,6)})Woodland(new(c.X,c.Y),c.Z,1.5f,Shore);
+        Scatter(3600,new(-120,-125,240,150),.6f,Shore,Town);
+        Mountains(6000,24,84,(k,y)=>y>8?(k<.75f?Pine:Oak):Shore(k,y));
+        Crags(1200,.5f,120);
+        Kitchen(160,Town);
+        Meadow(.34f,.5f,.10f,Town,1.2f);
         foreach(float x in new[]{-33f,-24f,2.5f,8f,23.5f,33f})
         {
             float z=22;while(z>5&&Inland(x,z)<.1f)z-=.25f;
@@ -369,7 +380,7 @@ internal sealed partial class Port
         }
         Gardens(new(0,-1),new(35,20),2600,(x,z)=>{if(new Vector2(x,z-15).Length()<33)Plant(R()<.72f?Orchard:Elm,x,z,R(.65f,1.15f));});
         // Polder: long meadows, ditches, farms and pollard rows.
-        var green=new Color[]{new("6d8443"),new("7a8f4b"),new("5f7a3c"),new("8a9455"),new("a59a5c"),new("6a7f3f")};
+        var green=new Color[]{new("6d8443"),new("7a8f4b"),new("5f7a3c"),new("a9a05a"),new("c0a862"),new("8a7452"),new("9aa552"),new("b7a368"),new("6a7f3f")};
         foreach(float a in new[]{-1.36f,-.62f,.12f,.80f,1.36f})
         {
             Vector2[] line=[Polar(35,a),Polar(38.4f,a),Polar(60,a+.05f),Polar(110,a-.04f)];Street(.42f,line);BridgeAlong(Curve(line),1.0f,stone,.4f,Brick);
@@ -378,7 +389,7 @@ internal sealed partial class Port
         // The polder grid: main ditches on a skewed net, long strips between them.
         var ax=new Vector2(.96f,.28f);var ay=new Vector2(-.28f,.96f);
         bool Outside(Vector2 p)=>p.DistanceTo(hub)>40.5f&&Harbour(p.X)-p.Y>.8f;
-        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=a.Lerp(b,t/l);if(Outside(p)&&!NearRoad(p,.5f)){Stamp(mask,p,width,1);Claim(p.X,p.Y,0,.3f,.3f,Way);}}}
+        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=Wander(a.Lerp(b,t/l),.9f);if(Outside(p)&&RegionalHeight(p.X,p.Y)<1.3f&&!NearRoad(p,.5f)){Stamp(mask,p,width*(.8f+.55f*Noise(p.X*.3f,p.Y*.3f)),1);Claim(p.X,p.Y,0,.3f,.3f,Way);if(R()<.10f){var q=p+(b-a).Normalized().Orthogonal()*(R()<.5f?-.36f:.36f);Tuft(Reeds,q.X,q.Y,R(.35f,.7f));}else if(R()<.022f){var q=p+(b-a).Normalized().Orthogonal()*.6f;Plant(Willow,q.X,q.Y,R(1.0f,1.6f));}}}}
         for(int i=0,done=0;i<900&&done<46;i++)
         {
             float x=R(-74,74),z=R(-66,12),a=R(-.6f,.6f);
@@ -389,8 +400,8 @@ internal sealed partial class Port
             GableRoof(s,.65f,1.25f,.14f,Pick([new("8f7d55"),new("7c6d4c"),new("9a5a3e")]),new("8a513f"),Brick,true,Cloth);Row(s,0,2,.12f,.2f,.3f,Marble);Row(s,2,3,.12f,.2f,.3f,Marble);Row(s,3,3,.12f,.2f,.3f,Marble);
             for(int k=0;k<4;k++){float u=x+R(-1.9f,1.9f),v=z+R(-1.9f,1.9f);if(Fits(u,v,0,.3f,.3f,.3f))Plant(Elm,u,v,R(1.2f,1.8f));}
         }
-        for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.40f);
-        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.46f);
+        for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.56f);
+        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.66f);
         for(int i=-11;i<11;i++)for(int j=-6;j<1;j++)
         {
             int strips=random.Next(2,4);bool across=R()<.35f;var here=Pick(green,.05f);
@@ -401,22 +412,22 @@ internal sealed partial class Port
                 Vector2 At(float u,float v)=>ax*(i*8.5f+u)+ay*(j*17f+v);
                 Vector2 a=At(u0,v1),b=At(u1,v1),c=At(u1,v0),d2=At(u0,v0);
                 bool open=true;
-                for(int p=0;p<=8&&open;p++)for(int q=0;q<=8&&open;q++){var at=d2.Lerp(c,p/8f).Lerp(a.Lerp(b,p/8f),q/8f);open=Outside(at)&&Cell(at.X,at.Y,out int cell)&&plan[cell]==Open;}
-                if(!open||R()<.42f)continue;
-                for(int p=0;p<=40;p++)for(int q=0;q<=60;q++){var at=d2.Lerp(c,p/40f).Lerp(a.Lerp(b,p/40f),q/60f);Claim(at.X,at.Y,0,.12f,.12f);}
-                CropField(a,b,c,d2,R()<.5f?here:Pick(green,.05f),false,across);
+                for(int p=0;p<=8&&open;p++)for(int q=0;q<=8&&open;q++){var at=Wander(d2.Lerp(c,p/8f).Lerp(a.Lerp(b,p/8f),q/8f));open=Outside(at)&&RegionalHeight(at.X,at.Y)<1.9f&&Cell(at.X,at.Y,out int cell)&&plan[cell]==Open;}
+                if(!open||R()<.12f)continue;
+                for(int p=0;p<=40;p++)for(int q=0;q<=60;q++){var at=Wander(d2.Lerp(c,p/40f).Lerp(a.Lerp(b,p/40f),q/60f));Claim(at.X,at.Y,0,.12f,.12f);}
+                CropField(a,b,c,d2,R()<.3f?here:Pick(green,.05f),false,across);if(R()<.12f){var rick=Wander(At(u1,v1));Rick(rick.X,rick.Y,R(.8f,1.1f));}if(R()<.18f)Hedge(d2,a);
             }
         }
-        for(int i=0;i<420;i++)
-        {
-            float x=R(-85,85),z=R(-90,12);
-            if(!Outside(new(x,z))||!Fits(x,z,0,.5f,.4f,.5f))continue;
-            // Cattle on the open meadows.
-            mesh.At(Surface(x,z),R(0,Tau));var hide=Pick([new("3a2f28"),new("7a4a30"),new("cfc4b2")],.05f);
-            mesh.Box(0,.10f,0,.30f,.13f,.11f,hide,Cloth);mesh.Box(.18f,.17f,0,.09f,.08f,.07f,hide,Cloth);
-            foreach(int q in new[]{-1,1})mesh.Box(q*.11f,0,0,.03f,.11f,.09f,hide,Cloth);
-        }
-        Gardens(new(0,-30),new(100,60),1500,(x,z)=>{if(new Vector2(x,z-15).Length()>40&&R()<.35f)Plant(R()<.6f?Elm:R()<.5f?Poplar:Scrub,x,z,R(.9f,1.7f));});
+        float Town(Vector2 p)=>1-Rise(37,41.5f,p.DistanceTo(hub));
+        TreeKind Lowland(float k,float y)=>y>2.4f?(k<.34f?Pine:k<.62f?Oak:k<.84f?Beech:Scrub):k<.28f?Willow:k<.50f?Elm:k<.68f?Beech:k<.84f?Oak:Poplar;
+        foreach(var c in new Vector3[]{new(-52,-22,4),new(-30,-46,5),new(8,-48,4.5f),new(38,-38,5),new(58,-16,4),new(-66,-46,6),new(66,-48,6),new(-16,-62,6),new(26,-66,7),new(-46,-68,7),new(54,-74,8),new(0,-82,8),new(-78,-12,5),new(80,-20,5)})Woodland(new(c.X,c.Y),c.Z,1.5f,Lowland,1.3f,2.3f);
+        Scatter(5200,new(-100,-100,200,116),.16f,Lowland,Town,1.0f,2.0f);
+        Mountains(5200,18,54,Lowland,.8f);
+        Avenues(1.5f,k=>k<.6f?Elm:k<.8f?Poplar:Willow);
+        Kitchen(220,Town);
+        Herds(15,Town,Cow,5,12);Herds(4,Town,Sheep);
+        Traffic(22);
+        Meadow(.14f,.62f,.09f,Town,1.2f);
         foreach(float x in new[]{-31f,-23f,-15f,-7f,6f,13.5f,21f,29f})Wharf(x,R(2.6f,4),Harbour(x)-.3f);
         // Double line of piles closing the harbour.
         for(float x=-46;x<46;x+=.42f)
@@ -617,7 +628,14 @@ internal sealed partial class Port
             if(!Fits(x,z,0,.5f,.5f,.3f)||City(new(x,z))>.5f)continue;
             Claim(x,z,0,.7f,.7f);Plant(R()<.42f?Poplar:R()<.6f?Orchard:Plane,x,z,R(1.0f,2.0f));
         }
-        for(int i=0;i<1500;i++){float x=R(-110,110),z=R(-90,60);if(Fits(x,z,0,.35f,.35f,.4f)&&R()<.45f)Plant(R()<.75f?Scrub:Olive,x,z,R(.35f,.8f));}
+        float Oasis(Vector2 p)=>City(p);
+        Avenues(1.5f,k=>k<.5f?Plane:k<.85f?Poplar:Cypress);
+        Kitchen(260,Oasis);
+        Crags(4200,.65f);
+        foreach(var c in new Vector3[]{new(-52,20,5),new(-36,42,5),new(30,42,5),new(56,24,5),new(-56,-6,4),new(54,-2,4)})Woodland(new(c.X,c.Y),c.Z,1.8f,(k,y)=>k<.45f?Poplar:k<.7f?Plane:k<.85f?Orchard:Willow);
+        Scatter(5200,new(-110,-95,220,155),.55f,(k,y)=>k<.62f?Scrub:k<.80f?Bramble:k<.92f?Olive:Oak,Oasis);
+        Herds(8,Oasis,Sheep);Traffic(18);Caravan(0,6,9);Caravan(1,10,8);
+        Meadow(.80f,.22f,.36f,Oasis,.9f);
         for(int i=0;i<170;i++){float px=R(-w+.3f,w-.3f),pz=R(n+.5f,s-.5f);if(Abs(px)>1.5f||Abs(pz+6)>3.1f)Person(px,pz);}
         for(int i=0;i<16;i++)
         {
@@ -704,21 +722,22 @@ internal sealed partial class Port
             if(R()>City(new(x,z))*.7f||!Fits(x,z,a,b+.2f,d+.2f,.7f))continue;
             Claim(x,z,a,b,d);Home(Style.Gujarati,x,z,a,b,d,-.6f);
         }
-        void Shade(float x,float z){float k=R();Plant(k<.50f?Palm:k<.64f?OakB:k<.80f?Plane:k<.92f?Orchard:Spreading,x,z,k<.50f?R(1.6f,2.6f):R(1.1f,1.9f));}
+        void Shade(float x,float z){float k=R();Plant(k<.44f?Palm:k<.60f?Mango:k<.70f?OakB:k<.80f?Banana:k<.92f?Orchard:Spreading,x,z,k<.50f?R(1.6f,2.6f):R(1.1f,1.9f));}
         Gardens(new(-1,-9),new(45,25),1700,Shade);
         Gardens(new(0,31),new(80,8),360,Shade);
         var crops=new Color[]{new("7d9244"),new("93a052"),new("6c863c"),new("b3a45e"),new("a08a5c"),new("85994a")};
         Farmland(new(-80,34),new(74,-1),new(0,24),12,4,crops);Farmland(new(-2,36),new(78,3),new(0,22),12,4,crops);
         Farmland(new(-84,-34),new(38,2),new(2,24),7,5,crops);Farmland(new(46,-40),new(34,2),new(-2,26),6,5,crops);
         Farmland(new(-44,-62),new(34,2),new(0,20),6,4,crops);Farmland(new(4,-66),new(40,-2),new(0,22),7,4,crops);
-        for(int i=0;i<4200;i++)
-        {
-            float x=R(-105,105),z=R(-95,62),k=R();
-            float cover=.5f+.5f*Sin(x*.11f+1.5f*Sin(z*.08f))*Cos(z*.13f);
-            if(k>cover*cover+.08f||City(new(x,z))>.2f||!Fits(x,z,0,.45f,.45f,.6f))continue;
-            Claim(x,z,0,.5f,.5f);k=R();
-            Plant(k<.22f?Palm:k<.50f?OakB:k<.68f?OakA:k<.82f?Plane:Scrub,x,z,k<.22f?R(1.5f,2.4f):k<.82f?R(1.1f,2.0f):R(.5f,.9f));
-        }
+        TreeKind Tropic(float k,float y)=>y>9?(k<.55f?Mango:k<.85f?Oak:Scrub):k<.26f?Palm:k<.52f?Mango:k<.64f?OakB:k<.74f?Banyan:k<.86f?Spreading:k<.94f?Banana:Plane;
+        Avenues(1.9f,k=>k<.4f?Palm:k<.75f?Mango:OakB);
+        Kitchen(240,City);
+        foreach(var c in new Vector3[]{new(-54,-8,5),new(-50,-40,6),new(-20,-46,6),new(20,-46,6),new(54,-22,5),new(56,6,4),new(-58,40,5),new(-10,46,5),new(34,48,6),new(74,-44,8),new(-76,-50,8),new(0,-72,9),new(44,-70,9),new(-44,-76,9)})Woodland(new(c.X,c.Y),c.Z,1.5f,Tropic,1.2f,2.4f);
+        Scatter(6200,new(-105,-95,210,157),.6f,(k,y)=>k<.18f?Scrub:k<.26f?Bramble:Tropic((k-.26f)/.74f,y),City);
+        Mountains(6500,30,58,Tropic);
+        Crags(2400,.6f);
+        Herds(9,City,Cow,5,12);Traffic(24);
+        Meadow(.30f,.40f,.22f,City,1.1f);
         foreach(float x in new[]{-35f,-27f,-17.5f,-10f,-1.5f,4.5f,22f,30f})
         {
             float z=Tapti(x)-7.6f;Wharf(x,R(2.8f,4.6f),z-.3f);

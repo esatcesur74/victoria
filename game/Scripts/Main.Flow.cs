@@ -10,7 +10,7 @@ public partial class Main
 {
     private const string SavePath = "user://izmir-save.json";
     private CanvasLayer? front;
-    private bool resumeAfterSettings;
+    private bool resumeAfterSettings, played, loading;
 
     private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview");
 
@@ -27,20 +27,26 @@ public partial class Main
         front ??= new CanvasLayer { Layer = 40 };
         if (front.GetParent() == null) AddChild(front);
         city.ProcessMode = ProcessModeEnum.Disabled;
+        // Nothing is drawn behind a full screen once it has settled.
+        var layer = front;
+        layer.CreateTween().TweenCallback(Callable.From(() => { if (front == layer && !loading) city.Visible = false; })).SetDelay(.5);
     }
 
     private void CloseFront()
     {
         if (front == null) return;
-        front.QueueFree();
+        loading = false;
+        city.Visible = !map.Visible;
+        Motion.Leave(front);
         front = null;
+        played = true;
         city.ProcessMode = ProcessModeEnum.Inherit;
     }
 
     private void Swap(Control screen)
     {
-        foreach (var child in front!.GetChildren()) child.QueueFree();
-        front.AddChild(screen);
+        var old = front!.GetChildren().OfType<Control>().LastOrDefault(c => c.ProcessMode != ProcessModeEnum.Disabled);
+        Motion.Turn(front, old, screen, played);
     }
 
     private string? SaveInfo()
@@ -78,6 +84,10 @@ public partial class Main
     private void ShowLoading(bool load)
     {
         if (load) Load();
+        // The city draws its first frames behind this screen, so that it opens without a stutter.
+        this.loading = true;
+        city.Visible = !map.Visible;
+        Sound.Play("book", -8);
         var loading = new LoadingScreen { Year = state.Year };
         loading.Finished = () =>
         {
@@ -108,6 +118,7 @@ public partial class Main
     /// --ui-tour=<folder>: visits every screen once and writes a PNG of each, then quits.
     private async void UiTour(string folder)
     {
+        Motion.On = false;
         System.IO.Directory.CreateDirectory(folder);
         async Task Shot(string name, int frames = 12)
         {

@@ -8,6 +8,8 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 
 - CityView.Gallery.cs önizleme kamerasını ayrı bir 3D dünyada tutar. Kamera ve model seçimi kayıt verisini değiştirmez.
 - Port.Regions.cs dört şehrin kıyı haritasını, arazisini, rıhtımlarını ve köprülerini kurar. Port.Cities.cs şehir planlarını ve anıt yapıları, Port.Izmir.cs İzmir'i, Port.Streets.cs sokakları ve cepheye dizilen evleri, Port.Homes.cs beş bölgenin ev tiplerini, Port.Nature.cs ağaç ve kayaları, Port.Light.cs gökyüzü görünürlüğü haritasını üretir.
+- Port.Relief.cs yükseltileri (tepe, tümsek, basamaklı kayalık, dağ), Port.Meadow.cs otları, korulukları ve ağaçlı yolları, Port.Life.cs sürüleri, kervanları, bostanları, baca dumanını ve kuşları kurar. Tarla ve bitkiler kaba arazi hücresinin altında kalmasın diye `Lay` yüksekliğini kullanır.
+- Görünmeyen dünya çizilmez: harita, tam ekran menü veya başka bir şehir açıkken İzmir sahnesi gizlenir.
 - Yerleşim önce sokağı çizer, sonra evleri iki yanına dizer. Çakışma `plan` doluluk haritasıyla önlenir. Yeni bir yapı eklerken önce `Claim`, sonra çizim çağrılmalıdır.
 - Port.Fleet.cs yük mavnası, gondol, üçgen yelkenli ve çift direkli tekneyi üretir. Büyük ticaret gemileri taranmış modellerdir.
 - [Doku, model ve gökyüzü kaynakları](../game/Art/City/SOURCES.md). Yapıların ölçüsü, konumu ve sayısı yorumdur, ölçülü bir rekonstrüksiyon değildir.

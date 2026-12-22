@@ -28,4 +28,6 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - `feature/ui` üzerinden açıldı. Beş şehrin 3D sahnesi baştan kuruldu, yalnız görünüm değişti; `src/Sim` ve kayıt biçimi aynı.
 - Ayrıntı ve dosya listesi: [şehir önizlemeleri](../CITY_PREVIEWS.md). Alt şeritteki şehir adları İngilizce oldu.
 - Sınandı: `--smoke-test` (SMOKE PASS), `--regional-preview` (PASS), `--ui-tour`.
+- Geçişler `UI/Motion.cs` içinde: menü sayfaları yana kayar, paneller kısa süzülmeyle gelir, basılan düğme parlar. Şehir ile harita ve şehirler arası geçiş `Passage` (yakınlaşma bulanıklığı, deniz rengi, yaklaşık 1 sn). En uzak görünümde tekerleği bir kez daha çevirmek haritayı açar; haritada en yakın düzeyde bir kez daha çevirmek şehre döner. Otomatik denemelerde `Motion.On` kapalıdır.
+- Ses `Sound.cs`: müzik, şehir sesi ve arayüz sesi ayrı kanallardadır; şehir sesi kameranın yakınlığına, kıyıya ve gece durumuna göre karışır. Ses ayarları üç kanala bağlandı. Kaynaklar `game/Audio/SOURCES.md`.
 - Açık iş: gerçek ekran kartında kare hızı ölçülmedi. Yazılımsal çizimde kare başına yaklaşık 1,8 milyon (İzmir) ile 3,4 milyon (Amsterdam) üçgen sayıldı.
