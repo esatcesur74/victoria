@@ -142,23 +142,30 @@ internal sealed partial class Port
             }
         }
     }
-    private Vector3 Surface(float x,float z)=>site==CitySite.Izmir?Ground(x,z):new(x,RegionalHeight(x,z),z);
+    private Vector3 Earth(float x,float z)=>site==CitySite.Izmir?Ground(x,z):new(x,RegionalHeight(x,z),z);
+    // Where people and goods stand: the earth, or the paved top of Izmir's quay wall, which lies above it.
+    private Vector3 Surface(float x,float z)
+    {
+        var at=Earth(x,z);
+        if(site==CitySite.Izmir&&x is >-9 and <24.5f&&z-Shore(x) is >-1.32f and <.09f)at.Y=Max(at.Y,.67f);
+        return at;
+    }
 
     // Height of the drawn ground, whose cells are one unit wide, for whatever has to lie flat on it.
     private Vector3 Lay(float x,float z)
     {
         float i=Floor(x),j=Floor(z),u=x-i,v=z-j;
-        float a=Surface(i+1,j).Y,b=Surface(i,j+1).Y;
+        float a=Earth(i+1,j).Y,b=Earth(i,j+1).Y;
         float y;
-        if(u+v<1){float o=Surface(i,j).Y;y=o+u*(a-o)+v*(b-o);}
-        else{float o=Surface(i+1,j+1).Y;y=o+(1-u)*(b-o)+(1-v)*(a-o);}
+        if(u+v<1){float o=Earth(i,j).Y;y=o+u*(a-o)+v*(b-o);}
+        else{float o=Earth(i+1,j+1).Y;y=o+(1-u)*(b-o)+(1-v)*(a-o);}
         return new(x,y,z);
     }
 
     // Rise over run of the ground at a point.
     private float Steepness(float x,float z,float reach=.6f)
     {
-        float dx=Surface(x+reach,z).Y-Surface(x-reach,z).Y,dz=Surface(x,z+reach).Y-Surface(x,z-reach).Y;
+        float dx=Earth(x+reach,z).Y-Earth(x-reach,z).Y,dz=Earth(x,z+reach).Y-Earth(x,z-reach).Y;
         return Sqrt(dx*dx+dz*dz)/(2*reach);
     }
 
