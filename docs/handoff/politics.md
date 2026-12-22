@@ -546,3 +546,14 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Kendi zarı var, ana zar akışına dokunmaz. Tarihsel çerçeve (tekke ve yeniçeri-esnaf ağları, Venedik kardeşlikleri, Remonstrant toplantıları, Nuktavîler) belgelendi; sayılar oyun varsayımı.
 - Testler: SecretSocietyTests (4).
 - Sırada POL-73.
+
+## POL-73 Hukuk reformu ve mahkemeler (2026-12-22)
+- `src/Sim/Politics/LawCourts.cs` (`s.Law`), komut `court` (court / divan:<zümre> / reform), kart `court:<id>`.
+- Her 26 haftada %20 ihtimalle iki zümre arasında 400–1200 akçelik mülk davası. Yetkili mahkeme yönetime göre: Kadı → Divan-ı Hümayun; Giudici del Proprio → Quarantia Civil; Schepenbank → Hof van Holland; Şer'î mahkeme → Divanbeyi; Kazı → Padişah divanı.
+- Mahkeme 4 haftada hükmeder; kaybeden 8 hafta içinde %40 ihtimalle temyize gider; temyiz 13 haftada %30 ihtimalle bozar. Mülk yalnız kesin hükümde bir kez el değiştirir: kazanan +3, kaybeden −3 (52 hafta). Temyiz ve kayıt yükleme ikinci kez uygulamaz.
+- Divanda hüküm: vali bir tarafı seçer, hemen kesinleşir, temyiz yok; itibar −2, teftiş riski +%2, bağlı aileyse çıkar çatışması kaydı.
+- Tapu kaydı reformu (bir kez, 600 akçe, 26 hafta sonra): mahkeme tapuya göre hükmeder, tapu sahibi kazanınca temyiz yok, yeni dava ihtimali yarıya iner; din zümresi −3 (52 hafta).
+- Yanıtsız dava mahkemeye gider; para oynamaz (hükümde harç alınmaz, hazine mutabakatı bozulmasın diye).
+- Testler: LawCourtTests (4).
+- Arayüz notu: yeni kartların (society, court ve sonrakiler) İngilizcesi feature/ui-screens'teki `game/Scripts/UI/PromptWords.cs` ve `Notices.cs` dosyalarına eklenmeli.
+- Sırada POL-74.

@@ -42,6 +42,15 @@ public static class Prompts
                 [One($"Tam bildir" + (it.Illicit(s) > 0 ? $" (itiraf: {it.Illicit(s)} akçe rüşvet geri verilir, ceza yok)" : $" (itibar +{Interests.HonestReputation})"), new("declare", Choice: "full"), it.Blocker(s, "full")),
                  One($"Eksik bildir (teftiş bulursa itibar −{Interests.ConcealReputation} ayrıca)", new("declare", Choice: "short"), it.Blocker(s, "short"))]));
         }
+        if (s.Law.Pending(s))
+        {
+            var lc = s.Law; var cs = lc.Open!; var bench = LawCourts.Of(s);
+            string N(string e) => Bribery.Name(s, e);
+            list.Add(new($"court:{cs.Id}", "Mülk davası", $"{N(cs.Plaintiff)}, {N(cs.Defendant)} elindeki {cs.Value} akçelik mülkü istiyor. Tapu {N(cs.Deed)} adına.", cs.AnswerBy,
+                [One($"{bench.Court} karar versin (temyiz {bench.Appeal})", new("court", Choice: "court"), lc.Blocker(s, "court")),
+                 One($"Divanda {N(cs.Plaintiff)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Plaintiff}"), lc.Blocker(s, $"divan:{cs.Plaintiff}")),
+                 One($"Divanda {N(cs.Defendant)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Defendant}"), lc.Blocker(s, $"divan:{cs.Defendant}"))]));
+        }
         if (s.Society.Pending(s))
         {
             var so = s.Society;
