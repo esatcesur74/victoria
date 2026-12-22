@@ -74,3 +74,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Şehir grafikleri, geniş pencere düzeni, hata düzeltmeleri ve yeni dağlar bu dalda birleşti. Oyun hangi şehirle başlarsa HUD arkasında o şehrin sahnesi, haritada o şehrin işareti ve yükleme ekranında adı görünür (`CityView.Gallery.cs`, `Enter`).
 - Yabancı şehirlerde kurulan binaların henüz üç boyutlu gövdesi yok, yalnız arsa işareti görünür.
 - Sınandı: derleme, `--smoke-test`, İzmir, İsfahan ve Amsterdam açılışı, soy ağacı ve bütün menü sayfalarının görüntüsü.
+
+## Sokaktaki insanlar
+- Beş şehirde 75 farklı figür var: erkek, kadın, yaşlı, çocuk, iri ve ince yapılı; yük taşıyan, oturan, sohbet eden, bastonla yürüyen. Kamera artık 10 birime kadar iner ve yakında gölgeler keskinleşir ([ayrıntı](../CITY_PREVIEWS.md)).
+- Kare süresi, önce ve sonra: İzmir 7,53 / 6,21 / 5,92 ms yerine 7,68 / 6,30 / 5,99 ms; İsfahan 6,49 / 5,51 / 5,66 ms yerine 6,58 / 5,65 / 5,80 ms. Yeni en yakın bakış dört şehirde 4,9 ile 6,8 ms.
+- Sınandı: derleme, `--smoke-test`, `--regional-preview`, beş şehrin yakın çekim turu.
