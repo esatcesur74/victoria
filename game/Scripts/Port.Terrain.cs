@@ -16,7 +16,10 @@ internal sealed partial class Port
     private bool NearRoad(Vector2 p,float tolerance)
     {
         foreach(var (a,b) in roads)
+        {
+            if(p.X<Math.Min(a.X,b.X)-tolerance||p.X>Math.Max(a.X,b.X)+tolerance||p.Y<Math.Min(a.Y,b.Y)-tolerance||p.Y>Math.Max(a.Y,b.Y)+tolerance)continue;
             if(Geometry2D.GetClosestPointToSegment(p,a,b).DistanceSquaredTo(p)<tolerance*tolerance)return true;
+        }
         return false;
     }
 

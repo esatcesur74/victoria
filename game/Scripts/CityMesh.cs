@@ -134,25 +134,38 @@ internal sealed class CityMesh
         }
     }
 
-    // The heights are continuous between cells, including the steep headlands.
-    public void TerrainCell(float x,float z,float step,Func<float,float,float>? sample=null)
+    // Square cells of any size on a shared lattice. Corners are measured once, in parallel, and joined between cells.
+    public void Ground(List<(float X,float Z,float Step)> cells,Func<float,float,float> sample)
     {
-        sample ??= Port.Height;
-        int start=positions.Count;
-        void Corner(float u,float v)
+        var known=new Dictionary<(int,int),int>(cells.Count);
+        var points=new List<Vector2>(cells.Count);
+        int first=positions.Count;
+        int Corner(float x,float z)
         {
-            var point=new Vector3(u,sample(u,v),v);
-            float dx=sample(u-.25f,v)-sample(u+.25f,v);
-            float dz=sample(u,v-.25f)-sample(u,v+.25f);
-            var normal=new Vector3(dx,.5f,dz).Normalized();
-            Vertex(point,normal,new(u,v),Colors.White,Grass);
+            // Twelfths hold both the quarter and the third steps of the shore cells.
+            var key=((int)Round(x*12),(int)Round(z*12));
+            if(!known.TryGetValue(key,out int at)){known[key]=at=points.Count;points.Add(new(x,z));}
+            return first+at;
         }
-        Corner(x,z+step);
-        Corner(x+step,z+step);
-        Corner(x+step,z);
-        Corner(x,z);
-        indices.Add(start);indices.Add(start+2);indices.Add(start+1);
-        indices.Add(start);indices.Add(start+3);indices.Add(start+2);
+        indices.EnsureCapacity(indices.Count+6*cells.Count);
+        foreach(var (x,z,step) in cells)
+        {
+            int a=Corner(x,z+step),b=Corner(x+step,z+step),c=Corner(x+step,z),d=Corner(x,z);
+            indices.Add(a);indices.Add(c);indices.Add(b);
+            indices.Add(a);indices.Add(d);indices.Add(c);
+        }
+        var found=new (float Y,Vector3 Normal)[points.Count];
+        System.Threading.Tasks.Parallel.For(0,(points.Count+255)/256,block=>
+        {
+            for(int i=block*256;i<Math.Min(points.Count,block*256+256);i++)
+            {
+                float u=points[i].X,v=points[i].Y;
+                float dx=sample(u-.25f,v)-sample(u+.25f,v),dz=sample(u,v-.25f)-sample(u,v+.25f);
+                found[i]=(sample(u,v),new Vector3(dx,.5f,dz).Normalized());
+            }
+        });
+        for(int i=0;i<found.Length;i++)
+            Vertex(new(points[i].X,found[i].Y,points[i].Y),found[i].Normal,points[i],Colors.White,Grass);
     }
 
     // Regular grid with shared corners. Cells bordering a skipped one drop a short skirt.

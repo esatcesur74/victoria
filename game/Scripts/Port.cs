@@ -124,14 +124,16 @@ internal sealed partial class Port
     {
         mesh.At(Vector3.Zero);
         Horizon(-114,114,-112,72,Height,(x,z)=>z<Shore(x)+8||z>172);
+        var cells=new List<(float X,float Z,float Step)>();
         for(int x=-115;x<115;x++)
         for(int z=-112;z<73;z++)
         {
             if(z>Shore(x)+3)continue;
             bool nearCoast=Abs(x)<60 && Abs(z-Shore(x))<5;
-            if(!nearCoast)mesh.TerrainCell(x,z,1);
-            else for(int i=0;i<3;i++)for(int j=0;j<3;j++)mesh.TerrainCell(x+i/3f,z+j/3f,1/3f);
+            if(!nearCoast)cells.Add((x,z,1));
+            else for(int i=0;i<3;i++)for(int j=0;j<3;j++)cells.Add((x+i/3f,z+j/3f,1/3f));
         }
+        mesh.Ground(cells,Height);
         for(float x=-72;x<72;x+=R(.12f,.65f))
         {
             var z=Shore(x)+R(-.55f,.9f);
