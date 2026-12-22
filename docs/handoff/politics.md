@@ -566,3 +566,12 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - En çok 3 okul. Sayılar oyun varsayımı; vakıf, scuola, Latin okulu ve madad-i maaş tarihsel kurumlardır.
 - Testler: EndowmentTests (3).
 - Sırada POL-75.
+
+## POL-75 Şehir birlikleri (2026-12-22)
+- `src/Sim/Politics/CityLeague.cs` (`s.League`), komut `league` (savunma / ticaret / leave / pay).
+- Yetki: yalnız Hollanda (Haarlem, Leiden, Delft, Gouda) ve Venedik (Padova, Verona, Vicenza) şehirleri birlik kurabilir. Osmanlı, Safevî ve Babür'de "hükümdar izin vermez".
+- Aidat haftada 20 akçe. Savunma: korsan savunması ×1,15. Ticaret: ticaret ×1,03 (tek `league` değiştiricisi, ayrılınca kalkar).
+- Hazinenin ödeyemediği aidat birlik borcu olur (kamu borcundan ayrı tutulur). Ayrılırken para varsa borç ödenir. Yoksa borç `Owed` olarak kalır, itibar −3 olur ve borç ödenmeden yeniden girilemez. Birlik dışındayken yeni aidat birikmez. `pay` borcu kapatır.
+- Tarihsel çerçeve: Utrecht Birliği, Hollanda Eyalet Meclisi'nin oy veren şehirleri ve Venedik'e bağlı kara şehirleri. Aidat ve etkiler oyun varsayımıdır.
+- Testler: CityLeagueTests (3).
+- Sırada POL-76.
