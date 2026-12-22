@@ -24,7 +24,7 @@ public partial class Main
         var arriving = shownEvent != state.PendingEvent;
         shownEvent = state.PendingEvent;
         crisis.Add(Ui.Fill(new Color(0.03f, 0.02f, 0.015f, .55f))).FullRect();
-        var card = crisis.Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
+        var card = crisis.Frame(.5f).Add(new Control { MouseFilter = MouseFilterEnum.Ignore });
         var sheet = card.Add(Ui.Panel());
 
         card.Add(Ui.Text(english?.Title ?? e.Title, "AB", 30, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 36, 760, 41);

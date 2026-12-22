@@ -93,7 +93,7 @@ public partial class AegeanSheet : PaintedSheet
     public override void Point(Vector2 at, Vector2 moved)
     {
         Follow(at, moved);
-        var p = (at - offset) / Zoom * areas.GetWidth() / Ui.W;
+        var p = (at - offset) / Zoom * areas.GetWidth() / Paper.X;
         var under = p.X >= 0 && p.Y >= 0 && p.X < areas.GetWidth() && p.Y < areas.GetHeight()
             ? Mathf.RoundToInt(areas.GetPixel((int)p.X, (int)p.Y).R * 255) : 0;
         if (under != hovered) { hovered = under; paint.SetShaderParameter("hovered", (float)hovered); }
@@ -104,7 +104,7 @@ public partial class AegeanSheet : PaintedSheet
 
     private void DrawInk(CanvasItem g)
     {
-        var near = (Zoom - 1) / (MaxZoom - 1);
+        var near = Near;
         foreach (var (lane, sea, routes) in lanes)
         {
             if (!sea) continue;
@@ -133,7 +133,7 @@ public partial class AegeanSheet : PaintedSheet
 
     private void Sea(CanvasItem g, string text, Vector2 at, float size, float angle, float gap)
     {
-        size *= Mathf.Lerp(1, 1.8f, (Zoom - 1) / (MaxZoom - 1));
+        size *= Mathf.Lerp(1, 1.8f, Near);
         Letters(g, Ui.Font("AI"), text, Screen(at), angle, 0, 0, (int)size, new Color("e4dcb8", .62f), new Color("0c1a20", .32f), gap * Zoom);
     }
 
@@ -143,7 +143,7 @@ public partial class AegeanSheet : PaintedSheet
         var shown = t.Rank > 1 ? 1 : Mathf.SmoothStep(1.25f, 1.6f, Zoom);
         if (shown <= 0) return;
         var at = Screen(t.At);
-        if (at.X < -80 || at.Y < -40 || at.X > Ui.W + 80 || at.Y > Ui.H + 40) return;
+        if (at.X < -80 || at.Y < -40 || at.X > Size.X + 80 || at.Y > Ui.H + 40) return;
         var k = Mathf.Lerp(.82f, 1.55f, near) * (t.Rank == 3 ? 1.25f : t.Rank == 2 ? 1 : .8f);
         Color line = new("1b0f07", .9f * shown), wall = new("eadcb8", shown), dim = new("bfa983", shown), roof = new("a8482f", shown), dark = new("7d3022", shown), lead = new("8796a0", shown);
         void House(float x, float y, float w)
@@ -201,7 +201,7 @@ public partial class AegeanSheet : PaintedSheet
 
     private void DrawTraffic(CanvasItem g)
     {
-        var scale = Mathf.Lerp(1.15f, 2, (Zoom - 1) / (MaxZoom - 1));
+        var scale = Mathf.Lerp(1.15f, 2, Near);
         for (var n = 0; n < lanes.Count; n++)
         {
             var (lane, sea, routes) = lanes[n];

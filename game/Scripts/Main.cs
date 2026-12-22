@@ -24,6 +24,11 @@ public partial class Main : Control
 
     public override async void _Ready()
     {
+        var window = GetWindow();
+        window.SizeChanged += () => UI.Ui.Widen(window);
+        UI.Ui.Widen(window);
+        // A tour never takes the keyboard from whoever is working at the computer.
+        if (Touring) window.Unfocusable = true;
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         try
         {

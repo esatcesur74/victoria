@@ -56,6 +56,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - `Viewport.Scaling3DScale` 1'in altına inince atmosfer geçişi bozuluyor ve şehir mor bir perde gibi çiziliyor. Çözünürlük ölçeği ayarı eklenecekse önce bu çözülmeli.
 - Açık iş: `origin/feature/graphics` aynı şehir dosyalarını değiştiriyor; birleştirmede çakışma beklenir.
 
+- Geniş pencereler artık kenarlara kadar dolar. Yükseklik hep 960, genişlik en az 1600 birimdir. `Ui.Frame(0 | .5 | 1)` 1600 birimlik düzeni sola, ortaya veya sağa yaslar; yeni ekranlarda sabit 1600 yerine bunu kullan. Geniş deneme: `--resolution 2580x1045 -- --ui-tour=<klasör>`.
+
 ## Tıklama geçişleri ve ses
 - `UI/Touch.cs`: basılan düğmede yayılan ışık, şehirde halka, katman ve gece değişiminde eriyen görüntü. `Main.Answer` her karar türüne ses verir ve açık sayfayı tazeler. N tuşu gece ile gündüzü değiştirir.
 - Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Venedik, Amsterdam ve Surat limanları, yeni evleri, denizi ve kış görünümü tamamlandı. Sancak haritası gerçek yükseklik verisiyle yeniden çizildi ([ayrıntı](../WORLD_MAP.md)). Sıradaki iş: İzmir ile İsfahan'da bina çeşitliliği, başarım.
