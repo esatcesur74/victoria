@@ -22,7 +22,7 @@ public partial class Main : Control
     private bool smoke;
     private int smokeFrame;
 
-    public override void _Ready()
+    public override async void _Ready()
     {
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         try
@@ -37,7 +37,9 @@ public partial class Main : Control
             if (!Sound.Off && DisplayServer.GetName() != "headless") AddChild(new Sound { Look = Listen });
             var tour = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--ui-tour="));
             var film = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--motion-tour="));
-            if (film != null) { StartFrontEnd(); MotionTour(film["--motion-tour=".Length..]); }
+            var faces = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--portraits="));
+            if (faces != null) { await UI.People.Paint(this, faces["--portraits=".Length..]); GetTree().Quit(); }
+            else if (film != null) { StartFrontEnd(); MotionTour(film["--motion-tour=".Length..]); }
             else if (OS.GetCmdlineUserArgs().Contains("--sound-tour")) { StartFrontEnd(); SoundTour(); }
             else if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
             else if (!AutomatedRun) StartFrontEnd();

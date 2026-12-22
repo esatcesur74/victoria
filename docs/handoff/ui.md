@@ -29,7 +29,8 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 ## Dünya haritası, paneller ve vali ekranı
 - Dünya haritası `UI/WorldSheet.cs` ve `Maps/world.gdshader` ile çizilir: gerçek kabartma, ülke adları ve bilgisi, işaretli ticaret yolları, 4,2 kata kadar yakınlaşma. Resim `tools/maps/bake_world.py` ile üretilir, ayrıntı [WORLD_MAP.md](../WORLD_MAP.md).
 - `UI/Drawer.cs` çekmece sayfalarındaki düz etiketleri sayfa kurulduktan sonra defter düzenine çevirir (başlık, ad ve rakam). Sayfayı kuran kod düz `Label` eklemeye devam edebilir. Düğme adları değişmedi, `--smoke-test` onları kullanıyor.
-- Vali katmanlardan kurulur (`UI/GovernorFigure.cs`): tek gövde, on baş, dört kumaş rengi; yaş saçı ve sakalı ağartır. Katmanlar `tools/characters/governor_layers.py` ile eldeki render'lardan kesilir. Bütün seçimler `user://governor.cfg` içine yazılır ve geri okunur.
+- Vali katmanlardan kurulur (`UI/GovernorFigure.cs`): tek gövde, dokuz yüz, on beş başlık (iki Frenk başlığı yalnız başka karakterlerde), kaftan ve üstlük için yedi renk ile yedi desen, kuşak, kürk, sakal, ten ve yapı. Yaş sakalı ağartır. Köken ve geçmiş, oyuncu elle seçim yapana kadar görünümü önerir. Yüzler ile başlıklar `tools/characters/wardrobe_layers.py` ile eski katmanlardan ayrılır; yeni başlıklar `headwear.py` ile Blender'da modellenir; desenler `weaves.py` ile çizilir. Başlıkların kime ait olduğu dönem albümlerine dayanan görsel yorumdur.
+- Zümre portreleri `UI/People.cs` içindeki kıyafetlerden üretilir: `--portraits=<klasör>` sekiz resmi yazar, `game/Art/UI/Portraits` içine kopyalanır. Valinin portresi Politics sayfasının başında durur. Bütün seçimler `user://governor.cfg` içine yazılır ve geri okunur.
 - Şehir geometrisi ve ağaçlar bloklara bölündü (`CityMesh.Finish`, `Port.Nature.cs`), kamera ve gölge haritası yalnız gördüğünü çizer. Tek sahne, 1600×960, RTX 4060 Ti: kare 4,1 ile 6,2 ms; üçgen İzmir 5,3, İsfahan 4,8, Surat 2,7, Amsterdam 2,1, Venedik 1,7 milyon.
 
 - Menü sayfaları ileri giderken sola, geri dönerken sağa kayar (`Motion.Turn`, `back`); yeni sayfanın parçaları sırayla gelir, valinin resmi öbür yandan girer (`figure` meta işareti).
@@ -57,4 +58,4 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 
 ## Tıklama geçişleri ve ses
 - `UI/Touch.cs`: basılan düğmede yayılan ışık, şehirde halka, katman ve gece değişiminde eriyen görüntü. `Main.Answer` her karar türüne ses verir ve açık sayfayı tazeler. N tuşu gece ile gündüzü değiştirir.
-- Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Sıradaki iş: Venedik, Amsterdam ve Surat limanlarına taş yapılar, İzmir'de ışık ve zemin ince ayarı.
+- Sınandı: `--motion-tour`, `--sound-tour`, `--smoke-test`. Venedik, Amsterdam ve Surat limanları, yeni evleri, denizi ve kış görünümü tamamlandı. Sıradaki iş: harita tasarımı, İzmir ile İsfahan'da bina çeşitliliği, başarım.
