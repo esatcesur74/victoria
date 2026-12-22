@@ -283,3 +283,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Economy/IntercityCredit.cs src/Sim.Tests/IntercityCreditTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~IntercityCreditTests" geçti. Bursa ve Selanik defterleri, kur, temerrüt ve kayıt geçti. Ortak kimlikler için INT-02 bekleniyor.
 - Sırada ECO-42.
+
+## ECO-42 · Pazarlar arası mal akışını kesinti ve toparlanmada doğrula
+
+- src/Sim/Economy/NetworkStock.cs src/Sim.Tests/NetworkStockTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~NetworkStockTests" geçti. Bursa arzı dört hafta kesildi. 20 birim sevkiyat iki hafta sonra açığı kapattı. Çift teslim yok.
+- Sırada ECO-43.
