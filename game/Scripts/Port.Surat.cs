@@ -68,6 +68,7 @@ internal sealed partial class Port
         foreach(var (x,z,k,white2) in new[]{(-16f,-24f,1.15f,true),(4f,-25f,1.0f,false),(-31f,-20f,1.0f,false),(36.5f,-9f,1.05f,true),(-41f,-4f,.85f,false),(18f,-27f,.9f,true)})
             if(Settle(x,z,0,3.6f*k,4.6f*k) is Vector2 t)Temple(t.X,t.Y,k,white2?new("e9e2d4"):Pick([new("c08e6a"),new("b37f60"),new("cdb088")]));
         for(int i=0,done=0;i<60&&done<7;i++){float x=R(-40,38);if(Abs(x-13)>7&&DyeYard(x,Tapti(x)-7.6f-R(2.4f,4.6f),R(-.12f,.12f)))done++;}
+        SetAside();
         var lots=new Fabric(Style.Gujarati,new(1.3f,2.8f),new(1.6f,2.8f),new(0,.12f),.10f,true);
         float City(Vector2 p)=>p.Y>12?0:1-Mathf.SmoothStep(.78f,1.05f,new Vector2((p.X+1)/43,(p.Y+9)/24).Length());
         foreach(var (line,half2) in streets.ToArray())Frontage(line,half2,lots,City);

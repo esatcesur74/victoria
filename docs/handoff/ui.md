@@ -72,5 +72,6 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 
 ## Birleşik sürüm (feature/ui-screens)
 - Şehir grafikleri, geniş pencere düzeni, hata düzeltmeleri ve yeni dağlar bu dalda birleşti. Oyun hangi şehirle başlarsa HUD arkasında o şehrin sahnesi, haritada o şehrin işareti ve yükleme ekranında adı görünür (`CityView.Gallery.cs`, `Enter`).
-- Yabancı şehirlerde kurulan binaların henüz üç boyutlu gövdesi yok, yalnız arsa işareti görünür.
+- Kurulan binaların gövdesi `Port.Works.cs` içindedir: her işletme arsanın arkasında şehrin kendi evini, önünde işini gösteren avluyu kurar (fırın, tekne, kumaş ipleri, tuzla, ocak). Yabancı şehirde arsalar evlerden önce `SetAside` ile ayrılır; yer bulunamazsa yalnız işaret görünür. Dört şehirde 25 arsanın hepsi yer buldu. Yeni bina türü `Work` içine bir satır ister, yoksa fıçı ve çuvallı genel avlu çıkar.
+- Yabancı zümrelerin portreleri `UI/People.cs` listesinden `--portraits=<klasör>` ile çizilir. Amsterdam'ın tüccar ve loncaları İzmir'le aynı kimliği taşıdığı için `Lexicon.Portrait` şehre bakar.
 - Sınandı: derleme, `--smoke-test`, İzmir, İsfahan ve Amsterdam açılışı, soy ağacı ve bütün menü sayfalarının görüntüsü.

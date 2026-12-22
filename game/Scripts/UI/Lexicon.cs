@@ -18,18 +18,24 @@ public static class Lexicon
     {
         ["yeniceri"] = "yeniceri", ["ulema"] = "ulema", ["tuccarlar"] = "tuccarlar",
         ["loncalar"] = "loncalar", ["koyluler"] = "koylu", ["frenk_konsolosluklari"] = "konsolos",
-        // Foreign estates borrow the nearest Izmir portrait until their own are painted.
-        ["patrizi"] = "mutesellim", ["mercanti"] = "tuccarlar", ["arsenale"] = "loncalar", ["popolani"] = "koylu", ["chiesa"] = "ulema",
-        ["regentler"] = "mutesellim", ["predikanten"] = "ulema", ["oranjistler"] = "yeniceri",
-        ["saray"] = "mutesellim", ["kizilbas"] = "yeniceri", ["sii_ulema"] = "ulema", ["esnaf"] = "loncalar", ["kervan"] = "tuccarlar",
-        ["liman"] = "mutesellim", ["tuccar"] = "tuccarlar", ["sarraf"] = "kethuda", ["fabrikalar"] = "konsolos", ["dokumaci"] = "loncalar",
+        ["patrizi"] = "patrizi", ["mercanti"] = "mercanti", ["arsenale"] = "arsenale", ["popolani"] = "popolani", ["chiesa"] = "chiesa",
+        ["regentler"] = "regentler", ["predikanten"] = "predikanten", ["oranjistler"] = "oranjistler",
+        ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
+        ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
 
     /// The city's estates in display order: Izmir's fixed order first, then the city's own.
     public static string[] EstatesOf(Sim.Core.SimState s) =>
         [.. EstateOrder.Where(s.Estates.ContainsKey), .. s.Estates.Keys.Where(k => !EstateOrder.Contains(k)).Order(StringComparer.Ordinal)];
 
-    public static string Portrait(string id) => Portraits.GetValueOrDefault(id, "kethuda");
+    /// The merchants and guilds of Amsterdam share their names with those of Izmir, but not their faces.
+    public static string Portrait(string id) => (Governed, id) switch
+    {
+        ("amsterdam_1600", "tuccarlar") => "voc", ("amsterdam_1600", "loncalar") => "gilden",
+        _ => Portraits.GetValueOrDefault(id, "kethuda"),
+    };
+    /// The city on screen; set when a game is adopted.
+    public static string Governed = "";
 
     /// Start cities in the order the governor screen offers them: name and the line under the emblem.
     public static readonly (string Id, string Name, string Region)[] Cities =
