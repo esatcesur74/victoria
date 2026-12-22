@@ -463,3 +463,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/PrivateBank.cs src/Sim.Tests/PrivateBankTests.cs src/Sim/Trade/CityNetwork.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PrivateBankTests|FullyQualifiedName~DepositBankTests|FullyQualifiedName~HouseSuccessionTests" geçti. Yıllık oran haftalık paylara ayrılır. Getiri banka özkaynağı ve likidite ile sınırlı. Çekim kuyruğunda durur.
 - Ortak sürümde yeniden doğrula.
+
+## ECO-65 · On yıllık bölgesel ekonomiyi ara kayıtlarla karşılaştır
+
+- src/Sim.Tests/RegionalCycleTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~RegionalCycleTests|FullyQualifiedName~BusinessCycleTests" geçti. 520 haftalık iki ekonomi koşusunda 14 ara kayıtla haftalık göstergeler eşleşti. Siyasi olaylar kapsam dışı.
+- Ortak sürümde yeniden doğrula.
