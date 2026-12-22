@@ -1,0 +1,177 @@
+[
+  {
+    "id": "slot_0",
+    "name": "Buğday tarlaları",
+    "type": "rural",
+    "x": 0.25,
+    "y": 0.16
+  },
+  {
+    "id": "slot_1",
+    "name": "Arpa tarlaları",
+    "type": "rural",
+    "x": 0.48,
+    "y": 0.12
+  },
+  {
+    "id": "slot_2",
+    "name": "Zeytinlik ve yağhane",
+    "type": "rural",
+    "x": 0.72,
+    "y": 0.2
+  },
+  {
+    "id": "slot_3",
+    "name": "Su değirmeni",
+    "type": "riverside",
+    "x": 0.35,
+    "y": 0.43
+  },
+  {
+    "id": "slot_4",
+    "name": "Fırın",
+    "type": "urban",
+    "x": 0.58,
+    "y": 0.42
+  },
+  {
+    "id": "slot_5",
+    "name": "Balıkçı kayıkları",
+    "type": "coast",
+    "x": 0.25,
+    "y": 0.72
+  },
+  {
+    "id": "slot_6",
+    "name": "Liman",
+    "type": "coast",
+    "x": 0.66,
+    "y": 0.7
+  },
+  {
+    "id": "expansion_0",
+    "name": "İmar alanı 1",
+    "type": "urban",
+    "x": 0.12,
+    "y": 0.33
+  },
+  {
+    "id": "expansion_1",
+    "name": "İmar alanı 2",
+    "type": "rural",
+    "x": 0.265,
+    "y": 0.33
+  },
+  {
+    "id": "expansion_2",
+    "name": "İmar alanı 3",
+    "type": "coast",
+    "x": 0.41,
+    "y": 0.33
+  },
+  {
+    "id": "expansion_3",
+    "name": "İmar alanı 4",
+    "type": "riverside",
+    "x": 0.5549999999999999,
+    "y": 0.33
+  },
+  {
+    "id": "expansion_4",
+    "name": "İmar alanı 5",
+    "type": "urban",
+    "x": 0.7,
+    "y": 0.33
+  },
+  {
+    "id": "expansion_5",
+    "name": "İmar alanı 6",
+    "type": "rural",
+    "x": 0.845,
+    "y": 0.33
+  },
+  {
+    "id": "expansion_6",
+    "name": "İmar alanı 7",
+    "type": "coast",
+    "x": 0.12,
+    "y": 0.53
+  },
+  {
+    "id": "expansion_7",
+    "name": "İmar alanı 8",
+    "type": "riverside",
+    "x": 0.265,
+    "y": 0.53
+  },
+  {
+    "id": "expansion_8",
+    "name": "İmar alanı 9",
+    "type": "urban",
+    "x": 0.41,
+    "y": 0.53
+  },
+  {
+    "id": "expansion_9",
+    "name": "İmar alanı 10",
+    "type": "rural",
+    "x": 0.5549999999999999,
+    "y": 0.53
+  },
+  {
+    "id": "expansion_10",
+    "name": "İmar alanı 11",
+    "type": "coast",
+    "x": 0.7,
+    "y": 0.53
+  },
+  {
+    "id": "expansion_11",
+    "name": "İmar alanı 12",
+    "type": "riverside",
+    "x": 0.845,
+    "y": 0.53
+  },
+  {
+    "id": "expansion_12",
+    "name": "İmar alanı 13",
+    "type": "urban",
+    "x": 0.12,
+    "y": 0.73
+  },
+  {
+    "id": "expansion_13",
+    "name": "İmar alanı 14",
+    "type": "rural",
+    "x": 0.265,
+    "y": 0.73
+  },
+  {
+    "id": "expansion_14",
+    "name": "İmar alanı 15",
+    "type": "coast",
+    "x": 0.41,
+    "y": 0.73
+  },
+  {
+    "id": "expansion_15",
+    "name": "İmar alanı 16",
+    "type": "riverside",
+    "x": 0.5549999999999999,
+    "y": 0.73
+  },
+  {
+    "id": "expansion_16",
+    "name": "İmar alanı 17",
+    "type": "urban",
+    "x": 0.7,
+    "y": 0.73
+  },
+  {
+    "id": "expansion_17",
+    "name": "İmar alanı 18",
+    "type": "rural",
+    "x": 0.845,
+    "y": 0.73
+  }
+]

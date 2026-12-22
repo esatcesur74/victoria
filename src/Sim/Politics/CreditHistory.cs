@@ -5,6 +5,18 @@ namespace Sim.Politics;
 // Individual counterparties remember the city's conduct, including guarantees they paid.
 public sealed class CreditHistory
 {
+    // Carry over the prepaid fraction in 52nds of an akçe, so a year at a fixed
+    // annual rate closes exactly even when its weekly share is recurring.
+    public decimal InterestCredit52 { get; set; }
+
+    public long AccrueInterest(SimState s)
+    {
+        var charge = s.Debt * (decimal)(s.WeeklyInterest * 52) - InterestCredit52;
+        var due = checked((long)Math.Ceiling(charge / 52m));
+        InterestCredit52 = due * 52m - charge;
+        return due;
+    }
+
     public Dictionary<string, int> Trust { get; set; } = [];
     public int Standing(string owner) => Trust.GetValueOrDefault(owner, 50);
     private void Change(string owner, int delta) =>
@@ -53,7 +65,11 @@ public sealed class CreditHistory
     {
         var rule = s.Defs.Rules["para_vakfi_faiz"];
         if (lender == "vakif" && s.Enforcement["para_vakfi_faiz"] == "strict") return rule.MinimumInterest;
-        var discount = Math.Max(0, Standing(lender) - 50) / 50.0;
-        return rule.MaximumInterest - discount * (rule.MaximumInterest - rule.MinimumInterest);
+        // A blocked portfolio worth one municipal loan absorbs the full loyalty discount.
+        // The borrower's history itself survives the liquidity shock.
+        var frozen = s.Bills.Frozen.Where(b => b.Holder == lender).Sum(b => (decimal)b.Face);
+        var discount = Math.Max(0m, (Standing(lender) - 50) / 50m - frozen / TermCredit.Principal);
+        var range = (decimal)rule.MaximumInterest - (decimal)rule.MinimumInterest;
+        return (double)((decimal)rule.MaximumInterest - discount * range);
     }
 }

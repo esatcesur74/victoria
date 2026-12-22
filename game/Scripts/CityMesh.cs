@@ -293,61 +293,75 @@ internal sealed class CityMesh
         if(width<Slim)Thin(from);
     }
 
-    // The city is cut into square blocks, so that the camera and each shadow map only draw the blocks they see.
-    public MeshInstance3D Finish(Node parent, Material material, string name, bool whole=false)
+    // A small mesh of its own, such as a boat or a figure.
+    public MeshInstance3D Finish(Node parent, Material material, string name)
     {
-        var blocks=new Dictionary<(int,int,int,bool),List<int>>();
-        int range=0;
-        for(int t=0;t<indices.Count;t+=3)
+        var instance=new MeshInstance3D { Name=name, Mesh=Pick(indices).Upload(), MaterialOverride=material };
+        parent.AddChild(instance);
+        return instance;
+    }
+
+    // A whole city comes in square tiles, so that the renderer can leave out what neither the eye nor the sun sees.
+    public static void Finish(Node parent, Material material, string name, IEnumerable<Part> parts)
+    {
+        MeshInstance3D? root=null;
+        foreach(var part in parts)
         {
-            var c=(positions[indices[t]]+positions[indices[t+1]]+positions[indices[t+2]])/3;
-            // Large blocks for the far country, small ones where the houses stand.
-            int size=Max(Abs(c.X),Abs(c.Z))<96?32:128;
-            if(whole)c=Vector3.Zero;
-            while(range<fine.Count&&fine[range].To<=t)range++;
-            var key=(size,(int)Floor(c.X/size),(int)Floor(c.Z/size),!whole&&range<fine.Count&&fine[range].From<=t);
-            if(!blocks.TryGetValue(key,out var list))blocks[key]=list=[];
-            list.Add(t);
+            var instance=new MeshInstance3D { Mesh=part.Upload(), MaterialOverride=material };
+            // Rails and ropes are too thin for the shadow map.
+            if(part.Fine)instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+            if(root==null){root=instance;root.Name=name;parent.AddChild(root);}
+            else root.AddChild(instance);
         }
-        var order=blocks.OrderBy(b=>b.Key).ToArray();
-        var parts=order.Select(b=>b.Value).ToArray();
-        var ready=new (Vector3[] P,Vector3[] N,Vector2[] T,Vector2[] L,Color[] C,int[] I)[parts.Length];
-        System.Threading.Tasks.Parallel.For(0,parts.Length,()=>new int[positions.Count],(k,_,place)=>
+    }
+
+    public Part[] Tiles(float size)
+    {
+        var tiles=new Dictionary<(float,int,int,bool),List<int>>();
+        int range=0;
+        for(int i=0;i<indices.Count;i+=3)
         {
-            // place holds the new number of a vertex plus one, and is wiped again after each block.
-            var source=new List<int>();
-            var turns=new int[parts[k].Count*3];
-            int at=0;
-            foreach(int t in parts[k])for(int j=0;j<3;j++)
-            {
-                int v=indices[t+j];
-                if(place[v]==0){source.Add(v);place[v]=source.Count;}
-                turns[at++]=place[v]-1;
-            }
-            T[] Take<T>(List<T> all){var some=new T[source.Count];for(int i=0;i<some.Length;i++)some[i]=all[source[i]];return some;}
-            ready[k]=(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),turns);
-            foreach(int v in source)place[v]=0;
-            return place;
-        },_=>{});
-        MeshInstance3D? first=null;
-        for(int k=0;k<ready.Length;k++)
+            var middle=(positions[indices[i]]+positions[indices[i+1]]+positions[indices[i+2]])/3;
+            // Large tiles for the far country, small ones where the houses stand.
+            float side=Max(Abs(middle.X),Abs(middle.Z))<96?size:size*5;
+            while(range<fine.Count&&fine[range].To<=i)range++;
+            var key=(side,(int)Floor(middle.X/side),(int)Floor(middle.Z/side),range<fine.Count&&fine[range].From<=i);
+            if(!tiles.TryGetValue(key,out var tile))tiles[key]=tile=[];
+            tile.Add(indices[i]);tile.Add(indices[i+1]);tile.Add(indices[i+2]);
+        }
+        return tiles.AsParallel().AsOrdered().Select(tile=>Pick(tile.Value) with{Fine=tile.Key.Item4}).ToArray();
+    }
+
+    // Only the corners in use, numbered in the order they are met, which also suits the vertex cache.
+    private Part Pick(List<int> use)
+    {
+        var place=new Dictionary<int,int>(use.Count);
+        var order=new List<int>(use.Count);
+        var index=new int[use.Count];
+        for(int i=0;i<use.Count;i++)
         {
-            var (p,n,t,l,c,i)=ready[k];
+            if(!place.TryGetValue(use[i],out int at)){place[use[i]]=at=order.Count;order.Add(use[i]);}
+            index[i]=at;
+        }
+        T[] Take<T>(List<T> all){var some=new T[order.Count];for(int i=0;i<some.Length;i++)some[i]=all[order[i]];return some;}
+        return new(Take(positions),Take(normals),Take(uv),Take(layers),Take(colors),index);
+    }
+
+    public sealed record Part(Vector3[] Positions,Vector3[] Normals,Vector2[] Uv,Vector2[] Layers,Color[] Colors,int[] Index,bool Fine=false)
+    {
+        public ArrayMesh Upload()
+        {
             var arrays = new Godot.Collections.Array();
             arrays.Resize((int)Mesh.ArrayType.Max);
-            arrays[(int)Mesh.ArrayType.Vertex]=p;
-            arrays[(int)Mesh.ArrayType.Normal]=n;
-            arrays[(int)Mesh.ArrayType.TexUV]=t;
-            arrays[(int)Mesh.ArrayType.TexUV2]=l;
-            arrays[(int)Mesh.ArrayType.Color]=c;
-            arrays[(int)Mesh.ArrayType.Index]=i;
+            arrays[(int)Mesh.ArrayType.Vertex]=Positions;
+            arrays[(int)Mesh.ArrayType.Normal]=Normals;
+            arrays[(int)Mesh.ArrayType.TexUV]=Uv;
+            arrays[(int)Mesh.ArrayType.TexUV2]=Layers;
+            arrays[(int)Mesh.ArrayType.Color]=Colors;
+            arrays[(int)Mesh.ArrayType.Index]=Index;
             var mesh=new ArrayMesh();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,Mesh.ArrayFormat.FlagCompressAttributes);
-            var instance=new MeshInstance3D { Mesh=mesh, MaterialOverride=material };
-            if(order[k].Key.Item4)instance.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
-            if(first==null){first=instance;instance.Name=name;parent.AddChild(instance);}
-            else first.AddChild(instance);
+            return mesh;
         }
-        return first??new MeshInstance3D{Name=name};
     }
 }

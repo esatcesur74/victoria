@@ -9,6 +9,7 @@ using Sim.Cli;
 
 CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
 Console.OutputEncoding = Encoding.UTF8;
+if (args is ["stress", var csv]) { EconomicStress.Run(csv); return 0; }
 try { return Run(args); }
 catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException or JsonException or OverflowException)
 { Console.Error.WriteLine($"Error: {e.Message}"); return 2; }
@@ -17,9 +18,10 @@ static int Run(string[] args)
 {
     if (args.Length == 0 || args[0] is "help" or "--help")
     {
-        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler|regional --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
+        Console.WriteLine("sim run|balance --city izmir_1600 --years 1 --seed 1 --seeds 20 --scenario full|m1 --policy baseline|caretaker|grain|trade|craft|smuggler|regional|finance --event-mode historical|alternative --event-shift-years 5 --output reports --data data [--load file] [--save file] [--trace true|false]\nDefault policy: run=baseline, balance=caretaker. Event mode defaults to historical. Interactive games make no automatic choices.");
         return 0;
     }
+    if (args[0] == "politics") return PoliticsReport.Run(args);
     if (args[0] is not ("run" or "balance")) throw new ArgumentException("Expected run or balance. Use --help.");
     var options = new Dictionary<string, string>();
     var known = new[] { "city", "years", "seed", "seeds", "scenario", "policy", "output", "data", "load", "save", "event-mode", "event-shift-years", "trace" };
@@ -76,8 +78,11 @@ static int Run(string[] args)
         pops?.WriteLine("week,pop,profession,millet,size,wealth,income,expense,satisfaction");
         using var regional = new StreamWriter(Path.Combine(output, $"regions-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false));
         regional.WriteLine(RegionalReport.Header);
-        using var works = policyName == "regional" ? new StreamWriter(Path.Combine(output, $"works-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false)) : null;
+        using var works = policyName is "regional" or "finance" ? new StreamWriter(Path.Combine(output, $"works-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false)) : null;
         works?.WriteLine(RegionalReport.WorksHeader);
+        using var finance = policyName == "finance" && s.Features.Politics
+            ? new StreamWriter(Path.Combine(output, $"finance-{seed + (ulong)i}.csv"), false, new UTF8Encoding(false)) : null;
+        finance?.WriteLine(FinanceReport.Header);
         var bounds = true; var treasury = true; var survived = true;
         if (s.Week > 0 && s.Accounts == null)
             Console.WriteLine($"No prior account history. Totals start at week {s.Week}.");
@@ -93,6 +98,8 @@ static int Run(string[] args)
             if (!runner.Advance(s)) break;
             trace?.Week(s);
             if (s.Week % 13 == 0) RegionalReport.Write(regional, s);
+            if (finance != null && (s.Week % 13 == 0 || s.GameOver || s.Week == target))
+                FinanceReport.Write(finance, s);
             if (works != null && (s.Week % 13 == 0 || s.Compact.Project != "" || s.Compact.Approved != ""))
                 RegionalReport.WriteWorks(works, s);
             if(s.Week%52==0)annual.WriteLine(FormattableString.Invariant($"{s.Year},{s.Population},{s.Treasury},{s.Reputation:F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("wheat")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("barley")):F2},{s.Warehouses.Sum(w=>w.Stock.GetValueOrDefault("olive_oil")):F2},{s.Pops.Average(p=>p.BasicFulfillment):F4},{s.LastProvisioningRatio:F6}"));
@@ -111,6 +118,7 @@ static int Run(string[] args)
         var passed = bounds && survived && treasury && completed;
         if (!passed) failures++;
         accounts.Write(Path.Combine(output, $"accounts-{seed + (ulong)i}.csv"));
+        CashBookReport.Write(Path.Combine(output, $"treasury-{seed + (ulong)i}.csv"), s.CashBook);
         using (var mix = new StreamWriter(Path.Combine(output, $"buildings-{seed + (ulong)i}.csv")))
         {
             mix.WriteLine("building,levels,occupied_jobs");

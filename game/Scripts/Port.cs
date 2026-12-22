@@ -169,11 +169,11 @@ internal sealed partial class Port
         Wilderness();
         Land();
         foreach(float x in new[]{-16f,-1.4f,16.2f,26f})Wharf(x,R(4.5f,7));
-        FinishGround(material,water,foliage);
+        Upload(Bake(),material,water,foliage);
         FinishNature(parent,foliage,material);
         FinishLife(parent,72,new(4,4,8),new(34,5,16));
         FinishFolk(parent,material);
-        mesh.Finish(parent,material,"İzmir");
+        CityMesh.Finish(parent,material,"İzmir",mesh.Tiles(Parcel));
     }
 
     public MeshInstance3D? Businesses(Node parent,Material material,Material foliage,SimState state)
@@ -214,7 +214,7 @@ internal sealed partial class Port
         }
         if(!any)return null;
         var group=mesh.Finish(parent,material,"İşletmeler");
-        if(grove)FinishNature(group,foliage,material);
+        if(grove)FinishNature(group,foliage,material,false);
         return group;
     }
 }

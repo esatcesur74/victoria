@@ -13,12 +13,18 @@ public sealed class TradeSystem : ISimSystem
     }
     public static bool IsOpen(SimState s,TradeRoute r) => s.Year>=r.OpensYear && !(r.ClosedFrom is int from&&r.ClosedThrough is int through&&s.Year>=from&&s.Year<=through) && !(r.Id=="persia"&&(s.Year is >=1603 and <=1612 or >=1623 and <=1639));
 
-    private static void DeliverExport(SimState s, string route, string good, string ownerId, double quantity, double payment)
+    private static void DeliverExport(SimState s, string route, string good, string ownerId, double quantity, double payment, double assignedFace = 0)
     {
         var owner = s.Owners.First(o => o.Id == ownerId);
-        owner.Cash = checked(owner.Cash + (long)payment);
+        RevenueBook.Credit(owner, payment);
         if (route == "istanbul" && good == "wheat") s.IstanbulWheatStock += quantity;
-        if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity);
+        if (route == "venice" && good is "wheat" or "barley")
+        {
+            s.Lagoon.Receive(quantity, payment, assignedFace);
+            // INT-18: the Senate weighs grain in the week it lands (POL-45).
+            if (s.Venice.ArrivalFeed) s.Venice.Expect(s.Week, quantity);
+        }
+        if (route == "amsterdam" && good == "cotton") s.Amsterdam.Receive(quantity, payment, assignedFace);
     }
 
     public void Step(SimState s)
@@ -30,7 +36,7 @@ public sealed class TradeSystem : ISimSystem
             // Goods already dispatched arrive even if the exchange cannot clear the assigned bill.
             if (cargo.Payee != "") s.Bills.Mature(s, cargo);
             DeliverExport(s, cargo.RouteId, cargo.GoodId, cargo.OwnerId, cargo.Quantity,
-                cargo.Payee == "" ? cargo.Payment : 0);
+                cargo.Payee == "" ? cargo.Payment : 0, cargo.Payee == "" ? 0 : cargo.Payment);
             if (cargo.ClothQuantity > 0) s.Cloth.Receive(s, cargo.RouteId, cargo.ClothDeadline, cargo.ClothQuantity);
             s.Cargoes.Remove(cargo);
         }
@@ -50,7 +56,8 @@ public sealed class TradeSystem : ISimSystem
             r.SettledVolumes.Clear();
             foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.ArrivalWeek<=s.Week))
             {
-                if(!cargo.Landed&&IsOpen(s,r))cargo.Landed=true;
+                if (!cargo.Landed && (cargo.TransitRoute == "" ? IsOpen(s, r) :
+                    s.Routes.Any(via => via.Id == cargo.TransitRoute && IsOpen(s, via)))) cargo.Landed = true;
                 if(cargo.Landed)r.ImportOffers[cargo.GoodId]=r.ImportOffers.GetValueOrDefault(cargo.GoodId)+cargo.Quantity;
             }
             if(IsOpen(s,r))Dispatch(s,r);
@@ -75,9 +82,20 @@ public sealed class TradeSystem : ISimSystem
     public static double Quote(SimState s, TradeRoute r, string id) => (r.Id, id) switch
     {
         ("istanbul", "wheat") => IstanbulMarket.Price(s),
+        ("venice", "wheat" or "barley") => s.Lagoon.Bid(r, id),
         ("amsterdam", "cotton") => s.Amsterdam.Bid(r),
         _ => r.CurrentPrices.GetValueOrDefault(id, r.Prices[id])
     };
+
+    // Foreign suppliers require settlement at today's silver content. Existing
+    // domestic bills and export contracts are nominal akçe, not revalued.
+    public static double ImportQuote(SimState s, TradeRoute r, string good)
+    {
+        if (!double.IsFinite(s.CurrencyValue) || s.CurrencyValue <= 0)
+            throw new InvalidOperationException("Geçersiz para değeri.");
+        var world = r.CurrentPrices[good] * Math.Pow(1 + r.Markup, r.Intermediaries.Length);
+        return world / s.CurrencyValue;
+    }
 
     private static void Dispatch(SimState s,TradeRoute r)
     {
@@ -95,6 +113,12 @@ public sealed class TradeSystem : ISimSystem
             var bid = Quote(s, r, id);
             var landedPrice=bid*Math.Pow(1+r.Markup,r.Intermediaries.Length);
             var qty=Volume(capacity,landedPrice,s.Market[id].Price,r.Freight,CustomsRate(s,r));
+            if (qty < 0 && s.CurrencyValue != 1)
+            {
+                landedPrice = ImportQuote(s, r, id);
+                // A costlier import may be cancelled but cannot create an export order.
+                qty = Math.Min(0, Volume(capacity, landedPrice, s.Market[id].Price, r.Freight, CustomsRate(s, r)));
+            }
             double mandatory=0;
             if (id == "cloth" && s.Cloth.Reserve(s, r) is > 0 and var reserved)
             {
@@ -125,7 +149,16 @@ public sealed class TradeSystem : ISimSystem
             {
                 if(s.Policies.ExportBans.Contains(id)||(r.ExportGoods.Length>0&&!r.ExportGoods.Contains(id)))continue;
                 if(s.Defs.Rules.TryGetValue("memnu_meta",out var rule)&&rule.Goods.Contains(id)&&rule.AppliesToMillets.Contains(r.Millet))
-                {restricted=true;qty*=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;}
+                {
+                    // A licence (POL-15) makes a weekly quota legal; it does not open the whole hold.
+                    // Where contraband would move more than the quota, the licence changes nothing.
+                    var share=RuleSystem.Settings(s,"memnu_meta").SmugglingShare;
+                    if(s.Diplomacy.Licensed(s,r.Id,id)&&Math.Min(qty,Politics.Diplomacy.LicenseQuota)>=qty*share)qty=Math.Min(qty,Politics.Diplomacy.LicenseQuota);
+                    else{restricted=true;qty*=share;}
+                }
+                // INT-35: under a full embargo the line's remaining trickle is contraband; where a
+                // smuggling ring serves the line it goes through the ring, never through customs.
+                if(!restricted&&s.Network.Smuggling.ContainsKey(r.Id)&&s.Embargo.Get(r.Id) is {Exempt:false})restricted=true;
                 qty=Math.Min(qty,Math.Min(s.Charter.Exportable(s,id),budget/(s.Defs.Goods[id].BasePrice*1.75)));
                 mandatory=Math.Min(mandatory,qty);
             }
@@ -155,14 +188,26 @@ public sealed class TradeSystem : ISimSystem
             }
             else if(qty<0)
             {
-                var price=r.CurrentPrices[id]*Math.Pow(1+r.Markup,r.Intermediaries.Length)*(1+r.Freight);
+                var price=ImportQuote(s, r, id)*(1+r.Freight);
                 var quantity=Math.Min(-qty,budget/price);var cost=(long)Math.Ceiling(quantity*price);
                 if(cost>owner.Cash||cost>budget)continue;
-                owner.Cash-=cost;budget-=cost;
+                RevenueBook.Credit(owner, -quantity * price);
+                budget -= cost;
                 s.Cargoes.Add(new(){RouteId=r.Id,GoodId=id,OwnerId=r.OwnerId,Quantity=quantity,ArrivalWeek=s.Week+r.DelayWeeks,Landed=r.DelayWeeks==0});
                 if(r.DelayWeeks==0)r.ImportOffers[id]=r.ImportOffers.GetValueOrDefault(id)+quantity;
             }
         }
+    }
+
+    // ECO-34: hamaliye. Merchants pay the port's porters per legal unit loaded or unloaded;
+    // the fee goes to the treasury that pays the port's wages. Smuggled goods skip the quay.
+    // Game assumption: the rate (s.Policies.Porterage, akçe per unit).
+    public static void Porterage(SimState s, Owner owner, double units)
+    {
+        if (units <= 0 || s.Policies.Porterage <= 0 || !s.Buildings.Any(b => b.DefId == "port" && b.Level > 0)) return;
+        var fee = units * s.Policies.Porterage;
+        RevenueBook.Credit(owner, -fee);
+        s.TaxIncome["hamaliye"] = s.TaxIncome.GetValueOrDefault("hamaliye") + fee;
     }
 
     public static void Settle(SimState s)
@@ -178,8 +223,9 @@ public sealed class TradeSystem : ISimSystem
                 var revenue=offered*m.RevenuePerOfferedUnit;
                 var legal=m.Sell<=0?0:offered/m.Sell*m.LegalSold;
                 var tax=legal*m.Price*CustomsRate(s,r);
-                owner.Cash=checked(owner.Cash+(long)(revenue-tax));
+                RevenueBook.Credit(owner, revenue - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
+                Porterage(s, owner, legal);
                 r.SettledVolumes[id]=-sold;s.TotalTradeVolume+=sold;
                 var remaining=sold;
                 foreach(var cargo in s.Cargoes.Where(c=>!c.Export&&c.RouteId==r.Id&&c.GoodId==id&&c.Landed))
@@ -204,8 +250,14 @@ public sealed class TradeSystem : ISimSystem
                         : fixedPrice;
                     s.Provisioning[id] = sent + qty;
                 }
-                owner.Cash=checked(owner.Cash-(long)Math.Ceiling(cost+tax));
+                RevenueBook.Credit(owner, -cost - tax);
                 s.TaxIncome["customs"]=s.TaxIncome.GetValueOrDefault("customs")+tax;
+                if(!smuggled)Porterage(s, owner, legal);
+                if (smuggled && s.Network.Smuggling.TryGetValue(r.Id,out var ring))
+                {
+                    qty = ring.Clear(s, owner, qty, cost);
+                    if (qty == 0) { r.SettledVolumes[id] = 0; continue; }
+                }
                 var payment=qty*external*(1-r.Freight);
                 var promised = id == "cloth" && !smuggled && s.Cloth.Route == r.Id &&
                     s.Week + r.DelayWeeks < s.Cloth.Deadline ? Math.Min(legal, s.Cloth.Remaining(s)) : 0;
@@ -226,6 +278,7 @@ public sealed class TradeSystem : ISimSystem
         s.Cargoes.RemoveAll(c=>c.Quantity<=1e-9);
         s.Bills.EndWeek(s);
         s.Amsterdam.EndWeek(s);
+        s.Lagoon.EndWeek(s);
         s.Cloth.Review(s);
         // Model only the share of Istanbul's weekly demand assigned to Izmir.
         if (s.Defs.Rules.ContainsKey("istanbul_iase"))

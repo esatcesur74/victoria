@@ -94,11 +94,18 @@ internal sealed partial class Port
         var town=mesh;
         foreach(var (dress,souls) in folk)
         {
-            mesh=new CityMesh();
-            Figure(dress);
-            var body=mesh.Finish(group,cloth,dress.ToString(),true);
-            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,Mesh=body.Mesh,InstanceCount=souls.Count};
-            body.Free();
+            Mesh Body(bool rough)
+            {
+                mesh=new CityMesh();sketch=rough;
+                Figure(dress);
+                var body=mesh.Finish(group,cloth,dress.ToString());
+                var shape=body.Mesh;
+                body.Free();
+                return shape;
+            }
+            var (fine,plain)=(Body(false),Body(true));
+            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,Mesh=plain,InstanceCount=souls.Count};
+            crowds.Add((many,fine,plain));
             for(int i=0;i<souls.Count;i++)
             {
                 var s=souls[i];
@@ -109,8 +116,20 @@ internal sealed partial class Port
             }
             group.AddChild(new MultiMeshInstance3D{Name=dress.ToString(),Multimesh=many,MaterialOverride=cloth,CustomAabb=new(new(-90,-5,-90),new(180,60,180))});
         }
-        mesh=town;folk.Clear();
+        mesh=town;sketch=false;folk.Clear();
         Walk(0);
+    }
+
+    // From further off a person is a dozen pixels tall, and a figure of a quarter of the faces looks the same.
+    private const float Recognise=50;
+    private readonly List<(MultiMesh Stand,Mesh Fine,Mesh Plain)> crowds=[];
+    private bool sketch,recognised;
+    public void Regard(float distance)
+    {
+        bool close=distance<Recognise;
+        if(close==recognised)return;
+        recognised=close;
+        foreach(var (stand,fine,plain) in crowds)stand.Mesh=close?fine:plain;
     }
 
     // Moves everyone who is under way. Path points stand half a unit apart, so speed is in points per second.
@@ -134,6 +153,11 @@ internal sealed partial class Port
     // A tapering tube through elliptical rings. A is the half width across, B the half depth in the plane of the bend.
     private void Tube(Color tint,int part,int sides,params (Vector3 P,float A,float B)[] rings)
     {
+        if(sketch)
+        {
+            sides=Math.Max(3,(sides+1)/2);
+            if(rings.Length>3)rings=[..rings.Where((_,k)=>k%2==0||k==rings.Length-1)];
+        }
         Vector3 Heading(int k)=>(rings[Math.Min(k+1,rings.Length-1)].P-rings[Math.Max(k-1,0)].P).Normalized();
         (Vector3 P,Vector3 N) Point(int k,int i)
         {

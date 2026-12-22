@@ -5,14 +5,22 @@ namespace Sim.Cli;
 /// <summary>A repeatable administrator for balance runs, using only player commands.</summary>
 public sealed class HeadlessPolicy(string name)
 {
-    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional"];
+    public static readonly string[] Names = ["baseline", "caretaker", "grain", "trade", "craft", "smuggler", "regional", "finance"];
     private bool Managed => name != "baseline";
+
+    // INT-17: a start without a rule (another jurisdiction) or goal simply skips that step.
+    private static void Try(SimState s, PlayerCommand c)
+    {
+        if (c.Type == "enforcement" && !s.Defs.Rules.ContainsKey(c.Target)) return;
+        if (c.Type == "goal" && !s.Defs.Goals.ContainsKey(c.Target)) return;
+        CommandHandler.Execute(s, c);
+    }
 
     public void Initialize(SimState s)
     {
         if (!Names.Contains(name)) throw new ArgumentException($"Unknown policy: {name}");
         if(!Managed||!s.Features.Politics)return;
-        CommandHandler.Execute(s,new("enforcement","memnu_meta",Choice:name == "smuggler" ? "lax" : "strict"));
+        Try(s,new("enforcement","memnu_meta",Choice:name == "smuggler" ? "lax" : "strict"));
         var goals = name switch
         {
             "grain" => new[] { "population_5000", "crete_provisioning", "plague_survival" },
@@ -20,7 +28,7 @@ public sealed class HeadlessPolicy(string name)
             _ => ["trade_10000", "consulate", "plague_survival"]
         };
         foreach(var id in goals)
-            if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)CommandHandler.Execute(s,new("goal",id,1));
+            if(!s.CompletedGoals.Contains(id)&&s.ActiveGoals.Count<3)Try(s,new("goal",id,1));
         if (name == "grain")
         {
             // Provisional tuned harvest tithe (round 9): 9.95% puts grain survival at 60%; survival is a sharp function of the century-long treasury drain.
@@ -28,11 +36,11 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s, new("procurement_subsidy", Value: 1));
         }
         if (name is "trade" or "smuggler") CommandHandler.Execute(s, new("customs", Value: .03));
-        if (name == "trade") CommandHandler.Execute(s, new("enforcement", "ahidname_customs", Choice: "strict"));
+        if (name == "trade") Try(s, new("enforcement", "ahidname_customs", Choice: "strict"));
         if (name == "craft")
         {
             CommandHandler.Execute(s, new("guild_rate", Value: .02));
-            CommandHandler.Execute(s, new("enforcement", "lonca_izni", Choice: "strict"));
+            Try(s, new("enforcement", "lonca_izni", Choice: "strict"));
         }
     }
 
@@ -64,7 +72,8 @@ public sealed class HeadlessPolicy(string name)
             CommandHandler.Execute(s,new("permit",a.Id,Choice:approve?"approve":"reject"));
         }
         if (!Managed) return;
-        if (name == "regional" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
+        if (name is "regional" or "finance" && s.Features.Politics && s.Features.Trade) ManageRegions(s);
+        if (name == "finance") FinancePolicy.Manage(s);
         if (s.Week % 13 == 0 && name != "caretaker")
         {
             if (name == "grain")
@@ -130,12 +139,11 @@ public sealed class HeadlessPolicy(string name)
 
     private static void ManageRegions(SimState s)
     {
+        RegionalBudget.ReviewTithe(s);
         // Preserve a season of payroll before committing cash to old remittances or new works.
         if (s.MissedRemittances > 0 && s.DeferredRemittance > 0)
         {
-            var reserve = 500 + (long)Math.Ceiling(s.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks)
-                .Sum(b => b.Employment.Values.Sum() * b.Wage / s.CurrencyValue) * 13);
-            var available = s.Treasury - reserve;
+            var available = RegionalBudget.PayableCash(s);
             var deposit = s.Remittance.Deposit(s);
             if (available >= s.DeferredRemittance)
                 CommandHandler.Execute(s, new("pay_deferred", Value: s.DeferredRemittance));
@@ -164,9 +172,15 @@ public sealed class HeadlessPolicy(string name)
             if (s.Council.GrantBlocker(s, id) == null)
                 CommandHandler.Execute(s, new("city_grant", id));
             if (s.Week == 0 && id == "bursa") CommandHandler.Execute(s, new("central_share", id, 30));
-            if (s.Week == 0 && id == "selanik") CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            if (s.Week == 0 && id == "selanik" && town.Policy == "balanced" && town.PolicyUntil <= s.Week)
+                CommandHandler.Execute(s, new("city_tax", id, Choice: "relief"));
+            // Distinguish seasonal unrest from sustained discontent. Wait a full year
+            // before reversing relief for support, but act on unpaid services immediately.
+            if (town.Policy == "relief" && s.Week >= town.PolicyUntil &&
+                ((town.Support < 55 && s.Week >= town.PolicyUntil + 39) || town.ServiceDebt > 0 || town.AdvanceDue > 0))
+                CommandHandler.Execute(s, new("city_tax", id, Choice: "balanced"));
             if (!solvent || !s.Features.Storage || s.Network.Orders.ContainsKey(id) ||
-                s.Treasury < 5000 + s.Policies.AnnualRemittance) continue;
+                RegionalBudget.PurchasingRoom(s) < 500) continue;
             if (s.Warehouses.Any(w => w.Id == "state_granary"))
             {
                 CommandHandler.Execute(s, new("city_order", id, 500, "buy"));

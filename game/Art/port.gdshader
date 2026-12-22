@@ -29,6 +29,7 @@ uniform vec3 crop_tone : source_color=vec3(.45,.42,.28);   // what stands on the
 uniform float crop_turn : hint_range(0,1);
 uniform vec3 under : source_color=vec3(.60,.53,.43);        // masonry behind the plaster
 uniform float under_layer=11.;
+uniform float autumn : hint_range(0,1);
 
 vec3 surface(float layer,vec2 uv){ return texture(surfaces,vec3(uv,layer)).rgb*4.67; }
 vec4 bump(float layer,vec2 uv){ return texture(relief,vec3(uv,layer)); }
@@ -278,7 +279,7 @@ void fragment(){
         float id=0.,scale=.5,contrast=1.;
         if(layer==2){id=2.;scale=.56;}
         else if(layer==3){id=3.;scale=.26;contrast=.9;}
-        else if(layer==4){id=4.;scale=.72;contrast=.78;}
+        else if(layer==4){id=4.;scale=.72;contrast=.92;}
         else if(layer==7){id=7.;scale=.52;}
         else if(layer==10){id=10.;scale=.98;contrast=.80;}
         else if(layer==11){id=11.;scale=.62;}
@@ -334,9 +335,51 @@ void fragment(){
                 tint*=1.-.26*smoothstep(.56,.78,run)*smoothstep(.2,1.4,height)*step(abs(up.y),.5);
             }
         }
+        float wall=1.-smoothstep(.35,.55,abs(up.y));
+        vec2 along=vec2(dot(world.xz,normalize(vec2(up.z,-up.x)+1e-4)),world.y);
+        if((layer==4||layer==11||layer==10)&&wall>0.){
+            // Joints lie in shade, blocks differ, and a mason has been back to some of them with fresh mortar.
+            float joint=smoothstep(.06,.46,b.a);
+            tint*=mix(1.,layer==4?mix(.56,1.06,joint):mix(.78,1.04,joint),wall);
+            bumpy=mix(1.,layer==4?.55:.8,wall);
+            float patch_=fractal(along*vec2(.62,.9)+71.)+.14*(fractal(along*4.7)-.5);
+            float fresh=smoothstep(.60,.64,patch_)*wall*(layer==10?.45:.6);
+            tint=mix(tint,mix(tint,vec3(dot(tint,vec3(.33)))*vec3(1.22,1.12,.96),.65)*1.06,fresh);
+            tint*=1.-.30*smoothstep(.40,.30,patch_)*wall;
+            // Rain runs from the coping and from below the sills, darker where the wall stays damp.
+            float run=fractal(vec2(along.x*6.,along.y*.5+9.));
+            tint*=1.-.34*smoothstep(.54,.76,run)*smoothstep(.15,1.2,height)*wall;
+            // Orange and grey lichen on old stone.
+            float crust=smoothstep(.60,.72,fractal(along*vec2(3.1,3.7)+17.))*smoothstep(.45,.6,stain)*wall;
+            tint=mix(tint,tint*(layer==10?vec3(.74,.78,.66):vec3(1.04,.84,.52)),crust*.55);
+        }
         if(layer==4||layer==11||layer==7){
             wet=(1.-smoothstep(.10,.62,world.y+.3*(stain-.5)));
             tint=mix(tint,tint*vec3(.50,.60,.42),wet*.6);
+        }
+    }
+    // Ivy climbs here and there from the foot of a wall, thickest low down, with leaves that catch the light one by one.
+    if((layer==3||layer==4||layer==10||layer==11)&&abs(up.y)<.4&&world.y>.5){
+        float ivy=clamp(.75-.8*dryness,0.,1.);   // damp countries are greener
+        vec2 at=vec2(dot(world.xz,normalize(vec2(up.z,-up.x)+1e-4)),world.y);
+        float stem=fractal(vec2(at.x*.55+3.,world.x*.04+world.z*.03))+.30*(fractal(at*vec2(2.3,1.3)+41.)-.5);
+        float grown=smoothstep(.0,.05,stem-(.80-.17*ivy)-.075*height);
+        if(grown>0.){
+            vec2 g=at*15.;float best=9.,own=0.;vec2 to=vec2(0.);
+            for(int i=0;i<9;i++){
+                vec2 id=floor(g)+vec2(float(i%3)-1.,float(i/3)-1.);
+                vec2 d=g-id-vec2(coast_hash(id),coast_hash(id+7.3));
+                float r=dot(d,d)+d.y*.25;
+                if(r<best){best=r;own=coast_hash(id+3.1);to=d;}
+            }
+            float leaf=smoothstep(.62,.40,best)*step(.25*own+.05,grown);
+            float far=smoothstep(.6,1.6,length(fwidth(g)));
+            leaf=mix(leaf,grown*.86,far);
+            vec3 green=mix(vec3(.050,.085,.020),vec3(.135,.190,.050),mix(own,.45,far))*mix(.55+.75*smoothstep(.55,.0,best),.95,far);
+            green=mix(green,mix(green,vec3(.30,.075,.03),.75),autumn*step(.35,own));
+            tint=mix(tint*mix(1.,.55,grown),green,leaf);
+            n=normalize(n+(VIEW_MATRIX*vec4(0.,-to.y*.9*leaf*(1.-far),0.,0.)).xyz);
+            bumpy*=1.-leaf;rough=mix(.8,.62,leaf);
         }
     }
     // Rain darkens and glosses whatever lies open to it.

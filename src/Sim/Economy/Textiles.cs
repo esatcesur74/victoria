@@ -15,7 +15,7 @@ public static class Textiles
             return "Yeni eğitim açılamıyor.";
         if (!s.Buildings.Any(b => b.DefId == kind && b.ConstructionWeeks == 0))
             return "Önce atölye tamamlanmalı.";
-        if (s.Estates["loncalar"].Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
+        if (s.Guild.Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
         return s.Treasury < TrainingCost ? "Hazine yetersiz." : null;
     }
 
@@ -31,7 +31,7 @@ public static class Textiles
 
     public static void ReviewTraining(SimState s)
     {
-        if (s.TextileTraining.Count == 0 || s.Estates["loncalar"].Satisfaction < 50) return;
+        if (s.TextileTraining.Count == 0 || s.Guild.Satisfaction < 50) return;
         foreach (var kind in s.TextileTraining.Keys.ToArray())
         {
             if (s.TextileTraining[kind] >= RequiredWeeks) continue;
@@ -52,8 +52,8 @@ public static class Textiles
             return new("", 0, "Bu yatırım kullanılamıyor.");
         var cost = InvestmentSystem.ConstructionCost(s, def) + PartnerCapital;
         if (s.Buildings.Any(b => b.DefId == kind)) return new("", cost, "Bu atölye zaten mevcut.");
-        if (s.Estates["loncalar"].Satisfaction < 40) return new("", cost, "Lonca memnuniyeti en az 40 olmalı.");
-        if (!s.Owners.Any(o => o.Id == "merchant" && o.Cash >= PartnerCapital))
+        if (s.Guild.Satisfaction < 40) return new("", cost, "Lonca memnuniyeti en az 40 olmalı.");
+        if (!s.Owners.Any(o => o.Id == "merchant" && Politics.TermCredit.Investable(s, o) >= PartnerCapital))
             return new("", cost, "Tüccar ortağın sermayesi yetersiz.");
         if (s.Treasury < cost) return new("", cost, "Hazine yetersiz.");
         var slot = s.Defs.Slots.Where(sl => def.SlotTypes.Contains(sl.Type) &&
@@ -62,24 +62,61 @@ public static class Textiles
         return slot == null ? new("", cost, "Uygun boş arazi yok.") : new(slot.Id, cost, null);
     }
 
-    public static bool UsesStock(Building b) => b.MethodId is "cotton_spinner_method" or "weaver_method";
+    // Construction is a sunk public cost. Both partners fund equal working
+    // capital and retain the operating result until liquidation or withdrawal.
+    internal static void ReturnPublicCash(SimState s, Building b)
+    {
+        var share = (b.Cash + b.MoneyRemainder) / 2;
+        SettlementSystem.Transfer(b, -share);
+        s.AddTreasury(share);
+    }
 
-    // Spinning and weaving each use one material. Purchases settle after production.
+    public static void Withdraw(SimState s, string id)
+    {
+        var b = s.Buildings.SingleOrDefault(x => x.Id == id);
+        if (s.GameOver || b == null || !b.JointTextile || b.ConstructionWeeks > 0 ||
+            b.UnpaidWages > 0 || b.Cash + b.MoneyRemainder < 0)
+            throw new InvalidOperationException("Ortaklıktan çıkış mümkün değil.");
+        var depot = s.Warehouses.FirstOrDefault(w => w.Id == "state_granary" && WarehouseSystem.Operational(s, w));
+        var stock = b.Materials.Where(x => x.Value > 0).ToArray();
+        if (stock.Length > 0 && (!s.Features.Storage || depot == null ||
+            stock.Any(x => !s.Defs.Goods[x.Key].Storable) ||
+            s.Network.DepotSpace(s, depot) < stock.Sum(x => x.Value) / 2))
+            throw new InvalidOperationException("Kamu payına depoda yer yok.");
+        ReturnPublicCash(s, b);
+        foreach (var (good, units) in stock)
+        {
+            b.Materials[good] = units / 2;
+            depot!.Stock[good] = depot.Stock.GetValueOrDefault(good) + units / 2;
+        }
+        b.JointTextile = false;
+        b.PrivatePermit = true;
+    }
+
+    public static bool UsesStock(Building b) => b.MethodId is "cotton_spinner_method" or "weaver_method"
+        or "wool_spinner_method" or "aba_weaver_method" or "silk_workshop_method" or "carpet_weaver_method";
+
+    // Match inputs before taking any stock. Purchases settle after production.
     public static double Consume(SimState s, Building b, double scale)
     {
         var recipe = s.Defs.Methods[b.MethodId];
-        var (id, quantity) = recipe.Inputs.Single();
-        if (scale <= 0 || s.Policies.BannedGoods.Contains(id) ||
+        if (scale <= 0 || recipe.Inputs.Keys.Any(s.Policies.BannedGoods.Contains) ||
             recipe.Outputs.Keys.Any(g => s.Policies.BannedGoods.Contains(g) || s.Year < s.Defs.Goods[g].AvailableFrom))
             return 0;
-        var required = quantity * scale * MaterialFactor(s, b.DefId);
-        var held = b.Materials.GetValueOrDefault(id);
-        var used = Math.Min(held, required);
-        b.Materials[id] = held - used;
-        var order = Math.Max(0, required - b.Materials[id]);
-        b.Inputs[id] = order;
-        s.Market[id].Buy += order;
-        return used / required;
+        var factor = scale * MaterialFactor(s, b.DefId);
+        var fraction = 1d;
+        foreach (var (id, quantity) in recipe.Inputs)
+            fraction = Math.Min(fraction, b.Materials.GetValueOrDefault(id) / (quantity * factor));
+
+        foreach (var (id, quantity) in recipe.Inputs)
+        {
+            var required = quantity * factor;
+            b.Materials[id] = Math.Max(0, b.Materials.GetValueOrDefault(id) - required * fraction);
+            var order = Math.Max(0, required - b.Materials[id]);
+            b.Inputs[id] = order;
+            s.Market[id].Buy += order;
+        }
+        return fraction;
     }
 
     public static void Receive(SimState s, Building b)

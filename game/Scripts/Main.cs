@@ -10,6 +10,7 @@ namespace Victoria;
 public partial class Main : Control
 {
     private SimState state = null!;
+    private string dataRoot = "";
     private readonly TickRunner runner = new();
     private Label status = null!;
     private VBoxContainer market = null!, budget = null!, decisions = null!, detail = null!;
@@ -34,7 +35,8 @@ public partial class Main : Control
         {
             var root = ProjectSettings.GlobalizePath("res://../data");
             if (!System.IO.Directory.Exists(root)) root=System.IO.Path.Combine(AppContext.BaseDirectory,"data");
-            state=SimState.Create(Definitions.Load(root));
+            dataRoot=root;
+            state=SimState.Create(DefsFor("izmir_1600"));
             smoke=OS.GetCmdlineUserArgs().Contains("--smoke-test");
             if (OS.GetCmdlineUserArgs().Contains("--pace-trial")) weekClock = new WeekClock(6);
             UI.Motion.On = !AutomatedRun && DisplayServer.GetName() != "headless";
@@ -292,17 +294,20 @@ public partial class Main : Control
             return;
         }
         UpdateToast(delta);
-        bool running = front == null && GetWindow().HasFocus() && !state.Paused && !state.GameOver
+        bool running = front == null && promptCard == null && GetWindow().HasFocus() && !state.Paused && !state.GameOver
             && state.PendingEvent is null;
         if (weekClock.Step(delta, speed, running) && runner.Advance(state)) { AutosaveIfDue(); Refresh(); }
+        ShowDate();
     }
 
     public override void _UnhandledKeyInput(InputEvent e)
     {
         if(e is not InputEventKey {Pressed:true,Echo:false} key || front != null) return;
+        if(key.Keycode==Key.Escape && family.Visible){ShowFamily(false);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Escape && openPage != null){Open(null);GetViewport().SetInputAsHandled();return;}
-        if(key.Keycode==Key.Space) Act(new("pause",Value:state.Paused?0:1));
+        if(key.Keycode==Key.Space && state.PendingEvent is null) Act(new("pause",Value:state.Paused?0:1));
         if(key.Keycode==Key.N&&!map.Visible){Sound.Play("slip",-4);city.ToggleNight();}
+        if(key.Keycode==Key.M && state.PendingEvent is null) TravelMap(!map.Visible);
         if(key.Keycode==Key.F5){Sound.Play("quill",-6);Save();}
         if(key.Keycode==Key.F9) Load();
     }
@@ -316,14 +321,19 @@ public partial class Main : Control
     }
 
     private static StyleBoxFlat Box(string color)=>new(){BgColor=new(color),BorderColor=new("59604a"),BorderWidthBottom=1,BorderWidthTop=1,BorderWidthLeft=1,BorderWidthRight=1,ContentMarginLeft=10,ContentMarginRight=10,ContentMarginTop=8,ContentMarginBottom=8};
+    private static string En(string name)=>UI.Names.Of(name);
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(reason))]
+    private string? Why(string? reason)=>reason==null?null:UI.Notices.Reason(state,reason);
+    /// "1 weeks" is the one plural the wording above cannot foresee.
+    private static string Count(string text)=>System.Text.RegularExpressions.Regex.Replace(text,@"(?<![\d.,/])1 (weeks|years|units|bills|workshops)\b",m=>m.Value[..^1]);
     private static Label Text(string text,int size=14)
     {
-        var label=new Label{Text=text};
+        var label=new Label{Text=Count(text)};
         label.AddThemeFontSizeOverride("font_size",size);
         if(size>=16){label.AddThemeFontOverride("font",UI.Ui.Font("AB"));label.AddThemeColorOverride("font_color",size>=18?UI.Ui.GoldLight:UI.Ui.Cream);}
         return label;
     }
-    private static Button Button(string text,Action clicked){var button=new Button{Text=text};button.Pressed+=clicked;return button;}
+    private static Button Button(string text,Action clicked){var button=new Button{Text=Count(text)};button.Pressed+=clicked;return button;}
     private static VBoxContainer Tab(TabContainer tabs,string name)
     {
         var scroll=new ScrollContainer{Name=name,HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled};tabs.AddChild(scroll);
@@ -352,39 +362,73 @@ public partial class Main : Control
             if (c.Type == "restore_review") weekClock.Reset();
             Refresh();
         }
-        catch(Exception e){status.Text=e.Message;Sound.Play("denied",-7);}
+        catch(Exception e){status.Text=Why(e.Message);Sound.Play("denied",-7);}
     }
-    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath("user://izmir-save.json"));status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=e.Message;}}
-    private void Load(){try{state=SaveGame.Read(state.Defs,ProjectSettings.GlobalizePath("user://izmir-save.json"));weekClock.Reset();CommandHandler.Execute(state,new("pause",Value:1));map.State=state;lastPopulation=-1;Refresh();}catch(Exception e){status.Text=e.Message;}}
+    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath(SavePath));status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=Why(e.Message);}}
+    /// INT-24: the save names its city; that city's definitions are loaded before the save is read.
+    private void Load()
+    {
+        try
+        {
+            var path=ProjectSettings.GlobalizePath(SavePath);
+            var loaded=SaveGame.ReadOrBackup(DefsFor(SaveGame.CityOf(path)),path,out var fromBackup);
+            Adopt(loaded);
+            CommandHandler.Execute(state,new("pause",Value:1));
+            if(fromBackup)status.Text="The save was damaged; the previous save was loaded.";
+        }
+        catch(Exception e){status.Text=Why(e.Message);}
+    }
+    private readonly Dictionary<string,Definitions> defsByCity=[];
+    private Definitions DefsFor(string city)
+    {
+        if(!defsByCity.TryGetValue(city,out var defs))defsByCity[city]=defs=Definitions.Load(dataRoot,city);
+        return defs;
+    }
+    /// Makes another city the game's city (a new start or a loaded save) and redraws what depends on it.
+    private void Adopt(SimState next)
+    {
+        state=next;
+        weekClock.Reset();
+        map.State=state;
+        family.State=state;
+        lastPopulation=-1;
+        promptsSeen.Clear();
+        ClosePrompt();
+        BuildEstatePortraits();
+        Refresh();
+        city.Enter();
+    }
 
     private void Refresh()
     {
         Clear(market);
         RefreshRegionalMarkets();
-        market.AddChild(Text("HAFTALIK PAZAR",18));market.AddChild(Text("Fiyatın bir yıllık seyri · fiyat · arz ve talep",12));
+        market.AddChild(Text("WEEKLY MARKET",18));market.AddChild(Text("Price over the past year · price · supply and demand",12));
         foreach(var (id,m) in state.Market.Where(m=>m.Value.Buy>0||m.Value.Sell>0||new[]{"wheat","barley","flour","bread","fish","olive_oil"}.Contains(m.Key)))
         {
-            var chosen=id;var row=new UI.GoodRow(state.Defs.Goods[id].Name,m.Price,m.Sell,m.Buy,m.History.ToArray());
+            var chosen=id;var row=new UI.GoodRow(En(state.Defs.Goods[id].Name),m.Price,m.Sell,m.Buy,m.History.ToArray());
             row.Pressed+=()=>{Sound.Play("slip",-6);selectedGood=chosen;RefreshDetail();UI.Drawer.Dress(detail);};market.AddChild(row);
         }
-        Clear(budget);budget.AddChild(Text("HAZİNE DEFTERİ",18));
-        budget.AddChild(new UI.Figures(("Hazine · akçe",$"{state.Treasury:N0}",null),("Bu hafta",$"{state.TreasuryDelta:+#,0;−#,0;0}",state.TreasuryDelta<0?UI.Ui.Red:UI.Ui.Green),("Toplam borç",$"{state.TotalDebt:N0}",state.TotalDebt>0?UI.Ui.Red:null)));
-        budget.AddChild(Text($"Yıllık irsaliye: {state.Policies.AnnualRemittance:N0} akçe\nÖdenmeyen irsaliye: {state.MissedRemittances}"));
+        Clear(budget);budget.AddChild(Text("TREASURY LEDGER",18));
+        budget.AddChild(new UI.Figures(("Treasury · akçe",$"{state.Treasury:N0}",null),("This week",$"{state.TreasuryDelta:+#,0;−#,0;0}",state.TreasuryDelta<0?UI.Ui.Red:UI.Ui.Green),("Total debt",$"{state.TotalDebt:N0}",state.TotalDebt>0?UI.Ui.Red:null)));
+        budget.AddChild(Text($"Yearly remittance: {state.Policies.AnnualRemittance:N0} akçe\nMissed remittances: {state.MissedRemittances}"));
         if(state.TaxIncome.Values.Any(v=>v>0))
         {
-            budget.AddChild(Text("Haftalık gelir",16));
-            budget.AddChild(new UI.Shares(state.TaxIncome.Select(t=>(t.Key switch{"customs"=>"Gümrük","tithe"=>"Öşür","guild"=>"Lonca resmi","cizye"=>"Cizye",_=>t.Key},(double)t.Value))));
+            budget.AddChild(Text("Weekly income",16));
+            budget.AddChild(new UI.Shares(state.TaxIncome.Select(t=>(t.Key switch{"customs"=>"Customs","tithe"=>"Tithe","guild"=>"Guild dues","cizye"=>"Poll tax","hamaliye"=>"Porterage",_=>t.Key},(double)t.Value))));
         }
-        budget.AddChild(Button("Para vakfından 5.000 akçe borç al",()=>Act(new("borrow",Value:5000))));
-        budget.AddChild(Button("Vakıf borcuna 5.000 akçe öde",()=>Act(new("repay",Value:5000))));
+        budget.AddChild(Button("Borrow 5,000 akçe from the cash vakıf",()=>Act(new("borrow",Value:5000))));
+        budget.AddChild(Button("Repay 5,000 akçe to the vakıf",()=>Act(new("repay",Value:5000))));
         RefreshRevenue();
         RefreshBills();
         RefreshCredit();
         RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
-        status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"";
+        status.Text=UI.Notices.English(state,state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"");
         RefreshHud();
+        if(family.Visible)family.Refresh();
         ShowCrisis();
         ShowEnding();
+        CheckPrompts();
     }
 
     private string regionTab = "Local";
@@ -406,32 +450,32 @@ public partial class Main : Control
             var buyer = state.Cities[order.Buyer];
             var supplier = state.Cities[order.Seller];
             var stock = supplier.Goods[order.Good];
-            var name = state.Defs.Goods[order.Good].Name;
-            Line($"{buyer.Name} panayırı · {supplier.Name} → {buyer.Name} · {order.Deadline - state.Week} hafta kaldı");
+            var name = En(state.Defs.Goods[order.Good].Name);
+            Line($"{En(buyer.Name)} fair · {En(supplier.Name)} → {En(buyer.Name)} · {order.Deadline - state.Week} weeks left");
             if (fairs.Order == null)
             {
-                Line($"{order.Target} {name} · Yerel stok {stock.Stock:N1} · Yol {fairs.TransitWeeks(order)} hafta · Haftada en çok 8 birim");
-                var accept = Button($"{buyer.Name} bütçesinden {order.Budget} ayır", () =>
+                Line($"{order.Target} {name} · Local stock {stock.Stock:N1} · {fairs.TransitWeeks(order)} weeks on the road · At most 8 units a week");
+                var accept = Button($"Set aside {order.Budget} from the budget of {En(buyer.Name)}", () =>
                     Act(new("fair_accept", order.Buyer, order.Budget, order.Seller)));
                 accept.Name = "AcceptFair";
-                accept.TooltipText = "Yerel tüketimden kalan mal gönderilir. Tam teslim +1 itibar, yarıdan az teslim −1 itibar. Artan para geri döner.";
+                accept.TooltipText = "Only what the town does not use is sent. Full delivery brings +1 standing, less than half costs 1. Unspent money comes back.";
                 market.AddChild(accept);
             }
             else
             {
-                Line($"{name} · Teslim {order.Delivered}/{order.Target} · Yolda {fairs.InTransit.Sum(x => x.Units)} · Ödenen {order.Spent}/{order.Budget}");
+                Line($"{name} · Delivered {order.Delivered}/{order.Target} · On the road {fairs.InTransit.Sum(x => x.Units)} · Paid {order.Spent}/{order.Budget}");
                 if (fairs.Remaining() > 0)
                 {
                     var remaining = order.Deadline - state.Week - fairs.TransitWeeks(order);
-                    if (remaining * 8 < fairs.Remaining()) Line("Kalan sürede tam teslim mümkün değil.");
+                    if (remaining * 8 < fairs.Remaining()) Line("A full delivery is no longer possible in the time left.");
                     else if (state.Policies.BannedGoods.Contains(order.Good) || state.Policies.ExportBans.Contains(order.Good))
-                        Line("Yasak nedeniyle sevkiyat durdu.");
-                    else if (stock.Stock < 1) Line("Yerel tüketim sonrası stok bekleniyor.");
+                        Line("Shipping has stopped because of a ban.");
+                    else if (stock.Stock < 1) Line("Waiting for stock left over from local use.");
                 }
             }
         }
         if (fairs.Results.LastOrDefault() is { } last)
-            Line($"Son panayır · {state.Cities[last.Buyer].Name} · Teslim {last.Delivered}/{last.Target} · İade {last.Budget - last.Spent}");
+            Line($"Last fair · {En(state.Cities[last.Buyer].Name)} · Delivered {last.Delivered}/{last.Target} · Returned {last.Budget - last.Spent}");
     }
 
     private void RefreshRegionalMarkets()
@@ -441,12 +485,12 @@ public partial class Main : Control
         market.AddChild(cities);
         foreach (var (id, entry) in state.Cities)
         {
-            var tab = Button(entry.Name, () => { selectedCity = selectedCity == id ? "" : id; Refresh(); });
+            var tab = Button(En(entry.Name), () => { selectedCity = selectedCity == id ? "" : id; Refresh(); });
             tab.Name = $"City_{id}";
             tab.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             tab.ToggleMode = true;
             tab.ButtonPressed = selectedCity == id;
-            tab.TooltipText = "Şehir hesabını aç veya kapat";
+            tab.TooltipText = "Open or close the town's account";
             cities.AddChild(tab);
         }
         RefreshFair();
@@ -459,22 +503,22 @@ public partial class Main : Control
             label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             market.AddChild(label);
         }
-        Line($"{city.Name} · {city.Residents:N0} kişi", 18);
-        Line($"Yerel hazine {city.Treasury:N0} akçe · Destek {city.Support:N0}/100");
+        Line($"{En(city.Name)} · {city.Residents:N0} people", 18);
+        Line($"Town treasury {city.Treasury:N0} akçe · Support {city.Support:N0}/100");
         var raw = city.Goods[city.Material];
         var output = city.Goods[city.Product];
-        Line($"{state.Defs.Goods[city.Material].Name} · Tedarik {raw.Output:N1} · Kullanım {raw.Used:N1} · Stok {raw.Stock:N1}");
-        if (city.SupplyInterrupted(state)) Line($"İran hattı kapalı · Tedarik kaybı %{city.ImportedShare * 100:N0}");
-        if (target == "istanbul") Line($"İzmir kotasından yerel fırınlara kalan ek talep {state.IstanbulWheatShortfall:N1}");
-        if (target == "selanik") Line("Aba talebi kışın %20 artar, yazın %20 azalır.");
-        Line($"{state.Defs.Goods[city.Product].Name} · {output.Price:N2} akçe · Stok {output.Stock:N1}", 16);
+        Line($"{En(state.Defs.Goods[city.Material].Name)} · Supplied {raw.Output:N1} · Used {raw.Used:N1} · Stock {raw.Stock:N1}");
+        if (city.SupplyInterrupted(state)) Line($"The Persian road is closed · Supply lost {city.ImportedShare * 100:N0}%");
+        if (target == "istanbul") Line($"Extra demand left to the bakers by the Izmir quota {state.IstanbulWheatShortfall:N1}");
+        if (target == "selanik") Line("Demand for aba cloth rises 20% in winter and falls 20% in summer.");
+        Line($"{En(state.Defs.Goods[city.Product].Name)} · {output.Price:N2} akçe · Stock {output.Stock:N1}", 16);
         if (city.History.Count > 1)
             market.AddChild(new Sparkline { Values = city.History.Select(w => w.Price).ToArray(), CustomMinimumSize = new(0, 28) });
-        Line($"Üretim {output.Output:N1} · Satış {output.Sold:N1}/{output.Demand:N1} · Açık {city.Shortfall:N1}");
-        Line($"Son {city.History.Count} hafta · Ciro {city.History.Sum(w => w.Sales):N0} · Vergi {city.History.Sum(w => w.Taxes):N0}");
+        Line($"Made {output.Output:N1} · Sold {output.Sold:N1}/{output.Demand:N1} · Short by {city.Shortfall:N1}");
+        Line($"Last {city.History.Count} weeks · Turnover {city.History.Sum(w => w.Sales):N0} · Tax {city.History.Sum(w => w.Taxes):N0}");
         var tabs = new HBoxContainer { Name = "RegionTabs" };
         market.AddChild(tabs);
-        foreach (var (key, title) in new[] { ("Local", "Yerel"), ("Central", "Merkez"), ("Trade", "Ticaret ve göç") })
+        foreach (var (key, title) in new[] { ("Local", "Local"), ("Central", "Centre"), ("Trade", "Trade and migration") })
         {
             if (key == "Central" && !state.Features.Politics) continue;
             var tab = Button(title, () => { regionTab = key; Refresh(); });
@@ -492,7 +536,7 @@ public partial class Main : Control
                 for (var i = sectionStart; i < end; i++) market.GetChild<Control>(i).Hide();
             sectionStart = end;
         }
-        Line($"Hizmet gideri {city.LastServiceCost:N0} · Ödenen {city.LastServicePayment:N0} · Borç {city.ServiceDebt:N0}");
+        Line($"Cost of services {city.LastServiceCost:N0} · Paid {city.LastServicePayment:N0} · Owed {city.ServiceDebt:N0}");
         var rates = new HBoxContainer { Name = "Rates" };
         market.AddChild(rates);
         foreach (var (key, title) in new[] { ("relief", "%2"), ("balanced", "%5"), ("levy", "%8") })
@@ -505,24 +549,24 @@ public partial class Main : Control
             rate.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             rates.AddChild(rate);
         }
-        Line(city.PolicyUntil > state.Week ? $"Vergi değişikliği için {city.PolicyUntil - state.Week} hafta kaldı."
-            : "Yüksek vergi desteği azaltır. Karar 13 hafta bağlayıcıdır.");
-        var blocker = city.ExpansionBlocker(state);
-        var invest = Button($"Üretimi genişlet · {city.Expansions}/3", () => Act(new("city_expand", target)));
+        Line(city.PolicyUntil > state.Week ? $"{city.PolicyUntil - state.Week} weeks until the tax can change again."
+            : "High taxes wear down support. The choice binds for 13 weeks.");
+        var blocker = Why(city.ExpansionBlocker(state));
+        var invest = Button($"Expand production · {city.Expansions}/3", () => Act(new("city_expand", target)));
         invest.Name = "InvestCity";
         invest.Disabled = blocker != null;
         market.AddChild(invest);
-        Line(blocker ?? $"Yerel hazineden {city.ExpansionCost():N0} akçe · 13 haftada tedarik ve kapasite +%10");
+        Line(blocker ?? $"{city.ExpansionCost():N0} akçe from the town treasury · supply and capacity +10% in 13 weeks");
         market.AddChild(new HSeparator());
         if (state.Features.Politics)
         {
             FinishSection("Local");
             var council = state.Council;
-            Line($"Merkez hazinesi · {council.Balance:N0} akçe", 16);
-            Line($"Yılın vergi geliri {city.AssessedTax:N0} · Merkez alacağı {city.AccruedHundredths / 100:N0} · Eski borç {city.Arrears:N0}");
+            Line($"Central treasury · {council.Balance:N0} akçe", 16);
+            Line($"This year's tax {city.AssessedTax:N0} · Owed to the centre {city.AccruedHundredths / 100:N0} · Old debt {city.Arrears:N0}");
             if (city.Arrears > 0)
             {
-                var pay = Button($"Borcu öde · {Math.Min(city.Arrears, city.Treasury):N0}", () => Act(new("city_repay", target)));
+                var pay = Button($"Pay the debt · {Math.Min(city.Arrears, city.Treasury):N0}", () => Act(new("city_repay", target)));
                 pay.Disabled = state.GameOver || city.Treasury <= 0;
                 market.AddChild(pay);
             }
@@ -541,109 +585,109 @@ public partial class Main : Control
             }
             if (city.PetitionDeadline > state.Week)
             {
-                Line($"İtiraz için {city.PetitionDeadline - state.Week} hafta · Desteği 55’e çıkar veya payı düşür. Aksi halde 2 itibar kaybı ve 26 hafta yarım tahsilat.");
-                var compromise = Button("İtirazı kabul et · %20", () => Act(new("city_concede", target)));
+                Line($"{city.PetitionDeadline - state.Week} weeks to answer the petition · Raise support to 55 or lower the share. Otherwise you lose 2 standing and collect half for 26 weeks.");
+                var compromise = Button("Accept the petition · 20%", () => Act(new("city_concede", target)));
                 compromise.Disabled = state.GameOver;
                 market.AddChild(compromise);
             }
             else if (city.ResistanceUntil > state.Week)
-                Line($"Yerel direniş · {city.ResistanceUntil - state.Week} hafta boyunca merkez payının yarısı tahsil edilir.");
+                Line($"Local resistance · only half of the central share is collected for {city.ResistanceUntil - state.Week} weeks.");
             else if (city.ShareLockedUntil > state.Week)
-                Line($"Merkez payı {city.ShareLockedUntil - state.Week} hafta sabit · İtiraz eşiği {city.DissentWeeks}/13 hafta");
-            else Line("Merkez payı bir yıl sabit kalır. %30 pay ve 13 hafta boyunca 50 altında destek itiraz doğurur.");
-            var hold = council.GrantBlocker(state, target);
-            var grant = Button("Ortak yatırım · Merkezden 600", () => Act(new("city_grant", target)));
+                Line($"Central share fixed for {city.ShareLockedUntil - state.Week} weeks · Petition threshold {city.DissentWeeks}/13 weeks");
+            else Line("The central share stays fixed for a year. A 30% share and support below 50 for 13 weeks lead to a petition.");
+            var hold = Why(council.GrantBlocker(state, target));
+            var grant = Button("Joint investment · 600 from the centre", () => Act(new("city_grant", target)));
             grant.Name = "CentralGrant";
             grant.Disabled = hold != null;
-            if (city.AdvanceDue > 0) Line($"Merkez avansı · Kalan {city.AdvanceDue:N0} akçe · Haftalık verginin %10’u tahsil edilir.");
+            if (city.AdvanceDue > 0) Line($"Central advance · {city.AdvanceDue:N0} akçe left · 10% of the weekly tax is collected.");
             if (council.EmergencyOffer(state, target) is > 0 and var amount)
             {
-                var advance = Button($"Hizmet avansı · {amount:N0}", () => Act(new("city_advance", target, amount)));
+                var advance = Button($"Service advance · {amount:N0}", () => Act(new("city_advance", target, amount)));
                 advance.Name = "AdvanceCity";
-                advance.TooltipText = "Merkez hizmet borcunu kapatır. Şehir haftalık vergisinin %10’u ile geri öder.";
+                advance.TooltipText = "The centre clears the service debt. The town repays it with 10% of its weekly tax.";
                 market.AddChild(advance);
             }
-            var roadBlock = council.RoadBlocker(state, target);
-            var road = Button("İzmir yolunu iyileştir", () => Act(new("city_road", target)));
+            var roadBlock = Why(council.RoadBlocker(state, target));
+            var road = Button("Improve the road to Izmir", () => Act(new("city_road", target)));
             road.Name = "RoadCity";
             road.Disabled = roadBlock != null;
             market.AddChild(road);
-            Line(city.RoadComplete && !city.RoadOpen() ? "Yol bakımı hizmet borcu yüzünden aksıyor."
-                : roadBlock ?? "Merkez 1.800, şehir 900 akçe · 26 hafta · Haftalık bakım 5 · Yük 30 birim, yol 1 hafta kısalır.");
+            Line(city.RoadComplete && !city.RoadOpen() ? "Road upkeep suffers from the service debt."
+                : roadBlock ?? "Centre 1,800, town 900 akçe · 26 weeks · Weekly upkeep 5 · Load 30 units, road 1 week shorter.");
             market.AddChild(grant);
-            Line(hold ?? $"Yerel katkı {city.ExpansionCost() - 600:N0} akçe. Diğer şehirler bir yıl ödenek alamaz.");
+            Line(hold ?? $"Local share {city.ExpansionCost() - 600:N0} akçe. Other towns receive no grant for a year.");
             market.AddChild(new HSeparator());
         }
         FinishSection(state.Features.Politics ? "Central" : "Local");
-        Line("Şehirler arası ticaret", 16);
+        Line("Trade between towns", 16);
         foreach (var buy in new[] { true, false })
         {
             var direction = buy ? "buy" : "sell";
-            var good = state.Defs.Goods[buy ? city.Product : city.Material].Name;
+            var good = En(state.Defs.Goods[buy ? city.Product : city.Material].Name);
             var shipment = state.Network.Shipments.FirstOrDefault(x => x.City == target && x.ToIzmir == buy);
             if (shipment != null)
             {
                 var left = shipment.Arrival - state.Week;
-                var eta = left > 0 ? $"{left} hafta" : "Teslimat bekliyor";
-                Line($"{shipment.Quantity} {good} → {(buy ? "İzmir" : city.Name)} · {eta}");
+                var eta = left > 0 ? $"{left} weeks" : "Waiting for delivery";
+                Line($"{shipment.Quantity} {good} → {(buy ? "Izmir" : En(city.Name))} · {eta}");
                 continue;
             }
             var quote = state.Network.Quote(state, target, buy);
             if (quote == null)
             {
-                Line($"{good} · {(buy ? city.Name : "İzmir")} stoklarını, alıcı kapasitesini ve yasakları kontrol et.");
+                Line($"{good} · Check the stock of {(buy ? En(city.Name) : "Izmir")}, the buyer's capacity and the bans.");
                 continue;
             }
-            var title = buy ? $"İzmir’e al · −{quote.Price}" : $"İzmir’den sat · +{quote.Price}";
-            Line($"{quote.Quantity} {good} · {quote.Arrival - state.Week} hafta");
+            var title = buy ? $"Buy for Izmir · −{quote.Price}" : $"Sell from Izmir · +{quote.Price}";
+            Line($"{quote.Quantity} {good} · {quote.Arrival - state.Week} weeks");
             var trade = Button(title, () => Act(new("city_trade", target, quote.Price, direction)));
             trade.Name = $"Trade_{direction}";
             trade.Disabled = (buy ? state.Treasury : city.Treasury) < quote.Price;
-            trade.TooltipText = trade.Disabled ? "Alıcının hazinesi yetersiz." : "Bedel hemen ödenir. Mal varışta ambara girer.";
+            trade.TooltipText = trade.Disabled ? "The buyer's treasury is too low." : "Paid at once. The goods enter the store on arrival.";
             market.AddChild(trade);
         }
         if (state.Features.Storage && state.Warehouses.FirstOrDefault(w => w.Id == "state_granary" && w.OwnerId == "state") is { } depot)
         {
-            Line("İzmir ambarı", 16);
+            Line("Izmir store", 16);
             double PublicStock(string good) => Math.Max(0, depot.Stock.GetValueOrDefault(good) -
                 depot.ProducerLots.Where(l => l.GoodId == good).Sum(l => l.Quantity));
-            var material = state.Defs.Goods[city.Material].Name;
-            var product = state.Defs.Goods[city.Product].Name;
+            var material = En(state.Defs.Goods[city.Material].Name);
+            var product = En(state.Defs.Goods[city.Product].Name);
             Line($"{material} {PublicStock(city.Material):N1} · {product} {PublicStock(city.Product):N1}");
             if (city.Material is "wool" or "raw_silk")
             {
                 var active = state.Network.Replenish.Contains(city.Material);
-                var buffer = Button(active ? "Stok alımını durdur" : $"{material} · 40 birime tamamla",
+                var buffer = Button(active ? "Stop buying stock" : $"{material} · Fill up to 40 units",
                     () => Act(new("city_buffer", target, active ? 0 : 1)));
                 buffer.Name = "Buffer";
-                buffer.TooltipText = "İzmir pazarından haftada en fazla 10 birim alır. Stok azaldığında yeniden başlar.";
+                buffer.TooltipText = "Buys at most 10 units a week on the Izmir market, and starts again when the stock falls.";
                 buffer.Disabled = state.GameOver;
                 market.AddChild(buffer);
             }
             var releasing = depot.SellOrders.GetValueOrDefault(city.Product) > 0;
-            var release = Button(releasing ? $"{product} satışını durdur" : $"{product} · Haftada 10 sat",
+            var release = Button(releasing ? $"Stop selling {product}" : $"{product} · Sell 10 a week",
                 () => Act(new("warehouse_sell", depot.Id, releasing ? 0 : 10, city.Product)));
             release.Name = "ReleaseGoods";
             release.Disabled = state.GameOver;
-            release.TooltipText = "Ambar stoklarından İzmir pazarına haftalık satış emri verir.";
+            release.TooltipText = "Orders a weekly sale from the store on the Izmir market.";
             market.AddChild(release);
-            Line("13 haftalık ikmal", 16);
+            Line("Supply for 13 weeks", 16);
             if (state.Network.Orders.TryGetValue(target, out var plan))
             {
-                Line($"{(plan.ToIzmir ? product : material)} · {plan.Units} birim · {plan.Spent}/{plan.Limit} akçe · {plan.Until - state.Week} hafta");
-                var stop = Button("İkmali durdur", () => Act(new("city_order", target, Choice: "stop")));
+                Line($"{(plan.ToIzmir ? product : material)} · {plan.Units} units · {plan.Spent}/{plan.Limit} akçe · {plan.Until - state.Week} weeks");
+                var stop = Button("Stop the supply", () => Act(new("city_order", target, Choice: "stop")));
                 stop.Name = "StopOrder";
                 stop.Disabled = state.GameOver;
                 market.AddChild(stop);
             }
             else
             {
-                Line("Alıcı 500 akçe yedek tutar. İzmir kendi pazar fiyatının üstünde almaz, altında satmaz.");
+                Line("The buyer keeps 500 akçe in reserve. Izmir never buys above its own market price nor sells below it.");
                 foreach (var buying in new[] { true, false })
                 {
                     var row = new HBoxContainer { Name = buying ? "BuyPlan" : "SellPlan" };
                     market.AddChild(row);
-                    row.AddChild(Text(buying ? $"{product} al" : $"{material} sat", 13));
+                    row.AddChild(Text(buying ? $"Buy {product}" : $"Sell {material}", 13));
                     foreach (var limit in new[] { 500, 1500 })
                     {
                         var planButton = Button($"{limit}", () => Act(new("city_order", target, limit, buying ? "buy" : "sell")));
@@ -656,23 +700,23 @@ public partial class Main : Control
             }
             market.AddChild(new HSeparator());
         }
-        Line("İzmir’e yerleşim", 16);
+        Line("Settling in Izmir", 16);
         foreach (var district in new[] { "port", "inland" })
         {
-            var reason = state.Network.InvitationBlocker(state, target, district);
-            var invite = Button($"{Sim.Politics.DistrictRelief.Name(district)} · 20 kişi · −200", () =>
+            var reason = Why(state.Network.InvitationBlocker(state, target, district));
+            var invite = Button($"{En(Sim.Politics.DistrictRelief.Name(district))} · 20 people · −200", () =>
                 Act(new("invite_city", target, Choice: district)));
             invite.Name = $"Invite_{district}";
             invite.Disabled = reason != null;
-            invite.TooltipText = reason ?? "İzmir hazinesi yol masrafını öder. Yeni davet 26 hafta sonra yapılabilir.";
+            invite.TooltipText = reason ?? "The Izmir treasury pays for the journey. The next invitation is possible after 26 weeks.";
             market.AddChild(invite);
         }
-        string Place(string id) => id == "izmir" ? "İzmir" : state.Cities[id].Name;
+        string Place(string id) => id == "izmir" ? "Izmir" : En(state.Cities[id].Name);
         foreach (var flow in state.Network.Moves.Where(m => m.From == target || m.To == target).TakeLast(3).Reverse())
-            Line($"{Place(flow.From)} → {Place(flow.To)} · {flow.Count} kişi · {state.Week - flow.Week} hafta önce");
+            Line($"{Place(flow.From)} → {Place(flow.To)} · {flow.Count} people · {state.Week - flow.Week} weeks ago");
         market.AddChild(new HSeparator());
         FinishSection("Trade");
-        Line("İzmir", 16);
+        Line("Izmir", 16);
     }
 
     private void RefreshRevenue()
@@ -692,44 +736,44 @@ public partial class Main : Control
             button.Disabled = disabled;
             budget.AddChild(button);
         }
-        string Party(string id) => state.Owners.Single(o => o.Id == id).Name;
+        string Party(string id) => En(state.Owners.Single(o => o.Id == id).Name);
         var book = state.Revenue;
         budget.AddChild(new HSeparator());
-        budget.AddChild(Text("İltizam defteri", 17));
-        Line($"Son {book.History.Count} haftanın brüt geliri esas alınır. Peşinat karşılığında tahsilat hakkı devredilir.");
+        budget.AddChild(Text("Tax farm register", 17));
+        Line($"Based on the gross income of the last {book.History.Count} weeks. The right to collect is handed over for an advance.");
         foreach (var tax in new[] { "customs", "guild", "tithe" })
         {
-            var name = Sim.Politics.RevenueBook.Name(tax);
+            var name = En(Sim.Politics.RevenueBook.Name(tax));
             Line($"{name} · {book.LastYear(tax):N0} akçe");
             var farm = state.TaxFarms.SingleOrDefault(f => f.Tax == tax);
             if (farm == null)
             {
                 var bids = book.Bids(state, tax).ToArray();
-                if (bids.Length == 0) Line("Uygun teklif yok. Tahsilat hazinede.");
+                if (bids.Length == 0) Line("No suitable bid. The treasury collects.");
                 foreach (var bid in bids)
                 {
-                    Line($"{Party(bid.OwnerId)} · Dönem tahmini {bid.Estimate:N0} akçe");
-                    Offer($"Award_{tax}_{bid.OwnerId}", $"{bid.Weeks / 52} yıl için devret · +{bid.Advance:N0}",
+                    Line($"{Party(bid.OwnerId)} · Expected over the term {bid.Estimate:N0} akçe");
+                    Offer($"Award_{tax}_{bid.OwnerId}", $"Farm out for {bid.Weeks / 52} years · +{bid.Advance:N0}",
                         new("tax_farm", tax, bid.Advance, bid.OwnerId));
                 }
                 continue;
             }
-            Line($"{Party(farm.OwnerId)} · {farm.ExpiresWeek - state.Week} hafta kaldı\nPeşin {farm.Advance:N0} · Tahsilat {farm.Collected:N0} · Şikâyet {farm.Grievance:N0}/100");
-            Line("13 haftalık dönem sonunda 50 ve üzeri şikâyet itibarı 2 düşürür. Denetim şikâyeti 30 azaltır ve 13 hafta korur.");
+            Line($"{Party(farm.OwnerId)} · {farm.ExpiresWeek - state.Week} weeks left\nAdvance {farm.Advance:N0} · Collected {farm.Collected:N0} · Complaints {farm.Grievance:N0}/100");
+            Line("Complaints of 50 or more at the end of a 13-week term cost 2 standing. An audit lowers them by 30 and protects for 13 weeks.");
             var remaining = farm.AuditUntil - state.Week;
             const int cost = Sim.Politics.RevenueBook.AuditCost;
-            Offer($"Audit_{tax}", remaining > 0 ? $"Gözetim · {remaining} hafta" : $"Denetle · −{cost}",
+            Offer($"Audit_{tax}", remaining > 0 ? $"Under watch · {remaining} weeks" : $"Audit · −{cost}",
                 new("audit_farm", tax), remaining > 0 || state.Treasury < cost);
             var refund = Sim.Politics.RevenueBook.Refund(farm, state.Week);
             if (refund > 0)
-                Offer($"BuyBack_{tax}", $"Geri al · −{refund:N0}", new("buyback_farm", tax, refund, farm.OwnerId),
+                Offer($"BuyBack_{tax}", $"Buy back · −{refund:N0}", new("buyback_farm", tax, refund, farm.OwnerId),
                     state.Treasury < refund);
         }
-        if (book.Results.Count > 0) budget.AddChild(Text("Kapanan sözleşmeler", 16));
+        if (book.Results.Count > 0) budget.AddChild(Text("Closed contracts", 16));
         foreach (var result in book.Results.AsEnumerable().Reverse())
         {
-            var net = result.Advance > 0 ? (result.Advance - result.Refund).ToString("N0") : "bilinmiyor";
-            Line($"{Sim.Politics.RevenueBook.Name(result.Tax)} · {Party(result.OwnerId)} · {(result.Refund > 0 ? "Geri alındı" : "Süresi doldu")}\nHazine neti {net} · Tahsilat {result.Collected:N0} · Bulgu {result.Findings}");
+            var net = result.Advance > 0 ? (result.Advance - result.Refund).ToString("N0") : "unknown";
+            Line($"{En(Sim.Politics.RevenueBook.Name(result.Tax))} · {Party(result.OwnerId)} · {(result.Refund > 0 ? "Bought back" : "Expired")}\nTreasury net {net} · Collected {result.Collected:N0} · Found {result.Findings}");
         }
     }
 
@@ -744,45 +788,45 @@ public partial class Main : Control
             label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             budget.AddChild(label);
         }
-        string Party(string id) => state.Owners.Single(o => o.Id == id).Name;
-        string Port(string id) => state.Routes.Single(r => r.Id == id).Name;
+        string Party(string id) => En(state.Owners.Single(o => o.Id == id).Name);
+        string Port(string id) => En(state.Routes.Single(r => r.Id == id).Name);
         budget.AddChild(new HSeparator());
-        budget.AddChild(Text("İhracat senetleri", 17));
-        Line("Tüccar mal yoldayken avans alır. Vade gelince senet sahibine ödeme yapılır. Hat kapanırsa ödeme bekler ve alacaklı yeni senet almaz.");
+        budget.AddChild(Text("Export bills", 17));
+        Line("The merchant takes an advance while the goods travel. The holder is paid when the bill falls due. If the route closes, payment waits and the creditor takes no new bills.");
         var pending = state.Cargoes.Where(c => c.Payee != "").Sum(c => (long)c.Payment);
-        Line($"Yolda {pending:N0} · Tahsil edilen {book.Collected:N0} akçe");
+        Line($"Under way {pending:N0} · Collected {book.Collected:N0} akçe");
         foreach (var party in state.Owners.Where(o => o.Id is "merchant" or "vakif"))
-            Line($"{party.Name} · Verilen avans {Sim.Trade.BillBook.Outstanding(state, party.Id):N0} · Kalan kapasite {Sim.Trade.BillBook.Capacity(state, party.Id):N0}");
+            Line($"{En(party.Name)} · Advanced {Sim.Trade.BillBook.Outstanding(state, party.Id):N0} · Capacity left {Sim.Trade.BillBook.Capacity(state, party.Id):N0}");
         if (book.TreasuryPaid > 0)
-            Line($"Hazine · Ödenen {book.TreasuryPaid:N0} · Geri alınan {book.TreasuryRecovered:N0} akçe");
+            Line($"Treasury · Paid {book.TreasuryPaid:N0} · Recovered {book.TreasuryRecovered:N0} akçe");
         foreach (var group in book.Frozen.GroupBy(b => (b.Route, b.Holder)))
         {
             var (routeId, holder) = group.Key;
-            var name = holder == "state" ? "Hazine" : Party(holder);
-            Line($"{Port(routeId)} · {name} · Bloke {group.Sum(b => b.Face):N0} akçe");
+            var name = holder == "state" ? "Treasury" : Party(holder);
+            Line($"{Port(routeId)} · {name} · {group.Sum(b => b.Face):N0} akçe held up");
             var price = book.PurchasePrice(state, routeId, holder);
             if (price == 0) continue;
-            var buy = Button($"Hazineye devral · −{price:N0}", () => Act(new("purchase_claim", routeId, price, holder)));
+            var buy = Button($"Take over for the treasury · −{price:N0}", () => Act(new("purchase_claim", routeId, price, holder)));
             buy.Name = $"Purchase_{routeId}_{holder}";
             buy.Disabled = state.Treasury < price;
-            buy.TooltipText = "Alacaklı hemen ödeme alır. Hazine senedin tamamını ancak hat açılınca tahsil eder.";
+            buy.TooltipText = "The creditor is paid at once. The treasury collects the full bill only when the route opens.";
             budget.AddChild(buy);
         }
         var weekly = book.Registry ? "0,1" : "0,2";
         if (!book.Registry && state.Features.Politics)
         {
-            Line($"Senet sicili · {book.ClearedRoutes.Count}/2 hat · {book.Collected:N0}/{Sim.Trade.BillBook.RequiredCollections:N0} akçe tahsilat");
-            var establish = Button($"Sicil kur · −{Sim.Trade.BillBook.RegistryCost:N0}", () => Act(new("bill_registry")));
+            Line($"Bill registry · {book.ClearedRoutes.Count}/2 routes · {book.Collected:N0}/{Sim.Trade.BillBook.RequiredCollections:N0} akçe collected");
+            var establish = Button($"Found the registry · −{Sim.Trade.BillBook.RegistryCost:N0}", () => Act(new("bill_registry")));
             establish.Name = "Registry";
             establish.Disabled = !book.CanRegister(state);
             budget.AddChild(establish);
-            Line("Sicil haftalık kesintiyi yarıya indirir ve yıllık yetki sınırını 15.000 akçeye çıkarır.");
+            Line("The registry halves the weekly discount and raises the yearly mandate to 15,000 akçe.");
         }
-        else if (book.Registry) Line("Senet sicili açık · Haftalık kesinti %0,1");
-        Line("Limit yetmezse önce vadesi en yakın, bütçeye sığan senetler alınır.");
+        else if (book.Registry) Line("Bill registry open · Weekly discount 0.1%");
+        Line("If the limit is too low, the bills that fall due first and fit the budget are bought.");
         if (book.Until > state.Week)
-            Line($"{Port(book.RouteId)} · {Party(book.Lender)} · {book.Until - state.Week} hafta kaldı · Avans {book.Advanced:N0}/{book.MandateLimit():N0}");
-        else Line($"Bir hat için 52 hafta otomatik avans yetkisi verilebilir. Üst sınır {book.MandateLimit():N0} akçe.");
+            Line($"{Port(book.RouteId)} · {Party(book.Lender)} · {book.Until - state.Week} weeks left · Advanced {book.Advanced:N0}/{book.MandateLimit():N0}");
+        else Line($"One route can have a 52-week mandate for automatic advances, up to {book.MandateLimit():N0} akçe.");
         foreach (var route in state.Routes.Where(r => r.DelayWeeks > 0 && r.ExportGoods.Length > 0))
         {
             var shown = false;
@@ -791,23 +835,23 @@ public partial class Main : Control
                 if (!Sim.Trade.BillBook.Available(state, route, lender)) continue;
                 var bid = Sim.Trade.BillBook.Quote(state, route, lender);
                 if (bid == null && state.Week < book.Until) continue;
-                if (!shown) Line($"{route.Name} · {Party(route.OwnerId)} · {route.DelayWeeks} hafta");
+                if (!shown) Line($"{En(route.Name)} · {Party(route.OwnerId)} · {route.DelayWeeks} weeks");
                 shown = true;
                 if (bid != null)
                 {
-                    Line($"{bid.Count} senet · Vade değeri {bid.Face:N0} · Kesinti {bid.Face - bid.Advance:N0}");
-                    var sale = Button($"{Party(lender)} · {bid.Advance:N0} al", () =>
+                    Line($"{bid.Count} bills · Face value {bid.Face:N0} · Discount {bid.Face - bid.Advance:N0}");
+                    var sale = Button($"{Party(lender)} · Take {bid.Advance:N0}", () =>
                         Act(new("discount_bills", route.Id, bid.Advance, lender)));
                     sale.Name = $"Discount_{route.Id}_{lender}";
                     budget.AddChild(sale);
                 }
                 if (state.Week >= book.Until)
                 {
-                    var mandate = Button($"{Party(lender)} · 1 yıl yetki ver", () =>
+                    var mandate = Button($"{Party(lender)} · Give a one-year mandate", () =>
                         Act(new("bill_mandate", route.Id, Choice: lender)));
                     mandate.Name = $"Mandate_{route.Id}_{lender}";
-                    mandate.TooltipText = lender == "vakif" ? $"Kesinti %1 + haftalık %{weekly}. Portföy sınırı %25."
-                        : $"Kesinti %2 + haftalık %{weekly}. Portföy sınırı %50.";
+                    mandate.TooltipText = lender == "vakif" ? $"Discount 1% + {weekly}% a week. Portfolio limit 25%."
+                        : $"Discount 2% + {weekly}% a week. Portfolio limit 50%.";
                     budget.AddChild(mandate);
                 }
             }
@@ -826,46 +870,46 @@ public partial class Main : Control
         }
         Sim.Core.Owner Party(string id) => state.Owners.Single(o => o.Id == id);
         string Condition(string id) => id == "vakif"
-            ? "Ulema, vakıf denetiminin gevşetilmesine karşı."
-            : "Tüccarlar, %5 üstü gümrüğe ve ihracat yasaklarına karşı.";
+            ? "The Ulema oppose looser control of the vakıfs."
+            : "The merchants oppose customs above 5% and export bans.";
 
         budget.AddChild(new HSeparator());
-        budget.AddChild(Text("Kefilli senet", 17));
+        budget.AddChild(Text("Guaranteed bond", 17));
         if (state.Credit is not { } loan)
         {
-            Line("Hazineye 5.000 akçe girer. Sabit bedel erken ödemede değişmez. Vadede tahsilat otomatiktir.");
-            Line("Gecikme −5 itibar. Kefil en fazla 2.500 akçe öder ve ödediğini hazineden alır.");
+            Line("The treasury receives 5,000 akçe. The fee is fixed, even if you repay early. Collection is automatic on the due date.");
+            Line("Late payment costs 5 standing. The guarantor pays at most 2,500 akçe and recovers it from the treasury.");
             foreach (var id in new[] { "vakif", "merchant" })
             {
                 var offer = Sim.Politics.TermCredit.Quote(state, id);
                 var lender = Party(id);
                 var guarantor = Party(offer.GuarantorId);
-                Line($"{lender.Name} · {offer.DueWeek - state.Week} hafta · Kefil {guarantor.Name}");
-                Line($"{Condition(id)} Aykırı politikada memnuniyet hedefi −12.");
-                var sign = Button($"İmzala · {offer.LenderClaim} akçe öde", () => Act(new("term_credit", id)));
+                Line($"{En(lender.Name)} · {offer.DueWeek - state.Week} weeks · Guarantor {En(guarantor.Name)}");
+                Line($"{Condition(id)} A policy against them lowers their satisfaction target by 12.");
+                var sign = Button($"Sign · repay {offer.LenderClaim:N0} akçe", () => Act(new("term_credit", id)));
                 sign.Name = "Sign_" + id;
                 sign.Disabled = !offer.Funded(state);
                 budget.AddChild(sign);
-                if (sign.Disabled) Line("Finansörün veya kefilin nakdi yetersiz.");
+                if (sign.Disabled) Line("The lender or the guarantor is short of cash.");
             }
             return;
         }
 
-        Line(loan.Overdue ? "Vade geçti · Her hafta tahsilat" : $"Otomatik tahsilata {loan.DueWeek - state.Week} hafta");
-        Line($"Sabit bedel {loan.Fee} akçe · Erken ödemede değişmez.");
-        Line($"Alacaklı {Party(loan.LenderId).Name} · {loan.LenderClaim} akçe");
-        Line($"Kefil {Party(loan.GuarantorId).Name} · {loan.GuarantorClaim} akçe");
+        Line(loan.Overdue ? "Overdue · Collected every week" : $"Automatic collection in {loan.DueWeek - state.Week} weeks");
+        Line($"Fixed fee {loan.Fee} akçe · Unchanged by early repayment.");
+        Line($"Creditor {En(Party(loan.LenderId).Name)} · {loan.LenderClaim} akçe");
+        Line($"Guarantor {En(Party(loan.GuarantorId).Name)} · {loan.GuarantorClaim} akçe");
         if (!loan.Overdue) Line(Condition(loan.LenderId));
         foreach (var estate in new[] { "ulema", "tuccarlar" })
         {
             var influence = loan.Influence(estate);
             if (influence <= 0) continue;
             var pressure = loan.Pressure(state, estate);
-            Line($"{state.Defs.Estates[estate].Name} · Güç +{influence:F1}" +
-                (pressure > 0 ? $" · Memnuniyet hedefi −{pressure}" : ""));
+            Line($"{En(state.Defs.Estates[estate].Name)} · Power +{influence:F1}" +
+                (pressure > 0 ? $" · Satisfaction target −{pressure}" : ""));
         }
         var amount = Math.Min(Math.Max(0, state.Treasury), loan.LenderClaim + loan.GuarantorClaim);
-        var pay = Button($"Senede {amount} akçe öde", () => Act(new("pay_term_credit")));
+        var pay = Button($"Pay {amount} akçe on the bond", () => Act(new("pay_term_credit")));
         pay.Name = "PayTermCredit";
         pay.Disabled = amount == 0;
         budget.AddChild(pay);
@@ -883,6 +927,7 @@ public partial class Main : Control
         }
         void Choose(string name, string caption, PlayerCommand command, string? reason = null)
         {
+            reason = Why(reason);
             var button = Button(caption, () => Act(command));
             button.Name = name;
             button.Disabled = reason != null;
@@ -891,23 +936,23 @@ public partial class Main : Control
             if (reason != null) Line(reason, 13);
         }
         decisions.AddChild(new HSeparator());
-        Line("Pamuk ve dokuma", 18);
-        Line("Pamuk → İplik → Bez", 16);
-        Line("İplikçi ve dokumacı, satın aldıkları malzemeyi sonraki hafta işler.");
+        Line("Cotton and weaving", 18);
+        Line("Cotton → Yarn → Cloth", 16);
+        Line("Spinners and weavers work up in the next week what they buy in this one.");
         var farm = Sim.Trade.AmsterdamMarket.FarmProject(state);
         var existing = state.Buildings.FirstOrDefault(b => b.DefId == "cotton_farm");
         if (existing != null)
-            Line(existing.ConstructionWeeks > 0 ? $"Pamuk tarlası · {existing.ConstructionWeeks} hafta kaldı" : "Pamuk tarlası · Hasat yılın 26. haftasında");
+            Line(existing.ConstructionWeeks > 0 ? $"Cotton field · {existing.ConstructionWeeks} weeks left" : "Cotton field · Harvest in week 26 of the year");
         else if (farm.Slot != null)
-            Choose("TextileFarm", $"Pamuk tarlası · {farm.Cost:N0}", new("cotton_grant"),
-                state.Treasury < farm.Cost ? "Hazine yetersiz." : null);
-        else Line("Pamuk tarlası için uygun yatırım alanı bulunamadı.");
+            Choose("TextileFarm", $"Cotton field · {farm.Cost:N0}", new("cotton_grant"),
+                state.Treasury < farm.Cost ? "The treasury is too low." : null);
+        else Line("No suitable plot was found for a cotton field.");
         var store = state.Warehouses.FirstOrDefault(w => w.Id == "state_granary");
         if (store != null)
         {
             var selling = store.SellOrders.GetValueOrDefault("cotton") > 0;
-            Line($"Ambarda {store.Stock.GetValueOrDefault("cotton"):F1} pamuk · Pazar fiyatı {state.Market["cotton"].Price:F1} akçe");
-            Choose("TextileRelease", selling ? "Pamuk satışını durdur" : "Haftada 80 pamuk sat",
+            Line($"{store.Stock.GetValueOrDefault("cotton"):F1} cotton in store · Market price {state.Market["cotton"].Price:F1} akçe");
+            Choose("TextileRelease", selling ? "Stop selling cotton" : "Sell 80 cotton a week",
                 new("warehouse_sell", store.Id, selling ? 0 : 80, "cotton"));
         }
 
@@ -915,49 +960,49 @@ public partial class Main : Control
         {
             decisions.AddChild(new HSeparator());
             var def = state.Defs.Buildings[kind];
-            Line(def.Name, 16);
+            Line(En(def.Name), 16);
             var shops = state.Buildings.Where(b => b.DefId == kind).ToArray();
             if (shops.Length == 0)
             {
                 var offer = Textiles.Offer(state, kind);
-                Line($"İnşaat {def.BuildWeeks} hafta. Hazine inşaatı ve 5.000 akçeyi karşılar. Tüccar 5.000 akçe ekler.");
-                Choose("Fund_" + kind, $"Ortaklık kur · {offer.TreasuryCost:N0}", new("textile_partnership", kind), offer.Refusal);
+                Line($"{def.BuildWeeks} weeks to build. The treasury pays for the building and 5,000 akçe. The merchant adds 5,000 akçe.");
+                Choose("Fund_" + kind, $"Form a partnership · {offer.TreasuryCost:N0}", new("textile_partnership", kind), offer.Refusal);
                 continue;
             }
             var input = kind == "weaver" ? "cotton_yarn" : "cotton";
             var output = kind == "weaver" ? "cloth" : "cotton_yarn";
             var active = shops.Where(b => b.ConstructionWeeks == 0).ToArray();
             if (shops.Length > active.Length)
-                Line($"En yakın açılış · {shops.Where(b => b.ConstructionWeeks > 0).Min(b => b.ConstructionWeeks)} hafta");
+                Line($"Next opening · {shops.Where(b => b.ConstructionWeeks > 0).Min(b => b.ConstructionWeeks)} weeks");
             if (active.Length == 0) continue;
-            Line($"{active.Length} atölye · {state.Defs.Goods[input].Name} stoku {active.Sum(b => b.Materials.GetValueOrDefault(input)):F1}");
-            Line($"Son üretim {active.Sum(b => b.Outputs.GetValueOrDefault(output)):F1} · Kâr {active.Sum(b => b.Profit):+0;-0;0} akçe");
+            Line($"{active.Length} workshops · {En(state.Defs.Goods[input].Name)} in stock {active.Sum(b => b.Materials.GetValueOrDefault(input)):F1}");
+            Line($"Last output {active.Sum(b => b.Outputs.GetValueOrDefault(output)):F1} · Profit {active.Sum(b => b.Profit):+0;-0;0} akçe");
             if (!state.TextileTraining.TryGetValue(kind, out var progress))
-                Choose("Train_" + kind, "Usta eğitimi · 1.800 akçe", new("textile_training", kind), Textiles.TrainingBlocker(state, kind));
-            else if (progress >= Textiles.RequiredWeeks) Line("Ustalık kazanıldı · %5 daha az girdi");
-            else Line($"Eğitim {progress}/13 · Üretim, en az %50 doluluk, ödenmiş ücret ve 50 lonca memnuniyeti gerekli.");
+                Choose("Train_" + kind, "Train a master · 1,800 akçe", new("textile_training", kind), Textiles.TrainingBlocker(state, kind));
+            else if (progress >= Textiles.RequiredWeeks) Line("Mastery gained · 5% less material");
+            else Line($"Training {progress}/13 · Needs production, at least 50% of the hands, wages paid and guild satisfaction of 50.");
         }
 
         decisions.AddChild(new HSeparator());
-        Line("Bez taahhütleri", 17);
+        Line("Cloth contracts", 17);
         var order = state.Cloth;
-        if (order.LastResult.Length > 0) Line(order.LastResult);
+        if (order.LastResult.Length > 0) Line(Why(order.LastResult));
         if (order.Route != "")
         {
             var target = Sim.Trade.ClothOrder.Target(order.Route);
             var transit = Math.Max(0, target - order.Delivered - order.Remaining(state));
-            Line($"{(order.Route == "persia" ? "İran" : "Kuzey Afrika")} · {order.Deadline - state.Week} hafta kaldı");
-            Line($"Teslim {order.Delivered:F1}/{target} · Yolda {transit:F1} · Teminat 500 akçe");
+            Line($"{(order.Route == "persia" ? "Persia" : "North Africa")} · {order.Deadline - state.Week} weeks left");
+            Line($"Delivered {order.Delivered:F1}/{target} · On the road {transit:F1} · Deposit 500 akçe");
             return;
         }
-        Line("13 haftada teslim. Başarıda 500 akçe teminat geri gelir. Eksik teslimde teminat ve 2 itibar kaybedersin.");
+        Line("Delivery within 13 weeks. Success returns the 500 akçe deposit. Falling short costs the deposit and 2 standing.");
         foreach (var route in new[] { "north_africa", "persia" })
         {
-            var name = route == "persia" ? "İran" : "Kuzey Afrika";
+            var name = route == "persia" ? "Persia" : "North Africa";
             var r = state.Routes.FirstOrDefault(r => r.Id == route);
             if (r == null) continue;
-            Line($"Yol {r.DelayWeeks} hafta · En çok +{(route == "persia" ? 3 : 2)} itibar");
-            Choose("Order_" + route, $"{name} · {Sim.Trade.ClothOrder.Target(route)} bez", new("cloth_order", route), order.Blocker(state, route));
+            Line($"{r.DelayWeeks} weeks on the road · At most +{(route == "persia" ? 3 : 2)} standing");
+            Choose("Order_" + route, $"{name} · {Sim.Trade.ClothOrder.Target(route)} cloth", new("cloth_order", route), order.Blocker(state, route));
         }
     }
 
@@ -973,6 +1018,7 @@ public partial class Main : Control
         }
         void Choice(string id, string title, PlayerCommand command, string? reason)
         {
+            reason = Why(reason);
             var button = Button(title, () => Act(command));
             button.Name = id;
             button.Disabled = reason != null;
@@ -984,73 +1030,73 @@ public partial class Main : Control
         if (state.Features.Investment && state.Features.Storage)
         {
             var works = state.Compact;
-            Line("Şehir istişaresi", 17);
+            Line("City council", 17);
             foreach (var share in works.Shares)
             {
-                var source = share.Tax == "tithe" ? "Öşür" : "Gümrük";
+                var source = share.Tax == "tithe" ? "Tithe" : "Customs";
                 var partner = state.Owners.Single(o => o.Id == share.Partner);
-                var status = share.Closed ? "Kapandı" : state.Week < share.Opens
-                    ? $"Başlamasına {share.Opens - state.Week} hafta" : $"Son {share.Expires - state.Week} hafta";
-                Line($"{partner.Name} · {source} payı {share.Paid:F1}/{share.Limit} · {status}");
+                var status = share.Closed ? "Closed" : state.Week < share.Opens
+                    ? $"Starts in {share.Opens - state.Week} weeks" : $"Last {share.Expires - state.Week} weeks";
+                Line($"{En(partner.Name)} · {source} share {share.Paid:F1}/{share.Limit} · {status}");
                 if (!share.Closed)
-                    Line($"Tahsil edilmemiş sermaye {Math.Max(0, share.Capital - share.Paid):F1} akçe · Aynı vergi iltizama kapalı.");
+                    Line($"Capital not yet recovered {Math.Max(0, share.Capital - share.Paid):F1} akçe · The same tax cannot be farmed out.");
             }
             if (works.Outcome != "") Line(works.Outcome);
             if (state.Week < works.ConcessionUntil)
-                Line($"{(works.Concession == "tithe" ? "Öşür en çok %5" : "Gümrük en çok %3")} · {works.ConcessionUntil - state.Week} hafta kaldı.");
+                Line($"{(works.Concession == "tithe" ? "Tithe at most 5%" : "Customs at most 3%")} · {works.ConcessionUntil - state.Week} weeks left.");
             foreach (var id in new[] { "grain", "caravan" })
             {
                 if (id == "caravan" && !state.Features.Trade) continue;
-                var title = Sim.Politics.CityCompact.Name(id);
+                var title = En(Sim.Politics.CityCompact.Name(id));
                 var cost = Sim.Politics.CityCompact.Cost(id);
                 var weeks = id == "grain" ? 13 : 26;
-                Line(id == "grain" ? "Zahire kapanı · Şehir ambarında buğday ve arpa kaybı −%25."
-                    : "Kervansaray · Şehirler arası sevkiyat başına kapasite +5.");
-                if (works.Built.Contains(id)) Line("Hizmette");
-                else if (works.Building == id) Line($"İnşaat · {works.FinishWeek - state.Week} hafta kaldı.");
+                Line(id == "grain" ? "Grain hall · Wheat and barley lost in the city store −25%."
+                    : "Caravanserai · Capacity +5 for each shipment between towns.");
+                if (works.Built.Contains(id)) Line("In service");
+                else if (works.Building == id) Line($"Building · {works.FinishWeek - state.Week} weeks left.");
                 else if (works.Approved == id)
                 {
-                    Line($"Onay {works.ApprovalUntil - state.Week} hafta daha geçerli.");
+                    Line($"The approval holds for {works.ApprovalUntil - state.Week} more weeks.");
                     if (Sim.Politics.WorksShare.Offer(state) is { } offer)
                     {
                         var partner = state.Owners.Single(o => o.Id == offer.Partner);
-                        var source = offer.Tax == "tithe" ? "öşür" : "gümrük";
-                        Line($"Ortak maliyetin yarısını öder. Açılıştan itibaren iki yıl {source} gelirinin %20’sini alır. Üst sınır {offer.Limit} akçe.");
-                        Line("Sermayesi geri dönene kadar ortağın nüfuzu artar. Eksik tahsilat borç doğurmaz.");
-                        Choice("Partner_" + id, $"{partner.Name} ile kur · {cost - offer.Capital} akçe",
+                        var source = offer.Tax == "tithe" ? "tithe" : "customs";
+                        Line($"The partner pays half of the cost and takes 20% of the {source} for two years after the opening, up to {offer.Limit} akçe.");
+                        Line("The partner's influence grows until the capital is repaid. A shortfall creates no debt.");
+                        Choice("Partner_" + id, $"Build with {En(partner.Name)} · {cost - offer.Capital} akçe",
                             new("compact_build", id, Choice: offer.Partner),
-                            state.Treasury < cost - offer.Capital ? "Hazine yetersiz." : null);
+                            state.Treasury < cost - offer.Capital ? "The treasury is too low." : null);
                     }
-                    else Line("Ortak bulunamadı. Nakit, güven, iltizam ve kalan kampanya süresini kontrol et.");
-                    Choice("Build_" + id, $"İnşa et · {cost} akçe · {weeks} hafta", new("compact_build", id),
-                        state.Treasury < cost ? "Hazine yetersiz." : null);
+                    else Line("No partner was found. Check cash, trust, tax farms and the time left in the campaign.");
+                    Choice("Build_" + id, $"Build · {cost:N0} akçe · {weeks} weeks", new("compact_build", id),
+                        state.Treasury < cost ? "The treasury is too low." : null);
                 }
                 else if (works.Project == id)
                 {
-                    Line($"Destek {works.Support(state, id):F1}/100 · Gereken 60 · Karara {works.DecisionWeek - state.Week} hafta.");
+                    Line($"Support {works.Support(state, id):F1}/100 · 60 needed · Decision in {works.DecisionWeek - state.Week} weeks.");
                     if (state.Week >= works.ConcessionUntil)
                     {
-                        Line("Tek bir vergi sözü verebilirsin. Karar olumsuz olsa bile 52 hafta bağlayıcıdır.");
+                        Line("You can promise only one tax. The promise binds for 52 weeks even if the vote fails.");
                         foreach (var tax in new[] { "tithe", "customs" })
                         {
                             if (tax == "customs" && !state.Features.Trade) continue;
                             if (works.CanPledge(state, tax))
                             {
                                 var projected = works.Support(state, id, tax);
-                                var source = tax == "tithe" ? "Öşür" : "Gümrük";
-                                Line($"{source} sözüyle tahmini destek {projected:F1}/100 · {(projected >= 60 ? "Eşik aşılabilir" : "Şu an yetersiz")}");
+                                var source = tax == "tithe" ? "Tithe" : "Customs";
+                                Line($"With a promise on the {source}, expected support {projected:F1}/100 · {(projected >= 60 ? "Likely to pass" : "Not enough yet")}");
                             }
-                            Choice("Pledge_" + tax, tax == "tithe" ? "Öşür tavanı %5 · Köylüler ve loncalar +15"
-                                : "Gümrük tavanı %3 · Tüccarlar ve konsolosluklar +15", new("compact_pledge", tax),
-                                state.TaxFarms.Any(f => f.Tax == tax) ? "İltizam yürürlükte." : null);
+                            Choice("Pledge_" + tax, tax == "tithe" ? "Tithe ceiling 5% · Peasants and guilds +15"
+                                : "Customs ceiling 3% · Merchants and consuls +15", new("compact_pledge", tax),
+                                state.TaxFarms.Any(f => f.Tax == tax) ? "A tax farm is in force." : null);
                         }
                     }
                 }
                 else if (works.Project == "" && works.Approved == "" && works.Building == "")
                 {
-                    Line($"Tahmini destek {works.Support(state, id):F1}/100 · Onay sonrası {cost} akçe.");
-                    Choice("Compact_" + id, $"{title} · 4 hafta görüş", new("compact", id),
-                        state.Week < works.NextProposal ? $"{works.NextProposal - state.Week} hafta bekle." : null);
+                    Line($"Expected support {works.Support(state, id):F1}/100 · {cost:N0} akçe after approval.");
+                    Choice("Compact_" + id, $"{title} · 4 weeks of consultation", new("compact", id),
+                        state.Week < works.NextProposal ? $"Wait {works.NextProposal - state.Week} weeks." : null);
                 }
             }
             decisions.AddChild(new HSeparator());
@@ -1058,97 +1104,97 @@ public partial class Main : Control
         var plan = state.Remittance;
         if (plan.Balance > 0 || state.DeferredRemittance > 0)
         {
-            Line("Merkezle ödeme takvimi", 17);
+            Line("Payment plan with the centre", 17);
             if (plan.Balance > 0)
-                Line($"Taksite bağlı {plan.Balance:N0} akçe · {plan.Remaining} taksit kaldı. {plan.NextWeek - state.Week} hafta sonra {plan.NextAmount():N0} akçe.");
+                Line($"{plan.Balance:N0} akçe in instalments · {plan.Remaining} left. {plan.NextAmount():N0} akçe in {plan.NextWeek - state.Week} weeks.");
             if (state.DeferredRemittance > 0)
             {
-                Line($"Yıl sonuna devreden {state.DeferredRemittance:N0} akçe · Yeni yıllık yükümlülük ayrıca tahsil edilir.");
+                Line($"{state.DeferredRemittance:N0} akçe carried to the end of the year · The new yearly duty is collected separately.");
                 var payment = Math.Min(state.DeferredRemittance, state.Treasury);
                 if (payment > 500)
-                    Choice("PayPart", "500 akçe öde", new("pay_deferred", Value: 500), null);
+                    Choice("PayPart", "Pay 500 akçe", new("pay_deferred", Value: 500), null);
                 if (payment > 0)
-                    Choice("PayAvailable", $"Şimdi {payment:N0} akçe öde", new("pay_deferred", Value: payment), null);
+                    Choice("PayAvailable", $"Pay {payment:N0} akçe now", new("pay_deferred", Value: payment), null);
                 var deposit = plan.Deposit(state);
                 if (deposit > 0)
                 {
-                    Line("Kalan borç 13 haftada bir dört taksitte alınır. Taksit aksarsa kalan borç yıl sonuna döner ve itibar 5 azalır.");
-                    Choice("ScheduleRemittance", $"Yapılandır · {deposit:N0} akçe peşin", new("schedule_remittance", Value: deposit),
-                        state.Treasury < deposit ? "Peşinat için hazine yetersiz." : null);
+                    Line("The rest is taken in four instalments, one every 13 weeks. If one is missed, the rest falls due at the end of the year and standing drops by 5.");
+                    Choice("ScheduleRemittance", $"Reschedule · {deposit:N0} akçe down", new("schedule_remittance", Value: deposit),
+                        state.Treasury < deposit ? "The treasury cannot cover the down payment." : null);
                 }
-                else if (plan.EligibleWeek > state.Week) Line($"Yeni takvim için {plan.EligibleWeek - state.Week} hafta kaldı.");
-                else Line("Yapılandırma için aksayan ödeme, en az 500 akçe borç, 30 itibar ve bir yıllık süre gerekir.");
+                else if (plan.EligibleWeek > state.Week) Line($"{plan.EligibleWeek - state.Week} weeks until a new plan.");
+                else Line("Rescheduling needs a missed payment, at least 500 akçe of debt, 30 standing and a year since the last plan.");
             }
             decisions.AddChild(new HSeparator());
         }
-        Line("Kredi sicili", 17);
+        Line("Credit record", 17);
         var history = state.CreditHistory;
         foreach (var id in new[] { "vakif", "merchant" })
         {
-            var name = id == "vakif" ? "Vakıf" : "Tüccarlar";
-            Line($"{name} · Güven {history.Standing(id)}/100 · Yeni senet yıllık %{history.AnnualRate(state, id) * 100:F1}");
+            var name = id == "vakif" ? "Vakıf" : "Merchants";
+            Line($"{name} · Trust {history.Standing(id)}/100 · New bond {history.AnnualRate(state, id) * 100:F1}% a year");
         }
-        Line("Vadeyi aksatmadan kapatılan senet, alacaklının bir sonraki teklifini iyileştirir.");
+        Line("A bond repaid on time improves the lender's next offer.");
         if (state.Week < history.DisruptionUntil)
         {
-            Line($"Ödeme krizi · {history.DisruptionUntil - state.Week} hafta kaldı. Tüccar kapasitesi −%20, Amsterdam −%10.");
-            Choice("RestoreTrade", "Güvence ver · 500 akçe", new("restore_credit"),
-                state.Credit != null ? "Önce senedi kapatın." : state.Treasury < 500 ? "Hazine yetersiz." : null);
+            Line($"Payment crisis · {history.DisruptionUntil - state.Week} weeks left. Merchant capacity −20%, Amsterdam −10%.");
+            Choice("RestoreTrade", "Give a guarantee · 500 akçe", new("restore_credit"),
+                state.Credit != null ? "Repay the bond first." : state.Treasury < 500 ? "The treasury is too low." : null);
         }
 
         decisions.AddChild(new HSeparator());
-        Line("Şehir temsilcisi", 17);
+        Line("City steward", 17);
         var office = state.Steward;
-        if (office.LastResult.Length > 0) Line($"Son dönem · {office.LastResult}");
+        if (office.LastResult.Length > 0) Line($"Last term · {Why(office.LastResult)}");
         if (office.Patron == "")
-            Line("Bir yıllık atama · Seçilen zümrenin memnuniyet hedefi +5, diğerinin −5. En az 39 başarılı haftada itibar en çok +3, aksi halde −3.");
+            Line("A one-year post · The chosen estate's satisfaction target +5, the other's −5. With 39 good weeks standing rises by up to 3, otherwise it falls by 3.");
         else
-            Line($"{state.Defs.Estates[office.Patron].Name} · Başarı {office.SuccessfulWeeks}/39 · Kalan {office.EndWeek - state.Week} hafta");
+            Line($"{En(state.Defs.Estates[office.Patron].Name)} · Good weeks {office.SuccessfulWeeks}/39 · {office.EndWeek - state.Week} weeks left");
         foreach (var patron in new[] { "loncalar", "tuccarlar" })
         {
             if (office.Patron != "" && office.Patron != patron) continue;
             Line(patron == "loncalar"
-                ? "Loncalar · Un üretimi +%4. İki mahallede de ekmek talebinin en az %90’ını karşıla."
-                : "Tüccarlar · Deniz kapasitesi +%8. Haftada en az 75 birim ticaret yap.");
+                ? "Guilds · Flour output +4%. Meet at least 90% of the demand for bread in both quarters."
+                : "Merchants · Sea capacity +8%. Trade at least 75 units a week.");
             if (office.Patron == "")
-                Choice("Appoint_" + patron, $"{state.Defs.Estates[patron].Name} · 600 akçe",
+                Choice("Appoint_" + patron, $"{En(state.Defs.Estates[patron].Name)} · 600 akçe",
                     new("appoint_steward", patron), office.Blocker(state, patron));
         }
 
         if (!MillingPractice.Available(state)) return;
         decisions.AddChild(new HSeparator());
-        Line("Su değirmenleri", 17);
+        Line("Water mills", 17);
         var milling = state.Milling;
         void MillChoice(string action, string title)
         {
-            var reason = milling.Blocker(state, action);
+            var reason = Why(milling.Blocker(state, action));
             Choice("Mill_" + action, title, new("milling", action), reason);
             if (reason != null) Line(reason);
         }
         if (milling.LearnedWeek == null)
         {
-            Line($"Teknik bilgi · {milling.Knowledge}/52. Venedik ve Amsterdam ile gerçekleşen ticaret hat başına haftada 1 puan kazandırır.");
-            if (milling.TeacherHired) Line("Usta eğitim veriyor · Haftada +2 puan");
-            else MillChoice("teacher", "Usta getir · 1.200 akçe");
+            Line($"Know-how · {milling.Knowledge}/52. Trade with Venice and Amsterdam brings 1 point a week for each route.");
+            if (milling.TeacherHired) Line("A master is teaching · +2 points a week");
+            else MillChoice("teacher", "Bring a master · 1,200 akçe");
         }
         else if (milling.TrialWeeks < MillingPractice.TrialLength)
         {
-            Line($"Deneme · {milling.TrialWeeks}/13 üretim haftası. Lonca memnuniyeti en az 50, buğday tedariki en az %50 olmalı.");
+            Line($"Trial · {milling.TrialWeeks}/13 weeks of milling. Guild satisfaction must be at least 50 and the wheat supply at least 50%.");
             if (!milling.Testing)
             {
                 var wait = milling.LearnedWeek.Value + 52 - state.Week;
-                if (wait > 0) Line($"{wait} hafta beklersen deneme bedeli 1.500 akçeye iner.");
-                MillChoice("trial", $"Denemeyi başlat · {milling.TrialCost(state)} akçe");
+                if (wait > 0) Line($"Wait {wait} weeks and the trial costs 1,500 akçe.");
+                MillChoice("trial", $"Start the trial · {milling.TrialCost(state):N0} akçe");
             }
         }
         else
         {
-            Line($"Aynı un için %5 daha az buğday. Haftalık bakım {MillingPractice.WeeklyCost(state)} akçe. Ödenemezse eski düzene dönülür.");
-            if (!milling.Adopted) MillChoice("adopt", "Düzeni kur · 3.600 akçe");
+            Line($"5% less wheat for the same flour. Weekly upkeep {MillingPractice.WeeklyCost(state)} akçe. If it cannot be paid, the old ways return.");
+            if (!milling.Adopted) MillChoice("adopt", "Adopt the method · 3,600 akçe");
             else
             {
-                Line($"Son hafta · Buğday siparişi {milling.LastWheatSaved:F1} birim azaldı · Bakım {milling.LastUpkeep} akçe");
-                MillChoice("toggle", milling.Suspended ? "Yeni düzene devam et" : "Bakımı durdur");
+                Line($"Last week · Wheat ordered fell by {milling.LastWheatSaved:F1} · Upkeep {milling.LastUpkeep} akçe");
+                MillChoice("toggle", milling.Suspended ? "Keep the new method" : "Stop the upkeep");
             }
         }
     }
@@ -1173,75 +1219,75 @@ public partial class Main : Control
         }
 
         decisions.AddChild(new HSeparator());
-        decisions.AddChild(Text("İstanbul · İaşe", 17));
+        decisions.AddChild(Text("Istanbul · Provisioning", 17));
         var demand = Sim.Trade.IstanbulMarket.Demand(state);
         var bid = Sim.Trade.IstanbulMarket.Price(state);
         var fixedPrice = state.Defs.Rules["istanbul_iase"].FixedPrices["wheat"];
-        Line($"Buğday stoku {state.IstanbulWheatStock:F1} · Haftalık ihtiyaç {demand:F1}");
-        Line($"Son açık {state.IstanbulWheatShortfall:F1} · Kota fiyatı {fixedPrice:F2} · Serbest {bid:F2} akçe");
+        Line($"Wheat in stock {state.IstanbulWheatStock:F1} · Weekly need {demand:F1}");
+        Line($"Last shortfall {state.IstanbulWheatShortfall:F1} · Quota price {fixedPrice:F2} · Free price {bid:F2} akçe");
         var petition = state.Petition;
         if (petition.ArrivalWeek is int arrival)
-            Line($"Ek yardım yolda · Teslime {Math.Max(0, arrival - state.Week)} hafta");
+            Line($"Extra relief is on its way · {Math.Max(0, arrival - state.Week)} weeks to delivery");
         else if (petition.Deadline is int deadline)
         {
-            Line($"Ek talep · {Sim.Trade.GrainPetition.Quantity} buğday · Son {deadline - state.Week} hafta");
-            Line("Teslimde en çok +2 itibar. Tutulmayan söz −3 itibar. Reddetmenin cezası yok.");
+            Line($"Extra request · {Sim.Trade.GrainPetition.Quantity} wheat · {deadline - state.Week} weeks left");
+            Line("Delivery brings up to +2 standing. A broken promise costs 3. Refusing costs nothing.");
             if (petition.Promised)
             {
-                var blocked = petition.Blocker(state);
-                ActionButton("ShipRelief", "Kamu ambarından gönder", new("ship_relief"), blocked);
+                var blocked = Why(petition.Blocker(state));
+                ActionButton("ShipRelief", "Send from the public store", new("ship_relief"), blocked);
                 if (blocked != null) Line(blocked);
             }
             else
             {
-                ActionButton("PledgeRelief", "Teslim sözü ver", new("grain_petition", "accept"));
-                ActionButton("DeclineRelief", "Ek talebi reddet", new("grain_petition", "decline"));
+                ActionButton("PledgeRelief", "Promise delivery", new("grain_petition", "accept"));
+                ActionButton("DeclineRelief", "Refuse the request", new("grain_petition", "decline"));
             }
         }
 
         var port = state.Routes.FirstOrDefault(r => r.Id == "amsterdam");
         if (port == null || !state.Features.Politics) return;
         decisions.AddChild(new HSeparator());
-        decisions.AddChild(Text("Amsterdam · Pamuk", 17));
+        decisions.AddChild(Text("Amsterdam · Cotton", 17));
         var market = state.Amsterdam;
         if (Sim.Trade.TradeSystem.IsOpen(state, port))
         {
             var cotton = state.Market["cotton"];
             var offer = market.Bid(port);
             var net = offer * (1 - port.Freight) - cotton.Price * (1 + Sim.Trade.TradeSystem.CustomsRate(state, port));
-            Line($"Stok {market.Cotton:F1} · Haftalık ihtiyaç {Sim.Trade.AmsterdamMarket.WeeklyNeed:F0} · Açık {market.Shortfall:F1}");
-            Line($"İzmir {cotton.Price:F2} · Amsterdam {offer:F2} · Taşıma ve gümrük sonrası fark {net:+0.00;-0.00;0} akçe");
-            Line($"Ticari güven {market.Trust}/100 · Hat kapasitesi {Sim.Trade.TradeSystem.EffectiveCapacity(state, port):F1}");
+            Line($"Stock {market.Cotton:F1} · Weekly need {Sim.Trade.AmsterdamMarket.WeeklyNeed:F0} · Short by {market.Shortfall:F1}");
+            Line($"Izmir {cotton.Price:F2} · Amsterdam {offer:F2} · Margin after freight and customs {net:+0.00;-0.00;0} akçe");
+            Line($"Commercial trust {market.Trust}/100 · Route capacity {Sim.Trade.TradeSystem.EffectiveCapacity(state, port):F1}");
         }
-        else Line(state.Year < port.OpensYear ? $"Hat {port.OpensYear} yılında açılır." : "Hat geçici olarak kapalı.");
+        else Line(state.Year < port.OpensYear ? $"The route opens in {port.OpensYear}." : "The route is closed for now.");
         var project = Sim.Trade.AmsterdamMarket.FarmProject(state);
         if (project.Slot != null)
         {
-            Line($"Tüccar tarlası · {state.Defs.Buildings["cotton_farm"].BuildWeeks} hafta inşaat. İşletme sermayesi 10.000 akçe dahil.");
-            ActionButton("CottonGrant", $"Pamuk ekimini destekle · {project.Cost:N0}", new("cotton_grant"),
-                state.Treasury < project.Cost ? "Hazine yetersiz." : null);
+            Line($"Merchant's field · {state.Defs.Buildings["cotton_farm"].BuildWeeks} weeks to build. Includes 10,000 akçe of working capital.");
+            ActionButton("CottonGrant", $"Support cotton planting · {project.Cost:N0}", new("cotton_grant"),
+                state.Treasury < project.Cost ? "The treasury is too low." : null);
         }
         var store = state.Warehouses.FirstOrDefault(w => w.Id == "state_granary");
         if (store != null && state.Features.Storage)
         {
             var selling = store.SellOrders.GetValueOrDefault("cotton") > 0;
-            Line($"İzmir ambarı · {store.Stock.GetValueOrDefault("cotton"):F1} pamuk. Hasat sonrası satış tüm açık pazarlara gider.");
-            ActionButton("CottonSale", selling ? "Pamuk satışını durdur" : "Haftada 80 pamuk sat",
+            Line($"Izmir store · {store.Stock.GetValueOrDefault("cotton"):F1} cotton. After the harvest it sells to every open market.");
+            ActionButton("CottonSale", selling ? "Stop selling cotton" : "Sell 80 cotton a week",
                 new("warehouse_sell", store.Id, selling ? 0 : 80, "cotton"));
         }
         var policy = state.Charter.Active(state.Week);
         if (policy != "open")
         {
-            var title = policy == "guild" ? "Lonca önceliği" : "İskele imtiyazı";
-            Line($"{title} · {state.Charter.UntilWeek - state.Week} hafta kaldı");
+            var title = policy == "guild" ? "Guilds first" : "Quay concession";
+            Line($"{title} · {state.Charter.UntilWeek - state.Week} weeks left");
         }
         else
         {
-            Line("Bir yıllık karar · Yerli pamuk talebini öncelemek loncalara +6, tüccarlara −6 memnuniyet hedefi verir.");
-            ActionButton("GuildPriority", "Yerli iplikçileri koru", new("port_charter", "guild"));
-            Line("İmtiyaz tüccarlara +6, loncalara −6 verir. Güvene göre kapasite %15–35 artar. Pamuk açığı güveni düşürür.");
-            var reason = state.Charter.Blocker(state, "dutch");
-            ActionButton("DutchCharter", "İskele imtiyazı · 400 akçe", new("port_charter", "dutch"), reason);
+            Line("A one-year choice · Putting local demand for cotton first raises the guilds' satisfaction target by 6 and lowers the merchants' by 6.");
+            ActionButton("GuildPriority", "Protect the local spinners", new("port_charter", "guild"));
+            Line("The concession gives the merchants +6 and the guilds −6. Capacity grows by 15–35% with trust. A shortage of cotton lowers trust.");
+            var reason = Why(state.Charter.Blocker(state, "dutch"));
+            ActionButton("DutchCharter", "Quay concession · 400 akçe", new("port_charter", "dutch"), reason);
             if (reason != null && state.Year >= port.OpensYear) Line(reason);
         }
         decisions.AddChild(new HSeparator());
@@ -1252,19 +1298,19 @@ public partial class Main : Control
     private void RefreshDistricts()
     {
         if (!state.Features.Politics) return;
-        decisions.AddChild(Text("Mahalle nüfusu", 16));
+        decisions.AddChild(Text("People of the quarters", 16));
         foreach (var id in new[] { "port", "inland" })
         {
             var report = Sim.Population.Districts.Census(state, id);
-            var name = Sim.Politics.DistrictRelief.Name(id);
-            decisions.AddChild(Text($"{name} · {report.Residents:N0} kişi · {report.Workers:N0} iş gücü", 14));
-            decisions.AddChild(Text($"Memnuniyet %{report.Satisfaction:N0} · Nakil için boş yer {Math.Max(0, report.Capacity - report.Residents):N0}", 13));
+            var name = En(Sim.Politics.DistrictRelief.Name(id));
+            decisions.AddChild(Text($"{name} · {report.Residents:N0} people · {report.Workers:N0} workers", 14));
+            decisions.AddChild(Text($"Satisfaction {report.Satisfaction:N0}% · Room for newcomers {Math.Max(0, report.Capacity - report.Residents):N0}", 13));
         }
         var groups = state.Pops.Where(p => p.Size > 0).ToList();
         if (groups.Count == 0) return;
         var list = new OptionButton { Name = "Residents", FitToLongestItem = false };
         foreach (var group in groups)
-            list.AddItem($"{Sim.Politics.DistrictRelief.Name(group.District)} · {state.Defs.Professions[group.Profession].Name} · {state.Defs.Millets[group.Millet].Name} · {group.Size}");
+            list.AddItem($"{En(Sim.Politics.DistrictRelief.Name(group.District))} · {En(state.Defs.Professions[group.Profession].Name)} · {En(state.Defs.Millets[group.Millet].Name)} · {group.Size}");
         var move = new Button { Name = "Relocate" };
         var note = Text("", 13);
         note.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -1276,11 +1322,11 @@ public partial class Main : Control
             selectedResidents = group.Id;
             var destination = group.District == "port" ? "inland" : "port";
             var cost = Sim.Population.Districts.Cost(group);
-            var reason = Sim.Population.Districts.Blocker(state, group, destination);
+            var reason = Why(Sim.Population.Districts.Blocker(state, group, destination));
             order = new("relocate", group.Id, cost, destination);
-            move.Text = $"{Sim.Politics.DistrictRelief.Name(destination)} · {group.Size} kişiyi taşı · −{cost:N0}";
+            move.Text = $"{En(Sim.Politics.DistrictRelief.Name(destination))} · Move {group.Size} people · −{cost:N0}";
             move.Disabled = reason != null;
-            note.Text = reason ?? "Grubun tamamı taşınır. Kişi başı 2 akçe ödenir. Yeni nakil için 13 hafta beklenir.";
+            note.Text = reason ?? "The whole group moves, at 2 akçe a head. The next move is possible after 13 weeks.";
         }
         list.ItemSelected += i => SelectGroup((int)i);
         move.Pressed += () => { if (order != null) Act(order); };
@@ -1303,188 +1349,188 @@ public partial class Main : Control
             label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             decisions.AddChild(label);
         }
-        decisions.AddChild(Text("Mahalle aşevleri", 16));
-        Line($"Haftalık kapasite {relief.WeeklyCapacity()} · Başarılı mahalle {relief.ProvenDistricts.Count}/2");
-        Line($"Ekmek ihtiyacının %90 altında kaldığı süre · İskele {relief.PortShortage} hafta · İç Mahalle {relief.InlandShortage} hafta");
-        if (relief.LastResult != "") Line(relief.LastResult);
+        decisions.AddChild(Text("Soup kitchens", 16));
+        Line($"Weekly capacity {relief.WeeklyCapacity()} · Successful quarters {relief.ProvenDistricts.Count}/2");
+        Line($"Weeks with less than 90% of the bread needed · Port quarter {relief.PortShortage} · Inner quarter {relief.InlandShortage}");
+        if (relief.LastResult != "") Line(Why(relief.LastResult));
         if (state.Week < relief.Until)
         {
-            var patron = relief.Sponsor == "" ? "Hazine" : state.Owners.Single(o => o.Id == relief.Sponsor).Name;
-            Line($"{Sim.Politics.DistrictRelief.Name(relief.District)} · {patron} · {relief.Until - state.Week} hafta kaldı");
-            Line($"Dağıtım {relief.WeeksServed} hafta · Karşılanan açık {relief.Served:N1}/{relief.UnmetBeforeAid:N1}");
+            var patron = relief.Sponsor == "" ? "Treasury" : En(state.Owners.Single(o => o.Id == relief.Sponsor).Name);
+            Line($"{En(Sim.Politics.DistrictRelief.Name(relief.District))} · {patron} · {relief.Until - state.Week} weeks left");
+            Line($"Served for {relief.WeeksServed} weeks · Shortage met {relief.Served:N1}/{relief.UnmetBeforeAid:N1}");
         }
         else
         {
-            Line("13 hafta boyunca yalnızca satılmamış ve satışa ayrılmamış kamu buğdayı kullanılır. Dört hafta kıtlık yaşayan mahalle için destekçi bulunabilir.");
+            Line("For 13 weeks only public wheat that is neither sold nor promised is used. A sponsor can be found for a quarter that has gone hungry for four weeks.");
             foreach (var district in new[] { "port", "inland" })
             {
-                var name = Sim.Politics.DistrictRelief.Name(district);
+                var name = En(Sim.Politics.DistrictRelief.Name(district));
                 foreach (var sponsor in new[] { "", "vakif", "merchant" })
                 {
                     if (sponsor != "" && (district == "port" ? relief.PortShortage : relief.InlandShortage) < 4) continue;
-                    var blocker = relief.Blocker(state, district, sponsor);
-                    var source = sponsor switch { "vakif" => "Vakıf", "merchant" => "Tüccar", _ => "Hazine" };
+                    var blocker = Why(relief.Blocker(state, district, sponsor));
+                    var source = sponsor switch { "vakif" => "Vakıf", "merchant" => "Merchant", _ => "Treasury" };
                     var cost = Sim.Politics.DistrictRelief.Cost - (sponsor == "" ? 0 : Sim.Politics.DistrictRelief.Contribution);
                     var button = Button($"{name} · {source} · −{cost}", () => Act(new("district_relief", district, Choice: sponsor)));
                     button.Name = $"Kitchen_{district}_{sponsor}";
                     button.Disabled = blocker != null;
-                    button.TooltipText = blocker ?? (sponsor == "" ? "Masrafın tümü hazineden ödenir."
-                        : "Destekçi 200 akçe öder. İlgili zümre 13 hafta boyunca 200 güç kazanır.");
+                    button.TooltipText = blocker ?? (sponsor == "" ? "The treasury pays for everything."
+                        : "The sponsor pays 200 akçe. Their estate gains 200 power for 13 weeks.");
                     decisions.AddChild(button);
                 }
             }
         }
-        Line("En az dört hafta dağıtım yapıp açığın yarısını karşılamak başarı sayılır. İki mahallede de başarı kapasiteyi 30’a çıkarır. Açığın dörtte birinden azını karşılamak 2 itibara mal olur.");
+        Line("Serving for four weeks and meeting half of the shortage counts as success. Success in both quarters raises capacity to 30. Meeting less than a quarter costs 2 standing.");
     }
 
     private void RefreshDecisions()
     {
-        Clear(decisions);decisions.AddChild(Text("ŞEHİR KARARLARI",18));
+        Clear(decisions);decisions.AddChild(Text("CITY DECISIONS",18));
         RefreshPorts();
         RefreshCouncil();
         RefreshTextiles();
-        decisions.AddChild(Text(FormattableString.Invariant($"Kamu maaş borcu: {state.PublicPayrollArrears:N0} akçe\nErtelenen irsaliye: {state.DeferredRemittance:N0} akçe\nTeftiş bulguları: {state.InspectionFindings} · İade: {state.InspectionRestitution:N0} akçe\nGözetim süresi: {Math.Max(0, state.InspectionProbationUntil - state.Week)} hafta"), 13));
+        decisions.AddChild(Text(FormattableString.Invariant($"Public wages owed: {state.PublicPayrollArrears:N0} akçe\nDeferred remittance: {state.DeferredRemittance:N0} akçe\nInspection findings: {state.InspectionFindings} · To repay: {state.InspectionRestitution:N0} akçe\nUnder watch: {Math.Max(0, state.InspectionProbationUntil - state.Week)} weeks"), 13));
         if (state.Week < state.DisasterReliefUntil && state.RemittanceRelief == 0 && !state.PostponeRemittance)
         {
-            decisions.AddChild(Button("Afet için yarım irsaliye talep et (itibar −6)", () => Act(new("remittance_relief", Choice: "reduce"))));
-            decisions.AddChild(Button("Afet için irsaliyeyi bir yıl ertele (itibar −6)", () => Act(new("remittance_relief", Choice: "postpone"))));
+            decisions.AddChild(Button("Ask for half the remittance after a disaster (standing −6)", () => Act(new("remittance_relief", Choice: "reduce"))));
+            decisions.AddChild(Button("Defer the remittance for a year after a disaster (standing −6)", () => Act(new("remittance_relief", Choice: "postpone"))));
         }
         if (state.InspectionRestitution > 0)
-            decisions.AddChild(Button("Teftiş iadesini hazineden öde", () => Act(new("inspection_restitution"))));
+            decisions.AddChild(Button("Repay the inspection findings from the treasury", () => Act(new("inspection_restitution"))));
         if (state.Week < state.RebuildingUntil)
-            decisions.AddChild(Text(FormattableString.Invariant($"İmar: haftada {state.RebuildingWeeklyCost:N0} akçe, {state.RebuildingUntil - state.Week} hafta kaldı"), 13));
-        decisions.AddChild(Text($"Mod: {(state.Mode=="iron"?"Demir":"Normal")} · Denetim riski %{state.InspectionRisk*100:F1}\nSon değerlendirme: {state.StartYear+state.LastReviewWeek/52}",13));
+            decisions.AddChild(Text(FormattableString.Invariant($"Rebuilding: {state.RebuildingWeeklyCost:N0} akçe a week, {state.RebuildingUntil - state.Week} weeks left"), 13));
+        decisions.AddChild(Text($"Mode: {(state.Mode=="iron"?"Iron":"Normal")} · Risk of inspection {state.InspectionRisk*100:F1}%\nLast review: {state.StartYear+state.LastReviewWeek/52}",13));
         if(state.Week==0)
         {
-            decisions.AddChild(Button("Normal mod",()=>Act(new("mode",Choice:"normal"))));
-            decisions.AddChild(Button("Demir mod",()=>Act(new("mode",Choice:"iron"))));
+            decisions.AddChild(Button("Normal mode",()=>Act(new("mode",Choice:"normal"))));
+            decisions.AddChild(Button("Iron mode",()=>Act(new("mode",Choice:"iron"))));
         }
-        decisions.AddChild(Text("KANUN VE UYGULAMA",18));
+        decisions.AddChild(Text("LAWS AND ENFORCEMENT",18));
         foreach(var r in state.Defs.Rules.Values)
         {
-            var id=r.Id;decisions.AddChild(Text(r.Name,15));
+            var id=r.Id;decisions.AddChild(Text(En(r.Name),15));
             var levels=new OptionButton{TooltipText=r.Description};
-            foreach(var label in new[]{"Gevşek","Normal","Sıkı"})levels.AddItem(label);
+            foreach(var label in new[]{"Loose","Normal","Strict"})levels.AddItem(label);
             levels.Select(Array.IndexOf(new[]{"lax","normal","strict"},state.Enforcement[id]));
             levels.ItemSelected+=i=>Act(new("enforcement",id,Choice:new[]{"lax","normal","strict"}[(int)i]));
             decisions.AddChild(levels);
         }
         if(state.Defs.Rules.TryGetValue("istanbul_iase",out var quota))
         {
-            foreach(var (id,target) in quota.AnnualQuota)decisions.AddChild(Text($"İaşe {state.Defs.Goods[id].Name}: {state.Provisioning.GetValueOrDefault(id):F0}/{target:F0}",12));
+            foreach(var (id,target) in quota.AnnualQuota)decisions.AddChild(Text($"Provisioning, {En(state.Defs.Goods[id].Name)}: {state.Provisioning.GetValueOrDefault(id):F0}/{target:F0}",12));
             if (quota.AnnualQuota.ContainsKey("wheat"))
             {
                 var quotaOnly = state.Policies.IstanbulWheatQuotaOnly;
-                decisions.AddChild(Text($"İstanbul · Buğday stoku {state.IstanbulWheatStock:F1}",12));
-                decisions.AddChild(Text($"Haftalık açık {state.IstanbulWheatShortfall:F1} · Yolda {state.Cargoes.Where(c => c.Export && c.RouteId == "istanbul" && c.GoodId == "wheat").Sum(c => c.Quantity):F1}",12));
-                decisions.AddChild(Button(quotaOnly ? "Kota üstü satışı aç" : "Buğdayı kotayla sınırla",
+                decisions.AddChild(Text($"Istanbul · Wheat in stock {state.IstanbulWheatStock:F1}",12));
+                decisions.AddChild(Text($"Weekly shortfall {state.IstanbulWheatShortfall:F1} · On the way {state.Cargoes.Where(c => c.Export && c.RouteId == "istanbul" && c.GoodId == "wheat").Sum(c => c.Quantity):F1}",12));
+                decisions.AddChild(Button(quotaOnly ? "Allow sales above the quota" : "Limit wheat to the quota",
                     () => Act(new("istanbul_quota_only", Value: quotaOnly ? 0 : 1))));
             }
         }
         if (state.CityId == "izmir_1600")
         {
-            decisions.AddChild(Text("İzmir · Ekmek dağıtımı", 14));
+            decisions.AddChild(Text("Izmir · Bread", 14));
             string BreadLine(string name, BreadReport report) => report.Requested > 0
                 ? $"{name} · {report.Delivered:F1} / {report.Requested:F1}  ({report.Delivered / report.Requested:P0})"
-                : $"{name} · Talep yok";
-            decisions.AddChild(Text(BreadLine("İskele", state.PortBread), 12));
-            decisions.AddChild(Text(BreadLine("İç Mahalle", state.InlandBread), 12));
+                : $"{name} · No demand";
+            decisions.AddChild(Text(BreadLine("Port quarter", state.PortBread), 12));
+            decisions.AddChild(Text(BreadLine("Inner quarter", state.InlandBread), 12));
             var distribution = new OptionButton
             {
-                TooltipText = "İlk sayı dağıtılan ekmek, ikincisi taleptir. Kıtlıkta diğer mahallenin yasal payının en fazla %25'i aktarılır."
+                TooltipText = "The first figure is the bread handed out, the second the demand. In a famine at most 25% of the other quarter's lawful share is moved."
             };
             string[] priorities = ["equal", "port", "inland"];
-            distribution.AddItem("Talebe orantılı");
-            distribution.AddItem("İskele’ye öncelik");
-            distribution.AddItem("İç Mahalle’ye öncelik");
+            distribution.AddItem("By demand");
+            distribution.AddItem("Port quarter first");
+            distribution.AddItem("Inner quarter first");
             distribution.Select(Array.IndexOf(priorities, state.Policies.BreadPriority));
             distribution.ItemSelected += i => Act(new("bread_priority", priorities[(int)i]));
             decisions.AddChild(distribution);
             RefreshDistricts();
             RefreshRelief();
         }
-        decisions.AddChild(Text("İSTEĞE BAĞLI HEDEFLER",18));
+        decisions.AddChild(Text("OPTIONAL GOALS",18));
         foreach(var g in state.Defs.Goals.Values)
         {
             var id=g.Id;
-            if(state.CompletedGoals.Contains(id)){decisions.AddChild(Text($"✓ {g.Name}",13));continue;}
+            if(state.CompletedGoals.Contains(id)){decisions.AddChild(Text($"✓ {En(g.Name)}",13));continue;}
             var active=state.ActiveGoals.Contains(id);
-            var button=Button($"{(active?"Vazgeç":"Seç")}: {g.Name}",()=>Act(new("goal",id,active?0:1)));
-            button.TooltipText=g.Description+$"\nÖdül: {g.TreasuryReward} akçe, {g.ReputationReward} itibar";decisions.AddChild(button);
+            var button=Button($"{(active?"Give up":"Choose")}: {En(g.Name)}",()=>Act(new("goal",id,active?0:1)));
+            button.TooltipText=UI.Lexicon.Goals.GetValueOrDefault(id,("",g.Description)).Item2+$"\nReward: {g.TreasuryReward} akçe, {g.ReputationReward} standing";decisions.AddChild(button);
         }
-        decisions.AddChild(Text($"Gümrük %{state.Policies.CustomsRate*100:F0} · Frenk ahidnamesi sabit\nÖşür %{state.Policies.TitheRate*100:F0} · Lonca %{state.Policies.GuildRate*100:F0}",13));
-        decisions.AddChild(Button("Gümrüğü %5 yap",()=>Act(new("customs",Value:.05))));
-        decisions.AddChild(Button("Gümrüğü %10 yap",()=>Act(new("customs",Value:.10))));
-        decisions.AddChild(Button("Öşrü %5 yap",()=>Act(new("tithe",Value:.05))));
-        decisions.AddChild(Button("Öşrü %10 yap",()=>Act(new("tithe",Value:.10))));
+        decisions.AddChild(Text($"Customs {state.Policies.CustomsRate*100:F0}% · Frankish treaty rate fixed\nTithe {state.Policies.TitheRate*100:F0}% · Guild dues {state.Policies.GuildRate*100:F0}%",13));
+        decisions.AddChild(Button("Set customs to 5%",()=>Act(new("customs",Value:.05))));
+        decisions.AddChild(Button("Set customs to 10%",()=>Act(new("customs",Value:.10))));
+        decisions.AddChild(Button("Set the tithe to 5%",()=>Act(new("tithe",Value:.05))));
+        decisions.AddChild(Button("Set the tithe to 10%",()=>Act(new("tithe",Value:.10))));
         foreach(var id in new[]{"bread","flour","olive_oil","soap","coffee"})
         {
             var chosen=id;var capped=state.Policies.PriceCaps.ContainsKey(id);var cap=state.Defs.Goods[id].BasePrice*.8;
             var command=new PlayerCommand("price_cap",id,capped?0:cap);
-            var button=Button($"{state.Defs.Goods[id].Name}: {(capped?"narhı kaldır":$"narh {cap:F1}")}",()=>Act(command));
-            button.TooltipText="Önizlemeyi görmek için imleci üzerinde tutun.";
-            button.MouseEntered+=()=>{try{var p=CommandHandler.Preview(state,command);button.TooltipText=$"Tahmini fiyat farkı {p.PriceDeltas[chosen]:+0.00;-0.00;0}\nLoncalar {p.EstateDeltas["loncalar"]:+0;-0;0} · Köylüler {p.EstateDeltas["koyluler"]:+0;-0;0}";}catch(Exception e){button.TooltipText=e.Message;}};
+            var button=Button($"{En(state.Defs.Goods[id].Name)}: {(capped?"lift the price cap":$"cap the price at {cap:F1}")}",()=>Act(command));
+            button.TooltipText="Hold the pointer over a choice to preview it.";
+            button.MouseEntered+=()=>{try{var p=CommandHandler.Preview(state,command);button.TooltipText=$"Expected change in price {p.PriceDeltas[chosen]:+0.00;-0.00;0}\nGuilds {p.EstateDeltas["loncalar"]:+0;-0;0} · Peasants {p.EstateDeltas["koyluler"]:+0;-0;0}";}catch(Exception e){button.TooltipText=e.Message;}};
             decisions.AddChild(button);
         }
         var banned=state.Policies.ExportBans.Contains("wheat");
-        decisions.AddChild(Button(banned?"Buğday ihracatını aç":"Buğday ihracatını yasakla",()=>Act(new("export_ban","wheat",banned?0:1))));
+        decisions.AddChild(Button(banned?"Allow wheat exports":"Ban wheat exports",()=>Act(new("export_ban","wheat",banned?0:1))));
         foreach(var w in state.Warehouses)
         {
-            decisions.AddChild(Text($"AMBAR · {w.Stock.Values.Sum():N0} / {w.Capacity:N0}",15));
-            foreach(var (id,qty) in w.Stock)decisions.AddChild(Text($"{state.Defs.Goods[id].Name}: {qty:N0}",12));
+            decisions.AddChild(Text($"Store · {w.Stock.Values.Sum():N0} / {w.Capacity:N0}",15));
+            foreach(var (id,qty) in w.Stock)decisions.AddChild(Text($"{En(state.Defs.Goods[id].Name)}: {qty:N0}",12));
             var wid=w.Id;
             if (w.GrainUpgradeWeek is int ready)
                 decisions.AddChild(Text(ready > state.Week
-                    ? $"Ambar yenileniyor · {ready - state.Week} hafta kaldı"
-                    : "Buğday ve arpa firesi %50 azaldı", 14));
-            decisions.AddChild(Button("Ambarı aç (haftalık tahıl)",()=>{Act(new("warehouse_sell",wid,1200,"wheat"));Act(new("warehouse_sell",wid,800,"barley"));}));
-            decisions.AddChild(Button("Ambarı kapat",()=>{Act(new("warehouse_sell",wid,0,"wheat"));Act(new("warehouse_sell",wid,0,"barley"));}));
-            decisions.AddChild(Button("Buğday doldur (100 / hafta)",()=>Act(new("warehouse_buy",wid,100,"wheat"))));
+                    ? $"The store is being rebuilt · {ready - state.Week} weeks left"
+                    : "Wheat and barley losses are halved", 14));
+            decisions.AddChild(Button("Open the store (weekly grain)",()=>{Act(new("warehouse_sell",wid,1200,"wheat"));Act(new("warehouse_sell",wid,800,"barley"));}));
+            decisions.AddChild(Button("Close the store",()=>{Act(new("warehouse_sell",wid,0,"wheat"));Act(new("warehouse_sell",wid,0,"barley"));}));
+            decisions.AddChild(Button("Stock up on wheat (100 / week)",()=>Act(new("warehouse_buy",wid,100,"wheat"))));
         }
-        decisions.AddChild(Text("İMAR BAŞVURULARI",18));
-        if(state.Applications.Count==0)decisions.AddChild(Text("Henüz başvuru yok.",13));
+        decisions.AddChild(Text("BUILDING PETITIONS",18));
+        if(state.Applications.Count==0)decisions.AddChild(Text("No petitions yet.",13));
         foreach(var a in state.Applications)
         {
-            var id=a.Id;decisions.AddChild(Text($"{state.Defs.Buildings[a.BuildingId].Name}\n{state.Owners.First(o=>o.Id==a.OwnerId).Name}\nMaliyet {a.Cost:N0} · Tahmini kâr {a.ExpectedProfit:F0}",13));
-            decisions.AddChild(Button("İzin ver",()=>Act(new("permit",id,Choice:"approve"))));
-            decisions.AddChild(Button("1 yıl muafiyetle izin ver",()=>Act(new("permit",id,Choice:"conditional"))));
-            decisions.AddChild(Button("Reddet",()=>Act(new("permit",id,Choice:"reject"))));
+            var id=a.Id;decisions.AddChild(Text($"{En(state.Defs.Buildings[a.BuildingId].Name)}\n{En(state.Owners.First(o=>o.Id==a.OwnerId).Name)}\nCost {a.Cost:N0} · Expected profit {a.ExpectedProfit:F0}",13));
+            decisions.AddChild(Button("Grant the permit",()=>Act(new("permit",id,Choice:"approve"))));
+            decisions.AddChild(Button("Grant it with a year free of tax",()=>Act(new("permit",id,Choice:"conditional"))));
+            decisions.AddChild(Button("Refuse",()=>Act(new("permit",id,Choice:"reject"))));
         }
     }
 
     private void RefreshDetail()
     {
-        Clear(detail);detail.AddChild(Text("ŞEHİR KAYITLARI",18));
+        Clear(detail);detail.AddChild(Text("CITY RECORDS",18));
         var slot=state.Defs.Slots.First(sl=>sl.Id==selection);
         var b=state.Buildings.FirstOrDefault(b=>b.SlotId==selection);
         if(b is null)
         {
-            detail.AddChild(Text($"{slot.Name}\nAlan türü: {slot.Type}"));
+            detail.AddChild(Text($"{En(slot.Name)}\nKind of plot: {slot.Type}"));
             foreach(var d in state.Defs.Buildings.Values.Where(d=>d.PublicWorks&&d.SlotTypes.Contains(slot.Type)))
-            {var id=d.Id;detail.AddChild(Button($"{d.Name} kur · {InvestmentSystem.ConstructionCost(state,d):N0}",()=>Act(new("public_build",id,Choice:slot.Id))));}
+            {var id=d.Id;detail.AddChild(Button($"Build {En(d.Name)} · {InvestmentSystem.ConstructionCost(state,d):N0}",()=>Act(new("public_build",id,Choice:slot.Id))));}
         }
         else
         {
             var d=state.Defs.Buildings[b.DefId];
-            detail.AddChild(Text(d.Name,20));detail.AddChild(Text($"Sahibi: {state.Owners.First(o=>o.Id==b.OwnerId).Name}\nSeviye {b.Level} · Doluluk %{b.Occupancy*100:F0}\nKâr {b.Profit:N0} akçe / hafta\nÜcret {b.Wage:F1} akçe / işçi\nKasa {b.Cash:N0} akçe\nİnşaat: {b.ConstructionWeeks} hafta",13));
-            foreach(var (job,count) in b.Employment)detail.AddChild(Text($"{state.Defs.Professions[job].Name}: {count:F1}",12));
-            foreach(var method in d.ProductionMethods){var id=method;detail.AddChild(Button(state.Defs.Methods[id].Name,()=>Act(new("method",b.Id,Choice:id))));}
+            detail.AddChild(Text(En(d.Name),20));detail.AddChild(Text($"Owner: {En(state.Owners.First(o=>o.Id==b.OwnerId).Name)}\nLevel {b.Level} · Hands {b.Occupancy*100:F0}%\nProfit {b.Profit:N0} akçe a week\nWage {b.Wage:F1} akçe per worker\nCash {b.Cash:N0} akçe\nBuilding: {b.ConstructionWeeks} weeks",13));
+            foreach(var (job,count) in b.Employment)detail.AddChild(Text($"{En(state.Defs.Professions[job].Name)}: {count:F1}",12));
+            foreach(var method in d.ProductionMethods){var id=method;detail.AddChild(Button(En(state.Defs.Methods[id].Name),()=>Act(new("method",b.Id,Choice:id))));}
         }
-        detail.AddChild(new HSeparator());detail.AddChild(Text(state.Defs.Goods[selectedGood].Name,18));
-        var m=state.Market[selectedGood];detail.AddChild(Text($"Fiyat {m.Price:F2} · Serbest {m.FreePrice:F2}\nArz {m.Sell:F0} · Talep {m.Buy:F0}\nKaraborsa {m.BlackMarket:F1}",13));
-        detail.AddChild(new HSeparator());detail.AddChild(Text("NÜFUS",18));
+        detail.AddChild(new HSeparator());detail.AddChild(Text(En(state.Defs.Goods[selectedGood].Name),18));
+        var m=state.Market[selectedGood];detail.AddChild(Text($"Price {m.Price:F2} · Free price {m.FreePrice:F2}\nSupply {m.Sell:F0} · Demand {m.Buy:F0}\nBlack market {m.BlackMarket:F1}",13));
+        detail.AddChild(new HSeparator());detail.AddChild(Text("PEOPLE",18));
         foreach(var p in state.Pops)
         {
-            var label=Text($"{state.Defs.Professions[p.Profession].Name} · {state.Defs.Millets[p.Millet].Name}\n{p.Size} kişi · servet {p.Wealth} · memnuniyet {p.Satisfaction:F0}",12);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;detail.AddChild(label);
+            var label=Text($"{En(state.Defs.Professions[p.Profession].Name)} · {En(state.Defs.Millets[p.Millet].Name)}\n{p.Size} people · wealth {p.Wealth} · satisfaction {p.Satisfaction:F0}",12);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;detail.AddChild(label);
         }
-        detail.AddChild(new HSeparator());detail.AddChild(Text("ZÜMRELER",18));
-        foreach(var e in state.Estates.Values)detail.AddChild(Text($"{state.Defs.Estates[e.Id].Name}\nGüç {e.Power:N0} · Memnuniyet {e.Satisfaction:F0}",12));
-        detail.AddChild(new HSeparator());detail.AddChild(Text("DIŞ PAZARLAR",18));
+        detail.AddChild(new HSeparator());detail.AddChild(Text("ESTATES",18));
+        foreach(var e in state.Estates.Values)detail.AddChild(Text($"{En(state.Defs.Estates[e.Id].Name)}\nPower {e.Power:N0} · Satisfaction {e.Satisfaction:F0}",12));
+        detail.AddChild(new HSeparator());detail.AddChild(Text("FOREIGN MARKETS",18));
         foreach(var r in state.Routes)
         {
-            var label=Text($"{r.Name} · {(Sim.Trade.TradeSystem.IsOpen(state,r)?"Açık":"Kapalı")}\nHacim {r.SettledVolumes.Values.Sum(Math.Abs):F1} · Gecikme {r.DelayWeeks} hafta",12);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;detail.AddChild(label);
+            var label=Text($"{En(r.Name)} · {(Sim.Trade.TradeSystem.IsOpen(state,r)?"Open":"Closed")}\nVolume {r.SettledVolumes.Values.Sum(Math.Abs):F1} · {r.DelayWeeks} weeks on the way",12);label.AutowrapMode=TextServer.AutowrapMode.WordSmart;detail.AddChild(label);
         }
-        detail.AddChild(Text($"Yoldaki yükler: {state.Cargoes.Count}",12));
+        detail.AddChild(Text($"Loads on the road: {state.Cargoes.Count}",12));
     }
 
     private void ShowEnding()

@@ -213,18 +213,20 @@ public abstract partial class PaintedSheet : Control
         return at;
     }
 
-    protected static void DrawStar(CanvasItem g, Vector2 at)
+    protected static void DrawStar(CanvasItem g, Vector2 at, string name = "Izmir")
     {
         for (var i = 3; i > 0; i--) g.DrawCircle(at, 9 + i * 4, new Color("ffd98a", .07f));
         g.DrawColoredPolygon(Ui.Star(at, 11.5f, 6.4f, 8), new Color("2a0f0b"));
         g.DrawColoredPolygon(Ui.Star(at, 9.5f, 5.4f, 8), new Color("f0cd80"));
         g.DrawCircle(at, 2.6f, new Color("7a1f1c"), true, -1, true);
-        var box = new Rect2(at + new Vector2(-76, 7), new(60, 21));
+        var box = new Rect2(at + new Vector2(-16 - Width(name), 7), new(Width(name), 21));
         g.DrawRect(box.Grow(1), new Color("120a05", .7f));
         g.DrawRect(box, new Color("6b1d20"));
         g.DrawRect(box, Ui.Gold, false, 1);
-        g.DrawString(Ui.Font("AB"), box.Position + new Vector2(0, 15.5f), "Izmir", HorizontalAlignment.Center, box.Size.X, 14, new Color("f9ebc9"));
+        g.DrawString(Ui.Font("AB"), box.Position + new Vector2(0, 15.5f), name, HorizontalAlignment.Center, box.Size.X, 14, new Color("f9ebc9"));
     }
+
+    private static float Width(string name) => Math.Max(60, Ui.Font("AB").GetStringSize(name, fontSize: 14).X + 20);
 
     protected static void DrawShip(CanvasItem g)
     {

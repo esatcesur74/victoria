@@ -72,7 +72,10 @@ public partial class TitleScreen : Control
 public partial class LoadingScreen : Control
 {
     public int Year = 1600;
+    public string City = "izmir_1600";
     public Action? Finished;
+    /// The bar waits just short of its end until the city stands.
+    public Func<bool> Awaited = () => true;
     public float Duration = 2.2f;
     private float elapsed;
     private Label percent = null!;
@@ -99,8 +102,8 @@ public partial class LoadingScreen : Control
         this.Add(Ui.Image("Bands/title_bottom.png")).Across(700, 260);
         var page = this.Frame(.5f);
         page.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(798, 790), 220, 9, .6f, 18) }).At(0, 0, 1600, 960);
-        page.Add(Ui.Text($"Izmir, {Year}", "AB", 30, new("efe0bc"), 1, HorizontalAlignment.Center)).At(300, 804, 1000, 41);
-        page.Add(Ui.Text($"{Hijri(Year)} AH · Reign of {Sultan(Year)}", "FR", 13, new("b9a888"), 1, HorizontalAlignment.Center, 6)).At(300, 844, 1000, 16);
+        page.Add(Ui.Text($"{Lexicon.City(City).Name}, {Year}", "AB", 30, new("efe0bc"), 1, HorizontalAlignment.Center)).At(300, 804, 1000, 41);
+        page.Add(Ui.Text(City is "venice_1600" or "amsterdam_1600" or "isfahan_1600" or "surat_1600" ? Lexicon.City(City).Region : $"{Hijri(Year)} AH · Reign of {Sultan(Year)}", "FR", 13, new("b9a888"), 1, HorizontalAlignment.Center, 6)).At(300, 844, 1000, 16);
         page.Add(Ui.Text(Tips[(int)(Time.GetTicksMsec() / 1000 % (ulong)Tips.Length)], "AI", 19, new("e4d6b6"), 1, HorizontalAlignment.Center)).At(260, 872, 1080, 26);
         this.Add(Ui.Fill(new("2a1f17"))).Across(948, 12);
         var gradient = new Gradient();
@@ -129,8 +132,9 @@ public partial class LoadingScreen : Control
         if (done) return;
         elapsed += (float)delta;
         var t = Mathf.Clamp(elapsed / Duration, 0, 1);
-        SetProgress(1 - Mathf.Pow(1 - t, 2.2f));
-        if (t < 1) return;
+        var ready = Awaited();
+        SetProgress((1 - Mathf.Pow(1 - t, 2.2f)) * (ready ? 1 : .92f));
+        if (t < 1 || !ready) return;
         done = true;
         Finished?.Invoke();
     }

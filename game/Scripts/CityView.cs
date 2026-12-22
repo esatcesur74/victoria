@@ -31,10 +31,11 @@ public partial class CityView : Control
     private readonly List<(Node3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
+    private const float Closest=16;   // near enough to walk the streets with the townspeople
     private Vector3 focus;
     private float distance, yaw, pitch, clock;
     // Where the camera is going. The view glides there instead of jumping from step to step.
-    private const float Nearest=46,Farthest=186;
+    private const float Farthest=186;
     private float goal;
     private Vector3 bound;
     /// Clouds gather as the view nears its limit: 0 is a clear sky.
@@ -81,6 +82,7 @@ public partial class CityView : Control
         foliage.SetShaderParameter("relief",GD.Load<Texture2D>("res://Art/City/trees_relief.webp"));
         foliage.SetShaderParameter("winter_foliage",GD.Load<Texture2D>("res://Art/City/trees_winter.webp"));
         foliage.SetShaderParameter("winter_relief",GD.Load<Texture2D>("res://Art/City/trees_winter_relief.webp"));
+        foliage.SetShaderParameter("tufts",GD.Load<Texture2D>("res://Art/City/trees_sprays.webp"));
         town.Build(world,land,sea,foliage);
         world.AddChild(lamps);
         foreach(var (x,z) in new[]{(4,6),(10,9),(17,13),(-4,7),(18,1),(-14,6),(27,-25)})
@@ -146,7 +148,7 @@ public partial class CityView : Control
         focus.Y=Mathf.Max(1,Port.Height(focus.X,focus.Z));
         camera.Position=focus+new Vector3(0,Mathf.Sin(pitch),Mathf.Cos(pitch)).Rotated(Vector3.Up,yaw)*distance;
         camera.Position=new(camera.Position.X,Mathf.Max(camera.Position.Y,Port.Height(camera.Position.X,camera.Position.Z)+4),camera.Position.Z);
-        camera.LookAt(focus+Vector3.Up*Raise(pitch,8));
+        camera.LookAt(focus+Vector3.Up*Raise(pitch,8,distance));
         hover=null;
         atmosphere.SetShaderParameter("focus_distance",camera.Position.DistanceTo(focus));
         QueueRedraw();
@@ -179,6 +181,14 @@ public partial class CityView : Control
     /// Comes down out of the clouds onto the city.
     public void Arrive()
     {
+        if(gallery.Visible)
+        {
+            reach=Mathf.Min(reach,102);
+            range=UI.Motion.On?128:reach;
+            PlaceCamera();
+            Clouds?.Invoke(0);
+            return;
+        }
         goal=Mathf.Min(goal,124);
         if(UI.Motion.On)distance=172;else distance=goal;
         focus=bound;
@@ -202,9 +212,10 @@ public partial class CityView : Control
         clock+=(float)delta;
         if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
         PassSeasons((float)delta);
-        if(!gallery.Visible)town.Walk((float)delta);
+        if(!gallery.Visible){town.Regard(distance);town.Walk((float)delta);}
         else
         {
+            visited?.Regard(range);
             visited?.Walk((float)delta);
             for(int i=0;i<visitingBoats.Count;i++)
             {
@@ -224,6 +235,11 @@ public partial class CityView : Control
 
     internal Vector2 Screen(Sim.Data.SlotDef slot)
     {
+        if(gallery.Visible)
+        {
+            if(!plots.TryGetValue(slot.Id,out var plot)||regionalCamera.IsPositionBehind(plot))return new(-900,-900);
+            return regionalCamera.UnprojectPosition(plot)*panel.Scale-GlobalPosition;
+        }
         var point=Port.Plot(slot);
         var pos=Port.Ground(point.X,point.Y)+Vector3.Up*1.15f;
         return camera.IsPositionBehind(pos)?new(-900,-900):camera.UnprojectPosition(pos)-GlobalPosition;
@@ -232,12 +248,12 @@ public partial class CityView : Control
     private string? Hit(Vector2 point)
     {
         var nearest=State.Defs.Slots.MinBy(s=>Screen(s).DistanceSquaredTo(point));
-        return nearest!=null && Screen(nearest).DistanceTo(point)<Mathf.Clamp(2600/distance,19,54)?nearest.Id:null;
+        return nearest!=null && Screen(nearest).DistanceTo(point)<Mathf.Clamp(2600/(gallery.Visible?range:distance),19,54)?nearest.Id:null;
     }
 
     public override void _Draw()
     {
-        if(State is null || !camera.IsInsideTree())return;
+        if(State is null || !camera.IsInsideTree() || Visiting)return;
         var labels=new List<(Vector2 Point, string Text, Color Color)>();
         foreach(var slot in State.Defs.Slots)
         {
@@ -292,6 +308,16 @@ public partial class CityView : Control
 
     public override void _GuiInput(InputEvent e)
     {
+        if(gallery.Visible)
+        {
+            GalleryInput(e);
+            if(e is InputEventMouse at&&Hit(at.Position) is var under&&under!=hover){hover=under;QueueRedraw();}
+            if(e is InputEventMouseButton {Pressed:true,ButtonIndex:MouseButton.Left}&&hover is string plot)
+            {
+                Active=plot;UI.Touch.Ring(GetGlobalMousePosition());Selected?.Invoke(plot);QueueRedraw();
+            }
+            return;
+        }
         if(e is InputEventMouseMotion m)
         {
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))
@@ -315,7 +341,7 @@ public partial class CityView : Control
         {
             // Drawing back beyond the farthest view opens the map.
             if(mouse.ButtonIndex==MouseButton.WheelDown&&goal>=Farthest-.1f&&distance>Farthest-14){Leaving?.Invoke();return;}
-            float next=Mathf.Clamp(goal*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),Nearest,Farthest);
+            float next=Mathf.Clamp(goal*(mouse.ButtonIndex==MouseButton.WheelUp?.86f:1/.86f),Closest,Farthest);
             var ray=camera.ProjectRayNormal(mouse.GlobalPosition);
             if(ray.Y<-.05f)
             {

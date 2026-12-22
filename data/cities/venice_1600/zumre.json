@@ -1,0 +1,85 @@
+[
+  {
+    "id": "patrizi",
+    "name": "Patrisyenler ve Senato",
+    "institutional_power": 2000,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "mercanti",
+    "name": "Cittadini tüccarları",
+    "institutional_power": 1200,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "arsenale",
+    "name": "Arsenal işçileri",
+    "institutional_power": 900,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.3
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "popolani",
+    "name": "Popolani",
+    "institutional_power": 600,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "chiesa",
+    "name": "Kilise",
+    "institutional_power": 700,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

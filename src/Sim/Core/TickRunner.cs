@@ -26,15 +26,17 @@ public sealed class TickRunner
         new StatisticsSystem()      // 14. bounded histories
     ];
     private readonly EventEngine events = new();
+    private static string Category(ISimSystem system) => system.GetType().Name.Replace("System", "").ToLowerInvariant();
     public bool Advance(SimState s)
     {
         if (s.Paused || s.PendingEvent is not null || s.GameOver) return false;
         if (s.Year >= s.EndYear && !s.FreePlay) { GovernanceSystem.FinishPeriod(s); return false; }
-        foreach (var system in systems) system.Step(s);
-        events.Step(s);
+        foreach (var system in systems) s.CashBook.Measure(s, Category(system), () => system.Step(s));
+        s.CashBook.Measure(s, "events", () => events.Step(s));
         s.Accounts?.Record(s);
         s.Week++;
-        if(s.LastReviewWeek==s.Week&&!s.GameOver)GovernanceSystem.Checkpoint(s);
+        if(s.LastReviewWeek==s.Week&&!s.GameOver)s.CashBook.Measure(s, "review", () => GovernanceSystem.Checkpoint(s));
+        s.CashBook.Seal(s);
         if(s.Year>=s.EndYear&&!s.FreePlay&&!s.GameOver)GovernanceSystem.FinishPeriod(s);
         return true;
     }
@@ -44,18 +46,16 @@ public sealed class StatisticsSystem : ISimSystem
 {
     public void Step(SimState s)
     {
-        s.Network.Arrive(s);
-        foreach (var (id, city) in s.Cities)
-            city.Step(s, id == "istanbul" ? s.IstanbulWheatShortfall : 0);
-        s.Fairs.Deliver(s);
-        s.Fairs.Dispatch(s);
-        s.Fairs.Close(s);
-        s.Council.Settle(s);
-        s.Network.Supply(s);
-        s.Network.Migrate(s);
-        new GovernanceSystem().Step(s);
-        s.Milling.EndWeek(s);
-        Textiles.ReviewTraining(s);
+        var book = s.CashBook;
+        book.Measure(s, "network", () => s.Network.Arrive(s));
+        book.Measure(s, "cities", () => { foreach (var (id, city) in s.Cities) city.Step(s, id == "istanbul" ? s.IstanbulWheatShortfall : 0); });
+        book.Measure(s, "fairs", () => { s.Fairs.Deliver(s); s.Fairs.Dispatch(s); s.Fairs.Close(s); });
+        book.Measure(s, "council", () => s.Council.Settle(s));
+        book.Measure(s, "ventures", () => s.Ventures.Step(s));
+        book.Measure(s, "network", () => { s.Network.Supply(s); s.Network.Migrate(s); });
+        book.Measure(s, "governance", () => new GovernanceSystem().Step(s));
+        book.Measure(s, "milling", () => s.Milling.EndWeek(s));
+        book.Measure(s, "training", () => Textiles.ReviewTraining(s));
         s.TreasuryDelta = s.Treasury - s.WeekOpeningTreasury;
         foreach (var m in s.Market.Values)
         {

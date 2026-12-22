@@ -6,5 +6,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
+    <DefineConstants Condition="Exists('$(MSBuildThisFileDirectory)src/Sim/Politics/Institutions.cs')">$(DefineConstants);LOCAL_INSTITUTIONS</DefineConstants>
   </PropertyGroup>
 </Project>

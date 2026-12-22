@@ -59,8 +59,8 @@ public partial class Main
         if (!System.IO.File.Exists(path)) return null;
         try
         {
-            var saved = SaveGame.Read(state.Defs, path);
-            return $"{Ui.Month(saved.WeekOfYear)} {saved.Year} · {Governor.Name} Pasha";
+            var saved = SaveGame.Read(DefsFor(SaveGame.CityOf(path)), path);
+            return $"{Lexicon.City(saved.CityId).Name} · {Ui.Date(saved.WeekOfYear, saved.Year)} · {saved.Governor.Name}";
         }
         catch { return "Saved city"; }
     }
@@ -78,8 +78,8 @@ public partial class Main
 
     private void ShowCharacter()
     {
-        var screen = new CharacterScreen { Back = ShowTitle };
-        screen.Begin = () => ShowLoading(false);
+        var screen = new CharacterScreen { Back = ShowTitle, Draft = city => SimState.Create(DefsFor(city)) };
+        screen.Begin = chosen => { Adopt(chosen); ShowLoading(false); };
         Swap(screen);
     }
 
@@ -92,7 +92,7 @@ public partial class Main
         this.loading = true;
         city.Visible = !map.Visible;
         Sound.Play("book", -8);
-        var loading = new LoadingScreen { Year = state.Year };
+        var loading = new LoadingScreen { Year = state.Year, City = state.CityId, Awaited = () => city.Stands };
         loading.Finished = () =>
         {
             CloseFront();
@@ -142,7 +142,7 @@ public partial class Main
             front!.GetChildren().OfType<CharacterScreen>().First().Approach();
             await Shot("3-character-near");
             front!.GetChildren().OfType<CharacterScreen>().First().Preview(0, 0, 0);
-            var loading = new LoadingScreen { Year = state.Year, Duration = 1e6f };
+            var loading = new LoadingScreen { Year = state.Year, City = state.CityId, Duration = 1e6f };
             Swap(loading);
             await Shot("4-loading", 4);
             loading.SetProgress(.65f);
@@ -161,6 +161,7 @@ public partial class Main
             await Shot("6-drawer");
             foreach (var page in Pages.Where(p => p.Key != "budget")) { Open(page.Key); await Shot("6-drawer-" + page.Key); }
             Open(null);
+            ShowFamily(false);
             state.PendingEvent = "celali_migration";
             ShowCrisis();
             await Shot("7-event");
@@ -169,6 +170,20 @@ public partial class Main
             await Shot("7-event-harvest");
             state.PendingEvent = null;
             ShowCrisis();
+            ShowPrompt(new Sim.Politics.Prompt("governor:heir", "", "", state.Week + 3,
+                [new("a", [new("governor", "heir", Choice: "ogul")], null), new("b", [new("governor", "heir", Choice: "atama")], "x")]));
+            await Shot("7-decision");
+            ClosePrompt();
+            var izmir = state;
+            Adopt(SimState.Create(DefsFor("venice_1600")));
+            await Shot("5-hud-venice", 30);
+            ShowPrompt(VenturePrompt()!);
+            await Shot("7-venture-venice");
+            ClosePrompt();
+            Adopt(izmir);
+            ShowFamily(true);
+            await Shot("7-family");
+            ShowFamily(false);
             passage.Pose(.62f, 0, true);
             await Shot("8-passage-1-clouds");
             passage.Pose(.8f, .45f, true);

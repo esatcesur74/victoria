@@ -54,7 +54,7 @@ public sealed class MillingPractice
         if (Available(s) && !Adopted && action == "adopt" && TrialWeeks >= TrialLength)
         {
             if (WeeklyCost(s) == 0) return "Çalışır durumda bir değirmen gerekli.";
-            if (s.Estates["loncalar"].Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
+            if (s.Guild.Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
             return s.Treasury < Installation + WeeklyCost(s) ? "Kurulum ve ilk bakım için hazine yetersiz." : null;
         }
         if (!Available(s) || Testing || TrialWeeks >= TrialLength) return "Bu aşama açık değil.";
@@ -66,7 +66,7 @@ public sealed class MillingPractice
         if (action != "trial" || LearnedWeek == null) return "Teknik bilgi eksik.";
         if (!s.Buildings.Any(b => b.MethodId == "water_mill" && b.ConstructionWeeks == 0))
             return "Tamamlanmış su değirmeni gerekli.";
-        if (s.Estates["loncalar"].Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
+        if (s.Guild.Satisfaction < 50) return "Lonca memnuniyeti en az 50 olmalı.";
         return s.Treasury < TrialCost(s) ? "Deneme için hazine yetersiz." : null;
     }
 
@@ -109,7 +109,7 @@ public sealed class MillingPractice
             }
             return;
         }
-        if (!Testing || s.Estates["loncalar"].Satisfaction < 50 ||
+        if (!Testing || s.Guild.Satisfaction < 50 ||
             !s.Buildings.Any(b => b.MethodId == "water_mill" && b.Outputs.GetValueOrDefault("flour") > 0 &&
                 b.Inputs.GetValueOrDefault("wheat") > 0 && s.Market["wheat"].Fulfillment >= .5)) return;
         if (++TrialWeeks == TrialLength)

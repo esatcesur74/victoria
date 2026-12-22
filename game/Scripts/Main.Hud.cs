@@ -11,7 +11,7 @@ public partial class Main
     [
         ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
         ("detail", "Population", "people"), ("estates", "Estates", "hands"), ("trade", "Trade", "galleon"),
-        ("politics", "Politics", "seal"),
+        ("politics", "Politics", "seal"), ("family", "Family", "heart"),
     ];
     private static readonly (string Overlay, string Icon, string Name)[] Layers =
     [
@@ -21,13 +21,15 @@ public partial class Main
 
     private Control hud = null!, leftPanel = null!, drawer = null!, toast = null!;
     private MapScreen map = null!;
+    private FamilyScreen family = null!;
+    private readonly List<Control> covered = [];
     private Passage passage = null!;
     private string? shownPage;
     private readonly Dictionary<string, Control> pageScrolls = [];
     private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
     private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
     private VBoxContainer estatePage = null!, tradePage = null!, politicsPage = null!, ledgerPage = null!;
-    private Label drawerTitle = null!, emblemYear = null!, date = null!, layerName = null!, goalText = null!, toastTitle = null!;
+    private Label drawerTitle = null!, emblemName = null!, emblemYear = null!, date = null!, layerName = null!, goalText = null!, toastTitle = null!;
     private readonly List<(Label Value, Label Delta)> resources = [];
     private readonly List<TextItem> speeds = [];
     private Ornament pauseButton = null!, estatesRow = null!;
@@ -137,6 +139,45 @@ public partial class Main
         BuildMenu();
         BuildDrawer();
         BuildGoalAndToast();
+        family = hud.Add(new FamilyScreen { State = state, Visible = false });
+        hud.MoveChild(family, 0);
+        family.Closed = () => ShowFamily(false);
+        family.Card = ShowPrompt;
+        family.Decide = option =>
+        {
+            try { Sim.Politics.Prompts.Take(state, option); status.Text = ""; }
+            catch (Exception e) { status.Text = Why(e.Message); }
+            Refresh();
+        };
+    }
+
+    /// The household takes the whole view below the top band; what lies under it waits, unseen.
+    /// On the family screen the notice stays clear of the family's own matters.
+    private Vector2 ToastHome => family.Visible ? new(56 - (Ui.W - 1600) / 2, 112) : new(1244, 870);
+
+    private void ShowFamily(bool visible, int who = 0)
+    {
+        if (family.Visible != visible)
+        {
+            if (visible)
+            {
+                ShowMap(false);
+                Open(null);
+                covered.AddRange(hud.GetChildren().Concat(right.GetChildren()).OfType<Control>().Where(c => c == leftPanel || c == middle || c != family && c != right && c != toast && c != drawer && c.Visible && c.Position.Y > 71));
+                foreach (var c in covered) c.Visible = false;
+                drawer.Visible = false;
+            }
+            else
+            {
+                foreach (var c in covered) c.Visible = true;
+                covered.Clear();
+            }
+            family.Visible = visible;
+            toast.Position = ToastHome;
+            city.Visible = !visible;
+            RefreshMenu();
+        }
+        if (visible) family.Open(who);
     }
 
     private void BuildTopBand()
@@ -160,8 +201,8 @@ public partial class Main
             }
         }).At(0, 0, 200, 72);
         hud.Add(Ui.Image("Icons/galleon.png")).At(31, 23, 26, 26);
-        hud.Add(Ui.Text("IZMIR", "AB", 26, new("ecd9a8"), 1, HorizontalAlignment.Left, 14)).At(86, 10, 120, 35);
-        emblemYear = hud.Add(Ui.Text("", "AI", 13, Ui.Gold)).At(86, 47, 180, 18);
+        emblemName = hud.Add(Ui.Text("IZMIR", "AB", 26, new("ecd9a8"), 1, HorizontalAlignment.Left, 14)).At(86, 10, 220, 35);
+        emblemYear = hud.Add(Ui.Text("", "AI", 13, Ui.Gold)).At(86, 47, 240, 18);
 
         var row = hud.Add(new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore }).At(330, 18, 700, 30);
         row.AddThemeConstantOverride("separation", 0);
@@ -228,15 +269,7 @@ public partial class Main
     private void BuildLeftPanel()
     {
         estatesRow = leftPanel.Add(new Ornament { Paint = DrawEstates, MouseFilter = MouseFilterEnum.Pass }).At(0, 80, 330, 70);
-        for (var i = 0; i < Lexicon.EstateOrder.Length; i++)
-        {
-            var id = Lexicon.EstateOrder[i];
-            var portrait = leftPanel.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portraits[id]}.png"),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
-                Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
-            portrait.Name = "Estate_" + id;
-            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { Motion.Pulse(portrait); Touch.Spread(portrait); Open("estates"); } };
-        }
+        BuildEstatePortraits();
         leftPanel.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(160, 166), 108, 7, .7f, 12) }).At(0, 0, 330, 620);
         leftPanel.Add(Ui.Text("Ledger", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(20, 174, 280, 33);
         ledger = leftPanel.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 216, 330, 252);
@@ -245,16 +278,37 @@ public partial class Main
         full.Pressed += () => Open("ledger");
     }
 
-    /// The governor as the player made them, above the affairs of state.
-    private static Control GovernorCard()
+    /// One portrait per estate of the current city; rebuilt when another city is adopted.
+    private void BuildEstatePortraits()
     {
+        foreach (var old in leftPanel.GetChildren().OfType<Control>().Where(c => c.Name.ToString().StartsWith("Estate_"))) { leftPanel.RemoveChild(old); old.QueueFree(); }
+        var ids = Lexicon.EstatesOf(state);
+        for (var i = 0; i < ids.Length; i++)
+        {
+            var id = ids[i];
+            var portrait = leftPanel.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(id)}.png"),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered,
+                Material = CircleMask, MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand }).At(24 + i * 50, 90, 36, 36);
+            portrait.Name = "Estate_" + id;
+            portrait.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { Motion.Pulse(portrait); Touch.Spread(portrait); Open("estates"); } };
+        }
+    }
+
+    /// A named governor is a pasha; one the simulation numbers goes by the office.
+    private static string Titled(string name) => FamilyWords.Called(name) is var called && called == name ? name + " Pasha" : FamilyWords.Cap(called);
+
+    /// The governor as the player made them, above the affairs of state.
+    private Control GovernorCard()
+    {
+        var governor = state.Governor;
+        if (governor.Age > 0) UI.Governor.Age = governor.Age;
         var card = new Control { CustomMinimumSize = new(0, 132), MouseFilter = MouseFilterEnum.Ignore };
         card.Add(UI.People.Bust(UI.CharacterScreen.Worn(), 116, 62, 290)).At(4, 4, 116, 116);
         card.Add(new Ornament { Paint = o => { o.DrawRect(new(3, 3, 118, 118), Ui.Gold.A(.8f), false, 1.5f); o.DrawRect(new(0, 0, 124, 124), Ui.Gold.A(.25f), false, 1); } }).At(0, 0, 124, 124);
-        card.Add(Ui.Text(UI.Governor.Name + " Pasha", "AB", 24, Ui.GoldLight)).At(140, 6, 260, 33);
-        card.Add(Ui.Text(UI.CharacterScreen.Calling(), "AI", 15, Ui.Dim, .85f)).At(140, 40, 260, 20);
-        card.Add(Ui.Text(string.Join(" · ", UI.CharacterScreen.TraitNames()), "AB", 16, Ui.Cream)).At(140, 68, 260, 22);
-        card.Add(Ui.Text("Governor of Izmir", "AI", 15, Ui.Gold)).At(140, 96, 260, 20);
+        card.Add(Ui.Text(Titled(governor.Name == "" ? UI.Governor.Name : governor.Name), "AB", 24, Ui.GoldLight)).At(140, 6, 260, 33);
+        card.Add(Ui.Text(governor.Background == "" ? $"Aged {UI.Governor.Age}" : $"{Lexicon.GovernorName(governor.Background)}, aged {UI.Governor.Age}", "AI", 15, Ui.Dim, .85f)).At(140, 40, 260, 20);
+        card.Add(Ui.Text(string.Join(" · ", governor.Picks.Concat(governor.Gained).Take(3).Select(Lexicon.GovernorName)), "AB", 16, Ui.Cream)).At(140, 68, 260, 22);
+        card.Add(Ui.Text($"Governor of {Lexicon.City(state.CityId).Name}", "AI", 15, Ui.Gold)).At(140, 96, 260, 20);
         return card;
     }
 
@@ -276,9 +330,10 @@ public partial class Main
 
     private void DrawEstates(Ornament o)
     {
-        for (var i = 0; i < Lexicon.EstateOrder.Length; i++)
+        var ids = Lexicon.EstatesOf(state);
+        for (var i = 0; i < ids.Length; i++)
         {
-            if (!state.Estates.TryGetValue(Lexicon.EstateOrder[i], out var estate)) continue;
+            if (!state.Estates.TryGetValue(ids[i], out var estate)) continue;
             var center = new Vector2(42 + i * 50, 28);
             var value = (float)Math.Clamp(estate.Satisfaction, 0, 100);
             var low = value < 35;
@@ -399,9 +454,10 @@ public partial class Main
             {
                 "estates" => state.Estates.Values.Count(e => e.Satisfaction < 35),
                 "budget" => state.MissedRemittances,
+                "family" => PendingPrompts().Count(p => p.Key.StartsWith("family:") && !p.Key.Contains(":bride:") && !p.Key.Contains(":education:")),
                 _ => 0,
             };
-            badge.Visible = n > 0;
+            badge.Visible = n > 0 && !family.Visible;
             count.Text = n.ToString();
         }
     }
@@ -434,6 +490,8 @@ public partial class Main
 
     private void Open(string? key)
     {
+        if (key == "family") { ShowFamily(true); return; }
+        if (key != null) ShowFamily(false);
         openPage = key;
         var opened = key != null && shownPage == null;
         if (key != shownPage) Sound.Play(key switch { null => "page_2", "budget" or "trade" => "coins_1", "decisions" => "quill", _ => "page_1" }, -8);
@@ -469,6 +527,7 @@ public partial class Main
     private void ShowMap(bool visible)
     {
         if (map.Visible == visible) return;
+        if (visible) ShowFamily(false);
         map.Visible = visible;
         if (visible) { map.ShowWorld(false); drawer.Visible = false; openPage = shownPage = null; RefreshMenu(); }
         leftPanel.Visible = !(visible && map.World);
@@ -502,20 +561,28 @@ public partial class Main
             shownToast = status.Text;
             toastTime = 0;
             var notices = UI.Preferences.On("notifications");
-            if (shownToast != "" && notices) Motion.Show(toast, new(1244, 870), new(30, 0)); else toast.Visible = false;
-            var estate = Lexicon.EstateOrder.FirstOrDefault(id => state.Defs.Estates.TryGetValue(id, out var e) &&
-                shownToast.Contains(e.Name.Split(' ')[0], StringComparison.OrdinalIgnoreCase));
-            toastPortrait.Texture = Ui.Tex(estate != null ? $"Portraits/{Lexicon.Portraits[estate]}.png" : "Portraits/kethuda.png");
-            toastTitle.Text = estate != null ? Lexicon.Estates[estate] : state.GameOver ? "The term has ended" : "City notice";
+            if (shownToast != "" && notices) Motion.Show(toast, ToastHome, new(family.Visible ? -30 : 30, 0)); else toast.Visible = false;
+            var estate = Lexicon.EstatesOf(state).FirstOrDefault(id =>
+                shownToast.Contains(Lexicon.Estate(id, state.Defs).Split(' ')[0], StringComparison.OrdinalIgnoreCase));
+            toastPortrait.Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(estate ?? "")}.png");
+            toastTitle.Text = estate != null ? Lexicon.Estate(estate, state.Defs) : state.GameOver ? "The term has ended" : "City notice";
         }
         if (!toast.Visible) return;
         toastTime += delta;
         if (toastTime > 9 && toastTime - delta <= 9) Motion.Hide(toast);
     }
 
+    /// The date moves day by day between the weekly steps of the simulation.
+    private void ShowDate()
+    {
+        var text = Ui.Date(state.WeekOfYear, state.Year, weekClock.Progress);
+        if (date.Text != text) date.Text = text;
+    }
+
     private void RefreshHud()
     {
-        emblemYear.Text = $"Sanjak of Aydın · {state.Year}";
+        emblemYear.Text = $"{Lexicon.City(state.CityId).Region} · {state.Year}";
+        emblemName.Text = Lexicon.City(state.CityId).Name.ToUpperInvariant();
         if (lastPopulation >= 0 && state.Population != lastPopulation) populationDelta = state.Population - lastPopulation;
         lastPopulation = state.Population;
         var bread = state.Market.TryGetValue("bread", out var b) ? b.Price : 0;
@@ -526,12 +593,12 @@ public partial class Main
         SetResource(2, $"{bread:0.0}", -breadDelta, $"{breadDelta:+0.0;−0.0;0}");
         SetResource(3, $"{state.Reputation:0}", 0, "");
         SetResource(4, $"{state.CurrencyValue * 100:0}%", 0, "");
-        date.Text = $"{Ui.Month(state.WeekOfYear)} {state.Year}";
+        ShowDate();
         date.TooltipText = $"Week {state.WeekOfYear + 1} of {state.Year} · {state.Season switch { "winter" => "Winter", "spring" => "Spring", "summer" => "Summer", _ => "Autumn" }}";
         for (var i = 0; i < speeds.Count; i++) speeds[i].Selected = !state.Paused && speed == new[] { 1, 2, 4 }[i];
         hud.QueueRedrawAll();
         estatesRow.QueueRedraw();
-        foreach (var id in Lexicon.EstateOrder)
+        foreach (var id in Lexicon.EstatesOf(state))
             if (state.Estates.TryGetValue(id, out var e) && leftPanel.GetNodeOrNull<Control>("Estate_" + id) is { } portrait)
                 portrait.TooltipText = $"{Lexicon.Estate(id, state.Defs)}\nSatisfaction {e.Satisfaction:0} · Power {e.Power:N0}";
         var goal = state.ActiveGoals.Where(g => !state.CompletedGoals.Contains(g)).OrderBy(g => g).FirstOrDefault();
@@ -559,6 +626,7 @@ public partial class Main
             var title = Lexicon.Events.TryGetValue(pending, out var ev) ? ev.Title : state.Defs.Events[pending].Title;
             entries.Add((title, "Awaiting your decision", "NOW", true, -1, ShowCrisis));
         }
+        if (PromptEntry() is { } decisions) entries.Add(decisions);
         if (state.TreasuryDelta < 0)
         {
             var weeks = state.Treasury / Math.Max(1, -state.TreasuryDelta);
@@ -609,14 +677,14 @@ public partial class Main
             return label;
         }
         Clear(estatePage);
-        foreach (var id in Lexicon.EstateOrder.Where(state.Estates.ContainsKey))
-            estatePage.Add(new UI.EstateRow(Lexicon.Estate(id, state.Defs), $"Portraits/{Lexicon.Portraits[id]}.png", state.Estates[id].Satisfaction,
+        foreach (var id in Lexicon.EstatesOf(state))
+            estatePage.Add(new UI.EstateRow(Lexicon.Estate(id, state.Defs), $"Portraits/{Lexicon.Portrait(id)}.png", state.Estates[id].Satisfaction,
                 state.Estates[id].Power, state.Estates.Values.Max(e => e.Power), CircleMask));
         Clear(tradePage);
         Line(tradePage, "Foreign markets", 18, "AB", Ui.GoldLight);
         var volumes = state.Routes.Select(r => r.SettledVolumes.Values.Sum(Math.Abs)).ToArray();
         foreach (var (r, volume) in state.Routes.Zip(volumes))
-            tradePage.Add(new UI.RouteRow(r.Name, Sim.Trade.TradeSystem.IsOpen(state, r), volume, volumes.Max(), r.DelayWeeks));
+            tradePage.Add(new UI.RouteRow(En(r.Name), Sim.Trade.TradeSystem.IsOpen(state, r), volume, volumes.Max(), r.DelayWeeks));
         Line(tradePage, $"Cargoes at sea: {state.Cargoes.Count}");
         Line(tradePage, $"Total trade volume: {state.TotalTradeVolume:N0}");
         Clear(politicsPage);

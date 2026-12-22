@@ -8,13 +8,69 @@ public static class Lexicon
     {
         ["yeniceri"] = "Janissaries", ["ulema"] = "Ulema", ["tuccarlar"] = "Merchants",
         ["loncalar"] = "Guilds", ["koyluler"] = "Peasants", ["frenk_konsolosluklari"] = "Frankish consuls",
+        ["patrizi"] = "Patricians", ["mercanti"] = "Merchants", ["arsenale"] = "Arsenal workers", ["popolani"] = "Popolani", ["chiesa"] = "Church",
+        ["regentler"] = "Regents", ["predikanten"] = "Preachers", ["oranjistler"] = "Orangists",
+        ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
+        ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
 
     public static readonly Dictionary<string, string> Portraits = new()
     {
         ["yeniceri"] = "yeniceri", ["ulema"] = "ulema", ["tuccarlar"] = "tuccarlar",
         ["loncalar"] = "loncalar", ["koyluler"] = "koylu", ["frenk_konsolosluklari"] = "konsolos",
+        // Foreign estates borrow the nearest Izmir portrait until their own are painted.
+        ["patrizi"] = "mutesellim", ["mercanti"] = "tuccarlar", ["arsenale"] = "loncalar", ["popolani"] = "koylu", ["chiesa"] = "ulema",
+        ["regentler"] = "mutesellim", ["predikanten"] = "ulema", ["oranjistler"] = "yeniceri",
+        ["saray"] = "mutesellim", ["kizilbas"] = "yeniceri", ["sii_ulema"] = "ulema", ["esnaf"] = "loncalar", ["kervan"] = "tuccarlar",
+        ["liman"] = "mutesellim", ["tuccar"] = "tuccarlar", ["sarraf"] = "kethuda", ["fabrikalar"] = "konsolos", ["dokumaci"] = "loncalar",
     };
+
+    /// The city's estates in display order: Izmir's fixed order first, then the city's own.
+    public static string[] EstatesOf(Sim.Core.SimState s) =>
+        [.. EstateOrder.Where(s.Estates.ContainsKey), .. s.Estates.Keys.Where(k => !EstateOrder.Contains(k)).Order(StringComparer.Ordinal)];
+
+    public static string Portrait(string id) => Portraits.GetValueOrDefault(id, "kethuda");
+
+    /// Start cities in the order the governor screen offers them: name and the line under the emblem.
+    public static readonly (string Id, string Name, string Region)[] Cities =
+    [
+        ("izmir_1600", "Izmir", "Sanjak of Aydın"), ("istanbul_1600", "Istanbul", "Seat of the Sultan"),
+        ("bursa_1600", "Bursa", "Sanjak of Hüdavendigâr"), ("selanik_1600", "Salonica", "Sanjak of Selanik"),
+        ("venice_1600", "Venice", "Most Serene Republic"), ("amsterdam_1600", "Amsterdam", "Province of Holland"),
+        ("isfahan_1600", "Isfahan", "Safavid capital"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
+    ];
+
+    public static (string Name, string Region) City(string id) =>
+        Cities.FirstOrDefault(c => c.Id == id) is { Id: not null } c ? (c.Name, c.Region) : (id, "");
+
+    /// The governor catalogue of the simulation in English: backgrounds, traits, flaws and faiths.
+    public static readonly Dictionary<string, (string Name, string Effect)> Governor = new()
+    {
+        ["enderun"] = ("Palace-trained (Enderun)", "Reputation +10, Janissaries +3"),
+        ["tuccar_ailesi"] = ("Merchant family", "Merchants +5, trade ×1.03, Ulema −2"),
+        ["medrese"] = ("Medrese-trained judge", "Ulema +6, Peasants +2"),
+        ["sipahi"] = ("Provincial sipahi", "Harvest ×1.03, Peasants +3, Merchants −2"),
+        ["levent"] = ("Naval officer", "Corsair defence ×1.15, consuls +2"),
+        ["comert"] = ("Generous", "All estates +2"),
+        ["dindar"] = ("Pious", "Ulema +5, consuls −2"),
+        ["halk_adami"] = ("Man of the people", "Peasants +4, Guilds +2"),
+        ["gozupek"] = ("Bold", "Corsair defence ×1.2, Janissaries +3"),
+        ["tuccar_dostu"] = ("Friend of merchants", "Trade ×1.04, Guilds −2"),
+        ["diplomat"] = ("Diplomat", "Standing with every partner +5"),
+        ["hesapli"] = ("Thrifty", "Political spending ×0.85"),
+        ["isbilir"] = ("Capable", "Agenda focuses 15% shorter"),
+        ["huysuz"] = ("Irascible", "All estates −2"),
+        ["savurgan"] = ("Spendthrift", "Political spending ×1.15"),
+        ["kuskucu"] = ("Suspicious", "Standing with every partner −5"),
+        ["rusvetci"] = ("Corrupt", "Merchants +3, reputation −2 a year"),
+        ["sunni"] = ("Sunni Islam", "Faith of the state: Ulema +2"),
+        ["muhtedi_rum"] = ("Convert (Greek-born)", "Ulema −2, Venice route ×1.03"),
+        ["muhtedi_ermeni"] = ("Convert (Armenian-born)", "Ulema −2, Persia and China routes ×1.03"),
+        ["muhtedi_yahudi"] = ("Convert (Jewish-born)", "Ulema −2, Merchants +3"),
+        ["alevi"] = ("Secret Kızılbaş", "Janissaries +4; may be exposed"),
+    };
+
+    public static string GovernorName(string id) => Governor.TryGetValue(id, out var g) ? g.Name : id;
 
     public static readonly string[] EstateOrder = ["yeniceri", "ulema", "tuccarlar", "loncalar", "koyluler", "frenk_konsolosluklari"];
 

@@ -107,7 +107,7 @@ public sealed class RevenueBook
             var years = specialist ? 3 : 1;
             if (!s.FreePlay && s.Week + years * 52 > (s.EndYear - s.StartYear) * 52) continue;
             var estimate = annual * years;
-            var budget = specialist ? owner.Cash : owner.Cash / 2;
+            var budget = specialist ? owner.Cash : TermCredit.Investable(s, owner) / 2;
             var advance = Math.Min(budget, (long)Math.Max(3000, estimate * (specialist ? .65 : .85)));
             if (advance >= 3000) yield return new(owner.Id, years * 52, advance, estimate);
         }
@@ -133,7 +133,8 @@ public sealed class RevenueBook
     public static void Credit(Owner owner, double amount)
     {
         var balance = owner.MoneyRemainder + amount;
-        var whole = checked((long)Math.Truncate(balance));
+        // For a fractional debit only the remaining whole coins can be committed again.
+        var whole = checked((long)Math.Floor(balance));
         owner.Cash = checked(owner.Cash + whole);
         owner.MoneyRemainder = balance - whole;
     }
@@ -151,7 +152,7 @@ public sealed class RevenueBook
             if (farm == null)
             {
                 var contract = s.Compact.Shares.FirstOrDefault(x => x.Tax == tax);
-                s.AddTreasury(amount - (contract?.Distribute(s, amount) ?? 0));
+                s.CashBook.Measure(s, "tax:" + tax, () => s.AddTreasury(amount - (contract?.Distribute(s, amount) ?? 0)));
             }
             else
             {

@@ -1,0 +1,120 @@
+"""INT-17/26: build the start-city data from İzmir's catalogue.
+
+Run from the repository root: python3 tools/make_cities.py
+Every number here is a scenario-scale game assumption, not a census or price record.
+The foreign estates mirror src/Sim/Politics/CityProfiles.cs (CityIdentityTests checks it).
+"""
+import copy, json, os
+
+ROOT = "data/cities"
+base = json.load(open(f"{ROOT}/izmir_1600/city.json", encoding="utf-8"))
+slots = json.load(open(f"{ROOT}/izmir_1600/slots.json", encoding="utf-8"))
+
+def E(id, name, power, likes, dislikes, bonus):
+    return {"id": id, "name": name, "institutional_power": power, "likes": likes, "dislikes": dislikes,
+            "power_sources": [], "bonus_if_satisfied": bonus, "cost": {}, "revolt_threshold": 20}
+
+ESTATES = {
+    "venice_1600": [
+        E("patrizi", "Patrisyenler ve Senato", 2000, ["low_bread_price"], ["guild_competition"], {"order": .15}),
+        E("mercanti", "Cittadini tüccarları", 1200, ["free_exports"], ["coin_debasement"], {}),
+        E("arsenale", "Arsenal işçileri", 900, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .3}),
+        E("popolani", "Popolani", 600, ["low_bread_price"], ["high_tithe"], {"order": .05}),
+        E("chiesa", "Kilise", 700, ["low_bread_price"], ["free_exports"], {"order": .05})],
+    "amsterdam_1600": [
+        E("regentler", "Naipler (vroedschap)", 2000, ["free_exports"], ["high_tithe"], {"order": .15}),
+        E("tuccarlar", "VOC ve WIC tüccarları", 1500, ["free_exports"], ["coin_debasement"], {}),
+        E("loncalar", "Loncalar (gilden)", 800, ["guild_protection"], ["guild_competition"], {}),
+        E("predikanten", "Kalvinist vaizler", 700, ["low_bread_price"], ["free_exports"], {"order": .05}),
+        E("oranjistler", "Orange yanlıları", 900, ["wages_paid_on_time"], ["high_tithe"], {"corsair_defense": .2})],
+    "isfahan_1600": [
+        E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], {"order": .15}),
+        E("kizilbas", "Kızılbaş emirleri", 1400, ["wages_paid_on_time"], ["coin_debasement"], {"order": .1}),
+        E("sii_ulema", "Şii ulema", 1200, ["low_bread_price"], ["free_exports"], {"order": .05}),
+        E("esnaf", "Esnaf", 700, ["guild_protection"], ["high_tithe"], {}),
+        E("kervan", "Culfa ve kervan tüccarları", 1000, ["free_exports"], ["coin_debasement"], {})],
+    "surat_1600": [
+        E("liman", "Mütesellim ve liman görevlileri", 1800, ["wages_paid_on_time"], ["high_tithe"], {"order": .12}),
+        E("tuccar", "Banya ve Bohra tüccarları", 1400, ["free_exports"], ["coin_debasement"], {}),
+        E("sarraf", "Sarraflar", 900, ["free_exports"], ["coin_debasement"], {}),
+        E("fabrikalar", "Avrupa fabrikaları", 700, ["free_exports"], ["high_tithe"], {}),
+        E("dokumaci", "Dokumacılar", 600, ["low_bread_price"], ["guild_competition"], {})],
+}
+
+# id: name, jurisdiction, market, guild, treasury, pop scale, coastal, millet map, extra building, events, owner names
+SPECS = {
+    "istanbul_1600": ("İstanbul", "ottoman", "istanbul", "loncalar", 400000, 2.0, True, {}, ("bedesten", "urban", "vakif", 2),
+                      ["celali_migration", "plague", "corsairs", "debasement", "murad_ban", "crete_war", "bad_harvest"], {}),
+    "bursa_1600": ("Bursa", "ottoman", "", "loncalar", 180000, .8, False, {"rum": "ermeni"}, ("silk_workshop", "urban", "merchant", 6),
+                   ["celali_migration", "plague", "debasement", "murad_ban", "bad_harvest"], {}),
+    "selanik_1600": ("Selanik", "ottoman", "", "loncalar", 200000, 1.0, True, {"rum": "yahudi"}, ("aba_weaver", "urban", "merchant", 6),
+                     ["celali_migration", "plague", "corsairs", "debasement", "murad_ban", "crete_war", "bad_harvest"], {}),
+    "venice_1600": ("Venedik", "venetian", "venice", "arsenale", 300000, 1.4, True, {"muslim": "frenk", "rum": "frenk"}, ("shipyard", "urban", "state", 4),
+                    ["plague", "corsairs", "bad_harvest"], {"state": "Signoria hazinesi", "vakif": "Scuole Grandi", "tax_farmer": "Dazio kiracısı"}),
+    "amsterdam_1600": ("Amsterdam", "dutch", "amsterdam", "loncalar", 300000, 1.3, True, {"muslim": "frenk", "rum": "frenk"}, ("weaver", "urban", "merchant", 6),
+                       ["plague", "corsairs", "bad_harvest"], {"state": "Stad hazinesi", "vakif": "Diakonie", "tax_farmer": "Pachter"}),
+    "isfahan_1600": ("İsfahan", "safavid", "persia", "esnaf", 280000, 1.5, False, {"rum": "ermeni"}, ("carpet_weaver", "urban", "merchant", 6),
+                     ["plague", "bad_harvest"], {"state": "Hassa hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
+    "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
+                   ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
+}
+
+def caravan(id, name, owner, millet, capacity, delay, prices, exports, imports, via=(), markup=0.0):
+    return {"id": id, "name": name, "owner_id": owner, "millet": millet, "sea": False, "indirect": bool(via),
+            "capacity": capacity, "freight": 0.08, "corsair_risk": 0.02, "prices": prices, "export_goods": exports,
+            "import_goods": imports, "delay_weeks": delay, "intermediaries": list(via), "markup": markup, "opens_year": 1600}
+
+def isfahan_routes(inherited):
+    """INT-29: Isfahan trades by caravan without a sea port. İzmir's Indian and Chinese routes ran
+    through Alexandria and Cairo; from Isfahan they go overland (Kandahar, Bukhara), Africa is dropped,
+    and the westward silk road to Tabriz and İzmir is added. Prices are scenario assumptions."""
+    keep = {r["id"]: r for r in inherited}
+    india = keep["india"]
+    india.update(intermediaries=["kandahar"], markup=0.05, delay_weeks=10, corsair_risk=0.02,
+                 prices={"broadcloth": 50, "coffee": 27.5, "carpet": 63, "hint_cloth": 21, "indigo": 16, "spices": 22},
+                 export_goods=["broadcloth", "carpet"])
+    china = keep["china"]
+    china.update(intermediaries=["bukhara"], markup=0.1, delay_weeks=20, corsair_risk=0.02)
+    west = caravan("izmir", "Tebriz ve İzmir kervanı", "armenian", "ermeni", 30, 6,
+                   {"carpet": 66, "silk_cloth": 58, "broadcloth": 30, "glass": 26, "paper": 11},
+                   ["carpet", "silk_cloth"], ["broadcloth", "glass", "paper"])
+    return [india, china, west]
+
+def build(cid, spec):
+    name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
+    c = copy.deepcopy(base)
+    c.update(id=cid, name=name, jurisdiction=jur, treasury=treasury, events=events, regional_sources={})
+    if market: c["market"] = market
+    if guild != "loncalar": c["guild"] = guild
+    for p in c["pops"]:
+        p["size"] = max(1, round(p["size"] * scale))
+        p["millet"] = millets.get(p["millet"], p["millet"])
+    for o in c["owners"]:
+        o["name"] = owners.get(o["id"], o["name"])
+        o["millet"] = millets.get(o["millet"], o["millet"])
+    routes = [r for r in c["routes"] if r["id"] != market and (coastal or not r["sea"])]
+    for r in routes:
+        r["millet"] = millets.get(r["millet"], r["millet"])
+        if cid == "venice_1600" and r["id"] == "istanbul":
+            r["closed_from"], r["closed_through"] = 1645, 1669   # Cretan War, from the Venetian side
+    if cid == "isfahan_1600":
+        routes = isfahan_routes(routes)
+    c["routes"] = routes
+    ids = {r["id"] for r in routes}
+    c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]
+    c["buildings"] = [b for b in c["buildings"] if coastal or b["def_id"] not in ("fishing_boat", "port")]
+    used = {b["slot_id"] for b in c["buildings"]}
+    free = next(s["id"] for s in slots if s["type"] == extra[1] and s["id"] not in used)
+    c["buildings"].append({"id": f"{extra[0]}_1", "def_id": extra[0], "level": extra[3], "slot_id": free,
+                           "owner_id": extra[2], "wage": 24, "cash": 5000})
+    if not coastal:
+        c["pops"] = [p for p in c["pops"] if p["profession"] != "balikci"]
+    return c
+
+for cid, spec in SPECS.items():
+    os.makedirs(f"{ROOT}/{cid}", exist_ok=True)
+    json.dump(build(cid, spec), open(f"{ROOT}/{cid}/city.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    json.dump(slots, open(f"{ROOT}/{cid}/slots.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    if cid in ESTATES:
+        json.dump(ESTATES[cid], open(f"{ROOT}/{cid}/zumre.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print(cid)

@@ -32,8 +32,12 @@ public partial class MapScreen : Control
         else ShowWorld(world);
     }
 
+    /// The sheet of the sanjaks covers the Aegean only; the other cities go straight to the world.
+    private bool Aegean => State.CityId is "izmir_1600" or "bursa_1600" or "selanik_1600" or "istanbul_1600";
+
     public void ShowWorld(bool world)
     {
+        world |= !Aegean;
         if (World == world) return;
         World = world;
         sheet.State = provinces.State = State;
@@ -56,7 +60,7 @@ public partial class MapScreen : Control
             }
             if (b.ButtonIndex == MouseButton.Left)
             {
-                if (Current.AtHome(b.Position)) { if (World) Go(false); else Closed?.Invoke(); return; }
+                if (Current.AtHome(b.Position)) { if (World && Aegean) Go(false); else Closed?.Invoke(); return; }
                 if (World && ZoomBar.Grow(6).HasPoint(b.Position)) { sheet.Wheel(Size / 2, b.Position.Y < ZoomBar.GetCenter().Y); return; }
             }
             Current.Drag(b.ButtonIndex is MouseButton.Left or MouseButton.Middle);
@@ -69,7 +73,7 @@ public partial class MapScreen : Control
     private void Turn(Vector2 at, bool inward)
     {
         if (!World && !inward && provinces.Whole) Go(true);
-        else if (!Current.Wheel(at, inward)) { if (World) Go(false); else Closed?.Invoke(); }
+        else if (!Current.Wheel(at, inward)) { if (World && Aegean) Go(false); else Closed?.Invoke(); }
     }
 
     public override void _UnhandledKeyInput(InputEvent e)

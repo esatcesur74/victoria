@@ -1,0 +1,83 @@
+[
+  {
+    "id": "regentler",
+    "name": "Naipler (vroedschap)",
+    "institutional_power": 2000,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "tuccarlar",
+    "name": "VOC ve WIC tüccarları",
+    "institutional_power": 1500,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "loncalar",
+    "name": "Loncalar (gilden)",
+    "institutional_power": 800,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "predikanten",
+    "name": "Kalvinist vaizler",
+    "institutional_power": 700,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "oranjistler",
+    "name": "Orange yanlıları",
+    "institutional_power": 900,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.2
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

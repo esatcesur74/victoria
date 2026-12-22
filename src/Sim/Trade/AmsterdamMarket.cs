@@ -22,15 +22,27 @@ public sealed class AmsterdamMarket
     public double Shortfall { get; set; }
     public int Trust { get; set; } = 50;
     public double ReceivedThisWeek { get; set; }
+    // Set by Amsterdam's council (POL-05); 1 for older saves and when politics is off.
+    public double PolicyFactor { get; set; } = 1;
+    public double LastReceived { get; set; }
+    public double Delivered { get; set; }
+    public double Consumed { get; set; }
+    public double UnfilledNeed { get; set; }
+    public double DirectPayments { get; set; }
+    // Assigned face is not another cash payment. BillBook handles collection or blocking.
+    public double AssignedFace { get; set; }
 
     public double Bid(TradeRoute route)
     {
         var cover = Cotton / WeeklyNeed;
-        return route.Prices["cotton"] * Math.Clamp(1.20 - cover * .05, .40, 1.20);
+        return route.Prices["cotton"] * Math.Clamp(1.20 - cover * .05, .40, 1.20) * PolicyFactor;
     }
 
-    public void Receive(double qty)
+    public void Receive(double qty, double payment = 0, double assignedFace = 0)
     {
+        Delivered += qty;
+        DirectPayments += payment;
+        AssignedFace += assignedFace;
         Cotton += qty;
         ReceivedThisWeek += qty;
     }
@@ -42,12 +54,15 @@ public sealed class AmsterdamMarket
         var used = Math.Min(Cotton, WeeklyNeed);
         Cotton -= used;
         Shortfall = WeeklyNeed - used;
+        Consumed += used;
+        UnfilledNeed += Shortfall;
         if (TradeSystem.IsOpen(s, port) && s.Charter.Active(s.Week) == "dutch")
         {
             // Trust is earned through delivery, never by granting the privilege alone.
             if (ReceivedThisWeek >= WeeklyNeed) Trust = Math.Min(100, Trust + 1);
             else if (Shortfall > 0) Trust = Math.Max(0, Trust - 1);
         }
+        LastReceived = ReceivedThisWeek;
         ReceivedThisWeek = 0;
     }
 }

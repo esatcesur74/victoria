@@ -138,7 +138,7 @@ internal sealed partial class Port
     private bool Walled=>site is CitySite.Venice or CitySite.Amsterdam;
     private float QuayTop=>site==CitySite.Venice?.42f:.52f;
 
-    private void Landscape(ShaderMaterial water)
+    private void Fathom(ShaderMaterial water)
     {
         var depths=new byte[ShoreSize*ShoreSize];
         for(int i=0;i<depths.Length;i++)depths[i]=(byte)Math.Clamp(128+8*shore![i],0,255);
@@ -146,6 +146,10 @@ internal sealed partial class Port
         water.SetShaderParameter("bay",ImageTexture.CreateFromImage(bay));
         water.SetShaderParameter("regional",true);
         water.SetShaderParameter("canals",Walled);
+    }
+
+    private void Landscape()
+    {
         mesh.At(Vector3.Zero);
         var cells=new List<(float X,float Z,float Step)>();
         for(int x=-140;x<140;x++)
@@ -244,11 +248,12 @@ internal sealed partial class Port
         }
     }
 
-    public void BuildRegion(CitySite id,Node parent,ShaderMaterial land,ShaderMaterial water,ShaderMaterial leaf,List<Node3D> visitingBoats)
+    // Laying out a city takes seconds, so the geometry and the light maps are made away from the main thread.
+    public async Task BuildRegion(CitySite id,Node parent,ShaderMaterial land,ShaderMaterial water,ShaderMaterial leaf,List<Node3D> visitingBoats)
     {
         site=id;
         channel=Curve([new(-52,-13),new(-36,-15),new(-21,-19),new(-7,-17),new(2.5f,-9.5f),new(-1,-.5f),new(-12.5f,4.5f),new(-15,12),new(-5,17.5f),new(6,20.5f),new(20,26)]);
-        Survey();
+        Action town;
         void Tone(string name,string hex){land.SetShaderParameter(name,new Color(hex));leaf.SetShaderParameter(name,new Color(hex));}
         void Water(string deep,string shelf,string bed,float clarity,float swell)
         {
@@ -262,26 +267,26 @@ internal sealed partial class Port
                 Tone("street","9d9384");Tone("meadow","5f6a42");Tone("straw","8d8a62");Tone("soil","8b7d68");
                 land.SetShaderParameter("paved",1.2f);Dry(.3f);
                 Water("0c272b","205350","8a8262",.90f,1.12f);
-                Venice();break;
+                town=Venice;break;
             case CitySite.Amsterdam:
                 Tone("street","a3957f");Tone("meadow","66793f");Tone("straw","8d9a52");Tone("soil","74664f");
                 land.SetShaderParameter("paved",.95f);Dry(.10f);land.SetShaderParameter("shore_rise",.3f);
                 Tone("cliff","b3a27e");Water("0d252a","234c4b","7d7455",.85f,1.15f);
                 water.SetShaderParameter("ice_edge",14f);
-                Amsterdam();break;
+                town=Amsterdam;break;
             case CitySite.Isfahan:
                 Tone("street","b59f7d");Tone("meadow","8a8756");Tone("straw","b7a077");Tone("soil","b49874");Tone("cliff","a48c72");
                 land.SetShaderParameter("paved",0f);Dry(.86f);land.SetShaderParameter("strata",1f);
                 Water("1d3a33","3f5f50","9b8b68",.72f,.55f);
-                Isfahan();break;
+                town=Isfahan;break;
             default:
                 Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","a07850");Tone("cliff","8a6a50");
                 land.SetShaderParameter("paved",0f);Dry(.24f);land.SetShaderParameter("strata",.55f);
                 Water("0c252b","1c4547","86795a",.80f,1.1f);
-                Surat();break;
+                town=Surat;break;
         }
-        Wilderness();
-        Landscape(water);
+        await Task.Run(()=>{Survey();town();Wilderness();Landscape();});
+        Fathom(water);
         var contacts=new Vector4[32];
         int count=0;
         foreach(var (kind,x,z,angle,size) in Moorings().Concat(CanalTraffic()))
@@ -295,11 +300,11 @@ internal sealed partial class Port
         }
         water.SetShaderParameter("moorings",contacts);
         water.SetShaderParameter("boat_count",count);
-        FinishGround(land,water,leaf);
+        Upload(await Task.Run(Bake),land,water,leaf);
         FinishNature(parent,leaf,land);
         FinishLife(parent,site is CitySite.Isfahan?36:72,new(0,4,4),new(36,5,22));
         FinishFolk(parent,land);
-        mesh.Finish(parent,land,id.ToString());
+        CityMesh.Finish(parent,land,id.ToString(),await Task.Run(()=>mesh.Tiles(Parcel)));
         if(id==CitySite.Amsterdam)FrostFair(parent,land);
     }
 }

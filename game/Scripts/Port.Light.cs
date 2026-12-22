@@ -10,7 +10,7 @@ internal sealed partial class Port
     private const float LightSpan=144;
     private static readonly float[] Reach=[.22f,.45f,.8f,1.3f,2.1f,3.4f,5.4f];
 
-    private (ImageTexture Sky,ImageTexture Works) OpenSky()
+    private (Image Sky,Image Works) OpenSky()
     {
         const int n=LightSize;
         const float cell=LightSpan/n;
@@ -72,12 +72,11 @@ internal sealed partial class Port
                 for(int k=0;k<4;k++)open[at*4+k]=(byte)(255*sum[k]/rays);
             }
         });
-        using var image=Image.CreateFromData(n,n,false,Image.Format.Rgba8,open);
-        return (ImageTexture.CreateFromImage(image),works);
+        return(Image.CreateFromData(n,n,false,Image.Format.Rgba8,open),works);
     }
 
     // How far every point of the water lies from the nearest wall, pile or deck that stands in it.
-    private ImageTexture Shoals(float[] top,int n,float cell)
+    private Image Shoals(float[] top,int n,float cell)
     {
         var far=new float[n*n];
         bool izmir=site==CitySite.Izmir;
@@ -103,8 +102,7 @@ internal sealed partial class Port
         }
         var bytes=new byte[n*n];
         for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)(255*Min(1,far[i]/6));
-        using var image=Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
-        return ImageTexture.CreateFromImage(image);
+        return Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
     }
 
     private void Lantern(Vector3 p,float k,bool footed)
@@ -155,7 +153,7 @@ internal sealed partial class Port
             if(Cell(u,v,out int at)&&plan[at]==Way&&!Near(u,v,1.1f,Open)&&!Near(u,v,.8f,Built))Hang(new(u,v));
         }
     }
-    private ImageTexture LanternGlow()
+    private Image LanternGlow()
     {
         const int n=512;const float cell=LightSpan/n;
         var sum=new float[n*n];
@@ -171,22 +169,29 @@ internal sealed partial class Port
         }
         var bytes=new byte[n*n];
         for(int i=0;i<bytes.Length;i++)bytes[i]=(byte)(255*(1-Exp(-sum[i]*1.1f)));
-        using var image=Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
-        return ImageTexture.CreateFromImage(image);
+        return Image.CreateFromData(n,n,false,Image.Format.R8,bytes);
     }
 
-    // Upload the ground mask and sky map once every building and tree is in place.
-    private void FinishGround(params ShaderMaterial?[] materials)
+    // The ground mask and the light maps, once every building and tree is in place. Safe away from the main thread.
+    private (Image Ground,Image Sky,Image Works,Image Glow,Image Relief) Bake()
     {
         foreach(var tree in planted)Stamp(mask,new(tree.X,tree.Z),tree.Height*tree.Kind.Spread*.95f,3);
-        using var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
+        var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
         field.GenerateMipmaps();
-        var layout=ImageTexture.CreateFromImage(field);
         HangLanterns();
         Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
         var (sky,works)=OpenSky();
-        var relief=Terrain.Relief((x,z)=>Earth(x,z).Y);
-        var glow=LanternGlow();
+        return(field,sky,works,LanternGlow(),Terrain.Relief((x,z)=>Earth(x,z).Y));
+    }
+
+    private static void Upload((Image Ground,Image Sky,Image Works,Image Glow,Image Relief) baked,params ShaderMaterial?[] materials)
+    {
+        using var field=baked.Ground;using var open=baked.Sky;using var built=baked.Works;using var lit=baked.Glow;using var shape=baked.Relief;
+        var layout=ImageTexture.CreateFromImage(field);
+        var sky=ImageTexture.CreateFromImage(open);
+        var works=ImageTexture.CreateFromImage(built);
+        var glow=ImageTexture.CreateFromImage(lit);
+        var relief=ImageTexture.CreateFromImage(shape);
         foreach(var m in materials)
         {
             m?.SetShaderParameter("ground",layout);

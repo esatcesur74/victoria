@@ -99,6 +99,10 @@ public sealed class EstateDef
     public double RevoltThreshold { get; set; } = 20;
 }
 
+public sealed record RegionalSource(string Name, int Residents, long Treasury, string Material, string Product,
+    double Supply, double WorkshopCapacity, double NeedPerResident, double InputPerUnit = 1,
+    string SupplyRoute = "", double ImportedShare = 0, double OpeningStock = 0, double WinterPremium = 0);
+
 public sealed class CityDef
 {
     public string Id { get; set; } = "";
@@ -109,6 +113,12 @@ public sealed class CityDef
     public long AnnualRemittance { get; set; } = 500;
     public string Background { get; set; } = "";
     public string Jurisdiction { get; set; } = "ottoman";
+    // INT-02/26: the route id that stands for this city's own market (e.g. "venice" for a
+    // Venetian start). Empty for İzmir, whose market is not a route. A city never trades with itself.
+    public string Market { get; set; } = "";
+    // INT-17/26: the estate that plays the guilds' part (training, workshop permits).
+    public string Guild { get; set; } = "loncalar";
+    public Dictionary<string, RegionalSource> RegionalSources { get; set; } = [];
     public double AnnualInflation { get; set; } = .015;
     public List<Core.Pop> Pops { get; set; } = [];
     public List<Core.Building> Buildings { get; set; } = [];
@@ -160,7 +170,8 @@ public sealed class Definitions
             Methods = Index(Read<List<MethodDef>>(root, "production_methods.json"), x => x.Id),
             Professions = Index(Read<List<ProfessionDef>>(root, "professions.json"), x => x.Id),
             Millets = Index(Read<List<MilletDef>>(root, "millets.json"), x => x.Id),
-            Estates = Index(Read<List<EstateDef>>(root, "zumre.json"), x => x.Id),
+            // INT-02: a start may bring its own estates; otherwise the shared Ottoman list.
+            Estates = Index(Read<List<EstateDef>>(root, File.Exists(Path.Combine(root, "cities", city, "zumre.json")) ? $"cities/{city}/zumre.json" : "zumre.json"), x => x.Id),
             Needs = Read<List<NeedDef>>(root, "needs.json"),
             City = Read<CityDef>(root, $"cities/{city}/city.json"),
             Slots = Read<List<SlotDef>>(root, $"cities/{city}/slots.json")
@@ -168,12 +179,17 @@ public sealed class Definitions
         var events = new List<Events.EventDef>();
         foreach (var file in Directory.GetFiles(Path.Combine(root, "events"), "*.json").Order(StringComparer.Ordinal))
             events.Add(Read<Events.EventDef>(root, Path.GetRelativePath(root, file)));
-        d.Events = Index(events, e => e.Id);
-        d.Rules = Index(Directory.GetFiles(Path.Combine(root,"rules",d.City.Jurisdiction),"*.json").Order(StringComparer.Ordinal).Select(f=>Read<Politics.RuleDef>(root,Path.GetRelativePath(root,f))),r=>r.Id);
+        // INT-09: a city loads only its own events, so İzmir's earthquake never strikes Venice.
+        d.Events = Index(events.Where(e => d.City.Events.Contains(e.Id)), e => e.Id);
+        d.Rules = Index((Directory.Exists(Path.Combine(root,"rules",d.City.Jurisdiction)) ? Directory.GetFiles(Path.Combine(root,"rules",d.City.Jurisdiction),"*.json") : []).Order(StringComparer.Ordinal).Select(f=>Read<Politics.RuleDef>(root,Path.GetRelativePath(root,f))),r=>r.Id);
         d.Goals = Index(Directory.GetFiles(Path.Combine(root,"goals"),"*.json").Order(StringComparer.Ordinal).Select(f=>Read<Politics.GoalDef>(root,Path.GetRelativePath(root,f))),g=>g.Id);
         d.Validate();
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        foreach (var file in Directory.GetFiles(root, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        // INT-06: other cities' folders are not part of this game's content, so adding a start
+        // never invalidates saves of another city.
+        var own = Path.Combine("cities", city) + Path.DirectorySeparatorChar;
+        foreach (var file in Directory.GetFiles(root, "*.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal)
+                     .Where(f => Path.GetRelativePath(root, f) is var rel && (!rel.StartsWith("cities" + Path.DirectorySeparatorChar) || rel.StartsWith(own))))
         {
             hash.AppendData(System.Text.Encoding.UTF8.GetBytes(Path.GetRelativePath(root, file).Replace('\\', '/')));
             hash.AppendData(File.ReadAllBytes(file));
@@ -202,9 +218,25 @@ public sealed class Definitions
         return result;
     }
 
+    // Legal systems a city file may name; each has its own rules folder (or none).
+    public static readonly string[] Jurisdictions = ["ottoman", "venetian", "dutch", "safavid", "mughal"];
+
     public void Validate()
     {
         void Require(bool valid, string error) { if (!valid) throw new InvalidDataException(error); }
+        foreach (var (id, profile) in City.RegionalSources)
+        {
+            Require(!string.IsNullOrWhiteSpace(id) && !string.IsNullOrWhiteSpace(profile.Name)
+                && profile.Residents > 0 && profile.Treasury >= 0 && profile.Material != profile.Product
+                && Goods.ContainsKey(profile.Material) && Goods.ContainsKey(profile.Product)
+                && profile.Supply >= 0 && profile.WorkshopCapacity > 0 && profile.InputPerUnit > 0
+                && profile.NeedPerResident > 0 && profile.OpeningStock >= 0 && profile.WinterPremium is >= 0 and <= 1,
+                $"Invalid regional source: {id}");
+            Require(profile.ImportedShare is >= 0 and <= 1 && (profile.ImportedShare == 0
+                ? profile.SupplyRoute == ""
+                : City.Routes.Any(r => r.Id == profile.SupplyRoute && r.ImportGoods.Contains(profile.Material))),
+                $"Invalid import origin: {id}");
+        }
         foreach (var g in Goods.Values)
             Require(double.IsFinite(g.BasePrice) && g.BasePrice > 0 && g.SpoilRateWeekly is >= 0 and <= 1 && g.SubstitutionWeight > 0, $"Invalid good: {g.Id}");
         foreach (var m in Methods.Values)
@@ -235,6 +267,21 @@ public sealed class Definitions
             foreach (var point in n.PerCapitaWeeklyByWealth)
             { Require(point.Length == 2 && point[0] > last && point[1] >= 0, $"Invalid need table: {n.Id}"); last = point[0]; }
         }
+        Require(City.Market.Length == 0 || City.Routes.All(r => r.Id != City.Market), $"City {City.Id} has a route to its own market: {City.Market}");
+        // INT-05: dates, countries and the references a city file makes to the shared catalogue.
+        Require(City.StartYear < City.EndYear, $"City {City.Id}: start year {City.StartYear} must be before end year {City.EndYear}");
+        Require(Jurisdictions.Contains(City.Jurisdiction), $"City {City.Id}: unknown jurisdiction {City.Jurisdiction}");
+        Require(Estates.Count == 0 || Estates.ContainsKey(City.Guild), $"City {City.Id}: guild estate {City.Guild} is not among its estates");
+        Require(City.Routes.Select(r => r.Id).Distinct().Count() == City.Routes.Count, $"City {City.Id}: duplicate route id");
+        foreach (var route in City.Routes)
+        {
+            Require(route.ExportGoods.Concat(route.ImportGoods).All(Goods.ContainsKey),
+                $"Route {route.Id}: unknown good {route.ExportGoods.Concat(route.ImportGoods).FirstOrDefault(g => !Goods.ContainsKey(g))}");
+            Require(route.OpensYear <= City.EndYear && (route.ClosedFrom is null) == (route.ClosedThrough is null)
+                && (route.ClosedFrom is null || route.ClosedFrom <= route.ClosedThrough), $"Route {route.Id}: invalid years");
+        }
+        foreach (var ship in City.Ships)
+            Require(ownerIds.Contains(ship.OwnerId) && City.Routes.Any(r => r.Id == ship.RouteId), $"Ship {ship.Id}: unknown owner or route {ship.RouteId}");
         foreach (var route in City.Routes)
             Require(ownerIds.Contains(route.OwnerId) && Millets.ContainsKey(route.Millet) && route.Prices.All(p => Goods.ContainsKey(p.Key) && p.Value > 0) && route.Capacity >= 0, $"Invalid route: {route.Id}");
         foreach (var w in City.Warehouses)

@@ -37,7 +37,14 @@ public partial class WorldSheet : PaintedSheet
         ["china"] = [29.5f, 39f, 36f, 40f, 43f, 40f, 49f, 37.8f, 54f, 37f, 60f, 37.8f, 66.9f, 39.6f, 73f, 39.8f, 79f, 41f, 88f, 42.8f, 95f, 40.2f, 103f, 36.4f, 109f, 34.2f, 112.6f, 28f],
     };
 
-    private static readonly Vector2 Home = Place(27.14f, 38.42f);
+    // The lanes were drawn from Izmir; the star stands on the governed city.
+    private static readonly Vector2 Izmir = Place(27.14f, 38.42f);
+    private Vector2 Home => State.CityId switch
+    {
+        "istanbul_1600" => Place(28.97f, 41.01f), "bursa_1600" => Place(29.06f, 40.18f), "selanik_1600" => Place(22.94f, 40.64f),
+        "venice_1600" => Place(12.33f, 45.44f), "amsterdam_1600" => Place(4.9f, 52.37f),
+        "isfahan_1600" => Place(51.67f, 32.65f), "surat_1600" => Place(72.83f, 21.17f), _ => Izmir,
+    };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];
     private Image realms = null!;
@@ -60,7 +67,7 @@ public partial class WorldSheet : PaintedSheet
         paint.SetShaderParameter("home", names.FindIndex(n => n.Text == "OTTOMAN EMPIRE") + 1f);
         foreach (var (id, lane) in Lanes)
         {
-            var points = new List<Vector2> { Home };
+            var points = new List<Vector2> { Izmir };
             for (var i = 0; i < lane.Length; i += 2) points.Add(Place(lane[i], lane[i + 1]));
             var end = Ports.First(p => p.Id == id);
             points.Add(Place(end.Longitude, end.Latitude));
@@ -112,7 +119,7 @@ public partial class WorldSheet : PaintedSheet
         Sea(g, "NORTH SEA", new(262, 143), 5.5f, .6f, 1);
         g.DrawSetTransform(Vector2.Zero, 0, Vector2.One);
         foreach (var p in Ports) if (Shown(p)) DrawPort(g, p);
-        DrawStar(g, Screen(Home));
+        DrawStar(g, Screen(Home), Lexicon.City(State.CityId).Name);
         DrawTitle(g);
         if (port != null) DrawCard(g, port);
         else if (Realm != "") DrawRealm(g);

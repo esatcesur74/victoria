@@ -42,7 +42,7 @@ public partial class CityView
             {
                 if(parts.Length>1&&!parts[1].Split(',').Contains(id.ToString(),StringComparer.OrdinalIgnoreCase))continue;
                 var watch=System.Diagnostics.Stopwatch.StartNew();
-                ShowRegion(id);
+                await ShowRegion(id);
                 PassSeasons(0,true);
                 long build=watch.ElapsedMilliseconds;
                 await Shot($"{id}-0-default");

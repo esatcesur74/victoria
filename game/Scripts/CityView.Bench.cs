@@ -10,7 +10,7 @@ public partial class CityView
         try
         {
             var id=Enum.Parse<CitySite>(city,true);
-            ShowRegion(id);PassSeasons(0,true);
+            await ShowRegion(id);PassSeasons(0,true);
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
             for(int i=0;i<90;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             var root=id==CitySite.Izmir?world:(Node3D)model!;

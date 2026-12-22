@@ -10,6 +10,9 @@ public sealed class Building
     public int Level { get; set; } = 1;
     public int ConstructionWeeks { get; set; }
     public int TaxExemptUntil { get; set; }
+    public bool JointTextile { get; set; }
+    public bool PrivatePermit { get; set; }
+    public int? AlternativeGrainWeek { get; set; }
     public double Wage { get; set; } = 24;
     public double Occupancy { get; set; }
     public double Profit { get; set; }
@@ -152,6 +155,9 @@ public sealed class Policies
     public double TitheRate { get; set; } = .1;
     public double GuildRate { get; set; } = .02;
     public long CizyePerAdultMale { get; set; } = 12;
+    // ECO-34 hamaliye, akçe per legal unit through the port; old saves keep 0.
+    public const double DefaultPorterage = 1;
+    public double Porterage { get; set; }
     public long AnnualRemittance { get; set; } = 500;
     public Dictionary<string, double> PriceCaps { get; set; } = [];
     public HashSet<string> ExportBans { get; set; } = [];
@@ -173,6 +179,7 @@ public sealed class Features
 
 public sealed class Cargo
 {
+    public string TransitRoute { get; set; } = "";
     public bool Documented { get; set; }
     public string Payee { get; set; } = "";
     public long DiscountAdvance { get; set; }

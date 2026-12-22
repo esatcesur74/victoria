@@ -6,6 +6,172 @@ namespace Sim.Tests;
 
 public class RegionalRunTests
 {
+    [Theory]
+    [InlineData(54, 0, "balanced")]
+    [InlineData(55, 0, "relief")]
+    [InlineData(65, 10, "balanced")]
+    public void EndReliefWhenItFailsTheGrantThresholdOrServicesFallBehind(int support, int debt, string expected)
+    {
+        var s = SimulationTests.City();
+        var city = s.Cities["selanik"];
+        city.Support = support;
+        city.ServiceDebt = debt;
+        s.Week = 1;
+        CommandHandler.Execute(s, new("city_tax", "selanik", Choice: "relief"));
+        var policy = new HeadlessPolicy("regional");
+        s.Week = 13;
+        policy.BeforeWeek(s);
+        Assert.Equal("relief", city.Policy);
+        s.Week = 26;
+        policy.BeforeWeek(s);
+        Assert.Equal(debt > 0 ? "balanced" : "relief", city.Policy);
+        s.Week = 65;
+        policy.BeforeWeek(s);
+        Assert.Equal(expected, city.Policy);
+    }
+
+    [Fact]
+    public void UnavailableScheduleKeepsCashWhenPartialPaymentCannotClearArrears()
+    {
+        var s = SimulationTests.City();
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Week = 26;
+        s.Remittance.EligibleWeek = 52;
+        s.Policies.AnnualRemittance = 1000;
+        s.Treasury = 4000;
+        s.DeferredRemittance = 7000;
+        s.MissedRemittances = 1;
+        var policy = new HeadlessPolicy("regional");
+        policy.BeforeWeek(s);
+        Assert.Equal(4000, s.Treasury);
+        Assert.Equal(7000, s.DeferredRemittance);
+        Assert.Equal(0, s.Council.Contributions.GetValueOrDefault("izmir"));
+        Assert.Empty(s.Network.Orders);
+        s.Week++;
+        s.Treasury += 100;
+        policy.BeforeWeek(s);
+        Assert.Equal(7000, s.DeferredRemittance);
+    }
+
+    [Fact]
+    public void RegionalTitheRespondsToDistressAndReturnsToNormalAfterRecovery()
+    {
+        var s = SimulationTests.City();
+        var policy = new HeadlessPolicy("regional");
+        s.Week = 13;
+        s.PublicPayrollArrears = 3000;
+        s.Treasury = 500;
+        s.Market["bread"].Price = s.Defs.Goods["bread"].BasePrice;
+        policy.BeforeWeek(s);
+        Assert.Equal(.12, s.Policies.TitheRate);
+        s = s.Copy();
+        s.Week = 26;
+        s.PublicPayrollArrears = 0;
+        s.Treasury = 100000;
+        policy.BeforeWeek(s);
+        Assert.Equal(.10, s.Policies.TitheRate);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void RegionalTitheRespectsBreadStressAndExistingConcessions(bool shortage, bool pledged)
+    {
+        var s = SimulationTests.City();
+        s.Week = 13;
+        s.PublicPayrollArrears = 3000;
+        s.Market["bread"].Price = s.Defs.Goods["bread"].BasePrice * (shortage ? 1.5 : 1);
+        if (pledged)
+        {
+            s.Compact.Concession = "tithe";
+            s.Compact.ConcessionUntil = 52;
+        }
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Equal(.10, s.Policies.TitheRate);
+    }
+
+    [Fact]
+    public void CollectedHarvestCannotBeSpentTwiceBeforePayrollSettles()
+    {
+        var s = SimulationTests.City();
+        s.Week = 5;
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Treasury = 6000;
+        s.PublicPayrollArrears = 4000;
+        s.ObligationArrears["rebuilding"] = 501;
+        s.MissedRemittances = 1;
+        s.DeferredRemittance = 5000;
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Equal(6000, s.Treasury);
+        Assert.Equal(5000, s.DeferredRemittance);
+        Assert.Equal(0, s.Remittance.Balance);
+    }
+
+    [Fact]
+    public void QuarterOrdersShareOneCashEnvelopeAndSalesDoNotReserveCash()
+    {
+        var s = SimulationTests.City();
+        s.Week = 13;
+        foreach (var b in s.Buildings) b.Employment.Clear();
+        s.Treasury = 5500 + s.Policies.AnnualRemittance;
+        CommandHandler.Execute(s, new("city_order", "bursa", 1500, "sell"));
+        new HeadlessPolicy("regional").BeforeWeek(s);
+        Assert.Single(s.Network.Orders.Values, order => order.ToIzmir);
+        Assert.Equal(0, RegionalBudget.PurchasingRoom(s));
+    }
+
+    [Fact]
+    public void ThreeYearReviewRecordsAllThreeConcurrentLosses()
+    {
+        var s = SimulationTests.City();
+        s.Week = 3899;
+        s.Reputation = 59;
+        s.Treasury = 2364;
+        s.TaxableRevenueYear = 81130;
+        s.PublicPayrollArrears = 16838;
+        foreach (var estate in s.Estates.Values) estate.Satisfaction = 100;
+        s.Estates["koyluler"].Satisfaction = 0;
+        var audit = new ReputationTrace();
+        audit.Begin(s);
+        Sim.Politics.FiscalObligations.CloseYear(s);
+        new Sim.Politics.GovernanceSystem().Step(s);
+        s.Week++;
+        using var output = new StringWriter();
+        audit.Write(output, s);
+        var row = output.ToString().Trim().Split(',');
+        Assert.Equal(new[] { "3900", "1675", "59", "0", "-15", "-2", "-10", "0", "32" }, row[..9]);
+        Assert.Equal(8113, s.DeferredRemittance);
+        Assert.False(s.Dismissed);
+    }
+
+    [Fact]
+    public void AuditSeparatesCommandsFromQuarterlyPenaltiesWithoutChangingState()
+    {
+        var s = SimulationTests.City();
+        s.Week = 51;
+        s.Reputation = 32;
+        var audit = new ReputationTrace();
+        audit.Begin(s);
+        s.Reputation -= 6;
+        audit.Commands(s);
+        s.Treasury = 0;
+        Sim.Politics.FiscalObligations.CloseYear(s);
+        foreach (var e in s.Estates.Values) e.Satisfaction = 100;
+        s.Estates["koyluler"].Satisfaction = 0;
+        new Sim.Politics.GovernanceSystem().Step(s);
+        s.Week++;
+        var before = s.Random.State;
+        using var output = new StringWriter(new System.Globalization.CultureInfo("tr-TR"));
+        audit.Write(output, s);
+        var row = output.ToString().Trim().Split(',');
+        Assert.Equal(ReputationTrace.Header.Split(',').Length, row.Length);
+        Assert.Equal(new[] { "52", "1601", "32", "-6", "-15", "-2" }, row[..6]);
+        Assert.Equal("9", row[8]);
+        Assert.Equal("koyluler", row[^1]);
+        Assert.Equal(before, s.Random.State);
+        Assert.Equal(9, s.Reputation);
+    }
+
     [Fact]
     public void ReportsKeepOneStableRowPerTownUnderDecimalCommaCultures()
     {

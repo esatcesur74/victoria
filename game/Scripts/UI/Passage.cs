@@ -35,11 +35,23 @@ public partial class Passage : ColorRect
         paint.SetShaderParameter("cloud", value);
     }
 
-    public void Travel(bool outward, Action change, Vector2? towards = null)
+    public void Travel(bool outward, Action change, Vector2? towards = null) =>
+        Travel(outward, () => { change(); return Task.CompletedTask; }, towards);
+
+    /// The far view may take a while to build; the sea colour stays until it is complete.
+    public async void Travel(bool outward, Func<Task> change, Vector2? towards = null)
     {
         if (Travelling) return;
-        if (!Motion.On) { Cloud(0); Visible = false; change(); return; }
-        Travelling = Visible = true;
+        Travelling = true;
+        if (!Motion.On)
+        {
+            Cloud(0);
+            Visible = false;
+            await Finish(change);
+            Travelling = false;
+            return;
+        }
+        Visible = true;
         MouseFilter = MouseFilterEnum.Stop;
         Sound.Play("travel", -4);
         var way = outward ? 1f : -1f;
@@ -52,8 +64,12 @@ public partial class Passage : ColorRect
         tween.TweenMethod(Callable.From<float>(Cloud), from, outward ? Mathf.Max(from, .8f) : from, outward && from < .8f ? .30 : .12).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
         if (Dim != null) tween.Parallel().TweenMethod(Callable.From<float>(v => Dim(v)), 1f, 0f, .22);
         tween.TweenMethod(Callable.From<float>(a => Amount(a, way)), 0f, 1f, .44).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
-        tween.TweenCallback(Callable.From(() => { change(); Cloud(0); Dim?.Invoke(0); }));
+        await ToSignal(tween, Tween.SignalName.Finished);
+        await Finish(change);
+        Cloud(0);
+        Dim?.Invoke(0);
         // The first frame of the other view can be slow; hold the sea colour until it is there.
+        tween = CreateTween();
         tween.TweenInterval(.10);
         tween.TweenMethod(Callable.From<float>(a => Amount(a, -way)), 1f, 0f, .85).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         if (Dim != null) tween.Parallel().TweenMethod(Callable.From<float>(v => Dim(v)), 0f, 1f, .5).SetDelay(.3);
@@ -62,6 +78,12 @@ public partial class Passage : ColorRect
             Travelling = Visible = false;
             MouseFilter = MouseFilterEnum.Ignore;
         }));
+    }
+
+    private static async Task Finish(Func<Task> change)
+    {
+        try { await change(); }
+        catch (Exception error) { GD.PushError(error.ToString()); }
     }
 
     /// Holds one moment of the journey, for pictures.

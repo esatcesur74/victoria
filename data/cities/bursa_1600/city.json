@@ -1,0 +1,317 @@
+{
+  "id": "bursa_1600",
+  "name": "Bursa",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 180000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "muslim",
+      "size": 640,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "ermeni",
+      "size": 380,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "muslim",
+      "size": 152,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "muslim",
+      "size": 144,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "muslim",
+      "size": 14,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "ermeni",
+      "size": 10,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Şehir hazinesi",
+      "type": "state",
+      "millet": "muslim",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "İzmir tüccarları",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Rum tüccarlar",
+      "type": "merchant",
+      "millet": "ermeni",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Şehir vakfı",
+      "type": "vakif",
+      "millet": "muslim",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Venedikli tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Gümrük mültezimi",
+      "type": "tax_farmer",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Ermeni kervan tüccarları",
+      "type": "merchant",
+      "millet": "ermeni",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "silk_workshop_1",
+      "def_id": "silk_workshop",
+      "level": 6,
+      "slot_id": "expansion_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "persia",
+      "name": "İran kervanı",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cloth": 375,
+        "broadcloth": 50,
+        "raw_silk": 24
+      },
+      "export_goods": [
+        "cloth",
+        "broadcloth"
+      ],
+      "import_goods": [
+        "raw_silk"
+      ],
+      "delay_weeks": 4,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "india",
+      "name": "Hindistan",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "broadcloth": 50,
+        "coffee": 27.5,
+        "hint_cloth": 22.400000000000002,
+        "indigo": 17.6,
+        "spices": 24
+      },
+      "export_goods": [
+        "broadcloth",
+        "coffee"
+      ],
+      "import_goods": [
+        "hint_cloth",
+        "indigo",
+        "spices"
+      ],
+      "delay_weeks": 12,
+      "intermediaries": [
+        "alexandria",
+        "cairo"
+      ],
+      "markup": 0.15,
+      "opens_year": 1600
+    },
+    {
+      "id": "china",
+      "name": "Çin",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "porcelain": 48
+      },
+      "export_goods": [],
+      "import_goods": [
+        "porcelain"
+      ],
+      "delay_weeks": 24,
+      "intermediaries": [
+        "persia",
+        "india"
+      ],
+      "markup": 0.25,
+      "opens_year": 1600
+    },
+    {
+      "id": "sub_saharan",
+      "name": "Sahra ötesi Afrika",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cloth": 375,
+        "copperware": 31.25,
+        "glass": 43.75,
+        "gold": 80,
+        "ivory": 44
+      },
+      "export_goods": [
+        "cloth",
+        "copperware",
+        "glass"
+      ],
+      "import_goods": [
+        "gold",
+        "ivory"
+      ],
+      "delay_weeks": 20,
+      "intermediaries": [
+        "alexandria",
+        "cairo"
+      ],
+      "markup": 0.2,
+      "opens_year": 1600
+    }
+  ],
+  "ships": [],
+  "events": [
+    "celali_migration",
+    "plague",
+    "debasement",
+    "murad_ban",
+    "bad_harvest"
+  ],
+  "jurisdiction": "ottoman",
+  "annual_inflation": 0.015
+}

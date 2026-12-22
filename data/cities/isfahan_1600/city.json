@@ -1,0 +1,285 @@
+{
+  "id": "isfahan_1600",
+  "name": "İsfahan",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 280000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "muslim",
+      "size": 1200,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "ermeni",
+      "size": 712,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "muslim",
+      "size": 285,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "muslim",
+      "size": 270,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "muslim",
+      "size": 27,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "ermeni",
+      "size": 18,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Hassa hazinesi",
+      "type": "state",
+      "millet": "muslim",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "İzmir tüccarları",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Rum tüccarlar",
+      "type": "merchant",
+      "millet": "ermeni",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Vakıflar",
+      "type": "vakif",
+      "millet": "muslim",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Venedikli tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Mültezim",
+      "type": "tax_farmer",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Ermeni kervan tüccarları",
+      "type": "merchant",
+      "millet": "ermeni",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "carpet_weaver_1",
+      "def_id": "carpet_weaver",
+      "level": 6,
+      "slot_id": "expansion_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "india",
+      "name": "Hindistan",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "broadcloth": 50,
+        "coffee": 27.5,
+        "carpet": 63,
+        "hint_cloth": 21,
+        "indigo": 16,
+        "spices": 22
+      },
+      "export_goods": [
+        "broadcloth",
+        "carpet"
+      ],
+      "import_goods": [
+        "hint_cloth",
+        "indigo",
+        "spices"
+      ],
+      "delay_weeks": 10,
+      "intermediaries": [
+        "kandahar"
+      ],
+      "markup": 0.05,
+      "opens_year": 1600
+    },
+    {
+      "id": "china",
+      "name": "Çin",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "porcelain": 48
+      },
+      "export_goods": [],
+      "import_goods": [
+        "porcelain"
+      ],
+      "delay_weeks": 20,
+      "intermediaries": [
+        "bukhara"
+      ],
+      "markup": 0.1,
+      "opens_year": 1600
+    },
+    {
+      "id": "izmir",
+      "name": "Tebriz ve İzmir kervanı",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "carpet": 66,
+        "silk_cloth": 58,
+        "broadcloth": 30,
+        "glass": 26,
+        "paper": 11
+      },
+      "export_goods": [
+        "carpet",
+        "silk_cloth"
+      ],
+      "import_goods": [
+        "broadcloth",
+        "glass",
+        "paper"
+      ],
+      "delay_weeks": 6,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    }
+  ],
+  "ships": [],
+  "events": [
+    "plague",
+    "bad_harvest"
+  ],
+  "jurisdiction": "safavid",
+  "annual_inflation": 0.015,
+  "market": "persia",
+  "guild": "esnaf"
+}

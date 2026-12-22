@@ -28,6 +28,8 @@ PowerShell 7 ile kendi dalında çalış. `Coordination.ps1 -Refresh` uzak panoy
 
 ## İnceleme ve entegrasyon
 
+Entegrasyonu Claude yürütüyor. Güncel dal uçları, birleşim sırası ve yeni görev grupları için [ortak devir notuna](handoff/integration.md) bak. Ekonomi ve siyaset kendi dal notlarını günceller. Ortak dosyaların birleştirilmesi ve ortak sürümde doğrulama entegrasyon sorumlusundadır.
+
 1. Karşı dalın farkını örneğin `git diff origin/balance/fixes-v1...origin/feature/politics` ile incele. Bulguları dosya konumlarıyla bildir.
 2. Ortak dosya çakışması olmasa da kayıt biçimi ve ekonomik etkileri birlikte denetle. Özellik dallarını sırayla temiz bir entegrasyon alanında sınayarak ilerle. Yerel görsel değişikliklerin bulunduğu ana klasöre doğrudan birleştirme yapma.
 3. Ortak dal için hedefi açıkça `balance/fixes-v1` seç. GitHub varsayılanı `main` olabilir. Tam testlerden sonra entegrasyon sonucunu ve yeni görevleri panoya işle.

@@ -17,6 +17,7 @@ public sealed class LocalGood
 
 public sealed class CityEconomy
 {
+    public Technique? Innovation { get; set; }
     public int RoadUntil { get; set; }
     public bool RoadComplete { get; set; }
     public bool RoadOpen() => RoadComplete && ServiceDebt == 0;
@@ -61,43 +62,24 @@ public sealed class CityEconomy
 
     public static void EnsureCities(SimState s)
     {
-        if (s.CityId != "izmir_1600" || !s.Features.Trade) return;
-        // Scenario-scale populations and capacities, not historical census figures.
-        if (!s.Cities.ContainsKey("istanbul"))
+        if (!s.Features.Trade || s.CityId != s.Defs.City.Id) return;
+        foreach (var (id, p) in s.Defs.City.RegionalSources)
         {
-            var capital = Create(s, "İstanbul", 6000, 2400, "wheat", "bread");
-            capital.Material = "wheat";
-            capital.Product = "bread";
-            capital.Supply = 304;
-            capital.WorkshopCapacity = 320;
-            capital.NeedPerResident = .05;
-            capital.Goods["wheat"].Stock = 450;
-            s.Cities.Add("istanbul", capital);
-        }
-        if (!s.Cities.ContainsKey("bursa"))
-        {
-            var silk = Create(s, "Bursa", 2400, 1700, "raw_silk", "silk_cloth");
-            silk.Material = "raw_silk";
-            silk.Product = "silk_cloth";
-            silk.Supply = 26;
-            silk.WorkshopCapacity = 28;
-            silk.NeedPerResident = .01;
-            silk.SupplyRoute = "persia";
-            silk.ImportedShare = .4;
-            silk.Goods["raw_silk"].Stock = 60;
-            s.Cities.Add("bursa", silk);
-        }
-        if (!s.Cities.ContainsKey("selanik"))
-        {
-            var cloth = Create(s, "Selanik", 3000, 1500, "wool", "aba");
-            cloth.Material = "wool";
-            cloth.Product = "aba";
-            cloth.Supply = 48;
-            cloth.InputPerUnit = 1.5;
-            cloth.WorkshopCapacity = 40;
-            cloth.NeedPerResident = .01;
-            cloth.WinterPremium = .2;
-            s.Cities.Add("selanik", cloth);
+            if (s.Cities.ContainsKey(id)) continue;
+            var city = Create(s, p.Name, p.Residents, p.Treasury, p.Material, p.Product);
+            city.Material = p.Material;
+            city.Product = p.Product;
+            city.Supply = p.Supply;
+            city.WorkshopCapacity = p.WorkshopCapacity;
+            city.NeedPerResident = p.NeedPerResident;
+            city.InputPerUnit = p.InputPerUnit;
+            city.SupplyRoute = p.SupplyRoute;
+            city.ImportedShare = p.ImportedShare;
+            city.WinterPremium = p.WinterPremium;
+            city.Goods[p.Material].Stock = p.OpeningStock;
+            // INT-18: political estates once per new linked city.
+            if (s.Features.Politics) city.Estates = Politics.LocalEstates.ForCity(id);
+            s.Cities.Add(id, city);
         }
     }
 
@@ -125,8 +107,10 @@ public sealed class CityEconomy
 
     public void Step(SimState s, double extraDemand = 0)
     {
+        Innovation?.Step(s);
         Produce(s.Season, SupplyInterrupted(s) ? 1 - ImportedShare : 1);
         ClearMarket(s, extraDemand);
+        if (s.Features.Politics) Estates?.Step(s, this);
         SettleTaxes();
         if (s.Features.Politics) PayServices(s);
         RecordWeek(s.Week);
@@ -153,6 +137,8 @@ public sealed class CityEconomy
     public long Arrears { get; set; }
     public long LastTax { get; set; }
     public double Support { get; set; } = 60;
+    // Null for older saves and generic towns: they keep the uniform support rule.
+    public Politics.LocalEstates? Estates { get; set; }
 
     public void SetPolicy(SimState s, string policy)
     {
@@ -164,15 +150,19 @@ public sealed class CityEconomy
         s.Notify($"{Name} vergi kararı 13 hafta boyunca değiştirilemez.");
     }
 
+    public double TurnoverTaxRate() => Policy switch { "relief" => .02, "levy" => .08, _ => .05 };
+
     public void SettleTaxes()
     {
-        var rate = Policy switch { "relief" => .02, "levy" => .08, _ => .05 };
+        var rate = TurnoverTaxRate();
         var amount = Turnover * rate + TaxRemainder;
         LastTax = checked((long)amount);
         TaxRemainder = amount - LastTax;
         Treasury = checked(Treasury + LastTax);
         var shortage = Shortfall / Math.Max(1, Goods[Product].Demand);
-        var target = Math.Clamp(75 - rate * 300 - 40 * shortage + (20 - CentralShare) * .8, 0, 100);
+        // Cities with local estates take the political part of the target from them.
+        var political = Estates?.Target() ?? 75 - rate * 300 + (20 - CentralShare) * .8;
+        var target = Math.Clamp(political - 40 * shortage, 0, 100);
         Support += Math.Clamp(target - Support, -1, 1);
     }
 
@@ -184,7 +174,7 @@ public sealed class CityEconomy
     {
         var raw = Goods[Material];
         var finished = Goods[Product];
-        raw.Demand = WorkshopCapacity * InputPerUnit;
+        raw.Demand = WorkshopCapacity * InputRate;
         var seasonalNeed = s.Season switch { "winter" => 1 + WinterPremium, "summer" => 1 - WinterPremium, _ => 1 };
         finished.Demand = Residents * NeedPerResident * seasonalNeed + extraDemand;
         static double Quote(double basis, LocalGood good, double available, double costFactor = 1)
@@ -219,6 +209,18 @@ public sealed class CityEconomy
     public double WorkshopCapacity { get; set; }
     public double InputPerUnit { get; set; } = 1;
 
+    public void TrainEarly(SimState s)
+    {
+        const long tools = 200, tuition = 100;
+        if (s.GameOver || !s.Features.Investment || Innovation is not { Stage: KnowledgeStage.Reported, Trained: false }
+            || Treasury < tools + tuition || ServiceDebt > 0)
+            throw new InvalidOperationException("Erken eğitim koşulları sağlanmadı.");
+        Treasury -= tools + tuition;
+        Innovation.Trained = true;
+    }
+
+    private double InputRate => InputPerUnit * (Innovation?.Productive == true ? .9 : 1);
+
     public void Produce(string season, double availability = 1)
     {
         foreach (var good in Goods.Values)
@@ -235,8 +237,8 @@ public sealed class CityEconomy
         var weeklyNeed = Residents * NeedPerResident;
         if (weeklyNeed > 0 && finished.Stock > weeklyNeed)
             planned = Math.Clamp(weeklyNeed * 1.25 - (finished.Stock - weeklyNeed) * .5, 0, WorkshopCapacity);
-        finished.Output = Math.Min(planned, raw.Stock / InputPerUnit);
-        raw.Used = finished.Output * InputPerUnit;
+        finished.Output = Math.Min(planned, raw.Stock / InputRate);
+        raw.Used = finished.Output * InputRate;
         raw.Stock = Math.Max(0, raw.Stock - raw.Used);
         finished.Stock += finished.Output;
     }

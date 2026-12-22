@@ -28,6 +28,11 @@ public sealed class RuleSystem : ISimSystem
             s.InspectionRestitution += 1000 * Math.Min(3, s.InspectionFindings) + s.LastTaxableRevenue * .025;
             s.InspectionProbationUntil = s.Week + 26;
             s.InspectionRisk*=.25;
+            s.Favors.Expose(s);
+            s.Interests.Review(s);
+            s.Bribes.Expose(s);
+            s.Offices.Inspect(s);
+            s.Tenders.Inspect(s);
             s.Flags.Add("inspection_report");s.Notify("Müfettiş raporu: gevşek uygulamalar itibarınızı düşürdü.");
         }
         if(s.Enforcement.GetValueOrDefault("lonca_izni")=="strict") s.Flags.Add("guild_protection");
@@ -37,6 +42,8 @@ public sealed class RuleSystem : ISimSystem
     public static void CloseProvisioningYear(SimState s)
     {
         if(!s.Defs.Rules.TryGetValue("istanbul_iase",out var rule))return;
+        // INT-17: the capital itself, or a start with no route to it, owes no shipping quota.
+        if(s.Routes.All(r=>r.Id!="istanbul")){s.LastProvisioningRatio=1;s.Provisioning.Clear();return;}
         var compliance=Settings(s,"istanbul_iase").Compliance;
         s.LastProvisioningRatio=rule.AnnualQuota.Count==0?1:rule.AnnualQuota.Min(q=>s.Provisioning.GetValueOrDefault(q.Key)/Math.Max(1e-9,q.Value*compliance));
         var met=rule.AnnualQuota.All(q=>s.Provisioning.GetValueOrDefault(q.Key)+1e-6>=q.Value*compliance);

@@ -17,8 +17,25 @@ public sealed record Migration(int Week, string From, string To, int Count);
 
 public sealed record CityShipment(string City, string Good, int Quantity, long Price, int Arrival, bool ToIzmir);
 
-public sealed class CityNetwork
+public sealed partial class CityNetwork
 {
+    public long WeeklyLimit { get; set; } = long.MaxValue;
+    public int SpendingWeek { get; set; } = -1;
+    public long AutomaticSpent { get; set; }
+
+    public long Remaining(SimState s)
+    {
+        if (s.GameOver || s.PendingEvent != null || s.PublicPayrollArrears > .01 || s.Credit?.Overdue == true)
+            return 0;
+        return Math.Max(0, Math.Max(0, WeeklyLimit) - (SpendingWeek == s.Week ? AutomaticSpent : 0));
+    }
+
+    internal void Charge(SimState s, long amount)
+    {
+        if (SpendingWeek != s.Week) { SpendingWeek = s.Week; AutomaticSpent = 0; }
+        AutomaticSpent = checked(AutomaticSpent + amount);
+    }
+
     public HashSet<string> Replenish { get; set; } = [];
 
     public void SetBuffer(SimState s, PlayerCommand command)
@@ -58,8 +75,30 @@ public sealed class CityNetwork
         Orders.Add(c.Target, new() { ToIzmir = c.Choice == "buy", Limit = (long)c.Value, Until = s.Week + 13 });
     }
 
+    // Opt in by scenario. Trade still needs an explicit sell mandate from the player.
+    public Dictionary<string, IntercityCredit> Loans { get; set; } = [];
+    public HashSet<string> Rivals { get; set; } = [];
+    public int LastReview { get; set; } = -1;
+
+    private void ReviewRivals(SimState s)
+    {
+        if (Rivals.Count == 0 || s.Week % 13 != 0 || LastReview == s.Week || s.GameOver) return;
+        LastReview = s.Week;
+        foreach (var id in Rivals.Order(StringComparer.Ordinal))
+        {
+            if (!s.Cities.TryGetValue(id, out var city)) continue;
+            var plan = LocalPlan.Decide(city);
+            if (s.Features.Politics && city.PolicyUntil <= s.Week && city.Policy != plan.Policy)
+                city.SetPolicy(s, plan.Policy);
+            if (plan.Expand && city.ExpansionBlocker(s) == null) city.Expand(s);
+        }
+    }
+
     public void Supply(SimState s)
     {
+        Maintain(s);
+        if (Rivals.Count > 0) SendPrices(s);
+        ReviewRivals(s);
         if (Orders.Count == 0) return;
         foreach (var (id, order) in Orders.OrderBy(pair => pair.Key, StringComparer.Ordinal).ToArray())
         {
@@ -68,13 +107,16 @@ public sealed class CityNetwork
                 order.LastWeek = s.Week;
                 var buyer = order.ToIzmir ? s.Treasury : s.Cities[id].Treasury;
                 var budget = Math.Min(order.Limit - order.Spent, Math.Max(0, buyer - 500));
-                var offer = Quote(s, id, order.ToIzmir, budget);
+                if (!order.ToIzmir && Rivals.Contains(id))
+                    budget = Math.Min(budget, RivalBudget(id,s.Cities[id],s.Week));
+                var offer = Quote(s, id, order.ToIzmir, Math.Min(budget, Remaining(s)));
                 if (offer != null)
                 {
                     var reference = s.Market[offer.Good].Price * offer.Quantity;
                     if (order.ToIzmir ? offer.Price <= reference : offer.Price >= reference)
                     {
                         Transfer(s, offer);
+                        Charge(s, offer.Price);
                         order.Spent += offer.Price;
                         order.Units += offer.Quantity;
                     }
@@ -102,9 +144,11 @@ public sealed class CityNetwork
         if (!s.Features.Trade || !s.Features.Politics || s.GameOver || s.CityId != "izmir_1600" ||
             !s.Cities.TryGetValue(origin, out var town) || district is not ("port" or "inland"))
             return "Geçersiz göç daveti.";
+        if (OtherResidents(origin,town) < Arrivals)
+            return "Davet için yeterli usta dışı nüfus yok.";
         if (s.Week < InvitationUntil) return $"Yeni davet için {InvitationUntil - s.Week} hafta kaldı.";
         if (town.Residents < 120 || town.Support >= 60) return "Kaynak şehirde destek 60 altında olmalı ve en az 120 kişi yaşamalı.";
-        if (s.Treasury < Passage) return "İzmir hazinesi yetersiz.";
+        if (s.Treasury < Passage) return $"{s.Defs.City.Name} hazinesi yetersiz.";
         var census = Population.Districts.Census(s, district);
         if (census.Capacity - census.Residents < Arrivals) return "Mahallede yeterli yer yok.";
         if ((district == "port" ? s.Relief.PortShortage : s.Relief.InlandShortage) > 0)
@@ -141,6 +185,7 @@ public sealed class CityNetwork
         if (!s.Features.Politics || !s.Features.Trade || s.Cities.Count < 2 ||
             (s.Week + 1) % 13 != 0 || LastMoveWeek == s.Week) return;
         LastMoveWeek = s.Week;
+        if (Trades.Count > 0) MoveMasters(s);
         var ranked = s.Cities.OrderBy(pair => pair.Value.Support)
             .ThenBy(pair => pair.Key, StringComparer.Ordinal).ToArray();
         var origin = ranked.First();
@@ -148,6 +193,9 @@ public sealed class CityNetwork
         var gap = destination.Value.Support - origin.Value.Support;
         if (gap < 10 || origin.Value.Residents < 100 || destination.Value.Shortfall > 0) return;
         var people = Math.Min(25, (int)(origin.Value.Residents * .0002 * gap));
+        people = Math.Min(people,OtherResidents(origin.Key,origin.Value));
+        if (Trades.TryGetValue(destination.Key,out var housing))
+            people = Math.Min(people,housing.Housing - destination.Value.Residents);
         if (people <= 0) return;
         origin.Value.Residents -= people;
         destination.Value.Residents += people;
@@ -176,6 +224,8 @@ public sealed class CityNetwork
         var available = Math.Min(budget, toIzmir ? s.Treasury : city.Treasury);
         if (available < 1 || stock.Price <= 0) return null;
         var capacity = (city.RoadOpen() ? 30 : 20) + (s.Compact.Built.Contains("caravan") ? 5 : 0);
+        if (city.RoadOpen() && Roads.TryGetValue(id,out var road)) capacity = road.Capacity(capacity);
+        if (Port != null) capacity = Math.Min(capacity,Port.Capacity(35));
         var lot = Math.Min(capacity, Math.Floor(available / stock.Price));
         var arrival = s.Week + (id == "bursa" ? 2 : 3) - (city.RoadOpen() ? 1 : 0);
         if (!toIzmir)
@@ -217,12 +267,26 @@ public sealed class CityNetwork
         s.Notify($"{city.Name} · {offer.Quantity} birim {s.Defs.Goods[offer.Good].Name} yola çıktı.");
     }
 
+    public int HandlingWeek { get; set; } = -1;
+    public int HandledUnits { get; set; }
+    public long WaitingFees { get; set; }
+
+    // One akçe per started ten units per complete week. Never exceed cargo value.
+    public static long WaitingCost(CityShipment cargo, int week) =>
+        Math.Min(cargo.Price, Math.Max(0L, (long)week - cargo.Arrival) * ((cargo.Quantity + 9L) / 10));
+
     public void Arrive(SimState s)
     {
         if (Shipments.Count == 0 || Depot(s) is not { } depot) return;
-        foreach (var cargo in Shipments.Where(x => x.Arrival <= s.Week).ToArray())
+        if (HandlingWeek != s.Week) { HandledUnits = 0; HandlingWeek = s.Week; }
+        // One shared transfer point fits even the largest upgraded caravan.
+        // Stable arrival order breaks ties by dispatch order.
+        foreach (var cargo in Shipments.Where(x => x.Arrival <= s.Week).OrderBy(x => x.Arrival).ToArray())
         {
             if (s.Policies.BannedGoods.Contains(cargo.Good)) continue;
+            if (HandledUnits + cargo.Quantity > 35) break;
+            var fee = WaitingCost(cargo, s.Week);
+            if (fee > 0 && (cargo.ToIzmir ? s.Treasury : s.Cities[cargo.City].Treasury) < fee) continue;
             if (cargo.ToIzmir)
             {
                 if (depot.Capacity - depot.Stock.Values.Sum() < cargo.Quantity) continue;
@@ -235,9 +299,14 @@ public sealed class CityNetwork
                 if (stock.Stock + cargo.Quantity > city.WorkshopCapacity * city.InputPerUnit * 8) continue;
                 stock.Stock += cargo.Quantity;
             }
+            HandledUnits += cargo.Quantity;
+            if (cargo.ToIzmir) s.Treasury -= fee;
+            else s.Cities[cargo.City].Treasury -= fee;
+            WaitingFees += fee;
+            if (fee > 0) s.Notify($"Aktarma bekleme bedeli: {fee} akçe.");
             Shipments.Remove(cargo);
             s.TotalTradeVolume += cargo.Quantity;
-            var destination = cargo.ToIzmir ? "İzmir" : s.Cities[cargo.City].Name;
+            var destination = cargo.ToIzmir ? s.Defs.City.Name : s.Cities[cargo.City].Name;
             s.Notify($"{destination} · {cargo.Quantity} birim {s.Defs.Goods[cargo.Good].Name} teslim edildi.");
         }
     }

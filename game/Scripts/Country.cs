@@ -42,7 +42,7 @@ internal sealed class Country
     public float Flow(float x,float z)=>flow[Find(x,z).At]/255f;
 
     // Slope of the finished ground with running water and sediment, one texel per height sample.
-    public ImageTexture Relief(Func<float,float,float> ground)
+    public Image Relief(Func<float,float,float> ground)
     {
         const float cell=Span/Size;
         var level=new float[Size*Size];
@@ -64,8 +64,8 @@ internal sealed class Country
                 pixels[4*at+3]=silt[at];
             }
         });
-        using var image=Image.CreateFromData(Size,Size,false,Image.Format.Rgba8,pixels);
+        var image=Image.CreateFromData(Size,Size,false,Image.Format.Rgba8,pixels);
         image.GenerateMipmaps();
-        return ImageTexture.CreateFromImage(image);
+        return image;
     }
 }

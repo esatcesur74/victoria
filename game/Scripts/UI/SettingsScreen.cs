@@ -20,13 +20,10 @@ public static class Preferences
         ("Graphics", [
             new("display_mode", "Display mode", Kind.Cycle, ["Windowed", "Borderless window", "Fullscreen"], "Windowed", "Borderless window covers the screen without changing its resolution."),
             new("resolution", "Resolution", Kind.Cycle, ["1280 × 768", "1440 × 864", "1600 × 960", "1920 × 1080", "2560 × 1440"], "1440 × 864", "Window size when the game runs in a window."),
-            new("ui_scale", "Interface scale", Kind.Slider, [], "100", "Makes every panel and text larger or smaller.", 75, 150, 5, "%"),
-            new("texture_quality", "Texture quality", Kind.Segment, ["Low", "Medium", "High", "Ultra"], "High", "Sharper buildings, ships and terrain. Ultra needs at least 6 GB of video memory."),
             new("shadows", "Shadows", Kind.Segment, ["Off", "Low", "High"], "High", "Sun shadows of buildings, trees and ships."),
             new("antialiasing", "Anti-aliasing", Kind.Cycle, ["Off", "MSAA 2×", "MSAA 4×", "MSAA 8×"], "MSAA 4×", "Smooths the edges of buildings and masts."),
             new("vsync", "Vertical sync", Kind.Segment, ["On", "Off"], "On", "Waits for the screen before drawing a frame to avoid tearing."),
             new("frame_limit", "Frame limit", Kind.Slider, [], "60", "Upper limit for frames per second.", 30, 240, 10, " fps"),
-            new("day_night", "Day–night cycle", Kind.Segment, ["On", "Off"], "On", "Lamps are lit and the harbour darkens in the evening."),
         ]),
         ("Audio", [
             new("master_volume", "Master volume", Kind.Slider, [], "80", "Overall volume of the game.", 0, 100, 5, "%"),
@@ -37,13 +34,10 @@ public static class Preferences
             new("key_pause", "Pause", Kind.Info, ["Space"], "Space", "Stops or resumes time."),
             new("key_save", "Save the city", Kind.Info, ["F5"], "F5", "Writes the city ledger."),
             new("key_load", "Load the city", Kind.Info, ["F9"], "F9", "Reads the last saved ledger."),
-            new("key_atlas", "World atlas", Kind.Info, ["M"], "M", "Opens the atlas of the known world."),
+            new("key_atlas", "Map", Kind.Info, ["M"], "M", "Opens the map of the sanjaks and the known world."),
+            new("key_night", "Day or night", Kind.Info, ["N"], "N", "Lights the lamps and darkens the harbour, or brings the day back."),
             new("key_regions", "Other harbours", Kind.Info, ["F2 – F6"], "F2 – F6", "Visits Venice, Amsterdam, Isfahan and Surat."),
             new("key_back", "Close a screen", Kind.Info, ["Esc"], "Esc", "Closes the map, a panel or this screen."),
-        ]),
-        ("Interface", [
-            new("ui_scale", "Interface scale", Kind.Slider, [], "100", "Makes every panel and text larger or smaller.", 75, 150, 5, "%"),
-            new("notifications", "City notices", Kind.Segment, ["On", "Off"], "On", "Short notices in the lower right corner when something happens in the city."),
         ]),
         ("Language", [
             new("language", "Language", Kind.Cycle, ["English"], "English", "More languages will follow."),
@@ -65,12 +59,20 @@ public static class Preferences
 
     public static Option Find(string key) => Categories.SelectMany(c => c.Rows).First(r => r.Key == key);
     public static string Get(string key) => (string)File.GetValue("settings", key, Find(key).Default);
-    public static void Set(string key, string value) => File.SetValue("settings", key, value);
+    /// True while a changed value has not reached the window yet.
+    public static bool Changed { get; private set; }
+    public static void Set(string key, string value)
+    {
+        if (Get(key) == value) return;
+        File.SetValue("settings", key, value);
+        Changed = true;
+    }
     public static bool On(string key) => Get(key) is "On" or "Yearly";
     public static void Save() => File.Save(Path);
 
     public static void Apply(Window window)
     {
+        Changed = false;
         if (DisplayServer.GetName() == "headless") return;
         var mode = Get("display_mode");
         window.Mode = mode switch
@@ -85,7 +87,6 @@ public static class Preferences
             if (parts.Length == 2 && int.TryParse(parts[0], out var w) && int.TryParse(parts[1], out var h))
                 window.Size = new(w, h);
         }
-        window.ContentScaleFactor = int.Parse(Get("ui_scale")) / 100f;
         window.Msaa3D = Get("antialiasing") switch
         {
             "Off" => Viewport.Msaa.Disabled, "MSAA 2×" => Viewport.Msaa.Msaa2X,
@@ -176,6 +177,7 @@ public partial class SettingsScreen : Control
     private void Close()
     {
         Preferences.Save();
+        if (Preferences.Changed) Preferences.Apply(GetWindow());
         Back?.Invoke();
     }
 

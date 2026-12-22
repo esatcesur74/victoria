@@ -1,6 +1,24 @@
 {
   "id": "izmir_1600",
   "name": "İzmir",
+  "regional_sources": {
+    "istanbul": {
+      "name": "İstanbul", "residents": 6000, "treasury": 2400,
+      "material": "wheat", "product": "bread", "supply": 304,
+      "workshop_capacity": 320, "need_per_resident": 0.05, "opening_stock": 450
+    },
+    "bursa": {
+      "name": "Bursa", "residents": 2400, "treasury": 1700,
+      "material": "raw_silk", "product": "silk_cloth", "supply": 26,
+      "workshop_capacity": 28, "need_per_resident": 0.01, "opening_stock": 60,
+      "supply_route": "persia", "imported_share": 0.4
+    },
+    "selanik": {
+      "name": "Selanik", "residents": 3000, "treasury": 1500,
+      "material": "wool", "product": "aba", "supply": 48,
+      "workshop_capacity": 40, "need_per_resident": 0.01, "input_per_unit": 1.5, "winter_premium": 0.2
+    }
+  },
   "start_year": 1600,
   "end_year": 1700,
   "treasury": 250000,

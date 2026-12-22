@@ -42,7 +42,7 @@ public sealed class WorksShare
         var tax = id == "grain" ? "tithe" : "customs";
         var capital = CityCompact.Cost(id) / 2;
         if (s.TaxFarms.Any(f => f.Tax == tax) || plan.Reserved(s.Week, tax) ||
-            !s.Owners.Any(o => o.Id == partner && o.Cash >= capital) ||
+            !s.Owners.Any(o => o.Id == partner && TermCredit.Investable(s, o) >= capital) ||
             s.CreditHistory.Standing(partner) < 40) return null;
         var opens = s.Week + CityCompact.Duration(id);
         if (!s.FreePlay && opens + 104 > (s.EndYear - s.StartYear) * 52) return null;
