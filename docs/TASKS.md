@@ -149,7 +149,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-63 | Açık | Hükümdar değişimi | POL-42 ve 49 sonrası merkezde iktidar değişince onaya dönen imtiyazları belirle. Yerel halef ve merkez değişimi ayrı çalışsın. | — | — |
 | POL-64 | Açık | Özerklik ve ayrılma talepleri | POL-58 sonrası yetki ve vergi pazarlığında taviz, ret ve tırmanmayı sına. Ayrılma talebini yönetim ve dönem koşullarıyla sınırla. | — | — |
 | POL-65 | Açık | Ambargo müzakeresi | POL-07 ve 57 sonrası hedefli yasak, istisna ve kaldırma kararlarını uygula. Tarafsız hatlar ve yoldaki yüklerin durumunu doğrula. | — | — |
-| POL-66 | Sürüyor | Yabancı müdahalesi | POL-25 ve 59 sonrası dış destek, yerel aracı ve ifşa sonuçlarını hem gönderen hem alıcı açısından sına. | 7c71536ddbd8 | Yabancı müdahalesi: dış destek, yerel aracı, ifşa. |
+| POL-66 | Dalda | Yabancı müdahalesi | POL-25 ve 59 sonrası dış destek, yerel aracı ve ifşa sonuçlarını hem gönderen hem alıcı açısından sına. | a3d5e4e22369 | Meddling: yabancı güç zümreye aracıyla para (sürgün/pay/bildir) ve rakip limana aracı; iki taraf da test. 858 test. |
 | POL-67 | Açık | Savaş finansmanı siyaseti | POL-50 sonrası zorunlu katkı, borç ve muafiyet seçeneklerinin zümre tepkilerini karşılaştır. Barışta geçici yetkiyi bitir. | — | — |
 | POL-68 | Açık | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | — | — |
 | POL-69 | Açık | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | — | — |
