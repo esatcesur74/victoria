@@ -28,6 +28,26 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 
 Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
 
+## Tüccar evleri
+
+`src/Sim/Integration/MerchantHouses.cs` (`s.Houses`). Yeni İzmir oyununda `construction_start` ardından `houses_start` ile açılır; arayüz bunu kendisi çağırır. Yalnız testlerin kurduğu ECO-46..65 parçalarını oyunda çalıştırır.
+
+| Kendiliğinden | Oyuncunun kararı (`houses <iş> --choice`) |
+|---|---|
+| İş döngüsü, usta göçü ve kumaş kalitesi | `masters <şehir>`: 600 akçe, bir yıl usta çeker |
+| Tarla nöbeti; şimdiki verim nöbetli ekim sayılır | `fields <şehir>:rotation/continuous/fallow` |
+| Yol ve liman aşınması, onarım parası | `upkeep izmir/<şehir>:pay/defer` |
+| Stokçuluk ve vadeli satış | `release <şehir>`: ambarları açtırır, fiyat %15 yüksekse |
+| Yılda bir batı seferi, %15 batma payı | `insurance on/off` |
+| Mevduat, borç, sarraf paniği | `bank`: kalıcı izin |
+| Şirket kârı ve paylaşımı | `company`: kalıcı berat, ticaret +%6 |
+| Ev başına 28 yılda bir miras | `heirs tax/waive`: karar kartı `works-heirs`, cevapsızlık vergisiz sayılır |
+| Kira, lüks alım, liman seçimi, harp senedi, akçe ayarı | `tender open/merchant`: ustalara yarım yıllık malzeme |
+
+Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır. Bu dalda kayıtları gösteren çekmece yok; arayüz işinde yapılıyor. O gelene kadar yalnız miras kartı ekranda görünür.
+
+Bağlanmayanlar: `CreditChain` ve `TransitMarket` hesap yardımcısıdır; yönlendirme zaten `reroute_import` ile oynanır.
+
 ## Ekranlar
 
 - `UI/BuildScreen.cs`: menüde "Build" veya B tuşu. `Main.Build.cs`: yeni oyun akışı, defter satırları, rıhtım kartı. `UI/QuayCard.cs`: üç teklif.
@@ -40,14 +60,15 @@ Tohum 1–4, olay kartında ilk seçenek:
 
 - Boş oyun: 1606–1612 arasında azil. İlk yıl sonu hazine yaklaşık 37.000 akçe (tohum 1).
 - Kıtlık listesini izleyen basit bot, üç finansörle: azil 1645–1687. Yalnız şehir parasıyla: 1636–1651.
+- Tüccar evleri açık ve kapalı, 45 yıl, tohum 1–6, aynı bot: açıkken 4, kapalıyken 2 oyun azille bitti. Hazine ve nüfus aynı aralıkta.
 - Gıda karşılanması ikinci yılda %65'ten yaklaşık %80'e çıkıyor (tohum 1). Hazine 30.000–350.000 akçe arasında kalıyor.
 
 ## Testler
 
-`CityWorksTests` 30 test. Tüm takım 960 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 30, `MerchantHousesTests` 14 test. Tüm takım 1046 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
 - Diğer şehirlerde inşaat döngüsü yok.
-- `integration/claude` ile birleştirme, ardından açılmamış ekonomi parçalarının oyunda çalıştırılması.
+- `houses:*` kayıtlarını ekranda gösteren çekmece.
