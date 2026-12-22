@@ -175,7 +175,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-77 | Dalda | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | fb063945f17e | fb06394 CounterIntel.cs; sızıntı, soruşturma, doğru/yanlış suçlama bedeli; CounterIntelTests 3/3 |
 | POL-78 | Dalda | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | 61bf63b1be0b | 61bf63b Asylum.cs; kabul/iade/ret, sonradan iade talebi, kişiler tek sayılır; AsylumTests 4/4 |
 | POL-79 | Dalda | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | 6aa337550b54 | 6aa3375 Vacuum.cs; geçici yetki, merkez payı emanette, dönüşte tek ödeme; VacuumTests 4/4 |
-| POL-80 | Açık | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | — | — |
+| POL-80 | Dalda | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | b855301cf055 | b855301 Constitution.cs; meclis/berat/temsil yönetim ve döneme göre, geri alma, onay düşmesi; ConstitutionTests 3/3; paket 961/961 |
 
 ## Ortak altyapı ve entegrasyon
 
