@@ -63,7 +63,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-37 | Dalda | Venedik finansı | ECO-27 sonrası deniz ortaklığı ve kredi maliyetlerini kayıp ve başarılı seferde karşılaştır. | ba926bd30efe | 1000 akçede tam kayıp ortaklıkta finansöre, kredide işletmeciye 1060 yük getiriyor. 5 test. |
 | ECO-38 | Dalda | Amsterdam finansı | ECO-27 sonrası kurum açılışı öncesi ve sonrası takas maliyetini ve likiditeyi ölç. | 89e846046969 | 1000 borç ve 800 alacakta nakit gereği 1020 → 205, masraf 20 → 5. Açılış bilgisi çağırandan. |
 | ECO-39 | Dalda | İsfahan üretimi | İpek, kervan ve su maliyetleriyle yerel üretim ve ithalatı normal ve kesintili yılda karşılaştır. | 4b832f974d03 | 10 top maliyeti normal 380, kuraklıkta 460, iki kesintide 520. Karma siparişte miktar sınırı doğrulandı. |
-| ECO-40 | Sürüyor | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | 4b832f974d03 | Surat avansı, mevsim ve sefer iptali sınanıyor. |
+| ECO-40 | Dalda | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | 7ec1084d2ecd | 5 testte avans tek sayıldı. İptalde iade, üretim gideri ve bekleme maliyeti ayrıldı. |
 | ECO-41 | Açık | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | — | — |
 | ECO-42 | Açık | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | — | — |
 | ECO-43 | Açık | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | — | — |
