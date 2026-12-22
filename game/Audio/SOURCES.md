@@ -3,12 +3,16 @@
 Hepsi serbest kaynaklıdır; satışta kullanılabilir, ad verme zorunluluğu yoktur.
 
 ## Müzik
-`music_*.ogg` bu proje için bestelendi ve seslendirildi. Çalgılar [Versilian Community Sample Library](https://github.com/sgossner/VCSL) kayıtlarıdır (CC0): saz yerine Strumstick, kanun yerine çekilen Psaltery, ney yerine Baroque Tenor Recorder, vurmalılar Darbuka ve Frame Drum. Bir ezgiyi bütün çalgılar kendi süslemesiyle birlikte çalar.
+`music_*.ogg` bu proje için bestelendi ve seslendirildi. Çalgılar [Versilian Community Sample Library](https://github.com/sgossner/VCSL) kayıtlarıdır (CC0): saz yerine Strumstick, kanun yerine çekilen Psaltery, ney yerine Baroque Tenor Recorder, vurmalılar Darbuka ve Frame Drum; Venedik ve Amsterdam'da Italian ve Flemish Harpsichord ile Baroque Bass Recorder, Surat'ta sitar yerine Dan Tranh. Bir ezgiyi bütün çalgılar kendi süslemesiyle birlikte çalar.
 
 - `music_title`: nihavend, 10 zamanlı. Giriş ekranı.
 - `music_harbour`: rast, düyek (8 zamanlı). Gündüz.
 - `music_caravan`: hüseyni, aksak (9 zamanlı). Gündüz.
 - `music_night`: hicaz, serbest ölçülü. Gece.
+- `music_venice`: romanesca bası üzerine çeşitlemeler (klavsen, blokflüt).
+- `music_amsterdam`: almande; uzun notalar tekrarda dönemin usulüyle bölünür.
+- `music_isfahan`: şur dizisinde serbest giriş ve altı zamanlı reng.
+- `music_surat`: yaman dizisi, dem sesi, serbest giriş ve on altı zamanlı bölüm.
 
 Makam aralıkları oyun için yaklaşık alındı; ezgiler tarihsel eserlerin kopyası değildir.
 

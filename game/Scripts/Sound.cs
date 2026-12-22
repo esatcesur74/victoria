@@ -6,7 +6,7 @@ namespace Victoria;
 public partial class Sound : Node
 {
     /// What the player is looking at; it decides which places are heard.
-    public record struct Scene(bool Front, bool Map, bool Night, float Closeness, float Coast, float Town);
+    public record struct Scene(bool Front, bool Map, bool Night, float Closeness, float Coast, float Town, string Region = "");
 
     private static Sound? current;
     private static readonly string[] Places = ["sea", "harbour", "wind", "birds", "town", "night"];
@@ -152,12 +152,12 @@ public partial class Sound : Node
 
     private void Music(Scene s, double delta)
     {
-        var next = s.Front ? "title" : s.Night ? "night" : "day";
+        var next = s.Front ? "title" : s.Region != "" ? s.Region : s.Night ? "night" : "day";
         var player = decks[deck];
         if (next != mood)
         {
             // Opening the settings during a game must not cut the piece that is playing.
-            var hold = next == "title" && mood is ("day" or "night") && player.Playing;
+            var hold = next == "title" && mood is not ("" or "title") && player.Playing;
             if (!hold)
             {
                 mood = next;
@@ -169,13 +169,13 @@ public partial class Sound : Node
         if (!player.Playing && untilMusic > 1000) untilMusic = mood == "title" ? 6 : chance.RandfRange(25, 60);
         untilMusic -= delta;
         if (untilMusic > 0) return;
-        var pieces = mood switch { "title" => new[] { "music_title" }, "night" => ["music_night"], _ => ["music_harbour", "music_caravan"] };
+        var pieces = mood switch { "title" => new[] { "music_title" }, "night" => ["music_night"], "venice" or "amsterdam" or "isfahan" or "surat" => ["music_" + mood], _ => ["music_harbour", "music_caravan"] };
         var piece = pieces.FirstOrDefault(p => p != lastPiece) ?? pieces[0];
         lastPiece = piece;
         deck = 1 - deck;
         player = decks[deck];
         player.Stream = Stream(piece);
-        player.VolumeDb = mood == "title" ? -3 : -7;
+        player.VolumeDb = mood == "title" ? -3 : s.Night ? -9 : -7;
         player.Play();
         untilMusic = double.MaxValue;
     }
