@@ -1,4 +1,5 @@
 using Godot;
+using Sim.Data;
 using Sim.Save;
 using Sim.Core;
 using Victoria.UI;
@@ -22,6 +23,43 @@ public partial class Main
         Governor.Load();
         OpenFront();
         ShowTitle();
+        Rehearse(state.Defs);
+    }
+
+    /// The first weeks of a run compile the simulation as they go, which shows as a hitch.
+    /// A throwaway city plays them on another thread while the title is up; the real city is untouched.
+    private static void Rehearse(Definitions defs) => System.Threading.Tasks.Task.Run(() =>
+    {
+        try
+        {
+            var trial = SimState.Create(defs);
+            var weeks = new TickRunner();
+            for (var i = 0; i < 53; i++)
+            {
+                trial.Paused = trial.GameOver = trial.Dismissed = false;
+                trial.PendingEvent = null;
+                weeks.Advance(trial);
+            }
+            trial.Copy();
+        }
+        catch (Exception e) { GD.PushWarning($"Rehearsal stopped: {e.Message}"); }
+    });
+
+    private int? fullRate;
+
+    /// A game left in the background draws at most 30 frames a second and leaves the card to others.
+    public override void _Notification(int what)
+    {
+        if (what == NotificationApplicationFocusOut && fullRate == null && !Touring && !AutomatedRun)
+        {
+            fullRate = Engine.MaxFps;
+            Engine.MaxFps = Engine.MaxFps == 0 ? 30 : Math.Min(Engine.MaxFps, 30);
+        }
+        else if (what == NotificationApplicationFocusIn && fullRate is int rate)
+        {
+            Engine.MaxFps = rate;
+            fullRate = null;
+        }
     }
 
     private void OpenFront()
