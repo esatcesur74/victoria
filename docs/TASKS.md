@@ -18,6 +18,8 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 
 **Güncel devir** · Entegrasyonu Claude yürütüyor. [Birleştirme sırası ve kanıtlar](handoff/integration.md) ortak devir notunda. ECO-01–43 ile POL-01–58 kendi dallarında. Yeni dönem ECO-44–55, POL-59–70 ve INT-32–37. İlk birleşimin kapsamı ayrı tutulur. Yeni ortak mekanikler kendi önkoşulları doğrulandıkça ele alınır. Tarihsel kurumlar şehir, dönem ve yerel yetkiye göre açılır.
 
+**Üçüncü dönem** · Ekonomi ECO-56–65, siyaset POL-71–80. Claude önce ECO-44–55 ve POL-59–70 birleşimini doğrular, ardından INT-32–37 ve kuşaklar arası hareketlilik INT-38 görevlerini önkoşullarına göre bağlar. Yeni kurumları yerel yetki ve döneme göre aç. 10–35 saat hedefini yeniden ölç.
+
 **Görsel durum** · bb6d919 ve ff052ca ile dokular, arazi, tekneler ve su güncellendi. Dört dış şehir önizleme aşamasında. Mevcut görünümü koru. Grafik ve harita tasarımı bu iş listesinin dışında kalır.
 
 ## Ekonomi, üretim ve finans
@@ -71,7 +73,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-45 | Dalda | Kamu borcunu yenileme | ECO-26 ve 35 sonrası dönem ve yetkiye göre vadeli kamu borcu aç. Eski borç, yeni anapara, faiz ve çevrilemeyen bakiyeyi iki vadede doğrula. | dcd0976c5ba3 | İki vadede faiz, yeni anapara ve gecikmiş bakiye korundu. Açılış yılı ve yetki senaryodan gelir. |
 | ECO-46 | Dalda | Deniz sigortası | ECO-37 seferine prim, muafiyet ve teminat sınırı ekle. Başarı, kısmi kayıp ve batışta mükerrer tazminatı engelle. | 234ca5910ea9 | Venedik ortaklık ve kredi seferleri, muafiyet, tavan, kayıt sonrası mükerrer başvuru sınandı. |
 | ECO-47 | Dalda | Stokçuluk ve fiyat balonu | ECO-42 sonrası spekülatif stokla gerçek arz kaybını ayır. Alım, panik satışı ve normalleşmede mal ve nakit toplamını izle. | 0935ecf7e50e | Bursa stok ve nakit uzlaştı. Toplam envanterde özel stok bir kez sayılıyor. |
-| ECO-48 | Dalda | Tüccar hanesi mirası | ECO-20 ve 24 sonrası ölümde ortaklık, borç ve varlıkları paylaştır. Kayıt dönüşünde ikinci miras oluşmasın. | 021945334997 | İki nesilde işletme hesabı korunur. Hak, ortaklık payı ve banka borcu tek kez devredildi. Ölüm bildirimi POL-59 bağlantısını bekler. |
+| ECO-48 | Dalda | Tüccar hanesi mirası | ECO-20 ve 24 sonrası ölümde ortaklık, borç ve varlıkları paylaştır. Kayıt dönüşünde ikinci miras oluşmasın. | 64ed4bb3d08d | Özel banka özkaynağı, mevduat, şirket payları, vadeli emanet, kira alacağı ve borcu mirasta bir kez sayılır. INT-38 için hazır. |
 | ECO-49 | Dalda | Finans krizinin yayılması | ECO-41 ve 44 sonrası üç merkezli kredi zincirinde temerrüt kaybını ve kurtarmayı ölç. Bağlantısız merkez etkilenmesin. | e140d97fe299 | Akçe üzerinden stres senaryosu. 80 destek iki kademede 80 açığı kapattı. Ana kayıt değişmedi. |
 | ECO-50 | Dalda | Kaçakçılık ağları | Mevcut kaçak ticaret kararlarını aracı, rota ve yakalanma maliyetiyle genişlet. El konulan malı yasal satıştan düş. | 420fb7d7ae6f | İsteğe bağlı rota. Tam yakalama ve geçişte aracı, ceza ve belgeli sevkiyat kontrol edildi. |
 | ECO-51 | Dalda | Kartel ve yeni rakip | ECO-21 sonrası ortak fiyat, üye kaçışı ve piyasaya giriş senaryolarında fiyat, marj ve pazar payını karşılaştır. | 4edceb9ae429 | 100 birim piyasada toplam marj kartelde 600, ayrılmada 420, rakip girişinde 200. |
@@ -79,6 +81,16 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-53 | Dalda | Altyapı bakımı | ECO-16 ve 26 sonrası yol ve liman aşınmasını bakım giderine bağla. Erteleme, kapasite kaybı ve onarımda çift masrafı engelle. | 689b451fdd87 | İsteğe bağlı yol ve liman aşınması. Ertelemede kapasite 30→22, onarım ve çift ödeme kontrolü geçti. |
 | ECO-54 | Dalda | Usta göçü | ECO-13 ve 14 sonrası eğitimli işçinin ücret ve konuta göre yer değiştirmesini ölç. İki şehirde kişi ve beceri toplamını koru. | 4624e82be8d2 | Göç daveti usta sayısını koruyor. Release 490/490. Ortak dal 6ecc1f5 geçici kopyasında 38/38. ECO-44–55 entegrasyonu Claude sorumluluğunda. |
 | ECO-55 | Dalda | Ticaret merkezi rekabeti | ECO-30 ve 53 sonrası tüccarların süre, ücret ve güvenilirliğe göre liman seçimini sına. Tek sevkiyat iki limana gelir yazmasın. | bd5bbecb578a | Liman geliri tekilleşti. Release 489/489, ortak kopyada 37/37. docs/economy/IKINCI_DONEM.md bağlantı notları. |
+| ECO-56 | Dalda | Arazi ve kira | Konut baskısı ve liman erişimini arsa değerine bağla. Kiracı bütçesini ve kira tahsilatını haftalık doğrula. | 0f7a81dbf789 | Kira haftalık ağ adımında tahsil edilir. Ödenmeyen bakiye devreder, kefalet korunur. |
+| ECO-57 | Dalda | Özel banka rekabeti | Yerel finans yetkisi ve sermaye ile banka kur. Rakip faiz ve rezerv riskinin mevduat tercihine etkisini sına. | 3fe9ddb5acb6 | Yıllık oran haftalık paylara ayrılır. Getiri banka özkaynağı ve likidite ile sınırlı. Çekim kuyruğunda durur. |
+| ECO-58 | Dalda | Emtia ve vadeli satış | Pazar erişimi ve teminatla vadeli mal satışı yap. Teslim ve temerrütte çift tahsilatı önle. | 6aab84beba47 | Vadede özel stok teslim edilir. Teslim edilemezse alıcı bedel ve teminat alır. |
+| ECO-59 | Dalda | Ticaret şirketleri ve paylar | Ortak sermaye ile şirket kur. Pay devri ve kâr dağıtımında toplam pay ve parayı koru. | d94b6616d2b2 | Ortaklık payları satışta el değiştirir, dağıtım sermayeyi korur. Kesirler şirkette kalır. |
+| ECO-60 | Dalda | Sikke kırpılması ve maden kıtlığı | Ayar kaybı ile gümüş arzını ithalat maliyetine yansıt. Normalleşmeyi ve sınırları sına. | 4aea0fd729c3 | İthalat fiyatı en çok iki katına çıkar. Spot kayıt ve eski sevkiyat değişmez. |
+| ECO-61 | Dalda | Bölgesel uzmanlık ve kalite | Yerel hammadde ve ustalarla ürün kalitesi geliştir. Uzmanlık kazancı ve kaybını ölç. | fd78e2fb7b82 | Yerel girdi ve yeterli usta haftalık kaliteyi yükseltir. İhracat primi en çok yüzde 20. |
+| ECO-62 | Dalda | Lüks tüketim ve sınıflar | Temel ihtiyaçları koruyarak sınıfa göre lüks tüketimi hesapla. Stok ve bütçe sınırlarını doğrula. | b9dac6fc6a38 | Aynı haftada önce vadeli satış ve kira, ardından lüks tüketim. Kayıt dönüşünde bakiye doğrulandı. |
+| ECO-63 | Dalda | Ambargoda alternatif güzergâh | Kapalı bağlantıyı atlayan açık aktarmaları maliyet ve kapasiteyle karşılaştır. Yol yoksa sevkiyatı durdur. | 9a46f4fc4d48 | Mevcut aktarma komutu kullanılır. Kapasite, bütçe, yasaklar ve haftalık gecikme maliyeti korunur. |
+| ECO-64 | Dalda | Toprak yorgunluğu | Tek ürün, dönüşümlü ekim ve nadasın verim etkilerini dönemler boyunca karşılaştır. | ef0d8dac94aa | 13 haftalık plan yerel arzı etkiler. Nadas ithalatı kesmez. Yalnız tarımsal şehirlerde etkinleştir. |
+| ECO-65 | Sürüyor | Büyüme ve durgunluk | Üretim ve talep geçmişiyle konjonktür ölç. Daralma, toparlanma ve kayıt devamlılığını çok şehirde sına. | cd88d607b2da | Release sonuçları ve ekonomi bağlantı notları son kez doğrulanıyor. |
 
 ## Siyaset, yönetim ve diplomasi
 
@@ -154,6 +166,16 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-68 | Bitti | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | cf00b80a3acd | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 | POL-69 | Bitti | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | ff94d0ebdba4 | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
 | POL-70 | Bitti | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | 2d03470f8041 | balance/fixes-v1 e41df8d ile birleşti; 902/902 test, oyun derlemesi geçti. |
+| POL-71 | Açık | Hanedan ittifakları | POL-59 yerel aile bağlarından ayrı olarak dış evlilik anlaşması, veraset ve ittifakın sona ermesini yetkiye bağla. | — | — |
+| POL-72 | Açık | Gizli cemiyetler | Yerel baskı, örgütlenme ve ifşa riskini ilişkilendir. Uzlaşma sonrası dağılmayı sına. | — | — |
+| POL-73 | Açık | Hukuk reformu ve mahkemeler | Yetkili mahkeme, reform ve temyiz sonucu mülkiyet kararını tek kez uygula. | — | — |
+| POL-74 | Açık | Dinî mülkler ve eğitim | Vakıf veya yerel eşdeğerinin mülk gelirinden eğitim erişimi sağla. Geliri iki kez sayma. | — | — |
+| POL-75 | Açık | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | — | — |
+| POL-76 | Açık | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | — | — |
+| POL-77 | Açık | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | — | — |
+| POL-78 | Açık | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | — | — |
+| POL-79 | Açık | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | — | — |
+| POL-80 | Açık | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | — | — |
 
 ## Ortak altyapı ve entegrasyon
 
@@ -190,12 +212,13 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-29 | Bitti | İsfahan verisi | INT-26, ECO-39 ve POL-54 ile isfahan_1600 başlangıcını kur. Deniz limanı gerektirmeden kervanı doğrula. | a7702b3c2c8c | İsfahan kara kervanları eklendi; ipek işi ECO-39 IsfahanSilk ile, deniz limanı olmadan. |
 | INT-30 | Bitti | Surat verisi | INT-26, ECO-40 ve POL-55 ile surat_1600 başlangıcını kur. İlk karar ve avansı doğrula. | 54dcad51f418 | Surat dokuma avansı venture komutu, ECO-40 SuratContract ile kapanır. |
 | INT-31 | Bitti | Oturum ve şehir görünümü | INT-23 ve INT-27–30 sonrası seçilen şehir ile görünümü eşleştir. Önizleme ve geri dönüşte etkin kampanyanın değişmediğini sına. | 12b3ca7b0099 | Kayıt şehri yüklemeden okunur; HUD amblemi ve zümre satırı şehre göre. |
-| INT-32 | Açık | Servetten siyasi nüfuza | ECO-48 ve POL-59 sonrası hane kimliğiyle alacak ve temsil gücünü bağla. İki nesil boyunca borç kapanınca geçici nüfuz düşsün. | — | — |
-| INT-33 | Açık | Panik ve söylenti | ECO-44 ve POL-68 sonrası tek haberin çekim talebine etkisini ve resmî açıklamayı ölç. Kayıt yükleyince panik yeniden başlamasın. | — | — |
-| INT-34 | Açık | Savaş borcu ve taviz | ECO-45 ve POL-67 sonrası merkez talebini tek borç kimliğiyle işle. Yenileme, barış ve temerrütte çift tahsilat veya ceza oluşmasın. | — | — |
-| INT-35 | Açık | Ambargo ve kaçak ağlar | ECO-50 ve POL-65 sonrası aynı yükün yasal, kaçak veya el konulmuş durumunu tekilleştir. Ambargo kalkınca rota ve vergi toparlanmasını sına. | — | — |
-| INT-36 | Açık | Kartel ve kamu görevi | ECO-51 ve POL-70 sonrası kamu ihalesini yönetici bağlantılarıyla eşleştir. Çekilme, kayırma ve teftişte özel ve kamu defterlerini uzlaştır. | — | — |
-| INT-37 | Açık | Liman gücü ve özerklik | ECO-55 ve POL-64 sonrası değişen ticaret payını merkeze pazarlık gücü olarak aktar. İki limanda yükseliş ve düşüşün tersinirliğini ölç. | — | — |
+| INT-32 | Dalda | Servetten siyasi nüfuza | ECO-48 ve POL-59 sonrası hane kimliğiyle alacak ve temsil gücünü bağla. İki nesil boyunca borç kapanınca geçici nüfuz düşsün. | 4db9c9e1d889 | integration/claude 6f95ab6; SecondTermIntegrationTests 8/8, paket 927/927; docs/handoff/integration.md |
+| INT-33 | Dalda | Panik ve söylenti | ECO-44 ve POL-68 sonrası tek haberin çekim talebine etkisini ve resmî açıklamayı ölç. Kayıt yükleyince panik yeniden başlamasın. | c4d8badc2dfd | integration/claude 6f95ab6; SecondTermIntegrationTests 8/8, paket 927/927; docs/handoff/integration.md |
+| INT-34 | Dalda | Savaş borcu ve taviz | ECO-45 ve POL-67 sonrası merkez talebini tek borç kimliğiyle işle. Yenileme, barış ve temerrütte çift tahsilat veya ceza oluşmasın. | 03ff50283dd3 | integration/claude 6f95ab6; SecondTermIntegrationTests 8/8, paket 927/927; docs/handoff/integration.md |
+| INT-35 | Dalda | Ambargo ve kaçak ağlar | ECO-50 ve POL-65 sonrası aynı yükün yasal, kaçak veya el konulmuş durumunu tekilleştir. Ambargo kalkınca rota ve vergi toparlanmasını sına. | 65297a6b6a46 | integration/claude 6f95ab6; SecondTermIntegrationTests 8/8, paket 927/927; docs/handoff/integration.md |
+| INT-36 | Dalda | Kartel ve kamu görevi | ECO-51 ve POL-70 sonrası kamu ihalesini yönetici bağlantılarıyla eşleştir. Çekilme, kayırma ve teftişte özel ve kamu defterlerini uzlaştır. | 70e580f26410 | integration/claude 6f95ab6; SecondTermIntegrationTests 8/8, paket 927/927; docs/handoff/integration.md |
+| INT-37 | Dalda | Liman gücü ve özerklik | ECO-55 ve POL-64 sonrası değişen ticaret payını merkeze pazarlık gücü olarak aktar. İki limanda yükseliş ve düşüşün tersinirliğini ölç. | 4e911ce6ac29 | integration/claude 6f95ab6; SecondTermIntegrationTests 8/8, paket 927/927; docs/handoff/integration.md |
+| INT-38 | Açık | Kuşaklar arası sosyal hareketlilik | ECO-48, 56, 57, 59, 61 ve POL-46, 70, 74 sonrası köylü, zanaatkâr, tüccar, banker ve siyasi seçkinler arasında eğitim, servet, borç ve yetkiyle yükseliş ve düşüşü modelle. Kuşak devrinde nüfus, varlık, borç ve kayıt tekrarını doğrula. | — | — |
 
 ## Oynanış ölçümü ve yayın
 
