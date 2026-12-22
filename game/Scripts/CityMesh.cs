@@ -153,6 +153,41 @@ internal sealed class CityMesh
         indices.Add(start);indices.Add(start+3);indices.Add(start+2);
     }
 
+    // Regular grid with shared corners. Cells bordering a skipped one drop a short skirt.
+    public void Sheet(float[] level,int n,float step,float reach,Func<float,float,bool> skip)
+    {
+        int row=n+1;
+        var used=new int[row*row];
+        Array.Fill(used,-1);
+        int Corner(int i,int j)
+        {
+            int at=j*row+i;
+            if(used[at]>=0)return used[at];
+            float dx=level[j*row+Math.Max(0,i-1)]-level[j*row+Math.Min(n,i+1)],dz=level[Math.Max(0,j-1)*row+i]-level[Math.Min(n,j+1)*row+i];
+            var p=new Vector3(i*step-reach,level[at],j*step-reach);
+            Vertex(p,new Vector3(dx,2*step,dz).Normalized(),new(p.X,p.Z),Colors.White,Grass);
+            return used[at]=positions.Count-1;
+        }
+        bool Gone(int i,int j)=>i>=0&&j>=0&&i<n&&j<n&&skip(i*step-reach,j*step-reach);
+        void Skirt(int a,int b)
+        {
+            int c=positions.Count;
+            foreach(int k in new[]{a,b}){positions.Add(positions[k]+Vector3.Down*step);normals.Add(normals[k]);colors.Add(Colors.White);uv.Add(uv[k]);layers.Add(layers[k]);}
+            indices.Add(a);indices.Add(b);indices.Add(c+1);indices.Add(a);indices.Add(c+1);indices.Add(c);
+        }
+        for(int j=0;j<n;j++)for(int i=0;i<n;i++)
+        {
+            if(Gone(i,j))continue;
+            int a=Corner(i,j+1),b=Corner(i+1,j+1),c=Corner(i+1,j),d=Corner(i,j);
+            indices.Add(a);indices.Add(c);indices.Add(b);
+            indices.Add(a);indices.Add(d);indices.Add(c);
+            if(Gone(i-1,j))Skirt(d,a);
+            if(Gone(i+1,j))Skirt(b,c);
+            if(Gone(i,j-1))Skirt(c,d);
+            if(Gone(i,j+1))Skirt(a,b);
+        }
+    }
+
     public void Box(float x,float y,float z,float width,float height,float depth,Color tint,int layer=0)
     {
         var a=new Vector3(x-width/2,y,z+depth/2);

@@ -40,17 +40,20 @@ internal sealed partial class Port
             case CitySite.Venice:
             {
                 float wobble=.7f*Sin(.37f*x)+.5f*Cos(.53f*z)+.3f*Sin(.9f*x+z);
-                float body=(1-new Vector2(x/48,(z+6)/27).Length())*25+wobble;
+                bool town=Abs(x)<62&&z>-46&&z<48;
+                float body=town?(1-new Vector2(x/48,(z+6)/27).Length())*25+wobble:-12;
                 float ring=1e9f;
                 float[] rii=[Abs(x+33-.22f*z)-.72f,Abs(x+21+.16f*z+1.2f*Sin(z*.17f))-.72f,Abs(x+6.5f-.1f*z-1.4f*Sin(z*.14f))-.66f,
                     Abs(x-11+.12f*z)+(z>1?30:0)-.66f,Abs(x-24-.15f*z-1.1f*Sin(z*.2f))-.72f,Abs(x-35+.1f*z)-.7f,
                     Abs(z+22-.08f*x-1.2f*Sin(x*.13f))-.66f,Abs(z+4-.10f*x-Sin(x*.16f))+(x is >-14 and <21?30:0)-.66f,Abs(z-12-.9f*Sin(x*.15f))+(x is >-13 and <21.6f?30:0)-.66f];
                 foreach(float r in rii)ring=Min(ring,r);
-                body=Min(body,Min(ring,Distance(p,channel)-2.7f));
+                if(town)body=Min(body,Min(ring,Distance(p,channel)-2.7f));
                 float giudecca=(1-new Vector2((x+12)/27,(z-37)/4.4f).Length())*4.4f+.4f*wobble;
                 float giorgio=(1-new Vector2((x-27)/6.2f,(z-33)/4.6f).Length())*4.6f;
                 float lido=(1-new Vector2((x-86)/20,(z+44)/9).Length())*8+wobble,north=(1-new Vector2((x+18)/12,(z+52)/5).Length())*5+wobble;
-                return Max(body,Max(Max(giudecca,giorgio),Max(lido,north)));
+                // Salt marsh in the northern lagoon and the mainland under the Alps.
+                float mainland=-z-178+9*Sin(x*.031f+1)+4*Sin(x*.083f)+1.5f*Sin(x*.21f);
+                return Max(Max(body,Marsh(x,z)),Max(Max(Max(giudecca,giorgio),Max(lido,north)),mainland));
             }
             case CitySite.Amsterdam:
             {
@@ -70,6 +73,18 @@ internal sealed partial class Port
                 return Abs(z-Tapti(x))-7.4f+.43f*Sin(.68f*x)+.19f*Sin(1.48f*x);
         }
     }
+    // Low islands cut by winding creeks.
+    private static float Marsh(float x,float z)
+    {
+        float best=-20;
+        foreach(var (cx,cz,rx,rz) in new[]{(-74f,-52f,22f,9f),(-52f,-84f,26f,10f),(18f,-78f,24f,8f),(56f,-96f,28f,10f),(-104f,-104f,24f,12f),(4f,-122f,30f,9f),(106f,-74f,15f,8f),(-88f,8f,13f,15f),(92f,14f,13f,17f)})
+            best=Max(best,(1-new Vector2((x-cx)/rx,(z-cz)/rz).Length())*Min(rx,rz));
+        if(best<-6)return best;
+        float edge=1.9f*Sin(.31f*x+1.7f*Sin(.23f*z))+1.3f*Cos(.47f*z-.19f*x)+.5f*Sin(1.1f*x+.7f*z);
+        float creek=Abs(Sin(.16f*x+1.4f*Sin(.13f*z+.09f*x))*3.4f+1.1f*Sin(.37f*z))-.42f;
+        return Min(best+edge,creek*1.6f);
+    }
+    private Country Terrain=>Country.Of(site);
     private void Survey()
     {
         var map=new float[ShoreSize*ShoreSize];
@@ -113,20 +128,29 @@ internal sealed partial class Port
     private float RegionalHeight(float x,float z)
     {
         float inland=Inland(x,z);
-        if(site==CitySite.Venice)return inland<.12f?-1.2f:Min(QuayTop+.10f*Mathf.SmoothStep(1,4,inland),Abs(x)>58||z<-45||z>30&&x<20?.12f+inland*.5f:9);
+        if(site==CitySite.Venice)
+        {
+            if(z<-150)return inland<0?Max(-1.2f,inland*.4f):Min(.1f+inland*.3f,.5f+Terrain.Height(x,z));
+            bool open=Abs(x)>50||z<-45;
+            if(!open)return inland<.12f?-1.2f:Min(QuayTop+.10f*Mathf.SmoothStep(1,4,inland),z>30&&x<20?.12f+inland*.5f:9);
+            // Marsh stays a hand above the tide, the wooded islands rise in low mounds.
+            float mound=x>62&&z<-32&&z>-56||Abs(x+18)<14&&Abs(z+52)<7?2.3f:.34f;
+            return inland<-.3f?-1.2f:Min(-.12f+.42f*(inland+.3f),mound*Mathf.SmoothStep(-1,7,inland)*(.75f+.3f*Sin(.4f*x)*Cos(.33f*z)));
+        }
         if(site==CitySite.Amsterdam)
         {
             float far=new Vector2(x,z-15).Length();
-            return far>40&&inland>-.3f?Mathf.Lerp(-.25f,.34f,Mathf.SmoothStep(-.2f,.5f,inland))+.05f*Sin(x*.3f)*Cos(z*.21f):inland<.12f?-1.2f:QuayTop;
+            float open=Terrain.Height(x,z)*Mathf.SmoothStep(44,74,far);
+            return far>40&&inland>-.3f?Min(open,Max(0,inland*.35f))+Mathf.Lerp(-.25f,.34f,Mathf.SmoothStep(-.2f,.5f,inland))+.05f*Sin(x*.3f)*Cos(z*.21f):inland<.12f?-1.2f:QuayTop;
         }
         float edge=new Vector2(x*.92f,z+4).Length();
         float folds=Sin(x*.31f+z*.19f)+.57f*Cos(z*.39f-x*.11f)+.19f*Sin(x*1.14f+.31f*z);
-        float hills=Mathf.SmoothStep(46,104,edge);
-        float ridge=1+.51f*Sin(.086f*x+.05f*z)+.32f*Cos(.13f*z+1)+.22f*folds;
-        float y=1.05f+.10f*folds*Mathf.SmoothStep(14,35,edge)+.12f*Sin(.13f*x)*Cos(.16f*z)+hills*(site==CitySite.Isfahan?15:3)*Max(.12f,ridge);
-        if(site==CitySite.Isfahan&&edge>50)y+=hills*2.4f*Abs(Sin(x*.21f+.7f*Sin(z*.17f)))*Abs(Cos(z*.19f+x*.06f));
+        // Knolls begin among the outer fields and grow into the eroded country.
+        float wild=Mathf.SmoothStep(site==CitySite.Isfahan?44:34,site==CitySite.Isfahan?82:72,edge);
+        float y=1.05f+.10f*folds*Mathf.SmoothStep(14,35,edge)+.12f*Sin(.13f*x)*Cos(.16f*z)+wild*Terrain.Height(x,z);
         return Max(-3,Min(y,inland*.55f));
     }
+    public float GroundAt(float x,float z)=>Surface(x,z).Y;
     private Vector3 Surface(float x,float z)=>site==CitySite.Izmir?Ground(x,z):new(x,RegionalHeight(x,z),z);
 
     private void Landscape(ShaderMaterial water)
@@ -154,9 +178,7 @@ internal sealed partial class Port
             else mesh.TerrainCell(x,z,1,RegionalHeight);
         }
         // Coarse country beyond the detailed ground, so that no view meets the edge of the map.
-        for(int x=-300;x<300;x+=10)
-        for(int z=-300;z<160;z+=10)
-            if((x< -140||x>=140||z< -140||z>=80)&&Bank(x+5,z+5)>-9)mesh.TerrainCell(x,z,10,RegionalHeight);
+        Horizon(-140,140,-140,80,RegionalHeight,(x,z)=>Bank(x,z)>-9);
         if(Walled)Embankment(new(site==CitySite.Venice?"b5ac9b":"9c8f7d"),site==CitySite.Venice?Masonry:Brick);
     }
 
@@ -245,23 +267,24 @@ internal sealed partial class Port
                 Tone("street","9d9384");Tone("meadow","5f6a42");Tone("straw","8d8a62");Tone("soil","8b7d68");
                 land.SetShaderParameter("paved",1.2f);land.SetShaderParameter("dryness",.3f);
                 Water("24474a","3e6e68","6d745c",.8f,.55f);
-                Venice();break;
+                land.SetShaderParameter("snow_line",42f);land.SetShaderParameter("shore_rise",.22f);land.SetShaderParameter("cliff",new Color("8d8a86"));Venice();break;
             case CitySite.Amsterdam:
                 Tone("street","8f8374");Tone("meadow","5a6b41");Tone("straw","77874c");Tone("soil","74664f");
-                land.SetShaderParameter("paved",.95f);land.SetShaderParameter("dryness",.10f);land.SetShaderParameter("shore_rise",.3f);
+                land.SetShaderParameter("paved",.95f);land.SetShaderParameter("dryness",.10f);land.SetShaderParameter("shore_rise",.3f);Tone("cliff","bfa980");
                 Water("2a3a3b","465750","5d5a48",.6f,.7f);
                 Amsterdam();break;
             case CitySite.Isfahan:
                 Tone("street","b59f7d");Tone("meadow","8a8756");Tone("straw","b7a077");Tone("soil","b49874");Tone("cliff","a48c72");
-                land.SetShaderParameter("paved",0f);land.SetShaderParameter("dryness",.86f);
+                land.SetShaderParameter("paved",0f);land.SetShaderParameter("dryness",.86f);land.SetShaderParameter("strata",1f);
                 Water("4a6a62","76897a","a89a78",.7f,.5f);
                 Isfahan();break;
             default:
                 Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","94785a");
-                land.SetShaderParameter("paved",0f);land.SetShaderParameter("dryness",.30f);
+                land.SetShaderParameter("paved",0f);land.SetShaderParameter("dryness",.30f);land.SetShaderParameter("strata",.35f);
                 Water("5b5f4c","7f7a60","93835f",.5f,.6f);
                 Surat();break;
         }
+        Wilderness();
         Landscape(water);
         var contacts=new Vector4[16];
         int count=0;

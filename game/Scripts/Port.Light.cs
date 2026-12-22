@@ -83,10 +83,12 @@ internal sealed partial class Port
         field.GenerateMipmaps();
         var layout=ImageTexture.CreateFromImage(field);
         var sky=OpenSky();
+        var relief=Terrain.Relief((x,z)=>Surface(x,z).Y);
         foreach(var m in materials)
         {
             m?.SetShaderParameter("ground",layout);
             m?.SetShaderParameter("skylight",sky);
+            m?.SetShaderParameter("country",relief);
             m?.SetShaderParameter("ground_span",(float)MaskSize/SamplesPerUnit);
             m?.SetShaderParameter("light_span",LightSpan);
         }

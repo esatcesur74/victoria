@@ -23,7 +23,8 @@ void fragment(){
     vec2 p=world.xz;
     float t=TIME;
     float shoal=fractal(p*.16);
-    float inland=regional ? (texture(bay,p/256.+.5).r-.5)*32. : shoreline(p.x)-p.y;
+    float chart=1.-smoothstep(118.,127.,max(abs(p.x),abs(p.y)));
+    float inland=regional ? mix(-9.,(texture(bay,p/256.+.5).r-.5)*32.,chart) : shoreline(p.x)-p.y;
     float depth=max(0.,-inland+(shoal-.5)*2.2);
     // Four crossing wave trains. Mip-mapping turns distant ripples into roughness.
     vec2 q=mat2(vec2(.91,-.41),vec2(.41,.91))*p,r=mat2(vec2(.54,.84),vec2(-.84,.54))*p;

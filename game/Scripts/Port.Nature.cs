@@ -33,17 +33,24 @@ internal sealed partial class Port
 
     private void FinishNature(Node parent,Material foliage,Material land)
     {
-        if(cards.Count>0)
+        // Distant woods skip the shadow pass, the haze hides the difference.
+        foreach(bool distant in new[]{false,true})
         {
+            var cards=this.cards.Where(c=>Max(Abs(c.Place.Origin.X),Abs(c.Place.Origin.Z))>150==distant).ToArray();
+            if(cards.Length==0)continue;
             var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseCustomData=true,
-                Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=cards.Count};
-            for(int i=0;i<cards.Count;i++)
+                Mesh=new QuadMesh{Size=new(2,2)},InstanceCount=cards.Length};
+            // One buffer upload replaces two engine calls per tree.
+            var buffer=new float[cards.Length*16];
+            for(int i=0;i<cards.Length;i++)
             {
-                many.SetInstanceTransform(i,cards[i].Place);
-                many.SetInstanceCustomData(i,cards[i].Look);
+                var (place,look)=cards[i];var b=place.Basis;var o=place.Origin;
+                ReadOnlySpan<float> row=[b.X.X,b.Y.X,b.Z.X,o.X,b.X.Y,b.Y.Y,b.Z.Y,o.Y,b.X.Z,b.Y.Z,b.Z.Z,o.Z,look.R,look.G,look.B,look.A];
+                row.CopyTo(buffer.AsSpan(i*16));
             }
-            parent.AddChild(new MultiMeshInstance3D{Name="Trees",Multimesh=many,MaterialOverride=foliage,
-                CustomAabb=new(new(-150,-10,-150),new(300,60,300))});
+            many.Buffer=buffer;
+            parent.AddChild(new MultiMeshInstance3D{Name=distant?"Woods":"Trees",CastShadow=distant?GeometryInstance3D.ShadowCastingSetting.Off:GeometryInstance3D.ShadowCastingSetting.On,Multimesh=many,MaterialOverride=foliage,
+                CustomAabb=new(new(-360,-10,-360),new(720,140,720))});
         }
         if(stones.All(s=>s.Count==0))return;
         var set=GD.Load<PackedScene>("res://Art/City/rocks.glb").Instantiate();

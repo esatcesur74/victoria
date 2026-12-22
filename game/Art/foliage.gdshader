@@ -46,10 +46,13 @@ void fragment(){
     n=vec3(n.x*turn.x+n.z*turn.y,n.y,-n.x*turn.y+n.z*turn.x);
     n=normalize(n+vec3(0.,.12,0.));
     NORMAL=normalize((VIEW_MATRIX*vec4(n,0.)).xyz);
-    float dense=texture(ground,root.xz/ground_span+.5).a;
+    vec2 rim=abs(root.xz);
+    float dense=texture(ground,root.xz/ground_span+.5).a*(1.-smoothstep(ground_span*.46,ground_span*.495,max(rim.x,rim.y)));
+    float remote=smoothstep(110.,190.,max(rim.x,rim.y));
     float shade=b.a*mix(1.,mix(.42,1.,smoothstep(.12,.72,rise)),dense);
-    vec3 col=leaf.rgb*(.70+leaf_tint.x*.95);
-    col*=mix(vec3(.88,1.04,.90),vec3(1.20,1.05,.66),leaf_tint.y);
+    shade=mix(shade,1.,remote*.55);
+    vec3 col=leaf.rgb*(.70+mix(leaf_tint.x,.62,remote*.7)*.95);
+    col*=mix(vec3(.88,1.04,.90),vec3(1.20,1.05,.66),mix(leaf_tint.y,.35,remote*.5));
     float sun=daylight(root.xz,TIME);
     ALBEDO=col*mix(.62,1.,sun)*mix(.55,1.,shade);
     AO=shade;

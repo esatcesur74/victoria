@@ -12,7 +12,7 @@ public partial class Main
     private CanvasLayer? front;
     private bool resumeAfterSettings;
 
-    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview");
+    private static bool AutomatedRun => OS.GetCmdlineUserArgs().Any(a => a is "--smoke-test" or "--atlas-preview" or "--regional-preview" || a.StartsWith("--city-tour="));
 
     private void StartFrontEnd()
     {

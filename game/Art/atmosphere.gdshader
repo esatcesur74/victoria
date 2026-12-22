@@ -5,7 +5,6 @@ uniform sampler2D scene : hint_screen_texture, filter_linear_mipmap, repeat_disa
 uniform sampler2D depth_map : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float focus_distance;
 uniform float exposure=3.55;
-uniform vec3 haze : source_color=vec3(.70,.78,.86);
 uniform float twilight : hint_range(0,1);
 
 void vertex(){ POSITION=vec4(VERTEX.xy,1.,1.); }
@@ -32,6 +31,7 @@ vec3 agx(vec3 c){
            vec3(-.0990297440797205,-.0989611768448433,1.15107367264116))*c;
     return pow(max(c,0.),vec3(2.2));
 }
+#include "coast.gdshaderinc"
 void fragment(){
     vec2 uv=SCREEN_UV;
     vec3 raw=textureLod(scene,uv,0.).rgb;
@@ -48,8 +48,24 @@ void fragment(){
         shade+=w*smoothstep(.05,.7,a+b);
     }
     vec3 light=raw*exposure*(1.-shade*.062);
-    float air=1.-exp(-max(0.,z-focus_distance*.86)*.0052);
-    light=mix(light,mix(haze*.95,vec3(.045,.06,.09),twilight),air*.62);
+    float ahead=max(0.,z-focus_distance*.95);
+    float air=1.-exp(-ahead*.0026-ahead*ahead*.0000070);
+    if(z>900.){
+        // Sky: pale at the horizon, deeper above, with thin sheets of cloud.
+        vec3 ray=normalize((INV_VIEW_MATRIX*vec4((INV_PROJECTION_MATRIX*vec4(uv*2.-1.,1.,1.)).xyz,0.)).xyz);
+        float up=max(ray.y,0.);
+        vec3 day=mix(vec3(2.9,3.6,4.5),vec3(.50,1.20,3.0),1.-exp(-up*5.2));
+        vec2 q=ray.xz/(up+.13)*1.25+vec2(TIME*.004,0.);
+        float cover=smoothstep(.46,.80,fractal(q*1.4)+.22*fractal(q*5.3)-.10)*smoothstep(.0,.16,up);
+        day=mix(day,vec3(6.2,6.0,5.8)*(.72+.25*fractal(q*3.1+4.)),cover*.72);
+        light=mix(day,vec3(.022,.030,.056)+vec3(.05,.05,.055)*cover*.5,twilight);
+    }
+    else{
+        // Near haze is blue, the last kilometres dissolve into the horizon.
+        float last=smoothstep(180.,620.,ahead);
+        vec3 veil=mix(mix(vec3(1.45,1.95,2.70),vec3(2.9,3.6,4.5),last),vec3(.030,.042,.070),twilight);
+        light=mix(light,veil,air*mix(.60,1.,last));
+    }
     // Lantern bloom at night.
     if(twilight>0.){
         vec3 sum=vec3(0.);

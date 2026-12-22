@@ -377,8 +377,10 @@ internal sealed partial class Port
         }
         // The polder grid: main ditches on a skewed net, long strips between them.
         var ax=new Vector2(.96f,.28f);var ay=new Vector2(-.28f,.96f);
-        bool Outside(Vector2 p)=>p.DistanceTo(hub)>40.5f&&Harbour(p.X)-p.Y>.8f;
-        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=a.Lerp(b,t/l);if(Outside(p)&&!NearRoad(p,.5f)){Stamp(mask,p,width,1);Claim(p.X,p.Y,0,.3f,.3f,Way);}}}
+        bool Outside(Vector2 p)=>p.DistanceTo(hub)>40.5f&&p.DistanceTo(hub)<76+13*Sin(p.X*.05f+1)*Cos(p.Y*.043f)&&Harbour(p.X)-p.Y>.8f;
+        // Old creeks bend the polder grid.
+        Vector2 Bend(Vector2 p)=>p+new Vector2(4.6f*Sin(p.Y*.052f+.6f)+1.5f*Sin(p.Y*.13f+p.X*.04f),4.2f*Sin(p.X*.047f)+1.3f*Cos(p.X*.12f-p.Y*.05f));
+        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=Bend(a.Lerp(b,t/l));if(Outside(p)&&!NearRoad(p,.5f)){Stamp(mask,p,width,1);Claim(p.X,p.Y,0,.3f,.3f,Way);}}}
         for(int i=0,done=0;i<900&&done<46;i++)
         {
             float x=R(-74,74),z=R(-66,12),a=R(-.6f,.6f);
@@ -390,7 +392,7 @@ internal sealed partial class Port
             for(int k=0;k<4;k++){float u=x+R(-1.9f,1.9f),v=z+R(-1.9f,1.9f);if(Fits(u,v,0,.3f,.3f,.3f))Plant(Elm,u,v,R(1.2f,1.8f));}
         }
         for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.40f);
-        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.46f);
+        for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.40f);
         for(int i=-11;i<11;i++)for(int j=-6;j<1;j++)
         {
             int strips=random.Next(2,4);bool across=R()<.35f;var here=Pick(green,.05f);
@@ -398,7 +400,7 @@ internal sealed partial class Port
             {
                 float u0=.7f,u1=7.8f,v0=.7f,v1=16.3f;
                 if(across){float d=(v1-v0)/strips;v0+=k*d;v1=v0+d-.25f;}else{float d=(u1-u0)/strips;u0+=k*d;u1=u0+d-.25f;}
-                Vector2 At(float u,float v)=>ax*(i*8.5f+u)+ay*(j*17f+v);
+                Vector2 At(float u,float v)=>Bend(ax*(i*8.5f+u)+ay*(j*17f+v));
                 Vector2 a=At(u0,v1),b=At(u1,v1),c=At(u1,v0),d2=At(u0,v0);
                 bool open=true;
                 for(int p=0;p<=8&&open;p++)for(int q=0;q<=8&&open;q++){var at=d2.Lerp(c,p/8f).Lerp(a.Lerp(b,p/8f),q/8f);open=Outside(at)&&Cell(at.X,at.Y,out int cell)&&plan[cell]==Open;}

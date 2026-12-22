@@ -16,7 +16,7 @@ internal sealed partial class Port
         at=v*MaskSize+u;
         return (uint)u<MaskSize&&(uint)v<MaskSize;
     }
-    private float DryLand(float x,float z)=>site==CitySite.Izmir?Min(Shore(x)-z-1.0f,Abs(x-Stream(z))-.75f):Inland(x,z)-.35f;
+    private float DryLand(float x,float z)=>site==CitySite.Izmir?z>150?Height(x,z)-.4f:Min(Shore(x)-z-1.0f,Abs(x-Stream(z))-.75f):Inland(x,z)-.35f;
 
     private bool Fits(float x,float z,float yaw,float w,float d,float margin=.4f)
     {

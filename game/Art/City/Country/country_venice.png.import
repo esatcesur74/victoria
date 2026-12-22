@@ -1,0 +1,13 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjcdh15xa17al"
+path="res://.godot/imported/country_venice.png-98ec8b3dc171e19008731b26e8499edc.image"
+
+[deps]
+
+source_file="res://Art/City/Country/country_venice.png"
+dest_files=["res://.godot/imported/country_venice.png-98ec8b3dc171e19008731b26e8499edc.image"]
+
+[params]

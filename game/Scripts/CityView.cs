@@ -9,7 +9,7 @@ public partial class CityView : Control
     public string Overlay { get; set; } = "Şehir";
     public Action<string>? Selected;
     public string? Active { get; set; }
-    private readonly Camera3D camera = new() { Fov=35, Near=.2f, Far=350 };
+    private readonly Camera3D camera = new() { Fov=35, Near=.6f, Far=1100 };
     private readonly DirectionalLight3D sun = new()
     {
         RotationDegrees=new(-38,-58,0), ShadowEnabled=true, DirectionalShadowMaxDistance=230,
@@ -63,7 +63,7 @@ public partial class CityView : Control
         land.SetShaderParameter("relief",GD.Load<TextureLayered>("res://Art/City/surface_relief.webp"));
         land.SetShaderParameter("waves",waves);
         sea.SetShaderParameter("waves",waves);
-        world.AddChild(new MeshInstance3D{ Mesh=new PlaneMesh{Size=new(500,500)},MaterialOverride=sea,
+        world.AddChild(new MeshInstance3D{ Mesh=new PlaneMesh{Size=new(1500,1500)},MaterialOverride=sea,
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off });
         foliage.Shader=GD.Load<Shader>("res://Art/foliage.gdshader");
         foliage.SetShaderParameter("foliage",GD.Load<Texture2D>("res://Art/City/trees.webp"));
@@ -125,7 +125,7 @@ public partial class CityView : Control
         focus.Y=Mathf.Max(1,Port.Height(focus.X,focus.Z));
         camera.Position=focus+new Vector3(0,Mathf.Sin(pitch),Mathf.Cos(pitch)).Rotated(Vector3.Up,yaw)*distance;
         camera.Position=new(camera.Position.X,Mathf.Max(camera.Position.Y,Port.Height(camera.Position.X,camera.Position.Z)+4),camera.Position.Z);
-        camera.LookAt(focus);
+        camera.LookAt(focus+Vector3.Up*Raise(pitch,8));
         hover=null;
         atmosphere.SetShaderParameter("focus_distance",camera.Position.DistanceTo(focus));
         QueueRedraw();
@@ -138,12 +138,12 @@ public partial class CityView : Control
 
     public void HillView()
     {
-        focus=new(3,1,-6);distance=103;yaw=2.71f;pitch=.545f;MoveCamera();
+        focus=new(3,1,-6);distance=103;yaw=2.71f;pitch=.33f;MoveCamera();
     }
 
     public void ResetView()
     {
-        focus=new(-10,1,-6);distance=112;yaw=-.29f;pitch=.55f;MoveCamera();
+        focus=new(-10,1,-6);distance=114;yaw=-.29f;pitch=.33f;MoveCamera();
     }
     public override void _Process(double delta)
     {
@@ -241,7 +241,7 @@ public partial class CityView : Control
             if(m.ButtonMask.HasFlag(MouseButtonMask.Right))
             {
                 yaw-=m.Relative.X*.005f;
-                pitch=Mathf.Clamp(pitch+m.Relative.Y*.004f,.43f,1.28f);
+                pitch=Mathf.Clamp(pitch+m.Relative.Y*.004f,.17f,1.28f);
                 MoveCamera();
             }
             if(m.ButtonMask.HasFlag(MouseButtonMask.Middle))
