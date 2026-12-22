@@ -240,6 +240,19 @@ public partial class Main
         full.Pressed += () => Open("ledger");
     }
 
+    /// The governor as the player made them, above the affairs of state.
+    private static Control GovernorCard()
+    {
+        var card = new Control { CustomMinimumSize = new(0, 132), MouseFilter = MouseFilterEnum.Ignore };
+        card.Add(UI.People.Bust(UI.CharacterScreen.Worn(), 116, 62, 290)).At(4, 4, 116, 116);
+        card.Add(new Ornament { Paint = o => { o.DrawRect(new(3, 3, 118, 118), Ui.Gold.A(.8f), false, 1.5f); o.DrawRect(new(0, 0, 124, 124), Ui.Gold.A(.25f), false, 1); } }).At(0, 0, 124, 124);
+        card.Add(Ui.Text(UI.Governor.Name + " Pasha", "AB", 24, Ui.GoldLight)).At(140, 6, 260, 33);
+        card.Add(Ui.Text(UI.CharacterScreen.Calling(), "AI", 15, Ui.Dim, .85f)).At(140, 40, 260, 20);
+        card.Add(Ui.Text(string.Join(" · ", UI.CharacterScreen.TraitNames()), "AB", 16, Ui.Cream)).At(140, 68, 260, 22);
+        card.Add(Ui.Text("Governor of Izmir", "AI", 15, Ui.Gold)).At(140, 96, 260, 20);
+        return card;
+    }
+
     private static ShaderMaterial? circleMask;
     private static ShaderMaterial CircleMask => circleMask ??= new ShaderMaterial
     {
@@ -602,6 +615,7 @@ public partial class Main
         Line(tradePage, $"Cargoes at sea: {state.Cargoes.Count}");
         Line(tradePage, $"Total trade volume: {state.TotalTradeVolume:N0}");
         Clear(politicsPage);
+        politicsPage.Add(GovernorCard());
         Line(politicsPage, "Standing", 18, "AB", Ui.GoldLight);
         Line(politicsPage, $"Standing with the Porte: {state.Reputation:0}");
         Line(politicsPage, $"Value of the akçe: {state.CurrencyValue * 100:0}%");
