@@ -11,7 +11,7 @@ public partial class Main
     [
         ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
         ("detail", "Population", "people"), ("estates", "Estates", "hands"), ("trade", "Trade", "galleon"),
-        ("politics", "Politics", "seal"),
+        ("politics", "Politics", "seal"), ("family", "Family", "heart"),
     ];
     private static readonly (string Overlay, string Icon, string Name)[] Layers =
     [
@@ -21,6 +21,8 @@ public partial class Main
 
     private Control hud = null!, leftPanel = null!, drawer = null!, toast = null!;
     private MapScreen map = null!;
+    private FamilyScreen family = null!;
+    private readonly List<Control> covered = [];
     private readonly Dictionary<string, Control> pageScrolls = [];
     private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
     private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
@@ -119,6 +121,41 @@ public partial class Main
         BuildMenu();
         BuildDrawer();
         BuildGoalAndToast();
+        family = hud.Add(new FamilyScreen { State = state, Visible = false });
+        hud.MoveChild(family, 0);
+        family.Closed = () => ShowFamily(false);
+        family.Card = ShowPrompt;
+        family.Decide = option =>
+        {
+            try { Sim.Politics.Prompts.Take(state, option); status.Text = ""; }
+            catch (Exception e) { status.Text = e.Message; }
+            Refresh();
+        };
+    }
+
+    /// The household takes the whole view below the top band; what lies under it waits, unseen.
+    private void ShowFamily(bool visible, int who = 0)
+    {
+        if (family.Visible != visible)
+        {
+            if (visible)
+            {
+                ShowMap(false);
+                Open(null);
+                covered.AddRange(hud.GetChildren().OfType<Control>().Where(c => c != family && c != toast && c.Visible && c.Position.Y > 71 || c == leftPanel));
+                foreach (var c in covered) c.Visible = false;
+            }
+            else
+            {
+                foreach (var c in covered) c.Visible = true;
+                covered.Clear();
+            }
+            family.Visible = visible;
+            toast.Position = visible ? new(56, 112) : new(1244, 870);   // clear of the family's own matters
+            city.Visible = !visible;
+            RefreshMenu();
+        }
+        if (visible) family.Open(who);
     }
 
     private void BuildTopBand()
@@ -370,9 +407,10 @@ public partial class Main
             {
                 "estates" => state.Estates.Values.Count(e => e.Satisfaction < 35),
                 "budget" => state.MissedRemittances,
+                "family" => PendingPrompts().Count(p => p.Key.StartsWith("family:") && !p.Key.Contains(":bride:") && !p.Key.Contains(":education:")),
                 _ => 0,
             };
-            badge.Visible = n > 0;
+            badge.Visible = n > 0 && !family.Visible;
             count.Text = n.ToString();
         }
     }
@@ -403,6 +441,8 @@ public partial class Main
 
     private void Open(string? key)
     {
+        if (key == "family") { ShowFamily(true); return; }
+        if (key != null) ShowFamily(false);
         openPage = key;
         drawer.Visible = key != null;
         foreach (var (page, scroll) in pageScrolls) scroll.Visible = page == key;
@@ -418,6 +458,7 @@ public partial class Main
     private void ShowMap(bool visible)
     {
         if (map.Visible == visible) return;
+        if (visible) ShowFamily(false);
         map.Visible = visible;
         if (visible) { map.ShowWorld(false); drawer.Visible = false; openPage = null; RefreshMenu(); }
         leftPanel.Visible = !(visible && map.World);

@@ -1,0 +1,323 @@
+using Sim.Core;
+using Sim.Politics;
+
+namespace Victoria.UI;
+
+/// English wording for political decisions. The simulation keeps its own texts for the log;
+/// anything without an entry here falls back to them.
+public static class PromptWords
+{
+    private static readonly (string Id, string Text)[] Levy =
+    [
+        ("pay", "Pay from the treasury"), ("delay", "Put it off (the next levy grows)"),
+    ];
+
+    /// city:event → text and its options.
+    private static readonly Dictionary<string, (string Text, (string Id, string Text)[] Options)> Wars = new()
+    {
+        ["izmir:levy"] = ("The fleet levy: Istanbul asks for the price of oarsmen and a galley.",
+            [.. Levy, ("spread", "Spread it over the quarters"), ("negotiate", "Bargain with the Kapudan Pasha (half the levy)"),
+             ("crew", "Send the levents to the oars"), ("elders", "Share it fairly with the elders")]),
+        ["izmir:ragusa"] = ("Ragusan merchants offer to carry Venetian goods under a neutral flag.",
+            [("accept", "Accept"), ("decline", "No trade with the enemy, even at second hand"), ("toll", "Allow it, but tax neutral goods (+200 akçe)")]),
+        ["izmir:french"] = ("The French consul asks for precedence at the quay.",
+            [("grant", "Grant precedence"), ("refuse", "Refuse"), ("terms", "Limited precedence under the capitulations")]),
+        ["izmir:dardanelles"] = ("The Venetian fleet has closed the Dardanelles. Istanbul asks Izmir for grain.",
+            [("send", "Send the grain"), ("refuse", "Feed the city first"), ("fetva", "Obtain a fetva and share the grain fairly"),
+             ("convoy", "Send it with an armed convoy")]),
+
+        ["venice:levy"] = ("The Senate asks for the price of galleys and oarsmen.",
+            [.. Levy, ("spread", "Spread it over the sestieri"), ("negotiate", "Bargain with the provveditore (half the levy)"),
+             ("crew", "Send the Dalmatian crews to the oars"), ("elders", "Share it fairly with the scuole")]),
+        ["venice:neutral"] = ("English and Ragusan ships offer to carry Ottoman goods.",
+            [("accept", "Accept"), ("decline", "No trade with the enemy, even at second hand"), ("toll", "Allow it, but tax neutral goods (+200)")]),
+        ["venice:dardanelles"] = ("The fleet will close the Dardanelles. It needs grain and crews from the lagoon.",
+            [("send", "Give the fleet the grain"), ("refuse", "Feed the city first"), ("fetva", "Have the Patriarch appeal, and share the grain fairly"),
+             ("convoy", "Send it with an armed convoy")]),
+        ["venice:candia"] = ("Candia is about to fall. Morosini asks on what terms to surrender.",
+            [("terms", "Approve an honourable surrender"), ("resist", "Send the last galleys"), ("treaty", "Ask for peace with trade clauses")]),
+
+        ["amsterdam:levy"] = ("The Admiralty asks for the price of convoys and warships.",
+            [.. Levy, ("spread", "Spread it over quarters and guilds"), ("negotiate", "Bargain with the States (half the levy)"),
+             ("crew", "Attach the privateers to the fleet"), ("elders", "Share it fairly with the wardens")]),
+        ["amsterdam:navigation"] = ("England has passed the Navigation Act: Dutch ships are shut out of English ports.",
+            [("comply", "Accept it and turn to other ports"), ("retaliate", "Tax English goods in return"), ("terms", "Ask for an exception through the embassy")]),
+        ["amsterdam:rampjaar"] = ("The French army is at the border. Opening the dykes would put the land under water.",
+            [("flood", "Open the dykes"), ("refuse", "Spare the land"), ("fetva", "Calm the people through the preachers, flood a little"),
+             ("convoy", "Raise companies of volunteers")]),
+        ["amsterdam:dewitt"] = ("The brothers De Witt are in the hands of an angry crowd. The regents ask for protection.",
+            [("protect", "Send the schutterij to protect the regents"), ("stand_aside", "Stand with the Prince"), ("elders", "Talk to both sides and disperse the crowd")]),
+
+        ["isfahan:levy"] = ("The Shah asks for men and provisions for the campaign.",
+            [.. Levy, ("spread", "Spread it over quarters and guilds"), ("negotiate", "Bargain with the vizier (half the levy)"),
+             ("crew", "Send the tribal horsemen"), ("elders", "Share it fairly with the kadkhudas")]),
+        ["isfahan:embargo"] = ("The Ottoman border is closed to the silk caravans.",
+            [("gulf", "Turn the silk to the Gulf"), ("wait", "Hold the caravans"), ("toll", "Bribe the border lords to let it pass (+200)")]),
+        ["isfahan:baghdad"] = ("The Ottoman army is besieging Baghdad. The city must send grain.",
+            [("send", "Send the grain"), ("refuse", "Feed the city first"), ("fetva", "Obtain a ruling and share the grain fairly"),
+             ("convoy", "Send it with an armed caravan")]),
+        ["isfahan:zuhab"] = ("Peace at Zuhab: the border and the caravans are on the table.",
+            [("accept", "Accept the peace as it stands"), ("resist", "Urge the Shah to hold out for Baghdad"), ("treaty", "Ask for safe passage for caravans")]),
+
+        ["surat:levy"] = ("The Mughal governor asks for the price of walls and soldiers.",
+            [.. Levy, ("spread", "Spread it over quarters and merchants"), ("negotiate", "Bargain with the subahdar (half the levy)"),
+             ("crew", "Post the port crews on the walls"), ("elders", "Share it fairly with the mahajan")]),
+        ["surat:shivaji"] = ("Shivaji's horsemen are at the gates and demand tribute.",
+            [("chauth", "Pay the tribute"), ("resist", "Withdraw to the castle and defend the city"), ("toll", "Bargain with the bankers' bills (+200)")]),
+        ["surat:child"] = ("Company ships are stopping pilgrim and merchant ships.",
+            [("seize", "Seize the goods in the factory"), ("yield", "Give in to the blockade"), ("fetva", "Obtain a fetva and put the pilgrims first"),
+             ("convoy", "Give the pilgrim ships an armed convoy")]),
+        ["surat:gunsway"] = ("The robbery of the Gunsway: the Mughal court blames the Europeans.",
+            [("demand", "Demand damages from the factories"), ("close", "Close the factories"), ("treaty", "Settle in return for convoys")]),
+    };
+
+    private static readonly Dictionary<string, string> WarNames = new()
+    {
+        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war",
+    };
+
+    /// chain:stage → title, text and its options.
+    private static readonly Dictionary<string, (string Title, string Text, (string Id, string Text)[] Options)> Chains = new()
+    {
+        ["consuls:house"] = ("The consuls move to Izmir", "The Dutch consul wants to move from Chios to Izmir and asks for a house beside the customs house.",
+            [("grant", "Give him the house (200 akçe)"), ("refer", "Refer it to Istanbul")]),
+        ["consuls:bailo"] = ("The consuls move to Izmir", "The Venetian bailo complains of the favour shown to the Dutch.",
+            [("venice", "Favour Venice"), ("gifts", "Send gifts to both (300 akçe)"), ("silent", "Do not answer")]),
+        ["holy_league:levy"] = ("Vienna and the Holy League", "A campaign levy is demanded for the march on Vienna: 1,200 akçe.",
+            [("treasury", "Pay from the treasury"), ("estates", "Lay it on the estates")]),
+        ["holy_league:league"] = ("Vienna and the Holy League", "Venice has joined the Holy League. Venetian ships are in the harbour.",
+            [("cut", "Cut trade with Venice"), ("quiet", "Let it go on quietly")]),
+        ["interdetto:sarpi"] = ("The papal interdict", "Pope Paul V has excommunicated the Republic. The Senate waits for Paolo Sarpi's defence.",
+            [("support", "Support Sarpi"), ("yield", "Seek an accord with the Pope")]),
+        ["interdetto:jesuits"] = ("The papal interdict", "What is to become of the Jesuits who will not disobey the interdict?",
+            [("expel", "Expel the Jesuits"), ("keep", "Let them stay")]),
+        ["lega:join"] = ("The Holy League and the Morea", "The Emperor and the Pope call the Republic to the Holy League.",
+            [("join", "Join the League"), ("neutral", "Stay neutral")]),
+        ["lega:morosini"] = ("The Holy League and the Morea", "Morosini asks for galleys and money for the Morea.",
+            [("fleet", "Give him the fleet (300)"), ("refuse", "The treasury cannot bear it")]),
+        ["remonstrant:side"] = ("The Remonstrant quarrel", "The quarrel between Arminians and Gomarists has spilled into the streets.",
+            [("remonstrant", "Shield the Remonstrants"), ("gomarist", "Stand with the Gomarists")]),
+        ["remonstrant:oldenbarnevelt"] = ("The Remonstrant quarrel", "Oldenbarnevelt is on trial.",
+            [("defend", "Petition in his favour"), ("silent", "Stay silent")]),
+        ["tulpen:contracts"] = ("The tulip mania", "The tulip futures have collapsed. The buyers do not want to pay.",
+            [("honour", "The contracts stand"), ("void", "Suspend the contracts")]),
+        ["tulpen:settle"] = ("The tulip mania", "The courts propose to settle at three and a half per cent of the debt.",
+            [("accept", "Settle at three and a half per cent"), ("courts", "Leave it to the courts")]),
+        ["culfa:settle"] = ("The Armenians of Julfa", "Shah Abbas has brought the Armenians of Julfa on the Aras to Isfahan.",
+            [("quarter", "Settle them south of the Zayandeh Rud (300)"), ("outside", "Leave them outside the city")]),
+        ["culfa:church"] = ("The Armenians of Julfa", "The Armenians ask leave to build a church.",
+            [("allow", "Give leave"), ("deny", "Refuse")]),
+        ["cuhulus:harem"] = ("The accession of Suleiman", "Abbas II is dead. The harem eunuchs are raising Safi Mirza to the throne.",
+            [("harem", "Back the eunuchs"), ("divan", "Defend the word of the divan")]),
+        ["cuhulus:vizier"] = ("The accession of Suleiman", "The new Shah wants to change the grand vizier.",
+            [("keep", "Protect the vizier"), ("replace", "Go along with the change")]),
+        ["ferman:swally"] = ("The English factory", "English ships have beaten the Portuguese fleet at Swally.",
+            [("english", "Give the English a quay"), ("portugal", "Keep to the Portuguese cartaz")]),
+        ["ferman:roe"] = ("The English factory", "Sir Thomas Roe, envoy of King James, wants to go to the court.",
+            [("escort", "Take the envoy to the court"), ("delay", "Keep him waiting")]),
+        ["sur:walls"] = ("After Shivaji", "After the second sack the merchants ask for a city wall.",
+            [("build", "Build the wall (500)"), ("refuse", "Let the merchants protect themselves")]),
+        ["sur:factories"] = ("After Shivaji", "The European factories ask for guards of their own.",
+            [("allow", "Allow the guards"), ("deny", "Mughal soldiers are enough")]),
+    };
+
+    /// court:decision → text and its two sides.
+    private static readonly Dictionary<string, (string Text, string A, string B)> Courts = new()
+    {
+        ["venice:grain_cap"] = ("The Senate is debating a cap on the price of bread in the lagoon.", "A price cap", "A free price"),
+        ["venice:arsenal"] = ("New galleys for the Arsenal, or a merchant convoy?", "Build galleys and hunt corsairs", "Form a merchant convoy"),
+        ["amsterdam:levant_directie"] = ("The regents want to put the Levant trade under a directorate. Merchants oppose the privilege.", "A chartered directorate", "Trade open to all"),
+        ["amsterdam:cotton_duty"] = ("The duty on cotton: the guilds want it cheap, the regents want the income.", "Raise the duty", "Lower the duty"),
+        ["isfahan:silk_duty"] = ("The court makes the caravan merchants deliver to its silk monopoly. Guilds and caravans object.", "Enforce the duty", "The court gives way"),
+        ["isfahan:gulf_route"] = ("Should the court send its silk by the Gulf on European ships, or by caravan to Aleppo and Izmir?", "The Gulf route", "The caravan route"),
+        ["surat:concession"] = ("The port officials want to offer Izmir's merchants a customs concession. Local merchants fear the competition.", "Offer Izmir the concession", "Make no offer"),
+        ["surat:pilgrim_escort"] = ("Should Europeans guard the pilgrim ships, or the port itself?", "European protection", "The port's own guard"),
+    };
+
+    private static readonly Dictionary<string, string> Favours = new()
+    {
+        ["muafiyet"] = "a year free of tax", ["ihale"] = "the contract for the harbour repairs",
+        ["goz_yumma"] = "a blind eye to one cargo at the customs", ["atama"] = "a clerkship with the kadı for a kinsman",
+    };
+    private static readonly Dictionary<string, string> Powers = new()
+    {
+        ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
+        ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
+        ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
+    };
+    private static readonly Dictionary<string, string> Peoples = new()
+    {
+        ["rum"] = "The Greek community", ["ermeni"] = "The Armenian community", ["yahudi"] = "The Jewish community", ["frenk"] = "The Frankish merchants",
+        ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["zerdust"] = "The Zoroastrians",
+        ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
+    };
+    private static readonly Dictionary<string, string> Tales = new()
+    {
+        ["rusvet"] = "They say the governor takes bribes in secret.", ["veba"] = "They whisper that a plague ship has come into the harbour.",
+        ["komplo"] = "They say the notables are digging a pit for the governor.", ["vergi"] = "They say a new tax will be laid before long.",
+        ["kitlik"] = "They say the granaries are empty and the bread will run out.",
+    };
+    private static readonly Dictionary<string, string> Rulers = new()
+    {
+        ["Ekber"] = "Akbar", ["Cihangir"] = "Jahangir", ["Şah Cihan"] = "Shah Jahan", ["Evrengzib"] = "Aurangzeb", ["Süleyman"] = "Suleiman",
+        ["İbrahim"] = "Ibrahim", ["Sultan Hüseyin"] = "Soltan Hoseyn", ["Statthaltersız dönem"] = "no stadtholder",
+    };
+    private static readonly Dictionary<string, string> Treaties = new()
+        { ["dutch_berth"] = "the Dutch berth", ["grain_license"] = "the Venetian grain licence", ["venice_berth"] = "the Venetian berth" };
+
+    private static string Town(SimState s) => (s.CityId ?? "").Split('_')[0];
+    private static string Place(string id) => Lexicon.City(id + "_1600") is var c && c.Name != id + "_1600" ? c.Name : char.ToUpperInvariant(id[0]) + id[1..];
+    private static string Who(SimState s, string estate) => Lexicon.Estate(estate, s.Defs);
+    private static string Pick((string Id, string Text)[] list, string id, string fallback) =>
+        list.FirstOrDefault(x => x.Id == id).Text ?? fallback;
+    private static string With(string title, IEnumerable<string> notes) => string.Join(", ", notes) is { Length: > 0 } n ? $"{title} ({n})" : title;
+    private static string Moods(SimState s, Dictionary<string, int> opinion) =>
+        string.Join(", ", opinion.Select(x => $"{Who(s, x.Key)} {x.Value:+0;−0}"));
+    private static string[] Labels(Prompt p, Func<string, string?> text) =>
+        [.. p.Options.Select(o => text(o.Commands[0].Target == "recuse" || o.Commands[0].Type == "recuse" ? "recuse" : o.Commands[0].Choice) ?? o.Label)];
+
+    /// "III. Mehmed" → "Mehmed III".
+    public static string Ruler(string name)
+    {
+        var at = name.IndexOf(". ", StringComparison.Ordinal);
+        var numeral = at > 0 && at < 5 ? " " + name[..at] : "";
+        var own = numeral == "" ? name : name[(at + 2)..];
+        return Rulers.GetValueOrDefault(own, own) + numeral;
+    }
+
+    public static string? Blocker(SimState s, string? reason) => reason switch
+    {
+        null => null,
+        _ when reason.Contains("azine") || reason.Contains("akçe") => "the treasury cannot bear it",
+        _ when reason.Contains("özellik") => "the governor lacks the background or character for it",
+        _ => "it is not open to you",
+    };
+
+    /// The English name of a foreign power or a community the simulation names in Turkish.
+    public static string? Outsider(SimState s, string name)
+    {
+        if (Meddling.For(s.CityId).FirstOrDefault(p => p.Name == name) is { } power) return Lower(Powers.GetValueOrDefault(power.Id, name));
+        return Communities.Of(s).FirstOrDefault(c => c.Name == name) is { } people ? Lower(Peoples.GetValueOrDefault(people.Id, name)) : null;
+    }
+
+    /// Null when this prompt has no English entry.
+    public static (string Title, string Text, string[] Labels)? For(SimState s, Prompt p)
+    {
+        var parts = p.Key.Split(':');
+        switch (parts[0])
+        {
+            case "war" when s.War.Pending is { } w && Wars.TryGetValue($"{Town(s)}:{w.Event}", out var war):
+                var catalogue = s.War.Find(w.Event).Options;
+                return (WarNames[Town(s)], war.Text, Labels(p, id =>
+                {
+                    var cost = catalogue.FirstOrDefault(o => o.Id == id) is { } o ? s.War.Cost(s, o) : 0;
+                    return Pick(war.Options, id, id) + (cost > 0 ? $" ({cost:N0} akçe)" : "");
+                }));
+            case "chain" when Chains.TryGetValue($"{parts[1]}:{parts[2]}", out var chain):
+                return (chain.Title, chain.Text, Labels(p, id => Pick(chain.Options, id, id)));
+            case "court" when parts[2] != "concession" && Courts.TryGetValue($"{parts[1]}:{parts[2]}", out var court):
+                return ($"The court of {Place(parts[1])}", $"{court.Text} Lobbying is optional and costs {ForeignCourts.LobbyCost} akçe.",
+                    ["Lobby for: " + court.A, "Lobby for: " + court.B]);
+            case "crisis" when s.Crisis.Pending is { } c:
+                return ("Harbour privilege dispute", $"{Place(c.Challenger)} disputes the harbour privilege held by {Place(c.Holder)}.", Labels(p, id =>
+                {
+                    var cost = PrivilegeCrisis.Options.First(o => o.Id == id).Cost;
+                    var text = id switch
+                    {
+                        "neutral" => "Stay neutral", "retaliate" => "Defend the privilege and retaliate", _ => "Pay for a compromise: share the turns at the quay",
+                    };
+                    return text + (cost > 0 ? $" ({cost:N0} akçe)" : "");
+                }));
+            case "declare":
+                var illicit = s.Interests.Illicit(s);
+                return ("Declaration of property", $"The family purse holds {s.Household.Purse:N0} akçe. The next inspection will compare it with what you declare.", Labels(p, id => id switch
+                {
+                    "full" => illicit > 0 ? $"Declare all of it (hand back {illicit:N0} akçe in bribes, no penalty)" : $"Declare all of it (reputation +{Interests.HonestReputation})",
+                    _ => $"Declare less (if found out, reputation −{Interests.ConcealReputation})",
+                }));
+            case "bribe" when s.Bribes.Pending is { } bribe:
+                var giver = Who(s, bribe.Estate);
+                return ("A secret offer", $"{giver} offer you {bribe.Amount:N0} akçe. In return they want {Favours.GetValueOrDefault(bribe.Favour, "a favour")}.", Labels(p, id => id switch
+                {
+                    "accept" => $"Take it (purse +{bribe.Amount:N0}, treasury −{s.Bribes.Cost(bribe):N0}; it may come out)",
+                    "refuse" => $"Refuse quietly ({giver} −{Bribery.Snub})",
+                    "report" => $"Report it to Istanbul (reputation +{Bribery.ReportReputation}, {giver} −{Bribery.Enmity})",
+                    _ => "Step aside and let the kadı refuse it",
+                }));
+            case "plot" when s.Plots.Active is { } plot:
+                return ("Word of a plot", $"{string.Join(", ", new[] { plot.Leader }.Concat(plot.Supporters).Select(e => Who(s, e)))} are preparing a complaint against you in Istanbul. " +
+                    $"It is {plot.Progress * 100:0}% ready and has a {s.Plots.AttemptChance(s, plot) * 100:0}% chance.", Labels(p, id => id == "investigate"
+                        ? $"Investigate ({Plot.InvestigationCost} akçe, {Plot.InvestigationWeeks} weeks, {s.Plots.InvestigationChance(s) * 100:0}%)"
+                        : $"Pardon them (reputation −{Plot.PardonReputation}, their leader +{Plot.Gratitude})"));
+            case "meddle" when s.Meddling.Inbound is { } money:
+                var taker = Who(s, money.Estate);
+                return ("Foreign money", $"{Powers.GetValueOrDefault(money.Power, "A foreign power")} is handing out money among the {taker} through a local agent. It makes them bold against you.",
+                    Labels(p, id => id switch
+                    {
+                        "expel" => $"Banish the agent ({taker} −{Meddling.ExpelOpinion})",
+                        "cut" => $"Take a share (purse +{Meddling.Cut}; it counts as a bribe)",
+                        _ => $"Report it to the capital (reputation +{Meddling.ReportReputation})",
+                    }));
+            case "community" when s.Communities.Pending is { } ask:
+                var people = s.Communities.Get(s, ask.Community);
+                return ("A community petition", $"{Peoples.GetValueOrDefault(ask.Community, people.Name)} asks " + (ask.Kind == Communities.Representation
+                    ? "for a representative of its own." : "to open shops and stores outside its quarter."), Labels(p, id =>
+                {
+                    var (opinion, fee) = Communities.Outcome(s, people, ask.Kind, id);
+                    return With(id switch { "grant" => "Grant it", "limited" => "Grant it in part", _ => "Refuse" },
+                        new[] { Moods(s, opinion), fee > 0 ? $"fee +{fee}" : "" }.Where(x => x != ""));
+                }));
+            case "accession":
+                return ($"A new reign: {Ruler(s.Accession.Ruler)}", "A new ruler has taken the throne. Privileges that are not renewed in time will lapse.",
+                    [.. p.Options.Select(o =>
+                    {
+                        var grant = s.Accession.Grants.First(g => g.Key == o.Commands[0].Choice);
+                        var id = grant.Key.Split(':');
+                        var what = grant.Kind switch
+                        {
+                            "charter" => "the harbour charter",
+                            "treaty" => Treaties.GetValueOrDefault(id[^1], $"the treaty with {Place(id[0])}"),
+                            _ => $"the rights of {Lower(Peoples.GetValueOrDefault(id[0], id[0]))}",
+                        };
+                        return $"Renew {what} ({grant.Fee:N0} akçe)";
+                    })]);
+            case "autonomy" when s.Autonomy.Open is { } demand:
+                var rebel = Who(s, demand.Estate);
+                var stage = demand.Level switch { 1 => "a demand", 2 => "an objection", _ => "a threat to break away" };
+                return ($"Autonomy: {stage}", $"{rebel} want {(demand.Kind == "vergi" ? "a share of the taxes" : "a court and guards of their own")}.", Labels(p, id =>
+                {
+                    if (id == "recuse") return "Step aside and let the kadı bargain";
+                    var (wage, opinion, reputation) = s.Autonomy.Terms(demand, id);
+                    var notes = new List<string>();
+                    if (wage > 0) notes.Add($"{wage} akçe a week for 2 years");
+                    if (opinion > 0) notes.Add($"{rebel} +{opinion}");
+                    if (id == "refuse") notes.Add($"{rebel} −{Autonomy.RefuseOpinion}");
+                    if (reputation != 0) notes.Add($"reputation {reputation:+0;−0}");
+                    if (id == "refuse" && demand.Level == 3) notes.Add($"{Autonomy.Suppression} akçe to put it down");
+                    return With(id switch { "concede" => "Give way", "bargain" => "Bargain", _ => "Refuse" }, notes);
+                }));
+            case "embargo":
+                return ("An end to the embargo?", $"{Place(parts[1])} offers {Embargo.Indemnity} akçe if you lift the embargo.", Labels(p, id => id == "accept"
+                    ? $"Accept (+{Embargo.Indemnity} akçe, standing +{Embargo.LiftStanding})" : "Refuse; the embargo stands"));
+            case "war_finance":
+                return ("The cost of war", $"The war costs the city {WarFinance.Cost:N0} akçe this year. How will it be paid?", Labels(p, id =>
+                {
+                    var (opinion, now, reputation) = s.WarFinance.Outcome(s, id);
+                    var notes = new List<string>();
+                    if (opinion.Count > 0) notes.Add(Moods(s, opinion));
+                    if (now != 0) notes.Add($"treasury {now:+#,0;−#,0}");
+                    if (id == "loan") notes.Add($"repay {WarFinance.Cost * WarFinance.LoanRate:N0} over a year");
+                    if (reputation != 0) notes.Add($"reputation {reputation:+0;−0}");
+                    return With(id switch { "treasury" => "From the treasury", "imdad" => "Raise a war levy", "loan" => "Borrow from merchants", _ => "Sell exemptions" }, notes);
+                }));
+            case "rumour":
+                return ("A rumour", $"{Tales.GetValueOrDefault(parts[1], "Talk is going round the city.")} It will be forgotten in {Math.Max(1, p.Deadline - s.Week)} weeks.",
+                    [$"Deny it ({Rumours.DenyCost} akçe; if false, reputation +{Rumours.DenyReputation}; if true, −{Rumours.BackfireReputation})"]);
+            default:
+                return null;
+        }
+    }
+
+    private static string Lower(string text) => char.ToLowerInvariant(text[0]) + text[1..];
+}

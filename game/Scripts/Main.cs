@@ -290,6 +290,7 @@ public partial class Main : Control
     public override void _UnhandledKeyInput(InputEvent e)
     {
         if(e is not InputEventKey {Pressed:true,Echo:false} key || front != null) return;
+        if(key.Keycode==Key.Escape && family.Visible){ShowFamily(false);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Escape && openPage != null){Open(null);GetViewport().SetInputAsHandled();return;}
         if(key.Keycode==Key.Space) Act(new("pause",Value:state.Paused?0:1));
         if(key.Keycode==Key.F5) Save();
@@ -353,6 +354,7 @@ public partial class Main : Control
         state=next;
         weekClock.Reset();
         map.State=state;
+        family.State=state;
         lastPopulation=-1;
         promptsSeen.Clear();
         ClosePrompt();
@@ -380,8 +382,9 @@ public partial class Main : Control
         RefreshBills();
         RefreshCredit();
         RefreshDecisions();RefreshDetail();city.State=state;city.QueueRedraw();
-        status.Text=state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"";
+        status.Text=UI.Notices.English(state,state.GameOver?state.EndReason:state.Notifications.LastOrDefault()??"");
         RefreshHud();
+        if(family.Visible)family.Refresh();
         ShowCrisis();
         ShowEnding();
         CheckPrompts();

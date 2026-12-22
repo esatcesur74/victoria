@@ -14,6 +14,14 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Ayarlar `user://settings.cfg`, vali seçimleri `user://governor.cfg` içinde. Simülasyon bu dalda vali verisini okumuyor
   (feature/politics'teki `Governor.cs` ile bağlanmalı).
 
+## Soy ağacı ekranı ve İngilizce metinler (dal: feature/ui-screens)
+- Alt menüdeki Family düğmesi `UI/FamilyScreen.cs` ekranını açar: ağaç, evlilikler, servet ve miras, kronik; altta bekleyen aile kararları.
+  Kararlar `Prompts.Take` ile uygulanır, simülasyon kodu değişmedi.
+- Portreler `game/Art/UI/Family/` (kendi Blender üretimimiz, yaş ve cinsiyete göre seçilir).
+- `UI/PromptWords.cs` siyasi karar kartlarının, `UI/FamilyWords.cs` aile kararlarının, `UI/Notices.cs` şehir bildirimlerinin İngilizcesidir.
+  Simülasyona yeni metin eklenince karşılığı buraya yazılır; karşılığı olmayan metin Türkçe görünür.
+- Karar kartında seçeneğin sonundaki parantez (maliyet ve etki) ikinci satıra yazılır.
+
 ## Test
 - `dotnet build game/Victoria.csproj`
 - `xvfb-run Godot --path game -- --smoke-test` → `SMOKE PASS`
