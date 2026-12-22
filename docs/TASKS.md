@@ -16,7 +16,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 
 **Ortak dosyalar** · `SimState.cs`, `CommandHandler.cs`, `TickRunner.cs`, kayıt ve içerik şemaları, Godot bağlantıları ve proje dosyalarını INT sorumlusu koordine eder. Devir notunda dosya, beklenen sözleşme ve bağlı görevleri belirt. ECO ve POL birbirinin hesaplarını çoğaltmaz. Ortak dala görev kaydı dışında yalnız entegrasyon sorumlusu kod taşır.
 
-**Güncel devir** · Ortak b211067, ekonomi 5f2e4b8, siyaset bc95c88 ve arayüz f9200b6 kontrol edildi. ECO-26, 34, 35 ve POL-39–48 dalda. Vali, halef ve Girit olaylarını yeniden kurma. Ekonomi ECO-27–33 ve ECO-36–43, siyaset POL-49–58 ile devam eder. Önce INT-22 incelemesi, INT-01 kapsamında siyaset ve ekonomi birleşimi, INT-19 ve QA-07 ölçümü, ardından INT-23. INT-20 ve INT-21 için QA-09 ve QA-10 kanıtlarını bekle. QA-06 öncesi QA-07–13 sonuçlarını incele.
+**Güncel devir** · Entegrasyonu Claude yürütüyor. [Birleştirme sırası ve kanıtlar](handoff/integration.md) ortak devir notunda. ECO-01–43 ile POL-01–58 kendi dallarında. Yeni dönem ECO-44–55, POL-59–70 ve INT-32–37. İlk birleşimin kapsamı ayrı tutulur. Yeni ortak mekanikler kendi önkoşulları doğrulandıkça ele alınır. Tarihsel kurumlar şehir, dönem ve yerel yetkiye göre açılır.
 
 **Görsel durum** · bb6d919 ve ff052ca ile dokular, arazi, tekneler ve su güncellendi. Dört dış şehir önizleme aşamasında. Mevcut görünümü koru. Grafik ve harita tasarımı bu iş listesinin dışında kalır.
 
@@ -67,6 +67,18 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-41 | Dalda | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | 53e54f47ee01 | INT-02 (9b6232c) kimlik dosyası aynı. Pazar ve takma ad reddi, kısmi ödeme, temerrüt, kur ve kayıt geçti. |
 | ECO-42 | Dalda | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | 9311be23efb8 | Bursa arzı dört hafta kesildi. 20 birim sevkiyat iki hafta sonra açığı kapattı. Çift teslim yok. |
 | ECO-43 | Dalda | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | 476a8f6476e7 | 5 şehir ve 5 ortak tohumda 520 haftalık ekonomik senaryo. Oynanabilirlik INT-20/21 kapsamında. |
+| ECO-44 | Açık | Mevduat güveni ve toplu çekim | ECO-27 sonrası yalnız uygun kurumlarda vadesiz yükümlülük ve nakit rezervini ayır. Panik, kısmi ödeme ve toparlanmada mevduatı uzlaştır. | — | — |
+| ECO-45 | Açık | Kamu borcunu yenileme | ECO-26 ve 35 sonrası dönem ve yetkiye göre vadeli kamu borcu aç. Eski borç, yeni anapara, faiz ve çevrilemeyen bakiyeyi iki vadede doğrula. | — | — |
+| ECO-46 | Açık | Deniz sigortası | ECO-37 seferine prim, muafiyet ve teminat sınırı ekle. Başarı, kısmi kayıp ve batışta mükerrer tazminatı engelle. | — | — |
+| ECO-47 | Açık | Stokçuluk ve fiyat balonu | ECO-42 sonrası spekülatif stokla gerçek arz kaybını ayır. Alım, panik satışı ve normalleşmede mal ve nakit toplamını izle. | — | — |
+| ECO-48 | Açık | Tüccar hanesi mirası | ECO-20 ve 24 sonrası ölümde ortaklık, borç ve varlıkları paylaştır. Kayıt dönüşünde ikinci miras oluşmasın. | — | — |
+| ECO-49 | Açık | Finans krizinin yayılması | ECO-41 ve 44 sonrası üç merkezli kredi zincirinde temerrüt kaybını ve kurtarmayı ölç. Bağlantısız merkez etkilenmesin. | — | — |
+| ECO-50 | Açık | Kaçakçılık ağları | Mevcut kaçak ticaret kararlarını aracı, rota ve yakalanma maliyetiyle genişlet. El konulan malı yasal satıştan düş. | — | — |
+| ECO-51 | Açık | Kartel ve yeni rakip | ECO-21 sonrası ortak fiyat, üye kaçışı ve piyasaya giriş senaryolarında fiyat, marj ve pazar payını karşılaştır. | — | — |
+| ECO-52 | Açık | Ticari sır ve piyasa bilgisi | ECO-28 sonrası fiyat haberinin yaşını ve kaynağını sakla. Gecikmiş haberle karar veren rakip güncel gizli fiyatı okuyamasın. | — | — |
+| ECO-53 | Açık | Altyapı bakımı | ECO-16 ve 26 sonrası yol ve liman aşınmasını bakım giderine bağla. Erteleme, kapasite kaybı ve onarımda çift masrafı engelle. | — | — |
+| ECO-54 | Açık | Usta göçü | ECO-13 ve 14 sonrası eğitimli işçinin ücret ve konuta göre yer değiştirmesini ölç. İki şehirde kişi ve beceri toplamını koru. | — | — |
+| ECO-55 | Açık | Ticaret merkezi rekabeti | ECO-30 ve 53 sonrası tüccarların süre, ücret ve güvenilirliğe göre liman seçimini sına. Tek sevkiyat iki limana gelir yazmasın. | — | — |
 
 ## Siyaset, yönetim ve diplomasi
 
@@ -130,6 +142,18 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-56 | Dalda | Yerel görev devri | POL-52–55 sonrası yönetici değişiminde yerel hedeflerin korunmasını ve ilgisiz Osmanlı olaylarının elenmesini doğrula. | cdeb57de7521 | Yönetici değişiminde hedef, karar ve imtiyaz korunur; Osmanlı olayları sarayda yok; ForeignCourtTests 13/13; 597/597; docs/politics/YABANCI_SARAYLAR.md |
 | POL-57 | Dalda | Uluslararası kriz | POL-18 sonrası üç taraflı ayrıcalık çatışmasında tarafsızlık, misilleme ve uzlaşmayı karşılaştır. | e97807a1caca | PrivilegeCrisis: tarafsız -2/-2, misilleme +3/-8 ve x0.92, uzlaşma 300 ve x1.02; her ayrıcalığa bir kriz; PrivilegeCrisisTests 3/3; 604/604 |
 | POL-58 | Dalda | Mahalleden merkeze itiraz | POL-30 sonrası talebin merkeze taşınmasını, uzlaşınca kapanmasını ve tekrar ceza üretmemesini sına. | e97807a1caca | Ortak dilekçe kötü biterse İstanbul şikâyeti; uzlaşma/sıkıntı geçince cezasız kapanır, yanıtsız tek kınama, zümre cezası tekrarlanmaz; PetitionCentreTests 4/4 |
+| POL-59 | Açık | Siyasi aileler | POL-49 sonrası aile bağlarını ve devredilen nüfuzu kişisel görevlerden ayır. İki halef değişiminde görevler otomatik miras kalmasın. | — | — |
+| POL-60 | Açık | Rüşvet ve gizli anlaşma | POL-13 sonrası teklif, ret, kabul ve ifşa yollarını sına. Denetim kanıtıyla itibar ve görev yaptırımı bir kez işlensin. | — | — |
+| POL-61 | Açık | Yöneticiye komplo | POL-59 sonrası destekçi, ihbar ve soruşturma zinciri kur. Başarısız girişim ile görevden alma sonuçlarını ayrı doğrula. | — | — |
+| POL-62 | Açık | Dinî topluluklar ve temsil | POL-51 ve 56 sonrası şehir hukukuna göre temsil ve ticaret talebini işle. Aynı dilekçeyi farklı yönetimlerde karşılaştır. | — | — |
+| POL-63 | Açık | Hükümdar değişimi | POL-42 ve 49 sonrası merkezde iktidar değişince onaya dönen imtiyazları belirle. Yerel halef ve merkez değişimi ayrı çalışsın. | — | — |
+| POL-64 | Açık | Özerklik ve ayrılma talepleri | POL-58 sonrası yetki ve vergi pazarlığında taviz, ret ve tırmanmayı sına. Ayrılma talebini yönetim ve dönem koşullarıyla sınırla. | — | — |
+| POL-65 | Açık | Ambargo müzakeresi | POL-07 ve 57 sonrası hedefli yasak, istisna ve kaldırma kararlarını uygula. Tarafsız hatlar ve yoldaki yüklerin durumunu doğrula. | — | — |
+| POL-66 | Açık | Yabancı müdahalesi | POL-25 ve 59 sonrası dış destek, yerel aracı ve ifşa sonuçlarını hem gönderen hem alıcı açısından sına. | — | — |
+| POL-67 | Açık | Savaş finansmanı siyaseti | POL-50 sonrası zorunlu katkı, borç ve muafiyet seçeneklerinin zümre tepkilerini karşılaştır. Barışta geçici yetkiyi bitir. | — | — |
+| POL-68 | Açık | Söylenti ve kamuoyu | POL-30 sonrası mahalle ve liman haberinin erişimini, yalanlama ve unutulma süresini sına. Aynı haber tekrar ceza yaratmasın. | — | — |
+| POL-69 | Açık | Bürokrasi ve atamalar | POL-11 ve 13 sonrası liyakat ve sadakat tercihlerini işlem süresi, denetim ve görevden alma sonuçlarıyla karşılaştır. | — | — |
+| POL-70 | Açık | Kişisel servet ve çıkar çatışması | POL-60 ve 69 sonrası yöneticinin mal bildirimi, çekilme ve inceleme kararlarını kur. Kişisel servet kamu hazinesinden ayrı kalsın. | — | — |
 
 ## Ortak altyapı ve entegrasyon
 
@@ -166,6 +190,12 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-29 | Açık | İsfahan verisi | INT-26, ECO-39 ve POL-54 ile isfahan_1600 başlangıcını kur. Deniz limanı gerektirmeden kervanı doğrula. | — | — |
 | INT-30 | Açık | Surat verisi | INT-26, ECO-40 ve POL-55 ile surat_1600 başlangıcını kur. İlk karar ve avansı doğrula. | — | — |
 | INT-31 | Açık | Oturum ve şehir görünümü | INT-23 ve INT-27–30 sonrası seçilen şehir ile görünümü eşleştir. Önizleme ve geri dönüşte etkin kampanyanın değişmediğini sına. | — | — |
+| INT-32 | Açık | Servetten siyasi nüfuza | ECO-48 ve POL-59 sonrası hane kimliğiyle alacak ve temsil gücünü bağla. İki nesil boyunca borç kapanınca geçici nüfuz düşsün. | — | — |
+| INT-33 | Açık | Panik ve söylenti | ECO-44 ve POL-68 sonrası tek haberin çekim talebine etkisini ve resmî açıklamayı ölç. Kayıt yükleyince panik yeniden başlamasın. | — | — |
+| INT-34 | Açık | Savaş borcu ve taviz | ECO-45 ve POL-67 sonrası merkez talebini tek borç kimliğiyle işle. Yenileme, barış ve temerrütte çift tahsilat veya ceza oluşmasın. | — | — |
+| INT-35 | Açık | Ambargo ve kaçak ağlar | ECO-50 ve POL-65 sonrası aynı yükün yasal, kaçak veya el konulmuş durumunu tekilleştir. Ambargo kalkınca rota ve vergi toparlanmasını sına. | — | — |
+| INT-36 | Açık | Kartel ve kamu görevi | ECO-51 ve POL-70 sonrası kamu ihalesini yönetici bağlantılarıyla eşleştir. Çekilme, kayırma ve teftişte özel ve kamu defterlerini uzlaştır. | — | — |
+| INT-37 | Açık | Liman gücü ve özerklik | ECO-55 ve POL-64 sonrası değişen ticaret payını merkeze pazarlık gücü olarak aktar. İki limanda yükseliş ve düşüşün tersinirliğini ölç. | — | — |
 
 ## Oynanış ölçümü ve yayın
 
