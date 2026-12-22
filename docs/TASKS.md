@@ -76,7 +76,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-50 | Dalda | Kaçakçılık ağları | Mevcut kaçak ticaret kararlarını aracı, rota ve yakalanma maliyetiyle genişlet. El konulan malı yasal satıştan düş. | 420fb7d7ae6f | İsteğe bağlı rota. Tam yakalama ve geçişte aracı, ceza ve belgeli sevkiyat kontrol edildi. |
 | ECO-51 | Dalda | Kartel ve yeni rakip | ECO-21 sonrası ortak fiyat, üye kaçışı ve piyasaya giriş senaryolarında fiyat, marj ve pazar payını karşılaştır. | 4edceb9ae429 | 100 birim piyasada toplam marj kartelde 600, ayrılmada 420, rakip girişinde 200. |
 | ECO-52 | Dalda | Ticari sır ve piyasa bilgisi | ECO-28 sonrası fiyat haberinin yaşını ve kaynağını sakla. Gecikmiş haberle karar veren rakip güncel gizli fiyatı okuyamasın. | b809f39ba35b | Rakipler yalnız teslim edilmiş haberle bütçe seçer. Güncel gizli fiyat, haber yaşı ve kayıt dönüşü sınandı. |
-| ECO-53 | Sürüyor | Altyapı bakımı | ECO-16 ve 26 sonrası yol ve liman aşınmasını bakım giderine bağla. Erteleme, kapasite kaybı ve onarımda çift masrafı engelle. | b809f39ba35b | Yol ve liman bakımı, kapasite ve onarım maliyeti sınanıyor. |
+| ECO-53 | Dalda | Altyapı bakımı | ECO-16 ve 26 sonrası yol ve liman aşınmasını bakım giderine bağla. Erteleme, kapasite kaybı ve onarımda çift masrafı engelle. | 689b451fdd87 | İsteğe bağlı yol ve liman aşınması. Ertelemede kapasite 30→22, onarım ve çift ödeme kontrolü geçti. |
 | ECO-54 | Açık | Usta göçü | ECO-13 ve 14 sonrası eğitimli işçinin ücret ve konuta göre yer değiştirmesini ölç. İki şehirde kişi ve beceri toplamını koru. | — | — |
 | ECO-55 | Açık | Ticaret merkezi rekabeti | ECO-30 ve 53 sonrası tüccarların süre, ücret ve güvenilirliğe göre liman seçimini sına. Tek sevkiyat iki limana gelir yazmasın. | — | — |
 
