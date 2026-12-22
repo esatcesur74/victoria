@@ -77,6 +77,12 @@ public static class Prompts
                  One(Label("limited", "Sınırlı izin"), new("community", Choice: "limited"), cm.Blocker(s, "limited")),
                  One(Label("refuse", "Reddet"), new("community", Choice: "refuse"), cm.Blocker(s, "refuse"))]));
         }
+        if (s.Accession.Pending(s).ToList() is { Count: > 0 } grants)
+        {
+            var ac = s.Accession;
+            list.Add(new($"accession:{ac.Accessions}", $"Cülus: {ac.Ruler}", $"Yeni hükümdar tahta çıktı. Yenilenmeyen imtiyazlar süre sonunda düşer.", ac.ReviewUntil,
+                [.. grants.Select(g => One($"{g.Label} yenile ({g.Fee} akçe)", new("accession", Choice: g.Key), ac.Blocker(s, g.Key)))]));
+        }
         if (h.Active)
         {
             if (h.Proposal is { } bid && h.Get(bid.Person) is { } daughter)

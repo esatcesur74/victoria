@@ -473,3 +473,10 @@ POL-01–20 tamamlandı. Sonraki iş kullanıcı ya da entegrasyon kararına ba�
 - Etki (2 yıl, şehrin zümre rolleriyle): kabul tüccar +3, din zümresi −2 (kısıtlıda −3), ticarette lonca −2 ve 300 akçe harç; sınırlı tüccar +1, kısıtlıda din −1, ticarette 100 harç; ret tüccar −2, din +1. Surat'ta din zümresi yok.
 - Statüler 1600–1650 uygulamasına dayanır (millet başları, ahidname, Scuola dei Greci, Ghetto condotta, Fondaco dei Turchi, Hollanda gizli kiliseleri, Culfa kalantarı, mahajan); ağırlıklar, harç ve olasılıklar oyun varsayımı.
 - Testler: CommunityTests (6), aynı Yahudi ticaret dilekçesi İzmir ve Venedik'te karşılaştırıldı; tam paket 864/864.
+
+## POL-63 Hükümdar değişimi (2026-12-22)
+- `Accession.cs` (`SimState.Accession`, komut `accession <anahtar>`, kart `accession:<n>`). Tarihsel saltanat yılları: Osmanlı (III. Mehmed … II. Mustafa), Safevî (I. Abbas … Sultan Hüseyin), Babür (Ekber … Evrengzib), Venedik doçları, Hollanda stathouderleri. Aynı yıl iki cülus varsa sonraki sayılır.
+- Osmanlı, Safevî, Babür: cülusta valinin verdiği imtiyazlar (liman imtiyazı, etkin antlaşmalar, son 2 yılın cemaat hakları) 26 hafta içinde harçla yenilenmezse düşer (300/400/200 akçe). Düşen cemaat hakkı tüccar −3 (1 yıl). Venedik ve Hollanda'da imtiyazlar devletindir, kalır. Her değişim saray zümresini (yeniçeri, kızılbaş, liman, patrizi, Orange yanlıları) 1 yıl −2 yapar.
+- Merkez değişimi vali ve aileye dokunmaz; vali ölümü cülus açmaz (test).
+- Saltanat yılları tarihsel; hangi imtiyazın düştüğü, harç, süre ve zümre etkisi oyun varsayımı. Cülus vali onaysız da işler (merkez olayı).
+- Testler: AccessionTests (6); tam paket 870/870.

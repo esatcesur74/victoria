@@ -16,6 +16,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Bribes.Step(s);
         s.Meddling.Step(s);
         s.Communities.Step(s);
+        s.Accession.Step(s);
         s.Plots.Step(s);
         s.Diplomacy.Step(s);
         s.Dutch.Step(s);
