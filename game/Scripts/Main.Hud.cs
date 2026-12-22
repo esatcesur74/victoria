@@ -52,10 +52,14 @@ public partial class Main
             panel.SetContentMargin(side, 46);
         }
         theme.SetStylebox("panel", "PanelContainer", panel);
-        var normal = new StyleBoxFlat { BgColor = new Color(0.07f, 0.055f, 0.045f, .35f), BorderColor = Ui.RuleColor.A(.35f), BorderWidthBottom = 1,
-            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 6, ContentMarginBottom = 6 };
-        var hover = new StyleBoxFlat { BgColor = Ui.Gold.A(.16f), BorderColor = Ui.Gold, BorderWidthLeft = 2,
-            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 6, ContentMarginBottom = 6 };
+        var normal = new StyleBoxFlat { BgColor = Ui.Gold.A(.055f), BorderColor = Ui.RuleColor.A(.42f),
+            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 7, ContentMarginBottom = 7 };
+        normal.SetBorderWidthAll(1);
+        normal.SetCornerRadiusAll(2);
+        var hover = new StyleBoxFlat { BgColor = Ui.Gold.A(.16f), BorderColor = Ui.Gold,
+            ContentMarginLeft = 12, ContentMarginRight = 12, ContentMarginTop = 7, ContentMarginBottom = 7 };
+        hover.SetBorderWidthAll(1);
+        hover.SetCornerRadiusAll(2);
         var pressed = (StyleBoxFlat)hover.Duplicate();
         pressed.BgColor = Ui.Gold.A(.26f);
         var disabled = (StyleBoxFlat)normal.Duplicate();
@@ -395,10 +399,12 @@ public partial class Main
         foreach (var (key, box) in new[] { ("market", market), ("budget", budget), ("decisions", decisions), ("detail", detail),
                      ("estates", estatePage), ("trade", tradePage), ("politics", politicsPage), ("ledger", ledgerPage) })
         {
-            var scroll = drawer.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false }).At(44, 96, 476, 620);
+            var scroll = drawer.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, Visible = false }).At(44, 96, 488, 620);
             box.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             box.AddThemeConstantOverride("separation", 8);
-            scroll.AddChild(box);
+            var inset = scroll.Add(new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+            inset.AddThemeConstantOverride("margin_right", 12); // keeps figures clear of the scroll bar
+            inset.AddChild(box);
             pageScrolls[key] = scroll;
         }
     }
@@ -572,26 +578,13 @@ public partial class Main
         }
         Clear(estatePage);
         foreach (var id in Lexicon.EstateOrder.Where(state.Estates.ContainsKey))
-        {
-            var e = state.Estates[id];
-            var row = estatePage.Add(new HBoxContainer());
-            row.AddThemeConstantOverride("separation", 14);
-            row.Add(new TextureRect { Texture = Ui.Tex($"Portraits/{Lexicon.Portraits[id]}.png"), CustomMinimumSize = new(48, 48),
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, Material = CircleMask });
-            var text = row.Add(new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill });
-            text.Add(Ui.Text(Lexicon.Estate(id, state.Defs), "AB", 18, Ui.Cream, 1, HorizontalAlignment.Left, 0, false));
-            text.Add(Ui.Text($"Satisfaction {e.Satisfaction:0} · Power {e.Power:N0}", "FR", 13, e.Satisfaction < 35 ? Ui.Red : Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
-            estatePage.Add(new HSeparator());
-        }
+            estatePage.Add(new UI.EstateRow(Lexicon.Estate(id, state.Defs), $"Portraits/{Lexicon.Portraits[id]}.png", state.Estates[id].Satisfaction,
+                state.Estates[id].Power, state.Estates.Values.Max(e => e.Power), CircleMask));
         Clear(tradePage);
         Line(tradePage, "Foreign markets", 18, "AB", Ui.GoldLight);
-        foreach (var r in state.Routes)
-        {
-            var open = Sim.Trade.TradeSystem.IsOpen(state, r);
-            Line(tradePage, r.Name, 16, "AB", Ui.Cream);
-            Line(tradePage, $"{(open ? "Open" : "Closed")} · Volume {r.SettledVolumes.Values.Sum(Math.Abs):N1} · Delay {r.DelayWeeks} weeks", 13, "FR", open ? Ui.Dim : Ui.Red);
-        }
-        tradePage.Add(new HSeparator());
+        var volumes = state.Routes.Select(r => r.SettledVolumes.Values.Sum(Math.Abs)).ToArray();
+        foreach (var (r, volume) in state.Routes.Zip(volumes))
+            tradePage.Add(new UI.RouteRow(r.Name, Sim.Trade.TradeSystem.IsOpen(state, r), volume, volumes.Max(), r.DelayWeeks));
         Line(tradePage, $"Cargoes at sea: {state.Cargoes.Count}");
         Line(tradePage, $"Total trade volume: {state.TotalTradeVolume:N0}");
         Clear(politicsPage);
@@ -602,6 +595,7 @@ public partial class Main
         Line(politicsPage, $"Total debt: {state.TotalDebt:N0} akçe");
         politicsPage.Add(new HSeparator());
         Line(politicsPage, "Goals of the term", 18, "AB", Ui.GoldLight);
+        if (state.ActiveGoals.Count + state.CompletedGoals.Count == 0) Line(politicsPage, "No goal has been chosen yet. Up to three can be chosen in Decrees.", 14);
         foreach (var id in state.ActiveGoals.Concat(state.CompletedGoals).Distinct().OrderBy(g => g))
         {
             var (name, text) = Lexicon.Goals.TryGetValue(id, out var g) ? g : (state.Defs.Goals[id].Name, state.Defs.Goals[id].Description);
@@ -616,6 +610,7 @@ public partial class Main
             Line(ledgerPage, note, 14, "FR", Ui.Cream);
             ledgerPage.Add(new HSeparator());
         }
+        foreach (var page in new[] { market, budget, decisions, detail, tradePage, politicsPage }) UI.Drawer.Dress(page);
     }
 }
 

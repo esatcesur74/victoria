@@ -71,13 +71,13 @@
 },
 {
 "name": "OTTOMAN EMPIRE",
-"x": 448.4,
-"y": 272.7,
-"area": 30524,
-"size": 27.0,
-"bend": 0.000527,
-"angle": 0.15,
-"length": 310.3
+"x": 553,
+"y": 283,
+"area": 21000,
+"size": 12.5,
+"bend": 0.0004,
+"angle": 0.05,
+"length": 158
 },
 {
 "name": "MUSCOVY",

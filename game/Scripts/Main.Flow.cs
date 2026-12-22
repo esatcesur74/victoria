@@ -151,6 +151,7 @@ public partial class Main
             await Shot("5-hud", 10);
             Open("budget");
             await Shot("6-drawer");
+            foreach (var page in Pages.Where(p => p.Key != "budget")) { Open(page.Key); await Shot("6-drawer-" + page.Key); }
             Open(null);
             state.PendingEvent = "celali_migration";
             ShowCrisis();
