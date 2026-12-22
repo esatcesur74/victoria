@@ -343,3 +343,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/CreditChain.cs src/Sim.Tests/CreditChainTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~CreditChainTests" geçti. Akçe üzerinden stres senaryosu. 80 destek iki kademede 80 açığı kapattı. Ana kayıt değişmedi.
 - Sırada ECO-50.
+
+## ECO-50 · Kaçak rotalarda aracı bedeli ve el koymayı işle
+
+- src/Sim/Trade/Contraband.cs src/Sim.Tests/ContrabandTests.cs src/Sim/Trade/TradeSystem.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~ContrabandTests" geçti. İsteğe bağlı rota. Tam yakalama ve geçişte aracı, ceza ve belgeli sevkiyat kontrol edildi.
+- Sırada ECO-51.
