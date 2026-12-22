@@ -25,12 +25,12 @@ vec3 agx(vec3 c){
     c=15.5*q*s-40.14*q*c+31.96*q-6.868*s*c+.4298*s+.1191*c-.00232;
     // Slope, power and saturation of the "punchy" look.
     float luma=dot(c,vec3(.2126,.7152,.0722));
-    c=pow(max(c,0.),vec3(1.22));
+    c=pow(max(c,1e-5),vec3(1.22));
     c=luma+(c-luma)*mix(1.0,.76,twilight);
     c=mat3(vec3(1.19687900512017,-.0528968517574562,-.0529716355144438),
            vec3(-.0980208811401368,1.15190312990417,-.0980434501171241),
            vec3(-.0990297440797205,-.0989611768448433,1.15107367264116))*c;
-    return pow(max(c,0.),vec3(2.2));
+    return pow(max(c,1e-5),vec3(2.2));
 }
 void fragment(){
     vec2 uv=SCREEN_UV;
@@ -78,7 +78,7 @@ void fragment(){
     light*=mix(mix(vec3(.84,1.01,1.05),vec3(1.05,1.,.92),smoothstep(.03,.42,tone)),vec3(1.),twilight);
     // By day the open sky fills the shade and sunlit plaster and sails gain a little sparkle.
     float day=1.-twilight;
-    light+=vec3(.0085,.0112,.0125)*exp(-tone*16.)*day;
+    light+=vec3(.066,.078,.084)*exp(-tone*7.)*day;
     light*=1.+.20*smoothstep(.12,.55,tone)*day;
     light=mix(vec3(dot(light,vec3(.2126,.7152,.0722))),light,1.-.10*day);
     // One 8-bit step of noise removes banding in the haze and the water.
