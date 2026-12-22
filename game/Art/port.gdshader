@@ -405,7 +405,7 @@ void fragment(){
         float lie=smoothstep(.18,.52,up.y+.14*(stain-.5));
         white=snow_patches(cover*(1.-.72*trodden),folds)*lie*smoothstep(.18,.48,vis)*(1.-.85*wet*step(world.y,1.));
         // Trampled snow turns to grey slush.
-        vec3 fresh=mix(vec3(.78,.83,.90),vec3(.88,.90,.92),smoothstep(.35,.65,folds));
+        vec3 fresh=mix(vec3(.69,.79,.93),vec3(.81,.88,.96),smoothstep(.35,.65,folds));
         tint=mix(tint,mix(fresh,vec3(.40,.38,.36),trodden*.55),white*(layer==16?.55:.97));
         tint*=1.-.16*snow*(1.-white)*max(0.,up.y);   // bare patches are wet from the thaw
         spec=mix(spec,.30,white);

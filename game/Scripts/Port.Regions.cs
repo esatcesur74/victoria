@@ -266,12 +266,12 @@ internal sealed partial class Port
             case CitySite.Venice:
                 Tone("street","9d9384");Tone("meadow","5f6a42");Tone("straw","8d8a62");Tone("soil","8b7d68");
                 land.SetShaderParameter("paved",1.2f);Dry(.3f);
-                Water("0b2229","1a4647","5f6a50",.80f,1.1f);
+                Water("0c272b","205350","8a8262",.90f,1.12f);
                 town=Venice;break;
             case CitySite.Amsterdam:
                 Tone("street","a3957f");Tone("meadow","66793f");Tone("straw","8d9a52");Tone("soil","74664f");
                 land.SetShaderParameter("paved",.95f);Dry(.10f);land.SetShaderParameter("shore_rise",.3f);
-                Tone("cliff","b3a27e");Water("102730","2b4e50","6b6850",.80f,1f);
+                Tone("cliff","b3a27e");Water("0d252a","234c4b","7d7455",.85f,1.15f);
                 water.SetShaderParameter("ice_edge",14f);
                 town=Amsterdam;break;
             case CitySite.Isfahan:

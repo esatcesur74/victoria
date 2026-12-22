@@ -77,8 +77,8 @@ internal sealed partial class Port
         // Woods of the far slopes, denser where the haze is still thin.
         void Far(Func<float,float,float> cover,Action<float,float> plant)
         {
-            Wild(125,190,2.0f,cover,plant);
-            Wild(190,346,3.1f,cover,plant);
+            bool lush=site==CitySite.Amsterdam;Wild(125,190,lush?1.45f:2.0f,cover,plant);
+            Wild(190,346,lush?2.4f:3.1f,cover,plant);
         }
         float Size(float x,float z,float low,float high)=>R(low,high)*(1+.45f*Rise(180,300,Max(Abs(x),Abs(z))));
         switch(site)
@@ -103,7 +103,7 @@ internal sealed partial class Port
                 Outcrops(400,220,.5f,1.3f);
                 break;
             case CitySite.Amsterdam:
-                Far((x,z)=>Mathf.Clamp((Drift(x,z,27,1.4f)-.34f)*3,0,1),(x,z)=>{float k=R();Plant(k<.4f?Beech:k<.75f?Oak:k<.9f?Elm:Thicket,x,z,Size(x,z,1.3f,2.3f));});
+                Far((x,z)=>Mathf.Clamp((Drift(x,z,27,1.4f)-.16f)*3.4f,0,1),(x,z)=>{float k=R();Plant(k<.4f?Beech:k<.75f?Oak:k<.9f?Elm:Thicket,x,z,Size(x,z,1.3f,2.3f));});
                 break;
             default:
                 // Spruce and beech climb the foot of the Alps to the tree line.

@@ -117,20 +117,26 @@ internal sealed partial class Port
         return m.Finish(parent,material,kind.ToString());
     }
 
+    // No two ships were tarred and rigged alike.
+    private static int launched;
+    private static readonly Color[] Tar=[new("fff6ea"),new("c9a37c"),new("e2c9a4"),new("a98f7c"),new("ffe2b8"),new("d8b48c")];
+    private static readonly Color[] Canvas=[new("fff3dc"),new("f0d2a0"),new("ffffff"),new("d9a878"),new("e9dcc0")];
+
     // Scanned-quality models of seventeenth century ships, with occlusion baked into the vertex colours.
     private static Node3D Merchantman(Node parent,BoatKind kind)
     {
-        var ship=new Node3D{Name=kind.ToString()};
+        int turn=launched++;var ship=new Node3D{Name=kind.ToString()};
         var model=GD.Load<PackedScene>($"res://Art/City/{(kind==BoatKind.Fluyt?"dutch_ship_large_01":"ship_pinnace")}.glb").Instantiate<Node3D>();
         // Both bows point along -z once the pinnace is turned round.
         if(kind==BoatKind.Pinnace)model.Rotation=new(0,PI,0);
         foreach(var part in model.FindChildren("*","MeshInstance3D",true,false).Cast<MeshInstance3D>())
-            if(part.Mesh.SurfaceGetMaterial(0) is StandardMaterial3D skin)
+            if(part.Mesh.SurfaceGetMaterial(0) is StandardMaterial3D shared)
             {
+                var skin=(StandardMaterial3D)shared.Duplicate();part.MaterialOverride=skin;
                 skin.VertexColorUseAsAlbedo=true;
                 skin.VertexColorIsSrgb=false;
                 skin.CullMode=BaseMaterial3D.CullModeEnum.Disabled;
-                skin.AlbedoColor=((string)part.Name).Contains("sails")?new("fff3dc"):new("fff6ea");
+                skin.AlbedoColor=((string)part.Name).Contains("sails")?Canvas[turn*3%Canvas.Length]:Tar[turn*5%Tar.Length];
             }
         ship.AddChild(model);
         parent.AddChild(ship);

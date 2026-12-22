@@ -233,7 +233,7 @@ internal sealed partial class Port
     // ---- Venice ----
     private void VenetianForm(int form,float w,float d,float wealth)
     {
-        var wall=Pick(VeniceWall);var trim=new Color("ddd6c6");var roof=Pick(ClayRoof,.14f);var s=new Shell(0,0,w,d);
+        var wall=Pick(VeniceWall);var trim=new Color("ddd6c6");var roof=Pick(VeniceRoof,.14f);var s=new Shell(0,0,w,d);
         void Stack(float x,float y,float z)
         {
             mesh.Box(x,y-.2f,z,.14f,.62f,.14f,wall,Plaster);mesh.Ring(new(x,y+.40f,z),.075f,.17f,.18f,wall.Lightened(.05f),8,Plaster);mesh.Ring(new(x,y+.58f,z),.17f,.02f,.05f,roof,8);Hearth(.3f,x,y+.64f,z);
