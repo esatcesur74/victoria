@@ -150,6 +150,7 @@ public sealed class SimState
     public Politics.Asylum Asylum { get; set; } = new();
     public Politics.Vacuum Vacuum { get; set; } = new();
     public Politics.Constitution Charters { get; set; } = new();
+    public Integration.SocialMobility Mobility { get; set; } = new();
     public Integration.CityVentures Ventures { get; set; } = new();
     public Integration.BankPanic Panic { get; set; } = new();
     public Integration.WarDebt WarDebt { get; set; } = new();
