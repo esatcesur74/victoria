@@ -66,7 +66,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | ECO-40 | Dalda | Surat ticareti | Dokuma, mevsimsel sefer ve avans maliyetini gecikme ve iptalde uzlaştır. | 7ec1084d2ecd | 5 testte avans tek sayıldı. İptalde iade, üretim gideri ve bekleme maliyeti ayrıldı. |
 | ECO-41 | Dalda | Şehirler arası kredi | INT-02 sonrası kur farkı, kısmi ödeme ve temerrütte iki şehrin defterini eşleştir. | 53e54f47ee01 | INT-02 (9b6232c) kimlik dosyası aynı. Pazar ve takma ad reddi, kısmi ödeme, temerrüt, kur ve kayıt geçti. |
 | ECO-42 | Dalda | Tedarik şoku | ECO-30 sonrası bağlı pazarlarda arz kesintisi ve toparlanmayı ölç. Aynı ürünü iki kez sayma. | 9311be23efb8 | Bursa arzı dört hafta kesildi. 20 birim sevkiyat iki hafta sonra açığı kapattı. Çift teslim yok. |
-| ECO-43 | Sürüyor | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | 9311be23efb8 | Beş merkez için 520 haftalık ekonomik başlangıç karşılaştırması ve ortak şoklar hazırlanıyor. |
+| ECO-43 | Dalda | Başlangıç dengesi | ECO-37–40 sonrası İzmir dahil beş şehir için ilk on yılda nakit, temel gıda ve borcu ortak tohumlarla karşılaştır. | 476a8f6476e7 | 5 şehir ve 5 ortak tohumda 520 haftalık ekonomik senaryo. Oynanabilirlik INT-20/21 kapsamında. |
 
 ## Siyaset, yönetim ve diplomasi
 
