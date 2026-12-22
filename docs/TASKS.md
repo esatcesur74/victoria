@@ -171,7 +171,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-10 | Bitti | Oynanabilir komut kapsamı | Her yeni kararın oyuncu komutunu, koşulunu, maliyetini ve sonucunu simülasyonla eşleştir. Yalnız işlevsel erişimi doğrula. | d8e025bb1eff | Prompts her siyasi kararı komut ve engeliyle verir; 100 yıllık PromptTests. |
 | INT-11 | Bitti | Hedefler ve puanlama | Ticaret, mali dayanıklılık ve siyasi güven yollarını karşılaştır. Ödülleri tek sefer ver. | 288167ae89c3 | Hedef ödülü bir kez verilir (AGoalPaysOnce). |
 | INT-12 | Bitti | Dönem sonu | Azil, normal bitiş, serbest oyun ve kayıt devamında süreli anlaşmaların ve borçların sonucunu sınayıp raporla. | 2b2e7feb64a6 | Dönem sonu ve azilde borç ve kredi silinmez; serbest oyunda kredi süresini doldurur. |
-| INT-13 | Açık | Performans | Şehir ve nüfus sayısını artırarak haftalık işlem süresi, bellek ve kayıt boyutunu ölç. Eski ölçümle kıyasla. | — | — |
+| INT-13 | Bitti | Performans | Şehir ve nüfus sayısını artırarak haftalık işlem süresi, bellek ve kayıt boyutunu ölç. Eski ölçümle kıyasla. | c58f8c877499 | 100 yıl: İzmir 12,7 sn / 17 MB kayıt, Selanik 12,9 sn / 18,6 MB. |
 | INT-14 | Açık | Uzun koşu testleri | Ekonomi ve siyaset bir aradayken regional ile finance için en az 20 ortak tohum kullan. Teknik arızayı oyun içi kayıptan ayır. | — | — |
 | INT-15 | Açık | Sürekli doğrulama | Kısa senaryoları, kayıt devamını ve uzun koşu raporlarını CI'da tekrarla. Başarısız tohumları sakla. | — | — |
 | INT-16 | Açık | Sürüm adayı | Temiz kurulumdan derle, veri dosyaları, kayıt yolları, çevrimdışı açılış ve ilk 10 yılı doğrula. | — | — |
