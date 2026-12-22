@@ -167,7 +167,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-06 | Bitti | Kayıt geçişleri | Eski ve yeni şehirli kayıtları sürüm ve içerik parmak iziyle doğrula. Eksik alanlar için güvenli varsayılanları sına. | 2880ab6409b9 | Kayıt sürüm 5, eski İzmir kayıtları ve parmak izi korunur; SaveGame.CityOf şehri okur. |
 | INT-07 | Bitti | Kayıt güvenilirliği | Yarım yazma, bozuk kayıt, yedek geri dönüşü ve normal/demir mod sınırlarını test et. | 19c9fc97602f | Önceki kayıt .bak olarak kalır, bozuk kayıtta ReadOrBackup yedeği yükler (SaveReliabilityTests). |
 | INT-08 | Bitti | Deterministik tekrar | Aynı komutlarla hızlar, kesintisiz koşu ve ara kayıttan devamın sonuçlarını karşılaştır. | 3b6acfc59311 | Aynı tohumla kesintisiz ve devam eden koşu aynı (ReplayTests, İzmir ve Venedik). |
-| INT-09 | Açık | Çok şehirli kampanya | İkinci yönetim ve başlangıç şehriyle uçtan uca koşu yap. İzmir'e özel olayların yanlış kentte çalışmasını engelle. | — | — |
+| INT-09 | Bitti | Çok şehirli kampanya | İkinci yönetim ve başlangıç şehriyle uçtan uca koşu yap. İzmir'e özel olayların yanlış kentte çalışmasını engelle. | cff9a88631d7 | Sekiz başlangıç kendi şehir verisi, zümresi ve olaylarıyla açılır (StartCityTests). |
 | INT-10 | Açık | Oynanabilir komut kapsamı | Her yeni kararın oyuncu komutunu, koşulunu, maliyetini ve sonucunu simülasyonla eşleştir. Yalnız işlevsel erişimi doğrula. | — | — |
 | INT-11 | Açık | Hedefler ve puanlama | Ticaret, mali dayanıklılık ve siyasi güven yollarını karşılaştır. Ödülleri tek sefer ver. | — | — |
 | INT-12 | Açık | Dönem sonu | Azil, normal bitiş, serbest oyun ve kayıt devamında süreli anlaşmaların ve borçların sonucunu sınayıp raporla. | — | — |
