@@ -111,8 +111,12 @@ public static class Ui
 
     public static void FullRect(this Control control) => control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-    public static string Month(int weekOfYear) =>
-        new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }[Math.Min(11, weekOfYear * 12 / 52)];
+    /// Calendar day of a week of the 52-week year; progress is the part of that week already gone.
+    public static string Date(int weekOfYear, int year, double progress = 0)
+    {
+        var day = new DateTime(1601, 1, 1).AddDays((int)((weekOfYear + Math.Clamp(progress, 0, .999)) * 365 / 52));
+        return $"{day.Day} {day.ToString("MMM", System.Globalization.CultureInfo.InvariantCulture)} {year}";
+    }
 
     /// Horizontal gold gradient that fades to the right, with an optional 2 px bar on the left.
     public static void DrawGlow(this CanvasItem item, Rect2 rect, float strength = .16f, bool bar = true)

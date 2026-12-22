@@ -42,7 +42,6 @@ public sealed class EventEngine : ISimSystem
             s.PendingEvent = id;
             s.PendingEventVariant = e.Variants.Count == 0 ? null : (int)(s.Random.NextDouble() * e.Variants.Count);
             s.EventLastWeek[id] = s.Week;
-            s.Paused = true;
             s.Notify(e.Title);
             break;
         }

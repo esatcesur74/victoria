@@ -58,7 +58,7 @@ public partial class Main
         try
         {
             var saved = SaveGame.Read(state.Defs, path);
-            return $"{Ui.Month(saved.WeekOfYear)} {saved.Year} · {Governor.Name} Pasha";
+            return $"{Ui.Date(saved.WeekOfYear, saved.Year)} · {Governor.Name} Pasha";
         }
         catch { return "Saved city"; }
     }

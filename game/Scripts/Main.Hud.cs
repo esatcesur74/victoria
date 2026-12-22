@@ -508,6 +508,13 @@ public partial class Main
         if (toastTime > 9 && toastTime - delta <= 9) Motion.Hide(toast);
     }
 
+    /// The date moves day by day between the weekly steps of the simulation.
+    private void ShowDate()
+    {
+        var text = Ui.Date(state.WeekOfYear, state.Year, weekClock.Progress);
+        if (date.Text != text) date.Text = text;
+    }
+
     private void RefreshHud()
     {
         emblemYear.Text = $"Sanjak of Aydın · {state.Year}";
@@ -521,7 +528,7 @@ public partial class Main
         SetResource(2, $"{bread:0.0}", -breadDelta, $"{breadDelta:+0.0;−0.0;0}");
         SetResource(3, $"{state.Reputation:0}", 0, "");
         SetResource(4, $"{state.CurrencyValue * 100:0}%", 0, "");
-        date.Text = $"{Ui.Month(state.WeekOfYear)} {state.Year}";
+        ShowDate();
         date.TooltipText = $"Week {state.WeekOfYear + 1} of {state.Year} · {state.Season switch { "winter" => "Winter", "spring" => "Spring", "summer" => "Summer", _ => "Autumn" }}";
         for (var i = 0; i < speeds.Count; i++) speeds[i].Selected = !state.Paused && speed == new[] { 1, 2, 4 }[i];
         hud.QueueRedrawAll();
