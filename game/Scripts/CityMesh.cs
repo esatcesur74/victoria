@@ -294,7 +294,7 @@ internal sealed class CityMesh
     }
 
     // The city is cut into square blocks, so that the camera and each shadow map only draw the blocks they see.
-    public MeshInstance3D Finish(Node parent, Material material, string name)
+    public MeshInstance3D Finish(Node parent, Material material, string name, bool whole=false)
     {
         var blocks=new Dictionary<(int,int,int,bool),List<int>>();
         int range=0;
@@ -303,8 +303,9 @@ internal sealed class CityMesh
             var c=(positions[indices[t]]+positions[indices[t+1]]+positions[indices[t+2]])/3;
             // Large blocks for the far country, small ones where the houses stand.
             int size=Max(Abs(c.X),Abs(c.Z))<96?32:128;
+            if(whole)c=Vector3.Zero;
             while(range<fine.Count&&fine[range].To<=t)range++;
-            var key=(size,(int)Floor(c.X/size),(int)Floor(c.Z/size),range<fine.Count&&fine[range].From<=t);
+            var key=(size,(int)Floor(c.X/size),(int)Floor(c.Z/size),!whole&&range<fine.Count&&fine[range].From<=t);
             if(!blocks.TryGetValue(key,out var list))blocks[key]=list=[];
             list.Add(t);
         }
