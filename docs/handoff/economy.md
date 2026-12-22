@@ -319,3 +319,9 @@ Debug filtresi CurrencyExposure, Trade, Bill, CreditMarket, Lagoon, CottonLedger
 - src/Sim/Trade/PublicNote.cs src/Sim.Tests/PublicNoteTests.cs
 - dotnet test src/Sim.Tests --filter "FullyQualifiedName~PublicNoteTests" geçti. İki vadede faiz, yeni anapara ve gecikmiş bakiye korundu. Açılış yılı ve yetki senaryodan gelir.
 - Sırada ECO-46.
+
+## ECO-46 · Sefer zararında sigorta primini ve tazminatı sınırla
+
+- src/Sim/Trade/MarinePolicy.cs src/Sim.Tests/MarinePolicyTests.cs
+- dotnet test src/Sim.Tests --filter "FullyQualifiedName~MarinePolicyTests" geçti. Venedik ortaklık ve kredi seferleri, muafiyet, tavan, kayıt sonrası mükerrer başvuru sınandı.
+- Sırada ECO-47.
