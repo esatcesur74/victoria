@@ -79,7 +79,7 @@ void fragment(){
     // By day the open sky fills the shade and sunlit plaster and sails gain a little sparkle.
     float day=1.-twilight;
     light+=vec3(.066,.078,.084)*exp(-tone*7.)*day;
-    light*=1.+.20*smoothstep(.12,.55,tone)*day;
+    light*=1.+.15*smoothstep(.12,.55,tone)*(1.-.5*smoothstep(.55,.85,tone))*day;
     light=mix(vec3(dot(light,vec3(.2126,.7152,.0722))),light,1.-.10*day);
     // One 8-bit step of noise removes banding in the haze and the water.
     light+=(fract(52.9829189*fract(dot(FRAGCOORD.xy,vec2(.06711056,.00583715))))-.5)/512.;

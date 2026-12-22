@@ -650,6 +650,66 @@ internal sealed partial class Port
         Farmland(new(-74,36),new(52,1),new(0,22),9,4,crops);Farmland(new(-14,37),new(80,-3),new(0,22),13,4,crops);
         Farmland(new(36,14),new(38,-2),new(0,12),7,3,crops);Farmland(new(-78,8),new(34,1),new(0,16),6,4,crops);
         Farmland(new(-80,-18),new(34,0),new(0,14),6,3,crops);Farmland(new(47,-22),new(28,3),new(0,20),5,4,crops);
+        // Beyond the houses: a caravanserai on the north road, walled orchards and pigeon towers.
+        foreach(var (x,z) in new[]{(31f,-43f),(-31f,-44f)})if(Settle(x,z,0,9.6f,9.6f) is Vector2 inn)Caravanserai(inn.X,inn.Y);
+        for(int i=0,done=0;i<900&&done<44;i++)
+        {
+            float x=R(-78,78),z=R(-66,22),wide=R(4.6f,8.4f),deep=R(4.2f,7.0f),yaw=R(-.22f,.22f);
+            if(City(new(x,z))>.25f||Steepness(x,z)>.42f||!Fits(x,z,yaw,wide+.4f,deep+.4f,.5f))continue;
+            WalledOrchard(x,z,yaw,wide,deep);done++;
+        }
+        for(int i=0,done=0;i<500&&done<15;i++)
+        {
+            float x=R(-72,72),z=done<8?Zayandeh(x)+(R()<.5f?-1:1)*R(7,18):R(-56,20);
+            if(City(new(x,z))>.15f||Steepness(x,z)>.45f||!Fits(x,z,0,2.4f,2.4f,.5f))continue;
+            Claim(x,z,0,2.4f,2.4f);PigeonTower(x,z,R(.85f,1.15f));done++;
+        }
+        void WalledOrchard(float x,float z,float yaw,float w,float d)
+        {
+            Claim(x,z,yaw,w+.3f,d+.3f);mesh.At(Surface(x,z),yaw);var wall=Pick(MudBrick);
+            // Walls follow the ground in short lengths.
+            void Wall(Vector2 a,Vector2 b)
+            {
+                int n=Math.Max(2,(int)(a.DistanceTo(b)/.9f));
+                for(int k=0;k<n;k++)
+                {
+                    var m=a.Lerp(b,(k+.5f)/n);var p=m.Rotated(-yaw);
+                    mesh.At(Surface(x+p.X,z+p.Y),yaw-(b-a).Angle());mesh.Box(0,-.5f,0,a.DistanceTo(b)/n+.02f,1.02f,.12f,wall,Clay);mesh.Box(0,.52f,0,a.DistanceTo(b)/n+.02f,.05f,.17f,wall.Lightened(.05f),Clay);
+                }
+            }
+            Vector2 p0=new(-w/2,-d/2),p1=new(w/2,-d/2),p2=new(w/2,d/2),p3=new(-w/2,d/2);Wall(p0,p1);Wall(p1,p2);Wall(p2,p3);Wall(p3,p0);
+            bool vines=R()<.22f;
+            for(float u=-w/2+.55f;u<w/2-.3f;u+=vines?.62f:.92f)for(float v=-d/2+.55f;v<d/2-.3f;v+=vines?.55f:.92f)
+            {
+                if(u>w/2-1.7f&&v>d/2-1.6f||R()<.08f)continue;
+                var p=new Vector2(u+R(-.1f,.1f),v+R(-.1f,.1f)).Rotated(-yaw);Plant(vines?Bramble:R()<.82f?Orchard:Poplar,x+p.X,z+p.Y,vines?R(.42f,.55f):R(.8f,1.25f));
+            }
+            var c=new Vector2(w/2-.85f,d/2-.8f).Rotated(-yaw);mesh.At(Surface(x+c.X,z+c.Y),yaw);FlatBlock(0,0,1.2f,1.1f,.85f,wall.Lightened(.04f),true);
+            if(R()<.5f)mesh.Dome(new(0,.85f,0),.40f,.32f,wall,Clay,12,5);
+        }
+        void PigeonTower(float x,float z,float k)
+        {
+            mesh.At(Surface(x,z),R(0,Tau));var mud=Pick(MudBrick).Lightened(.04f);var lime=new Color("e6dcc6");
+            mesh.Lathe(new(0,-.6f,0),mud,Clay,20,new(1.02f*k,0),new(.94f*k,.6f+2.2f*k),new(1.04f*k,.6f+2.3f*k),new(1.04f*k,.6f+2.5f*k),new(.86f*k,.6f+2.52f*k));
+            mesh.Lathe(Vector3.Zero,lime,Plaster,20,new(.975f*k,1.72f*k),new(.965f*k,2.02f*k));mesh.Lathe(new(0,2.0f*k,0),mud.Darkened(.06f),Clay,20,new(.90f*k,0),new(.01f,.05f));
+            mesh.Lathe(new(0,1.95f*k,0),mud.Lightened(.03f),Clay,14,new(.44f*k,0),new(.42f*k,1.0f*k),new(.50f*k,1.06f*k),new(.50f*k,1.16f*k),new(.36f*k,1.2f*k));
+            mesh.Dome(new(0,3.12f*k,0),.36f*k,.30f*k,lime,Plaster,12,5);
+            for(int i=0;i<6;i++){float t=Tau*i/6;mesh.Lathe(new(.92f*k*Cos(t),2.5f*k,.92f*k*Sin(t)),mud,Clay,6,new(.09f*k,0),new(.07f*k,.24f*k),new(.01f,.34f*k));}
+            Stamp(mask,new(x,z),2.0f*k,2);
+        }
+        void Caravanserai(float x,float z)
+        {
+            const float r=3.7f;Claim(x,z,0,9.4f,9.4f);var mud=new Color("c8a87c");
+            ArcadeRange(x,z-r,0,2*r+1.3f,1.3f,1,1.15f,mud,pale,Clay,null);ArcadeRange(x,z+r,PI,2*r+1.3f,1.3f,1,1.15f,mud,pale,Clay,null);
+            ArcadeRange(x-r,z,PI/2,2*r-1.3f,1.3f,1,1.15f,mud,pale,Clay,null);ArcadeRange(x+r,z,-PI/2,2*r-1.3f,1.3f,1,1.15f,mud,pale,Clay,null);
+            mesh.At(Surface(x,z));
+            foreach(int i in new[]{-1,1})foreach(int j in new[]{-1,1})mesh.Lathe(new(i*(r+.62f),-.8f,j*(r+.62f)),mud.Lightened(.03f),Clay,14,new(.72f,0),new(.62f,2.3f),new(.66f,2.36f),new(.60f,2.4f),new(.01f,2.42f));
+            mesh.Box(0,-.8f,r+.45f,2.1f,3.0f,.9f,pale,Clay);var gate=new Shell(0,r+.45f,2.1f,.9f);Arch(gate,0,0,0,1.0f,1.7f,new("2c1f17"),.03f,blueTile);Panel(gate,0,0,1.9f,1.9f,.14f,.02f,blueTile,Faience);
+            for(int i=-2;i<=2;i++)foreach(int j in new[]{-1,1})mesh.Dome(new(i*1.45f,1.2f,j*r),.44f,.34f,mud.Lightened(.05f),Clay,10,4);
+            mesh.Box(0,0,0,1.0f,.16f,1.0f,pale,Masonry);mesh.Box(0,.10f,0,.8f,.08f,.8f,new("3f7f80"),Lead);
+            for(int i=0;i<9;i++)Person(x+R(-2.4f,2.4f),z+R(-2.4f,2.4f));
+            Stamp(mask,new(x,z),6,2);
+        }
         for(int i=0;i<3600;i++)
         {
             float x=R(-90,90),z=Zayandeh(x)+(R()<.5f?-1:1)*(4.4f+R()*R()*14);
