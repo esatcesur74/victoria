@@ -21,8 +21,16 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 
 ## Açık işler
 - Çekmece içeriği (pazar, hazine, kararlar…) ve simülasyon verisi (mal, bina, olay varyantı, bildirim metinleri) hâlâ Türkçe.
-- Vali ekranındaki figür tek sabit render. Yüz, sakal, başlık, kaftan rengi ve yaş seçimleri figürü değiştirmiyor, döndürme yok.
+- Vali figürü döndürülemiyor. Origin ve Background seçimi görünüşü değiştirmiyor, simülasyon da vali kaydını henüz okumuyor.
+- Arayüz İngilizce, çekmece ve oyun verisi Türkçe. Tek dile geçiş için karar gerekiyor.
+- `--atlas-preview` bu dalda geçmiyor ("Outward zoom did not open atlas"): tekerlek artık eski `WorldAtlas` yerine `MapScreen` açıyor. Bu çalışmadan önceki `7421825` kaydında da aynı sonuç alındı.
 - Hız düğmeleri 1×/2×/4× (WeekClock yalnız 1, 2, 4 kabul ediyor; tasarımdaki 3× yerine 4×).
+
+## Dünya haritası, paneller ve vali ekranı
+- Dünya haritası `UI/WorldSheet.cs` ve `Maps/world.gdshader` ile çizilir: gerçek kabartma, ülke adları ve bilgisi, işaretli ticaret yolları, 4,2 kata kadar yakınlaşma. Resim `tools/maps/bake_world.py` ile üretilir, ayrıntı [WORLD_MAP.md](../WORLD_MAP.md).
+- `UI/Drawer.cs` çekmece sayfalarındaki düz etiketleri sayfa kurulduktan sonra defter düzenine çevirir (başlık, ad ve rakam). Sayfayı kuran kod düz `Label` eklemeye devam edebilir. Düğme adları değişmedi, `--smoke-test` onları kullanıyor.
+- Vali katmanlardan kurulur (`UI/GovernorFigure.cs`): tek gövde, on baş, dört kumaş rengi; yaş saçı ve sakalı ağartır. Katmanlar `tools/characters/governor_layers.py` ile eldeki render'lardan kesilir. Bütün seçimler `user://governor.cfg` içine yazılır ve geri okunur.
+- Şehir geometrisi ve ağaçlar bloklara bölündü (`CityMesh.Finish`, `Port.Nature.cs`), kamera ve gölge haritası yalnız gördüğünü çizer. Tek sahne, 1600×960, RTX 4060 Ti: kare 4,1 ile 6,2 ms; üçgen İzmir 5,3, İsfahan 4,8, Surat 2,7, Amsterdam 2,1, Venedik 1,7 milyon.
 
 ## Şehir grafikleri (feature/city-graphics)
 - `feature/ui` üzerinden açıldı. Beş şehrin 3D sahnesi baştan kuruldu, yalnız görünüm değişti; `src/Sim` ve kayıt biçimi aynı.

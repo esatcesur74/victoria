@@ -15,6 +15,7 @@ licensed under Creative Commons Attribution 3.0 (https://creativecommons.org/lic
 `Characters/*.png` are renders of 3D figures made for this project in Blender. Base human mesh, shape targets, eyes and
 skin photographs: MakeHuman system assets (CC0, http://www.makehumancommunity.org). Hair, clothing, headwear and
 textile patterns were made for the game; they are inspired by the period, not exact reconstructions.
+`Characters/Governor/` holds layers cut from the same renders by `tools/characters/governor_layers.py`.
 
 ## Maps
 - `Maps/sanjaks.jpg`: rendered from Natural Earth 10m data (public domain) and AWS Terrain Tiles elevation (Mapzen terrarium).

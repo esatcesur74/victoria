@@ -9,6 +9,14 @@
 - Oyun verisindeki dört şehir ile ticaret noktaları ayrı gösterilir. Bölge konumları temsilidir. Yeni şehirler için Places listesine koordinat ekle. 1600 siyasi sınırları modellenmedi. Şehirdeki yerel kamera ile bölge ayrı sahnelerdir.
 - Godot 4.5.1 .NET ile derleme, --smoke-test, --city-preview ve --atlas-preview geçti. Görsel deneme için depo kökünde .tools klasörü oluştur ve grafik modunda Godot çalıştır. Örnek argümanlar `--path game --fixed-fps 30 --write-movie ../.tools/Izmir-Ege.avi -- --atlas-preview`. Deneme haritaya çıkışı, Bursa seçimini, tüm etiketlerin yerleşimini ve dönüşü kontrol eder.
 
+## Oyundaki dünya haritası
+
+- `game/Scripts/UI/WorldSheet.cs` haritayı, `world.gdshader` ülke vurgusunu, deniz parıltısını ve bulutları çizer.
+- `tools/maps/bake_world.py` Relief.jpg ile `tools/maps/political_1600.jpg` dosyasından üç çıktı üretir: `world.jpg` (4000 × 2400), `world_realms.png` (kırmızı kanal ülke numarası, yeşil kanal su) ve `world_names.json`.
+- Çalıştırma: `blender --background --factory-startup --python tools/maps/bake_world.py -- tools/maps/political_1600.jpg game/Art/UI/Maps/labels.json <çıktı klasörü>`
+- Boylam ve enlemden arayüz konumuna: x = 236,863 + 8,15123 × boylam, y = 563,034 − 7,50625 × enlem.
+- İsveç, Sibirya, Kamçatka ve Babür sınırları elle düzeltildi. Ülke sınırları ve ticaret yolları oyun varsayımıdır, belgelenmiş 1600 sınırları değildir.
+
 ## Coğrafi veriler
 
 - Relief.jpg — [Natural Earth II, 1:50m](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-natural-earth-2/), NE2_50M_SR_W, 8192 × 4096, public domain.
