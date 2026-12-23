@@ -91,3 +91,6 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Sınandı: derleme, `--smoke-test`, `--regional-preview`, `--play-tour`. 1046 birim testi 9bd8f3b üzerinde geçti; sonrasında `src` değişmedi.
 - Açılış: İzmir başlık ekranının arkasında kurulur (`Port.Build(..., aside)`, `CityView.raising`). `CityView.Stands` şehir bitene kadar yanlıştır; yükleme ekranı ve turlar onu bekler. Otomatik denemelerde (`AutomatedRun`) şehir eskisi gibi beklenerek kurulur. İki şehir aynı anda kurulmaz.
 - Sınandı: 1046 simülasyon testi, `--smoke-test`, `--regional-preview`.
+- 25 arsa dolduktan sonra kurulan işletmeler (`outskirts_...` kimlikli yerler) `Port.LayEdge` ile şehrin kıyısında ayrılan 48 yere, kuruluş sırasıyla çizilir. Boş yerler tarla veya bahçedir (`Spare`). Venedik'te yerlerin çoğu lagün adalarında, Amsterdam'da kanalların dışında alçak ahırlardır (`Barn`). 48'den fazlası sahnede görünmez.
+- Bina gövdeleri artık haftayı bekletmez: `Port.Sketch` arka planda hesaplar, `Port.Raise` sahneye koyar (`CityView.DrawWorks`). `CityView.Stands` bu iş bitene kadar yanlıştır.
+- Sınandı: 1083 simülasyon testi (2e12f24), `--smoke-test`, `--regional-preview`, beş şehrin dolu görüntüsü. Bilgisayardaki kare süresi henüz ölçülmedi.
