@@ -220,7 +220,7 @@ public sealed partial class ForeignMarkets
         var basis = good == Seed ? 14 : s.Defs.Goods[good].BasePrice;
         // A country that knows the city has nobody else asks for more.
         // Where the ships cannot come in, boats carry everything ashore, and somebody pays the boatmen.
-        return basis * (2 - s.Ground.Factor(s, "trade")) * s.Convoys.Price(s) * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) * (1 + (PactWith(id)?.Kind == "open" ? 0 : c.Toll)) * (PactWith(id)?.Kind == "supply" ? 1 - SupplyDiscount : 1) / s.CurrencyValue;
+        return basis * (2 - s.Ground.Factor(s, "trade")) * s.Dues.Price(s) * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) * (1 + (PactWith(id)?.Kind == "open" ? 0 : c.Toll)) * (PactWith(id)?.Kind == "supply" ? 1 - SupplyDiscount : 1) / s.CurrencyValue;
     }
 
     // The merchants' own trade on the country's line follows the same standing.

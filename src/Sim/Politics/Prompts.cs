@@ -80,9 +80,9 @@ public static class Prompts
         if (s.Coffers.Pending(s))
             list.Add(new($"coffers:{s.Coffers.Asking}:{s.Coffers.Deadline}", s.Coffers.Title(s), s.Coffers.Text(s), s.Coffers.Deadline,
                 [.. s.Coffers.Answers(s).Select(a => One(a.Label, new("coffers", "answer", Choice: $"{s.Coffers.Asking}:{a.Id}"), a.Blocker))]));
-        if (s.Convoys.Pending(s))
-            list.Add(new($"convoy:{s.Convoys.Deadline}", "The dues of the passing ships", Integration.Convoys.Text, s.Convoys.Deadline,
-                [.. s.Convoys.Answers(s).Select(a => One(a.Label, new("convoy", Choice: a.Id), a.Blocker))]));
+        if (s.Dues.Pending(s) && Integration.Dues.Of(s) is { } office)
+            list.Add(new($"dues:{s.Dues.Deadline}", office.Title, office.Text, s.Dues.Deadline,
+                [.. s.Dues.Answers(s).Select(a => One(a.Label, new("dues", Choice: a.Id), a.Blocker))]));
         if (s.Ground.Pending(s))
             list.Add(new($"ground:{s.Ground.Deadline}", Integration.Ground.Of(s)!.Title, Integration.Ground.Text(s), s.Ground.Deadline,
                 [.. s.Ground.Answers(s).Select(a => One(works.Say(a.Label), new("ground", Choice: a.Id), a.Blocker))]));

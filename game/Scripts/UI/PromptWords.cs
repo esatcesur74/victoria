@@ -247,7 +247,7 @@ public static class PromptWords
                 }));
             case "plot" when s.Plots.Active is { } plot:
                 return ("Word of a plot", $"{string.Join(", ", new[] { plot.Leader }.Concat(plot.Supporters).Select(e => Who(s, e)))} are preparing a complaint against you in Istanbul. " +
-                    $"It is {plot.Progress * 100:0}% ready and has a {s.Plots.AttemptChance(s, plot) * 100:0}% chance.", Labels(p, id => id == "investigate"
+                    $"It is {plot.Progress * 100:0}% ready and has a {s.Plots.AttemptChance(s, plot) * 100:0}% chance." + (s.Works.Enabled ? $" If the {Who(s, plot.Leader)} are content again ({Plot.SupporterBelow:0} or more), they let it rest." : ""), Labels(p, id => id == "investigate"
                         ? $"Investigate ({Plot.InvestigationCost} akçe, {Plot.InvestigationWeeks} weeks, {s.Plots.InvestigationChance(s) * 100:0}%)"
                         : $"Pardon them (reputation −{Plot.PardonReputation}, their leader +{Plot.Gratitude})"));
             case "meddle" when s.Meddling.Inbound is { } money:

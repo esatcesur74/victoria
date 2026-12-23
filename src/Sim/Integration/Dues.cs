@@ -1,0 +1,162 @@
+using Sim.Core;
+using Sim.Trade;
+
+namespace Sim.Integration;
+
+// Sums are shares of a year's passing trade. Now is paid in the week of the answer, Year in four parts; a sum
+// that has to be given back is fixed on the day it was borrowed. Fades is what is left of the income a year later.
+public sealed record Due(string Id, string Label, string Name, double Now = 0, double Year = 0, double Fades = 1, double Price = 1, int Countries = 0, int Reputation = 0);
+public sealed record DuesOffice(string City, string Name, string Icon, string Title, string Text, string Effect, string Asks, Due[] Choices);
+
+// The money that belongs to one city and no other. From the second year the governor decides every three years how
+// far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
+// Isfahan, the pilgrim ships of Surat. All of it follows the goodwill of the countries whose doors are open.
+// Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
+// others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
+// History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
+// tables of Istanbul, and the smuggling around it; the Venetian Salt Office, whose income paid for loans and
+// buildings; the shah's silk monopoly (in fact from 1619); the Mecca fleet of Surat. Numbers and choices are game assumptions.
+public sealed class Dues
+{
+    public const int AskWeek = 12, AnswerWeeks = 6, Years = 3, Quarter = 13;
+    public const double PerCountry = 7_000;
+    public const double LateFee = .1;
+    public const string Flow = "dues";
+
+    public static readonly DuesOffice[] Offices =
+    [
+        new("amsterdam_1600", "Convoys and licences", "anchor", "The dues of the passing ships",
+            "Grain from the north, salt from the south, and most of it is only passing through. The harbour masters ask what a ship pays for its convoy and its licence in the next three years. The more friends the city has, the more ships come.",
+            "What passing ships pay grows with the goodwill of every country whose doors are open.", "The harbour masters ask for the new dues.",
+            [
+                new("usual", "Take the usual dues", "Usual dues", Year: .6),
+                new("high", "Make them pay for the convoy", "High dues", Year: 1, Countries: -5),
+                new("open", "Keep the harbour open to all", "Open to all", Price: .93, Countries: 5),
+            ]),
+        new("izmir_1600", "Forbidden cargoes", "figs", "The boats that load at night",
+            "Figs, raisins and cotton are kept for Istanbul, and no foreign ship may load them. Everybody knows the coves where it happens after dark. The customs men ask how closely they should look in the next three years.",
+            "The ban keeps the capital content. Those who look away are paid for it.", "The customs men ask about the boats in the coves.",
+            [
+                new("watch", "Guard the coves", "The coves are guarded", Reputation: 2),
+                new("wink", "Look away, for a share", "The guards look away", Year: .3, Countries: 3, Reputation: -5),
+                new("licence", "Sell licences for three years", "Licences are sold", Now: .6, Year: -.25),
+            ]),
+        new("venice_1600", "The Salt Office", "salt", "The price of salt",
+            "Nobody in the lagoon or on the mainland may buy salt from anyone but the Republic. The Salt Office asks for its orders for the next three years. Dear salt fills the chest until the smugglers have learnt the way.",
+            "Salt is the one tax nobody can avoid, until the smugglers come.", "The Salt Office asks for its orders.",
+            [
+                new("plain", "Leave the price as it is", "Salt at the old price"),
+                new("dear", "Raise the price of salt", "Dear salt", Year: .45, Fades: .5, Reputation: -3),
+                new("pawn", "Borrow on the salt to come", "The salt is pawned", Now: .6, Year: -.25),
+            ]),
+        new("isfahan_1600", "The silk of Gilan", "silk", "Who sells the silk?",
+            "The caravans from the Caspian are in, and every bale of raw silk will go abroad. The court wants it all, the merchants of Julfa offer an advance, and the caravan people want to be left alone. It is settled for three years.",
+            "Every country wants the silk. Who may sell it decides who is angry.", "The silk caravans are in. Who may sell?",
+            [
+                new("free", "Let every merchant sell", "Everybody may sell silk"),
+                new("court", "All silk belongs to the court", "The court sells all silk", Year: .3, Price: 1.04, Countries: -6),
+                new("julfa", "Take the advance from Julfa", "Julfa has the silk", Now: .6, Year: -.25),
+            ]),
+        new("surat_1600", "The pilgrim ships", "galleon", "The ships to Mecca",
+            "Each spring the pilgrims come down to Surat from all over Hindustan, and with them the merchants who sell to them. The ship-owners ask what a place on deck will cost in the next three years.",
+            "The road to Mecca begins at this quay, and the emperor's court hears how pilgrims are treated.", "The owners of the pilgrim ships ask for the terms.",
+            [
+                new("custom", "Leave it to the ship-owners", "The ship-owners set the fare"),
+                new("toll", "Ask a toll of every pilgrim", "Every pilgrim pays", Year: .25, Reputation: -5),
+                new("alms", "Carry the poor at the city's cost", "The poor travel free", Year: -.2, Countries: 3, Reputation: 5),
+            ]),
+    ];
+
+    // The answer in force; empty until the first one.
+    public string Rate { get; set; } = "";
+    public int Since { get; set; }
+    public long Owed { get; set; }
+    // What an empty chest could not pay; it grows until it is paid.
+    public long Behind { get; set; }
+    public int Deadline { get; set; }
+    public int NextAsk { get; set; }
+
+    public static DuesOffice? Of(SimState s) => s.Works.Enabled ? Offices.FirstOrDefault(o => o.City == s.CityId) : null;
+    public bool Pending(SimState s) => Of(s) is not null && !s.GameOver && Deadline > 0;
+    private static Due? Find(SimState s, string id) => Of(s)?.Choices.FirstOrDefault(c => c.Id == id);
+
+    // A year of passing trade.
+    public static double Passing(SimState s) =>
+        s.Abroad.Partners.Where(p => s.Abroad.IsOpen(s, p.Id)).Sum(p => PerCountry * ForeignMarkets.Standing(s, p.Id) / 100);
+
+    private static long Sum(SimState s, double share) => (long)Math.Round(Passing(s) * share / 100) * 100;
+
+    // What the first year of an answer brings.
+    public static long Yearly(SimState s, string id) => Sum(s, Find(s, id)?.Year ?? 0);
+    public static long AtOnce(SimState s, string id) => Sum(s, Find(s, id)?.Now ?? 0);
+
+    // What the answer in force brings in a year, as things stand.
+    public long Current(SimState s) => Find(s, Rate) is not { } due ? 0
+        : due.Now > 0 ? -Owed : Sum(s, due.Year * Math.Pow(due.Fades, (s.Week - Since) / 52));
+
+    public double Price(SimState s) => Find(s, Rate)?.Price ?? 1;
+
+    public CoffersAnswer[] Answers(SimState s) => [.. Of(s)!.Choices.Select(c => new CoffersAnswer(c.Id, $"{c.Label} ({Terms(s, c)})", null))];
+
+    private static string Terms(SimState s, Due c)
+    {
+        var list = new List<string>();
+        if (c.Now > 0) list.Add(FormattableString.Invariant($"{Sum(s, c.Now):N0} akçe now, {-Sum(s, c.Year):N0} to give back each year"));
+        else if (c.Year > 0) list.Add(FormattableString.Invariant($"about {Sum(s, c.Year):N0} akçe a year") + (c.Fades < 1 ? ", half as much each year after" : ""));
+        else if (c.Year < 0) list.Add(FormattableString.Invariant($"costs about {-Sum(s, c.Year):N0} akçe a year"));
+        else list.Add("no income");
+        if (c.Price != 1) list.Add(FormattableString.Invariant($"foreign goods {Math.Abs(c.Price - 1) * 100:0}% {(c.Price < 1 ? "cheaper" : "dearer")}"));
+        if (c.Countries != 0) list.Add($"every country {Signed(c.Countries)}");
+        if (c.Reputation != 0) list.Add($"reputation {Signed(c.Reputation)}");
+        return string.Join(", ", list);
+    }
+
+    private static string Signed(int n) => n < 0 ? $"−{-n}" : $"+{n}";
+
+    public void Answer(SimState s, string id)
+    {
+        if (!Pending(s) || Find(s, id) is not { } due) throw new InvalidOperationException("Nobody is waiting for this answer.");
+        (Rate, Since, Deadline) = (id, s.Week, 0);
+        Owed = due.Now > 0 ? -Sum(s, due.Year) : 0;
+        if (AtOnce(s, id) is > 0 and var advance) s.CashBook.Measure(s, Flow, () => s.AddTreasury(advance));
+        if (due.Countries != 0) foreach (var p in s.Abroad.Partners) s.Diplomacy.Adjust(p.Id, due.Countries);
+        s.Reputation = Math.Clamp(s.Reputation + due.Reputation, 0, 100);
+    }
+
+    public void Step(SimState s)
+    {
+        if (Of(s) is not { } office || s.GameOver) return;
+        if (Rate != "" && (s.Week + 1) % Quarter == 0) Settle(s, Current(s) / 4);
+        if (Deadline > 0)
+        {
+            if (s.Week + 1 < Deadline) return;
+            // Nobody signs for an advance in the governor's name.
+            Answer(s, Find(s, Rate) is { Now: 0 } ? Rate : office.Choices[0].Id);
+            s.Notify("Nobody gave an order, so everything stayed as custom has it.");
+            return;
+        }
+        if (s.WeekOfYear != AskWeek || s.Week < s.Works.Began + 52 || s.Week < NextAsk) return;
+        NextAsk = s.Week + 52 * Years - 1;
+        Deadline = s.Week + 1 + AnswerWeeks;
+        s.Notify(office.Asks);
+    }
+
+    private void Settle(SimState s, long part)
+    {
+        var due = part - Behind;
+        var paid = Math.Max(due, -Math.Max(0, s.Treasury));
+        var missing = paid - due;
+        Behind = (long)Math.Ceiling(missing * (1 + LateFee));
+        if (paid != 0) s.CashBook.Measure(s, Flow, () => s.AddTreasury(paid));
+        if (missing == 0) return;
+        s.Reputation = Math.Max(0, s.Reputation - 1);
+        s.Notify("The chest could not pay what was promised. The rest is written down with a late fee, and people talk (reputation −1).");
+    }
+
+    public string Now(SimState s)
+    {
+        if (Find(s, Rate) is not { } due) return "Nothing is settled yet";
+        var sum = Current(s);
+        return due.Name + (sum == 0 ? "" : FormattableString.Invariant($", {(sum < 0 ? "−" : "+")}{Math.Abs(sum):N0} a year")) + (Behind > 0 ? FormattableString.Invariant($", {Behind:N0} late") : "");
+    }
+}
