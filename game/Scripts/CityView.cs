@@ -53,7 +53,7 @@ public partial class CityView : Control
     private Vector3 bound;
     /// Clouds gather as the view nears its limit: 0 is a clear sky.
     public Action<float>? Clouds;
-    private readonly StyleBoxFlat tag=new() { BgColor=new("121a25f7"), BorderColor=new("ffffff36") };
+    private readonly StyleBoxFlat tag=new() { BgColor=new("1a120cf2"), BorderColor=new("c9a46580") };
     private bool night, showPlots;
     public bool IsNight => night;
     public Action<bool>? PlotsChanged;
@@ -61,7 +61,7 @@ public partial class CityView : Control
     private readonly Node3D lamps=new();
     public override void _Ready()
     {
-        tag.SetCornerRadiusAll(7);
+        tag.SetCornerRadiusAll(2);
         tag.SetBorderWidthAll(1);
         MouseFilter=MouseFilterEnum.Stop;
         MouseExited+=()=>{hover=null; QueueRedraw();};
@@ -309,15 +309,12 @@ public partial class CityView : Control
             var b=State.Buildings.FirstOrDefault(b=>b.SlotId==id);
             bool highlight=id==hover || id==Active;
             if(!highlight && !showPlots && (b is null || Overlay=="Şehir"))continue;
-            var color=new Color(b==null || highlight?"72e5c7":"f5f7fb");
-            if(b!=null)color=Overlay switch
+            var color=new Color(b==null || highlight?"e9d6a6":"f5f7fb");
+            if(b!=null&&Overlay!="Şehir")
             {
-                "Mülkiyet"=>b.OwnerId=="state"?new("73c8fc"):b.OwnerId=="vakif"?new("88ce83"):new("ffbc69"),
-                "Memnuniyet"=>Colors.IndianRed.Lerp(Colors.YellowGreen,(float)State.Pops.Average(p=>p.Satisfaction)/100),
-                "Topluluk"=>State.Owners.First(o=>o.Id==b.OwnerId).Millet=="muslim"?new("64cfc1"):new("d992dd"),
-                "Kârlılık"=>b.Profit>=0?new("9bdd73"):new("f28368"),
-                _=>color
-            };
+                if(b.ConstructionWeeks>0&&!highlight)continue;   // Nobody works behind a scaffold yet.
+                if(b.ConstructionWeeks==0)color=Reading(b).Tint;
+            }
             if(b is null)
             {
                 DrawCircle(pos,12,new Color("121a25"));
@@ -327,19 +324,16 @@ public partial class CityView : Control
                 if(!highlight)continue;
             }
             var radius=highlight?9:Overlay=="Şehir"?4:8;
-            if(b!=null)
-            {
-                DrawCircle(pos,radius+2,new Color("121a25"));
-                DrawCircle(pos,radius,color);
-            }
+            if(b!=null)Bead(pos,radius,color);
             if(!highlight && Overlay=="Şehir")DrawCircle(pos,2,new Color("2d4052"));
             if(!highlight)continue;
-            var label=b==null?slot.Name:State.Defs.Buildings[b.DefId].Name;
+            var label=UI.Names.Of(b==null?slot.Name:State.Defs.Buildings[b.DefId].Name);
             labels.Add((pos,label,color));
         }
+        DrawOutskirts();
         foreach(var (pos,label,color) in labels)
         {
-            var font=GetThemeDefaultFont();
+            var font=UI.Ui.Font("AB");
             float w=font.GetStringSize(label,fontSize:17).X+26;
             bool aboveClear=pos.Y>128 && !State.Defs.Slots.Any(s=>{
                 var p=Screen(s);
@@ -348,7 +342,7 @@ public partial class CityView : Control
             });
             var box=new Rect2(new Vector2(Mathf.Clamp(pos.X-w/2,1,Size.X-w-1),pos.Y+(aboveClear?-50:15)),new(w,31));
             DrawStyleBox(tag,box);
-            DrawString(font,box.Position+new Vector2(0,21),label,HorizontalAlignment.Center,w,17,new Color("f6f8fc"));
+            DrawString(font,box.Position+new Vector2(0,21),label,HorizontalAlignment.Center,w,17,UI.Ui.Cream);
         }
     }
 

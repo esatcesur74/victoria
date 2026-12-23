@@ -20,6 +20,9 @@ public partial class Main
     ];
 
     private Control hud = null!, leftPanel = null!, drawer = null!, toast = null!;
+    private Ornament layerKey = null!;
+    private string layerTitle = "";
+    private (string Word, Color Tint)[] layerWords = [];
     private MapScreen map = null!;
     private FamilyScreen family = null!;
     private readonly List<Control> covered = [];
@@ -29,7 +32,7 @@ public partial class Main
     private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
     private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
     private VBoxContainer estatePage = null!, tradePage = null!, politicsPage = null!, ledgerPage = null!;
-    private Label drawerTitle = null!, emblemName = null!, emblemYear = null!, date = null!, layerName = null!, goalText = null!, toastTitle = null!;
+    private Label drawerTitle = null!, emblemName = null!, emblemYear = null!, date = null!, goalText = null!, toastTitle = null!;
     private readonly List<(Label Value, Label Delta)> resources = [];
     private readonly List<TextItem> speeds = [];
     private Ornament pauseButton = null!, estatesRow = null!;
@@ -357,9 +360,7 @@ public partial class Main
 
     private void BuildLayers()
     {
-        layerName = right.Add(Ui.Text("", "AI", 13, Ui.Gold, 1, HorizontalAlignment.Right)).At(1380, 326, 160, 18);
-        layerName.AddThemeConstantOverride("outline_size", 6);
-        layerName.AddThemeColorOverride("font_outline_color", new("14100ce6"));
+        layerKey = right.Add(new Ornament { Paint = PaintKey }).At(1366, 322, 176, 200);
         for (var i = 0; i < Layers.Length; i++)
         {
             var layer = Layers[i];
@@ -399,8 +400,28 @@ public partial class Main
             layerButtons[i].Bar.Visible = on;
             layerButtons[i].Icon.Modulate = on ? Colors.White : new Color(1, 1, 1, .62f);
         }
-        layerName.Text = selected < 0 ? "City" : selected == 0 && map.World ? "Realms" : Layers[selected].Name;
-        layerName.Position = new(1380, 326 + Math.Max(0, selected) * 54);
+        layerTitle = selected < 0 ? "" : selected == 0 && map.World ? "Realms" : Layers[selected].Name;
+        layerWords = selected > 0 ? [.. city.Shades()] : [];
+        layerKey.Position = new(1366, 322 + Math.Max(0, selected) * 54);
+        layerKey.QueueRedraw();
+    }
+
+    // The open layer names itself beside its button and says what its colours mean.
+    private void PaintKey(Ornament o)
+    {
+        if (layerTitle == "") return;
+        const float wide = 176, head = 30, step = 21;
+        var box = new Rect2(0, 0, wide, head + (layerWords.Length > 0 ? layerWords.Length * step + 8 : 0));
+        o.DrawRect(box, new Color("1a120ceb"));
+        o.DrawRect(box, new Color(Ui.Gold, .45f), false, 1);
+        o.DrawString(Ui.Font("AB"), new(14, 21), layerTitle, HorizontalAlignment.Left, wide - 28, 17, Ui.Cream);
+        if (layerWords.Length > 0) o.DrawLine(new(14, head), new(wide - 14, head), new Color(Ui.Gold, .35f), 1);
+        for (var i = 0; i < layerWords.Length; i++)
+        {
+            var y = head + 14 + i * step;
+            o.DrawCircle(new(20, y), 5.5f, layerWords[i].Tint, true, -1, true);
+            o.DrawString(Ui.Font("FM"), new(34, y + 5), layerWords[i].Word, HorizontalAlignment.Left, wide - 44, 14, Ui.Dim);
+        }
     }
 
     private Ornament menuRule = null!;

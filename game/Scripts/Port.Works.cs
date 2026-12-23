@@ -63,6 +63,12 @@ internal sealed partial class Port
     private static Holding[] izmirEdge=[];
     /// Whether the outskirts of Izmir are laid out and the works there can be drawn.
     public static bool EdgeKnown=>izmirEdge.Length>0;
+    /// Where the n-th work beyond the plots stands, or nothing when it is out of sight.
+    public Vector3? EdgeAt(int n)
+    {
+        var places=site==CitySite.Izmir?izmirEdge:edge;
+        return n<places.Length?Surface(places[n].At.X,places[n].At.Y)+Vector3.Up*1.15f:null;
+    }
     private void LayEdge(Vector2 centre,Vector2 town,float far,int most=EdgeLots)
     {
         if(wanted==null&&site!=CitySite.Izmir)return;
