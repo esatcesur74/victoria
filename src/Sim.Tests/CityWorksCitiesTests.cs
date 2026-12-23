@@ -93,6 +93,8 @@ public class CityWorksCitiesTests
         var busy = Started(city);
         for (var i = 0; i < 52 * 16 && !busy.GameOver; i++)
         {
+            // Whoever comes to the full chests gets an answer.
+            if (Sim.Politics.Prompts.All(busy).FirstOrDefault(p => p.Key.StartsWith("coffers")) is { } visitor) Sim.Politics.Prompts.Take(busy, visitor.Options.First(o => o.Blocker is null));
             // A seller who serves others first gets a present.
             foreach (var p in busy.Abroad.Partners.Where(p => p.Lots.Any(l => l.Good == "iron")).ToArray())
                 if (busy.Treasury > 6_000 && busy.Abroad.Rank(busy, p.Id) > 1 && busy.Abroad.Blocker(busy, p.Id, "gift") is null) CommandHandler.Execute(busy, new("abroad", p.Id, Choice: "gift"));

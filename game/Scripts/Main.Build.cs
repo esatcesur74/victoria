@@ -239,6 +239,22 @@ public partial class Main
         await shot("w40-fine", 2);
         ClosePrompt();
         state.InspectionRestitution = 0;
+        // A full treasury: its price, its debtors, and somebody at the door.
+        state.Treasury = 168_000;
+        CommandHandler.Execute(state, new("coffers", "found", Choice: "hospital"));
+        state.Coffers.Loans =
+        [
+            new() { To = "crown", Lent = 24_000, Part = 6_000, Left = 2, Next = state.Week + 20, Back = 6_000, Missed = 1 },
+            new() { To = "venice", Lent = 16_000, Part = 5_000, Left = 3, Next = state.Week + 41, Back = 5_000 },
+        ];
+        ShowCouncil(true, "coffers");
+        await shot("w41-treasury", 8);
+        ShowCouncil(false);
+        (state.Coffers.Asking, state.Coffers.Who, state.Coffers.Sum, state.Coffers.Deadline) = ("country", "venice", 22_000, state.Week + 6);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("coffers")));
+        await shot("w42-loan", 2);
+        ClosePrompt();
+        state.Coffers.Asking = "";
         state.Dangers.Coming = "";
         state.Works.OpenSite.CrackUntil = state.Week + CityWorks.CrackWeeks;
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("great-crack")));

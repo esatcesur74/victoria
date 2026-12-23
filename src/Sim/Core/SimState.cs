@@ -162,6 +162,7 @@ public sealed class SimState
     public Politics.Echo Echo { get; set; } = new();
     public Integration.Divan Divan { get; set; } = new();
     public Integration.Dangers Dangers { get; set; } = new();
+    public Integration.Coffers Coffers { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
     public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();
