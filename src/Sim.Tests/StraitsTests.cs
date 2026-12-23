@@ -83,6 +83,9 @@ public class StraitsTests
         Answer(s, "settle");
         Assert.Equal(8_000, s.PublicArrears, 3);
         Assert.Equal(6_000, s.PayrollArrearsByJob["hamal"], 3);
+        // The merchants lose more than the smaller debt is worth to them.
+        Assert.Contains(Prompts.All(Broke()).First(p => p.Key.StartsWith("straits:")).Options, o => o.Commands[0].Choice == "settle");
+        Assert.True(EstateSystem.Target(s, "contratadores") < EstateSystem.Target(Broke(), "contratadores") - 5);
         s.Straits.Deadline = s.Week + 5;
         Assert.DoesNotContain(s.Straits.Answers(s), a => a.Id == "settle");
     }

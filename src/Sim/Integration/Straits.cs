@@ -17,6 +17,8 @@ public sealed class Straits
     public const int WarnAfter = 4, AskAfter = 8, AnswerWeeks = 5, Rest = 52, HarvestNear = 6, HalfWeeks = 52, SettleRest = 156, Offered = 4;
     public const double HalfPay = .6, HalfTrade = .95, Settled = .5, CrownCall = 1.3;
 
+    private static readonly (string Part, int Points)[] Cheated = [("tuccarlar", -12), ("loncalar", -8), ("frenk_konsolosluklari", -8), ("koyluler", -5), ("yeniceri", -5), ("ulema", -4)];
+
     // In the order in which they come to a governor's mind; the last one is asked for only when little else is left.
     public static readonly Escape[] Ways =
     [
@@ -101,7 +103,10 @@ public sealed class Straits
         switch (id)
         {
             case "half": HalfUntil = s.Week + HalfWeeks; break;
-            case "settle": Forgive(s, Settled); SettleAfter = s.Week + SettleRest; break;
+            case "settle":
+                // Smaller arrears weigh less on everybody, so the grudge must be larger than that relief.
+                foreach (var (part, points) in Cheated) if (s.Works.Local(part) is { Length: > 0 } estate) s.Chains.Effects.Add(new() { Estate = estate, Amount = points, Until = s.Week + SettleRest });
+                Forgive(s, Settled); SettleAfter = s.Week + SettleRest; break;
             case "crown": Forgive(s, 0); s.DeferredRemittance = 0; break;
         }
         if (Once(id)) Sold.Add(id);
