@@ -1,0 +1,112 @@
+using Sim.Core;
+using Sim.Politics;
+
+namespace Sim.Integration;
+
+// What each city stands on, and what it takes to keep it. Isfahan drinks from channels, Surat from a river
+// that rises every monsoon, Amsterdam lies behind dikes, Venice in a lagoon that wants to become land, and
+// Izmir at the end of a gulf that a river fills with mud. Late every year, when the harvest is in, the
+// governor decides how much of it goes back into the ground. What is not kept decays, slowly at first, and
+// it takes years to mend. Timber and stone for it come out of the builders' yard, and so mostly from abroad.
+// Only in games begun with the construction start. All numbers are game-balance assumptions.
+public sealed record Footing(string City, string Name, string Title, string Text, string Icon, string Target, string Loses, double Share, double Depth);
+
+public sealed class Ground
+{
+    public const int AskWeek = 44, AnswerWeeks = 6;
+    public const double Mend = .2, LevyMend = .1, HalfLoss = .1, NoneLoss = .3;
+    public const double Timber = 40, Stone = 40;
+    public const long Least = 1_500;
+    public const double Haste = 4;
+
+    public static readonly Footing[] Footings =
+    [
+        new("isfahan_1600", "The channels of the river", "The water masters bring their accounts", "Every garden and field of Isfahan drinks from channels cut out of one river. They silt up, and the villages at the far end go dry first.", "wheat", "harvest", "Harvests", .28, .45),
+        new("surat_1600", "The river banks", "The monsoon has eaten the banks", "Each summer the Tapti rises and takes a piece of the town and the fields with it. The breach is still open.", "wheat", "harvest", "Harvests", .22, .45),
+        new("amsterdam_1600", "The dikes", "The dike wardens knock", "The land lies lower than the sea. The wardens have walked the dikes and written down every soft place.", "wheat", "harvest", "Harvests", .015, .2),
+        new("venice_1600", "The lagoon", "The lagoon is filling up", "The rivers carry sand into the lagoon. Where galleys lay, a man can stand. The water magistrates want to turn the rivers away.", "anchor", "trade", "Trade and foreign deliveries", .08, .2),
+        new("izmir_1600", "The mouth of the gulf", "Mud in the gulf", "The Gediz pours its mud into the gulf. The pilots have to feel their way in, and every year the channel is a little narrower.", "anchor", "trade", "Trade and foreign deliveries", .12, .3),
+    ];
+
+    // From 0 (lost) to 1 (in good order).
+    public double State { get; set; } = 1;
+    public int Asked { get; set; }
+    public int Deadline { get; set; }
+
+    public static Footing? Of(SimState s) => Footings.FirstOrDefault(f => f.City == s.CityId);
+    public bool Pending(SimState s) => s.Works.Enabled && !s.GameOver && Deadline > 0 && Of(s) is not null;
+
+    // What a year of neglect costs is felt in the harvest or in the trade of the place.
+    public double Factor(SimState s, string target) => s.Works.Enabled && Of(s) is { } f && f.Target == target ? 1 - f.Depth * (1 - State) : 1;
+
+    // The larger the harvest, the longer the channels and banks that carry it.
+    public static long Cost(SimState s)
+    {
+        var tithe = s.CashBook.Years.LastOrDefault()?.Flows.GetValueOrDefault("tax:tithe") ?? 0;
+        return Math.Max(Least, (long)Math.Round(tithe * (Of(s)?.Share ?? 0) / 500) * 500);
+    }
+
+    // The work itself, and what is missing from the yard, bought in haste at several times its price.
+    private static (long Work, double Timber, double Stone, long Haste) Bill(SimState s, string id)
+    {
+        var (work, part) = id switch { "whole" => (1.0, 1.0), "half" => (.5, .5), "levy" => (.1, .5), _ => (0.0, 0.0) };
+        var (timber, stone) = (Timber * part, Stone * part);
+        double Lack(string good, double need) => Math.Max(0, need - s.Works.YardOf(good)) * s.Defs.Goods[good].BasePrice * Haste;
+        return ((long)(Cost(s) * work), timber, stone, (long)Math.Round(Lack("timber", timber) + Lack("stone", stone)));
+    }
+
+    private static double Change(string id) => id switch { "whole" => Mend, "half" => -HalfLoss, "levy" => LevyMend, _ => -NoneLoss };
+
+    public CoffersAnswer[] Answers(SimState s)
+    {
+        CoffersAnswer Made(string id, string title, string end = "")
+        {
+            var (work, timber, stone, haste) = Bill(s, id);
+            var (now, then) = (State * 100, After(id) * 100);
+            var order = (Math.Abs(then - now) < .5 ? FormattableString.Invariant($"Its state stays at {now:0}%") : FormattableString.Invariant($"Its state {(then > now ? "rises" : "falls")} from {now:0}% to {then:0}%")) + end;
+            if (id == "none") return new(id, $"{title} (free. {order})", null);
+            var bill = FormattableString.Invariant($"{work + haste:N0} akçe, {timber:0} timber, {stone:0} stone. ") + (haste > 0 ? FormattableString.Invariant($"{haste:N0} of the price is for material bought in haste. ") : "");
+            // Said only of an answer that makes the difference.
+            var (left, keep) = (s.Treasury - work - haste, s.Works.Reserve(s));
+            if (left < keep && (s.Treasury >= keep || work + haste > s.Treasury / 4)) order += ". Wages may run short before the harvest";
+            return new(id, $"{title} ({bill}{order})", s.Treasury < work + haste ? FormattableString.Invariant($"The treasury needs {work + haste:N0} akçe.") : null);
+        }
+        return
+        [
+            Made("whole", "Do all of it"), Made("half", "Patch the worst places"),
+            Made("levy", "Call the villages out to dig", ". They do not forget it"), Made("none", "Not this year"),
+        ];
+    }
+
+    private double After(string id) => Math.Clamp(State + Change(id), 0, 1);
+
+    public void Answer(SimState s, string id)
+    {
+        if (!Pending(s) || Answers(s).FirstOrDefault(a => a.Id == id) is not { } a) throw new InvalidOperationException("Nobody is waiting for this answer.");
+        if (a.Blocker is { } reason) throw new InvalidOperationException(reason);
+        var (work, timber, stone, haste) = Bill(s, id);
+        s.AddTreasury(-(work + haste));
+        s.Works.Yard["timber"] = Math.Max(0, s.Works.YardOf("timber") - timber);
+        s.Works.Yard["stone"] = Math.Max(0, s.Works.YardOf("stone") - stone);
+        State = After(id);
+        Deadline = 0;
+    }
+
+    public void Step(SimState s)
+    {
+        if (!s.Works.Enabled || s.GameOver || Of(s) is not { } f) return;
+        if (Deadline > 0)
+        {
+            if (s.Week + 1 >= Deadline) { Answer(s, "none"); s.Notify($"{f.Name}: nobody gave an order, so nothing was done this year."); }
+            return;
+        }
+        // The first year belongs to the first steps.
+        if (s.WeekOfYear != AskWeek || s.Week < s.Works.Began + 52 || Asked == s.Year) return;
+        Asked = s.Year;
+        Deadline = s.Week + 1 + AnswerWeeks;
+        s.Notify($"{f.Title}.");
+    }
+
+    public static string Text(SimState s) => Of(s) is not { } f ? "" : $"{f.Text} {f.Loses} suffer until it is mended.";
+    public string Effect(SimState s) => Of(s) is not { } f ? "" : State >= .995 ? "In good order. Neglect is felt for years." : FormattableString.Invariant($"{f.Loses} −{f.Depth * (1 - State) * 100:0}% until it is mended.");
+}

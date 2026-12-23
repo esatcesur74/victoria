@@ -110,6 +110,8 @@ public static class Statecraft
         void Add(string id, string title, string icon, string matter, string now, string effect, int tone, AffairAction[] actions) =>
             list.Add(new(id, s.Works.Say(title), icon, matter, s.Works.Say(now), s.Works.Say(effect), tone, actions));
 
+        if (Ground.Of(s) is { } footing)
+            Add("ground", footing.Name, footing.Icon, "", FormattableString.Invariant($"{s.Ground.State * 100:0}% in order"), s.Ground.Effect(s) + " The masters come with their bill every autumn.", s.Ground.State >= .95 ? 1 : s.Ground.State < .7 ? -1 : 0, []);
         foreach (var (id, title, icon) in new[] { ("naib", "Deputy judge", "gavel"), ("emin", "Customs intendant", "scales"), ("muhtesib", "Market inspector", "trowel") })
         {
             var h = s.Offices.Holder(id);

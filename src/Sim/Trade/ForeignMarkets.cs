@@ -219,7 +219,8 @@ public sealed partial class ForeignMarkets
         var c = Get(id);
         var basis = good == Seed ? 14 : s.Defs.Goods[good].BasePrice;
         // A country that knows the city has nobody else asks for more.
-        return basis * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) * (1 + (PactWith(id)?.Kind == "open" ? 0 : c.Toll)) * (PactWith(id)?.Kind == "supply" ? 1 - SupplyDiscount : 1) / s.CurrencyValue;
+        // Where the ships cannot come in, boats carry everything ashore, and somebody pays the boatmen.
+        return basis * (2 - s.Ground.Factor(s, "trade")) * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) * (1 + (PactWith(id)?.Kind == "open" ? 0 : c.Toll)) * (PactWith(id)?.Kind == "supply" ? 1 - SupplyDiscount : 1) / s.CurrencyValue;
     }
 
     // The merchants' own trade on the country's line follows the same standing.
@@ -242,8 +243,8 @@ public sealed partial class ForeignMarkets
             {
                 var me = Queue(s, p.Id, lot.Good).First(x => x.Own);
                 var price = Price(s, p.Id, lot.Good);
-                var quantity = Math.Min(me.Gets, Math.Max(0, s.Treasury) / price);
-                if (me.Gets > 0 && quantity < me.Gets * .9)
+                var quantity = Math.Min(me.Gets * s.Ground.Factor(s, "trade"), Math.Max(0, s.Treasury) / price);
+                if (me.Gets > 0 && Math.Max(0, s.Treasury) / price < me.Gets * .9)
                 {
                     s.Diplomacy.Adjust(p.Id, -4);
                     s.Notify($"The treasury could not pay for the {Word(lot.Good)} it ordered from {c.People}. They remember it.");

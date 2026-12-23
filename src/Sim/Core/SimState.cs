@@ -163,6 +163,7 @@ public sealed class SimState
     public Integration.Divan Divan { get; set; } = new();
     public Integration.Dangers Dangers { get; set; } = new();
     public Integration.Coffers Coffers { get; set; } = new();
+    public Integration.Ground Ground { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
     public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();
@@ -239,7 +240,7 @@ public sealed class SimState
         }
         finally { (CommandLog, ReviewCheckpointJson) = (log, checkpoint); }
     }
-    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(1.0, (v, m) => v * m.Multiplier);
+    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target), (v, m) => v * m.Multiplier);
     public void AddTreasury(double amount)
     {
         TreasuryRemainder += amount;

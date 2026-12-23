@@ -67,6 +67,11 @@ public sealed class Echo
             ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
             _ => [],
         },
+        "ground" => c.Choice switch
+        {
+            "whole" => [("koyluler", 2), ("loncalar", 2), ("tuccarlar", -1)], "half" => [("tuccarlar", 1), ("koyluler", -2)],
+            "levy" => [("koyluler", -6), ("tuccarlar", 2), ("ulema", -1)], "none" => [("koyluler", -4), ("yeniceri", 1)], _ => [],
+        },
         "danger" => c.Choice switch
         {
             "shut" => [("ulema", 2), ("tuccarlar", -5)], "wait" => [("ulema", 2), ("tuccarlar", -2)], "galleys" => [("yeniceri", 3), ("koyluler", -1)], "port" => [("tuccarlar", -4), ("loncalar", -1)],
