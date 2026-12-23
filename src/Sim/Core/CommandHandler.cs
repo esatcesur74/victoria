@@ -55,6 +55,7 @@ public static class CommandHandler
             case "price_cap":
                 if (c.Target is not ("bread" or "flour" or "meat" or "olive_oil" or "soap" or "coffee")) throw new InvalidOperationException("Bu mala narh uygulanamaz.");
                 Good(s, c.Target);
+                if (c.Target == "bread" && s.Works.BreadCeiling) throw new InvalidOperationException("The bread ceiling was promised to the vakıf for good.");
                 if (c.Value <= 0) s.Policies.PriceCaps.Remove(c.Target); else s.Policies.PriceCaps[c.Target] = c.Value;
                 break;
             case "invite_city": s.Network.Invite(s, c.Target, c.Choice); break;
@@ -107,6 +108,17 @@ public static class CommandHandler
                     throw new InvalidOperationException("Bu şehirde yerel zümre yok.");
                 patronCity.Estates.Patronize(s, patronCity, c.Choice);
                 break;
+            case "construction_start": s.Works.Begin(s); break;
+            case "build": s.Works.Build(s, c.Target, c.Choice); break;
+            case "build_cancel": s.Works.Cancel(s, c.Target); break;
+            case "crews": s.Works.ChangeCrews(s, (int)c.Value); break;
+            case "city_path": s.Works.ChoosePath(s, c.Choice); break;
+            case "year_plan": s.Works.ChooseYear(s, c.Choice); break;
+            case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
+            case "houses_start": s.Houses.Open(s); break;
+            case "houses": s.Houses.Act(s, c.Target, c.Choice); break;
+            case "trade_close": s.Works.CloseTrade(s, c.Target); break;
+            case "abroad": s.Abroad.Act(s, c.Target, c.Choice, (int)c.Value); break;
             case "venture":
                 s.Ventures.Start(s, c.Target, (long)c.Value, c.Choice);
                 break;
@@ -223,6 +235,7 @@ public static class CommandHandler
                 Good(s, c.Choice);
                 if (!s.Defs.Goods[c.Choice].Storable || c.Value < 0) throw new InvalidOperationException("Geçersiz ambar emri.");
                 var warehouse = s.Warehouses.First(w => w.Id == c.Target);
+                if (s.Works.Enabled && c.Type == "warehouse_sell") s.Works.ManualGoods.Add(c.Choice);
                 (c.Type == "warehouse_sell" ? warehouse.SellOrders : warehouse.BuyOrders)[c.Choice] = c.Value;
                 break;
             case "granary_relief": GranaryRelief.Start(s, c.Target); break;
@@ -252,7 +265,7 @@ public static class CommandHandler
                 var b = s.Buildings.First(b => b.Id == c.Target);
                 var method = s.Defs.Methods[c.Choice];
                 if (!s.Defs.Buildings[b.DefId].ProductionMethods.Contains(c.Choice)) throw new InvalidOperationException("Geçersiz üretim yöntemi.");
-                if (method.Requires.TryGetValue("slot_type", out var type) && s.Defs.Slots.First(sl => sl.Id == b.SlotId).Type != type) throw new InvalidOperationException("Yöntem slotla uyumsuz.");
+                if (method.Requires.TryGetValue("slot_type", out var type) && s.Defs.Slots.FirstOrDefault(sl => sl.Id == b.SlotId)?.Type != type) throw new InvalidOperationException("Yöntem slotla uyumsuz.");
                 b.MethodId = c.Choice; break;
             case "term_credit": Politics.TermCredit.Sign(s, c.Target, c.Value, c.Choice); break;
             case "restore_credit": s.CreditHistory.Restore(s); break;

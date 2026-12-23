@@ -82,7 +82,7 @@ public sealed class HarvestSystem : ISimSystem
             foreach (var (id, qty) in Crops(s, b))
             {
                 if (s.Policies.BannedGoods.Contains(id)) continue;
-                var amount = qty * b.Level * b.Occupancy * d.HarvestMultiplier * s.Multiplier("harvest") * s.Multiplier($"harvest:{id}");
+                var amount = qty * b.Level * b.Occupancy * d.HarvestMultiplier * s.Multiplier("harvest") * s.Multiplier($"harvest:{id}") * s.Works.HelperBonus(b.DefId);
                 var tithe = s.Features.Politics ? amount * s.Compact.Tithe(s) : 0;
                 s.TaxIncome["tithe"] = s.TaxIncome.GetValueOrDefault("tithe") + tithe * s.Market[id].Price;
                 amount -= tithe;
@@ -113,6 +113,8 @@ public sealed class WarehouseSystem : ISimSystem
     public void Step(SimState s)
     {
         if (!s.Features.Storage) return;
+        s.Works.PlanGranary(s);
+        s.Works.PostMaterials(s);
         foreach (var w in s.Warehouses)
         {
             w.PostedSells.Clear(); w.PostedBuys.Clear();

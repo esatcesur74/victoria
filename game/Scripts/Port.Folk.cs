@@ -1,0 +1,207 @@
+using Godot;
+using static System.MathF;
+namespace Victoria;
+
+// The townspeople. Every city has its own cast of modelled figures (tools/people): men and women, old people and
+// children, stout and slight, some with a load. Their cloth takes a colour of its own. Some stand and talk, a few sit,
+// the rest walk up and down their street.
+internal sealed partial class Port
+{
+    private enum Dress { Robe, Toil, Veiled, Burgher, Skirt, Gown, Cotton, Sari, Child }
+    private enum Manner { Walks, Stands, Either, Sits }
+    private readonly record struct Role(string Name,Dress Dress,float Share,Manner Manner);
+    private sealed class Passer
+    {
+        public required Vector3[] Path;
+        public int Slot;
+        public float Along,Speed,Side,Size;
+        public required MultiMesh Crowd;
+    }
+    private readonly record struct Soul(Vector3 Place,float Yaw,float Size,Color Cloth,bool Walks,Vector3[]? Path,float From,float Side);
+    private readonly Dictionary<string,List<Soul>> folk=[];
+    private readonly List<Passer> passers=[];
+    private readonly Random fate=new(1602);
+    private float F(float a=0,float b=1)=>a+(b-a)*fate.NextSingle();
+
+    private static readonly Role[] Eastern=
+    [
+        new("gentleman",Dress.Robe,16,Manner.Either),new("merchant",Dress.Robe,12,Manner.Stands),new("scholar",Dress.Robe,11,Manner.Stands),
+        new("elder",Dress.Robe,6,Manner.Walks),new("hand",Dress.Toil,13,Manner.Either),new("idler",Dress.Toil,9,Manner.Stands),
+        new("porter",Dress.Toil,9,Manner.Walks),new("sitter",Dress.Robe,7,Manner.Sits),new("greybeard",Dress.Robe,4,Manner.Sits),
+        new("wife",Dress.Veiled,11,Manner.Either),new("matron",Dress.Veiled,8,Manner.Stands),new("carrier",Dress.Veiled,6,Manner.Walks),
+        new("widow",Dress.Veiled,4,Manner.Walks),new("lad",Dress.Child,6,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)
+    ];
+    private static readonly Role[] Northern=
+    [
+        new("hand",Dress.Toil,11,Manner.Either),new("idler",Dress.Toil,9,Manner.Stands),new("porter",Dress.Toil,8,Manner.Walks),new("sitter",Dress.Toil,6,Manner.Sits),
+        new("wife",Dress.Skirt,12,Manner.Either),new("market",Dress.Skirt,9,Manner.Either),new("gossip",Dress.Skirt,9,Manner.Stands),
+        new("maid",Dress.Skirt,7,Manner.Stands),new("widow",Dress.Skirt,4,Manner.Walks),new("lad",Dress.Child,6,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)
+    ];
+    private static Role[] CastOf(CitySite site)=>site switch
+    {
+        CitySite.Venice=>[..Northern,new("senator",Dress.Gown,13,Manner.Either),new("procurator",Dress.Gown,7,Manner.Stands),new("notary",Dress.Gown,7,Manner.Stands)],
+        CitySite.Amsterdam=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
+            new("skipper",Dress.Burgher,9,Manner.Stands),new("schoolmaster",Dress.Burgher,4,Manner.Walks)],
+        CitySite.Isfahan=>Eastern,
+        CitySite.Surat=>[
+            new("gentleman",Dress.Cotton,13,Manner.Either),new("merchant",Dress.Cotton,9,Manner.Stands),new("clerk",Dress.Cotton,8,Manner.Stands),
+            new("hand",Dress.Cotton,14,Manner.Either),new("idler",Dress.Cotton,10,Manner.Stands),new("elder",Dress.Cotton,5,Manner.Walks),
+            new("porter",Dress.Toil,10,Manner.Walks),new("sitter",Dress.Cotton,8,Manner.Sits),new("wife",Dress.Sari,11,Manner.Either),
+            new("matron",Dress.Sari,9,Manner.Stands),new("waterbearer",Dress.Sari,7,Manner.Walks),new("fruitseller",Dress.Sari,7,Manner.Walks),
+            new("widow",Dress.Sari,3,Manner.Walks),new("lad",Dress.Child,6,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
+        _=>[..Eastern,new("sailor",Dress.Toil,9,Manner.Stands)]
+    };
+    private Role[]? cast;
+    private Role Meet(params Manner[] manners)
+    {
+        cast??=CastOf(site);
+        float all=0;foreach(var r in cast)if(manners.Contains(r.Manner))all+=r.Share;
+        float pick=F(0,all);var last=cast[0];
+        foreach(var r in cast)if(manners.Contains(r.Manner)){last=r;if((pick-=r.Share)<=0)break;}
+        return last;
+    }
+    private Color Dye(Dress dress)
+    {
+        Color[] set=dress switch
+        {
+            Dress.Gown=>[new("37303a"),new("7a2628"),new("493640"),new("8a3529"),new("2d3240")],
+            Dress.Burgher=>[new("34302d"),new("3d383b"),new("55463a"),new("3d4a5a"),new("634c39"),new("4a3a44")],
+            Dress.Skirt=>site==CitySite.Venice?[new("7a2f2a"),new("8a6a34"),new("3a4a5e"),new("5a4a3a"),new("6d3d4a"),new("44553f")]:[new("33333c"),new("5a3a30"),new("3c4a56"),new("6a4a34"),new("44403a")],
+            Dress.Veiled=>site==CitySite.Isfahan?[new("e0d8c6"),new("cfc4ac"),new("5b4f66"),new("565a6c")]:[new("4a4038"),new("6b3f3a"),new("3f4e58"),new("cdbfa2"),new("55604a")],
+            Dress.Sari=>[new("b03a2c"),new("d08a2e"),new("8a2f55"),new("3f7a5c"),new("d9b648"),new("4a5a94"),new("e6dcc6")],
+            Dress.Cotton=>[new("e9e2d2"),new("ded3bb"),new("efe9dc"),new("e2cfa4"),new("c9a262"),new("b9c4bf")],
+            Dress.Toil=>site==CitySite.Surat?[new("e3dac6"),new("cbb48c"),new("b98a58")]:[new("8a7250"),new("5f6d74"),new("76543a"),new("a0906e"),new("596348"),new("7c4334")],
+            Dress.Child=>[new("a88a5a"),new("6f7f86"),new("94503c"),new("c8baa0")],
+            _=>site==CitySite.Isfahan?[new("5a7590"),new("a8683a"),new("7d8a55"),new("8a3f3a"),new("c0a05a"),new("5a7f82"),new("d5c9ae")]:[new("7a3328"),new("4d6377"),new("5b4a34"),new("8f7a48"),new("3f5a42"),new("b7a686"),new("6a2f3a"),new("2f4a4e")]
+        };
+        var c=set[fate.Next(set.Length)];float v=F(-.05f,.20f);
+        return v>0?c.Lightened(v):c.Darkened(-v);
+    }
+
+    private void Person(float x,float z,float y=0)=>Stand(Surface(x,z)+Vector3.Up*y,F(0,Tau));
+    private void Stand(Vector3 at,float yaw)=>Enrol(F()<.05f?Meet(Manner.Sits):Meet(Manner.Stands,Manner.Either),at,yaw);
+    private void Enrol(Role role,Vector3 at,float yaw)=>Enrol(role,new(at,yaw,F(.95f,1.05f),Dye(role.Dress),false,null,0,0));
+    private void Enrol(Role role,Soul soul)
+    {
+        if(!folk.TryGetValue(role.Name,out var list))folk[role.Name]=list=[];
+        list.Add(soul);
+    }
+    // Two to four people in conversation, turned towards each other.
+    private void Company(float x,float z)
+    {
+        int n=F()<.55f?2:F()<.7f?3:4;float turn=F(0,Tau),wide=n==2?.13f:.17f;
+        for(int k=0;k<n;k++)
+        {
+            float a=turn+Tau*k/n+F(-.25f,.25f),px=x+wide*Cos(a),pz=z+wide*Sin(a);
+            Enrol(Meet(Manner.Stands,Manner.Either),Surface(px,pz),PI-a+F(-.3f,.3f));
+        }
+    }
+
+    // Somebody on their way along the street, if it stays dry and level for a few houses; otherwise they stand.
+    private void Stroll(Vector2[] line,int at,float half)
+    {
+        int lo=at,hi=at;
+        bool Way(int i)=>DryLand(line[i].X,line[i].Y)>.15f;
+        float Rise(int a,int b)=>Abs(Surface(line[a].X,line[a].Y).Y-Surface(line[b].X,line[b].Y).Y);
+        while(lo>0&&at-lo<34&&Way(lo-1)&&Rise(lo-1,lo)<.32f)lo--;
+        while(hi<line.Length-1&&hi-at<34&&Way(hi+1)&&Rise(hi,hi+1)<.32f)hi++;
+        float side=F(-half,half)*.72f;
+        if(hi-lo<7||F()<.30f)
+        {
+            var t=(line[Math.Min(at+1,line.Length-1)]-line[Math.Max(at-1,0)]).Normalized().Orthogonal()*side;
+            // People rarely stand alone.
+            if(F()<.45f)Company(line[at].X+t.X,line[at].Y+t.Y);else Person(line[at].X+t.X,line[at].Y+t.Y);
+            return;
+        }
+        var path=new Vector3[hi-lo+1];
+        for(int i=lo;i<=hi;i++)path[i-lo]=Surface(line[i].X,line[i].Y);
+        var role=Meet(Manner.Walks,Manner.Either);
+        Enrol(role,new(path[at-lo],0,F(.95f,1.05f),Dye(role.Dress),true,path,F(0,path.Length-1.01f),Abs(side)+.05f));
+    }
+
+    private void FinishFolk(Node parent,ShaderMaterial land)
+    {
+        if(folk.Count==0)return;
+        var cloth=new ShaderMaterial{Shader=GD.Load<Shader>("res://Art/folk.gdshader")};
+        foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
+        shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
+        var group=new Node3D{Name="Folk"};parent.AddChild(group);
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{site.ToString().ToLowerInvariant()}.glb").Instantiate();
+        // Where most people stand together, for the picture tour.
+        var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
+        if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));
+        foreach(var (name,souls) in folk)
+        {
+            Mesh Body(string of)=>figures.FindChildren("*","MeshInstance3D",true,false).Cast<MeshInstance3D>().First(m=>m.Name==of).Mesh;
+            var (fine,plain)=(Body(name),Body(name+"_far"));
+            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,Mesh=plain,InstanceCount=souls.Count};
+            crowds.Add((many,fine,plain));
+            for(int i=0;i<souls.Count;i++)
+            {
+                var s=souls[i];
+                many.SetInstanceTransform(i,new(new Basis(Vector3.Up,s.Yaw).Scaled(Vector3.One*s.Size),s.Place));
+                many.SetInstanceColor(i,Colors.White);   // without it the compatibility renderer multiplies by black
+                many.SetInstanceCustomData(i,new(s.Cloth.R,s.Cloth.G,s.Cloth.B,F(.02f,.95f)+(s.Walks?1:0)));
+                if(s.Path!=null)passers.Add(new(){Path=s.Path,Slot=i,Along=s.From,Speed=F(.52f,.74f)*(fate.Next(2)*2-1),Side=s.Side,Size=s.Size,Crowd=many});
+            }
+            group.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many,MaterialOverride=cloth,CustomAabb=new(new(-90,-5,-90),new(180,60,180))});
+        }
+        figures.Free();folk.Clear();
+        Walk(0);
+    }
+
+    // From further off a person is a dozen pixels tall, and a figure of a sixth of the faces looks the same.
+    private const float Recognise=50;
+    private readonly List<(MultiMesh Stand,Mesh Fine,Mesh Plain)> crowds=[];
+    private bool recognised;
+    public Vector3 Gathering{get;private set;}
+    public void Regard(float distance)
+    {
+        bool close=distance<Recognise;
+        if(close==recognised)return;
+        recognised=close;
+        foreach(var (stand,fine,plain) in crowds)stand.Mesh=close?fine:plain;
+    }
+
+    // Moves everyone who is under way. Path points stand half a unit apart, so speed is in points per second.
+    public void Walk(float delta)
+    {
+        foreach(var p in passers)
+        {
+            p.Along+=p.Speed*delta;
+            float end=p.Path.Length-1.001f;
+            if(p.Along<=0||p.Along>=end){p.Along=Mathf.Clamp(p.Along,0,end);p.Speed=-p.Speed;}
+            int i=(int)p.Along;float t=p.Along-i;
+            // Headings turn gradually from one stretch to the next.
+            Vector3 Stretch(int k){k=Math.Clamp(k,0,p.Path.Length-2);return p.Path[k+1]-p.Path[k];}
+            var heading=(t<.5f?Stretch(i-1).Lerp(Stretch(i),t+.5f):Stretch(i).Lerp(Stretch(i+1),t-.5f))*Sign(p.Speed);
+            heading.Y=0;heading=heading.Normalized();
+            var place=p.Path[i].Lerp(p.Path[i+1],t)+new Vector3(-heading.Z,0,heading.X)*p.Side;
+            p.Crowd.SetInstanceTransform(p.Slot,new(new Basis(Vector3.Up,Atan2(-heading.Z,heading.X)).Scaled(Vector3.One*p.Size),place));
+        }
+    }
+
+    // A tapering tube through elliptical rings. A is the half width across, B the half depth in the plane of the bend.
+    private void Tube(Color tint,int part,int sides,params (Vector3 P,float A,float B)[] rings)
+    {
+        Vector3 Heading(int k)=>(rings[Math.Min(k+1,rings.Length-1)].P-rings[Math.Max(k-1,0)].P).Normalized();
+        (Vector3 P,Vector3 N) Point(int k,int i)
+        {
+            var d=Heading(k);var across=d.Cross(Vector3.Up);
+            across=across.Length()<.25f?Vector3.Back:across.Normalized();
+            across=(across-d*across.Dot(d)).Normalized();var other=d.Cross(across);
+            float t=Tau*i/sides;var (p,a,b)=rings[k];
+            float taper=k==0?rings[0].A-rings[1].A:k==rings.Length-1?rings[k-1].A-rings[k].A:(rings[k-1].A-rings[k+1].A)*.5f;
+            float run=Max(.004f,k==0?rings[0].P.DistanceTo(rings[1].P):rings[k-1].P.DistanceTo(rings[k].P));
+            var n=(across*(Cos(t)*b)+other*(Sin(t)*a)).Normalized()+d*Mathf.Clamp(taper/run,-1.5f,1.5f);
+            return(p+across*(a*Cos(t))+other*(b*Sin(t)),n.Normalized());
+        }
+        for(int k=0;k+1<rings.Length;k++)
+        for(int i=0;i<sides;i++)
+        {
+            var (a,na)=Point(k,i);var (b,nb)=Point(k,i+1);var (c,nc)=Point(k+1,i+1);var (d,nd)=Point(k+1,i);
+            mesh.Smooth(a,b,c,d,na,nb,nc,nd,new(i/(float)sides,k),new((i+1)/(float)sides,k+1),tint,part);
+        }
+    }
+    private static (Vector3,float,float) At(float y,float width,float depth,float x=0,float z=0)=>(new(x,y,z),width,depth);
+}

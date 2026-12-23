@@ -1,0 +1,119 @@
+using Godot;
+using static System.MathF;
+namespace Victoria;
+
+// Hills, mountains, forest and scrub between the last houses and the horizon.
+internal sealed partial class Port
+{
+
+    // Two coarser rings continue the detailed ground out to the horizon. Skirts hide the seams between them.
+    private void Horizon(float left,float right,float back,float front,Func<float,float,float> ground,Func<float,float,bool>? open=null)
+    {
+        Ring(new(left,back),new(right,front),224,2);
+        Ring(new(-224,-224),new(224,224),Country.Reach,4);
+        void Ring(Vector2 from,Vector2 to,float reach,float step)
+        {
+            int n=(int)(2*reach/step);
+            var level=new float[(n+1)*(n+1)];
+            System.Threading.Tasks.Parallel.For(0,n+1,j=>
+            {
+                for(int i=0;i<=n;i++)level[j*(n+1)+i]=ground(i*step-reach,j*step-reach);
+            });
+            mesh.At(Vector3.Zero);
+            mesh.Sheet(level,n,step,reach,(x,z)=>
+                x>=from.X&&x+step<=to.X&&z>=from.Y&&z+step<=to.Y||open?.Invoke(x+step/2,z+step/2)==false);
+        }
+    }
+
+    private float Steep(float x,float z)
+    {
+        float y=Surface(x,z).Y;
+        return new Vector2(Surface(x+.8f,z).Y-y,Surface(x,z+.8f).Y-y).Length()/.8f;
+    }
+
+    // Slow noise in 0..1, shared by the woods so that glades and thickets follow each other.
+    private static float Drift(float x,float z,float scale,float seed)
+    {
+        x=x/scale+seed;z=z/scale-seed*.7f;
+        return .5f+.25f*(Sin(1.7f*x+1.3f*Sin(.9f*z+seed))+Cos(1.9f*z+1.1f*Sin(1.3f*x)))*.8f+.1f*Sin(4.3f*x+2*z)*Cos(3.7f*z-x);
+    }
+
+    private bool Crest(float x,float z)=>Surface(x,z).Y-Min(Min(Surface(x-3,z).Y,Surface(x+3,z).Y),Min(Surface(x,z-3).Y,Surface(x,z+3).Y))>2.1f;
+
+    // Plants on a jittered grid whose cells grow with distance. chance returns the share of cells that carry a tree.
+    private void Wild(float near,float far,float spacing,Func<float,float,float> chance,Action<float,float> plant)
+    {
+        for(float x=-far;x<far;x+=spacing)
+        for(float z=-far;z<far;z+=spacing)
+        {
+            float u=x+R(0,spacing),v=z+R(0,spacing),reach=Max(Abs(u),Abs(v));
+            if(reach<near||reach>far)continue;
+            float share=chance(u,v);
+            if(share<=0||R()>share)continue;
+            // The far ground is coarser, on its steep faces a trunk would hang in the air.
+            if(DryLand(u,v)<.5f||Steep(u,v)>(reach>220?.62f:.85f)||Crest(u,v))continue;
+            plant(u,v);
+        }
+    }
+
+    // Broken ledges on the steep far slopes.
+    private void Outcrops(int tries,float reach,float share,float size)
+    {
+        for(int i=0;i<tries;i++)
+        {
+            float x=R(-reach,reach),z=R(-reach,reach);
+            if(Max(Abs(x),Abs(z))<118||DryLand(x,z)<.8f||R()>share*Rise(.35f,.9f,Steep(x,z)))continue;
+            int parts=random.Next(3,7);
+            for(int k=0;k<parts;k++)
+            {
+                float u=x+R(-1.6f,1.6f)*size,v=z+R(-1.1f,1.1f)*size,w=size*(k==0?R(.8f,1.3f):R(.15f,.6f));
+                Boulder(u,Surface(u,v).Y-w*.26f,v,w,.75f);
+            }
+        }
+    }
+
+    private void Wilderness()
+    {
+        // Woods of the far slopes, denser where the haze is still thin.
+        void Far(Func<float,float,float> cover,Action<float,float> plant)
+        {
+            bool lush=site==CitySite.Amsterdam;Wild(125,190,lush?1.45f:2.0f,cover,plant);
+            Wild(190,346,lush?2.4f:3.1f,cover,plant);
+        }
+        float Size(float x,float z,float low,float high)=>R(low,high)*(1+.45f*Rise(180,300,Max(Abs(x),Abs(z))));
+        switch(site)
+        {
+            case CitySite.Izmir:
+                // Red pine and oak on the slopes, bare limestone on the summits.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.8f?0:Mathf.Clamp((Drift(x,z,31,2.1f)-.44f+.45f*Terrain.Flow(x,z))*2.9f,0,1)*(1-Rise(36,56,y));
+                },(x,z)=>{float k=R();Plant(k<.34f?Pine:k<.6f?Oak:k<.85f?OakA:Thicket,x,z,Size(x,z,1.3f,2.3f));});
+                Outcrops(900,240,.5f,1.5f);
+                break;
+            case CitySite.Isfahan:
+                // Dry steppe. Green gathers only where winter water runs.
+                Far((x,z)=>Surface(x,z).Y>46?0:.10f+.6f*Rise(.35f,.75f,Terrain.Flow(x,z)),(x,z)=>Plant(R()<.6f?Scrub:R()<.7f?Bush:Olive,x,z,R(.5f,1.1f)));
+                Outcrops(1300,240,.55f,1.6f);
+                break;
+            case CitySite.Surat:
+                Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
+                    (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});
+                Outcrops(400,220,.5f,1.3f);
+                break;
+            case CitySite.Amsterdam:
+                Far((x,z)=>Mathf.Clamp((Drift(x,z,27,1.4f)-.16f)*3.4f,0,1),(x,z)=>{float k=R();Plant(k<.4f?Beech:k<.75f?Oak:k<.9f?Elm:Thicket,x,z,Size(x,z,1.3f,2.3f));});
+                break;
+            default:
+                // Spruce and beech climb the foot of the Alps to the tree line.
+                Far((x,z)=>
+                {
+                    if(z>-120)return 0;
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,24,3.7f)-.30f+.4f*Terrain.Flow(x,z))*2.2f+.4f*Rise(5,16,y),0,1)*(1-Rise(34,50,y+9*Drift(x,z,9,8)));
+                },(x,z)=>{float y=Surface(x,z).Y,k=R();Plant(y>14&&k<.7f?Poplar:k<.5f?Beech:Oak,x,z,Size(x,z,1.2f,2.2f));});
+                break;
+        }
+    }
+}
