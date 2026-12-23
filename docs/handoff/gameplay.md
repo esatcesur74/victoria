@@ -187,6 +187,18 @@ Tam onarım 40 kereste ve 40 taş ister; avluda eksik olan 4 kat fiyatla alını
 
 İzmir 2. tohum her ölçümde 1606'da düşüyordu: loncaların memnuniyeti bir hafta 26'ya inince komplo başlıyor, 50'ye çıksalar bile 50 hafta gizlice ilerliyor ve oyuncu hiç uyarılmadan görevden alınıyordu. İnşaat oyununda (`Works.Enabled`) komplo en geç yarı yolda ortaya çıkar. Elebaşının memnuniyeti 45'e dönerse komplo geriler ve dağılır; memnun destekçiler çekilir. Klasik kipte kural değişmedi. Belediye sayfasında bela işaretleri artık ilk sırada (sayfa dokuz kart alır).
 
+## İleriki yıllar
+
+Sayım (dikkatli bot, 15 yıl, 5 şehir, tohum 1–4): 8. yıldan sonra yılda 13 kart geliyordu, neredeyse hepsi ilk yılların aynısıydı.
+
+- `src/Sim/Integration/Aftermath.cs` (`s.Aftermath`, komut `aftermath <olay> <seçim>`, kart `aftermath:`): eski büyük kararların sonucu yıllar sonra bir kez sorulur. 20 olay: şehrin yolu (3), altı büyük eser, iki geri dönüşsüz yasa, yıkılan rakip, bozulan antlaşma, vakıf ve banka gibi dört kuruluştan üçü, binaları kimin ödediği (2), şehir parası, araştırma. Beşinci yıldan sonra, neden görüldükten en az 78 hafta sonra, 40–70 hafta arayla. Cevap kalıcıdır (`Factor`: hasat, ticaret, üretim, deniz savunması). Cevapsız kalırsa hazineden para gitmeyen son seçenek uygulanır.
+- Şehrin zemini: aynı "hepsini yap" cevabı iki yıl üst üste verilirse üç yıl sorulmadan yapılır; kasa ücret payını karşılamazsa yine sorulur.
+- Ülke kavgalarına üç olay eklendi (çalıntı gemi, liman haritası, kaçak ustalar; 5. yıldan sonra). Bir kavga, ötekiler sırasını almadan geri gelmez.
+- İtibar: 6. yıldan sonra 70'in üstündeki kısım yılda yaklaşık üçte bir söner; oyuncuya bir kez haber verilir.
+- Hata: divan ilk iki makam dolunca üçüncüyü hiç önermiyor, onun yerine görevden almayı sunuyordu; bu yüzden aynı konu her yıl geliyordu. Artık yalnız boş makam masaya gelir.
+
+Sonuç: ileriki yıllarda kart 12,8'den 12,2'ye indi, makam kartı 8 yılda 6–7'den sıfıra indi. Dikkatli bot 20 oyunun 20'sinde 1615'te görevde, itibar 71–100 (önce 80–100 dolayı). Bazı yıllık olaylar (rüşvet, söylenti, mülk davası) hâlâ aynı metinle geliyor: sıradaki iş olabilir.
+
 ## Valinin kökeni yabancı şehirlerde
 
 `Governor.Opinion` artık şehirde aynı görevi gören zümreye de uygulanır (`Works.PartsOf`). Vali ekranı o şehrin zümre ve köken adlarını yazar (`Lexicon.GovernorIn`). Köylülerin yerini tutan zümre Amsterdam'da Regentler olduğu için "Man of the people" orada Regentleri memnun eder. Ad listesi (`Names.Men`), altı köken ile yüz, ten ve sakal başlangıcı (`CharacterScreen.Origins`) her şehrin kendisinindir; Surat ailesinin adları da Gucerat adlarıdır. Oyuncunun yazdığı ad şehir değişince korunur. Hitap: Ser Marco, Heer Pieter, Abbas Khan, Ahmed Pasha. Giysiler hâlâ Osmanlı (arayüz işi).
@@ -281,7 +293,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 12 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

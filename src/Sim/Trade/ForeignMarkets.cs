@@ -128,6 +128,9 @@ public sealed partial class ForeignMarkets
     public List<string> Maps { get; set; } = [];
     public Dispute? Quarrel { get; set; }
     public int NextQuarrel { get; set; }
+    // What the last quarrels were about, so that none comes back before the others had their turn.
+    public List<string> LastQuarrels { get; set; } = [];
+    private const int FirstQuarrels = 5;
     public List<Mood> Moods { get; set; } = [];
     // What the last sales brought, newest first; the page shows them.
     public List<string> Log { get; set; } = [];
@@ -404,7 +407,7 @@ public sealed partial class ForeignMarkets
 
     // ---- quarrels: every one of them pleases somebody and offends somebody ---------------
 
-    private static readonly string[] Kinds = ["berth", "refuge", "cargo", "duty", "hunger"];
+    private static readonly string[] Kinds = ["berth", "refuge", "cargo", "duty", "hunger", "prize", "map", "masters"];
 
     public Dispute? Pending(SimState s) => Enabled && !s.GameOver ? Quarrel : null;
 
@@ -415,7 +418,11 @@ public sealed partial class ForeignMarkets
         if (open.Length < 2) return;
         var a = open[(int)(Dice.NextDouble() * open.Length)];
         var b = Get(a).Enemy is { Length: > 0 } enemy && open.Contains(enemy) ? enemy : open.Where(x => x != a).ElementAt((int)(Dice.NextDouble() * (open.Length - 1)));
-        var kind = Kinds[(int)(Dice.NextDouble() * Kinds.Length)];
+        // The rarer quarrels begin after some years.
+        var known = Kinds.Take(s.Week < 52 * 5 ? FirstQuarrels : Kinds.Length).Where(k => !LastQuarrels.Contains(k)).ToArray();
+        var kind = known[(int)(Dice.NextDouble() * known.Length)];
+        LastQuarrels.Add(kind);
+        if (LastQuarrels.Count > (s.Week < 52 * 5 ? FirstQuarrels : Kinds.Length) - 2) LastQuarrels.RemoveAt(0);
         var (first, second) = (Get(a).People, Get(b).People);
         var (title, text) = kind switch
         {
@@ -423,6 +430,9 @@ public sealed partial class ForeignMarkets
             "refuge" => ("A hunted captain asks for shelter", $"A captain of {first} has fled into the city. Armed men of {second} stand outside and demand him."),
             "cargo" => ("Powder under the wool", $"Your customs men found hidden gunpowder among goods of {first}. It was meant for the enemies of {second}."),
             "duty" => ("They want lower customs", $"An envoy of {first} asks for lower customs for two years. {Upper(second)} are watching what you say."),
+            "prize" => ("A stolen ship at your quay", $"A captain of {second} is selling a ship and its cargo, cheap. The paint is fresh, and under it stands a name in the letters of {first}."),
+            "map" => ("A map of your harbour", $"A guest of {first} was found with a map of your harbour, every gun marked on it. An agent of {second} whispered where to look."),
+            "masters" => ("Masters who ran away", $"Three glass and cloth masters of {first} have come by night. At home they would hang for it. {Upper(second)} offer them twice what you could pay."),
             _ => ("Hunger abroad", $"The harvest of {first} has failed and they ask to buy your grain. {Upper(second)} would rather see them starve."),
         };
         Quarrel = new() { Id = kind, A = a, B = b, Deadline = s.Week + AnswerWeeks, Title = title, Text = text };
@@ -440,6 +450,9 @@ public sealed partial class ForeignMarkets
             "refuge" => [new("a", $"Protect him ({a} +10, {b} −12, {guards} +3)", null), new("b", $"Hand him over ({b} +8, {a} −14, {merchants} −4)", null), new("none", $"Let him slip away at night ({a} +2, {b} −4, reputation −2)", null)],
             "cargo" => [new("a", $"Look away ({a} +6, {b} −6, reputation −3)", null), new("b", $"Take it and fine them (1,500 akçe for the treasury, {a} −9, {b} +4)", null), new("none", $"Send it back quietly ({a} −2, {b} −3)", null)],
             "duty" => [new("a", $"Grant it ({a} +12, {b} −5, their trade +10%, {merchants} −5)", null), new("b", $"Refuse ({a} −6, {merchants} +2)", null), new("none", $"Offer a gift instead (600 akçe, {a} +4)", s.Treasury < 600 ? "The treasury needs 600 akçe." : null)],
+            "prize" => [new("a", $"Give the ship back ({a} +9, {b} −7)", null), new("b", $"Take it and sell the cargo (3,000 akçe for the treasury, {a} −11, {b} +5, reputation −2)", null), new("none", $"Send it on to the next port ({a} −3, {b} −1)", null)],
+            "map" => [new("a", $"Give him back his hat and let him go ({a} +7, {b} −4, {guards} −4)", null), new("b", $"Hang him on the quay ({a} −13, {b} +6, {guards} +4)", null), new("none", $"Send him home with a wrong map ({a} −3, {judges} −1, {guards} +2)", null)],
+            "masters" => [new("a", $"Hand them back ({a} +10, {b} −3, {judges} −3)", null), new("b", $"Let them open a workshop (workshops +6% for two years, {a} −12, guild masters −2)", null), new("none", $"Look away while they sail on ({a} −4, {b} +5)", null)],
             _ => [new("a", $"Sell them grain from the granary (1,200 akçe for the treasury, {a} +12, {b} −4, {farmers} −5)", Grain(s) < 200 ? "The granary is too empty." : null), new("b", $"Refuse ({a} −8, {b} +4, {farmers} +3)", null), new("none", $"Say that you regret it ({a} −4)", null)],
         };
         // A sworn friend who is wronged is a friend no more.
@@ -450,7 +463,7 @@ public sealed partial class ForeignMarkets
     private static string Who(SimState s, string part) => s.Works.City is "" or "izmir_1600" ? part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" }
         : s.Works.Say(part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" });
 
-    private static string Hurt(Dispute q, string answer) => answer == "b" ? q.A : answer == "a" && q.Id is ("berth" or "refuge" or "cargo") ? q.B : "";
+    private static string Hurt(Dispute q, string answer) => answer == "b" ? q.A : answer == "a" && q.Id is ("berth" or "refuge" or "cargo" or "prize") ? q.B : "";
 
     private static double Grain(SimState s) => s.Warehouses.Where(w => w.OwnerId == "state").Sum(w => w.Stock.GetValueOrDefault("wheat"));
 
@@ -478,6 +491,19 @@ public sealed partial class ForeignMarkets
                 break;
             case ("duty", "b"): Move(-6, 0); Feel(s, "tuccarlar", 2); break;
             case ("duty", _): s.AddTreasury(-600); Move(4, 0); Feel(s, "tuccarlar", -1); Feel(s, "ulema", 1); break;
+            case ("prize", "a"): Move(9, -7); Feel(s, "ulema", 2); break;
+            case ("prize", "b"): Move(-11, 5); Feel(s, "tuccarlar", 3); s.AddTreasury(3_000); s.Reputation = Math.Max(0, s.Reputation - 2); break;
+            case ("prize", _): Move(-3, -1); Feel(s, "yeniceri", -1); break;
+            case ("map", "a"): Move(7, -4); Feel(s, "yeniceri", -4); break;
+            case ("map", "b"): Move(-13, 6); Feel(s, "yeniceri", 4); break;
+            case ("map", _): Move(-3, 0); Feel(s, "ulema", -1); Feel(s, "yeniceri", 2); break;
+            case ("masters", "a"): Move(10, -3); Feel(s, "ulema", -3); break;
+            case ("masters", "b"):
+                Move(-12, 0); Feel(s, "loncalar", -2);
+                s.Modifiers.RemoveAll(m => m.Id == "runaway_masters");
+                s.Modifiers.Add(new() { Id = "runaway_masters", Target = "production", Multiplier = 1.06, ExpiresWeek = s.Week + 104 });
+                break;
+            case ("masters", _): Move(-4, 5); Feel(s, "tuccarlar", -1); break;
             case ("hunger", "a"):
                 Move(12, -4); Feel(s, "koyluler", -5); s.AddTreasury(1_200);
                 foreach (var w in s.Warehouses.Where(w => w.OwnerId == "state" && w.Stock.GetValueOrDefault("wheat") > 0))
