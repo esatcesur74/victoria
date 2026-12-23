@@ -13,7 +13,7 @@ public partial class RouteMap : Control
     private const float Sheet = 2.5f; // pixels of the picture for one unit of the sheet
     private static readonly Dictionary<string, float[]> Homes = new()
     {
-        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f],
+        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["london_1600"] = [-.13f, 51.51f],
     };
     private static readonly Dictionary<string, float[]> Shores = new()
     {
@@ -50,9 +50,9 @@ public partial class RouteMap : Control
             "izmir_1600" => [26.1f, 38.4f, 25.9f, 37.3f, 27.4f, 36f, 28.6f, 34.4f, 30f, 31.8f],
             _ => [],
         };
-        var north = City == "amsterdam_1600";
+        var north = City is "amsterdam_1600" or "london_1600";
         // To the mouth of the Gulf of Aden, from where the Indian Ocean opens.
-        float[] open = med.Length > 0 ? [.. med, .. Red, .. Aden] : north ? [3.4f, 52.4f, -1.4f, 50f, -6.4f, 48.6f, -11f, 42f, .. West, -20f, 0f, -12f, -20f, .. Back(Cape), .. Aden]
+        float[] open = med.Length > 0 ? [.. med, .. Red, .. Aden] : north ? [.. City == "london_1600" ? new[] { 1.2f, 51.5f } : [3.4f, 52.4f], -1.4f, 50f, -6.4f, 48.6f, -11f, 42f, .. West, -20f, 0f, -12f, -20f, .. Back(Cape), .. Aden]
             : City == "isfahan_1600" ? [56.4f, 27f, 58f, 25f, 61f, 20f] : [71f, 19.5f];
         float[] south = [65f, 9f, 76f, 7f, 81f, 5.3f];
         return Port switch
@@ -61,7 +61,7 @@ public partial class RouteMap : Control
             "massawa" => med.Length > 0 ? [.. med, .. Red[..6]] : [.. open, .. (north ? Array.Empty<float>() : Aden), 43.4f, 12.5f, 41.3f, 15f],
             "mombasa" => north ? [.. open[..^8], 43f, -8f] : [.. open, 52.5f, 10f, 47.5f, 0f],
             "guinea" => med.Length > 0 ? [.. med[..Math.Min(med.Length, City == "venice_1600" ? 8 : 4)], 18f, 35.6f, 11.3f, 37.7f, 4f, 37.4f, -5.6f, 35.9f, .. West, -13f, 7f, -7.5f, 3.8f]
-                : north ? [3.4f, 52.4f, -1.4f, 50f, -6.4f, 48.6f, -11f, 42f, .. West, -13f, 7f, -7.5f, 3.8f] : [.. open, .. Cape, 8f, -20f, 3f, 0f],
+                : north ? [.. City == "london_1600" ? new[] { 1.2f, 51.5f } : [3.4f, 52.4f], -1.4f, 50f, -6.4f, 48.6f, -11f, 42f, .. West, -13f, 7f, -7.5f, 3.8f] : [.. open, .. Cape, 8f, -20f, 3f, 0f],
             "golconda" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.6f, 81.5f, 5.3f, 83f, 10f] : [.. open, .. south, 83f, 10f],
             "bengal" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.6f, 81.5f, 5.3f, 86f, 12f, 90f, 20f] : [.. open, .. south, 86f, 12f, 90f, 20f],
             "aceh" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.4f, 81.5f, 5f, 92f, 6f] : [.. open, .. south, 92f, 6f],

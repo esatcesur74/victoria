@@ -262,6 +262,17 @@ void fragment(){
         wet=1.-smoothstep(.08,.55,world.y+.4*(stain-.5));
     } else if(layer==15){
         tint*=.88+.24*stain;rough=.95;
+    } else if(layer==20){
+        // Thatch: reed laid down the slope in deep courses, each one ending in a shaded lip, mossy where it is old.
+        vec2 run=normalize(vec2(-up.z,up.x)+vec2(1e-4,0.));
+        uv=vec2(dot(world.xz,run),world.y);
+        float reed=fractal(vec2(uv.x*34.,uv.y*2.6)),stalk=coastal_noise(vec2(uv.x*90.,uv.y*7.));
+        float course=fract(uv.y*3.4+.16*fractal(uv*4.));
+        float crisp=clamp(1.3-length(fwidth(uv))*22.,0.,1.);
+        tint*=mix(1.,(.50+.86*reed)*(.80+.40*stalk)*(1.-.42*smoothstep(.26,.0,course)),crisp)*(.86+.28*stain);
+        tint=mix(tint,tint*vec3(.70,.80,.66),.75*smoothstep(.48,.72,fractal(uv*1.7+5.)));
+        b=vec4(clamp(.5+(reed-.5)*1.3,0.,1.),clamp(.5+.35*smoothstep(.3,.0,course),0.,1.),1.,mix(.72,1.,smoothstep(.0,.3,course)));
+        rough=.97;spec=.2;
     } else if(layer==19){
         // Still water in a stone basin: a breath of wind on it, the sky at a low angle, the glazed floor below.
         uv=world.xz;

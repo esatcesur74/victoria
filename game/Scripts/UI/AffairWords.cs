@@ -21,7 +21,7 @@ public static partial class AffairWords
     {
         ["giray"] = "Giray", ["eflak"] = "the Voivode of Wallachia", ["venedik_soylu"] = "Contarini of Venice", ["ragusa"] = "the nobles of Ragusa",
         ["habsburg"] = "Habsburg", ["nassau"] = "Nassau", ["londra"] = "a London merchant prince", ["gurcu"] = "the princes of Georgia",
-        ["babur_emir"] = "a Mughal emir", ["racput"] = "the Rajput rajas", ["safevi_emir"] = "a Safavid emir",
+        ["babur_emir"] = "a Mughal emir", ["racput"] = "the Rajput rajas", ["iskoc"] = "a Scottish earl", ["naip"] = "an Amsterdam regent", ["safevi_emir"] = "a Safavid emir",
     };
 
     public static readonly (string Group, string Icon, string Short)[] Groups =

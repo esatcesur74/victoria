@@ -129,6 +129,14 @@ internal sealed partial class Port
                 Far((x,z)=>Arid(x,z)>.25f?0:Mathf.Clamp((Drift(x,z,22,3.4f)-.46f)*1.7f,0,.6f),(x,z)=>Plant(R()<.84f?Palm:R()<.6f?Spreading:Thicket,x,z,Size(x,z,1.6f,2.6f)));
                 Outcrops(1500,260,.60f,1.6f);
                 break;
+            case CitySite.London:
+                // Oak and hornbeam on the northern heights, elms in the hedges of the valley.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,27,5.6f)-.47f+.25f*Terrain.Flow(x,z)+.30f*Rise(5,10,y))*2.8f,0,1);
+                },(x,z)=>{float k=R();Plant(k<.40f?Oak:k<.66f?Elm:k<.86f?Beech:Thicket,x,z,Size(x,z,1.3f,2.4f));});
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});

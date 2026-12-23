@@ -12,8 +12,9 @@ internal sealed partial class Port
     private readonly record struct Holding(Vector2 At,float Yaw,float Size,bool Rural=false);
     private readonly Dictionary<string,Holding> holdings=[];
     private IReadOnlyList<SlotDef>? wanted;
-    private Style Local=>Ways switch{Culture.Venetian=>Style.Venetian,Culture.Dutch=>Style.Dutch,Culture.Persian=>Style.Persian,Culture.Gujarati=>Style.Gujarati,Culture.Cairene=>Style.Cairene,_=>site==CitySite.Izmir?Style.Aegean:Style.Bosphorus};
-    private bool NorthSea=>Ways is Culture.Venetian or Culture.Dutch;
+    private Style Local=>Ways switch{Culture.Venetian=>Style.Venetian,Culture.Dutch=>Style.Dutch,Culture.Persian=>Style.Persian,Culture.Gujarati=>Style.Gujarati,Culture.Cairene=>Style.Cairene,Culture.English=>Style.Tudor,_=>site==CitySite.Izmir?Style.Aegean:Style.Bosphorus};
+    private bool OfBrick=>Ways is Culture.Dutch or Culture.English;
+    private bool NorthSea=>Ways is Culture.Venetian or Culture.Dutch or Culture.English;
 
     /// The plots of the governed city, kept free when its streets are filled with houses.
     public void Reserve(IReadOnlyList<SlotDef> slots)=>wanted=slots;
@@ -89,7 +90,7 @@ internal sealed partial class Port
     {
         random=new(HashCode(h.At.X,h.At.Y));
         if(R()<(Ways is Culture.Venetian or Culture.Persian?.6f:.25f)){Grove(h,Ways==Culture.Ottoman&&R()<.6f?Olive:Orchard,false);return;}
-        bool north=Ways==Culture.Dutch;
+        bool north=OfBrick;
         var tint=Pick(north?[new("6d8443"),new("7a8f4b"),new("a9a05a"),new("8a7452")]:[new Color("c9b16c"),new("b9a05e"),new("8d9a4f"),new("a3a35c"),new("94795a")]);
         Tilled(h,tint,!north&&R()<.2f);
     }
@@ -151,7 +152,7 @@ internal sealed partial class Port
     private void Scaffold(Holding h)
     {
         Stand(h);
-        var wall=Ways switch{Culture.Dutch or Culture.Venetian=>new Color("9c5a43"),Culture.Persian=>new("c9ab80"),_=>new("b5a68a")};
+        var wall=Ways switch{Culture.Dutch or Culture.Venetian or Culture.English=>new Color("9c5a43"),Culture.Persian=>new("c9ab80"),_=>new("b5a68a")};
         int layer=NorthSea?Brick:Ways==Culture.Persian?Clay:Rubble;
         float w=2.0f*h.Size,d=1.5f*h.Size;
         // Walls rise unevenly, course by course.
@@ -198,7 +199,7 @@ internal sealed partial class Port
         }
         // The rest is a house at the back of the plot and a yard before it.
         var home=Spot(h,0,-.62f);
-        if(h.Rural&&Ways==Culture.Dutch)Barn(h);else
+        if(h.Rural&&OfBrick)Barn(h);else
         Home(Local,home.X,home.Y,h.Yaw,2.35f*s,1.45f*s,trade is "silk_workshop" or "coffeehouse" or "carpet_weaver"?.7f:.1f);
         Stand(h);
         switch(trade)
@@ -283,9 +284,9 @@ internal sealed partial class Port
     private void Vaulted(Holding h,int across,int deep)
     {
         Stand(h);float w=2.6f*h.Size,d=(across>deep?2.0f:2.4f)*h.Size,tall=across>deep?1.15f:.95f;
-        var tone=Ways switch{Culture.Dutch=>new Color("9c5a43"),Culture.Venetian=>new("dcc9a4"),Culture.Persian=>new("c9ab80"),_=>new("bfae90")};
+        var tone=Ways switch{Culture.Dutch or Culture.English=>new Color("9c5a43"),Culture.Venetian=>new("dcc9a4"),Culture.Persian=>new("c9ab80"),_=>new("bfae90")};
         var s=new Shell(0,0,w,d);
-        mesh.Box(0,-.8f,0,w,tall+.8f,d,tone,Ways==Culture.Dutch?Brick:Ways==Culture.Persian?Clay:Masonry);
+        mesh.Box(0,-.8f,0,w,tall+.8f,d,tone,OfBrick?Brick:Ways==Culture.Persian?Clay:Masonry);
         mesh.Box(0,tall,0,w+.12f,.08f,d+.12f,Marble,Masonry);
         for(int i=0;i<across;i++)for(int j=0;j<deep;j++)
         {
@@ -302,8 +303,8 @@ internal sealed partial class Port
     private void Court(Holding h)
     {
         Stand(h);float w=2.75f*h.Size,t=.72f*h.Size,tall=1.0f;
-        var tone=Ways switch{Culture.Dutch=>new Color("9c5a43"),Culture.Persian=>new("c9ab80"),_=>Pick(StoneTone)};
-        int layer=Ways==Culture.Dutch?Brick:Ways==Culture.Persian?Clay:Rubble;var roof=Ways==Culture.Dutch?DutchRoof[0]:Pick(ClayRoof);
+        var tone=Ways switch{Culture.Dutch or Culture.English=>new Color("9c5a43"),Culture.Persian=>new("c9ab80"),_=>Pick(StoneTone)};
+        int layer=OfBrick?Brick:Ways==Culture.Persian?Clay:Rubble;var roof=OfBrick?DutchRoof[0]:Pick(ClayRoof);
         Shell[] wings=[new(0,w/2-t/2,w,t),new(0,-w/2+t/2,w,t),new(w/2-t/2,0,t,w-2*t),new(-w/2+t/2,0,t,w-2*t)];
         mesh.Box(0,-.5f,0,w-2*t,.53f,w-2*t,new("b5aa95"),Paving);
         for(int i=0;i<4;i++)

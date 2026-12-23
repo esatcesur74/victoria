@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dg5qi63pu8er8"
+path="res://.godot/imported/country_london.png-d682f82ea259df583c56d666b5a9d115.image"
+
+[deps]
+
+source_file="res://Art/City/Country/country_london.png"
+dest_files=["res://.godot/imported/country_london.png-d682f82ea259df583c56d666b5a9d115.image"]
+
+[params]
+
