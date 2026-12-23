@@ -218,7 +218,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | INT-35 | Bitti | Ambargo ve kaçak ağlar | ECO-50 ve POL-65 sonrası aynı yükün yasal, kaçak veya el konulmuş durumunu tekilleştir. Ambargo kalkınca rota ve vergi toparlanmasını sına. | 8e3696c43d68 | balance/fixes-v1 2be98b5 (integration/claude birleşimi); 927/927 test |
 | INT-36 | Bitti | Kartel ve kamu görevi | ECO-51 ve POL-70 sonrası kamu ihalesini yönetici bağlantılarıyla eşleştir. Çekilme, kayırma ve teftişte özel ve kamu defterlerini uzlaştır. | d1db4a427ef8 | balance/fixes-v1 2be98b5 (integration/claude birleşimi); 927/927 test |
 | INT-37 | Bitti | Liman gücü ve özerklik | ECO-55 ve POL-64 sonrası değişen ticaret payını merkeze pazarlık gücü olarak aktar. İki limanda yükseliş ve düşüşün tersinirliğini ölç. | c32c5e724f63 | balance/fixes-v1 2be98b5 (integration/claude birleşimi); 927/927 test |
-| INT-38 | Açık | Kuşaklar arası sosyal hareketlilik | ECO-48, 56, 57, 59, 61 ve POL-46, 70, 74 sonrası köylü, zanaatkâr, tüccar, banker ve siyasi seçkinler arasında eğitim, servet, borç ve yetkiyle yükseliş ve düşüşü modelle. Kuşak devrinde nüfus, varlık, borç ve kayıt tekrarını doğrula. | — | — |
+| INT-38 | Bitti | Kuşaklar arası sosyal hareketlilik | ECO-48, 56, 57, 59, 61 ve POL-46, 70, 74 sonrası köylü, zanaatkâr, tüccar, banker ve siyasi seçkinler arasında eğitim, servet, borç ve yetkiyle yükseliş ve düşüşü modelle. Kuşak devrinde nüfus, varlık, borç ve kayıt tekrarını doğrula. | d59475f4e74d | 9f614e1 ortak dalda; 1001/1001 test |
 
 ## Oynanış ölçümü ve yayın
 
