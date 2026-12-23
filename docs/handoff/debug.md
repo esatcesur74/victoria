@@ -27,3 +27,16 @@ Birleştirirken: `balance/fixes-v1` içindeki `Main.Prompts.cs` siyasi kartı a�
 Testler: Sim.Tests 930/930, `--smoke-test` geçti, `--ui-tour` çekmece ekranları gözle kontrol edildi. Simülasyon kodu değişmedi.
 
 Açık iş: açılışın en uzun kısmı `CityView` içindeki `town.Build` (kapsayıcıda 3,9 sn). `Port*.cs` başka iş kolunda olduğu için dokunulmadı. İzmir de öteki şehirler gibi `Task.Run` ile kurulabilir.
+
+## Kayıt büyümesi (dal `perf/save-growth`, taban `feature/ui-screens` 4839bc1)
+
+QA-07 bulgusu: komut geçmişi sınırsız büyüyor, dönem kaydı da onu ikinci kez taşıyordu.
+
+- `GovernanceSystem.Checkpoint` komut geçmişini yazmaz. Göreve dönüşte geçmiş, dönülen haftaya kadar korunur.
+- Oyunun kendi kaydı son 1000 komutu tutar (`SaveGame.CommandsKept`). `SaveGame.Write` varsayılan olarak hepsini yazar, bellekteki geçmiş de tamdır. Sim.Cli raporları ve birebir kayıt testleri etkilenmez.
+- `SimState.Copy` geçmişi ve dönem kaydını metne çevirmeden paylaşır. Sonuç aynı içeriktedir.
+- Eski kayıtlar açılır, ilk yeni kayıtta küçülür. Kayıt sürümü 5 kalır.
+
+Ölçüm (İzmir, caretaker botu, tohum 2, 95 yıl): dosya 17,4 MB yerine 1,2 MB, yazma 72 ms yerine 7 ms, okuma 171 ms yerine 10 ms, kopya 132 ms yerine 4 ms. Oyunun 40. yılından sonraki en uzun hafta 83 ms yerine 9–18 ms. 95 yılın sonunda hazine, nüfus, itibar ve rastgele sayı durumu önceki kodla aynı.
+
+Testler: ilk tam koşuda 1086 testin 4 tanesi (birebir kayıt karşılaştırması) kaldı. Kısaltma yalnız oyunun kaydına alındı, kalanlar ve ilgili 74 test geçti. `--smoke-test` geçti.

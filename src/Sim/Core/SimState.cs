@@ -214,9 +214,26 @@ public sealed class SimState
 
     public SimState Copy()
     {
-        var copy = JsonSerializer.Deserialize<SimState>(JsonSerializer.Serialize(this, Definitions.Json), Definitions.Json)!;
+        var copy = JsonSerializer.Deserialize<SimState>(Json(0, false), Definitions.Json)!;
         copy.Defs = Defs;
+        // Neither the records nor the text can change, so the copy shares them.
+        copy.CommandLog = [.. CommandLog];
+        copy.ReviewCheckpointJson = ReviewCheckpointJson;
         return copy;
+    }
+
+    /// The state as text, with only the newest commands. The whole log and the last review
+    /// grow for a century and would otherwise make up nearly all of it.
+    internal string Json(int commands, bool review)
+    {
+        var (log, checkpoint) = (CommandLog, ReviewCheckpointJson);
+        try
+        {
+            if (log.Count > commands) CommandLog = log.GetRange(log.Count - commands, commands);
+            if (!review) ReviewCheckpointJson = null;
+            return JsonSerializer.Serialize(this, Definitions.Json);
+        }
+        finally { (CommandLog, ReviewCheckpointJson) = (log, checkpoint); }
     }
     public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(1.0, (v, m) => v * m.Multiplier);
     public void AddTreasury(double amount)
