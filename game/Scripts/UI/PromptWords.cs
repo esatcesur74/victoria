@@ -59,6 +59,17 @@ public static class PromptWords
             [("chain", "Sink ships and block the river"), ("guns", "Send guns and volunteers to Woolwich"), ("treaty", "Press for the peace talks at Breda")]),
         ["london:orange"] = ("King James has fled and the Prince of Orange is nearing the city.",
             [("welcome", "Go out with the aldermen to welcome the Prince"), ("shut", "Shut the gates and wait"), ("terms", "Ask his word for the city's charter")]),
+        ["lisbon:levy"] = ("The city is asked to pay for the fleet and the army.",
+            [.. Levy, ("spread", "Spread it over the banners and the merchants"), ("negotiate", "Bargain with the palace (half the levy)"),
+             ("crew", "Press the boatmen of the Tagus into the fleet"), ("elders", "Share it fairly with the Judge of the People")]),
+        ["lisbon:blockade"] = ("A Dutch fleet is cruising off the coast, waiting for the ships of Lisbon.",
+            [("hold", "Keep the carracks in port"), ("escort", "Open the way with galleons"), ("night", "Slip the small caravels out by night")]),
+        ["lisbon:bahia"] = ("The Dutch have taken Bahia. The sugar has stopped, and a fleet is fitting out in Lisbon.",
+            [("join", "Fit out a galleon in the city's name"), ("prayers", "Order prayers and processions"), ("lend", "Lend the fleet money at interest (+200)")]),
+        ["lisbon:acclaim"] = ("Forty nobles have stormed the Ribeira palace. The Duke of Braganza is being proclaimed King John IV.",
+            [("acclaim", "Proclaim the new king under the banner of the Council"), ("vicereine", "Stand by the vicereine Margaret"), ("fetva", "Open the gates and let the clergy keep the square quiet")]),
+        ["lisbon:blake"] = ("Prince Rupert has taken refuge in the harbour. Admiral Blake lies off the river, waiting for the Brazil fleet.",
+            [("shelter", "Protect Rupert"), ("expel", "Ask Rupert to leave"), ("treaty", "Open talks with London")]),
 
         ["isfahan:levy"] = ("The Shah asks for men and provisions for the campaign.",
             [.. Levy, ("spread", "Spread it over quarters and guilds"), ("negotiate", "Bargain with the vizier (half the levy)"),
@@ -85,7 +96,7 @@ public static class PromptWords
 
     private static readonly Dictionary<string, string> WarNames = new()
     {
-        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm",
+        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea",
         ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war",
     };
 
@@ -136,6 +147,14 @@ public static class PromptWords
             [("pull", "Pull them down at once"), ("wait", "Wait for the owners' leave")]),
         ["yangin:plan"] = ("The Great Fire", "Christopher Wren has laid a plan of wide new streets before the city.",
             [("wren", "Carry out the new plan (500)"), ("lanes", "Rebuild the old streets in brick")]),
+        ["af:plea"] = ("The general pardon", "The New Christians offer the king a great sum for a general pardon of the Inquisition's prisoners.",
+            [("support", "Support their petition"), ("oppose", "Stand with the Holy Office")]),
+        ["af:gates"] = ("The general pardon", "The pardon has been read. The dungeons of the Estaus palace are opening, and a crowd is gathering on the Rossio.",
+            [("guard", "Guard them home with the companies"), ("leave", "Do not meddle with the crowd")]),
+        ["kumpanya:charter"] = ("The Brazil Company", "Father António Vieira proposes a Brazil Company of New Christians, whose capital the Holy Office may not seize.",
+            [("support", "Support the Company"), ("oppose", "Oppose its monopoly of wine, flour, oil and cod")]),
+        ["kumpanya:convoy"] = ("The Brazil Company", "The escort of the first convoy is weak. Shall the sugar fleet wait?",
+            [("wait", "Hold it until the galleons are ready"), ("sail", "Let it sail at once")]),
         ["culfa:settle"] = ("The Armenians of Julfa", "Shah Abbas has brought the Armenians of Julfa on the Aras to Isfahan.",
             [("quarter", "Settle them south of the Zayandeh Rud (300)"), ("outside", "Leave them outside the city")]),
         ["culfa:church"] = ("The Armenians of Julfa", "The Armenians ask leave to build a church.",
@@ -182,7 +201,8 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Peoples = new()
     {
         ["rum"] = "The Greek community", ["ermeni"] = "The Armenian community", ["yahudi"] = "The Jewish community", ["frenk"] = "The Frankish merchants",
-        ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations", ["zerdust"] = "The Zoroastrians",
+        ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
+        ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["zerdust"] = "The Zoroastrians",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

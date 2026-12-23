@@ -52,6 +52,13 @@ public sealed class Communities
             new("hollandali", "Felemenk cemaati (Austin Friars)", Tolerated),
             new("puriten", "Püriten cemaatler", Restricted),
         ],
+        ["portuguese"] =
+        [
+            new("yeni_hristiyan", "Yeni Hristiyanlar", Restricted),
+            new("afrikali", "Mocambo Afrikalıları ve kardeşlikleri", Tolerated),
+            new("alman", "Alman ve Flaman tüccarlar (São Bartolomeu)", Tolerated),
+            new("ingiliz", "İngiliz tüccarları", Foreign),
+        ],
         ["safavid"] =
         [
             new("ermeni", "Culfa Ermenileri", Recognised),
@@ -74,6 +81,7 @@ public sealed class Communities
         ["venetian"] = new("chiesa", "mercanti", "arsenale"),
         ["dutch"] = new("predikanten", "tuccarlar", "loncalar"),
         ["english"] = new("ruhban", "tuccarlar", "loncalar"),
+        ["portuguese"] = new("igreja", "contratadores", "mesteres"),
         ["safavid"] = new("sii_ulema", "kervan", "esnaf"),
         ["mughal"] = new(null, "tuccar", "dokumaci"),
     };
@@ -93,6 +101,8 @@ public sealed class Communities
             ("venetian", Trade, Restricted, "grant") => "Condotta Yahudilerin Ghetto dışında dükkân açmasını yasaklar: yalnız Ghetto içinde izin (sınırlı).",
             ("dutch", Representation, Restricted, "grant") => "Açık ibadet yalnız Reform kilisesinin: Katolikler ancak gizli kilisede toplanır (sınırlı).",
             ("english", Representation, Restricted, "grant") => "Yasa yalnız İngiltere Kilisesi'nin ibadetini tanır: ancak göz yumulur (sınırlı).",
+            ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",
+            ("portuguese", Representation, Foreign, "grant") => "Protestan ibadetine izin yok: tüccarları ancak konsolosları temsil eder (sınırlı).",
             ("safavid", Representation, Restricted, "grant") => "Şah yalnız Culfa'nın kalantarını tanır: bu cemaate ancak sınırlı temsil.",
             ("safavid", Representation, Foreign, "grant") => "Misyonerler ancak Şah'ın fermanıyla kalır: yalnız sınırlı izin.",
             _ => null,

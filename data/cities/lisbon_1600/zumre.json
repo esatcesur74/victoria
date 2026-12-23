@@ -1,0 +1,83 @@
+[
+  {
+    "id": "camara",
+    "name": "Senado da Câmara ve saray görevlileri",
+    "institutional_power": 2000,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "contratadores",
+    "name": "Sözleşmeli tüccarlar",
+    "institutional_power": 1400,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "mesteres",
+    "name": "Yirmi Dörtler Meclisi",
+    "institutional_power": 900,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "igreja",
+    "name": "Başpiskopos ve Engizisyon",
+    "institutional_power": 1200,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "ribeira",
+    "name": "Ribeira tersanesi ve denizciler",
+    "institutional_power": 800,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.25
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

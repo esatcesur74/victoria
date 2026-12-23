@@ -14,9 +14,17 @@ public partial class WorldSheet : PaintedSheet
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
     private record Port(string Id, string Name, float Longitude, float Latitude, Vector2 Shift);
 
-    private Port[] Ports => State.CityId == "london_1600" ? [.. Harbours, .. Atlantic] : Harbours;
+    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), _ => Harbours };
+    /// The city's own ends of its lanes, then the common harbours it has no other name for.
+    private static Port[] Own(Port[] ends) => [.. ends, .. Harbours.Where(h => ends.All(e => e.Id != h.Id))];
     /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
-    private static readonly Port[] Atlantic = [new("north_africa", "Safi", -9.24f, 32.3f, new(-9, 8)), new("sub_saharan", "The Gold Coast", -1.35f, 5.1f, new(9, 10))];
+    private static readonly Port[] Atlantic = [new("marseille", "Bordeaux", -.58f, 44.84f, new(9, 4)), new("venice", "Livorno", 10.3f, 43.55f, new(9, 8)), new("north_africa", "Safi", -9.24f, 32.3f, new(-9, 8)), new("sub_saharan", "The Gold Coast", -1.35f, 5.1f, new(9, 10))];
+    /// The ports of the Portuguese crown. Brazil lies beyond the edge of the sheet, so its mark stands where the ships leave it.
+    private static readonly Port[] Conquests =
+    [
+        new("brazil", "To Bahia", -27.2f, -9f, new(9, 8)), new("north_africa", "Tangier", -5.8f, 35.78f, new(-9, 8)), new("sub_saharan", "São Tomé", 6.7f, .3f, new(9, 10)),
+        new("marseille", "Rouen", 1.1f, 49.44f, new(9, 6)), new("venice", "Genoa", 8.93f, 44.41f, new(9, -6)), new("india", "Goa", 73.9f, 15.5f, new(-9, 8)), new("china", "Macau", 113.55f, 22.2f, new(9, 10)),
+    ];
     private static readonly Port[] Harbours =
     [
         new("istanbul", "Istanbul", 28.98f, 41.01f, new(9, -4)), new("venice", "Venice", 12.34f, 45.44f, new(-9, -6)),
@@ -33,14 +41,14 @@ public partial class WorldSheet : PaintedSheet
     private (float X, float Y) Seat => State.CityId switch
     {
         "istanbul_1600" => (28.97f, 41.01f), "bursa_1600" => (29.06f, 40.18f), "selanik_1600" => (22.94f, 40.64f), "kahire_1600" => (31.25f, 30.05f),
-        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f),
+        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f),
         "isfahan_1600" => (51.67f, 32.65f), "surat_1600" => (72.83f, 21.17f), _ => (27.14f, 38.42f),
     };
     private Vector2 Home => Place(Seat.X, Seat.Y);
     /// The realm of the governed city on the painted sheet; the small republics have no name there.
     private string Sovereign => State.CityId switch
     {
-        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" => "MUGHAL EMPIRE", _ => "OTTOMAN EMPIRE",
+        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" => "MUGHAL EMPIRE", _ => "OTTOMAN EMPIRE",
     };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];

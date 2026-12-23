@@ -24,6 +24,7 @@ public sealed class Endowments
         ["venetian"] = "scuola",
         ["dutch"] = "Latin okulu",
         ["english"] = "hibe okulu",
+        ["portuguese"] = "Cizvit koleji",
         ["safavid"] = "vakf medresesi",
         ["mughal"] = "mektep (madad-i maaş)",
     };

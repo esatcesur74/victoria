@@ -219,7 +219,7 @@ public sealed class Definitions
     }
 
     // Legal systems a city file may name; each has its own rules folder (or none).
-    public static readonly string[] Jurisdictions = ["ottoman", "venetian", "dutch", "english", "safavid", "mughal"];
+    public static readonly string[] Jurisdictions = ["ottoman", "venetian", "dutch", "english", "portuguese", "safavid", "mughal"];
 
     public void Validate()
     {

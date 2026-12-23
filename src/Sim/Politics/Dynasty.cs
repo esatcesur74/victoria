@@ -26,6 +26,7 @@ public sealed class Dynasty
         ["venetian"] = [new("ragusa", "Raguza soylu ailesi", ""), new("habsburg", "Habsburg kontluğu", "")],
         ["dutch"] = [new("nassau", "Nassau kolu", ""), new("londra", "Londralı tüccar hanesi", "london")],
         ["english"] = [new("iskoc", "İskoç kont ailesi", ""), new("naip", "Amsterdamlı naip hanesi", "amsterdam")],
+        ["portuguese"] = [new("kastilya", "Kastilyalı grande ailesi", ""), new("ceneviz", "Cenevizli banker hanesi", "")],
         ["safavid"] = [new("gurcu", "Gürcü prens ailesi", ""), new("babur_emir", "Babür emiri ailesi", "")],
         ["mughal"] = [new("racput", "Racput racası ailesi", ""), new("safevi_emir", "Safevî emiri ailesi", "")],
     };
@@ -36,6 +37,7 @@ public sealed class Dynasty
         ["venetian"] = new(70, "Senato"),
         ["dutch"] = new(0, ""),
         ["english"] = new(0, ""),
+        ["portuguese"] = new(60, "Kral"),
         ["safavid"] = new(60, "Şah"),
         ["mughal"] = new(55, "Padişah"),
     };

@@ -253,10 +253,12 @@ public class HouseholdTests
         Assert.Equal(b.Wealth, girl.Wealth);
     }
 
-    [Fact]
-    public void AmsterdamLeavesTheWidowHalfAndSharesTheRestEqually()
+    [Theory]
+    [InlineData("amsterdam_1600")]
+    [InlineData("lisbon_1600")]
+    public void AmsterdamAndLisbonLeaveTheWidowHalfAndShareTheRestEqually(string city)
     {
-        var (_, a, b, girl, wife) = Estate("amsterdam_1600");
+        var (_, a, b, girl, wife) = Estate(city);
         Assert.Equal(4000, wife.Wealth);
         Assert.Equal(1334, a.Wealth);
         Assert.Equal(1333, b.Wealth);

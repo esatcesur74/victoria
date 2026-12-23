@@ -119,7 +119,7 @@ public class GroundTests
     }
 
     [Theory]
-    [InlineData("izmir_1600", "sunni"), InlineData("istanbul_1600", "sunni"), InlineData("venice_1600", "katolik"), InlineData("amsterdam_1600", "reformist"), InlineData("london_1600", "anglikan"), InlineData("isfahan_1600", "sii"), InlineData("surat_1600", "sunni")]
+    [InlineData("izmir_1600", "sunni"), InlineData("istanbul_1600", "sunni"), InlineData("venice_1600", "katolik"), InlineData("amsterdam_1600", "reformist"), InlineData("london_1600", "anglikan"), InlineData("lisbon_1600", "katolik"), InlineData("isfahan_1600", "sii"), InlineData("surat_1600", "sunni")]
     public void AGovernorCanTakeOfficeInEveryCity(string city, string faith)
     {
         var s = SimState.Create(Defs(city), 1);

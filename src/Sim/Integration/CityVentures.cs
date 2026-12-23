@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30 and London: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), London's with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London and Lisbon: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London and Lisbon with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -24,6 +24,7 @@ public sealed class CityVentures
         new("voyage", "venice_1600", "Levant seferi", 500, 2500, ["partnership", "credit"], 26),   // 2500: ECO-37 credit limit
         new("clearing", "amsterdam_1600", "Poliçe takası", 1000, 20000, ["bank", "direct"], 0),
         new("stock", "london_1600", "Doğu Hindistan seferine hisse", 500, 5000, ["insured", "open"], 52),
+        new("fleet", "lisbon_1600", "Filoya ortaklık", 500, 5000, ["india", "brazil"], 52),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -32,6 +33,10 @@ public sealed class CityVentures
     // The early East India voyages were separate stocks, wound up when the ships came home; the Royal
     // Exchange had an office for insuring them. The premium is paid on signing.
     public const double StockReturn = 1.4, StockLossChance = .15, StockSalvage = .1, StockCover = .8, StockPremium = .1;
+    // The carracks of the India run left in spring and were gone for a year and a half; many never came back.
+    // The game shortens that to a year. The sugar caravels of Brazil are home in half of it, for less.
+    public const double PepperReturn = 2.1, PepperLossChance = .3, SugarReturn = 1.3, SugarLossChance = .12, FleetSalvage = .1;
+    public const int SugarWeeks = 26;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -60,7 +65,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" => size,
+        "voyage" or "fleet" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -79,7 +84,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage":
+            case "voyage" or "fleet":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -100,7 +105,7 @@ public sealed class CityVentures
                 s.Notify($"{s.Defs.City.Name} · {k.Title}: {c.Advance} akçe avans alındı.");
                 return;
         }
-        Active = new() { Kind = kind, Choice = choice, Size = size, Started = s.Week, Due = s.Week + k.Weeks };
+        Active = new() { Kind = kind, Choice = choice, Size = size, Started = s.Week, Due = s.Week + (choice == "brazil" ? SugarWeeks : k.Weeks) };
         s.Notify($"{s.Defs.City.Name} · {k.Title} başladı ({size}).");
     }
 
@@ -121,6 +126,11 @@ public sealed class CityVentures
                 var wrecked = Fate.NextDouble() < StockLossChance;
                 var home = !wrecked ? StockReturn : v.Choice == "insured" ? StockCover : StockSalvage;
                 Book(s, (long)Math.Round(v.Size * home), v.Kind, v.Size + Premium(v.Size, v.Choice));
+                break;
+            case "fleet":
+                var pepper = v.Choice == "india";
+                var sunk = Fate.NextDouble() < (pepper ? PepperLossChance : SugarLossChance);
+                Book(s, (long)Math.Round(v.Size * (sunk ? FleetSalvage : pepper ? PepperReturn : SugarReturn)), v.Kind, v.Size);
                 break;
             case "silk":
                 var cost = IsfahanSilk.Source((int)v.Size, Drought(s), Interrupted(s));

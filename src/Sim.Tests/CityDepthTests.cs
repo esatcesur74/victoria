@@ -8,7 +8,7 @@ namespace Sim.Tests;
 public class CityDepthTests
 {
     private static readonly string[] Ottoman = ["ulema", "yeniceri", "koyluler", "frenk_konsolosluklari"];
-    private static readonly string[] Routes = ["istanbul", "venice", "marseille", "london", "amsterdam", "alexandria", "persia", "india", "china", "north_africa", "sub_saharan"];
+    private static readonly string[] Routes = ["istanbul", "venice", "marseille", "london", "amsterdam", "alexandria", "persia", "india", "china", "north_africa", "sub_saharan", "brazil"];
 
     public static TheoryData<string> Cities() => [.. CityProfiles.Cities];
 
@@ -214,8 +214,8 @@ public class CityDepthTests
     {
         Assert.Contains(FocusTree.Trees["izmir_1600"], f => f.Id == "liman_levant");
         Assert.DoesNotContain(FocusTree.Trees["izmir_1600"], f => f.Branch is "laguna" or "kumpanya" or "meydan" or "bandar");
-        Assert.False(FocusTree.Create("lisbon_1600").Enabled);
-        Assert.False(WarYears.Create("lisbon_1600").Enabled);
+        Assert.False(FocusTree.Create("nowhere_1600").Enabled);
+        Assert.False(WarYears.Create("nowhere_1600").Enabled);
         var izmir = WarYears.Create("izmir_1600");
         Assert.True(izmir.Enabled);
         Assert.Equal("Girit Savaşı", izmir.Name);

@@ -57,6 +57,17 @@ public static class People
             { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("1c1c1f"), Grey = .7f, Skin = -.9f }, new("4e5a4c"), 92, 266),
         ("cirak", new(4, "cap_bonnet", new("2f4c78"), new("c4b48f"), new("6b5238"))
             { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("3a4a6a"), Wrap = new("3a4a6a"), Fur = new("2f4c78"), Beard = new("9a6a3a"), Skin = -.6f, Build = .94f }, new("7a6a4c"), 92, 266),
+        // Lisbon: Iberian black at the council, the white habit and black mantle of the Dominicans, red caps on the quay.
+        ("camara", new(1, "cap_capotain", new("141418"), new("1f1c22"), new("8a6a34"))
+            { RobeWeave = "plain", KaftanWeave = "ogival", Fur = new("efe9dc"), Beard = new("2a1c14"), Grey = .35f, Skin = -.25f }, new("6a3a30"), 92, 266),
+        ("contratadores", new(4, "cap_capotain", new("3a2a20"), new("a8762c"), new("5a1f22"))
+            { RobeWeave = "plain", KaftanWeave = "sprigs", Fur = new("e6dfd0"), Beard = new("1f1612"), Skin = -.1f, Build = 1.06f }, new("3f6470"), 92, 266),
+        ("mesteres", new(7, "cap_barata", new("6b4a2a"), new("d0c3a2"), new("2f5a4a"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("2f5a4a"), Fur = new("8a7350"), Beard = new("3a2618"), Grey = .2f, Skin = .05f }, new("7a6a44"), 104, 258),
+        ("igreja", new(6, "cap_bonnet", new("17171a"), new("f0ead9"), new("17171a"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("f0ead9"), Grey = .55f, Skin = -.3f }, new("5a4a5c"), 92, 266),
+        ("ribeira", new(5, "cap_felt", new("2f5674"), new("e0d6bd"), new("a83428"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("3a2019"), Wrap = new("3a2019"), Fur = new("2f5674"), Beard = new("1f1612"), Skin = .3f, Build = 1.05f }, new("4a6a6a"), 112, 248),
         // Isfahan: silk of the court, the red cap of the Qizilbash, shawls of the bazaar.
         ("saray", new(1, "cap_shawl", new("b58a34"), new("7c2f4a"), new("e0c98a"))
             { RobeWeave = "ogival", KaftanWeave = "sprigs", Cap = new("8c2a2c"), Wrap = new("e4dccb"), Fur = new("2a201a"), Beard = new("1c1714") }, new("3f6a6e"), 106, 254),
