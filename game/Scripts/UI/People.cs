@@ -62,12 +62,12 @@ public static class People
             { RobeWeave = "plain", KaftanWeave = "ogival", Fur = new("efe9dc"), Beard = new("2a1c14"), Grey = .35f, Skin = -.25f }, new("6a3a30"), 92, 266),
         ("contratadores", new(4, "cap_capotain", new("3a2a20"), new("a8762c"), new("5a1f22"))
             { RobeWeave = "plain", KaftanWeave = "sprigs", Fur = new("e6dfd0"), Beard = new("1f1612"), Skin = -.1f, Build = 1.06f }, new("3f6470"), 92, 266),
-        ("mesteres", new(7, "cap_barata", new("6b4a2a"), new("d0c3a2"), new("2f5a4a"))
-            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("2f5a4a"), Fur = new("8a7350"), Beard = new("3a2618"), Grey = .2f, Skin = .05f }, new("7a6a44"), 104, 258),
+        ("mesteres", new(7, "cap_bonnet", new("6b4a2a"), new("d0c3a2"), new("2f5a4a"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("4a3322"), Wrap = new("4a3322"), Fur = new("e6dfd0"), Beard = new("3a2618"), Grey = .2f, Skin = .05f }, new("7a6a44"), 92, 266),
         ("igreja", new(6, "cap_bonnet", new("17171a"), new("f0ead9"), new("17171a"))
             { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("f0ead9"), Grey = .55f, Skin = -.3f }, new("5a4a5c"), 92, 266),
-        ("ribeira", new(5, "cap_felt", new("2f5674"), new("e0d6bd"), new("a83428"))
-            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("3a2019"), Wrap = new("3a2019"), Fur = new("2f5674"), Beard = new("1f1612"), Skin = .3f, Build = 1.05f }, new("4a6a6a"), 112, 248),
+        ("ribeira", new(5, "cap_barata", new("2f5674"), new("e0d6bd"), new("a83428"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("8c2a26"), Fur = new("2f5674"), Beard = new("1f1612"), Skin = .3f, Build = 1.05f }, new("4a6a6a"), 104, 258),
         // Seville: black and gold of the council, a merchant in crimson, silk at the guild table, a canon's fur, a boatman of Triana.
         ("veinticuatros", new(8, "cap_capotain", new("17161a"), new("2a2028"), new("b58a34"))
             { RobeWeave = "ogival", KaftanWeave = "plain", Fur = new("f0eadc"), Beard = new("1f1612"), Grey = .2f, Skin = -.2f, Build = 1.04f }, new("7a3a2a"), 92, 266),
