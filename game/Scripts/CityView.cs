@@ -35,6 +35,7 @@ public partial class CityView : Control
     private readonly List<(Node3D ship,Vector3 origin)> boats=[];
     private MeshInstance3D? businesses;
     private string? signature, hover;
+    private Task working=Task.CompletedTask;
     // Near the ground the foreground gets a shadow map of its own, fine enough for people and awnings.
     private static void Shade(DirectionalLight3D light,float away)
     {
@@ -134,13 +135,37 @@ public partial class CityView : Control
         var key=(home==CitySite.Izmir?Port.EdgeKnown?"":"-":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"));
         if(key!=signature)
         {
-            businesses?.QueueFree();
-            // Abroad the bodies belong to the scene of the governed city and come with it.
-            businesses=home==CitySite.Izmir?new Port().Businesses(world,land,foliage,State):Visiting||visited==null||model==null?null:
-                visited.Businesses(model,regionalMaterials[0],regionalMaterials[2],State);
             signature=key;
+            if(working.IsCompleted)working=DrawWorks();
         }
         QueueRedraw();
+    }
+
+    // Bodies are worked out beside the game, so that no week stumbles when a building starts or is done.
+    // Orders that come in meanwhile are drawn in the next round.
+    private async Task DrawWorks()
+    {
+        try
+        {
+            for(string? drawn=null;signature!=null&&drawn!=signature;)
+            {
+                drawn=signature;
+                bool here=home==CitySite.Izmir;
+                // Abroad the bodies belong to the scene of the governed city and come with it.
+                var stage=here?world:Visiting?null:model;
+                var port=here?new Port():visited;
+                if(stage==null||port==null){businesses?.QueueFree();businesses=null;continue;}
+                var works=State.Buildings.Select(b=>new Building{Id=b.Id,SlotId=b.SlotId,DefId=b.DefId,OwnerId=b.OwnerId,ConstructionWeeks=b.ConstructionWeeks}).ToArray();
+                var slots=State.Defs.Slots;
+                await Task.Run(()=>port.Sketch(works,slots));
+                if(!IsInstanceValid(this))return;
+                if(!here&&stage!=model){drawn=null;continue;}
+                if(drawn!=signature)continue;
+                businesses?.QueueFree();
+                businesses=port.Raise(stage,here?land:regionalMaterials[0],here?foliage:regionalMaterials[2]);
+            }
+        }
+        catch(Exception error){GD.PushError(error.ToString());}
     }
 
     public void ToggleNight(){UI.Touch.Dissolve(this,.9);night=!night;Lighting();}

@@ -27,7 +27,7 @@ public partial class CityView
     private readonly Dictionary<string,Vector3> plots=[];
     private bool Visiting=>viewed!=home;
     /// The governed city stands complete and can be shown.
-    public bool Stands=>!entering&&raising.IsCompleted;
+    public bool Stands=>!entering&&raising.IsCompleted&&working.IsCompleted;
     private float range, reach, bearing, elevation;
     private Vector3 pivot;
     // A low camera looks above the roofs, which brings the hills and the sky into the frame.
@@ -197,6 +197,7 @@ public partial class CityView
         if(!Visiting)foreach(var slot in State.Defs.Slots)plots[slot.Id]=town.PlotAt(slot.Id)??Site(town,slot);
         Sync();
         PlaceCamera();
+        await working;
     }
 
     // For a plot the city had no room for: the mark alone moves to the nearest dry ground, or to the shore for a coast plot.
@@ -221,7 +222,8 @@ public partial class CityView
         visited=null;
         frostFair=null;
         if(model==null)return;
-        if(businesses?.GetParent()==model){businesses=null;signature=null;}
+        if(businesses?.GetParent()==model)businesses=null;
+        if(home!=CitySite.Izmir)signature=null;
         previewWorld.RemoveChild(model);
         model.QueueFree();
         model=null;

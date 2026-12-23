@@ -333,6 +333,7 @@ internal sealed class CityMesh
     }
 
     // Only the corners in use, numbered in the order they are met, which also suits the vertex cache.
+    public Part Whole()=>Pick(indices);
     private Part Pick(List<int> use)
     {
         var place=new Dictionary<int,int>(use.Count);

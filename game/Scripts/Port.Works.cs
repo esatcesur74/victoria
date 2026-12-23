@@ -88,15 +88,17 @@ internal sealed partial class Port
         Tilled(h,tint,!north&&R()<.2f);
     }
 
-    /// Bodies of everything the governor owns. Only the last call's bodies stand; the caller frees the older ones.
-    public MeshInstance3D? Businesses(Node parent,Material material,Material foliage,SimState state)
+    private CityMesh.Part? sketch;
+    /// Works out the bodies of everything the governor owns. Touches no scene, so it may run beside the game,
+    /// one call at a time for each town; Raise then puts the result on stage.
+    public void Sketch(IReadOnlyList<Building> buildings,IReadOnlyList<SlotDef> slots)
     {
         mesh=new();cards.Clear();sward.Clear();
         foreach(var pile in stones)pile.Clear();
         if(site==CitySite.Izmir)edge=izmirEdge;
         bool any=edge.Length>0;
         int outside=0;
-        foreach(var b in state.Buildings)
+        foreach(var b in buildings)
         {
             Holding h;
             if(Sim.Economy.CityWorks.Outside(b))
@@ -109,7 +111,7 @@ internal sealed partial class Port
             {
                 // The first farms and the first quays are part of the scenery.
                 if(b.SlotId is "slot_0" or "slot_1" or "slot_5" or "slot_6")continue;
-                if(state.Defs.Slots.FirstOrDefault(slot=>slot.Id==b.SlotId) is not {} plot)continue;
+                if(slots.FirstOrDefault(slot=>slot.Id==b.SlotId) is not {} plot)continue;
                 h=new(Plot(plot),-.14f,1);
             }
             else if(!holdings.TryGetValue(b.SlotId,out h))continue;
@@ -119,8 +121,14 @@ internal sealed partial class Port
             else Work(b.DefId,h);
         }
         foreach(var h in edge.AsSpan(outside))Spare(h);
-        if(!any)return null;
-        var group=mesh.Finish(parent,material,"Holdings");
+        sketch=any?mesh.Whole():null;
+    }
+    /// Only the last call's bodies stand; the caller frees the older ones.
+    public MeshInstance3D? Raise(Node parent,Material material,Material foliage)
+    {
+        if(sketch==null)return null;
+        var group=new MeshInstance3D{Name="Holdings",Mesh=sketch.Upload(),MaterialOverride=material};
+        parent.AddChild(group);sketch=null;
         if(cards.Count>0)FinishNature(group,foliage,material,false);
         return group;
     }
