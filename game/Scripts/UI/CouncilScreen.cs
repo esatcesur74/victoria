@@ -147,6 +147,7 @@ public partial class CouncilScreen : Control
             "abroad" => $"your dealings with {(ForeignMarkets.Countries.FirstOrDefault(c => c.Id == parts[1])?.Name ?? "a country")}",
             "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
             "aftermath" => "what you made of an old decision",
+            "straits" => "how you got out of debt",
             "dues" => "how you raise the city's own money",
             "ground" => "what you did for the ground under the city", "danger" => "how you met a danger", "ready" => $"the {(Sim.Integration.Dangers.All.FirstOrDefault(d => d.Id == parts[1])?.Guard ?? "guard").ToLowerInvariant()}",
             "coffers" => parts[1] switch { "crown" => "what you gave the capital", "country" => "your answer to a loan", "soldiers" => "the men in the courtyard", _ => "the people on the steps" },

@@ -69,6 +69,12 @@ public sealed class Echo
             _ => [],
         },
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
+        "straits" => c.Choice switch
+        {
+            "half" => [("koyluler", -4), ("yeniceri", -3), ("loncalar", -1), ("tuccarlar", 2)], "settle" => [("tuccarlar", -6), ("loncalar", -4), ("koyluler", 2)],
+            "offices" => [("tuccarlar", 4), ("loncalar", -4), ("koyluler", -2)], "plate" => [("ulema", -8), ("yeniceri", 2), ("koyluler", -1)],
+            "commons" => [("koyluler", -7), ("tuccarlar", 4), ("ulema", -1)], "crown" => [("yeniceri", 3), ("koyluler", -3), ("tuccarlar", -2)], _ => [],
+        },
         "dues" => c.Choice switch
         {
             "watch" => [("ulema", 2), ("frenk_konsolosluklari", -3)], "wink" => [("koyluler", 3), ("frenk_konsolosluklari", 3), ("ulema", -4), ("yeniceri", 1)], "licence" => [("tuccarlar", 3), ("ulema", -1), ("loncalar", -3)],
