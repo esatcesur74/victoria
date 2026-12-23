@@ -21,6 +21,7 @@ public partial class Main
         build.Closed = () => ShowBuild(false);
         build.Order = Act;
         build.Abroad = good => ShowAbroad(true, "", good);
+        build.Lead = OpenTask;
         build.Council = (kind, id) => ShowCouncil(true, kind, id);
         abroad = hud.Add(new AbroadScreen { State = state, Visible = false });
         hud.MoveChild(abroad, 0);
@@ -46,6 +47,20 @@ public partial class Main
         if (visible) { ShowFamily(false); ShowAbroad(false); ShowCouncil(false); }
         Cover(build, visible);
         if (visible) build.Open(def);
+    }
+
+    /// Where the task of the first year is done.
+    private void OpenTask(WorkTask task)
+    {
+        switch (task.Id)
+        {
+            case "study": ShowCouncil(true, "study"); break;
+            case "council": ShowCouncil(true, "law"); break;
+            case "rival": ShowAbroad(true, "town:"); break;
+            case "yard": ShowAbroad(true, state.Abroad.Partners.Where(p => state.Abroad.IsOpen(state, p.Id) && p.Lots.Any(l => l.Good == "iron")).OrderBy(p => state.Abroad.Rank(state, p.Id)).FirstOrDefault()?.Id ?? ""); break;
+            case "abroad": ShowAbroad(true); break;
+            default: ShowBuild(true); break;
+        }
     }
 
     private void ShowAbroad(bool visible, string country = "", string good = "")
@@ -189,7 +204,7 @@ public partial class Main
         if (!works.Enabled) yield break;
         if (works.CurrentTask is { } task && state.Week < works.Began + 53)
             yield return (works.Say(task.Title), "Your first year", $"{works.TasksDone.Count} OF {CityWorks.Tasks.Length}", false, (double)works.TasksDone.Count / CityWorks.Tasks.Length,
-                () => { if (task.Id == "abroad") ShowAbroad(true); else ShowBuild(true); });
+                () => OpenTask(task));
         else if (works.CurrentChapter(state) is { } chapter)
         {
             var goals = works.Goals(state, chapter.Id);

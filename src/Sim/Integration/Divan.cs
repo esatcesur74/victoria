@@ -10,7 +10,7 @@ namespace Sim.Integration;
 // start. The rhythm and the weights are game-balance assumptions.
 public sealed class Divan
 {
-    public const int FirstWeek = 10, Rhythm = 7, AnswerWeeks = 5, Rest = 104, MostAnswers = 3;
+    public const int FirstWeek = 22, Rhythm = 12, AnswerWeeks = 5, Rest = 104, MostAnswers = 3;
     public string Matter { get; set; } = "";
     public int Deadline { get; set; }
     public int Next { get; set; } = FirstWeek;

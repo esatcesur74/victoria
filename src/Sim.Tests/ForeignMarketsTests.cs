@@ -154,7 +154,7 @@ public class ForeignMarketsTests
     public void QuarrelsComeByThemselvesAndSilenceSettlesThem()
     {
         var s = Made();
-        Run(s, 18);
+        Run(s, 31);
         Assert.NotNull(s.Abroad.Quarrel);
         Run(s, ForeignMarkets.AnswerWeeks);
         Assert.Null(s.Abroad.Quarrel);

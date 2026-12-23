@@ -17,6 +17,8 @@ public partial class BuildScreen : Control
     public Action<string>? Abroad;
     /// Opens the council page on a study or a law.
     public Action<string, string>? Council;
+    /// Opens the page where a task of the first year is done.
+    public Action<WorkTask>? Lead;
 
     private sealed record Look(string Title, string Works, string Text, string Icon);
     private static readonly Dictionary<string, Look> Looks = new()
@@ -209,9 +211,11 @@ public partial class BuildScreen : Control
 
     private void FillTasks(WorkTask current)
     {
-        lack.Add(Caps("Your first year"));
+        lack.Add(Caps($"Your first year · {Works.TasksDone.Count} of {CityWorks.Tasks.Length}"));
         Gap(lack, 6);
-        foreach (var task in CityWorks.Tasks)
+        // The last one done, the one at hand and the next two: a road, not a list of duties.
+        var at = Array.IndexOf(CityWorks.Tasks, current);
+        foreach (var task in CityWorks.Tasks.Where((t, i) => i >= at - 1 && i <= at + 2))
         {
             var on = task == current;
             var done = Works.TasksDone.Contains(task.Id);
@@ -219,6 +223,13 @@ public partial class BuildScreen : Control
             if (!on) continue;
             lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]How[/color]  {Works.Say(task.How)}", 13, 270, Ui.Dim, 32));
             lack.Add(Rich($"[color=#{Ui.Gold.ToHtml(false)}]Why[/color]  {Works.Say(task.Why)}", 13, 270, Ui.Dim, 32));
+            if (task.Page != "build")
+            {
+                var line = lack.Add(new Control { CustomMinimumSize = new(302, 26), MouseFilter = MouseFilterEnum.Ignore });
+                var go = line.Add(new TextItem { Text = "Take me there", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedColor = Ui.Cream,
+                    RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(32, 0, 200, 26);
+                go.Pressed += () => Lead?.Invoke(task);
+            }
             Gap(lack, 6);
         }
     }

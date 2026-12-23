@@ -43,7 +43,7 @@ public sealed record WorkPlan(string DefId, int Levels, long Cost, int Weeks);
 public sealed record Shortage(string Good, double Met, string DefId, string Makes, double Before, double After, string NextGood, double NextMet, double NextAfter);
 // What one more work of a kind does to the good it makes and to the material it needs most.
 public sealed record WorkForecast(string Makes, double Before, double After, string NextGood, double NextMet, double NextAfter);
-public sealed record WorkTask(string Id, string Title, string How, string Why);
+public sealed record WorkTask(string Id, string Title, string How, string Why, string Page = "build");
 
 public sealed partial class CityWorks
 {
@@ -76,8 +76,16 @@ public sealed partial class CityWorks
             "New workers settle with their families. They produce more, and they also eat."),
         new("follow", "Follow the chain", "Look at the shortage list again and start a second, different building.",
             "A larger mill grinds more wheat, so wheat runs short next. Every building moves the shortage somewhere else."),
+        new("study", "Put the scholars to work", "Open Council, then Knowledge, and choose what they study next.",
+            "Smithies, looms and shipyards cannot be built before the city knows how. A friendly country can send a teacher.", "council"),
         new("abroad", "Win a friend abroad", "Open Abroad, send gifts to a country or order goods from it.",
-            "This city cannot make everything. The country that likes you best sells to you first."),
+            "This city cannot make everything. The country that likes you best sells to you first.", "abroad"),
+        new("yard", "Fill the builders' yard", "In Abroad, set a standing order for iron or timber. It is repeated at every sale.",
+            "Every work eats timber, stone and iron, and no iron is dug here. When the yard is empty the builders stop.", "abroad"),
+        new("council", "Speak to the council", "Open Council, then The laws, and propose one. Or answer the people when they demand one.",
+            "The small faces under a choice show who will like it. An estate you anger too often stops working for you.", "council"),
+        new("rival", "Look a rival in the eye", "In Abroad, open Rivals. Undersell one, call its masters, share the trade, or answer when it acts first.",
+            "Other cities want the same goods and the same ships. A strong one stands before you in every queue.", "abroad"),
         new("remit", "Pay Istanbul's share", "Keep enough akçe in the treasury for the last week of the year.",
             "A missed payment costs 15 standing with the Porte. Low standing ends your term."),
     ];
@@ -509,11 +517,23 @@ public sealed partial class CityWorks
 
     public WorkTask? CurrentTask => Enabled ? Tasks.FirstOrDefault(t => !TasksDone.Contains(t.Id)) : null;
 
+    // What the governor has tried with his own hand; what happens by itself teaches nobody.
+    public HashSet<string> Did { get; set; } = [];
+    public void Note(PlayerCommand c)
+    {
+        if (!Enabled) return;
+        if (c.Type == "study" && c.Target != "schools") Did.Add("study");
+        else if (c.Type == "abroad" && c.Value > 0 && c.Choice.StartsWith("order:") && YardGoods.Contains(c.Choice[6..])) Did.Add("yard");
+        else if (c.Type == "law") Did.Add("council");
+        else if (c.Type == "rival") Did.Add("rival");
+    }
+
     private bool Reached(SimState s, string task) => task switch
     {
         "start" => Projects.Count > 0,
         "finish" => Projects.Any(p => p.Done),
         "follow" => Projects.Select(p => p.DefId).Distinct().Count() > 1,
+        "study" or "yard" or "council" or "rival" => Did.Contains(task),
         "abroad" => s.Abroad.Met,
         _ => s.Week >= Began + 52 && s.MissedRemittances == 0
     };

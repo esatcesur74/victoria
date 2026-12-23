@@ -9,6 +9,7 @@ public static class CommandHandler
     {
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
         s.CashBook.Measure(s, "command:" + c.Type, () => Run(s, c));
+        s.Works.Note(c);
         s.Echo.Hear(s, c);
     }
 

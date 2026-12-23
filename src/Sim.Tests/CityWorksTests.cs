@@ -248,10 +248,21 @@ public class CityWorksTests
         Assert.Equal("finish", s.Works.CurrentTask!.Id);
         CommandHandler.Execute(s, new("build", "wheat_farm", Choice: "city"));
         Run(s, 13);
+        // The scholars study by themselves as well; the task waits for the governor's own choice.
+        Assert.NotEqual("", s.Works.Studying);
+        Assert.Equal("study", s.Works.CurrentTask!.Id);
+        CommandHandler.Execute(s, new("study", s.Works.Studying == "kilns" ? "dairy" : "kilns"));
+        Run(s, 1);
         Assert.Equal("abroad", s.Works.CurrentTask!.Id);
+        s.Treasury += 5_000;
         CommandHandler.Execute(s, new("abroad", "venice", Choice: "gift"));
+        CommandHandler.Execute(s, new("abroad", "venice", 1, "order:iron"));
+        CommandHandler.Execute(s, new("law", Choice: $"propose:{CityWorks.AllLaws.First(l => s.Works.LawBlocker(s, l.Id) is null).Id}"));
+        CommandHandler.Execute(s, new("rival", "aleppo", Choice: "truce"));
+        Run(s, 1);
+        Assert.Equal("remit", s.Works.CurrentTask!.Id);
         // Istanbul's share is checked in the week after the year closes.
-        Run(s, 39);
+        Run(s, 37);
         Assert.Null(s.Works.CurrentTask);
 
         var idle = Made();

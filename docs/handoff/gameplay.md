@@ -24,6 +24,7 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 | Dokuma | Bir top kumaş 300 akçe. Tezgâh verimi bu başlangıçta 0,08'e indirildi, yoksa hazineye haftada 50.000+ akçe giriyordu. |
 | Talep | Finansör 1. ve 4. işinden 26 hafta sonra bedel ister. Kabul kalıcıdır, cevapsızlık kabul sayılır. |
 | İaşe | Gemilerin yılbaşına kadar taşımadığı kota, para varsa hazineden 1,5 kat fiyatla tamamlanır. Para yoksa eski itibar cezası sürer. |
+| İlk yıl | Dokuz görev: start, finish, follow, study, abroad, yard, council, rival, remit. Dördü valinin kendi komutunu bekler (`Works.Did`). Görevin sayfası menüde ünlemle işaretlenir. İlk anlaşmazlık 30., ilk rakip hamlesi 40. haftadan sonra gelir. |
 | Yıl | Her yılbaşı hesap ve üç plandan biri (`year_plan`). Yılda biten her iş 1 itibar, en çok 4. |
 | Bölümler | İlk yıl görevlerinden sonra dört bölüm: feed, craft, harbour, century. İlkinden sonra şehrin yolu bir kez seçilir (`city_path`). |
 
@@ -38,7 +39,7 @@ Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
 | Çalışma biçimi | `CityWorks.Ways.cs` | `way <iş> --choice <biçim>`; bazısı araştırma veya yasa ister, bazısı geri alınamaz. |
 | Halk | `CityWorks.People.cs` | Sınıfların geçimi ve öfkesi; öfke hareketi, hareket yasa talebini veya grevi getirir. |
 | Yasalar | `CityWorks.Laws.cs` | `law --choice <yasa>`; altı alan, her birinde üç yasa. Divan oyu zümrelerin gücünün kareköküyle, köylülerde yarısıyla sayılır. Bazıları kalıcıdır. |
-| Divan | `Integration/Divan.cs` | 7 haftada bir, siyaset dalının sırada bekleyen işlerinden birini önüne getirir. `divan` kapatır. |
+| Divan | `Integration/Divan.cs` | 22. haftadan sonra, en az 12 hafta arayla, siyaset dalının sırada bekleyen işlerinden birini önüne getirir. `divan` kapatır. |
 | Zümre izi | `Politics/Echo.cs` | Her komut zümrelerde bir yıl süren iz bırakır (en çok 8). `Echo.Previews` seçimden önce sonucu gösterir; arayüzde portre ve işaretli sayı. Yalnız ayar olan `automation_limit` etkisizdir. |
 
 Beş olay dosyasına (`bad_harvest`, `corsairs`, `crete_war`, `debasement`, `plague`) zümre etkisi eklendi. İçerik özeti değiştiği için `SaveGame.BeforeEstateAnswers` önceki sürümün kayıtlarını kabul eder. Veri bir daha değişirse bu eşleme yenilenmeli.
@@ -146,4 +147,4 @@ Bu sürümde:
 ## Kalan
 
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
-- Sırada: ilk yıl görevlerine araştırma ve malzeme adımı.
+- Kart ölçümü (dikkatli bot, 6 yıl, tohum 1–2): İzmir ilk yıl 8, sonra yılda 8–15 kart; Venedik yılda 4–9. Önceki sürümde İzmir'in ilk yılı 12–14 karttı.

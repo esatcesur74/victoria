@@ -500,8 +500,10 @@ public partial class Main
                 "family" => PendingPrompts().Count(p => p.Key.StartsWith("family:") && !p.Key.Contains(":bride:") && !p.Key.Contains(":education:")),
                 _ => 0,
             };
-            badge.Visible = n > 0 && !family.Visible && !build.Visible && !abroad.Visible && !council.Visible;
-            count.Text = n.ToString();
+            // In the first year the page of the current task calls for the hand.
+            var hint = n == 0 && state.Works.CurrentTask is { } task && state.Week < state.Works.Began + 53 && task.Page == key && task.Id is not ("finish" or "remit");
+            badge.Visible = (n > 0 || hint) && !family.Visible && !build.Visible && !abroad.Visible && !council.Visible;
+            count.Text = hint ? "!" : n.ToString();
         }
     }
 

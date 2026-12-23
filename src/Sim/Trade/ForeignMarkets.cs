@@ -141,7 +141,7 @@ public sealed partial class ForeignMarkets
     {
         Enabled = true;
         Dice = new(unchecked((s.Random.State ^ 0x5ea0f7a11ce5UL) * 0x9e3779b97f4a7c15UL));
-        NextQuarrel = s.Week + 16;
+        NextQuarrel = s.Week + 30;
         var home = Embargo.Domestic.GetValueOrDefault(s.Defs.City.Jurisdiction) ?? [];
         foreach (var c in Countries.Where(c => !c.Port && !home.Contains(c.Id) && s.Routes.Any(r => r.Id == c.Id)))
         {
