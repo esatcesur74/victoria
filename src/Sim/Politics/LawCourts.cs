@@ -27,6 +27,7 @@ public sealed class LawCourts
         ["venetian"] = new("Giudici del Proprio", "Quarantia Civil"),
         ["dutch"] = new("Schepenbank", "Hof van Holland"),
         ["english"] = new("Lord Mayor mahkemesi", "King's Bench"),
+        ["castilian"] = new("Alcaldeler", "Real Audiencia"),
         ["portuguese"] = new("Senado yargıçları", "Casa da Suplicação"),
         ["safavid"] = new("Şer'î mahkeme", "Divanbeyi"),
         ["mughal"] = new("Kazı mahkemesi", "Padişah divanı"),

@@ -52,6 +52,13 @@ public sealed class Communities
             new("hollandali", "Felemenk cemaati (Austin Friars)", Tolerated),
             new("puriten", "Püriten cemaatler", Restricted),
         ],
+        ["castilian"] =
+        [
+            new("morisko", "Moriskolar", Restricted),
+            new("yeni_hristiyan", "Yeni Hristiyanlar", Restricted),
+            new("melekler", "Melekler Meryemi'nin siyah kardeşliği", Tolerated),
+            new("alman", "Flaman ve Alman tüccarlar", Tolerated),
+        ],
         ["portuguese"] =
         [
             new("yeni_hristiyan", "Yeni Hristiyanlar", Restricted),
@@ -81,6 +88,7 @@ public sealed class Communities
         ["venetian"] = new("chiesa", "mercanti", "arsenale"),
         ["dutch"] = new("predikanten", "tuccarlar", "loncalar"),
         ["english"] = new("ruhban", "tuccarlar", "loncalar"),
+        ["castilian"] = new("iglesia", "cargadores", "gremios"),
         ["portuguese"] = new("igreja", "contratadores", "mesteres"),
         ["safavid"] = new("sii_ulema", "kervan", "esnaf"),
         ["mughal"] = new(null, "tuccar", "dokumaci"),
@@ -101,6 +109,7 @@ public sealed class Communities
             ("venetian", Trade, Restricted, "grant") => "Condotta Yahudilerin Ghetto dışında dükkân açmasını yasaklar: yalnız Ghetto içinde izin (sınırlı).",
             ("dutch", Representation, Restricted, "grant") => "Açık ibadet yalnız Reform kilisesinin: Katolikler ancak gizli kilisede toplanır (sınırlı).",
             ("english", Representation, Restricted, "grant") => "Yasa yalnız İngiltere Kilisesi'nin ibadetini tanır: ancak göz yumulur (sınırlı).",
+            ("castilian", Representation, Restricted, "grant") => "Kan temizliği tüzükleri vaftizli Yahudi ve Müslümanların torunlarına makam kapatır: ancak sınırlı temsil.",
             ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",
             ("portuguese", Representation, Foreign, "grant") => "Protestan ibadetine izin yok: tüccarları ancak konsolosları temsil eder (sınırlı).",
             ("safavid", Representation, Restricted, "grant") => "Şah yalnız Culfa'nın kalantarını tanır: bu cemaate ancak sınırlı temsil.",

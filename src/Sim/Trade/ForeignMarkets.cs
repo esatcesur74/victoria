@@ -107,6 +107,9 @@ public sealed partial class ForeignMarkets
         new("danube", "The Danube lands", "the Wallachians", "Europe", 45, 3, [("wheat", 900), ("timber", 260), ("salt", 200), ("honey", 80), ("beeswax", 70), ("raw_hides", 90)], ["Poland", "The Empire", "Venice"]),
         // The crown's own coast across the ocean. Its mills are worked by enslaved people brought from Africa.
         new("brazil", "Brazil", "the planters of Bahia", "America", 50, 12, [("sugar", 90), ("dye", 45), ("raw_hides", 110), ("tobacco", 60), ("timber", 90)], ["Holland", "France", "England"], "amsterdam"),
+        // The two fleets of the Indies: one ladder to Veracruz, one to Cartagena and Portobelo. One voyage a year.
+        new("new_spain", "New Spain", "the merchants of Mexico", "America", 55, 22, [("dye", 70), ("indigo", 35), ("raw_hides", 130), ("sugar", 45), ("copperware", 15)], ["Holland", "England", "France"], "amsterdam"),
+        new("tierra_firme", "Tierra Firme", "the merchants of Peru", "America", 50, 24, [("gold", 6), ("tobacco", 90), ("raw_hides", 110), ("wool", 90)], ["Holland", "France", "England"], "amsterdam"),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -123,6 +126,7 @@ public sealed partial class ForeignMarkets
     {
         ["France"] = "marseille", ["England"] = "london", ["Holland"] = "amsterdam", ["Venice"] = "venice", ["Persia"] = "persia",
         ["India"] = "india", ["The Ottomans"] = "istanbul", ["China"] = "china",
+        ["Spain"] = "seville", ["Portugal"] = "lisbon",
     };
 
     public bool Enabled { get; set; }

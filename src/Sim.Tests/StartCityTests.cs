@@ -11,7 +11,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "isfahan_1600", "surat_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "isfahan_1600", "surat_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -77,6 +77,20 @@ public class StartCityTests
         Assert.All(city.Routes.Where(r => r.Id != "sub_saharan"), r => Assert.Contains("broadcloth", r.ExportGoods));
         Assert.Equal((1601, 1618), (Of("india").OpensYear, Of("sub_saharan").OpensYear));
         CityIdentity.Validate(city, "middlesex", []);
+    }
+
+    [Fact]
+    public void SevilleSendsTwoFleetsToTheIndies()
+    {
+        var city = Load("seville_1600").City;
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        Assert.DoesNotContain(city.Routes, r => r.Id is "istanbul" or "persia" or "alexandria" or "india");
+        Assert.All(city.Routes, r => Assert.True(r.Sea, r.Id));
+        Assert.Contains("dye", Of("new_spain").ImportGoods);       // cochineal
+        Assert.Contains("gold", Of("tierra_firme").ImportGoods);
+        Assert.Contains("new_spain", Of("china").Intermediaries);  // the Manila galleon
+        Assert.Equal(1604, Of("london").OpensYear);   // the peace with England
+        CityIdentity.Validate(city, "andalusia", []);
     }
 
     [Fact]

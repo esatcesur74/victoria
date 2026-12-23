@@ -238,6 +238,7 @@ public class CityLifeTests
     [InlineData("surat_1600")]
     [InlineData("london_1600")]
     [InlineData("lisbon_1600")]
+    [InlineData("seville_1600")]
     [InlineData("istanbul_1600")]
     public void APreviewTellsWhatThenHappens(string city)
     {
@@ -265,6 +266,7 @@ public class CityLifeTests
     [InlineData("surat_1600")]
     [InlineData("london_1600")]
     [InlineData("lisbon_1600")]
+    [InlineData("seville_1600")]
     [InlineData("istanbul_1600")]
     public void MattersComeToTheGovernorByThemselves(string city)
     {

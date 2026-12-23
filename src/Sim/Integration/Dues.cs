@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -19,7 +19,8 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 // out for ready money; the cloth that the Jewish weavers of Salonica owed the janissaries; the Yemen coffee that
 // made the merchants of Cairo rich around 1600, and the grain Egypt sent to the holy cities; the one quay (kapan) for the flour of
 // Istanbul; the metage of coal and corn that James I confirmed to the City of London; the Brazil sugar
-// that passed the customs house of Lisbon on its way north. Numbers and choices are game assumptions.
+// that passed the customs house of Lisbon on its way north; the silver that the fleets
+// brought to Seville, much of it left out of the registers. Numbers and choices are game assumptions.
 public sealed class Dues
 {
     public const int AskWeek = 12, AnswerWeeks = 6, Years = 3, Quarter = 13;
@@ -116,6 +117,14 @@ public sealed class Dues
                 new("stamp", "Open them, weigh them, stamp them", "The chests are weighed and stamped"),
                 new("heavy", "Weigh with a heavy hand", "The customs house weighs with a heavy hand", Year: .35, Fades: .8, Countries: -5),
                 new("contract", "Sell the customs of three years to a contractor", "The sugar customs are farmed out", Now: .6, Year: -.25),
+            ]),
+        new("seville_1600", "The silver of the fleet", "coin", "The carts from the Arenal",
+            "Two hundred ox carts bring the silver up from the river. The registers of the fleet say how much there is. Everybody on the quay can see that the carts are heavier than the registers. The House of Trade asks what the city's gatekeepers have seen.",
+            "The merchants forgive a price. They do not forgive a man who counts.", "The House of Trade asks about the silver that is in no register.",
+            [
+                new("written", "Let the registers speak, and the carts pass", "The carts pass and the registers speak"),
+                new("lids", "Open every chest and fine what is not written", "Every chest is opened at the gate", Year: .4, Fades: .7, Countries: -4, Reputation: 2),
+                new("genoese", "Pledge the city's share of three fleets to the Genoese", "The city's share is pledged to the Genoese", Now: .65, Year: -.28),
             ]),
     ];
 

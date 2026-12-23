@@ -195,6 +195,7 @@ public partial class Main
         ["voyage"] = "A Levant voyage", ["clearing"] = "Clear bills at the Exchange Bank",
         ["stock"] = "Subscribe to an East India voyage",
         ["fleet"] = "Take a share in the fleets",
+        ["silver"] = "Lade goods for the Indies",
         ["silk"] = "Order a silk caravan", ["weaving"] = "Advance money to the weavers",
     };
     private static readonly Dictionary<string, string> VentureTexts = new()
@@ -203,6 +204,7 @@ public partial class Main
         ["clearing"] = "Settle the city's bills against a merchant's incoming payment. Through the bank only the difference moves and the fee is a quarter as large.",
         ["stock"] = "Take a share in ships bound for Bantam and Surat. They are home in a year with pepper and indigo, or not at all. The Office of Assurance at the Exchange covers four fifths for a tenth of the stake.",
         ["fleet"] = "A share in the carracks of India can double in a year, but three in ten do not come home. The sugar caravels of Brazil are back in half a year, safer and for less.",
+        ["silver"] = "Goods sold at Veracruz bring a fair gain, at Portobelo a better one with more danger. In a bad year the king takes the silver and pays in bonds. The same ships carry licences for enslaved Africans; the city takes no share in that trade.",
         ["silk"] = "Buy silk at home or from Gilan, weave it and send it west. The caravan sells after eight weeks; drought and broken roads raise the cost.",
         ["weaving"] = "European factors pay a quarter in advance for cloth. Ships do not sail in the monsoon; a cancelled order returns the advance.",
     };
@@ -210,7 +212,7 @@ public partial class Main
     {
         var c = o.Commands[0];
         var unit = kind switch { "silk" or "weaving" => " bolts", _ => " akçe" };
-        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", "india" => " with the India carracks", "brazil" => " with the Brazil caravels", _ => "" };
+        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", "india" => " with the India carracks", "brazil" => " with the Brazil caravels", "new_spain" => " for Veracruz", "tierra_firme" => " for Portobelo", _ => "" };
         return $"{c.Value:N0}{unit}{how}";
     }
 

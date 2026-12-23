@@ -37,6 +37,11 @@ public sealed partial class CityWorks
             [("the Porte", "the viceroy"), ("Istanbul", "the viceroy"), ("vakıf", "Misericórdia"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "council"), ("Peasants", "Council"), ("janissaries", "shipyard men"), ("Janissaries", "Shipyard men"),
                 ("the empire", "the kingdom"), ("the Aegean", "the Tagus"), ("kadı", "judge"), ("Izmir", "Lisbon")],
             Lacks: ["lumberyard", "cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "raisin_dryer", "molasses_press"], Rich: ["saltworks", "olive_grove_press", "shipyard"]),
+        // Silk, soap and oil on a river of silver. The hills are bare, the stone comes by sea, and the fleets sail in ships built elsewhere.
+        ["seville_1600"] = new(new() { ["loncalar"] = "gremios", ["tuccarlar"] = "cargadores", ["ulema"] = "iglesia", ["koyluler"] = "veinticuatros", ["yeniceri"] = "collaciones" },
+            [("the Porte", "the king"), ("Istanbul", "the king"), ("vakıf", "cathedral"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "council"), ("Peasants", "Council"), ("janissaries", "men of the quarters"), ("Janissaries", "Men of the quarters"),
+                ("the empire", "Castile"), ("the Aegean", "the Guadalquivir"), ("kadı", "judge"), ("Izmir", "Seville")],
+            Lacks: ["lumberyard", "quarry", "shipyard", "cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "molasses_press"], Rich: ["olive_grove_press", "soapworks", "silk_workshop"]),
         // The largest city of all. The court eats first, the ships bring the rest.
         ["istanbul_1600"] = new(Own.ToDictionary(e => e), [("Istanbul's", "the palace's"), ("Istanbul", "the palace"), ("the Porte", "the palace"), ("the Aegean", "the empire"), ("Izmir", "Istanbul")],
             Lacks: ["cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "lumberyard"], Rich: ["fishing_boat", "tannery", "shipyard"], Call: 3, Capital: true),
