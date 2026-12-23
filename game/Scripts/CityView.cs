@@ -12,6 +12,7 @@ public partial class CityView : Control
     public string? Active { get; set; }
     private readonly Port town = new();
     private Task raising=Task.CompletedTask;
+    private bool outskirts;   // The land at the edge of Izmir is known only once the town is laid out.
     /// Draws Izmir behind the title screen instead of holding the window back until it stands.
     public bool BehindTitle;
     private Port? visited;
@@ -130,7 +131,7 @@ public partial class CityView : Control
     public void Sync()
     {
         if(SiteOf(State.CityId)!=home)return;   // The scene still belongs to the last game; Enter calls again.
-        var key=(home==CitySite.Izmir?"":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"));
+        var key=(home==CitySite.Izmir?Port.EdgeKnown?"":"-":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"));
         if(key!=signature)
         {
             businesses?.QueueFree();
@@ -230,6 +231,7 @@ public partial class CityView : Control
         clock+=(float)delta;
         if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
         PassSeasons((float)delta);
+        if(!outskirts&&Port.EdgeKnown&&State!=null){outskirts=true;Sync();}
         if(!gallery.Visible&&raising.IsCompletedSuccessfully){town.Regard(distance);Shade(sun,distance);town.Walk((float)delta);}
         else
         {

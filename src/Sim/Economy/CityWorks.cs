@@ -169,7 +169,8 @@ public sealed partial class CityWorks
     // Once the old town and its fields are full, new works rise outside them, a few for every thousand people.
     private const string Outskirt = "outskirts_";
     public const int OutskirtsPerThousand = 5;
-    private static int Outskirts(SimState s) => s.Buildings.Count(b => b.SlotId.StartsWith(Outskirt));
+    public static bool Outside(Building b) => b.SlotId.StartsWith(Outskirt);
+    private static int Outskirts(SimState s) => s.Buildings.Count(Outside);
     private static int OutskirtRoom(SimState s) => s.Population * OutskirtsPerThousand / 1_000;
 
     private static bool OwesGrain(SimState s) => s.Defs.Rules.ContainsKey("istanbul_iase") && s.Routes.Any(r => r.Id == "istanbul");

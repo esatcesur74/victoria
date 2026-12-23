@@ -229,6 +229,8 @@ internal sealed partial class Port
         }
         // No bare turf inside the city: every campo is paved up to the quay.
         for(float x=-47;x<47;x+=.5f)for(float z=-33;z<42;z+=.5f)if(Inland(x,z)>0){Stamp(mask,new(x,z),1.1f,2);if(Inland(x,z)<1.3f)Stamp(mask,new(x,z),.9f,0);}
+        // The city itself has little room to spare; the crafts move to the islands of the lagoon.
+        LayEdge(new(0,-4),new(22,16),1.9f,16);LayEdge(new(-18,-52),new(2,1),6,34);LayEdge(new(0,-30),new(30,22),3.6f);
         Gardens(new(0,-4),new(47,28),420,(x,z)=>Plant(R()<.35f?Cypress:R()<.6f?Orchard:OakB,x,z,R(.8f,1.7f)));
         Gardens(new(-12,37),new(26,4.2f),160,(x,z)=>Plant(R()<.4f?Cypress:Orchard,x,z,R(.8f,1.6f)));
         Gardens(new(86,-44),new(19,8),260,(x,z)=>Plant(R()<.3f?Pine:OakA,x,z,R(1.1f,1.8f)));
@@ -509,6 +511,7 @@ internal sealed partial class Port
         }
         for(int i=-13;i<=13;i++)Ditch(ax*(i*8.5f)+ay*-126,ax*(i*8.5f)+ay*30,.74f);
         for(int j=-7;j<=1;j++)Ditch(ax*-120+ay*(j*17f),ax*120+ay*(j*17f),.84f);
+        LayEdge(hub,new(43,43),1.45f);
         // The woods stand before the fields are laid out, so that they keep unbroken edges.
         TreeKind Lowland(float k,float y)=>y>2.4f?(k<.34f?Pine:k<.62f?Oak:k<.84f?Beech:Scrub):k<.16f?Willow:k<.38f?Elm:k<.66f?Beech:k<.90f?Oak:Poplar;
         HighForest(p=>{float d=p.DistanceTo(hub);return d<43?0:.40f+.52f*Rise(46,82,d);},Lowland,1.5f,2.8f,.55f);
@@ -800,6 +803,7 @@ internal sealed partial class Port
             if(Settle(x,z,0,3.4f,3.4f) is not Vector2 p)continue;
             Claim(p.X,p.Y,0,3.6f,3.6f);mesh.At(Surface(p.X,p.Y));FlatBlock(0,0,3.0f,2.8f,1.2f,clay,true);PersianDome(new(0,1.2f,-.2f),.95f,.5f,R()<.6f?blueTile:clay.Lightened(.05f),clay);TileMinaret(new(1.5f,0,1.4f),4.2f,clay);
         }
+        LayEdge(new(-1,-4),new(45,32),1.6f);
         Gardens(new(-1,-4),new(46,33),1300,(x,z)=>Plant(R()<.2f?Cypress:R()<.6f?Orchard:R()<.5f?Plane:Poplar,x,z,R(.9f,1.7f)));
         // Orchards and fields drink from the river.
         var crops=new Color[]{new("8c9450"),new("a5a05c"),new("c2ab6b"),new("798746"),new("b49a68"),new("cdb67c")};

@@ -9,7 +9,7 @@ namespace Victoria;
 internal sealed partial class Port
 {
     private const float PlotSize=2.95f;
-    private readonly record struct Holding(Vector2 At,float Yaw,float Size);
+    private readonly record struct Holding(Vector2 At,float Yaw,float Size,bool Rural=false);
     private readonly Dictionary<string,Holding> holdings=[];
     private IReadOnlyList<SlotDef>? wanted;
     private Style Local=>site switch{CitySite.Venice=>Style.Venetian,CitySite.Amsterdam=>Style.Dutch,CitySite.Isfahan=>Style.Persian,CitySite.Surat=>Style.Gujarati,_=>Style.Aegean};
@@ -56,20 +56,59 @@ internal sealed partial class Port
         return null;
     }
 
+    // The ground just outside the town, nearest first. Works that no longer fit on the plots rise here,
+    // and until then it is tilled like the rest of the country.
+    private const int EdgeLots=48;
+    private Holding[] edge=[];
+    private static Holding[] izmirEdge=[];
+    /// Whether the outskirts of Izmir are laid out and the works there can be drawn.
+    public static bool EdgeKnown=>izmirEdge.Length>0;
+    private void LayEdge(Vector2 centre,Vector2 town,float far,int most=EdgeLots)
+    {
+        if(wanted==null&&site!=CitySite.Izmir)return;
+        var found=edge.ToList();
+        const int tries=1400;
+        for(int k=0;k<tries&&found.Count<most;k++)
+        {
+            var at=centre+town*Mathf.Lerp(.95f,far,k/(float)tries)*Vector2.FromAngle(k*2.39996f);
+            float yaw=site==CitySite.Amsterdam?-.28f:.30f*Sin(at.X*.9f+at.Y*1.7f);
+            if(Steepness(at.X,at.Y,1.4f)>.42f||!Fits(at.X,at.Y,yaw,PlotSize+.5f,PlotSize+.5f,.5f))continue;
+            Claim(at.X,at.Y,yaw,PlotSize+.3f,PlotSize+.3f);
+            found.Add(new(at,yaw,1,true));
+        }
+        edge=[..found];
+        if(site==CitySite.Izmir)izmirEdge=edge;
+    }
+    private void Spare(Holding h)
+    {
+        random=new(HashCode(h.At.X,h.At.Y));
+        if(R()<(site is CitySite.Venice or CitySite.Isfahan?.6f:.25f)){Grove(h,site==CitySite.Izmir&&R()<.6f?Olive:Orchard,false);return;}
+        bool north=site==CitySite.Amsterdam;
+        var tint=Pick(north?[new("6d8443"),new("7a8f4b"),new("a9a05a"),new("8a7452")]:[new Color("c9b16c"),new("b9a05e"),new("8d9a4f"),new("a3a35c"),new("94795a")]);
+        Tilled(h,tint,!north&&R()<.2f);
+    }
+
     /// Bodies of everything the governor owns. Only the last call's bodies stand; the caller frees the older ones.
     public MeshInstance3D? Businesses(Node parent,Material material,Material foliage,SimState state)
     {
         mesh=new();cards.Clear();sward.Clear();
         foreach(var pile in stones)pile.Clear();
-        bool any=false;
+        if(site==CitySite.Izmir)edge=izmirEdge;
+        bool any=edge.Length>0;
+        int outside=0;
         foreach(var b in state.Buildings)
         {
             Holding h;
-            if(site==CitySite.Izmir)
+            if(Sim.Economy.CityWorks.Outside(b))
+            {
+                // A city with more works than the land around it can show keeps the oldest in sight.
+                if(outside==edge.Length)continue;
+                h=edge[outside++];
+            }
+            else if(site==CitySite.Izmir)
             {
                 // The first farms and the first quays are part of the scenery.
                 if(b.SlotId is "slot_0" or "slot_1" or "slot_5" or "slot_6")continue;
-                // Works beyond the twenty-five plots lie out of sight, behind the hills.
                 if(state.Defs.Slots.FirstOrDefault(slot=>slot.Id==b.SlotId) is not {} plot)continue;
                 h=new(Plot(plot),-.14f,1);
             }
@@ -79,6 +118,7 @@ internal sealed partial class Port
             if(b.ConstructionWeeks>0)Scaffold(h);
             else Work(b.DefId,h);
         }
+        foreach(var h in edge.AsSpan(outside))Spare(h);
         if(!any)return null;
         var group=mesh.Finish(parent,material,"Holdings");
         if(cards.Count>0)FinishNature(group,foliage,material,false);
@@ -143,6 +183,7 @@ internal sealed partial class Port
         }
         // The rest is a house at the back of the plot and a yard before it.
         var home=Spot(h,0,-.62f);
+        if(h.Rural&&site==CitySite.Amsterdam)Barn(h);else
         Home(Local,home.X,home.Y,h.Yaw,2.35f*s,1.45f*s,trade is "silk_workshop" or "coffeehouse" or "carpet_weaver"?.7f:.1f);
         Stand(h);
         switch(trade)
@@ -181,23 +222,40 @@ internal sealed partial class Port
 
     private void Field(Holding h,Color tint,bool vines)
     {
-        // The rows wander like those of the country fields; the drift of the middle is taken back.
-        var drift=Wander(h.At)-h.At;const float r=1.36f;
-        Vector2 At(float u,float v)=>Spot(h,u*r,v*r)-drift;
-        CropField(At(-1,1),At(1,1),At(1,-1),At(-1,-1),tint,vines,vines);
+        Tilled(h,tint,vines);
         if(!vines){var rick=Spot(h,1.0f,-1.0f);Rick(rick.X,rick.Y,.42f*h.Size);}
         Stand(h);
         foreach(int q in new[]{-1,1})Fence(q*1.42f*h.Size,-1.42f*h.Size,q*1.42f*h.Size,1.42f*h.Size);
         Fence(-1.42f*h.Size,-1.42f*h.Size,1.42f*h.Size,-1.42f*h.Size);
     }
-    private void Grove(Holding h,TreeKind kind)
+    // Outside the walls of Amsterdam people work in long low barns, not in tall houses on a canal.
+    private void Barn(Holding h)
+    {
+        var at=Spot(h,0,-.62f);
+        mesh.At(Surface(at.X,at.Y),h.Yaw+PI/2);
+        const float deep=1.45f,wide=2.45f,eaves=.72f;var s=new Shell(0,0,deep,wide);
+        var wall=Pick(DutchBrick);bool thatch=R()<.4f;
+        mesh.Box(0,-.6f,0,deep,eaves+.6f,wide,wall,Brick);
+        GableRoof(s,eaves,1.15f,.14f,thatch?Pick([new("8f7d55"),new("7c6d4c")]):new Color("9a5a3e"),wall,Brick,true,thatch?Cloth:DarkTile);
+        foreach(int side in new[]{0,1})Row(s,side,2,.16f,.2f,.3f,Marble);
+        foreach(int side in new[]{2,3})Row(s,side,4,.16f,.2f,.3f,Marble);
+        Chimney(0,eaves+.62f,-wide*.32f,wall,.55f);
+    }
+    private void Tilled(Holding h,Color tint,bool vines)
+    {
+        // The rows wander like those of the country fields; the drift of the middle is taken back.
+        var drift=Wander(h.At)-h.At;const float r=1.36f;
+        Vector2 At(float u,float v)=>Spot(h,u*r,v*r)-drift;
+        CropField(At(-1,1),At(1,1),At(1,-1),At(-1,-1),tint,vines,vines);
+    }
+    private void Grove(Holding h,TreeKind kind,bool press=true)
     {
         for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)
         {
             var p=Spot(h,i*.95f+R(-.1f,.1f),j*.95f+R(-.1f,.1f));
             Plant(kind,p.X,p.Y,R(.85f,1.1f));
         }
-        Stand(h);Millstone(.48f,.48f);
+        if(press){Stand(h);Millstone(.48f,.48f);}
     }
     private void Fence(float x0,float z0,float x1,float z1)
     {
