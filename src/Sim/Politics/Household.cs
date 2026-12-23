@@ -123,7 +123,7 @@ public sealed class Household
     public IEnumerable<Person> Children(int parent) => People.Where(p => parent != 0 && (p.Father == parent || p.Mother == parent));
     public IEnumerable<Person> Sons(SimState s, int parent) =>
         Children(parent).Where(p => p.Sex == "m" && p.Alive && p.Age(s.Year) >= AdultAge).OrderBy(p => p.Born).ThenBy(p => p.Id);
-    private bool Blood(Person p) => p.House == "" && (p.Id == Head || p.Father == Head || p.Mother == Head
+    internal bool Blood(Person p) => p.House == "" && (p.Id == Head || p.Father == Head || p.Mother == Head
         || Get(p.Father) is { House: "" } f && (f.Father == Head || f.Mother == Head));
 
     private double Roll() => Fate.NextDouble();
@@ -291,7 +291,7 @@ public sealed class Household
         new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey);
 
     // ---- people ------------------------------------------------------------------------------
-    private Person Add(string name, string sex, int born, int father, int mother, string house = "")
+    internal Person Add(string name, string sex, int born, int father, int mother, string house = "")
     {
         var p = new Person { Id = NextId++, Name = name, Sex = sex, Born = born, Father = father, Mother = mother, House = house };
         People.Add(p);
@@ -308,7 +308,7 @@ public sealed class Household
         }
     }
 
-    private static void Wed(Person a, Person b) { a.Spouse = b.Id; b.Spouse = a.Id; }
+    internal static void Wed(Person a, Person b) { a.Spouse = b.Id; b.Spouse = a.Id; }
 
     private static double BirthChance(int motherAge) => motherAge <= 30 ? .35 : motherAge <= 35 ? .25 : motherAge <= 40 ? .15 : .05;
 

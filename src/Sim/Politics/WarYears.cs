@@ -116,12 +116,16 @@ public sealed class WarYears
             if (s.Week + 1 >= p.Deadline) Apply(s, Find(p.Event), Find(p.Event).Lapse, lapsed: true);
             return;
         }
-        if (Own is null && s.Year is < FromYear or > ToYear) return;
+        var (shift, skipped) = Crete(s);
+        if (Own is null && (skipped || s.Year - shift is < FromYear or > ToYear)) return;
         foreach (var e in Catalogue)
             foreach (var year in e.Years)
             {
+                // QA-04: in alternative history the Cretan War years move with the war event itself.
+                var cretan = year is >= FromYear and <= ToYear;
+                if (cretan && skipped) continue;
                 var key = $"{e.Id}:{year}";
-                var opens = (year - s.StartYear) * 52 + e.Offset;
+                var opens = (year + (cretan ? shift : 0) - s.StartYear) * 52 + e.Offset;
                 if (Done.Contains(key) || s.Week < opens || s.Week >= opens + 52) continue;
                 Pending = new() { Key = key, Event = e.Id, Deadline = s.Week + Window, Cost = e.Id == "levy" ? LevyCost : 0 };
                 s.Notify($"{Name} · {e.Title} {Window} hafta içinde karar ver: " +
@@ -129,6 +133,10 @@ public sealed class WarYears
                 return;
             }
     }
+
+    // The Cretan War event's own schedule in alternative history: its year shift, or skipped.
+    public static (int Shift, bool Skipped) Crete(SimState s) =>
+        s.EventMode == "alternative" && s.EventSchedules.TryGetValue("crete_war", out var c) ? (c.YearShift, c.Skipped) : (0, false);
 
     public string? Blocker(SimState s, string choice)
     {
