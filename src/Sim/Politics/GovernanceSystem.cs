@@ -55,6 +55,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Labour.Expire(s.Week + 1);
         s.War.Step(s);
         s.Governor.Step(s);
+        s.Dangers.Step(s);
         s.Divan.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {

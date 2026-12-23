@@ -201,6 +201,18 @@ public partial class Main
         ShowCouncil(true, "great", "library");
         await shot("w34-great-closed", 8);
         ShowCouncil(false);
+        // What comes from outside, and what was built up against it.
+        state.Dangers.Levels = new() { ["raid"] = 2, ["fire"] = 1, ["hunger"] = 1 };
+        state.Dangers.Past = [new() { Week = state.Week - 20, Kind = "fire", Harm = .24, Text = "The fire burnt for two nights. Closed until they are built again: bakery, soap works." }];
+        state.Dangers.QuietUntil = 0;
+        (state.Dangers.Coming, state.Dangers.Strikes, state.Dangers.Force) = ("plague", state.Week + 5, .9);
+        ShowCouncil(true, "danger");
+        await shot("w36-dangers", 8);
+        ShowCouncil(false);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("danger")));
+        await shot("w37-danger-card", 2);
+        ClosePrompt();
+        state.Dangers.Coming = "";
         state.Works.OpenSite.CrackUntil = state.Week + CityWorks.CrackWeeks;
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("great-crack")));
         await shot("w35-great-crack", 2);
@@ -246,6 +258,11 @@ public partial class Main
             var (cost, got) = (works.StudyCost(state, learning), works.Learned.GetValueOrDefault(learning.Id));
             var weeks = Math.Max(1, (int)Math.Ceiling((cost - got) / works.Thought(state)));
             yield return (works.Say(learning.Title), "The scholars study", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false, Math.Clamp(got / cost, 0, 1), () => ShowCouncil(true, "study", learning.Id));
+        }
+        if (state.Dangers.Coming != "")
+        {
+            var left = Math.Max(1, state.Dangers.Strikes - state.Week);
+            yield return (Sim.Integration.Dangers.Of(state.Dangers.Coming).News, "It may be here in", left == 1 ? "1 WEEK" : $"{left} WEEKS", true, -1, () => ShowCouncil(true, "danger"));
         }
         if (works.OpenSite is { } site)
         {

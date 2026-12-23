@@ -57,6 +57,13 @@ public sealed class Echo
             "begin:own" => [("loncalar", 3), ("tuccarlar", -1)], "begin:foreign" => [("frenk_konsolosluklari", 3), ("loncalar", -3)], "begin:levy" => [("koyluler", -5), ("tuccarlar", 1)],
             "mend" => [("loncalar", 2), ("koyluler", -1)], "redo" => [("ulema", 2), ("tuccarlar", -1)], "hide" => [("ulema", -4), ("loncalar", -2)], _ => [],
         },
+        "ready" => Integration.Dangers.All.FirstOrDefault(d => d.Id == c.Target) is not { } danger ? [] : [.. danger.Raise.Select(r => (r.Estate, c.Choice == "less" ? -r.Points : r.Points))],
+        "danger" => c.Choice switch
+        {
+            "shut" => [("ulema", 2), ("tuccarlar", -5)], "wait" => [("ulema", 2), ("tuccarlar", -2)], "galleys" => [("yeniceri", 3), ("koyluler", -1)], "port" => [("tuccarlar", -4), ("loncalar", -1)],
+            "tribute" => [("tuccarlar", 2), ("yeniceri", -5)], "kilns" => [("loncalar", -4), ("koyluler", 1)], "gap" => [("koyluler", -3), ("yeniceri", 1)], "none" => [("ulema", -2)],
+            "stone" => [("loncalar", 3), ("koyluler", -2)], "wood" => [("koyluler", 1), ("ulema", -2)], _ => [],
+        },
         "crews" => c.Value > 0 ? [("loncalar", 2), ("koyluler", -1)] : [("loncalar", -2), ("tuccarlar", 1)],
         "trade_close" => [("loncalar", -4), ("koyluler", -1), ("tuccarlar", 1)],
         "study" when c.Target == "schools" => c.Value > 0 ? [("ulema", 2), ("yeniceri", -1)] : [("ulema", -2)],

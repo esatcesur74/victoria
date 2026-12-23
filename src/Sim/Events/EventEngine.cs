@@ -39,6 +39,13 @@ public sealed class EventEngine : ISimSystem
             if (!InWindow(s, e) || !e.Conditions.All(c => Evaluate(s, e, c))) continue;
             var probability = e.Historical ? 1 : 1 - Math.Exp(-1 / Math.Max(.01, e.MtthMonths));
             if (s.Random.NextDouble() >= probability) continue;
+            // With the construction start these two announce themselves first and can be prepared for.
+            if (Integration.Dangers.Takes(s, id) is { } danger)
+            {
+                s.EventLastWeek[id] = s.Week;
+                s.Dangers.Announce(s, danger);
+                break;
+            }
             s.PendingEvent = id;
             s.PendingEventVariant = e.Variants.Count == 0 ? null : (int)(s.Random.NextDouble() * e.Variants.Count);
             s.EventLastWeek[id] = s.Week;
@@ -106,6 +113,7 @@ public sealed class EventEngine : ISimSystem
         foreach (var effect in e.Options[option].Effects) Apply(s, effect, severity);
         if(e.Id=="plague"){s.PlagueRecoveryUntil=s.Week+52;s.PlagueYearSupplied=true;}
         if (e.Id is "plague" or "bad_harvest" or "izmir_earthquake") s.DisasterReliefUntil = s.Week + 52;
+        if (e.Id == "bad_harvest") s.Dangers.OpenStores(s);
         if (e.Id == "izmir_earthquake")
         {
             s.RebuildingUntil = s.Week + 260;

@@ -106,6 +106,18 @@ Yabancı evlerin 30.000 akçenin üstündeki parasının haftada binde 4'ü yerl
 
 Baltık artık taş da satar (260). Taş ocağı olmayan Amsterdam'da işler bu yüzden duruyordu; 14 yılda biten iş 33'ten 50 dolayına çıktı.
 
+## Tehlikeler
+
+`src/Sim/Integration/Dangers.cs` (`s.Dangers`). Komutlar: `ready raid/plague/fire/hunger --choice more/less`, `danger --choice <cevap>`. Sayılar oyun varsayımıdır.
+
+| Konu | Kural |
+|---|---|
+| Kaynak | Eski `plague` ve `corsairs` olayları, `construction_start` ile açılan oyunda anında vurmaz, buraya haber olarak gelir. Yangın yenidir (kuru aylar). İsfahan'da olay olmadığı için akıncılar buradan atılır. `bad_harvest` kendi kartını korur; sonunda tahıl ambarı açılır ve boşalır. |
+| Haber | Beş ile yedi hafta önceden gelir, %22 olasılıkla geçip gider. İlk 60 hafta ve bir tehlikeden sonraki 26 hafta yenisi gelmez. |
+| Hazırlık | Her biri için üç kademe; bedel, haftalık gider ve zümre etkisi. İkinci kademe araştırma ister. Her kademe zararı %24 azaltır. Sur, su kemeri ve korsan savunması çarpanı da korur. |
+| Zarar | Veba nüfus ve üretim, akıncı hazine, mal ve en işlek hat (20 hafta), yangın atölyeleri kapatır. |
+| Kalıcı iz | Büyük yangından sonra taş ya da ahşap: taş, sonraki yangınları kalıcı olarak %40 azaltır. Haraç alan akıncı daha güçlü döner. İyi ya da kötü geçen tehlike köylü ve loncada iki yıl hatırlanır. |
+
 ## Diğer dört şehir
 
 `CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
@@ -141,7 +153,7 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 ## Ekranlar
 
 - `UI/BuildScreen.cs`: "Build" veya B tuşu. `UI/AbroadScreen.cs`: "Abroad" veya T tuşu; ülkeler, uzak kıyılar (`UI/RouteMap.cs` ile) ve mal ağı. `Main.Build.cs`: yeni oyun akışı ve defter satırları.
-- `UI/CouncilScreen.cs`: "Council" veya C tuşu; halk, yasalar, bilgi, büyük eserler (`CouncilScreen.Great.cs`, çizimler kodla). `UI/EchoChips.cs`: zümre rozetleri. İnşaat ekranında malzeme şeridi ve "How they work" sekmesi.
+- `UI/CouncilScreen.cs`: "Council" veya C tuşu; halk, yasalar, bilgi, büyük eserler (`CouncilScreen.Great.cs`, çizimler kodla), tehlikeler (`CouncilScreen.Dangers.cs`). `UI/EchoChips.cs`: zümre rozetleri. İnşaat ekranında malzeme şeridi ve "How they work" sekmesi.
 - Diğer kararlar (`works-claim`, `works-path`, `works-year`, `abroad-dispute`) genel karar kartını kullanır ve oyunu bir kez durdurur.
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
@@ -157,10 +169,11 @@ Bu sürümde:
 - Antlaşma yapan ve rakiplere sürekli baskı kuran bot, 14 yıl, İzmir, Venedik, Amsterdam, tohum 1–4: 12 oyunun 12'si görevde, itibar 31–91. Tasfiye sınırı ikiye bu ölçümden sonra indirildi.
 
 - Büyük eser yapan aynı bot, 14 yıl: İzmir 4/4, Venedik ve Amsterdam 3/3 görevde. İzmir hazinesi 57.000–96.000 akçe (eserler olmadan önceki turda 105.000–383.000), itibar 27–80. Zayıf itibarla üçüncü esere başlayan İzmir oyunu 1615'te görevden alındı.
+- Tehlikelerle, 14 yıl: hazırlanan bot İzmir 3/4, Venedik ve İsfahan 2/2; hazırlanmayan İzmir 3/4, Venedik 1. tohumda hazine 0 ve itibar 20, hazırlanan aynı tohumda 58.000 akçe ve itibar 89. İzmir 1. tohum iki durumda da 1612'de azledildi; bu tohum tehlikelerden önce de sınırdaydı (itibar 27). Boş vali 1604–1606 arasında azil.
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

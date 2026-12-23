@@ -71,6 +71,16 @@ public static class Prompts
                 One($"Plaster over it (free. It gives only {Economy.CityWorks.Hidden * 100:0}% of what it could, for good)", new("great", cracked.Id, Choice: "hide"), null),
             ]));
         }
+        if (s.Dangers.Pending(s) is { } danger)
+            list.Add(new($"danger:{danger}:{s.Dangers.Strikes}", Integration.Dangers.Of(danger).News, s.Dangers.Text(s), s.Dangers.Strikes,
+                [.. s.Dangers.Answers(s).Select(a => One(a.Label, new("danger", Choice: a.Id), a.Blocker))]));
+        if (s.Dangers.StonePending(s))
+            list.Add(new($"danger-stone:{s.Dangers.StoneUntil}", "What rises from the ashes?", "Whole streets are gone. The people want their houses back before the rain.", s.Dangers.StoneUntil,
+            [
+                One(FormattableString.Invariant($"Build in stone ({s.Dangers.StoneCost(s):N0} akçe. Every later fire does 40% less, for good)"), new("danger", Choice: "stone"),
+                    s.Treasury < s.Dangers.StoneCost(s) ? FormattableString.Invariant($"The treasury needs {s.Dangers.StoneCost(s):N0} akçe.") : null),
+                One("Build in wood (free. The chance does not come back until the next fire)", new("danger", Choice: "wood"), null),
+            ]));
         if (works.PendingDemand(s) is { } demand)
         {
             var who = Economy.CityWorks.ClassDefOf(demand.Class).Title;

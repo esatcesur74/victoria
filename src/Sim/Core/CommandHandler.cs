@@ -119,6 +119,8 @@ public static class CommandHandler
             case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
             case "way": s.Works.ChangeWay(s, c.Target, c.Choice); break;
             case "law": s.Works.Rule(s, c.Choice); break;
+            case "danger": s.Dangers.Decide(s, c.Choice); break;
+            case "ready": s.Dangers.Prepare(s, c.Target, c.Choice); break;
             case "great": s.Works.Raise(s, c.Target, c.Choice); break;
             case "study": s.Works.Learn(s, c.Target, (int)c.Value); break;
             case "divan": s.Divan.Close(s); break;
