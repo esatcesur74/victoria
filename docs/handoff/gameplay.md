@@ -267,6 +267,16 @@ Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
 - Tarih: Essex'in 8 Şubat 1601 yürüyüşü ve halkın katılmaması, 25 Şubat'taki idamı, Newcastle hostmenlerinin 1600 beratı, belediyenin kömür ve tahıl ölçme hakkı ile Thames bekçiliği, İstanbul'un tahılının Karadeniz, Tuna ve Trakya'dan gelip kapanda fırıncılara dağıtılması kaynakta görüldü. 1603 sipahi olayı genel bilgidir, ayrıca doğrulanmadı. Sayılar oyun varsayımıdır.
 - İstanbul'un rakip limanı (`RivalPort`) yok.
 
+## Lizbon ve kart hikâyeleri
+
+- Lizbon'da yetişmeyen: kereste, pamuk, kökboya, palamut, kenevir, tütün, incir, üzüm, melas. Bol olan: tuz, zeytinyağı, tersane. Yeni ortak Brezilya (`brazil`: şeker, boya, deri, tütün, kereste; 12 hafta yol) ve Baltık. Rakipler Sevilla, Setúbal, Porto. İaşeyi genel vali ister. Zemin: Alfama kaynakları. Kendi parası: şeker sandıkları (damga, ağır tartı, mültezim). Devlet işi: 1601'de Venedik'te çıkan sahte Kral Sebastião.
+- `Cases.cs` (`s.Cases`): rüşvet 8, söylenti 10, dava 8, cemaat 8, casus 6 hikâye. Her kartın yalnız ona ait bir yolu var: `case <yuva> --choice own`. Hikâye üretime ya da ticarete dokunur (`case:{id}`, `way:{id}`), deste bitmeden tekrar etmez, kendi zarını kullanır. Eski komutlar aynen çalışır.
+- Söylentilere dört yeni konu eklendi (define, azil, kuyu, tercüman); en az anlatılan önce gelir.
+- `Aftermath` artık 21 devam olayı: Brezilya ya da Gine kapısı açıksa köle gemisi kartı gelir, karar geri alınmaz.
+- Pamuk ticareti olmayan şehirde Hollanda iskelesi antlaşması oyunu çökertiyordu (Londra). Düzeltildi.
+- Günlükte Türkçe kalmış elliye yakın satır `Notices.cs` içinde çevrildi. `Lexicon` içindeki geçici Lizbon tablosu kalktı.
+- Tarih kaynakları görev sırasında tarandı; oranlar, ücretler ve süreler oyun varsayımıdır.
+
 ## Tüccar evleri
 
 `src/Sim/Integration/MerchantHouses.cs` (`s.Houses`). Yeni İzmir oyununda `construction_start` ardından `houses_start` ile açılır; arayüz bunu kendisi çağırır. Yalnız testlerin kurduğu ECO-46..65 parçalarını oyunda çalıştırır.
@@ -295,6 +305,8 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
 ## Ölçüm
+
+Lizbon ve kart hikâyeleri (2026-12-23, 14 yıl, dikkatli bot): 11 şehirde 4 tohumla 44 oyunun 44'ü görevde. Son iki ekten sonra (yeni söylenti sırası, köle gemisi) yalnız Lizbon, İzmir ve Venedik 8 tohumla yeniden ölçüldü: Lizbon 7/8, İzmir 8/8, Venedik 8/8. Lizbon'un kaybı 3. tohum: 1606 ve 1607 hasadı yarıya indi, hazine bitti, genel valinin çağrısı üç yıl ödenemedi, 1612'de azil. Boş vali 1604–1606 arasında azil. 1614 hazinesi Lizbon 0–64.000 akçe.
 
 Londra ve İstanbul (2026-12-23, 14 yıl, tohum 1–4, dört ayrı oyun biçimi): 32 oyunun 32'si görevde. 1614 hazinesi Londra 3.000–60.000, İstanbul 32.000–126.000 akçe; itibar Londra 40–78, İstanbul 69–97.
 
@@ -336,7 +348,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 19, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
