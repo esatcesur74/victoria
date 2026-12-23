@@ -32,6 +32,8 @@ internal sealed partial class Port
                 craft=(new(33,-22),.1f);name=(new(43,-8),.1f);gate=(new(52,-22),PI/2);water=(new(40,-38),.1f);mole=(new(-4.5f,-23.2f),PI);break;
             case CitySite.Bursa:
                 craft=(new(-27,6),.1f);name=(new(28.5f,3),.1f);gate=(new(47,13),PI/2);water=(new(-30,-15),.1f);mole=(new(0,0),0);break;
+            case CitySite.Salonica:
+                craft=(new(-28,-3),.1f);name=(new(-15,-26),.1f);gate=(new(27,-12),PI/2);water=(new(-24,-46),.1f);mole=(new(-33,15.6f),0);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:

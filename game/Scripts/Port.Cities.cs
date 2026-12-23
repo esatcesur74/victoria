@@ -24,6 +24,9 @@ internal sealed partial class Port
             (BoatKind.Fluyt,-24,27,.9f,.88f),(BoatKind.Pinnace,-27,38,.3f,.9f),(BoatKind.Lateen,-20,40,2.6f,.80f),(BoatKind.Lateen,-32,31,.7f,.76f),(BoatKind.Lateen,-41,15,2.2f,.80f),(BoatKind.Fluyt,-44,-8,2.4f,.92f),(BoatKind.Pinnace,-26,-26,2.0f,.92f),
             (BoatKind.Lateen,-12,-30,1.2f,.80f),(BoatKind.Lateen,4,-44,.6f,.78f),(BoatKind.Lateen,-22,52,.2f,.74f),(BoatKind.Lateen,-30,64,2.9f,.78f),
             (BoatKind.Lighter,-6.2f,13.0f,.4f,.60f),(BoatKind.Lighter,.6f,12.4f,1.9f,.58f),(BoatKind.Lighter,9.0f,15.2f,.9f,.58f),(BoatKind.Lighter,15.4f,12.6f,2.2f,.60f),(BoatKind.Lighter,28.2f,18.4f,.8f,.58f),(BoatKind.Lighter,-12.0f,17.6f,2.0f,.60f),(BoatKind.Lighter,36.0f,16.4f,1.8f,.58f),(BoatKind.Lighter,-29,20,1.0f,.60f),(BoatKind.Lighter,-34,48,2.0f,.60f)],
+        CitySite.Salonica=>[(BoatKind.Fluyt,-31,24.5f,1.2f,.86f),(BoatKind.Lateen,-24,21.6f,1.5f,.72f),(BoatKind.Lateen,-14.6f,23.4f,1.3f,.70f),(BoatKind.Lateen,-5.4f,23.0f,1.7f,.68f),(BoatKind.Pinnace,-13,31,1.0f,.88f),(BoatKind.Fluyt,4,33,.9f,.90f),
+            (BoatKind.Lateen,8,24.6f,1.4f,.70f),(BoatKind.Dhow,-42,23,1.9f,.80f),(BoatKind.Lateen,-54,30,.6f,.82f),(BoatKind.Pinnace,-34,41,2.3f,.92f),(BoatKind.Lateen,20,36,.4f,.80f),(BoatKind.Lateen,-4,46,2.7f,.84f),(BoatKind.Fluyt,-60,52,.8f,.95f),(BoatKind.Lateen,32,50,2.1f,.82f),
+            (BoatKind.Lighter,-28,19.0f,.6f,.60f),(BoatKind.Lighter,-20.4f,19.8f,2.0f,.60f),(BoatKind.Lighter,-9.6f,20.9f,.9f,.58f),(BoatKind.Lighter,1.4f,21.0f,1.8f,.60f),(BoatKind.Lighter,12.6f,22.0f,.5f,.58f),(BoatKind.Lighter,-37,17.8f,1.2f,.60f),(BoatKind.Lighter,-20,28,1.7f,.62f)],
         _=>[]
     };
     // Gondolas and barges pass each other along the Grand Canal.

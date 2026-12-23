@@ -1,6 +1,6 @@
 # Şehir önizlemeleri
 
-İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan, F6 Surat, F7 İstanbul ve F8 Bursa sahnesini açar. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
+İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan, F6 Surat, F7 İstanbul ve F8 Bursa sahnesini açar. Selanik ve sonraki şehirlere ok tuşlarıyla geçilir. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
 
 Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampanya seçimi, yerel yönetim ve ayrı ekonomi verisi INT-20 ile INT-21 kapsamında açıktır.
 
@@ -44,6 +44,7 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - Bursa 1600 yılına göredir. Doğudan batıya (soldan sağa) Yıldırım, Emir Sultan, Yeşil, çarşı ve Ulu Cami, hisar, Muradiye gerçek sırasıyla durur; bir birim 40 metre, yükselti yaklaşık iki kat abartılıdır. Şehrin önündeki nehir (Nilüfer) manzara için gerçek yerinden çok daha yakına alındı, Çekirge kaplıcası da şehre yaklaştırıldı. Bunlar oyun varsayımıdır.
 - Deniz seviyesinin üstündeki şehirler: `bake_survey.py` içinde `base` en alçak zeminin yüksekliği, `rivers` ise ölçümde görünmeyen dar sulardır. Yamaçtan inen dere `beds` listesiyle yatağını açar, suyu `Stamp(mask,…,1)` ile boyanır. Nehirde `Waters.Surge` düşük tutulur, yoksa deniz köpüğü çıkar.
 - Erken Osmanlı parçaları `Port.Bursa.Works.cs` içindedir: `UluCami` (çok kubbeli), `Lodge` (ters T planlı zaviyeli cami), `GreenTomb`, `PrincesGarden` (türbe bahçesi), `ShopBridge` (dükkânlı köprü), `HotBaths`, `SilkLines`, `Mulberries`.
+- Selanik 1600 yılına göredir: Rotunda 1591'de camiye çevrilmiştir, Beyaz Kule badanasız taş rengindedir ve çevresinde alçak dış surları durur. Anıtlar gerçek koordinatlarındadır, bir birim 32 metre, yükselti yaklaşık iki buçuk kat abartılıdır; bugünkü liman dolgusu çıkarıldı. Bizans parçaları `Port.Salonica.Works.cs` içindedir: `Byzantine` (haç planlı kilise), `Nave` (bazilika), `Rotunda`, `GaleriusArch`, `LionTower`, `Cloister`. Surların dışında kalan büyük Yahudi mezarlığı ayrıca modellenmedi.
 - Yakın bakışta kamera zemini izler (`PlaceCamera`), böylece yamaçtaki mahalleler ekranın ortasında kalır.
 - Duvara yapışık parçalar (`Panel`, `Arch`, `Ledge`) gölge haritasına çizilmez (`CityMesh.Flat`).
 

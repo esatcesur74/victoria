@@ -115,6 +115,15 @@ internal sealed partial class Port
                 },(x,z)=>{float y=Surface(x,z).Y,k=R();Plant(y>40&&k<.8f||k<.12f?Pine:k<.50f?Beech:k<.78f?Oak:Thicket,x,z,Size(x,z,1.3f,2.3f));});
                 Outcrops(700,250,.45f,1.7f);
                 break;
+            case CitySite.Salonica:
+                // Kermes oak and thorn on grazed hills, oak woods only on the flanks of Chortiatis.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.8f?0:Mathf.Clamp((Drift(x,z,28,8.3f)-.52f+.40f*Terrain.Flow(x,z)+.55f*Rise(18,40,y))*2.6f,0,1);
+                },(x,z)=>{float k=R();Plant(k<.26f?Oak:k<.48f?OakA:k<.60f?Pine:k<.76f?Olive:Thicket,x,z,Size(x,z,1.0f,1.9f));});
+                Outcrops(600,240,.42f,1.4f);
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});

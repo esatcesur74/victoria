@@ -218,9 +218,9 @@ internal sealed partial class Port
     }
 
     // Skeins of dyed silk drying on lines beside the running water.
-    private void SilkLines(float x,float z,float yaw,int rows)
+    private void SilkLines(float x,float z,float yaw,int rows,Color[]? tones=null)
     {
-        Color[] dyes=[new("8f2430"),new("b8862c"),new("274d6e"),new("5b7a3c"),new("c9b98e"),new("6e2a4a"),new("c06a2c")];
+        Color[] dyes=tones??[new("8f2430"),new("b8862c"),new("274d6e"),new("5b7a3c"),new("c9b98e"),new("6e2a4a"),new("c06a2c")];
         mesh.At(Surface(x,z),yaw);
         for(int r=0;r<rows;r++)
         {

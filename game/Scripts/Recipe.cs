@@ -48,6 +48,10 @@ internal sealed record Recipe(CitySite Site,string Name,string City,Culture Cult
         new(CitySite.Bursa,"Bursa","bursa_1600",Culture.Ottoman,new(new(-1,4,-4),104,.27f,.08f))
         {
             Soils=new("a89a82","5f7440","96995c","8c7458","8f8a80",.30f,.16f,.25f),Waters=new("22372b","4c5f42","7d7252",.62f,.30f,.16f),Surveyed=true,Strand=.35f,Gulls=30
+        },
+        new(CitySite.Salonica,"Salonica","selanik_1600",Culture.Ottoman,new(new(-11,2,-6),106,.36f,-.12f))
+        {
+            Soils=new("ab9c82","747c48","ab9d68","97805f","a79a84",.45f,.38f,.35f),Waters=new("0b2a33","1f5a5c","8c866a",.92f,.95f),Surveyed=true,Strand=.42f
         }
     ];
     public static Recipe Of(CitySite site)=>All[(int)site];

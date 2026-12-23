@@ -63,6 +63,13 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.98f,.82f),winter).Lerp(new(.92f,1.12f,.80f),spring);s.Dry=-.10f*winter-.22f*spring+.16f*summer+.04f*autumn;
                 s.Crop=.75f*Max(During(w,25,29,42,46),0);s.CropTone=new(.62f,.52f,.31f);s.Light=1-.07f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
                 s.Falling=s.Snow>.3f&&chance<.30f?.7f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.72f?.6f:0;break;
+            case CitySite.Salonica:
+                // Dry summers; the north wind down the Vardar brings snow in a few weeks of winter.
+                s.Snow=chance<.40f?.58f*During(w,50.5f,1.5f,5,8):0;s.Line=Mathf.Lerp(200,26,During(w,47,51,9,14));
+                s.Bare=.95f*During(w,45,49,10,14);s.Autumn=During(w,40,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(.92f,.98f,.82f),winter).Lerp(new(.92f,1.12f,.80f),spring);s.Dry=-.10f*winter-.24f*spring+.20f*summer+.06f*autumn;
+                s.Crop=.75f*Max(During(w,24,28,42,46),0);s.CropTone=new(.63f,.53f,.31f);s.Light=1-.06f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
+                s.Falling=s.Snow>.3f&&chance<.22f?.7f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.76f?.6f:0;break;
             case CitySite.Bursa:
                 // Uludag carries snow into June and has it again in October; the town gets it for some weeks of winter.
                 s.Snow=chance<.75f?.72f*During(w,49.5f,1,6,9.5f):0;s.Line=Mathf.Lerp(112,15,During(w,40,50,11,27));

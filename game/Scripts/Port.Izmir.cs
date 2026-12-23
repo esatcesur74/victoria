@@ -382,7 +382,7 @@ internal sealed partial class Port
             if(!Fits(x,z,0,.3f,.3f))continue;
             if(i%4==0){Claim(x,z,0,.7f,.7f);Plant(Cypress,x,z,R(1.9f,3.1f));continue;}
             Claim(x,z,0,.25f,.25f);
-            mesh.At(Ground(x,z),R(-.3f,.3f));
+            mesh.At(Surface(x,z),R(-.3f,.3f));
             mesh.Box(0,-.1f,0,.07f,R(.28f,.42f),.03f,Marble);mesh.Box(0,-.05f,.2f,.13f,.10f,.36f,Marble.Darkened(.08f));
         }
     }

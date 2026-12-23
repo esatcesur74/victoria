@@ -28,6 +28,8 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
+    'Salonica': dict(centre=(40.6340, 22.9480), bearing=42, metres=32, relief=.075, widen=0, ragged=60, land=[],
+                     sea=[[(22.9060, 40.6430), (22.9180, 40.6455), (22.9290, 40.6420), (22.9345, 40.6372), (22.9385, 40.6338), (22.9300, 40.6290), (22.9060, 40.6300)]]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
