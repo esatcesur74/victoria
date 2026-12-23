@@ -120,6 +120,12 @@ public sealed class Aftermath
             [new("show", "Read it aloud and give a part back", -8_000, 6, Felt: [("koyluler", 5), ("tuccarlar", -2)]),
              new("clerk", "Give the clerk a house and a garden", -3_000, 0, Felt: [("tuccarlar", 2), ("ulema", -3)]),
              new("far", "The clerk will like a far village", 0, -5, Felt: [("yeniceri", 2), ("ulema", -5)])]),
+        // The sugar of Brazil and the gold of Guinea rested on people who were bought and sold. The books of the time counted them as cargo.
+        new("hold", s => s.Abroad.Of("brazil") is not null || s.Abroad.Partners.Any(p => p.Id == "guinea"), "What the ship carries",
+            "A ship on her way from Africa to the sugar mills has put in for water. There are three hundred people chained below her deck, and the captain's book counts them as pieces. The sugar in your warehouses was cut by people like them, and a friar asks you what you mean to do.",
+            [new("forbid", "Close your waters to such ships", 0, -2, -3, "trade", .97, [("tuccarlar", -7), ("ulema", 3), ("yeniceri", -1)]),
+             new("free", "Pay the captain, and let these people go free", -9_000, 2, Felt: [("ulema", 4), ("koyluler", 2), ("tuccarlar", -3)]),
+             new("silent", "Give her water, and ask nothing", 0, -4, Felt: [("tuccarlar", 3), ("ulema", -5), ("koyluler", -1)])]),
         new("machine", s => s.Works.Known.Count >= 16, "A young man with a drawing",
             "You paid the scholars for years. One of their pupils has drawn a wheel that does the work of twelve men. The twelve men have heard of it.",
             [new("build", "Build it", -6_000, 0, Target: "production", Factor: 1.04, Felt: [("tuccarlar", 5), ("loncalar", -6), ("koyluler", -3)]),

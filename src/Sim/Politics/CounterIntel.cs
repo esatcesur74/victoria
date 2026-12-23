@@ -111,6 +111,9 @@ public sealed class CounterIntel
         s.Notify($"Yanlış suçlama: {Name(who)} masum çıktı" + (who != Local ? $", duruş −{WrongStanding}" : "") + $", itibar −{WrongReputation}. Sızıntı sürüyor.");
     }
 
+    // The leak is stopped without asking whose it was (Integration/Cases).
+    public void Settle(SimState s) => Close(s, "Sızıntı kapandı; kimden geldiği öğrenilmedi.");
+
     private void Close(SimState s, string text)
     {
         Active = null;

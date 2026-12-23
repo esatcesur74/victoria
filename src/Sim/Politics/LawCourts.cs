@@ -135,6 +135,14 @@ public sealed class LawCourts
         s.Notify($"Kesin hüküm: mülk {Bribery.Name(s, c.Winner)} tarafına geçti.");
     }
 
+    // Neither side gets the property (Integration/Cases).
+    public void Settle()
+    {
+        var c = Open!;
+        c.Stage = "final";
+        c.Applied = true;
+    }
+
     public string? Blocker(SimState s, string answer)
     {
         if (s.GameOver) return "Oyun bitti.";

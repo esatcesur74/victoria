@@ -61,6 +61,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Ground.Step(s);
         s.Dues.Step(s);
         s.Aftermath.Step(s);
+        s.Cases.Step(s);
         s.Divan.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {

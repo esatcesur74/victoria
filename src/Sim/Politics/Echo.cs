@@ -34,7 +34,7 @@ public sealed class Echo
         // These move the estates themselves, now or in the weeks after.
         "city_path", "year_plan", "works_claim", "way", "war_event", "bribe", "petition", "event_chain", "steward_decision", "appoint_steward", "customs", "tithe", "export_ban", "price_cap",
         "enforcement", "community", "society", "vacuum", "rights", "autonomy", "accession", "governor", "favor_review", "estate_alliance", "compact", "compact_pledge", "meddle", "war_finance", "granary_relief",
-        "event_option", "tax_farm", "audit_farm", "buyback_farm", "court", "focus", "bill_mandate", "privilege_crisis", "plot", "embargo", "surat_concession", "relocate", "quarter", "rumour",
+        "event_option", "tax_farm", "audit_farm", "buyback_farm", "court", "focus", "bill_mandate", "privilege_crisis", "plot", "embargo", "surat_concession", "relocate", "quarter", "rumour", "case",
     ];
 
     // What a decision means to the estates; empty for a silent one.

@@ -222,6 +222,8 @@ public static class PromptWords
         ["rusvet"] = "They say the governor takes bribes in secret.", ["veba"] = "They whisper that a plague ship has come into the harbour.",
         ["komplo"] = "They say the notables are digging a pit for the governor.", ["vergi"] = "They say a new tax will be laid before long.",
         ["kitlik"] = "They say the granaries are empty and the bread will run out.",
+        ["define"] = "They say that gold was found under a building site.", ["azil"] = "They say that you will soon be recalled.",
+        ["kuyu"] = "They say that a well has been poisoned.", ["tercuman"] = "They say that your interpreter is paid by three embassies.",
     };
     private static readonly Dictionary<string, string> Rulers = new()
     {
@@ -314,9 +316,11 @@ public static class PromptWords
                 }));
             case "bribe" when s.Bribes.Pending is { } bribe:
                 var giver = Who(s, bribe.Estate);
-                return ("A secret offer", $"{giver} offer you {bribe.Amount:N0} akçe. In return they want {Favours.GetValueOrDefault(bribe.Favour, "a favour")}.", Labels(p, id => id switch
+                var deal = s.Cases.Of(s, "bribe");
+                return (deal?.Title ?? "A secret offer", deal is not null ? Tell(deal, giver, bribe.Amount) : $"{giver} offer you {bribe.Amount:N0} akçe. In return they want {Favours.GetValueOrDefault(bribe.Favour, "a favour")}.", Labels(p, id => id switch
                 {
-                    "accept" => $"Take it (purse +{bribe.Amount:N0}, treasury −{s.Bribes.Cost(bribe):N0}; " + (s.Bribes.Strikes > 0 ? "one bribe is on your record already, a second one ends your term)" : "it may come out)"),
+                    "own" => null,
+                    "accept" => $"Take it ({Brings(deal)}purse +{bribe.Amount:N0}, treasury −{s.Bribes.Cost(bribe):N0}; " + (s.Bribes.Strikes > 0 ? "one bribe is on your record already, a second one ends your term)" : "it may come out)"),
                     "refuse" => $"Refuse quietly ({giver} −{Bribery.Snub})",
                     "report" => $"Report it to Istanbul (reputation +{Bribery.ReportReputation}, {giver} −{Bribery.Enmity})",
                     _ => "Step aside and let the kadı refuse it",
@@ -339,12 +343,14 @@ public static class PromptWords
                 var people = s.Communities.Get(s, ask.Community);
                 var asking = People(ask.Community, people.Name);
                 var many = asking.EndsWith('s');
-                return ("A community petition", asking + (many ? " ask " : " asks ") + (ask.Kind == Communities.Representation
+                var plea = s.Cases.Of(s, "community");
+                return (plea?.Title ?? "A community petition", plea is not null ? Tell(plea, asking, 0) : asking + (many ? " ask " : " asks ") + (ask.Kind == Communities.Representation
                     ? $"for a representative of {(many ? "their" : "its")} own." : $"to open shops and stores outside {(many ? "their" : "its")} quarter."), Labels(p, id =>
                 {
+                    if (id == "own") return null;
                     var (opinion, fee) = Communities.Outcome(s, people, ask.Kind, id);
                     return With(id switch { "grant" => "Grant it", "limited" => "Grant it in part", _ => "Refuse" },
-                        new[] { Moods(s, opinion), fee > 0 ? $"fee +{fee}" : "" }.Where(x => x != ""));
+                        new[] { id == "grant" ? Brings(plea).TrimEnd(',', ' ') : "", plea is null ? Moods(s, opinion) : "", fee > 0 ? $"fee +{fee}" : "" }.Where(x => x != ""));
                 }));
             case "accession":
                 return ($"A new reign: {Ruler(s.Accession.Ruler)}", "A new ruler has taken the throne. Privileges that are not renewed in time will lapse.",
@@ -390,9 +396,10 @@ public static class PromptWords
                     return With(id switch { "treasury" => "From the treasury", "imdad" => "Raise a war levy", "loan" => "Borrow from merchants", _ => "Sell exemptions" }, notes);
                 }));
             case "rumour":
-                return ("A rumour", $"{Tales.GetValueOrDefault(parts[1], "Talk is going round the city.")} It will be forgotten in {Math.Max(1, p.Deadline - s.Week)} weeks.",
+                var tale = s.Cases.Of(s, $"rumour:{parts[1]}");
+                return (tale?.Title ?? "A rumour", $"{(tale is not null ? tale.Text : Tales.GetValueOrDefault(parts[1], "Talk is going round the city."))} It will be forgotten in {(p.Deadline - s.Week <= 1 ? "a week" : $"{p.Deadline - s.Week} weeks")}{(tale is null ? "" : $" ({Sim.Integration.Cases.Effect(tale)} until then)")}.",
                     [$"Deny it ({Rumours.DenyCost} akçe; if false, reputation +{Rumours.DenyReputation}; if true, −{Rumours.BackfireReputation})",
-                     .. p.Options.Skip(1).Select(o => $"{o.Label} ({s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost:N0} akçe; then it is no longer true)")]);
+                     .. p.Options.Skip(1).Select(o => o.Commands[0].Type == "case" ? o.Label : $"{o.Label} ({s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost:N0} akçe; then it is no longer true)")]);
             case "asylum" when Refugees.TryGetValue(parts[1], out var fled):
                 var folk = Asylum.Get(parts[1]);
                 var home = folk.Partner == "" ? "" : Place(folk.Partner);
@@ -407,13 +414,15 @@ public static class PromptWords
                 return ("They want them back", $"{claimant} demands the {back.Added} people you took in: {Lower(wanted.Who)}.", Labels(p, id => id == "keep"
                     ? $"Protect them ({claimant} −{Asylum.Standing})" : $"Hand them over (−{back.Added} people, {claimant} +{Asylum.Standing}, reputation −{Asylum.HandOverReputation})"));
             case "lawsuit" when s.Law.Open is { } suit:
-                return ("Two deeds, one property", $"A property worth {suit.Value:N0} akçe is claimed by the {Who(s, suit.Plaintiff)} and held by the {Who(s, suit.Defendant)}. The register names the {Who(s, suit.Deed)}.",
-                    Labels(p, id => id == "court" ? "Let the judges decide (it takes months, and the loser can appeal)"
+                var claim = s.Cases.Of(s, "lawsuit");
+                return (claim?.Title ?? "Two deeds, one property", claim is not null ? Tell(claim, "", suit.Value).Replace("{a}", Who(s, suit.Plaintiff)).Replace("{b}", Who(s, suit.Defendant)).Replace("{deed}", Who(s, suit.Deed)) : $"A property worth {suit.Value:N0} akçe is claimed by the {Who(s, suit.Plaintiff)} and held by the {Who(s, suit.Defendant)}. The register names the {Who(s, suit.Deed)}.",
+                    Labels(p, id => id == "own" ? null : id == "court" ? $"Let the judges decide (it takes months, and the loser can appeal{(claim is null ? "" : $". {Upper(Sim.Integration.Cases.Effect(claim))} until then")})"
                         : $"Give it to the {Who(s, id["divan:".Length..])} yourself (reputation −{LawCourts.DivanReputation}, no appeal)"));
             case "intel" when s.Intel.Active is { } leak:
                 string Suspect(string id) => id == CounterIntel.Local ? "a clerk of your own" : $"the envoy of {Place(id)}";
-                return ("Somebody is talking", "What your agents do is known to your rivals." + (leak.Finding != "" ? $" The inquiry points to {Suspect(leak.Finding)}." : leak.FindingAt > 0 ? " The inquiry is under way." : ""),
-                    Labels(p, id => id == "investigate" ? $"Look into it ({CounterIntel.InvestigateCost} akçe, {CounterIntel.InvestigateWeeks} weeks)"
+                var talk = s.Cases.Of(s, "intel");
+                return (talk?.Title ?? "Somebody is talking", (talk?.Text ?? "What your agents do is known to your rivals.") + (leak.Finding != "" ? $" The inquiry points to {Suspect(leak.Finding)}." : leak.FindingAt > 0 ? " The inquiry is under way." : ""),
+                    Labels(p, id => id == "own" ? null : id == "investigate" ? $"Look into it ({CounterIntel.InvestigateCost} akçe, {CounterIntel.InvestigateWeeks} weeks)"
                         : $"Accuse {Suspect(id["accuse:".Length..])}" + (id.EndsWith(CounterIntel.Local) ? "" : $" (if you are wrong, their standing −{CounterIntel.WrongStanding})")));
             case "society" when s.Society.Active is { } secret:
                 var founder = Who(s, secret.Founder);
@@ -441,6 +450,13 @@ public static class PromptWords
         ["bandito"] = ("Nobles banished from Venice", "They bring trade, and Venice wants to see them punished."),
         ["huguenot"] = ("Huguenots who fled from France", "Many of them are masters of a craft."),
     };
+
+    private static string Upper(string text) => char.ToUpperInvariant(text[0]) + text[1..];
+
+    /// A story of the deck with its names and sums. {want|wants} follows the name before it.
+    private static string Tell(Sim.Integration.Case story, string who, long sum) =>
+        System.Text.RegularExpressions.Regex.Replace(story.Text.Replace("{who}", who), @"\{(\w+)\|(\w+)\}", m => m.Groups[who.EndsWith('s') ? 1 : 2].Value).Replace("{sum}", $"{sum:N0} akçe");
+    private static string Brings(Sim.Integration.Case? story) => story is null || Sim.Integration.Cases.Effect(story) is "" ? "" : Sim.Integration.Cases.Effect(story) + ", ";
 
     private static string Lower(string text) => char.ToLowerInvariant(text[0]) + text[1..];
 }

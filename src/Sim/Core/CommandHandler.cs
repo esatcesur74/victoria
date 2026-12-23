@@ -123,6 +123,7 @@ public static class CommandHandler
             case "law": s.Works.Rule(s, c.Choice); break;
             case "coffers": s.Coffers.Act(s, c.Target, c.Choice); break;
             case "ground": s.Ground.Answer(s, c.Choice); break;
+            case "case": s.Cases.Answer(s, c.Target); break;
             case "aftermath": s.Aftermath.Answer(s, c.Choice); break;
             case "dues": s.Dues.Answer(s, c.Choice); break;
             case "danger": s.Dangers.Decide(s, c.Choice); break;
@@ -167,10 +168,10 @@ public static class CommandHandler
             case "embargo": s.Embargo.Act(s, c.Target, c.Choice); break;
             case "autonomy": s.Autonomy.Answer(s, c.Choice); break;
             case "accession": s.Accession.Renew(s, c.Choice); break;
-            case "community": s.Communities.Answer(s, c.Choice); break;
+            case "community": s.Cases.Follow(s, "community", c.Choice, () => s.Communities.Answer(s, c.Choice)); break;
             case "dynasty": s.Dynasty.Act(s, c.Target, c.Choice); break;
             case "society": s.Society.Answer(s, c.Choice); break;
-            case "court": s.Law.Answer(s, c.Choice); break;
+            case "court": s.Cases.Follow(s, "lawsuit", c.Choice, () => s.Law.Answer(s, c.Choice)); break;
             case "endow": s.Schools.Act(s, c.Choice); break;
             case "league": s.League.Act(s, c.Choice); break;
             case "quarter": s.Quarters.Act(s, c.Choice); break;
@@ -179,7 +180,7 @@ public static class CommandHandler
             case "vacuum": s.Vacuum.Act(s, c.Choice); break;
             case "rights": s.Charters.Act(s, c.Choice); break;
             case "plot": s.Plots.Answer(s, c.Choice); break;
-            case "bribe": s.Bribes.Answer(s, c.Choice); break;
+            case "bribe": s.Cases.Follow(s, "bribe", c.Choice, () => s.Bribes.Answer(s, c.Choice)); break;
             case "family": s.Household.Act(s, c.Target, c.Choice, (long)c.Value); break;
             case "court_lobby": s.Courts.Lobby(s, c.Target, c.Choice); break;
             case "surat_concession": s.Courts.Answer(s, c.Choice); break;

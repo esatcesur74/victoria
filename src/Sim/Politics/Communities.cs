@@ -190,6 +190,15 @@ public sealed class Communities
         return (o, fee);
     }
 
+    // An answer that is neither yes nor no (Integration/Cases).
+    public void Settle(SimState s)
+    {
+        var p = Pending!;
+        Pending = null;
+        History.Add(new() { Community = p.Community, Kind = p.Kind, Answer = "own", Week = s.Week });
+        QuietUntil = s.Week + QuietWeeks;
+    }
+
     public string? Blocker(SimState s, string answer)
     {
         if (s.GameOver) return "Oyun bitti.";

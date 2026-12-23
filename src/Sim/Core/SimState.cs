@@ -166,6 +166,7 @@ public sealed class SimState
     public Integration.Ground Ground { get; set; } = new();
     public Integration.Dues Dues { get; set; } = new();
     public Integration.Aftermath Aftermath { get; set; } = new();
+    public Integration.Cases Cases { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
     public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();
