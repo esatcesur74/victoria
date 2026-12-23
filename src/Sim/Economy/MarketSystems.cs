@@ -83,6 +83,7 @@ public sealed class WagesSystem : ISimSystem
             var labor = b.Employment.Values.Sum();
             var bill = labor * b.Wage / s.CurrencyValue;
             var isPublic = s.Defs.Buildings[b.DefId].PublicWorks;
+            if (isPublic) bill *= s.Straits.Pay(s);
             var paid = isPublic ? Math.Min(bill, Math.Max(0, s.Treasury)) : Math.Min(bill, Math.Max(0, b.Cash));
             if (isPublic) s.AddTreasury(-paid); else SettlementSystem.Transfer(b, -paid);
             b.UnpaidWages = bill - paid;

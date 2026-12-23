@@ -69,6 +69,13 @@ public sealed class Echo
             _ => [],
         },
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
+        "straits" => c.Choice switch
+        {
+            "half" => [("koyluler", -4), ("yeniceri", -3), ("loncalar", -1), ("tuccarlar", 2)],
+            "settle" => [("tuccarlar", -6), ("loncalar", -4), ("koyluler", -3), ("yeniceri", -3), ("ulema", -2), ("frenk_konsolosluklari", -4)],
+            "offices" => [("tuccarlar", 4), ("loncalar", -4), ("koyluler", -2)], "plate" => [("ulema", -8), ("yeniceri", 2), ("koyluler", -1)],
+            "commons" => [("koyluler", -7), ("tuccarlar", 4), ("ulema", -1)], "crown" => [("yeniceri", 3), ("koyluler", -3), ("tuccarlar", -2)], _ => [],
+        },
         "dues" => c.Choice switch
         {
             "watch" => [("ulema", 2), ("frenk_konsolosluklari", -3)], "wink" => [("koyluler", 3), ("frenk_konsolosluklari", 3), ("ulema", -4), ("yeniceri", 1)], "licence" => [("tuccarlar", 3), ("ulema", -1), ("loncalar", -3)],
@@ -81,7 +88,8 @@ public sealed class Echo
             "beans" => [("tuccarlar", 2), ("ulema", -1)], "corner" => [("yeniceri", 3), ("tuccarlar", -4), ("koyluler", -2)], "holy" => [("ulema", 6), ("koyluler", 1), ("tuccarlar", -3)],
             "share" => [("loncalar", 1), ("tuccarlar", -1)], "hold" => [("tuccarlar", 4), ("yeniceri", -5), ("koyluler", -3), ("ulema", -2)], "loaf" => [("yeniceri", 4), ("koyluler", 3), ("loncalar", -2), ("tuccarlar", -3)],
             "bushel" => [("tuccarlar", 1), ("koyluler", -1)], "heap" => [("koyluler", 3), ("yeniceri", -4), ("tuccarlar", -3)], "office" => [("koyluler", 2), ("loncalar", -3), ("yeniceri", -1)],
-            "stamp" => [("koyluler", 1), ("tuccarlar", -1)], "heavy" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "contract" => [("tuccarlar", 3), ("koyluler", -2), ("ulema", -1)], _ => [],
+            "stamp" => [("koyluler", 1), ("tuccarlar", -1)], "heavy" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "contract" => [("tuccarlar", 3), ("koyluler", -2), ("ulema", -1)],
+            "written" => [("tuccarlar", 1), ("ulema", -1)], "lids" => [("koyluler", 2), ("yeniceri", 1), ("tuccarlar", -6)], "genoese" => [("tuccarlar", 2), ("yeniceri", -2), ("koyluler", -2)], _ => [],
         },
         "ground" => c.Choice switch
         {

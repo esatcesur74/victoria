@@ -121,8 +121,8 @@ public sealed class Aftermath
              new("clerk", "Give the clerk a house and a garden", -3_000, 0, Felt: [("tuccarlar", 2), ("ulema", -3)]),
              new("far", "The clerk will like a far village", 0, -5, Felt: [("yeniceri", 2), ("ulema", -5)])]),
         // The sugar of Brazil and the gold of Guinea rested on people who were bought and sold. The books of the time counted them as cargo.
-        new("hold", s => s.Abroad.Of("brazil") is not null || s.Abroad.Partners.Any(p => p.Id == "guinea"), "What the ship carries",
-            "A ship on her way from Africa to the sugar mills has put in for water. There are three hundred people chained below her deck, and the captain's book counts them as pieces. The sugar in your warehouses was cut by people like them, and a friar asks you what you mean to do.",
+        new("hold", s => s.Abroad.Of("brazil") is not null || s.Abroad.Of("tierra_firme") is not null || s.Abroad.Partners.Any(p => p.Id == "guinea"), "What the ship carries",
+            "A ship on her way from Africa to the plantations has put in for water. There are three hundred people chained below her deck, and the captain's book counts them as pieces. What the fleets bring you is dug and cut by people like them, and a friar asks you what you mean to do.",
             [new("forbid", "Close your waters to such ships", 0, -2, -3, "trade", .97, [("tuccarlar", -7), ("ulema", 3), ("yeniceri", -1)]),
              new("free", "Pay the captain, and let these people go free", -9_000, 2, Felt: [("ulema", 4), ("koyluler", 2), ("tuccarlar", -3)]),
              new("silent", "Give her water, and ask nothing", 0, -4, Felt: [("tuccarlar", 3), ("ulema", -5), ("koyluler", -1)])]),

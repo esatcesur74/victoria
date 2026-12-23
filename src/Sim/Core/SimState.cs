@@ -165,6 +165,7 @@ public sealed class SimState
     public Integration.Coffers Coffers { get; set; } = new();
     public Integration.Ground Ground { get; set; } = new();
     public Integration.Dues Dues { get; set; } = new();
+    public Integration.Straits Straits { get; set; } = new();
     public Integration.Aftermath Aftermath { get; set; } = new();
     public Integration.Cases Cases { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
@@ -243,7 +244,7 @@ public sealed class SimState
         }
         finally { (CommandLog, ReviewCheckpointJson) = (log, checkpoint); }
     }
-    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target) * Aftermath.Factor(target), (v, m) => v * m.Multiplier);
+    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target) * Aftermath.Factor(target) * Straits.Factor(Week, target), (v, m) => v * m.Multiplier);
     public void AddTreasury(double amount)
     {
         TreasuryRemainder += amount;

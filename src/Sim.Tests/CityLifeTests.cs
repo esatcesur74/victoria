@@ -226,7 +226,7 @@ public class CityLifeTests
         var handler = File.ReadAllText(Path.Combine(root, "src", "Sim", "Core", "CommandHandler.cs"));
         var s = Made();
         var deaf = Regex.Matches(handler, "case \"([a-z_-]+)\"").Select(m => m.Groups[1].Value).Distinct()
-            .Where(c => c != "divan" && !Echo.Answers(c) && Echo.Of(s, new(c, c == "build" ? "bakery" : c == "study" ? "schools" : c == "ready" ? "fire" : c == "aftermath" ? "granary" : c == "coffers" ? "answer" : "", 1, c switch { "abroad" => "gift", "pledge" => "pay", "law" => "propose:leases", "rival" => "press", "great" => "begin:own", "danger" => "shut", "ground" => "whole", "dues" => "wink", "aftermath" => "give", "coffers" => "poor:pay", _ => "" })).Length == 0);
+            .Where(c => c != "divan" && !Echo.Answers(c) && Echo.Of(s, new(c, c == "build" ? "bakery" : c == "study" ? "schools" : c == "ready" ? "fire" : c == "aftermath" ? "granary" : c == "coffers" ? "answer" : "", 1, c switch { "abroad" => "gift", "pledge" => "pay", "law" => "propose:leases", "rival" => "press", "great" => "begin:own", "danger" => "shut", "ground" => "whole", "dues" => "wink", "straits" => "plate", "aftermath" => "give", "coffers" => "poor:pay", _ => "" })).Length == 0);
         Assert.Empty(deaf);
     }
 
@@ -238,6 +238,7 @@ public class CityLifeTests
     [InlineData("surat_1600")]
     [InlineData("london_1600")]
     [InlineData("lisbon_1600")]
+    [InlineData("seville_1600")]
     [InlineData("istanbul_1600")]
     public void APreviewTellsWhatThenHappens(string city)
     {
@@ -265,6 +266,7 @@ public class CityLifeTests
     [InlineData("surat_1600")]
     [InlineData("london_1600")]
     [InlineData("lisbon_1600")]
+    [InlineData("seville_1600")]
     [InlineData("istanbul_1600")]
     public void MattersComeToTheGovernorByThemselves(string city)
     {

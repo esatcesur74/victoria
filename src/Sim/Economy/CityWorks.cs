@@ -442,7 +442,7 @@ public sealed partial class CityWorks
     public double WeeklyNeed(SimState s)
     {
         var v = View(s);
-        var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue;
+        var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue * v.Straits.Pay(v);
         var taxes = v.TaxIncome.Where(t => t.Key is not ("tithe" or "cizye")).Sum(t => t.Value);
         return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues + s.Dangers.Keep - taxes);
     }

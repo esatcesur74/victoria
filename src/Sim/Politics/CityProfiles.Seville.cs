@@ -118,6 +118,23 @@ public static partial class CityProfiles
 
     private static EventChains.Chain[] SevilleChains() =>
     [
+        // The decree of 18 September 1603: copper to the mints, a stamp, and twice the value.
+        new("resello", "Bakırın değeri", 1603, 1603, NextWeeks: 26, OutcomeWeeks: 40, Stages:
+        [
+            new("stamp", "Kral, bakır paranın damgalanıp iki katı değerle geçmesini buyurdu. Herkes parasını otuz gün içinde darphaneye getirecek.",
+                [new("carts", "Bakırı arabalarla darphaneye taşıt (300)", Cost: 300, Reputation: 2, Moods: [("gremios", 2, 52), ("veinticuatros", 2, 52)]),
+                 new("wait", "Dükkânların eski değerle satmasına göz yum", Reputation: -3, Moods: [("collaciones", 4, 52), ("gremios", 3, 52), ("veinticuatros", -3, 52)]),
+                 new("force", "Fermanı harfiyen uygula", Reputation: 3, Moods: [("collaciones", -4, 52), ("cargadores", -3, 52)])], "force"),
+            new("silver", "Gümüş ortadan kayboldu. Tüccar ödemeyi bakırla yapıyor, alacağını gümüşle istiyor.",
+                [new("rate", "Bakır ile gümüşü aynı değerden saydır", Moods: [("collaciones", 4, 52), ("cargadores", -6, 52)]),
+                 new("premium", "Gümüşün farkını çarşı belirlesin", Moods: [("cargadores", 4, 52), ("gremios", -3, 52), ("collaciones", -3, 52)]),
+                 new("bread", "Ekmeğin bakır fiyatını şehir ödesin (500)", Cost: 500, Reputation: 1, Moods: [("collaciones", 5, 52), ("iglesia", 2, 52)])], "premium"),
+        ], Results:
+        [
+            R("Bakır iki katına geçti, fiyatlar da. Fırının önünde kimse şaşırmadı.", [("stamp", "force"), ("silver", "premium")], reputation: -2, moods: [("collaciones", -4, 104)]),
+            R("Şehir bir yıl boyunca iki ayrı para saydı. Ekmek bulundu, kralın mektubu soğuktu.", [("stamp", "wait")], reputation: -1, moods: [("collaciones", 3, 104)]),
+            R("Damga alıştı, gümüş yavaş yavaş döndü.", [], reputation: 2),
+        ]),
         new("morisko", "Moriskoların sürgünü", 1610, 1610, NextWeeks: 8, OutcomeWeeks: 26, Stages:
         [
             new("edict", "Ferman okundu: Moriskolar, İslam'dan vaftiz edilenlerin torunları, otuz gün içinde şehri terk edecek. Triana ve San Bernardo'da evler satılıyor.",
