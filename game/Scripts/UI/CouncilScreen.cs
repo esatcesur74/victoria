@@ -13,11 +13,14 @@ public partial class CouncilScreen : Control
     public SimState State = null!;
     public Action? Closed;
     public Action<PlayerCommand>? Order;
+    /// Whether a page has something to say yet.
+    public Func<string, bool> Shown = _ => true;
     /// Opens the building page on a work.
     public Action<string>? Build;
 
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
     private static readonly string[] Titles = ["The people", "The laws", "Knowledge", "Great works", "Dangers", "Town hall", "Treasury"];
+    private static readonly string[] Keys = ["people", "law", "study", "great", "danger", "hall", "coffers"];
     private static readonly Dictionary<string, string> ClassIcons = new() { ["country"] = "wheat", ["hands"] = "hands", ["masters"] = "anvil" };
     private Control side = null!, main = null!, foot = null!;
     private readonly List<TextItem> tabs = [];
@@ -69,7 +72,14 @@ public partial class CouncilScreen : Control
     {
         if (!IsInsideTree() || !Works.Enabled) return;
         foreach (var box in new[] { side, main, foot }) foreach (var child in box.GetChildren()) { box.RemoveChild(child); child.QueueFree(); }
-        for (var i = 0; i < tabs.Count; i++) tabs[i].Selected = i == tab;
+        var x = 446f;
+        for (var i = 0; i < tabs.Count; i++)
+        {
+            tabs[i].Selected = i == tab;
+            tabs[i].Visible = i == tab || Shown(Keys[i]);
+            tabs[i].Position = new(x, tabs[i].Position.Y);
+            if (tabs[i].Visible) x += 150;
+        }
         if (law == "" || CityWorks.AllLaws.All(l => l.Id != law)) law = Works.Debate?.Law ?? "leases";
         if (study == "" || CityWorks.Studies.All(x => x.Id != study)) study = Works.Studying != "" ? Works.Studying : "spinning";
         FillEstates();

@@ -531,7 +531,7 @@ public partial class BuildScreen : Control
         card.Add(new Medallion { Picture = Ui.Tex($"Portraits/{portrait}.png"), Ring = Ui.Gold, Faded = blocker is not null }.At(18, 12, 48, 48));
         card.Add(Ui.Text(name, "AB", 22, Ui.Cream)).At(78, 10, 160, 28);
         card.Add(Ui.Text(purse, "AI", 15, Ui.Dim)).At(78, 37, 170, 20);
-        card.Add(EchoChips.Of(State, Sim.Politics.Echo.Says(State, new("build", selected, Choice: funder)), 22)).At(174, 128, 160, 24).AddThemeConstantOverride("separation", 2);
+        card.Add(EchoChips.Of(State, Sim.Politics.Echo.Says(State, new("build", selected, Choice: funder)), 22)).At(138, 128, 206, 24).AddThemeConstantOverride("separation", 2);
         card.Add(new Ornament
         {
             Paint = o =>
@@ -548,7 +548,7 @@ public partial class BuildScreen : Control
         card.Add(Ui.Text(Weeks(Works.WeeksFor(plan, funder)), "AB", 22, Ui.Cream)).At(194, 71, 140, 28);
         card.Add(Ui.Text(Works.Working.Count() < Works.Crews ? "until it opens" : "once a crew is free", "FR", 13, Ui.Dim)).At(194, 99, 140, 18);
 
-        card.Add(Caps("What changes now")).At(18, 133, 300, 16);
+        card.Add(Caps("What changes")).At(18, 133, 300, 16);
         var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : Works.Say("Ulema"))} power +{CityWorks.InfluencePerWork}[/color] for good.";
         var text = city ? $"It is yours and costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep. {Earning("Its profit flows to the treasury, ")}" : $"It is theirs. {Earning("They keep its profit, ")} {power}";
         if (Works.WouldDominate(funder)) text += $" [color=#{Rose.ToHtml(false)}]{(city ? "The merchants see a city that wants it all." : "Most works would be theirs, and the other estates resent it.")}[/color]";

@@ -70,7 +70,7 @@ public sealed partial class ForeignMarkets
     {
         if (Towns.Count > 0 || !TownsOf.TryGetValue(s.CityId, out var all)) return;
         Home = s.CityId;
-        NextDare = s.Week + 40 + (int)(Fate.NextDouble() * 10);
+        NextDare = s.Week + 56 + (int)(Fate.NextDouble() * 10);
         for (var i = 0; i < all.Length; i++) Towns.Add(new() { Id = all[i].Id, Strength = 58 - 11 * i + Math.Round(6 * Fate.NextDouble()) });
         foreach (var town in Towns) foreach (var p in Markets(town)) p.Rivals[DefOf(town.Id).Name] = town.Weight;
     }

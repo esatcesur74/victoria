@@ -11,6 +11,15 @@ public partial class Main
 
     private string? shownEvent;
 
+    /// Takes an answer to the event and says what it changed.
+    private void Choose(string label, int option)
+    {
+        var before = Sim.Integration.Reckoning.Before(state);
+        var moods = state.Estates.ToDictionary(e => e.Key, e => e.Value.Satisfaction);
+        Act(new("event_option", Value: option));
+        if (state.PendingEvent is null) Tell(label, before, [.. state.Estates.Select(e => new Sim.Politics.Reaction(e.Key, e.Value.Satisfaction - moods.GetValueOrDefault(e.Key, e.Value.Satisfaction))).Where(r => Math.Abs(r.Points) >= .5)]);
+    }
+
     private void ShowCrisis()
     {
         if (crisis is not null) { RemoveChild(crisis); crisis.QueueFree(); crisis = null; }
@@ -85,7 +94,7 @@ public partial class Main
                 Ui.Style(title, lit ? "AB" : "AR", 21, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .85f);
                 numeral.AddThemeColorOverride("font_color", new Color(lit ? "d9786a" : "a8553f"));
             };
-            row.Pressed += () => { Sound.Play("seal", -6); Act(new("event_option", Value: chosen)); };
+            row.Pressed += () => { Sound.Play("seal", -6); Choose(label, chosen); };
         }
         if (e.Id == "bad_harvest") AddGranaryOptions(options);
 

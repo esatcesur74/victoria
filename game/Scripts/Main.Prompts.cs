@@ -15,8 +15,11 @@ public partial class Main
     private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
-    private const int KnockRest = 3;
-    private int lastCard = -KnockRest;
+    /// These cannot wait for a quiet week, whatever came last.
+    private static readonly string[] Pressing = ["governor", "war", "crisis", "chain", "danger", "danger-stone", "fine", "great-crack", "works-year", "works-path", "abroad-call"];
+    private int lastCard = -99;
+    /// Kinds of card this player has met, so that each is introduced once.
+    private readonly HashSet<string> kindsSeen = [];
 
     private List<Prompt> PendingPrompts() => state.Features.Politics ? Prompts.All(state) : [];
 
@@ -24,14 +27,31 @@ public partial class Main
     private void CheckPrompts()
     {
         if (state.PendingEvent != null || promptCard != null || front != null) return;
-        var fresh = PendingPrompts().FirstOrDefault(p => !promptsSeen.Contains(p.Key) && Interrupting.Contains(p.Key.Split(':')[0]));
-        if (fresh == null && state.Works.Enabled && (state.Week - lastCard >= KnockRest || state.Week < lastCard))
-            fresh = PendingPrompts().FirstOrDefault(p => !promptsSeen.Contains(p.Key) && Knocking.Contains(p.Key.Split(':')[0]) && p.Options.Any(o => o.Blocker == null));
+        static string Kind(Prompt p) => p.Key.Split(':')[0];
+        var pending = PendingPrompts();
+        // The same matter may come back with a new term, as a plot does after its inquiry. And what was put off comes once more in its last week.
+        foreach (var p in pending.Where(p => promptsSeen.Contains(p.Key) && Kind(p) is not ("works-path" or "family" or "venture")))
+        {
+            var known = termsSeen.GetValueOrDefault(p.Key, p.Deadline);
+            if (p.Deadline > known || state.Works.Enabled && known == p.Deadline && p.Deadline - state.Week <= 1 && remindedOf.Add(p.Key)) promptsSeen.Remove(p.Key);
+        }
+        var waiting = pending.Where(p => !promptsSeen.Contains(p.Key)).ToArray();
+        // Matters come one at a time with a rest between them, longer in the first years. One whose term runs out does not wait.
+        var rested = state.Week < lastCard || state.Week - lastCard >= Sim.Integration.Primer.RestBetween(state);
+        var fresh = waiting.FirstOrDefault(p => state.Works.Enabled ? Pressing.Contains(Kind(p)) : Interrupting.Contains(Kind(p)));
+        if (fresh == null && state.Works.Enabled)
+            fresh = waiting.Where(p => (rested || p.Deadline - state.Week <= 1) && (Interrupting.Contains(Kind(p)) || Knocking.Contains(Kind(p)) && p.Options.Any(o => o.Blocker == null)))
+                .OrderBy(p => p.Deadline).FirstOrDefault();
         if (fresh == null) return;
         lastCard = state.Week;
         promptsSeen.Add(fresh.Key);
+        termsSeen[fresh.Key] = fresh.Deadline;
         ShowPrompt(fresh);
     }
+
+    private readonly Dictionary<string, int> termsSeen = [];
+    private readonly HashSet<string> remindedOf = [];
+    private string introduced = "";
 
     private void ClosePrompt()
     {
@@ -87,12 +107,28 @@ public partial class Main
         card.Add(Ui.Text(title, "AB", 28, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(40, 36, 640, 38);
         card.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(360, 82), 140, 8, .7f, 10) }).At(0, 0, 720, 100);
         var weeks = Math.Max(0, p.Deadline - state.Week);
-        if (!p.Key.StartsWith("venture:")) card.Add(Ui.Text(weeks > 0 ? $"{weeks} weeks to decide" : "Decide this week", "AI", 14, weeks <= 2 ? Ui.Red : Ui.Dim, .85f,
+        var silence = FirstWords.Silence(p);
+        var term = weeks > 1 ? $"{weeks} weeks to decide" : "Decide this week";
+        if (!p.Key.StartsWith("venture:")) card.Add(Ui.Text(silence == "" ? term : $"{term}. If you do not answer, {silence}.", "AI", 14, weeks <= 2 ? Ui.Red : Ui.Dim, .85f,
             HorizontalAlignment.Center)).At(40, 92, 640, 19);
         var body = Ui.Text(text, "AR", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var tall = text.Length switch { < 80 => 30, < 170 => 54, < 260 => 78, _ => 102 };
-        card.Add(body.At(56, 126, 608, tall));
+        // The first card of its kind says what kind it is.
+        var kind = p.Key.Split(':')[0];
+        if (state.Works.Enabled && (kindsSeen.Add(kind) || introduced == p.Key) && FirstWords.Of(kind) is { } lesson)
+        {
+            introduced = p.Key;
+            var high = Ui.Font("AI").GetMultilineStringSize(lesson, HorizontalAlignment.Left, 584, 16).Y + 6;
+            card.Add(Ui.Fill(Ui.Gold.A(.55f))).At(56, 130, 2, high - 4);
+            var first = Ui.Text(lesson, "AI", 16, Ui.Gold, 1, HorizontalAlignment.Left, 0, false);
+            first.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            card.Add(first.At(70, 126, 594, high));
+            body.At(56, 134 + high, 608, tall);
+            card.Add(body);
+            tall += (int)high + 8;
+        }
+        else card.Add(body.At(56, 126, 608, tall));
         card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 138 + tall, 640, Ui.Thin);
 
         var y = 150f + tall;
@@ -121,7 +157,8 @@ public partial class Main
             };
             row.Pressed += () =>
             {
-                try { Prompts.Take(state, option); status.Text = ""; }
+                var before = Sim.Integration.Reckoning.Before(state);
+                try { Prompts.Take(state, option); status.Text = ""; Tell(words, before, felt ?? []); }
                 catch (Exception e) { status.Text = Why(e.Message); }
                 ClosePrompt();
                 Refresh();

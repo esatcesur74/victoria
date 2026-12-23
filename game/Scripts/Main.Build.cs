@@ -36,6 +36,7 @@ public partial class Main
         council.ToAffairs = group => { ShowCouncil(false); affairGroup = group; stalePages.Add("affairs"); Open("affairs"); };
         council.Abroad = good => ShowAbroad(true, "", good);
         council.Build = def => ShowBuild(true, def);
+        council.Shown = page => Shown("council/" + page);
     }
 
     private void ShowCouncil(bool visible, string kind = "", string id = "")
@@ -51,6 +52,9 @@ public partial class Main
         Cover(build, visible);
         if (visible) build.Open(def);
     }
+
+    /// The task the first year asks for now, if there is one.
+    private WorkTask? FirstTask => state.Works.Enabled && state.Week < state.Works.Began + 53 ? state.Works.CurrentTask : null;
 
     /// Where the task of the first year is done.
     private void OpenTask(WorkTask task)
@@ -279,7 +283,7 @@ public partial class Main
     {
         var works = state.Works;
         if (!works.Enabled) yield break;
-        if (works.CurrentTask is { } task && state.Week < works.Began + 53)
+        if (FirstTask is { } task)
             yield return (works.Say(task.Title), "Your first year", $"{works.TasksDone.Count} OF {CityWorks.Tasks.Length}", false, (double)works.TasksDone.Count / CityWorks.Tasks.Length,
                 () => OpenTask(task));
         else if (works.CurrentChapter(state) is { } chapter)
@@ -335,6 +339,11 @@ public partial class Main
                 1 - first.Left / CityWorks.WholeOf(first), () => ShowBuild(true, first.DefId));
         }
         else if (works.Shortages(state).FirstOrDefault() is { } worst)
-            yield return ("The crews are idle", $"{En(state.Defs.Goods[worst.Good].Name)}: only {worst.Met * 100:0}% of what the city needs", "BUILD", worst.Met < CityWorks.SevereLine, -1, () => ShowBuild(true));
+        {
+            // A shortage that no building can end today says so, instead of asking for what cannot be done.
+            var makers = state.Defs.Buildings.Values.Where(d => d.ProductionMethods.Any(m => state.Defs.Methods[m].Outputs.ContainsKey(worst.Good))).Select(d => d.Id);
+            var can = makers.Any(d => CityWorks.Funders.Any(f => works.Blocker(state, d, f) is null));
+            yield return ("The crews are idle", $"{En(state.Defs.Goods[worst.Good].Name)}: only {worst.Met * 100:0}% of what the city needs", can ? "BUILD" : "NOT YET, SEE WHY", can && worst.Met < CityWorks.SevereLine, -1, () => ShowBuild(true));
+        }
     }
 }

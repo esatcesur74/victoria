@@ -48,6 +48,7 @@ public partial class Main : Control
             if (faces != null) { await UI.People.Paint(this, faces["--portraits=".Length..]); GetTree().Quit(); }
             else if (film != null) { StartFrontEnd(); MotionTour(film["--motion-tour=".Length..]); }
             else if (OS.GetCmdlineUserArgs().Contains("--sound-tour")) { StartFrontEnd(); SoundTour(); }
+            else if (WalkTo is { } walk) { StartFrontEnd(); WalkTour(walk); }
             else if (Trial) { StartFrontEnd(); PlayTour(OS.GetCmdlineUserArgs().First(a => a.StartsWith("--play-tour="))["--play-tour=".Length..]); }
             else if (tour != null) { StartFrontEnd(); UiTour(tour["--ui-tour=".Length..]); }
             else if (!AutomatedRun) StartFrontEnd();
@@ -404,7 +405,9 @@ public partial class Main : Control
         build.State=abroad.State=council.State=state;
         lastPopulation=-1;
         promptsSeen.Clear();
+        kindsSeen.Clear();termsSeen.Clear();remindedOf.Clear();
         ClosePrompt();
+        ResetNotes();
         BuildEstatePortraits();
         Refresh();
         city.Enter();

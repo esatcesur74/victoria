@@ -30,6 +30,20 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 
 Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
 
+## İlk üç yıl: her şey sırayla
+
+Ölçüm (2026-12-23, `--walk-tour`): oyun ilk gün 12 sayfanın hepsini açıyor, üç yılda 42 kart getiriyordu (ilk yıl 13).
+
+| Konu | Dosya | Kural |
+|---|---|---|
+| Sayfalar | `src/Sim/Integration/Primer.cs`, `game/Scripts/Main.Firsts.cs` | Yeni oyun Build, Market, Treasury ve Population ile başlar. Diğer sayfalar ve Meclis sekmeleri görev isteyince, ilk işi gelince veya en geç belirli haftada açılır; açılan sayfa kapanmaz. Kayda bir şey yazılmaz. Ayarlarda "Guided start" kapatılırsa hepsi açıktır. |
+| Kart arası | `Main.Prompts.cs` | İlk yıl 6, ikinci yıl 4, sonra 3 hafta (`Primer.RestBetween`). `Pressing` türleri beklemez. Süresi biten kart da beklemez; ertelenen kart son haftasında bir kez daha gelir. Aynı anahtarla yeni süre alan kart (soruşturmadan dönen komplo) yeniden açılır. |
+| Zamanlama | `Divan`, `ForeignMarkets` | İlk yılda divan arası 20 hafta, ilk ülke kavgası 38. hafta, ilk rakip hamlesi 56. haftadan sonra. |
+| Kart metni | `UI/FirstWords.cs` | Türünün ilk kartı ne olduğunu bir kez anlatır. Her kart cevap verilmezse ne olacağını yazar. Yeni kart türü eklenince iki listeye de satır eklenir. |
+| Sonuç | `Reckoning` (`Primer.cs`), `Main.Firsts.cs` | Her cevaptan sonra sağ altta hazine, borç, itibar, ülke ve zümre değişimi görünür. Hasat öşürü geldiğinde paranın kaynağı söylenir. |
+
+`--walk-tour=<klasör> [--weeks=n] [--pictures=ad,ad]` ilk üç yılı ekrandan oynar ve hafta hafta yazar; `--headless` ile yaklaşık bir dakika sürer. Bir oyuncu henüz denemedi.
+
 ## Araştırma, malzeme, yasalar, zümreler
 
 | Konu | Dosya | Kural |

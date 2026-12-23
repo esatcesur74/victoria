@@ -32,7 +32,7 @@ public partial class Main
     private readonly Dictionary<string, (TextureRect Icon, TextItem Label, Control Badge, Label Count)> menu = [];
     private readonly List<(TextureRect Icon, Control Bar)> layerButtons = [];
     private VBoxContainer estatePage = null!, tradePage = null!, politicsPage = null!, ledgerPage = null!;
-    private Label drawerTitle = null!, emblemName = null!, emblemYear = null!, date = null!, goalText = null!, toastTitle = null!;
+    private Label drawerTitle = null!, emblemName = null!, emblemYear = null!, date = null!, goalHead = null!, goalText = null!, toastTitle = null!;
     private readonly List<(Label Value, Label Delta)> resources = [];
     private readonly List<TextItem> speeds = [];
     private Ornament pauseButton = null!, estatesRow = null!;
@@ -142,6 +142,7 @@ public partial class Main
         BuildMenu();
         BuildDrawer();
         BuildGoalAndToast();
+        BuildNote();
         family = hud.Add(new FamilyScreen { State = state, Visible = false });
         hud.MoveChild(family, 0);
         BuildWorks();
@@ -428,7 +429,15 @@ public partial class Main
 
     /// The builders' page stands first in the row, and only in a game that has it.
     private float MenuStep => state.Works.Enabled ? 70 : 90;
-    private float MenuX(int index) => state.Works.Enabled ? 396 + index * MenuStep : 443 + (index - 3) * MenuStep;
+    /// Pages that are not open yet leave no gap: the row stays together in the middle.
+    private float MenuX(int index)
+    {
+        if (!state.Works.Enabled) return 443 + (index - 3) * MenuStep;
+        var before = 0;
+        var all = 0;
+        for (var i = 0; i < Pages.Length; i++) if (Shown(Pages[i].Key)) { all++; if (i < index) before++; }
+        return 816 + (before - all / 2f) * MenuStep;
+    }
 
     private void BuildMenu()
     {
@@ -481,7 +490,7 @@ public partial class Main
         {
             var on = openPage == key;
             var x = MenuX(Array.FindIndex(Pages, p => p.Key == key));
-            icon.Visible = label.Visible = key is not ("build" or "abroad" or "council") || state.Works.Enabled;
+            icon.Visible = label.Visible = (key is not ("build" or "abroad" or "council") || state.Works.Enabled) && Shown(key);
             label.Position = new(x - 5, label.Position.Y);
             label.Size = new(MenuStep + 10, 72);
             badge.Position = new(x + MenuStep / 2 + 2, badge.Position.Y);
@@ -502,7 +511,7 @@ public partial class Main
             };
             // In the first year the page of the current task calls for the hand.
             var hint = n == 0 && state.Works.CurrentTask is { } task && state.Week < state.Works.Began + 53 && task.Page == key && task.Id is not ("finish" or "remit");
-            badge.Visible = (n > 0 || hint) && !family.Visible && !build.Visible && !abroad.Visible && !council.Visible;
+            badge.Visible = label.Visible && (n > 0 || hint) && !family.Visible && !build.Visible && !abroad.Visible && !council.Visible;
             count.Text = hint ? "!" : n.ToString();
         }
     }
@@ -587,11 +596,13 @@ public partial class Main
 
     private void BuildGoalAndToast()
     {
-        hud.Add(Ui.Text("GOAL", "FR", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(28, 884, 60, 13);
-        goalText = hud.Add(Ui.Text("", "AI", 17, Ui.Dim)).At(28, 900, 400, 23);
+        goalHead = hud.Add(Ui.Text("GOAL", "FR", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(28, 874, 200, 13);
+        goalText = hud.Add(Ui.Text("", "AI", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
+        goalText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        goalText.At(28, 890, 340, 50);
         goalText.MouseFilter = MouseFilterEnum.Stop;
         goalText.MouseDefaultCursorShape = CursorShape.PointingHand;
-        goalText.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) Open(state.ActiveGoals.Count == 0 ? "decisions" : "politics"); };
+        goalText.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { if (FirstTask is { } task) OpenTask(task); else Open(state.ActiveGoals.Count == 0 ? "decisions" : "politics"); } };
         toast = right.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1244, 870, 340, 70);
         toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { Sound.Play("slip", -4); Motion.Hide(toast); } };
         toastPortrait = toast.Add(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Material = CircleMask,
@@ -618,6 +629,7 @@ public partial class Main
             toastPortrait.Texture = Ui.Tex($"Portraits/{Lexicon.Portrait(estate ?? (state.CityId.StartsWith("izmir") ? "" : Lexicon.EstatesOf(state).FirstOrDefault() ?? ""))}.png");
             toastTitle.Text = estate != null ? Lexicon.Estate(estate, state.Defs) : state.GameOver ? "The term has ended" : "City notice";
         }
+        UpdateNote(delta);
         if (!toast.Visible) return;
         toastTime += delta;
         if (toastTime > 9 && toastTime - delta <= 9) Motion.Hide(toast);
@@ -653,7 +665,10 @@ public partial class Main
             if (state.Estates.TryGetValue(id, out var e) && leftPanel.GetNodeOrNull<Control>("Estate_" + id) is { } portrait)
                 portrait.TooltipText = $"{Lexicon.Estate(id, state.Defs)}\nSatisfaction {e.Satisfaction:0} · Power {e.Power:N0}";
         var goal = state.ActiveGoals.Where(g => !state.CompletedGoals.Contains(g)).OrderBy(g => g).FirstOrDefault();
-        goalText.Text = goal == null ? state.CompletedGoals.Count > 0 && state.CompletedGoals.Count == state.Defs.Goals.Count ? "Every goal of this term is met" : "Choose up to three goals in Decrees" : Lexicon.Goals.TryGetValue(goal, out var text) ? text.Text : state.Defs.Goals[goal].Name;
+        // In the first year the corner says how the task at hand is done; the goals of the term come after it.
+        goalHead.Text = FirstTask is null ? "GOAL" : "HOW";
+        goalText.Text = FirstTask is { } step ? state.Works.Say(step.How) : goal == null ? state.CompletedGoals.Count > 0 && state.CompletedGoals.Count == state.Defs.Goals.Count ? "Every goal of this term is met" : "Choose up to three goals in Decrees" : Lexicon.Goals.TryGetValue(goal, out var text) ? text.Text : state.Defs.Goals[goal].Name;
+        CheckNotes();
         RefreshLedger(goal);
         RefreshMenu();
         RefreshLayers();
@@ -676,8 +691,11 @@ public partial class Main
             var title = Lexicon.Events.TryGetValue(pending, out var ev) ? ev.Title : state.Defs.Events[pending].Title;
             entries.Add((title, "Awaiting your decision", "NOW", true, -1, ShowCrisis));
         }
-        if (PromptEntry() is { } decisions) entries.Add(decisions);
-        entries.AddRange(WorkEntries());
+        // The task of the first year keeps the first place, unless something cannot wait.
+        var works = WorkEntries().ToList();
+        if (PromptEntry() is { } decisions) entries.Insert(entries.Count, decisions);
+        if (FirstTask is not null && works.Count > 0) { entries.Insert(entries.Count > 0 && !entries[^1].Urgent ? entries.Count - 1 : entries.Count, works[0]); works.RemoveAt(0); }
+        entries.AddRange(works);
         if (state.TreasuryDelta < 0)
         {
             var weeks = state.Treasury / Math.Max(1, -state.TreasuryDelta);

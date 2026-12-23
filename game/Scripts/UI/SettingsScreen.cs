@@ -16,6 +16,7 @@ public static class Preferences
             new("autosave", "Autosave", Kind.Segment, ["Off", "Yearly"], "Yearly", "Writes the city ledger to disk at the start of every year."),
             new("start_paused", "Start paused", Kind.Segment, ["On", "Off"], "On", "Time stands still until you press a speed button."),
             new("notifications", "City notices", Kind.Segment, ["On", "Off"], "On", "Short notices in the lower right corner when something happens in the city."),
+            new("guide", "Guided start", Kind.Segment, ["On", "Off"], "On", "Pages join the menu one by one, when there is something to do on them. Off shows all of them from the first day."),
         ]),
         ("Graphics", [
             new("display_mode", "Display mode", Kind.Cycle, ["Windowed", "Borderless window", "Fullscreen"], "Windowed", "Borderless window covers the screen without changing its resolution."),

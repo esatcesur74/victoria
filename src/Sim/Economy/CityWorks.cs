@@ -72,7 +72,7 @@ public sealed partial class CityWorks
     [
         new("start", "Ease the first shortage", "Open Build, pick the good with the lowest supply and choose who pays.",
             "Bakers cannot bake more bread than there is flour. Everything else in the city waits on food."),
-        new("finish", "Open the new building", "Close this page and press Space. The builders work as the days pass.",
+        new("finish", "Open the new building", "Go back to the city and press Space. The builders work as the days pass.",
             "New workers settle with their families. They produce more, and they also eat."),
         new("follow", "Follow the chain", "Look at the shortage list again and start a second, different building.",
             "A larger mill grinds more wheat, so wheat runs short next. Every building moves the shortage somewhere else."),

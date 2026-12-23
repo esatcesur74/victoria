@@ -1,0 +1,66 @@
+using Sim.Politics;
+
+namespace Victoria.UI;
+
+/// What a kind of card is about, said once when the first of its kind arrives, and what happens to
+/// each kind when the governor does not answer. The second line stands on every card.
+public static class FirstWords
+{
+    private static readonly Dictionary<string, string> Lessons = new()
+    {
+        ["divan"] = "From now on a matter of the city comes to your table every few months. Each answer costs something and pleases somebody. You may always say not now.",
+        ["rumour"] = "Talk goes round when people are uneasy. While it lives, the estates that believe it like you a little less.",
+        ["declare"] = "You have a purse of your own beside the city's treasury. Inspectors from Istanbul compare the two.",
+        ["abroad-dispute"] = "Foreign countries quarrel in your streets. Whoever you side with sells to you sooner, and the other one later.",
+        ["works-claim"] = "Whoever paid for your buildings comes back for a price. What you grant here is granted for good.",
+        ["works-demand"] = "Workers whose life gets worse grow angry. Then they gather and ask for a law.",
+        ["rival-town"] = "Other cities want the same goods and the same ships. When one is in trouble or bold, you may help, harm or ignore it.",
+        ["works-year"] = "Once a year you see how the city has done, and you choose what the next year is for.",
+        ["works-path"] = "This is the largest choice of your term. It decides which trade the city is known for.",
+        ["asylum"] = "People driven out of other countries look for a new home. They bring hands and skill, and sometimes the anger of those they fled.",
+        ["community"] = "The communities of the city have rights of their own. One of them now asks for more.",
+        ["court"] = "Foreign rulers decide things that reach your harbour. You may pay to be heard, or let them decide without you.",
+        ["coffers"] = "A treasury that is seen to be full draws visitors. What you answer is remembered.",
+        ["danger"] = "A danger announces itself some weeks ahead. What you do now decides how hard it strikes.",
+        ["intel"] = "Rivals learn what your agents do, and your trade earns less while it lasts.",
+        ["society"] = "An estate that feels crushed begins to meet in secret. The longer it lasts, the stronger it grows.",
+        ["plot"] = "Those who are tired of you may complain to Istanbul together. If they are believed, your standing falls.",
+        ["bribe"] = "An estate offers money to your own purse. It is the city that pays for it, and it may come to light.",
+        ["petition"] = "A neighbourhood asks for help. A promise you do not keep is worse than none.",
+        ["centre"] = "Two districts that were not heard went over your head to Istanbul.",
+        ["fine"] = "Istanbul sends inspectors now and then. They look at the books and at what you declared.",
+        ["great-crack"] = "Great works take years, and stone does not always hold.",
+        ["autonomy"] = "An estate that has grown strong wants to rule its own affairs.",
+        ["meddle"] = "Foreign powers pay people in your city to make trouble for you.",
+        ["accession"] = "With a new ruler every old privilege has to be confirmed again.",
+        ["abroad-call"] = "A sworn friend is a friend in war too. That was the price of the treaty.",
+    };
+
+    /// Null when this kind needs no introduction.
+    public static string? Of(string kind) => Lessons.GetValueOrDefault(kind);
+
+    /// What silence means, in the words that follow "If you do not answer, ".
+    public static string Silence(Prompt p) => p.Key.Split(':')[0] switch
+    {
+        "divan" or "rumour" => "nothing is lost",
+        "works-claim" => "they take what they ask for, for good",
+        "works-year" => "the year passes without a plan",
+        "works-demand" => "they lay down their tools",
+        "abroad-dispute" when p.Key.Contains(":duty:") => "it counts as a refusal",
+        "abroad-dispute" => "you stay out of it",
+        "abroad-call" => "the treaty is broken",
+        "asylum" => "they are turned away",
+        "bribe" or "community" or "autonomy" or "coffers" => "it counts as a refusal",
+        "declare" => "it counts as declaring too little",
+        "society" => "it counts as looking away",
+        "danger" => "it finds you unprepared",
+        "great-crack" => "the masters plaster over it",
+        "fine" => "your name cannot recover until it is paid",
+        "crisis" => "you stay neutral",
+        "intel" => "the leak goes on until it dries up",
+        "centre" => "Istanbul reprimands you",
+        "accession" => "the privileges lapse",
+        "court" => "they decide without you",
+        _ => "",
+    };
+}

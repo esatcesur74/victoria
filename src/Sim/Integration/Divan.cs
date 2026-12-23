@@ -10,7 +10,7 @@ namespace Sim.Integration;
 // start. The rhythm and the weights are game-balance assumptions.
 public sealed class Divan
 {
-    public const int FirstWeek = 22, Rhythm = 12, AnswerWeeks = 5, Rest = 104, MostAnswers = 3;
+    public const int FirstWeek = 22, Rhythm = 12, EarlyRhythm = 20, AnswerWeeks = 5, Rest = 104, MostAnswers = 3;
     public string Matter { get; set; } = "";
     public int Deadline { get; set; }
     public int Next { get; set; } = FirstWeek;
@@ -66,6 +66,7 @@ public sealed class Divan
     {
         if (Matter == "") throw new InvalidOperationException("Nothing is before the council.");
         Matter = "";
-        Next = s.Week + Rhythm;
+        // A new governor is given time to see what the first answers did.
+        Next = s.Week + (s.Week < s.Works.Began + 52 ? EarlyRhythm : Rhythm);
     }
 }

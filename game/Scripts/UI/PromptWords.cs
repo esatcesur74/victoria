@@ -315,10 +315,50 @@ public static class PromptWords
                 return ("A rumour", $"{Tales.GetValueOrDefault(parts[1], "Talk is going round the city.")} It will be forgotten in {Math.Max(1, p.Deadline - s.Week)} weeks.",
                     [$"Deny it ({Rumours.DenyCost} akçe; if false, reputation +{Rumours.DenyReputation}; if true, −{Rumours.BackfireReputation})",
                      .. p.Options.Skip(1).Select(o => $"{o.Label} ({s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost:N0} akçe; then it is no longer true)")]);
+            case "asylum" when Refugees.TryGetValue(parts[1], out var fled):
+                var folk = Asylum.Get(parts[1]);
+                var home = folk.Partner == "" ? "" : Place(folk.Partner);
+                return ("They ask for shelter", $"{fled.Who}, {folk.People} people, ask to settle in the city. {fled.Why}", Labels(p, id => id switch
+                {
+                    "accept" => With("Take them in", new[] { $"+{folk.People} people", home == "" ? "" : $"{home} −{Asylum.Standing}" }.Where(x => x != "")),
+                    "extradite" => With("Hand them back", new[] { $"reputation −{Asylum.ReturnReputation}", home == "" ? "" : $"{home} +{Asylum.Standing}" }.Where(x => x != "")),
+                    _ => "Turn them away",
+                }));
+            case "asylum-return" when s.Asylum.Demand(s) is { } back && Refugees.TryGetValue(back.Group, out var wanted):
+                var claimant = Place(Asylum.Get(back.Group).Partner);
+                return ("They want them back", $"{claimant} demands the {back.Added} people you took in: {Lower(wanted.Who)}.", Labels(p, id => id == "keep"
+                    ? $"Protect them ({claimant} −{Asylum.Standing})" : $"Hand them over (−{back.Added} people, {claimant} +{Asylum.Standing}, reputation −{Asylum.HandOverReputation})"));
+            case "intel" when s.Intel.Active is { } leak:
+                string Suspect(string id) => id == CounterIntel.Local ? "a clerk of your own" : $"the envoy of {Place(id)}";
+                return ("Somebody is talking", "What your agents do is known to your rivals." + (leak.Finding != "" ? $" The inquiry points to {Suspect(leak.Finding)}." : leak.FindingAt > 0 ? " The inquiry is under way." : ""),
+                    Labels(p, id => id == "investigate" ? $"Look into it ({CounterIntel.InvestigateCost} akçe, {CounterIntel.InvestigateWeeks} weeks)"
+                        : $"Accuse {Suspect(id["accuse:".Length..])}" + (id.EndsWith(CounterIntel.Local) ? "" : $" (if you are wrong, their standing −{CounterIntel.WrongStanding})")));
+            case "society" when s.Society.Active is { } secret:
+                var founder = Who(s, secret.Founder);
+                return ("A secret society", $"{founder} meet behind closed doors. Their society has {secret.Strength * 100:0}% of the strength it needs.", Labels(p, id => id switch
+                {
+                    "crush" => $"Break it up ({SecretSociety.CrushCost} akçe, {founder} −{SecretSociety.CrushAnger}, and the pressure rises)",
+                    "reconcile" => $"Make peace with them ({SecretSociety.ReconcileCost} akçe, {founder} +{SecretSociety.ReconcileOpinion}, and the society dissolves)",
+                    _ => "Look away",
+                }));
+            case "vacuum":
+                return ("The capital is silent", "The new ruler is not yet obeyed. If you take authority for the time being, this year's share for the capital is kept in trust.",
+                    [$"Take authority for now (the men of religion +{Vacuum.CourtOpinion})"]);
+            case "vacuum-settle":
+                return ("The money kept in trust", $"The capital is back in order. {s.Vacuum.Escrow:N0} akçe lie in trust.", Labels(p, id => id == "pay"
+                    ? $"Hand it over (reputation +{Vacuum.PayReputation})" : $"Keep it (written down as a debt, reputation −{Vacuum.KeepReputation})"));
             default:
                 return null;
         }
     }
+
+    private static readonly Dictionary<string, (string Who, string Why)> Refugees = new()
+    {
+        ["morisko"] = ("Moriscos driven out of Spain", "Many of them are masters of a craft."),
+        ["converso"] = ("New Christian merchants from Portugal", "They bring trade, and they fear the Inquisition."),
+        ["bandito"] = ("Nobles banished from Venice", "They bring trade, and Venice wants to see them punished."),
+        ["huguenot"] = ("Huguenots who fled from France", "Many of them are masters of a craft."),
+    };
 
     private static string Lower(string text) => char.ToLowerInvariant(text[0]) + text[1..];
 }
