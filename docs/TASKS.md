@@ -173,7 +173,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-75 | Bitti | Şehir birlikleri | Yetkili şehirler savunma ve ticaret için aidatlı birlik kursun. Ayrılma ve borcu sına. | b3b57590c5cf | 9f614e1 ortak dalda; 1001/1001 test |
 | POL-76 | Bitti | Yabancı tüccar mahalleleri | Konsolosluk himayesinin yargı ve ticaret imtiyazlarını antlaşmaya bağla. İptali doğrula. | 830b1d112dd8 | 9f614e1 ortak dalda; 1001/1001 test |
 | POL-77 | Bitti | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | e932a1947617 | 9f614e1 ortak dalda; 1001/1001 test |
-| POL-78 | Dalda | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | 61bf63b1be0b | 61bf63b Asylum.cs; kabul/iade/ret, sonradan iade talebi, kişiler tek sayılır; AsylumTests 4/4 |
+| POL-78 | Bitti | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | 917122ee493f | 9f614e1 ortak dalda; 1001/1001 test |
 | POL-79 | Dalda | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | 6aa337550b54 | 6aa3375 Vacuum.cs; geçici yetki, merkez payı emanette, dönüşte tek ödeme; VacuumTests 4/4 |
 | POL-80 | Dalda | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | b855301cf055 | b855301 Constitution.cs; meclis/berat/temsil yönetim ve döneme göre, geri alma, onay düşmesi; ConstitutionTests 3/3; paket 961/961 |
 
