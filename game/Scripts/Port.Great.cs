@@ -41,7 +41,7 @@ internal sealed partial class Port
             case CitySite.Lisbon:
                 craft=(new(-34,-5),.1f);name=(new(-31,-12),.1f);gate=(new(46,-9),PI/2-.4f);water=(new(30,-24),.2f);mole=(new(28,11),.3f);break;
             case CitySite.Seville:
-                craft=(new(38,-9),.1f);name=(new(-58,-13),.1f);gate=(new(40,-28),PI/2-.4f);water=(new(-12,-44),.2f);mole=(new(35,8.4f),.2f);break;
+                craft=(new(38,-9),.1f);name=(new(-58,-13),.1f);gate=(new(40,-28),PI/2-.4f);water=(new(-12,-44),.2f);mole=(new(45.6f,Arenal(45.6f)-.6f),.05f);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -600,8 +600,8 @@ internal sealed partial class Port
     // Forty ships lie safe behind it in winter: a mole of dressed stone with an arm, a light at its head and a stone bank to seaward.
     private void DeepHarbour(Holding h,int stage)
     {
-        bool river=site==CitySite.Surat;
-        float first=river?5.2f:site==CitySite.Izmir?14.7f:12.5f,second=river?8.5f:8,bend=river?1.35f:.78f;const float w=2.1f;
+        bool river=site is CitySite.Surat or CitySite.Seville,narrow=site==CitySite.Seville;   // The Guadalquivir is no wider than two ships: the quay follows the bank.
+        float first=narrow?2.9f:river?5.2f:site==CitySite.Izmir?14.7f:12.5f,second=narrow?6.6f:river?8.5f:8,bend=river?1.35f:.78f;const float w=2.1f;
         var ahead=new Vector2(Sin(h.Yaw),Cos(h.Yaw));var turn=h.Yaw+bend;var on=new Vector2(Sin(turn),Cos(turn));
         var corner=h.At+ahead*first;var tip=corner+on*second;
         // Tipped stone comes first, and stays as a bank against the swell.
