@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40). One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30 and London: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), London's with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -23,11 +23,15 @@ public sealed class CityVentures
     [
         new("voyage", "venice_1600", "Levant seferi", 500, 2500, ["partnership", "credit"], 26),   // 2500: ECO-37 credit limit
         new("clearing", "amsterdam_1600", "Poliçe takası", 1000, 20000, ["bank", "direct"], 0),
+        new("stock", "london_1600", "Doğu Hindistan seferine hisse", 500, 5000, ["insured", "open"], 52),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
 
     public const double VoyageReturn = 1.3, VoyageLossChance = .125, VoyageSalvage = .25;
+    // The early East India voyages were separate stocks, wound up when the ships came home; the Royal
+    // Exchange had an office for insuring them. The premium is paid on signing.
+    public const double StockReturn = 1.4, StockLossChance = .15, StockSalvage = .1, StockCover = .8, StockPremium = .1;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -57,11 +61,13 @@ public sealed class CityVentures
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
         "voyage" => size,
+        "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
         _ => SuratContract.Settle((int)size, s.WeekOfYear, 0, false).WorkshopCost,
     };
 
+    private static long Premium(long size, string choice) => choice == "insured" ? (long)Math.Round(size * StockPremium) : 0;
     private static long Incoming(long outgoing) => (long)Math.Round(outgoing * ClearingIncoming);
     private static bool Drought(SimState s) => s.Year % 7 == 0;
     private static bool Interrupted(SimState s) => s.Year % 11 == 0;
@@ -75,6 +81,9 @@ public sealed class CityVentures
         {
             case "voyage":
                 s.Treasury -= size;
+                break;
+            case "stock":
+                s.Treasury -= size + Premium(size, choice);
                 break;
             case "clearing":
                 var q = AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank");
@@ -107,6 +116,11 @@ public sealed class CityVentures
                 var sale = (long)Math.Round(v.Size * (lost ? VoyageSalvage : VoyageReturn));
                 var r = VeniceVoyage.Settle(v.Size, sale, v.Choice == "partnership");
                 Book(s, v.Size + r.OperatorNet, v.Kind, v.Size);
+                break;
+            case "stock":
+                var wrecked = Fate.NextDouble() < StockLossChance;
+                var home = !wrecked ? StockReturn : v.Choice == "insured" ? StockCover : StockSalvage;
+                Book(s, (long)Math.Round(v.Size * home), v.Kind, v.Size + Premium(v.Size, v.Choice));
                 break;
             case "silk":
                 var cost = IsfahanSilk.Source((int)v.Size, Drought(s), Interrupted(s));

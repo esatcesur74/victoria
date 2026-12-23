@@ -26,6 +26,7 @@ public sealed class LawCourts
         ["ottoman"] = new("Kadı mahkemesi", "Divan-ı Hümayun"),
         ["venetian"] = new("Giudici del Proprio", "Quarantia Civil"),
         ["dutch"] = new("Schepenbank", "Hof van Holland"),
+        ["english"] = new("Lord Mayor mahkemesi", "King's Bench"),
         ["safavid"] = new("Şer'î mahkeme", "Divanbeyi"),
         ["mughal"] = new("Kazı mahkemesi", "Padişah divanı"),
     };
@@ -66,7 +67,7 @@ public sealed class LawCourts
     public int Opinion(int week, string estate) => Marks.Where(m => m.Estate == estate && week < m.Until).Sum(m => m.Amount);
     public bool Pending(SimState s) => Open is { } c && s.Week < c.AnswerBy;
 
-    private static string? CourtEstate(SimState s) => new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey);
+    private static string? CourtEstate(SimState s) => CityProfiles.Clergy(s);
 
     public void Step(SimState s)
     {

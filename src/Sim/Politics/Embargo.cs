@@ -20,7 +20,7 @@ public sealed class Embargo
 
     public static readonly Dictionary<string, string[]> Domestic = new()
     {
-        ["ottoman"] = ["istanbul", "alexandria", "north_africa"],
+        ["ottoman"] = ["istanbul", "alexandria", "north_africa", "nile"],
     };
 
     public sealed class Ban

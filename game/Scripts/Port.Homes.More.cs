@@ -30,10 +30,11 @@ internal sealed partial class Port
     // Sills, string courses and cornices throw a real shadow on the wall.
     private void Ledge(Shell s,int side,float u,float y,float w,float thick,float deep,Color tint,int layer=0)
     {
-        Vector3 P(float a,float h,float o)=>On(s,side,u+a*w/2,y+h,o);
+        Vector3 P(float a,float h,float o)=>On(s,side,u+a*w/2,y+h,o);int mark=mesh.Mark;
         mesh.Face(P(-1,0,deep),P(1,0,deep),P(1,thick,deep),P(-1,thick,deep),tint,layer);
         mesh.Face(P(-1,thick,deep),P(1,thick,deep),P(1,thick,0),P(-1,thick,0),tint.Lightened(.05f),layer);
         mesh.Face(P(-1,0,0),P(1,0,0),P(1,0,deep),P(-1,0,deep),tint.Darkened(.3f),layer);
+        if(deep<.06f)mesh.Flat(mark);
     }
     private void Course(Shell s,float y,float thick,float deep,Color tint,int layer=0)
     {

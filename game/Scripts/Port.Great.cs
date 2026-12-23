@@ -13,7 +13,7 @@ internal sealed partial class Port
     private const float BroadW=7.8f,BroadD=6.4f,GateLong=16.5f,WaterLong=18.6f;
     private Grounds? grounds;
     private static Grounds? izmirGrounds;
-    private bool Domed=>site!=CitySite.Venice&&site!=CitySite.Amsterdam;
+    private bool Domed=>Ways!=Culture.Venetian&&Ways!=Culture.Dutch;
 
     private void LayGreat()
     {
@@ -28,6 +28,14 @@ internal sealed partial class Port
                 craft=(new(47,6),-.28f);name=(new(-48,-4.5f),-.28f);gate=(new(-42,-14),1.05f);water=(new(20,-33),-.28f);mole=(new(-33,12.6f),-.10f);break;
             case CitySite.Isfahan:
                 craft=(new(-44,17),0);name=(new(47,4),0);gate=(new(40,-27),-.55f);water=(new(27,29),PI/2);mole=(new(0,0),0);break;
+            case CitySite.Istanbul:
+                craft=(new(33,-22),.1f);name=(new(43,-8),.1f);gate=(new(52,-22),PI/2);water=(new(40,-38),.1f);mole=(new(-4.5f,-23.2f),PI);break;
+            case CitySite.Bursa:
+                craft=(new(-27,6),.1f);name=(new(28.5f,3),.1f);gate=(new(47,13),PI/2);water=(new(-30,-15),.1f);mole=(new(0,0),0);break;
+            case CitySite.Salonica:
+                craft=(new(-28,-3),.1f);name=(new(-15,-26),.1f);gate=(new(27,-12),PI/2);water=(new(-24,-46),.1f);mole=(new(-33,15.6f),0);break;
+            case CitySite.Cairo:
+                craft=(new(0,19),.1f);name=(new(-34,10),.1f);gate=(new(-40,-20),PI/2);water=(new(-38,24),.1f);mole=(new(-4,36),.3f);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -95,7 +103,7 @@ internal sealed partial class Port
         }
         if(ways.Count==0)ways.Add(0);
         var w=Long(water,WaterLong,1.2f,true);
-        grounds=new(Broad(craft),Broad(name),g,w,site==CitySite.Isfahan?null:new(mole.At,mole.Yaw,1),afloat,[..ways]);
+        grounds=new(Broad(craft),Broad(name),g,w,site is CitySite.Isfahan or CitySite.Bursa?null:new(mole.At,mole.Yaw,1),afloat,[..ways]);
         if(site==CitySite.Izmir)izmirGrounds=grounds;
     }
 
@@ -125,20 +133,21 @@ internal sealed partial class Port
     }
 
     private readonly record struct Stuff(Color Wall,int Layer,Color Trim,Color Roof,int RoofLayer,Color Dome,int DomeLayer);
-    private Stuff Fine=>site switch
+    private Stuff Fine=>Ways switch
     {
-        CitySite.Venice=>new(new("c4b394"),Masonry,new("d3cab7"),new("a9583c"),Tile,LeadGrey,Lead),
-        CitySite.Amsterdam=>new(new("8a503d"),Brick,Marble,new("5b5552"),Slate,new("7f9f90"),Lead),
-        CitySite.Isfahan=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
-        CitySite.Surat=>new(new("b98a66"),Brick,new("d3bd9a"),new("a8674a"),Tile,new("d2c6b0"),Plaster),
+        Culture.Venetian=>new(new("c4b394"),Masonry,new("d3cab7"),new("a9583c"),Tile,LeadGrey,Lead),
+        Culture.Dutch=>new(new("8a503d"),Brick,Marble,new("5b5552"),Slate,new("7f9f90"),Lead),
+        Culture.Persian=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
+        Culture.Cairene=>new(new("cbb58c"),Masonry,new("ddceae"),new("c3ad86"),Clay,new("d6c6a2"),Masonry),
+        Culture.Gujarati=>new(new("b98a66"),Brick,new("d3bd9a"),new("a8674a"),Tile,new("d2c6b0"),Plaster),
         _=>new(new("b9aa8d"),Masonry,new("cbc1ab"),new("a9583c"),Tile,LeadGrey,Lead)
     };
     // Venice keeps its white stone for churches and libraries.
-    private Stuff Plain=>site==CitySite.Venice?Fine with{Wall=new("ab6d55"),Layer=Brick}:Fine;
+    private Stuff Plain=>Ways==Culture.Venetian?Fine with{Wall=new("ab6d55"),Layer=Brick}:Fine;
     private void Crown(float x,float y,float z,float r,bool humble=false)
     {
-        if(humble&&site==CitySite.Isfahan)mesh.Dome(new(x,y-.02f,z),r*1.08f,r*.78f,Fine.Roof.Darkened(R(0,.06f)),Clay,16,5);
-        else if(site==CitySite.Isfahan)PersianDome(new(x,y,z),r,r*.34f,Fine.Dome,Fine.Wall);else if(Domed)Cupola(x,y,z,r,Fine.Dome,Fine.DomeLayer);
+        if(humble&&Ways==Culture.Persian)mesh.Dome(new(x,y-.02f,z),r*1.08f,r*.78f,Fine.Roof.Darkened(R(0,.06f)),Clay,16,5);
+        else if(Ways==Culture.Persian)PersianDome(new(x,y,z),r,r*.34f,Fine.Dome,Fine.Wall);else if(Domed)Cupola(x,y,z,r,Fine.Dome,Fine.DomeLayer);
         else
         {
             // Christian cities end their domes in a lantern, not in a crescent.
@@ -270,7 +279,7 @@ internal sealed partial class Port
                 {
                     float a=PI*k/8,b=PI*(k+1)/8;
                     Vector3 P(float l,float t)=>turned?new(half*Cos(t),tall+.62f+half*.72f*Sin(t),s.Z-l):new(l,tall+.62f+half*.72f*Sin(t),s.Z+half*Cos(t));
-                    mesh.Face(P(-len,a),P(len,a),P(len,b),P(-len,b),(site==CitySite.Isfahan?f.Roof:f.Dome).Darkened(k%2*.03f),site==CitySite.Isfahan?Clay:f.DomeLayer);
+                    mesh.Face(P(-len,a),P(len,a),P(len,b),P(-len,b),(Ways==Culture.Persian?f.Roof:f.Dome).Darkened(k%2*.03f),Ways==Culture.Persian?Clay:f.DomeLayer);
                     foreach(int q in new[]{-1,1}){var m=P(q*len,0)with{Y=tall+.62f};var c=turned?new Vector3(0,tall+.62f,m.Z):new(m.X,tall+.62f,s.Z);if(q>0)mesh.Face(P(len,a),c,c,P(len,b),f.Wall,f.Layer);else mesh.Face(c,P(-len,a),P(-len,b),P(-len,b),f.Wall,f.Layer);}
                 }
             }
@@ -281,7 +290,7 @@ internal sealed partial class Port
         {
             var gate=new Shell(0,s.Z+q*(d/2+.10f),1.65f,.55f);
             mesh.Box(0,-.1f,gate.Z,gate.W,2.55f,gate.D,f.Wall.Lightened(.06f),f.Layer);mesh.Box(0,2.42f,gate.Z,gate.W+.14f,.10f,gate.D+.12f,f.Trim,Masonry);
-            Arch(gate,q>0?0:1,0,0,.98f,1.62f,Dark,.03f,f.Trim);Panel(gate,q>0?0:1,0,1.86f,1.10f,.34f,.03f,site==CitySite.Amsterdam?new("ddd3bf"):new Color("2f6a70"),site==CitySite.Amsterdam?0:Faience);
+            Arch(gate,q>0?0:1,0,0,.98f,1.62f,Dark,.03f,f.Trim);Panel(gate,q>0?0:1,0,1.86f,1.10f,.34f,.03f,Ways==Culture.Dutch?new("ddd3bf"):new Color("2f6a70"),Ways==Culture.Dutch?0:Faience);
             foreach(int p in new[]{-1,1})if(Domed)Crown(p*.58f,2.50f,gate.Z,.21f);else mesh.Lathe(new(p*.62f,2.5f,gate.Z),f.Trim,Masonry,10,new(.12f,0),new(.06f,.18f),new(.13f,.34f),new(.01f,.50f));
         }
         if(Domed){mesh.Lathe(new(0,tall+.5f,s.Z),f.Wall.Lightened(.05f),f.Layer,8,new(1.02f,0),new(1.02f,.95f),new(1.08f,1.0f));for(int k=0;k<8;k++){float a=Tau*(k+.5f)/8;mesh.Box(.93f*Cos(a),tall+.85f,s.Z+.93f*Sin(a),.20f,.34f,.20f,Dark);}Crown(0,tall+1.48f,s.Z,.92f);}
@@ -299,7 +308,7 @@ internal sealed partial class Port
     // Three hundred people under one roof, one bell, one owner.
     private void GreatMills(Holding h,float rise,bool done)
     {
-        Terrace(h,BroadW-.3f,BroadD-.3f);var f=Plain;bool flat=site==CitySite.Isfahan;
+        Terrace(h,BroadW-.3f,BroadD-.3f);var f=Plain;bool flat=Ways==Culture.Persian;
         const float tall=3.0f;var hall=new Shell(.35f,-1.35f,6.2f,2.25f);var wing=new Shell(-2.35f,1.05f,1.9f,2.6f);const float low=1.65f;
         if(!done)
         {
@@ -408,7 +417,7 @@ internal sealed partial class Port
         if(Domed)foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})Crown(a*1.98f,tall+.12f,hall.Z+b*1.05f,.48f);
         mesh.Frame=keep;
         // Slender towers mark it from the sea.
-        if(site==CitySite.Isfahan)foreach(int q in new[]{-1,1})TileMinaret(new(q*3.05f,foot,-2.1f),5.2f,f.Dome);
+        if(Ways==Culture.Persian)foreach(int q in new[]{-1,1})TileMinaret(new(q*3.05f,foot,-2.1f),5.2f,f.Dome);
         else if(Domed)foreach(int q in new[]{-1,1})Minaret(new(q*3.05f,.1f,-2.1f),5.0f,f.Trim,.22f);
         else foreach(int q in new[]{-1,1})
         {
@@ -441,7 +450,7 @@ internal sealed partial class Port
     private void Aqueduct(Holding h,int stage)
     {
         const int spans=11;const float bay=WaterLong/spans,pier=.46f,deep=.40f,r=(bay-pier)/2;
-        var f=Fine;var stone=site switch{CitySite.Amsterdam=>f.Wall,CitySite.Venice=>new Color("cdbfa2"),_=>f.Wall.Darkened(.04f)};
+        var f=Fine;var stone=Ways switch{Culture.Dutch=>f.Wall,Culture.Venetian=>new Color("cdbfa2"),_=>f.Wall.Darkened(.04f)};
         float high=float.MinValue;for(float t=-WaterLong/2;t<=WaterLong/2;t+=.6f)high=Max(high,Along(h,t));
         float mid=Max(high+1.25f,2.2f),top=mid+1.42f;
         mesh.At(new(h.At.X,0,h.At.Y),h.Yaw);
@@ -501,7 +510,7 @@ internal sealed partial class Port
     // Curtain walls, round towers with guns, and a gatehouse on every road they cross.
     private void GreatWalls(Holding h,float rise,bool done)
     {
-        var f=Fine;var stone=site switch{CitySite.Amsterdam=>f.Wall,CitySite.Isfahan or CitySite.Surat=>f.Wall.Darkened(.05f),_=>new Color("bcae90")};int layer=site is CitySite.Amsterdam or CitySite.Isfahan or CitySite.Surat?f.Layer:Rubble;
+        var f=Fine;var stone=Ways switch{Culture.Dutch=>f.Wall,Culture.Persian or Culture.Gujarati=>f.Wall.Darkened(.05f),_=>new Color("bcae90")};int layer=Ways is Culture.Dutch or Culture.Persian or Culture.Gujarati?f.Layer:Rubble;
         const float half=GateLong/2,wide=.86f,tall=2.0f;const int steps=14;
         mesh.At(new(h.At.X,0,h.At.Y),h.Yaw);
         float Low(float t)=>Max(Min(Along(h,t,.6f),Along(h,t,-.6f)),-1.4f);
@@ -540,7 +549,7 @@ internal sealed partial class Port
             mesh.Box(t,low,0,2.3f,up-low,1.7f,stone.Lightened(.05f),Masonry);mesh.Box(t,up,0,2.46f,.10f,1.86f,f.Trim,Masonry);
             foreach(int side in new[]{0,1})
             {
-                Arch(s,side,0,g,1.06f,1.62f,Dark,.04f,f.Trim);Panel(s,side,0,g+1.92f,1.0f,.36f,.03f,site==CitySite.Amsterdam?new("ddd3bf"):new Color("2f6a70"),site==CitySite.Amsterdam?0:Faience);
+                Arch(s,side,0,g,1.06f,1.62f,Dark,.04f,f.Trim);Panel(s,side,0,g+1.92f,1.0f,.36f,.03f,Ways==Culture.Dutch?new("ddd3bf"):new Color("2f6a70"),Ways==Culture.Dutch?0:Faience);
                 foreach(int q in new[]{-1,1})Panel(s,side,q*.82f,g+1.3f,.09f,.38f,.02f,Dark);
             }
             foreach(int q in new[]{-1,1})for(int k=0;k<6;k++)mesh.Box(t+(k-2.5f)*.40f,up+.08f,q*.80f,.25f,.32f,.15f,stone.Lightened(.05f),layer);
@@ -625,7 +634,7 @@ internal sealed partial class Port
         // The light.
         mesh.At(new(tip.X,0,tip.Y),turn);
         mesh.Lathe(Vector3.Zero,QuayStone,Masonry,24,new(1.95f,-2),new(1.80f,.92f),new(1.90f,.96f),new(1.90f,1.08f),new(.02f,1.09f));
-        float up=stage==3?2.2f:4.4f;var f=Fine;var wall=site==CitySite.Amsterdam?f.Wall:new Color("cdc2ab");int layer=site==CitySite.Amsterdam?Brick:Masonry;
+        float up=stage==3?2.2f:4.4f;var f=Fine;var wall=Ways==Culture.Dutch?f.Wall:new Color("cdc2ab");int layer=Ways==Culture.Dutch?Brick:Masonry;
         mesh.Lathe(Vector3.Up*1.08f,wall,layer,8,new(1.02f,0),new(1.02f,.55f),new(.92f,.62f),new(.68f,up));
         if(stage==3){Scaffolding(new(0,0,2.0f,2.0f),3.1f);return;}
         mesh.Lathe(Vector3.Up*(1.08f+up),f.Trim,Masonry,8,new(.68f,-.08f),new(.98f,.10f),new(.98f,.24f),new(.60f,.25f));

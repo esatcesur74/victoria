@@ -1,0 +1,83 @@
+[
+  {
+    "id": "aldermenler",
+    "name": "Lord Mayor ve aldermenler",
+    "institutional_power": 2000,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "tuccarlar",
+    "name": "Ticaret kumpanyaları",
+    "institutional_power": 1500,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "loncalar",
+    "name": "Livery kumpanyaları",
+    "institutional_power": 1000,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "ruhban",
+    "name": "Piskopos ve ruhban",
+    "institutional_power": 700,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "ciraklar",
+    "name": "Çıraklar ve mahalle milisi",
+    "institutional_power": 700,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.2
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

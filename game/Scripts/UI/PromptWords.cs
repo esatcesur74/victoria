@@ -146,6 +146,7 @@ public static class PromptWords
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
         ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
     };
+    private static string People(string id, string name) => id == "rum" && Lexicon.Coptic ? "The Coptic community" : Peoples.GetValueOrDefault(id, name);
     private static readonly Dictionary<string, string> Peoples = new()
     {
         ["rum"] = "The Greek community", ["ermeni"] = "The Armenian community", ["yahudi"] = "The Jewish community", ["frenk"] = "The Frankish merchants",
@@ -198,7 +199,7 @@ public static class PromptWords
     public static string? Outsider(SimState s, string name)
     {
         if (Meddling.For(s.CityId).FirstOrDefault(p => p.Name == name) is { } power) return Lower(Powers.GetValueOrDefault(power.Id, name));
-        return Communities.Of(s).FirstOrDefault(c => c.Name == name) is { } people ? Lower(Peoples.GetValueOrDefault(people.Id, name)) : null;
+        return Communities.Of(s).FirstOrDefault(c => c.Name == name) is { } people ? Lower(People(people.Id, name)) : null;
     }
 
     /// Null when this prompt has no English entry.
@@ -261,7 +262,7 @@ public static class PromptWords
                     }));
             case "community" when s.Communities.Pending is { } ask:
                 var people = s.Communities.Get(s, ask.Community);
-                var asking = Peoples.GetValueOrDefault(ask.Community, people.Name);
+                var asking = People(ask.Community, people.Name);
                 var many = asking.EndsWith('s');
                 return ("A community petition", asking + (many ? " ask " : " asks ") + (ask.Kind == Communities.Representation
                     ? $"for a representative of {(many ? "their" : "its")} own." : $"to open shops and stores outside {(many ? "their" : "its")} quarter."), Labels(p, id =>
@@ -280,7 +281,7 @@ public static class PromptWords
                         {
                             "charter" => "the harbour charter",
                             "treaty" => Treaties.GetValueOrDefault(id[^1], $"the treaty with {Place(id[0])}"),
-                            _ => $"the rights of {Lower(Peoples.GetValueOrDefault(id[0], id[0]))}",
+                            _ => $"the rights of {Lower(People(id[0], id[0]))}",
                         };
                         return $"Renew {what} ({grant.Fee:N0} akçe)";
                     })]);

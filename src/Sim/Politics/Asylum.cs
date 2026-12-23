@@ -63,7 +63,7 @@ public sealed class Asylum
     {
         "usta" => WarFinance.RolesOf(s).Guild,
         "tuccar" => Communities.RolesOf(s).Merchant,
-        _ => new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey),
+        _ => CityProfiles.Clergy(s),
     } is { } e && s.Estates.ContainsKey(e) ? e : null;
 
     private static Pop? Cohort(SimState s, string kind) =>

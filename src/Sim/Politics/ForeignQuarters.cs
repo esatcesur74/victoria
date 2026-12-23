@@ -40,7 +40,7 @@ public sealed class ForeignQuarters
     {
         "venice" => "Venedik", "amsterdam" => "Hollanda", "london" => "İngiliz", "marseille" => "Fransız", _ => partner
     };
-    private static string? Faith(SimState s) => new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey);
+    private static string? Faith(SimState s) => CityProfiles.Clergy(s);
     private static string? Foreign(SimState s) => new[] { "frenk_konsolosluklari", "fabrikalar", "avrupali" }.FirstOrDefault(s.Estates.ContainsKey);
 
     public int Opinion(int week, SimState s, string estate)

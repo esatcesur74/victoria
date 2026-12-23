@@ -131,7 +131,7 @@ public partial class CityView : Control
 
     public void Sync()
     {
-        if(SiteOf(State.CityId)!=home)return;   // The scene still belongs to the last game; Enter calls again.
+        if(Recipe.SiteOf(State.CityId)!=home)return;   // The scene still belongs to the last game; Enter calls again.
         var key=(home==CitySite.Izmir?Port.EdgeKnown?"":"-":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"))+string.Concat(Greats().Select(g=>$"!{g.Id}{g.Stage}"));
         if(key!=signature)
         {

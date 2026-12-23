@@ -12,12 +12,13 @@ public partial class CityView
     {
         public float Snow,Line,Dry,Bare,Autumn,Ice,Falling,Rain,Crop,Light;
         public Vector3 Turf,CropTone,Sun,Haze;
+        public float Flood;   // the Nile stands high and red with silt
         public static Season Blend(Season a,Season b,float t)=>new()
         {
             Snow=Mathf.Lerp(a.Snow,b.Snow,t),Line=Mathf.Lerp(a.Line,b.Line,t),Dry=Mathf.Lerp(a.Dry,b.Dry,t),Bare=Mathf.Lerp(a.Bare,b.Bare,t),
             Autumn=Mathf.Lerp(a.Autumn,b.Autumn,t),Ice=Mathf.Lerp(a.Ice,b.Ice,t),Falling=Mathf.Lerp(a.Falling,b.Falling,t),Rain=Mathf.Lerp(a.Rain,b.Rain,t),
             Crop=Mathf.Lerp(a.Crop,b.Crop,t),Light=Mathf.Lerp(a.Light,b.Light,t),Turf=a.Turf.Lerp(b.Turf,t),CropTone=a.CropTone.Lerp(b.CropTone,t),
-            Sun=a.Sun.Lerp(b.Sun,t),Haze=a.Haze.Lerp(b.Haze,t)
+            Flood=Mathf.Lerp(a.Flood,b.Flood,t),Sun=a.Sun.Lerp(b.Sun,t),Haze=a.Haze.Lerp(b.Haze,t)
         };
     }
     private Season weather;
@@ -56,6 +57,33 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.90f,.80f),winter).Lerp(new(1.02f,1.10f,.88f),spring*.7f);s.Dry=.10f*winter+.10f*summer-.05f*spring;
                 s.Crop=.8f*During(w,29,34,9,14);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter);s.Light=1-.08f*winter;
                 s.Falling=s.Snow>.3f&&chance<.35f?.7f:0;s.Rain=s.Falling==0&&autumn>.6f&&chance>.7f?.6f:0;break;
+            case CitySite.Istanbul:
+                // Cold winds from the Black Sea bring snow in some weeks of January and February.
+                s.Snow=chance<.55f?.62f*During(w,50.5f,1.5f,6,9):0;s.Line=Mathf.Lerp(200,30,During(w,47,51,9,14));
+                s.Bare=.95f*During(w,45,49,11,15);s.Autumn=During(w,40,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(.92f,.98f,.82f),winter).Lerp(new(.92f,1.12f,.80f),spring);s.Dry=-.10f*winter-.22f*spring+.16f*summer+.04f*autumn;
+                s.Crop=.75f*Max(During(w,25,29,42,46),0);s.CropTone=new(.62f,.52f,.31f);s.Light=1-.07f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
+                s.Falling=s.Snow>.3f&&chance<.30f?.7f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.72f?.6f:0;break;
+            case CitySite.Salonica:
+                // Dry summers; the north wind down the Vardar brings snow in a few weeks of winter.
+                s.Snow=chance<.40f?.58f*During(w,50.5f,1.5f,5,8):0;s.Line=Mathf.Lerp(200,26,During(w,47,51,9,14));
+                s.Bare=.95f*During(w,45,49,10,14);s.Autumn=During(w,40,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(.92f,.98f,.82f),winter).Lerp(new(.92f,1.12f,.80f),spring);s.Dry=-.10f*winter-.24f*spring+.20f*summer+.06f*autumn;
+                s.Crop=.75f*Max(During(w,24,28,42,46),0);s.CropTone=new(.63f,.53f,.31f);s.Light=1-.06f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
+                s.Falling=s.Snow>.3f&&chance<.22f?.7f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.76f?.6f:0;break;
+            case CitySite.Bursa:
+                // Uludag carries snow into June and has it again in October; the town gets it for some weeks of winter.
+                s.Snow=chance<.75f?.72f*During(w,49.5f,1,6,9.5f):0;s.Line=Mathf.Lerp(112,15,During(w,40,50,11,27));
+                s.Bare=.95f*During(w,45,49,11,15);s.Autumn=During(w,40,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(.92f,.96f,.82f),winter).Lerp(new(.90f,1.13f,.80f),spring);s.Dry=-.10f*winter-.22f*spring+.08f*summer+.04f*autumn;
+                s.Crop=.7f*Max(During(w,26,30,42,46),0);s.CropTone=new(.62f,.53f,.31f);s.Light=1-.06f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
+                s.Falling=s.Snow>.3f&&chance<.36f?.8f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.74f?.6f:0;break;
+            case CitySite.Cairo:
+                // No winter to speak of. The river rises in July, runs red in August and September and falls in November;
+                // the fields are green from December to April and lie bare in the heat before the flood.
+                float green=During(w,46,51,14,18),flood=During(w,28,33,40,46),dust=During(w,11,14,20,23);
+                s.Turf=Vector3.One.Lerp(new(.96f,.93f,.74f),green);s.Dry=.24f*During(w,17,21,27,31)-.18f*green;s.Crop=.85f*During(w,15,19,41,47);s.CropTone=new(.62f,.52f,.32f);s.Flood=flood;
+                s.Haze=new Vector3(.80f,.79f,.76f).Lerp(new(.86f,.77f,.62f),dust*.8f);s.Sun=new Vector3(1,.905f,.77f).Lerp(new(1,.93f,.84f),winter*.6f);s.Light=.94f;break;
             case CitySite.Isfahan:
                 s.Snow=.74f*During(w,49.5f,.5f,6,9.5f);s.Line=Mathf.Lerp(200,16,During(w,44,49,10,17));
                 s.Bare=During(w,45,49,11,14);s.Autumn=During(w,40,45,48,51);
@@ -95,6 +123,11 @@ public partial class CityView
             m.SetShaderParameter("snow",w.Snow);m.SetShaderParameter("snow_line",w.Line);m.SetShaderParameter("dry_season",w.Dry);
             m.SetShaderParameter("turf_tone",w.Turf);m.SetShaderParameter("crop_tone",new Color(w.CropTone.X,w.CropTone.Y,w.CropTone.Z));m.SetShaderParameter("crop_turn",w.Crop);
             m.SetShaderParameter("bare",w.Bare);m.SetShaderParameter("autumn",w.Autumn);m.SetShaderParameter("ice",w.Ice);m.SetShaderParameter("rain",w.Rain);
+        }
+        if(viewed==CitySite.Cairo)
+        {
+            var calm=Recipe.Of(viewed).Waters;
+            regionalMaterials[1].SetShaderParameter("deep",new Color(calm.Deep).Lerp(new("5a3f28"),w.Flood));regionalMaterials[1].SetShaderParameter("shelf",new Color(calm.Shelf).Lerp(new("8a6440"),w.Flood));
         }
         var air=viewed==CitySite.Izmir?atmosphere:regionalAtmosphere;
         air.SetShaderParameter("snowfall",w.Falling);air.SetShaderParameter("rain",w.Rain);

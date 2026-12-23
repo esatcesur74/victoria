@@ -1,6 +1,6 @@
 # Şehir önizlemeleri
 
-İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan ve F6 Surat sahnesini açar. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
+İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan, F6 Surat, F7 İstanbul ve F8 Bursa sahnesini açar. Selanik ve sonraki şehirlere ok tuşlarıyla geçilir. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
 
 Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampanya seçimi, yerel yönetim ve ayrı ekonomi verisi INT-20 ile INT-21 kapsamında açıktır.
 
@@ -26,8 +26,30 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - Port.Fleet.cs yük mavnası, gondol, üçgen yelkenli ve çift direkli tekneyi üretir. Büyük ticaret gemileri taranmış modellerdir.
 - [Doku, model ve gökyüzü kaynakları](../game/Art/City/SOURCES.md). Yapıların ölçüsü, konumu ve sayısı yorumdur, ölçülü bir rekonstrüksiyon değildir.
 - Işık yarı pozlamada hesaplanır, atmosphere.gdshader AgX eğrisiyle geri açar. Yeni malzemelerde renkler gerçek yüzey rengi olarak verilmelidir.
-- Godot .NET ile `--path game -- --regional-preview` dört şehri sırayla yükler ve İzmir'e dönüşü kontrol eder. Grafik modunda önceden oluşturulmuş `.tools` klasörüne her şehir için PNG yazar. `--city-preview` ve `--smoke-test` İzmir seçimini ve simülasyonu doğrular.
+- Godot .NET ile `--path game -- --regional-preview` İzmir dışındaki bütün şehirleri sırayla yükler ve İzmir'e dönüşü kontrol eder. Grafik modunda önceden oluşturulmuş `.tools` klasörüne her şehir için PNG yazar. `--city-preview` ve `--smoke-test` İzmir seçimini ve simülasyonu doğrular.
 - Ağaçlar iki aşamalıdır. Uzaktakiler `trees.webp` resimleridir. Kameraya 50 birimden yakın olanların yerine `NearTrees.cs` en çok 260 model koyar (`trees_near.glb`), geçişi `foliage.gdshader` yumuşatır. Yapraksız kış ağaçları her uzaklıkta resimdir, gölgeyi hep resim düşürür. Yakınlaşma sınırı `CityView.Closest` (10) değeridir.
+
+## Yeni şehir ekleme
+
+Şehir dört parçadan oluşur: ölçülmüş arazi, bölgesel yapı biçimi, sokak planı ve iki ile dört arası elle kurulmuş simge yapı.
+
+1. `tools/terrain/bake_survey.py` içindeki `CITIES` tablosuna merkez, bakış yönü ve ölçek yaz, çalıştır. `country_<şehir>.png` ve `shore_<şehir>.png` çıkar; `.import` dosyalarında `importer="image"` olmalıdır.
+2. `CitySite` listesine ad, `Recipe.cs` tablosuna satır ekle (`Surveyed=true`). Toprak, su, kültür, kamera ve kumsal yüksekliği orada durur. Kültür; ev tipini, sokak insanlarını, pazarı ve eserleri seçer.
+3. Kendi dosyasında planı kur (`Port.Istanbul.cs` örnektir). Sıra önemlidir: anıtlar için `Shelf` ve `Claim`, sokaklar, surlar, anıt gövdeleri, mahalleler, bahçeler, kırlar.
+4. `Port.Regions.cs` (`town`), `Port.Country.cs`, `Port.Great.cs` (`LayGreat`), `Port.Cities.cs` (`Moorings`) ve `CityView.Seasons.cs` içine birer dal ekle.
+
+- Osmanlı parçaları `Port.Ottoman.cs` içindedir: `Imperial` (sıfır, bir, iki veya dört yarım kubbeli selatin camisi), `Medrese`, `Turbe`, `Minare`, `Curtain` (sur), `Arches` (su kemeri), `Revetment` (terasın istinat duvarı), `Overgrow` (dik yamaçları yeşillendirir). Bursa ve Selanik için de bunlar kullanılır.
+- Ahşap cumbalı evler `Port.Homes.Timber.cs` içinde, `Style.Bosphorus` biçimidir.
+- İstanbul 1600 yılına göredir: Sultanahmet Camii, Yeni Cami, Revan ve Bağdat köşkleri yoktur. Anıtların yeri gerçek koordinatlardan gelir, boyları araziye göre büyüktür. Marmara'dan Eyüp'e bir birim 56 metredir, yükselti yaklaşık dört kat abartılıdır.
+- Bursa 1600 yılına göredir. Doğudan batıya (soldan sağa) Yıldırım, Emir Sultan, Yeşil, çarşı ve Ulu Cami, hisar, Muradiye gerçek sırasıyla durur; bir birim 40 metre, yükselti yaklaşık iki kat abartılıdır. Şehrin önündeki nehir (Nilüfer) manzara için gerçek yerinden çok daha yakına alındı, Çekirge kaplıcası da şehre yaklaştırıldı. Bunlar oyun varsayımıdır.
+- Deniz seviyesinin üstündeki şehirler: `bake_survey.py` içinde `base` en alçak zeminin yüksekliği, `rivers` ise ölçümde görünmeyen dar sulardır. Yamaçtan inen dere `beds` listesiyle yatağını açar, suyu `Stamp(mask,…,1)` ile boyanır. Nehirde `Waters.Surge` düşük tutulur, yoksa deniz köpüğü çıkar.
+- Erken Osmanlı parçaları `Port.Bursa.Works.cs` içindedir: `UluCami` (çok kubbeli), `Lodge` (ters T planlı zaviyeli cami), `GreenTomb`, `PrincesGarden` (türbe bahçesi), `ShopBridge` (dükkânlı köprü), `HotBaths`, `SilkLines`, `Mulberries`.
+- Selanik 1600 yılına göredir: Rotunda 1591'de camiye çevrilmiştir, Beyaz Kule badanasız taş rengindedir ve çevresinde alçak dış surları durur. Anıtlar gerçek koordinatlarındadır, bir birim 32 metre, yükselti yaklaşık iki buçuk kat abartılıdır; bugünkü liman dolgusu çıkarıldı. Bizans parçaları `Port.Salonica.Works.cs` içindedir: `Byzantine` (haç planlı kilise), `Nave` (bazilika), `Rotunda`, `GaleriusArch`, `LionTower`, `Cloister`. Surların dışında kalan büyük Yahudi mezarlığı ayrıca modellenmedi.
+- Kahire 1600 yılına göredir. Soldan sağa Hüseyniye, surlu şehir, Kale ve Eski Kahire gerçek sırasıyla durur; önde Bulak ve Nil, arkada Mukattam ve çöldeki türbeler vardır. Bir birim 56 metre, yükselti yaklaşık dört buçuk kat abartılıdır. Nil'in kolu, halic kanalı ve göletler elle çizildi, piramitler gerçek boylarının yaklaşık dört katıdır. Sultan Hasan'ın kubbesi ve ikinci minaresi 1659 ile 1661'deki yıkımdan önceki durumuna göre tahmindir. Bunlar oyun varsayımıdır.
+- Memluk parçaları `Port.Cairo.Works.cs` içindedir: `MamlukMinaret`, `StoneDome` (oyma taş kubbe), `Foundation` (türbeli külliye), `Riwaq` (sütunlu avlu), `Wakala` (han), `Mausoleum`, `NorthGate`, `Zuweila`, `Sakia` (su dolabı), `Nilometer`. Evler `Port.Homes.Nile.cs` içinde `Style.Cairene` biçimidir.
+- Kuru iklim: `Arid(x,z)` çölün payını verir; bitki, süs eşyası ve kum rengi (`barrens` dokusu) buna bakar. `port.gdshader` içindeki `rainless` duvarlardan yağmur izini, yosunu ve sarmaşığı kaldırır. Nil ağustos ve eylülde kızıl akar (`Season.Flood`).
+- Yakın bakışta kamera zemini izler (`PlaceCamera`), böylece yamaçtaki mahalleler ekranın ortasında kalır.
+- Duvara yapışık parçalar (`Panel`, `Arch`, `Ledge`) gölge haritasına çizilmez (`CityMesh.Flat`).
 
 ## Liman, su ve sık doku
 

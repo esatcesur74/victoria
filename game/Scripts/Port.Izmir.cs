@@ -15,6 +15,7 @@ internal sealed partial class Port
         int layer=w<.75f&&fill.Luminance<.2f&&fill.R-fill.B<.10f?Plaster:0;   // worn plaster would show on a wide gate
         float spring=h-w/2;
         Panel(s,side,u,y,w,spring,proud,fill,layer);
+        int mark=mesh.Mark;
         for(int i=0;i<6;i++)
         {
             float a=PI*i/6,b=PI*(i+1)/6,x0=w/2*Cos(a),x1=w/2*Cos(b),h0=w/2*Sin(a),h1=w/2*Sin(b);
@@ -26,6 +27,7 @@ internal sealed partial class Port
             }
             mesh.Face(P(x1,0),P(x0,0),P(x0,h0),P(x1,h1),fill,layer);
         }
+        if(proud<.06f)mesh.Flat(mark);
     }
     // Gilt spike: a stack of turned bulbs, with a crescent on Ottoman and Persian domes.
     private void Finial(Vector3 p,float h,bool crescent)
@@ -380,7 +382,7 @@ internal sealed partial class Port
             if(!Fits(x,z,0,.3f,.3f))continue;
             if(i%4==0){Claim(x,z,0,.7f,.7f);Plant(Cypress,x,z,R(1.9f,3.1f));continue;}
             Claim(x,z,0,.25f,.25f);
-            mesh.At(Ground(x,z),R(-.3f,.3f));
+            mesh.At(Surface(x,z),R(-.3f,.3f));
             mesh.Box(0,-.1f,0,.07f,R(.28f,.42f),.03f,Marble);mesh.Box(0,-.05f,.2f,.13f,.10f,.36f,Marble.Darkened(.08f));
         }
     }

@@ -15,6 +15,9 @@ internal sealed class CityMesh
     private readonly List<int> indices = [];
     // Index ranges of rails, glazing bars and mouldings that are thinner than a texel of the shadow map.
     private readonly List<(int From,int To)> fine = [];
+    public int Mark=>indices.Count;
+    /// What was added since the mark lies flat on a wall and casts no shadow worth drawing.
+    public void Flat(int mark){if(mark<indices.Count)Thin(mark);}
     private void Thin(int from)
     {
         if(fine.Count>0&&fine[^1].To==from)fine[^1]=(fine[^1].From,indices.Count);

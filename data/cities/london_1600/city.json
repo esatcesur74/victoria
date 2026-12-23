@@ -1,0 +1,491 @@
+{
+  "id": "london_1600",
+  "name": "Londra",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 320000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 1520,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 902,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "frenk",
+      "size": 475,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "frenk",
+      "size": 361,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "frenk",
+      "size": 342,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 34,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 23,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Şehir sandığı (Chamber)",
+      "type": "state",
+      "millet": "frenk",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Londra tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Levant Kumpanyası",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Hastaneler ve kiliseler",
+      "type": "vakif",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Merchant Adventurers",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Gümrük kiracısı",
+      "type": "tax_farmer",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Valon ve Fransız tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "shepherd_1",
+      "def_id": "shepherd",
+      "level": 10,
+      "slot_id": "expansion_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "amsterdam",
+      "name": "Middelburg ve Amsterdam",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 80,
+      "freight": 0.08,
+      "corsair_risk": 0.03,
+      "prices": {
+        "broadcloth": 48,
+        "leather": 19,
+        "tools": 24,
+        "wheat": 7,
+        "timber": 8,
+        "hemp": 6.5,
+        "dye": 15,
+        "paper": 11,
+        "iron": 13,
+        "spices": 27,
+        "olive_oil": 14
+      },
+      "export_goods": [
+        "broadcloth",
+        "leather",
+        "tools"
+      ],
+      "import_goods": [
+        "wheat",
+        "timber",
+        "hemp",
+        "dye",
+        "paper",
+        "iron",
+        "olive_oil"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "marseille",
+      "name": "Bordeaux ve La Rochelle",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 50,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "broadcloth": 47,
+        "leather": 19,
+        "fish": 14,
+        "wine": 10,
+        "salt": 2.8,
+        "paper": 11.5,
+        "olive_oil": 13.5
+      },
+      "export_goods": [
+        "broadcloth",
+        "leather",
+        "fish"
+      ],
+      "import_goods": [
+        "wine",
+        "salt",
+        "paper",
+        "olive_oil"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "venice",
+      "name": "Livorno ve Venedik",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 60,
+      "freight": 0.1,
+      "corsair_risk": 0.08,
+      "prices": {
+        "broadcloth": 50,
+        "fish": 15,
+        "leather": 19.5,
+        "olive_oil": 11,
+        "raisins": 13,
+        "silk_cloth": 32,
+        "glass": 27
+      },
+      "indirect": false,
+      "export_goods": [
+        "broadcloth",
+        "fish",
+        "leather"
+      ],
+      "import_goods": [
+        "olive_oil",
+        "raisins",
+        "silk_cloth",
+        "glass"
+      ],
+      "delay_weeks": 5,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "istanbul",
+      "name": "Levant Kumpanyası",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 40,
+      "freight": 0.05,
+      "corsair_risk": 0.08,
+      "prices": {
+        "broadcloth": 54,
+        "tools": 26,
+        "raw_silk": 23,
+        "cotton": 7.5,
+        "cotton_yarn": 12,
+        "raisins": 13,
+        "carpet": 34
+      },
+      "indirect": false,
+      "export_goods": [
+        "broadcloth",
+        "tools"
+      ],
+      "import_goods": [
+        "raw_silk",
+        "cotton",
+        "cotton_yarn",
+        "raisins",
+        "carpet"
+      ],
+      "delay_weeks": 8,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "india",
+      "name": "Doğu Hindistan Kumpanyası",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 15,
+      "freight": 0.08,
+      "corsair_risk": 0.1,
+      "prices": {
+        "broadcloth": 46,
+        "iron": 19,
+        "spices": 15,
+        "indigo": 13,
+        "hint_cloth": 17
+      },
+      "export_goods": [
+        "broadcloth",
+        "iron"
+      ],
+      "import_goods": [
+        "spices",
+        "indigo",
+        "hint_cloth"
+      ],
+      "delay_weeks": 40,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1601
+    },
+    {
+      "id": "north_africa",
+      "name": "Berberi kıyısı ve Fas",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "broadcloth": 47,
+        "tools": 25,
+        "sugar": 18,
+        "raw_hides": 7.2
+      },
+      "export_goods": [
+        "broadcloth",
+        "tools"
+      ],
+      "import_goods": [
+        "sugar",
+        "raw_hides"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "sub_saharan",
+      "name": "Gine kıyısı",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.08,
+      "prices": {
+        "cloth": 375,
+        "copperware": 31.25,
+        "glass": 43.75,
+        "gold": 80,
+        "ivory": 42
+      },
+      "export_goods": [
+        "cloth",
+        "copperware",
+        "glass"
+      ],
+      "import_goods": [
+        "gold",
+        "ivory"
+      ],
+      "delay_weeks": 16,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1618
+    }
+  ],
+  "ships": [
+    {
+      "id": "ship_1",
+      "owner_id": "merchant",
+      "route_id": "istanbul",
+      "capacity": 1
+    },
+    {
+      "id": "ship_2",
+      "owner_id": "frenk",
+      "route_id": "venice",
+      "capacity": 1
+    },
+    {
+      "id": "ship_marseille",
+      "owner_id": "frenk",
+      "route_id": "marseille",
+      "capacity": 1
+    },
+    {
+      "id": "ship_amsterdam",
+      "owner_id": "frenk",
+      "route_id": "amsterdam",
+      "capacity": 1
+    },
+    {
+      "id": "ship_north_africa",
+      "owner_id": "rum_merchant",
+      "route_id": "north_africa",
+      "capacity": 1
+    }
+  ],
+  "events": [
+    "plague",
+    "corsairs",
+    "bad_harvest"
+  ],
+  "jurisdiction": "english",
+  "annual_inflation": 0.015,
+  "market": "london"
+}

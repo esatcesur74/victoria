@@ -3,16 +3,19 @@ using static Sim.Politics.FocusTree;
 
 namespace Sim.Politics;
 
-// City depth for the four non-Ottoman starts (INT-27..30). Each city gets the same political
+// City depth for the non-Ottoman starts (INT-27..30). Each city gets the same political
 // layers as İzmir: its own estates, three agenda branches with one capstone each, period
 // focuses tied to its own dated events, and a rival-port focus. The estates are a proposal for
 // data/cities/<city>/ (shared data, INT owner); the agenda opens as soon as a game starts with
 // that city id. Dates and institutions are historical; every number is a game assumption.
 // Notes and sources: docs/politics/SEHIR_DERINLIGI.md.
-public static class CityProfiles
+public static partial class CityProfiles
 {
     public const string Venice = "venice_1600", Amsterdam = "amsterdam_1600", Isfahan = "isfahan_1600", Surat = "surat_1600";
-    public static readonly string[] Cities = [Venice, Amsterdam, Isfahan, Surat];
+    public static readonly string[] Cities = [Venice, Amsterdam, London, Isfahan, Surat];
+    // The estate that speaks for the faith; a city has one of these at most.
+    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban"];
+    public static string? Clergy(Core.SimState s) => Clergies.FirstOrDefault(s.Estates.ContainsKey);
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] terms) =>
         terms.ToDictionary(t => t.Estate, t => t.Amount);
@@ -40,6 +43,7 @@ public static class CityProfiles
             E("predikanten", "Kalvinist vaizler", 700, ["low_bread_price"], ["free_exports"], ("order", .05)),
             E("oranjistler", "Orange yanlıları", 900, ["wages_paid_on_time"], ["high_tithe"], ("corsair_defense", .2)),
         ],
+        [London] = LondonEstates(),
         [Isfahan] =
         [
             E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], ("order", .15)),
@@ -67,6 +71,9 @@ public static class CityProfiles
         ["kumpanya"] = ("Dünyanın deposu", "Amsterdam'ın ambarlarında her denizin malı vardı.", "Borsanın adamı", "Borsa onun döneminde büyüdü."),
         ["gracht"] = ("Altın Çağ şehri", "Kanallar, atölyeler ve matbaalar şehri doldurdu.", "Kanalların naibi", "Şehir düzenli ve zengin büyüdü."),
         ["vroedschap"] = ("Naiplerin cumhuriyeti", "Şehir, prensin değil naiplerin sözüyle yönetildi.", "Meclisin adamı", "Vroedschap onu kendinden saydı."),
+        ["thames"] = ("Dünyanın antreposu", "Her denizin malı Thames'e girip yeniden yelken açtı.", "Kumpanyaların adamı", "Kumpanyalar onun döneminde uzaklara açıldı."),
+        ["livery"] = ("On iki büyük kumpanya", "Kumpanya salonları şehrin ustalığını bütün krallığa tanıttı.", "Ustaların dostu", "Atölyeler onun döneminde çalıştı."),
+        ["guildhall"] = ("Şehrin özgürlükleri", "Londra kendi beratıyla, kendi meclisiyle yönetildi.", "Guildhall'un adamı", "Aldermenler onu kendinden saydı."),
         ["meydan"] = ("Dünyanın yarısı", "Nakş-ı Cihan çarşısı dünyanın yarısı diye anıldı.", "Çarşının hamisi", "Esnaf onun döneminde rahat etti."),
         ["harir"] = ("İpeğin efendisi", "Gilan ipeği şahın tekelinde dünyaya yayıldı.", "Culfa'nın dostu", "Kervanlar düzenli işledi."),
         ["dergah"] = ("Şah'ın gölgesi", "Saray ve ordu tek elde toplandı.", "Sarayın adamı", "Gulamlar ona sadık kaldı."),
@@ -343,6 +350,7 @@ public static class CityProfiles
                 new("elders", "İki tarafla konuşup kalabalığı dağıt", Reputation: 2, Opinion: [("regentler", 1, 52), ("oranjistler", 1, 52)], Requires: ["halk_adami"]),
             ]),
         ]),
+        [London] = LondonWars(),
         [Isfahan] = ("Osmanlı-Safevi savaşı",
         [
             new("levy", "Şah sefer için asker ve erzak bedeli istiyor.",
@@ -441,6 +449,7 @@ public static class CityProfiles
             ["kumpanya_voc"] = -3, ["kumpanya_beurs"] = -3, ["kumpanya_depo"] = -6, ["rakip_londra"] = -10, ["vroedschap_tolerans"] = -3,
             ["gracht_keur"] = 4, ["vroedschap_kilise"] = 2, ["gracht_altin"] = 3,
         }),
+        [London] = LondonRival(),
         [Isfahan] = new("basra", "Basra", ["india", "china"], new()
         {
             ["meydan_carsi"] = -3, ["harir_serbest"] = -4, ["harir_kervansaray"] = -3, ["rakip_basra"] = -10, ["donem_hurmuz"] = -6,
@@ -523,6 +532,7 @@ public static class CityProfiles
                 R("Çılgınlık sessizce unutuldu.", [], reputation: 1),
             ]),
         ],
+        [London] = LondonChains(),
         [Isfahan] =
         [
             new("culfa", "Culfa Ermenileri", 1604, 1606, NextWeeks: 26, OutcomeWeeks: 52, Stages:
@@ -593,6 +603,7 @@ public static class CityProfiles
     {
         [Venice] = ("popolani", "arsenale"),
         [Amsterdam] = ("predikanten", "loncalar"),
+        [London] = ("ciraklar", "loncalar"),
         [Isfahan] = ("sii_ulema", "esnaf"),
         [Surat] = ("liman", "dokumaci"),
     };
@@ -601,6 +612,7 @@ public static class CityProfiles
     {
         [Venice] = VeniceTree,
         [Amsterdam] = AmsterdamTree,
+        [London] = LondonTree(),
         [Isfahan] = IsfahanTree,
         [Surat] = SuratTree,
     };

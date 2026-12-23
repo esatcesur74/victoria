@@ -37,13 +37,13 @@ internal sealed partial class Port
         new("wife",Dress.Skirt,12,Manner.Either),new("market",Dress.Skirt,9,Manner.Either),new("gossip",Dress.Skirt,9,Manner.Stands),
         new("maid",Dress.Skirt,7,Manner.Stands),new("widow",Dress.Skirt,4,Manner.Walks),new("lad",Dress.Child,6,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)
     ];
-    private static Role[] CastOf(CitySite site)=>site switch
+    private static Role[] CastOf(Culture ways)=>ways switch
     {
-        CitySite.Venice=>[..Northern,new("senator",Dress.Gown,13,Manner.Either),new("procurator",Dress.Gown,7,Manner.Stands),new("notary",Dress.Gown,7,Manner.Stands)],
-        CitySite.Amsterdam=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
+        Culture.Venetian=>[..Northern,new("senator",Dress.Gown,13,Manner.Either),new("procurator",Dress.Gown,7,Manner.Stands),new("notary",Dress.Gown,7,Manner.Stands)],
+        Culture.Dutch=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
             new("skipper",Dress.Burgher,9,Manner.Stands),new("schoolmaster",Dress.Burgher,4,Manner.Walks)],
-        CitySite.Isfahan=>Eastern,
-        CitySite.Surat=>[
+        Culture.Persian or Culture.Cairene=>Eastern,
+        Culture.Gujarati=>[
             new("gentleman",Dress.Cotton,13,Manner.Either),new("merchant",Dress.Cotton,9,Manner.Stands),new("clerk",Dress.Cotton,8,Manner.Stands),
             new("hand",Dress.Cotton,14,Manner.Either),new("idler",Dress.Cotton,10,Manner.Stands),new("elder",Dress.Cotton,5,Manner.Walks),
             new("porter",Dress.Toil,10,Manner.Walks),new("sitter",Dress.Cotton,8,Manner.Sits),new("wife",Dress.Sari,11,Manner.Either),
@@ -54,7 +54,7 @@ internal sealed partial class Port
     private Role[]? cast;
     private Role Meet(params Manner[] manners)
     {
-        cast??=CastOf(site);
+        cast??=CastOf(Ways);
         float all=0;foreach(var r in cast)if(manners.Contains(r.Manner))all+=r.Share;
         float pick=F(0,all);var last=cast[0];
         foreach(var r in cast)if(manners.Contains(r.Manner)){last=r;if((pick-=r.Share)<=0)break;}
@@ -66,13 +66,13 @@ internal sealed partial class Port
         {
             Dress.Gown=>[new("37303a"),new("7a2628"),new("493640"),new("8a3529"),new("2d3240")],
             Dress.Burgher=>[new("34302d"),new("3d383b"),new("55463a"),new("3d4a5a"),new("634c39"),new("4a3a44")],
-            Dress.Skirt=>site==CitySite.Venice?[new("7a2f2a"),new("8a6a34"),new("3a4a5e"),new("5a4a3a"),new("6d3d4a"),new("44553f")]:[new("33333c"),new("5a3a30"),new("3c4a56"),new("6a4a34"),new("44403a")],
-            Dress.Veiled=>site==CitySite.Isfahan?[new("e0d8c6"),new("cfc4ac"),new("5b4f66"),new("565a6c")]:[new("4a4038"),new("6b3f3a"),new("3f4e58"),new("cdbfa2"),new("55604a")],
+            Dress.Skirt=>Ways==Culture.Venetian?[new("7a2f2a"),new("8a6a34"),new("3a4a5e"),new("5a4a3a"),new("6d3d4a"),new("44553f")]:[new("33333c"),new("5a3a30"),new("3c4a56"),new("6a4a34"),new("44403a")],
+            Dress.Veiled=>Ways==Culture.Cairene?[new("2e2b33"),new("3a3640"),new("d9cfb8"),new("24334a"),new("4a3f38")]:Ways==Culture.Persian?[new("e0d8c6"),new("cfc4ac"),new("5b4f66"),new("565a6c")]:[new("4a4038"),new("6b3f3a"),new("3f4e58"),new("cdbfa2"),new("55604a")],
             Dress.Sari=>[new("b03a2c"),new("d08a2e"),new("8a2f55"),new("3f7a5c"),new("d9b648"),new("4a5a94"),new("e6dcc6")],
             Dress.Cotton=>[new("e9e2d2"),new("ded3bb"),new("efe9dc"),new("e2cfa4"),new("c9a262"),new("b9c4bf")],
-            Dress.Toil=>site==CitySite.Surat?[new("e3dac6"),new("cbb48c"),new("b98a58")]:[new("8a7250"),new("5f6d74"),new("76543a"),new("a0906e"),new("596348"),new("7c4334")],
+            Dress.Toil=>Ways==Culture.Cairene?[new("2f4668"),new("3d5a80"),new("d9cdb2"),new("8a7250"),new("b9a57d")]:Ways==Culture.Gujarati?[new("e3dac6"),new("cbb48c"),new("b98a58")]:[new("8a7250"),new("5f6d74"),new("76543a"),new("a0906e"),new("596348"),new("7c4334")],
             Dress.Child=>[new("a88a5a"),new("6f7f86"),new("94503c"),new("c8baa0")],
-            _=>site==CitySite.Isfahan?[new("5a7590"),new("a8683a"),new("7d8a55"),new("8a3f3a"),new("c0a05a"),new("5a7f82"),new("d5c9ae")]:[new("7a3328"),new("4d6377"),new("5b4a34"),new("8f7a48"),new("3f5a42"),new("b7a686"),new("6a2f3a"),new("2f4a4e")]
+            _=>Ways==Culture.Cairene?[new("33507a"),new("e2d8c2"),new("7a2f28"),new("c9b48a"),new("4f6a4a"),new("5a4632"),new("d6c7a0"),new("2f3f58"),new("a5723a")]:Ways==Culture.Persian?[new("5a7590"),new("a8683a"),new("7d8a55"),new("8a3f3a"),new("c0a05a"),new("5a7f82"),new("d5c9ae")]:[new("7a3328"),new("4d6377"),new("5b4a34"),new("8f7a48"),new("3f5a42"),new("b7a686"),new("6a2f3a"),new("2f4a4e")]
         };
         var c=set[fate.Next(set.Length)];float v=F(-.05f,.20f);
         return v>0?c.Lightened(v):c.Darkened(-v);
@@ -126,7 +126,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{site.ToString().ToLowerInvariant()}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));

@@ -245,6 +245,15 @@ public class HouseholdTests
     }
 
     [Fact]
+    public void LondonLeavesTheWidowAThirdAndTheChildrenEqualParts()
+    {
+        var (_, a, b, girl, wife) = Estate("london_1600");
+        Assert.Equal(2666, wife.Wealth);
+        Assert.Equal(8000 - 2666, a.Wealth + b.Wealth + girl.Wealth);
+        Assert.Equal(b.Wealth, girl.Wealth);
+    }
+
+    [Fact]
     public void AmsterdamLeavesTheWidowHalfAndSharesTheRestEqually()
     {
         var (_, a, b, girl, wife) = Estate("amsterdam_1600");

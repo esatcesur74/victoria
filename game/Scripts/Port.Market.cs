@@ -80,7 +80,7 @@ internal sealed partial class Port
             {
                 // Bolts of cloth lying side by side, a few on top.
                 float x=((i%6+.5f)/6-.5f)*w*.92f+(i>5?.04f:0),h=y+.022f+(i>5?.038f:0);
-                Tube(Pick(site==CitySite.Surat?Cottons:Bolts,.08f),Cloth,7,(new(x,h,-d*.42f),.004f,.004f),(new(x,h,-d*.42f),.022f,.022f),(new(x,h,d*.42f),.022f,.022f),(new(x,h,d*.42f),.004f,.004f));
+                Tube(Pick(Ways==Culture.Gujarati?Cottons:Bolts,.08f),Cloth,7,(new(x,h,-d*.42f),.004f,.004f),(new(x,h,-d*.42f),.022f,.022f),(new(x,h,d*.42f),.022f,.022f),(new(x,h,d*.42f),.004f,.004f));
             }
         else if(kind==3)
             for(int i=0;i<8;i++)
@@ -94,7 +94,7 @@ internal sealed partial class Port
             {
                 // Bread and cheeses, or the morning's catch.
                 float x=((i%7+.5f)/7-.5f)*w,z=(i/7-.5f)*d*.5f;
-                if(site is CitySite.Venice or CitySite.Amsterdam)Tube(new("aeb6b4"),Cloth,5,(new(x,y+.010f,z-.045f),.003f,.010f),(new(x+.004f,y+.012f,z-.01f),.013f,.010f),(new(x+.004f,y+.012f,z+.025f),.008f,.007f),(new(x+.004f,y+.012f,z+.040f),.002f,.004f),(new(x+.004f,y+.012f,z+.055f),.002f,.014f));
+                if(Ways is Culture.Venetian or Culture.Dutch)Tube(new("aeb6b4"),Cloth,5,(new(x,y+.010f,z-.045f),.003f,.010f),(new(x+.004f,y+.012f,z-.01f),.013f,.010f),(new(x+.004f,y+.012f,z+.025f),.008f,.007f),(new(x+.004f,y+.012f,z+.040f),.002f,.004f),(new(x+.004f,y+.012f,z+.055f),.002f,.014f));
                 else mesh.Lathe(new(x,y,z),Pick([new("c08a4a"),new("d0a05c"),new("e2d6b4")]),Cloth,8,new(.036f,0),new(.038f,.012f),new(.024f,.024f),new(.003f,.027f));
             }
     }
@@ -151,7 +151,7 @@ internal sealed partial class Port
     }
     private void Cow(float x,float z)
     {
-        bool zebu=site==CitySite.Surat;mesh.At(Surface(x,z),R(0,Tau));
+        bool zebu=Ways==Culture.Gujarati;mesh.At(Surface(x,z),R(0,Tau));
         var hide=Pick(zebu?[new("e4dccb"),new("cfc4b0"),new("a08a70")]:[new("3a2f28"),new("7a4a30"),new("cfc4b2"),new("8f6a48")],.05f);
         Legs(hide.Darkened(.08f),new("2a221c"),-.125f,.105f,.040f,.195f,.020f);
         Tube(hide,Cloth,8,(new(-.182f,.240f,0),.014f,.018f),(new(-.168f,.236f,0),.050f,.054f),(new(-.080f,.226f,0),.064f,.068f),(new(.030f,.222f,0),.062f,.068f),(new(.105f,.236f,0),.050f,.062f),(new(.150f,.250f,0),.022f,.034f));

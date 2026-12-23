@@ -23,6 +23,7 @@ public sealed class Endowments
         ["ottoman"] = "vakıf mektebi",
         ["venetian"] = "scuola",
         ["dutch"] = "Latin okulu",
+        ["english"] = "hibe okulu",
         ["safavid"] = "vakf medresesi",
         ["mughal"] = "mektep (madad-i maaş)",
     };
@@ -36,7 +37,7 @@ public sealed class Endowments
     public static Owner? Endowment(SimState s) => s.Owners.FirstOrDefault(o => o.Type == "vakif");
     public double Access(SimState s) => s.Population <= 0 ? 0 : Math.Min(1, Schools * Places / (s.Population * SchoolAge));
 
-    private static string? Faith(SimState s) => new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey);
+    private static string? Faith(SimState s) => CityProfiles.Clergy(s);
 
     public int Opinion(SimState s, string estate)
     {
