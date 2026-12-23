@@ -17,7 +17,7 @@ public class StatecraftTests
         CommandHandler.Execute(s, new("governor", "name", Choice: "Ahmed"));
         CommandHandler.Execute(s, new("governor", "confirm"));
         if (works) CommandHandler.Execute(s, new("construction_start"));
-        s.Treasury = 90_000;
+        s.Treasury = 40_000;
         return s;
     }
 

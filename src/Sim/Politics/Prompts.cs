@@ -77,6 +77,9 @@ public static class Prompts
                 One($"Plaster over it (free. It gives only {Economy.CityWorks.Hidden * 100:0}% of what it could, for good)", new("great", cracked.Id, Choice: "hide"), null),
             ]));
         }
+        if (s.Coffers.Pending(s))
+            list.Add(new($"coffers:{s.Coffers.Asking}:{s.Coffers.Deadline}", s.Coffers.Title(s), s.Coffers.Text(s), s.Coffers.Deadline,
+                [.. s.Coffers.Answers(s).Select(a => One(a.Label, new("coffers", "answer", Choice: $"{s.Coffers.Asking}:{a.Id}"), a.Blocker))]));
         if (s.Dangers.Pending(s) is { } danger)
             list.Add(new($"danger:{danger}:{s.Dangers.Strikes}", Integration.Dangers.Of(danger).News, s.Dangers.Text(s), s.Dangers.Strikes,
                 [.. s.Dangers.Answers(s).Select(a => One(a.Label, new("danger", Choice: a.Id), a.Blocker))]));

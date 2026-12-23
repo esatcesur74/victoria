@@ -188,7 +188,7 @@ public sealed partial class CityWorks
     }
 
     // What Istanbul would take at New Year from the treasury as it stands now.
-    public static long IdleLevy(SimState s) => (long)(Math.Max(0, s.Treasury - IdleGold) * IdleShare + Math.Max(0, s.Treasury - RichGold) * RichShare);
+    public static long IdleLevy(SimState s) => (long)((Math.Max(0, s.Treasury - IdleGold) * IdleShare + Math.Max(0, s.Treasury - RichGold) * RichShare) * s.Coffers.Levy);
 
     // No plan is also a plan: the year simply runs on.
     private void CloseYear(SimState s) { YearAsked = 0; Remember(s); }

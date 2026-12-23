@@ -58,6 +58,15 @@ public sealed class Echo
             "mend" => [("loncalar", 2), ("koyluler", -1)], "redo" => [("ulema", 2), ("tuccarlar", -1)], "hide" => [("ulema", -4), ("loncalar", -2)], _ => [],
         },
         "ready" => Integration.Dangers.All.FirstOrDefault(d => d.Id == c.Target) is not { } danger ? [] : [.. danger.Raise.Select(r => (r.Estate, c.Choice == "less" ? -r.Points : r.Points))],
+        // Whoever came with an open hand notes what was put into it. The foundations have friends of their own.
+        "coffers" when c.Target == "answer" => c.Choice.Split(':') switch
+        {
+            ["crown", "lend"] => [("yeniceri", 2), ("koyluler", -2)], ["crown", "give"] => [("yeniceri", 1), ("tuccarlar", -2)], ["crown", _] => [("koyluler", 1), ("yeniceri", -2)],
+            ["country", "lend"] => [("tuccarlar", 3), ("loncalar", -2)], ["country", "goods"] => [("loncalar", 3), ("tuccarlar", -1)], ["country", _] => [("ulema", 1), ("tuccarlar", -2)],
+            ["soldiers", "pay"] => [("yeniceri", 6), ("koyluler", -2)], ["soldiers", "work"] => [("yeniceri", 2), ("tuccarlar", 2), ("koyluler", -1)], ["soldiers", _] => [("yeniceri", -7), ("ulema", 1)],
+            ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
+            _ => [],
+        },
         "danger" => c.Choice switch
         {
             "shut" => [("ulema", 2), ("tuccarlar", -5)], "wait" => [("ulema", 2), ("tuccarlar", -2)], "galleys" => [("yeniceri", 3), ("koyluler", -1)], "port" => [("tuccarlar", -4), ("loncalar", -1)],
@@ -166,7 +175,7 @@ public sealed class Echo
         if (!s.Works.Enabled || s.GameOver) return;
         var said = Of(s, c);
         if (said.Length == 0 && c.Type != "abroad") return;
-        var key = c.Type switch { "abroad" => $"abroad:{c.Target}:{(c.Choice.Contains(':') ? c.Choice : "gift")}", "study" => c.Target == "schools" ? "schools" : "study", "build" => $"build:{c.Target}", "law" => "law", "great" when !c.Choice.StartsWith("begin") => $"crack:{c.Target}", _ => $"{c.Type}:{c.Target}" };
+        var key = c.Type switch { "abroad" => $"abroad:{c.Target}:{(c.Choice.Contains(':') ? c.Choice : "gift")}", "study" => c.Target == "schools" ? "schools" : "study", "build" => $"build:{c.Target}", "law" => "law", "great" when !c.Choice.StartsWith("begin") => $"crack:{c.Target}", "coffers" => $"coffers:{c.Choice.Split(':')[0]}", _ => $"{c.Type}:{c.Target}" };
         Marks.RemoveAll(m => m.Key == key);
         foreach (var (part, points) in said)
             if (Whose(s, part) is { } estate)

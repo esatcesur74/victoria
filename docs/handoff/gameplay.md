@@ -129,6 +129,15 @@ Baltık artık taş da satar (260). Taş ocağı olmayan Amsterdam'da işler bu 
 - Söylenti yalanlaması doğruysa bir kez geri teper, sonra kapanır. Önceden her hafta yinelenebiliyor ve her seferinde itibar −3 veriyordu. Kıtlık söylentisi ambarlar boşken doğrudur; ambar doldurularak bitirilebilir.
 - Saklayacak şeyi olmayan vali mal bildirimini bir kez elle yapar. Süresiz divan konuları her görüşmeden sonra daha uzun bekler.
 
+## Hazine: boşta duran altının bedeli
+
+`src/Sim/Integration/Coffers.cs` (`s.Coffers`, komutlar `coffers found <vakıf>`, `coffers answer <kim>:<cevap>`), ekran `CouncilScreen.Coffers.cs` ("Treasury" sekmesi).
+
+- 45.000 akçenin üstü binaları ve haftalık ücretleri pahalılaştırır; artış 320.000 akçede %100'e ulaşacak hızda ilerler, %70'te durur.
+- Boşta 35.000 akçe varsa 48–74 haftada bir biri para ister: başkent, dost bir ülke, askerler veya yoksullar. Üç cevap vardır, cevapsızlık ret sayılır. Kart, divan konusunun yerine geçer.
+- Ülke borcu dörtte bir fazlasıyla dört yılda döner, duruş 35'in altına inerse o taksit yanar. Başkent her taksiti %30 olasılıkla unutur.
+- Geri alınamayan iki seçim: hastane veya saray, şehir bankası veya şehrin özgürlüğü. Biri seçilince öteki kapanır. Birinci bölümden sonra açılır, düğme iki kez basılarak onaylanır.
+
 ## Diğer dört şehir
 
 `CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
@@ -175,6 +184,7 @@ Bu sürümde, vali kurulmuş oyunlarla, 14 yıl (aşağıdaki eski ölçümler v
 - Sonucu önceden tartan dikkatli bot (antlaşma, büyük eser, tehlike hazırlığı, ehil memurlar): İzmir 4/4, Amsterdam, İsfahan, Surat 2/2, Venedik 1/2 görevde. İtibar 83–100: bu bot insandan iyi oynar.
 - Hep ilk seçeneği alan, hazırlanmayan, sadık adam atayan bot: 10 oyunun 7'si görevde, itibar 42–80.
 - Boş vali: İzmir, Venedik, Surat, 6 oyunun 6'sı 1602–1606 arasında azil.
+- Hazine kurallarıyla: dikkatli bot 12/12 görevde, 1614 hazinesi İzmir 67.000–157.000 (önce 67.000–368.000), Venedik ve Amsterdam 32.000–72.000, İsfahan ve Surat 155.000–202.000 akçe; son iki şehir hâlâ zengin. Büyük eser ve vakıf yapmayan biriktirici İzmir'de 3/4 görevde, bir oyunda 256.000 akçe. Dikkatsiz bot 7/10 (artış sınırı %40 iken ölçüldü). Kartlar 14 yılda 130–157.
 - Toplam kart: İzmir 14 yılda 200–228, önceki sürümde 187–242.
 
 Valisiz eski ölçümler:
@@ -191,7 +201,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

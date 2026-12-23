@@ -29,7 +29,7 @@ public static class Statecraft
 
     // Weeks of work a crew does in a week.
     public static double WorkPace(SimState s) => !On(s) ? 1 : By(Kind(s, "muhtesib"), MeritWork, LoyalWork) * (Refugees(s, "usta") ? MasterWork : 1) * (Sabotage(s) ? SabotageWork : 1);
-    public static double WorkPrice(SimState s) => !On(s) ? 1 : By(Kind(s, "emin"), 1, LoyalPrice) * (s.Charters.Has(Constitution.Charter) ? CharterPrice : 1) * (Leak(s) ? LeakPrice : 1);
+    public static double WorkPrice(SimState s) => !On(s) ? 1 : By(Kind(s, "emin"), 1, LoyalPrice) * (s.Charters.Has(Constitution.Charter) ? CharterPrice : 1) * (Leak(s) ? LeakPrice : 1) * (1 + Coffers.Glut(s));
     public static int Room(SimState s) => !On(s) ? 0 : (Kind(s, "emin") == Offices.Merit ? 1 : 0) + (s.League.Kind == "ticaret" ? 1 : 0) + (s.Charters.Has(Constitution.Charter) ? 1 : 0) + (Refugees(s, "tuccar") ? 1 : 0);
     public static double LawPace(SimState s) => !On(s) ? 1 : By(Kind(s, "naib"), MeritLaw, LoyalLaw) * (s.Charters.Has(Constitution.Assembly) ? AssemblyLaw : 1)
         * (OwnCourt(s) ? CourtLaw : 1) * (Intrigue(s) ? IntrigueLaw : 1) * (Told(s, "rusvet") ? GossipLaw : 1);
@@ -39,12 +39,12 @@ public static class Statecraft
     public static double Danger(SimState s, string id) => !On(s) ? 1 : id switch
     {
         "raid" => (s.League.Kind == "savunma" ? LeagueRaid : 1) * (s.Charters.Has(Constitution.Representation) ? SeatRaid : 1),
-        "plague" => (s.Quarters.Grants.Any(g => g.Privilege == ForeignQuarters.Court) ? ConsulPlague : 1) * (Told(s, "veba") ? RumourPlague : 1),
+        "plague" => (s.Quarters.Grants.Any(g => g.Privilege == ForeignQuarters.Court) ? ConsulPlague : 1) * (Told(s, "veba") ? RumourPlague : 1) * (s.Coffers.Has("hospital") ? Coffers.HospitalPlague : 1),
         _ => 1,
     };
 
     // What the governor did to the works also feeds the people who meet at night.
-    public static int Grudges(SimState s) => !On(s) ? 0 : s.Works.Sites.Count(x => x.Crack == "hide") + (s.Dangers.Memory < 0 && s.Week < s.Dangers.MemoryUntil ? 1 : 0);
+    public static int Grudges(SimState s) => !On(s) ? 0 : s.Works.Sites.Count(x => x.Crack == "hide") + (s.Dangers.Memory < 0 && s.Week < s.Dangers.MemoryUntil ? 1 : 0) + (s.Coffers.Has("palace") ? 1 : 0);
 
     // Honest men live on their pay, the others only partly.
     public static double Wages(SimState s) => s.Offices.Holders.Sum(h => h.Kind == Offices.Merit ? MeritWage : LoyalWage);

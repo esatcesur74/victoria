@@ -467,7 +467,7 @@ public class CityWorksTests
         var busy = Made(3);
         for (var week = 0; week < 52 * 15 && !busy.GameOver; week++)
         {
-            foreach (var p in Prompts.All(busy).Where(p => p.Key.StartsWith("works") || p.Key.StartsWith("petition")))
+            foreach (var p in Prompts.All(busy).Where(p => p.Key.StartsWith("works") || p.Key.StartsWith("petition") || p.Key.StartsWith("coffers")))
                 if (p.Options.FirstOrDefault(o => o.Blocker is null) is { } option) Prompts.Take(busy, option);
             if (busy.Works.Active.Count() <= busy.Works.Crews)
                 foreach (var (def, funder) in busy.Works.Shortages(busy).SelectMany(x => CityWorks.Funders.Select(f => (x.DefId, f))).ToArray())
