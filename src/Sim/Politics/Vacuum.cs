@@ -30,13 +30,14 @@ public sealed class Vacuum
     {
         var j = s.Defs.City.Jurisdiction;
         if (j == "dutch") return s.Year == 1650;
+        if (j == "english") return s.Year == 1649;
         return Accession.Renews.Contains(j) && Accession.Reigns.GetValueOrDefault(j)?.Any(r => r.Year == s.Year && r.Year > s.StartYear) == true;
     }
 
     public bool Holds(SimState s) => Authority && Cut(s);
     public bool Pending(SimState s) => SettleBy > 0 && s.Week < SettleBy;
 
-    private static string? Court(SimState s) => new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey);
+    private static string? Court(SimState s) => CityProfiles.Clergy(s);
     public int Opinion(SimState s, string estate) => Authority && estate == Court(s) ? CourtOpinion : 0;
 
     // Called at the year's close instead of sending the ordinary remittance. Returns what was held.

@@ -191,15 +191,18 @@ public sealed class Household
     //   without), sons two shares to a daughter's one. Without children the rest leaves the family.
     // - Venice: the brothers keep one joint purse (fraterna); the widow takes back an eighth as dowry.
     // - Amsterdam: community property — the widow keeps half, the children share the rest equally.
+    // - London: the custom of the City — a third to the widow, a third to the children, the last third
+    //   by the will of the dead; the game leaves that to the children too.
     // - Surat: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
     // The legal forms are historical; the Venetian dowry eighth and the Surat quarter are game assumptions.
-    public const string Feraiz = "feraiz", Fraterna = "fraterna", Equal = "esit", Zabt = "zabt";
+    public const string Feraiz = "feraiz", Fraterna = "fraterna", Equal = "esit", Thirds = "ucte_bir", Zabt = "zabt";
     public const double DowryShare = .125, ZabtReturn = .25;
 
     public static string Law(string city) => city switch
     {
         "venice_1600" => Fraterna,
         "amsterdam_1600" => Equal,
+        "london_1600" => Thirds,
         "surat_1600" => Zabt,
         _ => Feraiz,
     };
@@ -226,6 +229,10 @@ public sealed class Household
                 break;
             case Equal:
                 if (widow != null) { var half = estate / 2; Give(widow, half); left -= half; }
+                Split(children, left, 1, 1, Give, ref left);
+                break;
+            case Thirds:
+                if (widow != null) { var third = estate / 3; Give(widow, third); left -= third; }
                 Split(children, left, 1, 1, Give, ref left);
                 break;
             case Zabt:
@@ -266,6 +273,7 @@ public sealed class Household
     {
         Fraterna => "kardeş ortaklığı",
         Equal => "ortak mal ve eşit pay",
+        Thirds => "şehir töresi",
         Zabt => "padişaha dönüş",
         _ => "feraiz",
     };
@@ -288,7 +296,7 @@ public sealed class Household
 
     // The estate that speaks for religion in the city, if it has one.
     private static string? Faithful(SimState s) =>
-        new[] { "ulema", "sii_ulema", "chiesa", "predikanten" }.FirstOrDefault(s.Estates.ContainsKey);
+        CityProfiles.Clergy(s);
 
     // ---- people ------------------------------------------------------------------------------
     internal Person Add(string name, string sex, int born, int father, int mother, string house = "")
@@ -569,12 +577,14 @@ public static class Names
     private static readonly string[] VenetianWomen = ["Elena", "Lucia", "Caterina", "Marina", "Isabella", "Chiara"];
     private static readonly string[] DutchMen = ["Pieter", "Jan", "Cornelis", "Willem", "Hendrick", "Andries", "Jacob", "Dirck"];
     private static readonly string[] DutchWomen = ["Maria", "Geertruyd", "Aeltje", "Catharina", "Neeltje", "Anna"];
+    private static readonly string[] EnglishMen = ["Thomas", "John", "William", "Richard", "Robert", "Edward", "Henry", "Nicholas", "George"];
+    private static readonly string[] EnglishWomen = ["Elizabeth", "Anne", "Margaret", "Alice", "Joan", "Katherine", "Mary"];
     private static readonly string[] GujaratiMen = ["Karim", "Yakub", "Rahim", "Habib", "Latif", "Daud", "İbrahim", "Salim"];
     private static readonly string[] GujaratiWomen = ["Zeynep", "Amina", "Halima", "Mumtaz", "Sakina", "Nur"];
 
     public static string[] Men(string city) => city switch
     {
-        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
+        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
     };
 
     public static string Pick(string city, string sex, SimRandom fate)
@@ -582,7 +592,7 @@ public static class Names
         var list = (city, sex) switch
         {
             (_, "m") => Men(city),
-            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen,
+            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen,
             ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, _ => OttomanWomen,
         };
         return list[(int)(fate.NextDouble() * list.Length)];

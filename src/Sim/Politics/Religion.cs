@@ -32,6 +32,7 @@ public static class Religion
         new("katolik", "Katolik", "hristiyan"),
         new("yahudi", "Yahudi", "yahudi"),
         new("reformist", "Reformcu Protestan", "hristiyan"),
+        new("anglikan", "İngiltere Kilisesi", "hristiyan"),
         new("sii", "On İki İmam Şiîliği", "islam"),
     ];
 
@@ -51,6 +52,7 @@ public static class Religion
         },
         ["venetian"] = new() { ["katolik"] = State },
         ["dutch"] = new() { ["reformist"] = State },
+        ["english"] = new() { ["anglikan"] = State },
         ["safavid"] = new() { ["sii"] = State },
         ["mughal"] = new() { ["sunni"] = State },
     };
@@ -58,7 +60,7 @@ public static class Religion
     // Outside the Ottoman lands the same millet stands for the people of that land.
     private static readonly Dictionary<(string Jurisdiction, string Millet), string> LocalFaith = new()
     {
-        [("dutch", "frenk")] = "reformist", [("safavid", "muslim")] = "sii",
+        [("dutch", "frenk")] = "reformist", [("english", "frenk")] = "anglikan", [("safavid", "muslim")] = "sii",
     };
 
     public static string? FaithOf(SimState s, string millet) =>
@@ -90,6 +92,7 @@ public static class Religion
         // The faith of the state in the cities outside the Ottoman lands.
         new("katolik", "Katolik", "katolik", "katolik", "Cumhuriyetin dini: kilise +2.", Opinion: new() { ["chiesa"] = 2 }),
         new("reformist", "Reformcu Protestan", "reformist", "reformist", "Cumhuriyetin dini: vaizler +2.", Opinion: new() { ["predikanten"] = 2 }),
+        new("anglikan", "İngiltere Kilisesi'nden", "anglikan", "anglikan", "Krallığın dini: ruhban +2.", Opinion: new() { ["ruhban"] = 2 }),
         new("sii", "On İki İmam Şiîsi", "sii", "sii", "Devletin dini: ulema +2.", Opinion: new() { ["sii_ulema"] = 2 }),
     ];
 

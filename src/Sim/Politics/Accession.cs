@@ -38,19 +38,24 @@ public sealed class Accession
             new(1684, "Marcantonio Giustinian"), new(1688, "Francesco Morosini"), new(1694, "Silvestro Valier"),
         ],
         ["dutch"] = [new(1585, "Maurits"), new(1625, "Frederik Hendrik"), new(1647, "II. Willem"), new(1650, "Statthaltersız dönem"), new(1672, "III. Willem")],
+        ["english"] =
+        [
+            new(1558, "I. Elizabeth"), new(1603, "I. James"), new(1625, "I. Charles"), new(1649, "Kralsız dönem"), new(1653, "Oliver Cromwell"),
+            new(1658, "Richard Cromwell"), new(1660, "II. Charles"), new(1685, "II. James"), new(1689, "III. William ve II. Mary"),
+        ],
     };
 
     public static readonly HashSet<string> Renews = ["ottoman", "safavid", "mughal"];
 
     public static string Title(string jurisdiction) => jurisdiction switch
     {
-        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", _ => "Hükümdar",
+        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", _ => "Hükümdar",
     };
 
     // The estate that cares about who rules: a new ruler unsettles it for a year.
     public static readonly Dictionary<string, string> Court = new()
     {
-        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler",
+        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler",
     };
 
     public sealed class Grant

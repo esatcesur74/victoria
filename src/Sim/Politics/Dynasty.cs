@@ -25,6 +25,7 @@ public sealed class Dynasty
         ["ottoman"] = [new("giray", "Giray hanedanı", ""), new("eflak", "Eflak voyvodası ailesi", ""), new("venedik_soylu", "Venedikli soylu aile", "venice")],
         ["venetian"] = [new("ragusa", "Raguza soylu ailesi", ""), new("habsburg", "Habsburg kontluğu", "")],
         ["dutch"] = [new("nassau", "Nassau kolu", ""), new("londra", "Londralı tüccar hanesi", "london")],
+        ["english"] = [new("iskoc", "İskoç kont ailesi", ""), new("naip", "Amsterdamlı naip hanesi", "amsterdam")],
         ["safavid"] = [new("gurcu", "Gürcü prens ailesi", ""), new("babur_emir", "Babür emiri ailesi", "")],
         ["mughal"] = [new("racput", "Racput racası ailesi", ""), new("safevi_emir", "Safevî emiri ailesi", "")],
     };
@@ -34,6 +35,7 @@ public sealed class Dynasty
         ["ottoman"] = new(60, "Babıâli"),
         ["venetian"] = new(70, "Senato"),
         ["dutch"] = new(0, ""),
+        ["english"] = new(0, ""),
         ["safavid"] = new(60, "Şah"),
         ["mughal"] = new(55, "Padişah"),
     };

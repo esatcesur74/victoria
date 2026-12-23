@@ -12,6 +12,7 @@ public sealed record CityIdentity(string City, string Country, string Region, st
         new("kahire", "ottoman", "misir", "alexandria"),
         new("venice", "venetian", "veneto", "venice"),
         new("amsterdam", "dutch", "holland", "amsterdam"),
+        new("london", "english", "middlesex", "london"),
         new("isfahan", "safavid", "central_iran", "persia"),
         new("surat", "mughal", "gujarat", "india")
     ]);

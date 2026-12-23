@@ -27,6 +27,12 @@ ESTATES = {
         E("loncalar", "Loncalar (gilden)", 800, ["guild_protection"], ["guild_competition"], {}),
         E("predikanten", "Kalvinist vaizler", 700, ["low_bread_price"], ["free_exports"], {"order": .05}),
         E("oranjistler", "Orange yanlıları", 900, ["wages_paid_on_time"], ["high_tithe"], {"corsair_defense": .2})],
+    "london_1600": [
+        E("aldermenler", "Lord Mayor ve aldermenler", 2000, ["free_exports"], ["high_tithe"], {"order": .15}),
+        E("tuccarlar", "Ticaret kumpanyaları", 1500, ["free_exports"], ["coin_debasement"], {}),
+        E("loncalar", "Livery kumpanyaları", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("ruhban", "Piskopos ve ruhban", 700, ["low_bread_price"], ["free_exports"], {"order": .05}),
+        E("ciraklar", "Çıraklar ve mahalle milisi", 700, ["low_bread_price"], ["high_tithe"], {"corsair_defense": .2})],
     "isfahan_1600": [
         E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], {"order": .15}),
         E("kizilbas", "Kızılbaş emirleri", 1400, ["wages_paid_on_time"], ["coin_debasement"], {"order": .1}),
@@ -58,6 +64,9 @@ SPECS = {
                     ["plague", "corsairs", "bad_harvest"], {"state": "Signoria hazinesi", "vakif": "Scuole Grandi", "tax_farmer": "Dazio kiracısı"}),
     "amsterdam_1600": ("Amsterdam", "dutch", "amsterdam", "loncalar", 300000, 1.3, True, {"muslim": "frenk", "rum": "frenk"}, ("weaver", "urban", "merchant", 6),
                        ["plague", "corsairs", "bad_harvest"], {"state": "Stad hazinesi", "vakif": "Diakonie", "tax_farmer": "Pachter"}),
+    "london_1600": ("Londra", "english", "london", "loncalar", 320000, 1.9, True, {"muslim": "frenk", "rum": "frenk", "ermeni": "frenk"}, ("shepherd", "rural", "merchant", 10),
+                    ["plague", "corsairs", "bad_harvest"], {"state": "Şehir sandığı (Chamber)", "merchant": "Londra tüccarları", "frenk": "Merchant Adventurers", "rum_merchant": "Levant Kumpanyası", "armenian": "Valon ve Fransız tüccarlar",
+                                                            "vakif": "Hastaneler ve kiliseler", "tax_farmer": "Gümrük kiracısı"}),
     "isfahan_1600": ("İsfahan", "safavid", "persia", "esnaf", 280000, 1.5, False, {"rum": "ermeni"}, ("carpet_weaver", "urban", "merchant", 6),
                      ["plague", "bad_harvest"], {"state": "Hassa hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
@@ -115,6 +124,36 @@ def kahire_routes(inherited):
                    ["soap", "tools", "footwear"], ["rice", "sugar", "wheat", "cotton"])
     return [nile, *(keep[i] for i in ("istanbul", "venice", "marseille", "india", "china", "north_africa", "sub_saharan"))]
 
+def london_routes(inherited):
+    """London sells cloth. Most of it goes the short way to the Low Countries, the rest with the chartered companies:
+    Levant to Istanbul, East India from 1601, Guinea from 1618. The Mediterranean sends oil, currants and silk back.
+    No oil is pressed on the Thames, so it comes by ship. Prices are scenario assumptions."""
+    keep = {r["id"]: r for r in inherited}
+    keep["amsterdam"].update(name="Middelburg ve Amsterdam", capacity=80, opens_year=1600, corsair_risk=0.03,
+        prices={"broadcloth": 48, "leather": 19, "tools": 24, "wheat": 7, "timber": 8, "hemp": 6.5, "dye": 15, "paper": 11, "iron": 13, "spices": 27, "olive_oil": 14},
+        export_goods=["broadcloth", "leather", "tools"], import_goods=["wheat", "timber", "hemp", "dye", "paper", "iron", "olive_oil"])
+    keep["marseille"].update(name="Bordeaux ve La Rochelle", capacity=50,
+        prices={"broadcloth": 47, "leather": 19, "fish": 14, "wine": 10, "salt": 2.8, "paper": 11.5, "olive_oil": 13.5},
+        export_goods=["broadcloth", "leather", "fish"], import_goods=["wine", "salt", "paper", "olive_oil"])
+    keep["venice"].update(name="Livorno ve Venedik", capacity=60, delay_weeks=5, corsair_risk=0.08,
+        prices={"broadcloth": 50, "fish": 15, "leather": 19.5, "olive_oil": 11, "raisins": 13, "silk_cloth": 32, "glass": 27},
+        export_goods=["broadcloth", "fish", "leather"], import_goods=["olive_oil", "raisins", "silk_cloth", "glass"])
+    keep["istanbul"].update(name="Levant Kumpanyası", capacity=40, delay_weeks=8, corsair_risk=0.08,
+        prices={"broadcloth": 54, "tools": 26, "raw_silk": 23, "cotton": 7.5, "cotton_yarn": 12, "raisins": 13, "carpet": 34},
+        export_goods=["broadcloth", "tools"], import_goods=["raw_silk", "cotton", "cotton_yarn", "raisins", "carpet"])
+    keep["india"].update(name="Doğu Hindistan Kumpanyası", sea=True, indirect=False, intermediaries=[], markup=0, opens_year=1601, capacity=15, delay_weeks=40,
+        corsair_risk=0.1, prices={"broadcloth": 46, "iron": 19, "spices": 15, "indigo": 13, "hint_cloth": 17},
+        export_goods=["broadcloth", "iron"], import_goods=["spices", "indigo", "hint_cloth"])
+    keep["north_africa"].update(name="Berberi kıyısı ve Fas",
+        prices={"broadcloth": 47, "tools": 25, "sugar": 18, "raw_hides": 7.2},
+        export_goods=["broadcloth", "tools"], import_goods=["sugar", "raw_hides"])
+    keep["sub_saharan"].update(name="Gine kıyısı", sea=True, indirect=False, intermediaries=[], markup=0, opens_year=1618, delay_weeks=16, corsair_risk=0.08,
+        prices={"cloth": 375, "copperware": 31.25, "glass": 43.75, "gold": 80, "ivory": 42})
+    routes = [keep[i] for i in ("amsterdam", "marseille", "venice", "istanbul", "india", "north_africa", "sub_saharan")]
+    for key in ("closed_from", "closed_through"):   # the war over Crete closed Venice to the Ottomans, not to London
+        keep["venice"].pop(key, None)
+    return routes
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -136,6 +175,8 @@ def build(cid, spec):
         routes = isfahan_routes(routes)
     if cid == "kahire_1600":
         routes = kahire_routes(routes)
+    if cid == "london_1600":
+        routes = london_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

@@ -41,6 +41,7 @@ public sealed class Meddling
         ],
         ["venice_1600"] = [new("babiali", "Babıâli", ""), new("ispanya", "İspanya Habsburgları", "")],
         ["amsterdam_1600"] = [new("ispanya", "İspanyol Hollandası", ""), new("ingiltere", "İngiliz kumpanyaları", "")],
+        ["london_1600"] = [new("ispanya", "İspanya elçiliği", ""), new("hollanda", "Felemenk elçiliği", "amsterdam")],
         ["isfahan_1600"] = [new("babiali", "Babıâli", ""), new("portekiz", "Hürmüz Portekizlileri", ""), new("eic", "İngiliz Doğu Hindistan Kumpanyası", "")],
         ["surat_1600"] = [new("eic", "İngiliz Doğu Hindistan Kumpanyası", ""), new("portekiz", "Portekiz Estado da Índia", ""), new("voc", "Felemenk VOC", "")],
     };

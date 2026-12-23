@@ -11,7 +11,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "isfahan_1600", "surat_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -65,6 +65,18 @@ public class StartCityTests
             Assert.True(Of(from).Prices[good] < Of("istanbul").Prices[good], good);
         }
         CityIdentity.Validate(city, "misir", []);
+    }
+
+    [Fact]
+    public void LondonSellsClothAndItsCompaniesOpenInTheirYears()
+    {
+        var city = Load("london_1600").City;
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        Assert.DoesNotContain(city.Routes, r => r.Id is "london" or "persia" or "alexandria" or "china");
+        Assert.All(city.Routes, r => Assert.True(r.Sea, r.Id));
+        Assert.All(city.Routes.Where(r => r.Id != "sub_saharan"), r => Assert.Contains("broadcloth", r.ExportGoods));
+        Assert.Equal((1601, 1618), (Of("india").OpensYear, Of("sub_saharan").OpensYear));
+        CityIdentity.Validate(city, "middlesex", []);
     }
 
     [Fact]
