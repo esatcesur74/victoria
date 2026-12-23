@@ -57,6 +57,22 @@ public class EventUpgradeTests
         Assert.Equal(1 - .2 * severity, a.Modifiers.Single().Multiplier, 8);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EventHoldsTimeAndTheChoiceRestoresTheEarlierPace(bool paused)
+    {
+        var s = SimulationTests.City(); var e = VariantEvent();
+        s.Defs.Events[e.Id] = e; s.Defs.City.Events = [e.Id];
+        s.Week = 3; s.Paused = paused;
+        new EventEngine().Step(s);
+        Assert.Equal(e.Id, s.PendingEvent);
+        Assert.False(new TickRunner().Advance(s));
+        EventEngine.Resolve(s, 0);
+        Assert.Equal(paused, s.Paused);
+        Assert.Equal(!paused, new TickRunner().Advance(s));
+    }
+
     [Fact]
     public void AlternativeSkipIsPermanentAndHistoricalModeIgnoresIt()
     {

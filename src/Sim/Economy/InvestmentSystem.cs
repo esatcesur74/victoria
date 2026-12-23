@@ -91,7 +91,7 @@ public sealed class InvestmentSystem : ISimSystem
 
     public void Step(SimState s)
     {
-        if (!s.Features.Investment || (s.Week + 1) % 4 != 0) return;
+        if (!s.Features.Investment || s.Works.Enabled || (s.Week + 1) % 4 != 0) return;
         foreach (var owner in s.Owners.Where(o => o.Type is "merchant" or "vakif"))
         {
             if (s.Applications.Any(a => a.OwnerId == owner.Id)) continue;

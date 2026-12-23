@@ -38,4 +38,19 @@ public class WeekClockTests
         Assert.True(clock.Step(0, 4, true));
         Assert.False(clock.Step(0, 4, true));
     }
+
+    [Fact]
+    public void ProgressFollowsTheWeekAndStopsWithThePause()
+    {
+        var clock = new WeekClock(6);
+        clock.Step(3, 1, true);
+        Assert.Equal(.5, clock.Progress, 9);
+        clock.Step(3, 1, false);
+        Assert.Equal(.5, clock.Progress, 9);
+        clock.Step(3, 1, true);
+        Assert.Equal(0, clock.Progress, 9);
+        clock.Step(1, 1, true);
+        clock.Reset();
+        Assert.Equal(0, clock.Progress);
+    }
 }

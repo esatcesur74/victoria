@@ -3,6 +3,10 @@
     <TargetFramework>net8.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <RootNamespace>Victoria</RootNamespace>
+    <!-- The project runs from the Debug build. Without this the cities take several times as long to appear. -->
+    <Optimize>true</Optimize>
+    <TieredPGO>false</TieredPGO>
+    <TieredCompilationQuickJitForLoops>false</TieredCompilationQuickJitForLoops>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../src/Sim/Sim.csproj" />

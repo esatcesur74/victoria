@@ -45,6 +45,7 @@ public sealed class RuleSystem : ISimSystem
         // INT-17: the capital itself, or a start with no route to it, owes no shipping quota.
         if(s.Routes.All(r=>r.Id!="istanbul")){s.LastProvisioningRatio=1;s.Provisioning.Clear();return;}
         var compliance=Settings(s,"istanbul_iase").Compliance;
+        s.Works.MakeUpProvisions(s, rule.AnnualQuota, compliance);
         s.LastProvisioningRatio=rule.AnnualQuota.Count==0?1:rule.AnnualQuota.Min(q=>s.Provisioning.GetValueOrDefault(q.Key)/Math.Max(1e-9,q.Value*compliance));
         var met=rule.AnnualQuota.All(q=>s.Provisioning.GetValueOrDefault(q.Key)+1e-6>=q.Value*compliance);
         if (met) FiscalObligations.Recover(s, 4);

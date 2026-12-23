@@ -15,6 +15,7 @@ public sealed class ProductionSystem : ISimSystem
             foreach (var (job, workers) in d.Workforce)
                 required[job] = required.GetValueOrDefault(job) + workers * b.Level * mult;
         }
+        var crowding = s.Works.Crowding(s);
         foreach (var b in s.Buildings)
         {
             b.Inputs.Clear(); b.Outputs.Clear(); b.Employment.Clear(); b.Revenue = b.Costs = b.Profit = 0;
@@ -22,11 +23,15 @@ public sealed class ProductionSystem : ISimSystem
             var d = s.Defs.Buildings[b.DefId];
             var method = b.MethodId.Length == 0 ? null : s.Defs.Methods[b.MethodId];
             b.Occupancy = d.Workforce.Count == 0 ? 1 : d.Workforce.Keys.Min(job => Math.Min(1, available.GetValueOrDefault(job) / Math.Max(1, required.GetValueOrDefault(job))));
+            b.Occupancy *= s.Works.Shift(b.Id);
             foreach (var (job, workers) in d.Workforce)
                 b.Employment[job] = workers * b.Level * (method?.WorkforceMult ?? 1) * b.Occupancy;
             if (method is null) continue;
             var scale = b.Level * b.Occupancy;
-            var shortage = method.Inputs.Count == 0 ? 1 : method.Inputs.Keys.Min(id => Production.ShortageFactor(s.Market[id].PreviousSell, s.Market[id].PreviousBuy));
+            var shortage = method.Inputs.Count == 0 ? 1 : method.Inputs.Keys.Min(id => s.Works.Enabled
+                // A workshop makes only what its material allows, so a missing input is felt downstream.
+                ? Production.ShortageFactor(s.Market[id].PreviousSell * .5, s.Market[id].PreviousBuy)
+                : Production.ShortageFactor(s.Market[id].PreviousSell, s.Market[id].PreviousBuy));
             if (Textiles.UsesStock(b))
             {
                 shortage = Textiles.Consume(s, b, scale);
@@ -47,10 +52,11 @@ public sealed class ProductionSystem : ISimSystem
                 b.Inputs[id] = input;
                 s.Market[id].Buy += input;
             }
+            s.Works.PostHelpers(s, b, scale);
             foreach (var (id, qty) in method.Outputs)
             {
                 if (s.Policies.BannedGoods.Contains(id) || s.Year < s.Defs.Goods[id].AvailableFrom) continue;
-                var output = qty * scale * shortage * s.Multiplier("production") * s.Multiplier($"production:{id}");
+                var output = qty * scale * shortage * s.Multiplier("production") * s.Multiplier($"production:{id}") * s.Works.HelperBonus(b.DefId) * crowding;
                 if (id == "flour" && s.Steward.Patron == "loncalar") output *= 1.04;
                 if (s.Features.Storage && d.HarvestWeeks.Length > 0) continue;
                 b.Outputs[id] = output;

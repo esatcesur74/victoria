@@ -19,3 +19,13 @@ project/assembly_name="Victoria"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 environment/defaults/default_clear_color=Color(0.055, 0.09, 0.10, 1)
+
+[shader_globals]
+noise_map={
+"type": "sampler2D",
+"value": ""
+}
+fractal_map={
+"type": "sampler2D",
+"value": ""
+}
