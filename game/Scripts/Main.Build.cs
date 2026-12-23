@@ -118,6 +118,8 @@ public partial class Main
         CommandHandler.Execute(state, new("abroad", "venice", Choice: "pact:supply"));
         ShowAbroad(true, "venice:pacts");
         await shot("w28-treaty", 8);
+        ShowAbroad(true, ForeignMarkets.Baltic);
+        await shot("w31-baltic", 8);
         ShowAbroad(true, "town:aleppo");
         await shot("w29-rival", 8);
         state.Abroad.Dare = new() { Id = "fire", Town = "sidon", Country = "marseille", Deadline = state.Week + 6 };

@@ -71,6 +71,24 @@ Yabancı evlerin 30.000 akçenin üstündeki parasının haftada binde 4'ü yerl
 
 Ülkeler ve mallar döneme uygundur; stok, fiyat ve olasılıklar oyun varsayımıdır.
 
+## Antlaşmalar, rakip şehirler, Baltık
+
+`ForeignMarkets.Pacts.cs` ve `ForeignMarkets.Towns.cs`. Eski kayıtlar ilk haftada `Widen` ile bunları kazanır.
+
+| Konu | Kural |
+|---|---|
+| Antlaşma | `abroad <ülke> --choice pact:supply/open/brothers[:sweet]`, `unpact`. Üç yıl sürer, iki taraf isterse yenilenir, aynı anda en çok üç. Ülkenin tarttıkları açık puanla görünür; 1.500 akçelik hediye 10 puan. |
+| Sabit pay | Her satışın %30'u ayrılır, fiyat %10 düşük. Her satışta en az 500 akçelik alınmalı, üst üste iki kez alınmazsa bozulur. |
+| Açık liman | Hat +%15, geçiş vergisi yok, kapı kapanmaz. Haftada 30 akçe gider, ambargo bozar. |
+| Yeminli dostluk | Kıtlıkta yılda bir tahıl, sefer tehlikesi −10 puan, ilişki soğumaz. Düşmanı −10. Savaşta yardım çağrısı gelir (`call:coins/ships/refuse`); sessizlik bozar. |
+| Bozmak | O ülke −30 ve beş yıl görüşmez, ötekiler −6, itibar −6, beş yıl boyunca her görüşmede −12 puan. Karşı taraf da bozabilir, o zaman 2.000 akçe öder. |
+| Rakip şehir | Her şehre üç rakip (`TownsOf`). Gücü 0–100; iki yabancı pazarda sıraya girer, oradaki hattı 0,85–1,08 arası çarpar. `rival <şehir> --choice press/lure/truce/break/ruin`. |
+| Tasfiye | Güç 20 ve altındayken 10.000 akçe, her sonrakinde iki katı, en çok iki şehir. Hat kalıcı +%5, itibar −5, ötekiler +8. |
+| Rakibin hamlesi | 34–56 haftada bir dört karttan biri: usta çağırma, elçi, yangın, ucuz mal. |
+| Baltık | İzmir, Venedik, Amsterdam. Bol kereste, demir, kendir. Aralık–Mart satış yok, Sund geçiş vergisi +%15. |
+
+Şehirler gerçek yerlerdir; güç, şart ve olasılıklar oyun varsayımıdır.
+
 ## Diğer dört şehir
 
 `CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
@@ -119,11 +137,13 @@ Bu sürümde:
 - Aynı bot, 14 yıl: Venedik ve Amsterdam 4/4, İsfahan ve Surat 3/3 görevde.
 - Bütün köktenci yasaları geçiren bot, İzmir: 4 oyunun 3'ü ayakta.
 
+- Antlaşma yapan ve rakiplere sürekli baskı kuran bot, 14 yıl, İzmir, Venedik, Amsterdam, tohum 1–4: 12 oyunun 12'si görevde, itibar 31–91. Tasfiye sınırı ikiye bu ölçümden sonra indirildi.
+
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
-- Baltık kereste ülkesi, antlaşmalar ve bölgede rakip şehirler sonraki işler.
+- Sırada: ilk yıl görevlerine araştırma ve malzeme adımı.

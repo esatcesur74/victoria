@@ -119,7 +119,7 @@ public partial class AbroadScreen
         {
             card.Add(Ui.Text($"{t.Strength:0}", "AB", 40, TownTone(t))).At(22, 16, 80, 56);
             card.Add(new Bar { Share = (float)t.Strength / 100, Low = t.Strength > 65, Middling = t.Strength > ForeignMarkets.Steady }).At(104, 30, 420, 8);
-            card.Add(Ui.Text($"{Mood(t)}. On its own it would settle near {Abroad.Heading(State, t):0}. At {ForeignMarkets.WeakAt:0} it can be bought out.", "FR", 14, Ui.Dim)).At(104, 48, 430, 20);
+            card.Add(Ui.Text($"{Mood(t)}. On its own it would settle near {Abroad.Heading(State, t):0}. At {ForeignMarkets.WeakAt:0} it can be bought out.", "FR", 13, Ui.Dim)).At(104, 48, 430, 20);
         }
 
         main.Add(BuildScreen.Caps("Where you meet")).At(530, 218, 300, 16);

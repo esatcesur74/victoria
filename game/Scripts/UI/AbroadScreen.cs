@@ -144,7 +144,7 @@ public partial class AbroadScreen : Control
         main.Add(Seal(rank, shut is null, 62)).At(0, 2);
         main.Add(Ui.Text(c.Name, "AB", 32, Ui.Cream)).At(80, -4, 460, 42);
         main.Add(Ui.Text(shut ?? $"{c.Region}. Goods arrive {c.Weeks} weeks after a sale. The next sale is in {Weeks(Math.Max(1, p.NextSale - State.Week))}.", "AI", 16, shut is null ? Ui.Dim : Rose)).At(80, 38, 640, 24);
-        main.Add(Rich($"The best liked buyer is served first and the last one gets what is left. At {ForeignMarkets.ShutAt} the doors close.", 13, 300, Ui.Dim)).At(740, 6, 300, 50);
+        main.Add(Rich(c.Ice ? $"No sale from December to March: the harbours freeze. The toll in the Sound adds {c.Toll * 100:0}%, unless a treaty of open harbours lifts it." : $"The best liked buyer is served first and the last one gets what is left. At {ForeignMarkets.ShutAt} the doors close.", 13, 300, Ui.Dim)).At(740, 6, 300, 50);
 
         for (var i = 0; i < 2; i++)
         {
@@ -219,7 +219,7 @@ public partial class AbroadScreen : Control
         var price = Abroad.Price(State, p.Id, lot.Good);
         var home = lot.Good == ForeignMarkets.Seed ? 0 : State.Market[lot.Good].Price;
         card.Add(Ui.Text(FormattableString.Invariant($"{lot.Stock:0} for sale at {price:0.#} akçe"), "FR", 13, Ui.Dim)).At(74, mid - 8, 200, 18);
-        card.Add(Ui.Text(lot.Good == ForeignMarkets.Seed ? "lifts your next harvest" : home > 0 && State.Market[lot.Good].Buy >= 1 ? FormattableString.Invariant($"{home:0.#} in your market, {State.Market[lot.Good].Fulfillment * 100:0}% supplied") : "nobody asks for it at home yet",
+        card.Add(Ui.Text(lot.Good == ForeignMarkets.Seed ? "lifts your next harvest" : CityWorks.YardGoods.Contains(lot.Good) && State.Market[lot.Good].Buy < 1 ? "your builders need it" : home > 0 && State.Market[lot.Good].Buy >= 1 ? FormattableString.Invariant($"{home:0.#} in your market, {State.Market[lot.Good].Fulfillment * 100:0}% supplied") : "nobody asks for it at home yet",
             "FR", 12, home > price * 1.05 ? Leaf : Ui.Dim, .9f)).At(74, mid + 11, 210, 16);
 
         // The queue as one bar: whoever stands first takes from the left.
