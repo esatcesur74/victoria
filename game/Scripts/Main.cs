@@ -373,7 +373,7 @@ public partial class Main : Control
         }
         catch(Exception e){status.Text=Why(e.Message);Sound.Play("denied",-7);}
     }
-    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath(SavePath));status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=Why(e.Message);}}
+    private void Save(){try{SaveGame.Write(state,ProjectSettings.GlobalizePath(SavePath),SaveGame.CommandsKept);status.Text="The city ledger has been saved.";}catch(Exception e){status.Text=Why(e.Message);}}
     /// INT-24: the save names its city; that city's definitions are loaded before the save is read.
     private void Load()
     {

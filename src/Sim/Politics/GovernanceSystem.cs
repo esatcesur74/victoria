@@ -112,10 +112,8 @@ public sealed class GovernanceSystem : ISimSystem
 
     public static void Checkpoint(SimState s)
     {
-        // Never nest earlier checkpoint strings in the next checkpoint.
-        var previous=s.ReviewCheckpointJson;s.ReviewCheckpointJson=null;
-        try{s.ReviewCheckpointJson=JsonSerializer.Serialize(s,Definitions.Json);}
-        catch{s.ReviewCheckpointJson=previous;throw;}
+        // Neither earlier checkpoints nor the command log are nested in the next checkpoint.
+        s.ReviewCheckpointJson=s.Json(0,false);
     }
 
     public static void RestoreReview(SimState s)
@@ -124,6 +122,7 @@ public sealed class GovernanceSystem : ISimSystem
         var checkpoint=s.ReviewCheckpointJson;
         var restored=JsonSerializer.Deserialize<SimState>(checkpoint,Definitions.Json)!;
         restored.Defs=s.Defs;restored.ReviewCheckpointJson=checkpoint;
+        restored.CommandLog=s.CommandLog.Where(c=>c.Week<=restored.Week).ToList();
         foreach(var property in typeof(SimState).GetProperties().Where(p=>p.CanWrite))property.SetValue(s,property.GetValue(restored));
         s.Paused=true;
     }

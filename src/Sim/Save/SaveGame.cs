@@ -6,12 +6,14 @@ namespace Sim.Save;
 public static class SaveGame
 {
     private sealed record Envelope(int Version, SimState State);
-    public static void Write(SimState state, string path)
+    /// Commands the game itself keeps in a save; the reports keep them all. Nothing in the game replays them; they only help to trace a fault.
+    public const int CommandsKept = 1000;
+    public static void Write(SimState state, string path, int commands = int.MaxValue)
     {
         var full = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
         var temporary = full + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(new Envelope(5, state), Definitions.Json));
+        File.WriteAllText(temporary, $"{{\"version\":5,\"state\":{state.Json(commands, true)}}}");
         // INT-07: the previous good save stays beside the new one as a backup.
         if (File.Exists(full)) File.Copy(full, full + ".bak", true);
         File.Move(temporary, full, true);
@@ -119,6 +121,7 @@ public static class SaveGame
         {
             var checkpoint = JsonSerializer.Deserialize<SimState>(json, Definitions.Json)!;
             checkpoint.ReviewCheckpointJson = null;
+            checkpoint.CommandLog = [];
             Migrate(checkpoint, version, defs);
             state.ReviewCheckpointJson = JsonSerializer.Serialize(checkpoint, Definitions.Json);
         }
