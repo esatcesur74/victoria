@@ -249,6 +249,24 @@ Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
 - `EventChains.WorksScale`: devlet işlerinin bedeli inşaat oyununda on kattır (400 yerine 4.000 akçe). Kart bedeli ve itibar etkisini artık koddan yazar.
 - `CityStyle.Call`: saray çağrısının katı. Kahire'nin ilk yıl öşürü 100.000 akçeyi geçtiği için 6.
 
+## Londra ve İstanbul
+
+| | Londra | İstanbul |
+|---|---|---|
+| Yetişmeyen | Kereste, taş, bağ, pamuk, kökboya, incir, palamut | Pamuk, kökboya, kenevir, tütün, incir, palamut, kereste |
+| Bol olan | Koyun, tabakhane, halat | Balık, tabakhane, tersane |
+| Yeni ortaklar | Baltık (kereste, taş), Tyne (kömür, tuz, demir) | Tuna (buğday, kereste, tuz), Kırım |
+| Rakipler | Bristol, Anvers, Hamburg | Halep, Trabzon, Sakız |
+| Saraya | Para çağrısı | Üç kat para çağrısı, artı fırın denetimi |
+| Zemin | Thames'in yatağı, ticaret | Kırkçeşme suları, bütün üretim |
+| Kendi parası | Şehrin ölçü resmi | Un kapanı |
+| Devlet işi | Essex Kontu, 1601 | At Meydanı'nda sipahiler, 1603 |
+
+- Başkent kuralı (`CityStyle.Capital`, `StepOvens`): 13 haftada bir padişah tebdil gezer. Ekmek %60'ın altındaysa itibar −2, yeniçeri −4, köylü −2 (26 hafta); %95 ve üstündeyse itibar +1, yeniçeri +2. Ekmek düşükken defterde kaç hafta kaldığı yazar. Eşik önce %70, ceza 4 idi; ekmek tavanı vaat edilen bir oyunda vali 1608'de azledildiği için yumuşatıldı.
+- `Lexicon` içindeki geçici Londra tablosu kalktı.
+- Tarih: Essex'in 8 Şubat 1601 yürüyüşü ve halkın katılmaması, 25 Şubat'taki idamı, Newcastle hostmenlerinin 1600 beratı, belediyenin kömür ve tahıl ölçme hakkı ile Thames bekçiliği, İstanbul'un tahılının Karadeniz, Tuna ve Trakya'dan gelip kapanda fırıncılara dağıtılması kaynakta görüldü. 1603 sipahi olayı genel bilgidir, ayrıca doğrulanmadı. Sayılar oyun varsayımıdır.
+- İstanbul'un rakip limanı (`RivalPort`) yok.
+
 ## Tüccar evleri
 
 `src/Sim/Integration/MerchantHouses.cs` (`s.Houses`). Yeni İzmir oyununda `construction_start` ardından `houses_start` ile açılır; arayüz bunu kendisi çağırır. Yalnız testlerin kurduğu ECO-46..65 parçalarını oyunda çalıştırır.
@@ -277,6 +295,8 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
 ## Ölçüm
+
+Londra ve İstanbul (2026-12-23, 14 yıl, tohum 1–4, dört ayrı oyun biçimi): 32 oyunun 32'si görevde. 1614 hazinesi Londra 3.000–60.000, İstanbul 32.000–126.000 akçe; itibar Londra 40–78, İstanbul 69–97.
 
 Sekiz şehir (2026-12-23, 14 yıl, tohum 1–4, ekmek ya da un %75'in altındayken yalnız gıda işi yaptıran dikkatli bot): 32 oyunun 32'si görevde. 1614 hazinesi, bin akçe: İzmir 36–70, Venedik 0–74, Amsterdam 39–127, İsfahan 33–78, Surat 83–128, Bursa 0–37, Selanik 7–87, Kahire 28–101. Gıdaya öncelik vermeyen bot Selanik'te 4 oyunun 3'ünde görevde kaldı: aba tezgâhları için koyun ağılı açıp halkı aç bıraktı. Bursa en küçük ve en yoksul başlangıçtır, iki oyunda 35.000 akçeyi aşan gecikmiş borç gördü.
 
@@ -316,7 +336,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `OttomanCitiesTests` 20 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

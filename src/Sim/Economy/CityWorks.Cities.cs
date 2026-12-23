@@ -10,7 +10,9 @@ public sealed record CityStyle(Dictionary<string, string> Parts, (string From, s
     // The capital takes grain from here every year. The other cities are called on for money instead.
     bool Quota = false,
     // How much more than the others: Egypt sent the sultan a caravan of gold every year.
-    double Call = 1);
+    double Call = 1,
+    // The sovereign lives here and sees the bread on the tables.
+    bool Capital = false);
 
 public sealed partial class CityWorks
 {
@@ -30,6 +32,13 @@ public sealed partial class CityWorks
         // The river feeds everybody and nothing on its banks can be built with: Egypt has no forests.
         ["kahire_1600"] = new(Own.ToDictionary(e => e), [("the Aegean", "the Nile"), ("Izmir", "Cairo")],
             Lacks: ["lumberyard", "vineyard", "winery", "raisin_dryer", "molasses_press", "valonia_grove", "madder_farm", "hemp_farm"], Rich: ["wheat_farm", "barley_farm", "cotton_spinner"], Call: 6),
+        // The largest city of all. The court eats first, the ships bring the rest.
+        ["istanbul_1600"] = new(Own.ToDictionary(e => e), [("Istanbul's", "the palace's"), ("Istanbul", "the palace"), ("the Porte", "the palace"), ("the Aegean", "the empire"), ("Izmir", "Istanbul")],
+            Lacks: ["cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "lumberyard"], Rich: ["fishing_boat", "tannery", "shipyard"], Call: 3, Capital: true),
+        // Woods felled, hills far away, and a river that brings whatever is paid for.
+        ["london_1600"] = new(new() { ["loncalar"] = "loncalar", ["tuccarlar"] = "tuccarlar", ["ulema"] = "ruhban", ["koyluler"] = "aldermenler", ["yeniceri"] = "ciraklar" },
+            [("the Porte", "the Crown"), ("Istanbul", "the Crown"), ("vakıf", "parish"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("guilds", "livery companies"), ("Guilds", "Livery companies"), ("peasants", "aldermen"), ("Peasants", "Aldermen"), ("janissaries", "apprentices"),
+                ("the empire", "the kingdom"), ("the Aegean", "the Thames"), ("kadı", "judge"), ("Izmir", "London")], Lacks: ["cotton_farm", "vineyard", "fig_orchard", "valonia_grove", "madder_farm", "winery", "molasses_press", "raisin_dryer", "fig_dryer", "lumberyard", "quarry"], Rich: ["shepherd", "tannery", "ropewalk"]),
         ["venice_1600"] = new(new() { ["loncalar"] = "arsenale", ["tuccarlar"] = "mercanti", ["ulema"] = "chiesa", ["koyluler"] = "popolani", ["yeniceri"] = "patrizi" },
             [("the Porte", "the Senate"), ("Istanbul", "the Senate"), ("vakıf", "scuola"), ("ulema", "clergy"), ("Ulema", "Church"), ("guild levy", "craft levy"), ("guilds", "arsenal workers"), ("Guilds", "Arsenal workers"), ("peasants", "popolani"), ("Peasants", "Popolani"),
                 ("janissaries", "patricians"), ("the empire", "the lagoon"), ("the Aegean", "the Adriatic"), ("kadı", "judge"), ("Izmir", "Venice")], Lacks: ["cotton_farm", "madder_farm", "valonia_grove"], Rich: ["saltworks", "fishing_boat", "shipyard"]),
@@ -79,6 +88,31 @@ public sealed partial class CityWorks
             s.Notify(Say(FormattableString.Invariant($"Istanbul called for {call:N0} akçe of supplies and the treasury could pay only {paid:N0}. The rest is owed, and your name suffers.")));
         }
         s.Reputation -= Math.Max(0, s.Reputation - FadeFrom) * FadeShare;
+    }
+
+    // In the capital four times a year the sovereign's own bread is compared with that of the street.
+    public const int OvenWeeks = 13;
+    public const double OvenLow = .6, OvenGood = .95, OvenHarm = 2, OvenPraise = 1;
+    public bool AtCourt => Enabled && Style.Capital;
+    public static int OvensIn(SimState s) => OvenWeeks - s.Week % OvenWeeks;
+
+    public void StepOvens(SimState s)
+    {
+        if (!AtCourt || (s.Week + 1) % OvenWeeks != 0 || s.Week + 1 - Began < 2 * OvenWeeks) return;
+        var bread = Supply(s, "bread");
+        void Felt(string estate, int points) => s.Chains.Effects.Add(new() { Estate = estate, Amount = points, Until = s.Week + 26 });
+        if (bread < OvenLow)
+        {
+            s.Reputation = Math.Max(0, s.Reputation - OvenHarm);
+            Felt("yeniceri", -4); Felt("koyluler", -2);
+            s.Notify(FormattableString.Invariant($"The sultan rode through the city in plain clothes and found the ovens cold. There is bread for {bread * 100:0} of a hundred (reputation −{OvenHarm:0})."));
+        }
+        else if (bread >= OvenGood)
+        {
+            s.Reputation = Math.Min(100, s.Reputation + OvenPraise);
+            Felt("yeniceri", 2);
+            s.Notify(FormattableString.Invariant($"The sultan rode through the city in plain clothes. The bread was white and cheap (reputation +{OvenPraise:0})."));
+        }
     }
 
     // What the land around this city does not bear at all, and what it bears better than others.

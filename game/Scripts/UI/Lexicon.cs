@@ -101,10 +101,9 @@ public static class Lexicon
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",
     };
-    /// Who plays the parts of Izmir's estates in London and Lisbon, until the building game has its own table for them.
+    /// Who plays the parts of Izmir's estates in Lisbon, until the building game has its own table for them.
     private static readonly Dictionary<string, Dictionary<string, string>> Fallback = new()
     {
-        ["london_1600"] = new() { ["yeniceri"] = "ciraklar", ["ulema"] = "ruhban", ["tuccarlar"] = "tuccarlar", ["loncalar"] = "loncalar", ["koyluler"] = "aldermenler" },
         ["lisbon_1600"] = new() { ["yeniceri"] = "ribeira", ["ulema"] = "igreja", ["tuccarlar"] = "contratadores", ["loncalar"] = "mesteres", ["koyluler"] = "camara" },
     };
     private static readonly (string Word, string Part)[] Parts =

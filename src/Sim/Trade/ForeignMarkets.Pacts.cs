@@ -50,6 +50,7 @@ public sealed partial class ForeignMarkets
     {
         ["izmir_1600"] = [Baltic], ["venice_1600"] = [Baltic], ["amsterdam_1600"] = [Baltic],
         ["bursa_1600"] = ["venice", "marseille", "crimea"], ["selanik_1600"] = ["crimea"], ["kahire_1600"] = ["taurus", "sennar"],
+        ["istanbul_1600"] = ["danube", "crimea"], ["london_1600"] = [Baltic, "newcastle"],
     };
 
     public List<Pact> Pacts { get; set; } = [];

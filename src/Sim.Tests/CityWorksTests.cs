@@ -52,7 +52,9 @@ public class CityWorksTests
     [Fact]
     public void TheStartIsOnlyForANewGameInACityWithABuildingTable()
     {
-        Refused(Plain(city: "istanbul_1600"), new("construction_start"));
+        var elsewhere = Plain();
+        elsewhere.CityId = "nowhere_1600";
+        Refused(elsewhere, new("construction_start"));
         var late = Plain();
         Run(late, 1);
         Refused(late, new("construction_start"));

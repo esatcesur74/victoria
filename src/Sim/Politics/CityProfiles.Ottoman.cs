@@ -1,13 +1,13 @@
 namespace Sim.Politics;
 
-// Bursa, Salonica and Cairo share the estates, the agenda and the laws of the empire with İzmir, but not its
+// Bursa, Salonica, Cairo and Istanbul share the estates, the agenda and the laws of the empire with İzmir, but not its
 // rival port or its affairs of state. Anchors: Kalenderoğlu in Bursa, December 1607 (the castle held, the quarter of
 // Emir Sultan burned); the illegal levy of the soldiers in Egypt, forbidden by Mehmed Pasha, and their
 // rising in 1609; the hanging of Rabbi Judah Covo over the janissary cloth of Salonica (1637). Costs and effects are
 // game assumptions.
 public static partial class CityProfiles
 {
-    public const string Bursa = "bursa_1600", Salonica = "selanik_1600", Cairo = "kahire_1600";
+    public const string Bursa = "bursa_1600", Salonica = "selanik_1600", Cairo = "kahire_1600", Istanbul = "istanbul_1600";
 
     private static Rival BursaRival() => new("tokat", "Tokat", ["persia", "india"], new()
     {
@@ -43,6 +43,30 @@ public static partial class CityProfiles
             R("Yanan mahallede hâlâ kimse oturmuyor; kervanlar kışı Tokat'ta geçiriyor.", [("ash", "leave")], reputation: -2, route: ("persia", .94, 78)),
             R("Şehir yarasını sardı, kervanlar yavaş yavaş geri geliyor.", [], reputation: 1),
         ]),
+    ];
+
+    // The cavalry of the Porte against the favourites of the palace, January 1603, and the janissaries who broke it.
+    // From general knowledge of the period. The march on Vienna is the same as in İzmir.
+    private static EventChains.Chain[] IstanbulChains() =>
+    [
+        new("atmeydani", "At Meydanı'nda sipahiler", 1603, 1604, NextWeeks: 10, OutcomeWeeks: 52, Stages:
+        [
+            new("square", "Kapıkulu sipahileri At Meydanı'nda toplandı. Celalilere yenilen paşaların ve saraydaki gözdelerin başını istiyorlar.",
+                [new("mufti", "Müftüyü araya koy", Moods: [("ulema", 5, 52), ("yeniceri", -2, 52)]),
+                 new("purse", "Gecikmiş ulufelerini şehirden öde (1200)", Cost: 1200, Reputation: 1, Moods: [("yeniceri", 4, 52), ("tuccarlar", -2, 52)]),
+                 new("shut", "Çarşıyı kapat, bekle", Reputation: -2, Moods: [("tuccarlar", -3, 52), ("loncalar", -3, 52)])], "shut"),
+            new("hans", "Yeniçeriler sadrazamın yanında yer aldı. Sipahiler hanlara çekildi, kapıları tuttu.",
+                [new("fire", "Topları hanların önüne çektir (700)", Cost: 700, Reputation: 2, Moods: [("yeniceri", 5, 52), ("tuccarlar", -5, 52)]),
+                 new("terms", "Hanları boşaltana aman ver", Moods: [("tuccarlar", 4, 52), ("yeniceri", -3, 52)]),
+                 new("aside", "İki ocak kendi hesabını görsün", Reputation: -2, Moods: [("koyluler", -3, 52)])], "aside"),
+        ], Results:
+        [
+            R("Ulufeler ödendi, hanlar kan dökülmeden boşaldı. Çarşı bir haftada açıldı.", [("square", "purse"), ("hans", "terms")], reputation: 4, moods: [("tuccarlar", 3, 104)]),
+            R("Sipahiler dağıldı. Yeniçeriler artık şehrin tek ağası ve bunu herkes biliyor.", [("hans", "fire")], reputation: 1, moods: [("yeniceri", 3, 104), ("loncalar", -3, 104)]),
+            R("Hanların yarısı yağmalandı. Tüccar mallarını Galata'ya taşıdı.", [("hans", "aside")], reputation: -3, moods: [("tuccarlar", -4, 104)]),
+            R("Meydan boşaldı, ama kimse atların sesini unutmadı.", [], reputation: 1),
+        ]),
+        EventChains.All.First(c => c.Id == "holy_league"),
     ];
 
     private static EventChains.Chain[] SalonicaChains() =>

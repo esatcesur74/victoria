@@ -163,6 +163,8 @@ public class StatecraftTests
     [InlineData("amsterdam_1600")]
     [InlineData("isfahan_1600")]
     [InlineData("surat_1600")]
+    [InlineData("london_1600")]
+    [InlineData("istanbul_1600")]
     public void TheHallTellsEveryTieWithOrdersThatWork(string city)
     {
         var s = Made(city);

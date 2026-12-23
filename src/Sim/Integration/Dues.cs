@@ -10,14 +10,15 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
 // tables of Istanbul, and the smuggling around it; the Venetian Salt Office, whose income paid for loans and
 // buildings; the shah's silk monopoly (in fact from 1619); the Mecca fleet of Surat; the silk scales of Bursa, farmed
 // out for ready money; the cloth that the Jewish weavers of Salonica owed the janissaries; the Yemen coffee that
-// made the merchants of Cairo rich around 1600, and the grain Egypt sent to the holy cities. Numbers and choices are game assumptions.
+// made the merchants of Cairo rich around 1600, and the grain Egypt sent to the holy cities; the one quay (kapan) for the flour of
+// Istanbul; the metage of coal and corn that James I confirmed to the City of London. Numbers and choices are game assumptions.
 public sealed class Dues
 {
     public const int AskWeek = 12, AnswerWeeks = 6, Years = 3, Quarter = 13;
@@ -91,6 +92,22 @@ public sealed class Dues
                 new("corner", "Hold it back until the price has risen", "The city holds the coffee back", Year: .35, Fades: .7, Countries: -5),
                 new("holy", "Give a share to Mecca and Medina", "A share goes to the holy cities", Year: -.2, Countries: 2, Reputation: 6),
             ]),
+        new("istanbul_1600", "The flour quay", "wheat", "The ships at the flour quay",
+            "All grain for the city is landed at one quay, weighed on one pair of scales and shared out among the bakers. Whoever keeps that gate knows a week before the others what bread will cost. The keeper asks for his orders for the next three years.",
+            "The sultan can forgive much, but not an empty oven.", "The keeper of the flour quay asks for his orders.",
+            [
+                new("share", "Share it out as it comes", "The grain is shared out as it comes"),
+                new("hold", "Hold grain back until it is dear", "The quay holds grain back", Year: .35, Fades: .7, Reputation: -6),
+                new("loaf", "Sell the poor their loaf below cost", "The poor eat below cost", Year: -.2, Reputation: 6),
+            ]),
+        new("london_1600", "The city's measures", "scales", "Who holds the bushel?",
+            "No coal, no corn and no salt may be sold off a ship before the city's own meters have measured it, and every measure has its fee. The meters ask how it shall be done in the next three years.",
+            "Everything that comes up the river passes through the city's hands once.", "The meters of the quays ask for their orders.",
+            [
+                new("bushel", "One fee, one honest bushel", "The bushel is honest"),
+                new("heap", "Raise the fee on coal and corn", "The fee on coal and corn is up", Year: .3, Price: 1.03, Reputation: -2),
+                new("office", "Sell the meters' places for three years", "The meters' places are sold", Now: .6, Year: -.25),
+            ]),
     ];
 
     // The answer in force; empty until the first one.
@@ -128,7 +145,7 @@ public sealed class Dues
     {
         var list = new List<string>();
         if (c.Now > 0) list.Add(FormattableString.Invariant($"{Sum(s, c.Now):N0} akçe now, {-Sum(s, c.Year):N0} to give back each year"));
-        else if (c.Year > 0) list.Add(FormattableString.Invariant($"about {Sum(s, c.Year):N0} akçe a year") + (c.Fades < 1 ? ", half as much each year after" : ""));
+        else if (c.Year > 0) list.Add(FormattableString.Invariant($"about {Sum(s, c.Year):N0} akçe a year") + (c.Fades <= .5 ? ", half as much each year after" : c.Fades < 1 ? ", less each year after" : ""));
         else if (c.Year < 0) list.Add(FormattableString.Invariant($"costs about {-Sum(s, c.Year):N0} akçe a year"));
         else list.Add("no income");
         if (c.Price != 1) list.Add(FormattableString.Invariant($"foreign goods {Math.Abs(c.Price - 1) * 100:0}% {(c.Price < 1 ? "cheaper" : "dearer")}"));
