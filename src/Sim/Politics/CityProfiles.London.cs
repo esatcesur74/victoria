@@ -126,6 +126,23 @@ public static partial class CityProfiles
 
     private static EventChains.Chain[] LondonChains() =>
     [
+        // 8 February 1601: two hundred men, one sermon, and a city that stayed indoors.
+        new("essex", "Essex Kontu şehirde", 1601, 1601, NextWeeks: 8, OutcomeWeeks: 40, Stages:
+        [
+            new("ride", "Essex Kontu iki yüz kılıçla şehre girdi, Kraliçe'nin satıldığını bağırıyor. Halk pencerelerden bakıyor.",
+                [new("gates", "Kapıları kapat, sokaklara zincir ger (300)", Cost: 300, Reputation: 3, Moods: [("aldermenler", 3, 52), ("ciraklar", -3, 52)]),
+                 new("doors", "Herkes evinde kalsın", Moods: [("tuccarlar", 2, 52), ("ruhban", -1, 52)]),
+                 new("dinner", "Kontu sofrana al, derdini dinle", Reputation: -6, Moods: [("ciraklar", 6, 104), ("ruhban", -4, 52)])], "doors"),
+            new("names", "Kontun başı Kule'de düştü. Saray, şehirde ona kimin söz verdiğini soruyor.",
+                [new("give", "Adları ver", Reputation: 2, Moods: [("ciraklar", -5, 52), ("tuccarlar", -2, 52)]),
+                 new("fine", "Suçu para cezasıyla kapat (500)", Cost: 500, Moods: [("ciraklar", 3, 52), ("tuccarlar", 2, 52)]),
+                 new("none", "Kimseyi görmedim de", Reputation: -3, Moods: [("ciraklar", 5, 52), ("aldermenler", 1, 52), ("ruhban", -2, 52)])], "give"),
+        ], Results:
+        [
+            R("Kraliçe şehrin sadakatini mecliste övdü. Beratlar sorgusuz yenilendi.", [("ride", "gates")], reputation: 4, moods: [("aldermenler", 3, 104)]),
+            R("Kontun şarkıları hâlâ meyhanelerde söyleniyor. Saray da bunu duyuyor.", [("ride", "dinner")], reputation: -3, moods: [("ciraklar", 4, 104), ("ruhban", -3, 104)]),
+            R("Şehir unuttu, sokaklar yine arabalarla dolu.", [], reputation: 1),
+        ]),
         new("cockayne", "Cockayne tasarısı", 1614, 1616, NextWeeks: 78, OutcomeWeeks: 26, Stages:
         [
             new("dye", "Alderman Cockayne, kumaşın boyasız ihracını yasaklatıp Londra'da boyatmak istiyor.",

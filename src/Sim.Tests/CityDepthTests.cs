@@ -153,11 +153,11 @@ public class CityDepthTests
     }
 
     [Theory, MemberData(nameof(Cities))]
-    public void EachCityHasTwoChainsShapedLikeIzmirs(string city)
+    public void EachCityHasItsOwnChainsShapedLikeIzmirs(string city)
     {
         var chains = CityProfiles.Chains[city];
         var estates = CityProfiles.Estates[city].Select(e => e.Id).ToHashSet();
-        Assert.Equal(EventChains.All.Length, chains.Length);
+        Assert.InRange(chains.Length, EventChains.All.Length, EventChains.All.Length + 1);
         foreach (var c in chains)
         {
             Assert.Equal(2, c.Stages.Length);

@@ -171,6 +171,7 @@ public sealed partial class CityWorks
 
     private void StepYears(SimState s)
     {
+        StepOvens(s);
         if (Year != "" && s.Week + 1 >= YearUntil) Year = "";
         if (YearAsked > 0 && s.Week + 1 >= YearAsked + YearWeeks) CloseYear(s);
         if ((s.Week + 1 - Began) % 52 == 0)

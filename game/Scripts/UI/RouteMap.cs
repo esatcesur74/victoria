@@ -13,7 +13,7 @@ public partial class RouteMap : Control
     private const float Sheet = 2.5f; // pixels of the picture for one unit of the sheet
     private static readonly Dictionary<string, float[]> Homes = new()
     {
-        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f],
+        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["istanbul_1600"] = [28.97f, 41.01f],
     };
     private static readonly Dictionary<string, float[]> Shores = new()
     {
@@ -29,7 +29,7 @@ public partial class RouteMap : Control
         ["aleppo"] = [37.16f, 36.2f], ["scala_nova"] = [27.26f, 37.86f], ["sidon"] = [35.37f, 33.56f], ["ragusa"] = [18.1f, 42.65f], ["ancona"] = [13.5f, 43.6f], ["trieste"] = [13.77f, 45.65f],
         ["antwerp"] = [4.4f, 51.22f], ["hamburg"] = [10f, 53.55f], ["middelburg"] = [3.61f, 51.5f], ["tabriz"] = [46.3f, 38.07f], ["baghdad"] = [44.37f, 33.31f], ["kashan"] = [51.44f, 33.98f],
         ["cambay"] = [72.62f, 22.31f], ["diu"] = [70.98f, 20.71f], ["goa"] = [73.9f, 15.5f],
-        ["chios"] = [26.14f, 38.37f], ["tokat"] = [36.55f, 40.31f], ["rodosto"] = [27.51f, 40.98f], ["negroponte"] = [23.6f, 38.46f], ["jeddah"] = [39.17f, 21.5f], ["tripoli"] = [13.18f, 32.89f],
+        ["chios"] = [26.14f, 38.37f], ["tokat"] = [36.55f, 40.31f], ["rodosto"] = [27.51f, 40.98f], ["negroponte"] = [23.6f, 38.46f], ["bristol"] = [-2.59f, 51.45f], ["trebizond"] = [39.72f, 41f], ["jeddah"] = [39.17f, 21.5f], ["tripoli"] = [13.18f, 32.89f],
     };
     private bool Town => Towns.ContainsKey(Port);
 
@@ -50,6 +50,7 @@ public partial class RouteMap : Control
             "venice_1600" => [13f, 45f, 15.4f, 43.3f, 18.4f, 41f, 19.2f, 38.6f, 21.2f, 36.2f, 25f, 34f, 29.9f, 31.8f],
             "izmir_1600" => [26.1f, 38.4f, 25.9f, 37.3f, 27.4f, 36f, 28.6f, 34.4f, 30f, 31.8f],
             // Through the straits from Mudanya; along the western shore from Salonica; down the river from Cairo.
+            "istanbul_1600" => [28.7f, 40.85f, 27.3f, 40.65f, 26.1f, 39.95f, 25.7f, 38.6f, 26.2f, 37.3f, 27.4f, 36f, 28.6f, 34.4f, 30f, 31.8f],
             "bursa_1600" => [28.6f, 40.55f, 27.3f, 40.65f, 26.1f, 39.95f, 25.7f, 38.6f, 26.2f, 37.3f, 27.4f, 36f, 28.6f, 34.4f, 30f, 31.8f],
             "selanik_1600" => [22.8f, 40.2f, 23.6f, 39.4f, 24.9f, 38.2f, 26.2f, 36.9f, 27.6f, 35.6f, 30f, 31.8f],
             "kahire_1600" => [31.1f, 30.4f],
@@ -59,7 +60,7 @@ public partial class RouteMap : Control
         // As far as the open sea south of Greece, on the way west.
         float[] strait = City switch
         {
-            "bursa_1600" => [.. med[..8], 23.2f, 36f], "selanik_1600" => [.. med[..6], 24.4f, 37.2f, 23.2f, 36f], "kahire_1600" => [30.3f, 31.6f, 24f, 34f],
+            "bursa_1600" or "istanbul_1600" => [.. med[..8], 23.2f, 36f], "selanik_1600" => [.. med[..6], 24.4f, 37.2f, 23.2f, 36f], "kahire_1600" => [30.3f, 31.6f, 24f, 34f],
             "venice_1600" => med[..8], _ => med[..Math.Min(med.Length, 4)],
         };
         // To the mouth of the Gulf of Aden, from where the Indian Ocean opens.

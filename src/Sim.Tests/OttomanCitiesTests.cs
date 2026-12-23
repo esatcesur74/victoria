@@ -8,11 +8,11 @@ using Xunit;
 
 namespace Sim.Tests;
 
-// Bursa, Salonica and Cairo in the construction game: the estates of Izmir, but their own soil, neighbours,
+// Bursa, Salonica, Cairo and Istanbul in the construction game: the estates of Izmir, but their own soil, neighbours,
 // sovereign and affairs of state.
 public class OttomanCitiesTests
 {
-    public static readonly TheoryData<string> Three = ["bursa_1600", "selanik_1600", "kahire_1600"];
+    public static readonly TheoryData<string> Four = ["bursa_1600", "selanik_1600", "kahire_1600", "istanbul_1600"];
 
     private static SimState Started(string city, ulong seed = 1)
     {
@@ -27,7 +27,7 @@ public class OttomanCitiesTests
         for (var i = 0; i < weeks && !s.GameOver; i++) { s.Paused = false; s.PendingEvent = null; runner.Advance(s); }
     }
 
-    [Theory, MemberData(nameof(Three))]
+    [Theory, MemberData(nameof(Four))]
     public void TheCityStartsLikeIzmirButSpeaksOfItself(string city)
     {
         var s = Started(city);
@@ -36,12 +36,12 @@ public class OttomanCitiesTests
         var texts = CityWorks.Tasks.SelectMany(t => new[] { t.Title, t.How, t.Why }).Concat(CityWorks.Chapters.SelectMany(c => new[] { c.Title, c.Why, c.Reward }))
             .Concat(CityWorks.CityPaths.SelectMany(p => new[] { p.Title, p.Text })).Select(s.Works.Say).ToArray();
         Assert.All(texts, t => Assert.DoesNotContain("Izmir", t));
-        Assert.All(texts, t => Assert.DoesNotMatch(@"the the|(^|\. )\p{Ll}", t));
-        Assert.Equal("The vakıf, the ulema and the Porte", s.Works.Say("The vakıf, the ulema and the Porte"));
+        Assert.All(texts, t => Assert.DoesNotMatch(@"[Tt]he the|(^|\. )\p{Ll}", t));
+        Assert.Equal(city == "istanbul_1600" ? "The vakıf, the ulema and the palace" : "The vakıf, the ulema and the Porte", s.Works.Say("The vakıf, the ulema and the Porte"));
     }
 
     // Whatever the land does not bear and a building needs has to be on sale somewhere.
-    [Theory, MemberData(nameof(Three))]
+    [Theory, MemberData(nameof(Four))]
     public void EveryMaterialTheBuildersNeedCanBeHad(string city)
     {
         var s = Started(city);
@@ -84,7 +84,7 @@ public class OttomanCitiesTests
     }
 
     [Theory]
-    [InlineData("bursa_1600", "kalenderoglu", 1607), InlineData("selanik_1600", "covo", 1636), InlineData("kahire_1600", "tulba", 1607)]
+    [InlineData("bursa_1600", "kalenderoglu", 1607), InlineData("selanik_1600", "covo", 1636), InlineData("kahire_1600", "tulba", 1607), InlineData("istanbul_1600", "atmeydani", 1603), InlineData("london_1600", "essex", 1601)]
     public void ItsOwnAffairOfStateComesAndEnds(string city, string chain, int year)
     {
         var s = Started(city);
@@ -123,6 +123,25 @@ public class OttomanCitiesTests
         Assert.Equal(400, EventChains.Price(plain, "gate", street));
     }
 
+    // The sultan lives here: four times a year the bread of the street is weighed against the governor's name.
+    [Fact]
+    public void TheSultanLooksIntoTheOvens()
+    {
+        SimState Hungry(string city)
+        {
+            var s = Started(city);
+            Run(s, 3 * CityWorks.OvenWeeks - 1);
+            (s.Market["bread"].Buy, s.Market["bread"].Fulfillment) = (100, .3);
+            s.Reputation = 60;
+            s.Works.StepOvens(s);
+            return s;
+        }
+        var capital = Hungry("istanbul_1600");
+        Assert.Equal(60 - CityWorks.OvenHarm, capital.Reputation);
+        Assert.Contains(capital.Chains.Effects, e => e is { Estate: "yeniceri", Amount: < 0 });
+        Assert.Equal(60, Hungry("kahire_1600").Reputation);
+    }
+
     // A baker who must pay the lowest wage may ask a little more, or the ceiling would close the ovens.
     [Fact]
     public void ALowestWageLiftsTheBreadCeiling()
@@ -138,7 +157,7 @@ public class OttomanCitiesTests
         Assert.Equal(Cap(false) * CityWorks.FloorBread, Cap(true), 6);
     }
 
-    [Theory, MemberData(nameof(Three))]
+    [Theory, MemberData(nameof(Four))]
     public void AnIdleGovernorIsSentHome(string city)
     {
         var s = Started(city);
@@ -146,7 +165,7 @@ public class OttomanCitiesTests
         Assert.True(s.GameOver, $"{city}: reputation {s.Reputation}");
     }
 
-    [Theory, MemberData(nameof(Three))]
+    [Theory, MemberData(nameof(Four))]
     public void ASavedGameGoesOnTheSame(string city)
     {
         var s = Started(city);

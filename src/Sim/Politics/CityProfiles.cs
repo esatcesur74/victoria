@@ -471,7 +471,7 @@ public static partial class CityProfiles
 
     public static readonly Dictionary<string, EventChains.Chain[]> Chains = new()
     {
-        [Bursa] = BursaChains(), [Salonica] = SalonicaChains(), [Cairo] = CairoChains(),
+        [Bursa] = BursaChains(), [Salonica] = SalonicaChains(), [Cairo] = CairoChains(), [Istanbul] = IstanbulChains(),
         [Venice] =
         [
             new("interdetto", "Papalık yasağı", 1606, 1607, NextWeeks: 26, Stages:

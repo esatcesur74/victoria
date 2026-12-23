@@ -236,6 +236,8 @@ public class CityLifeTests
     [InlineData("amsterdam_1600")]
     [InlineData("isfahan_1600")]
     [InlineData("surat_1600")]
+    [InlineData("london_1600")]
+    [InlineData("istanbul_1600")]
     public void APreviewTellsWhatThenHappens(string city)
     {
         var s = Made(city);
@@ -260,6 +262,8 @@ public class CityLifeTests
     [InlineData("izmir_1600")]
     [InlineData("venice_1600")]
     [InlineData("surat_1600")]
+    [InlineData("london_1600")]
+    [InlineData("istanbul_1600")]
     public void MattersComeToTheGovernorByThemselves(string city)
     {
         var s = Made(city);
