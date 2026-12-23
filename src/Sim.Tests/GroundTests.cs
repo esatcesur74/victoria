@@ -147,4 +147,70 @@ public class GroundTests
         Assert.DoesNotContain("venice", CounterIntel.Suspects(Started("venice_1600")));
         Assert.Contains("venice", CounterIntel.Suspects(Started("izmir_1600")));
     }
+
+    private static SimState Harbour()
+    {
+        var s = Asked("amsterdam_1600");
+        while (s.WeekOfYear != Convoys.AskWeek) s.Week++;
+        s.Convoys.Step(s);
+        Assert.True(s.Convoys.Pending(s));
+        return s;
+    }
+
+    [Fact]
+    public void ThePassingShipsPayEveryQuarterAndFriendsBringMore()
+    {
+        var s = Harbour();
+        CommandHandler.Execute(s, new("convoy", Choice: "high"));
+        var full = Convoys.Yearly(s, "high");
+        var before = s.Treasury;
+        for (var i = 0; i < 52; i++) { s.Convoys.Step(s); s.Week++; }
+        Assert.InRange(s.Treasury - before, full * .99, full * 1.01);
+        foreach (var p in s.Abroad.Partners.Take(4)) p.Closed = true;
+        Assert.True(Convoys.Yearly(s, "high") < full);
+    }
+
+    [Fact]
+    public void AnOpenHarbourEarnsFriendsAndCheaperGoodsButNoMoney()
+    {
+        var s = Harbour();
+        var seller = s.Abroad.Partners.First(p => p.Lots.Count > 0);
+        var (price, standing) = (s.Abroad.Price(s, seller.Id, seller.Lots[0].Good), ForeignMarkets.Standing(s, seller.Id));
+        CommandHandler.Execute(s, new("convoy", Choice: "open"));
+        Assert.Equal(0, Convoys.Yearly(s, "open"));
+        Assert.True(ForeignMarkets.Standing(s, seller.Id) > standing);
+        Assert.True(s.Abroad.Price(s, seller.Id, seller.Lots[0].Good) < price);
+        Assert.Equal("open", s.Copy().Convoys.Rate);
+    }
+
+    [Fact]
+    public void SilenceKeepsTheUsualDuesAndOnlyAmsterdamHasThem()
+    {
+        var s = Harbour();
+        for (var i = 0; i <= Convoys.AnswerWeeks; i++) { s.Convoys.Step(s); s.Week++; }
+        Assert.Equal("usual", s.Convoys.Rate);
+        Assert.False(Convoys.Here(Started("venice_1600")));
+    }
+
+    [Theory]
+    [InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600")]
+    public void TheGovernorsPastIsRememberedByTheEstatesOfEveryCity(string city)
+    {
+        var s = SimState.Create(Defs(city), 1);
+        CommandHandler.Execute(s, new("governor", "background", Choice: "tuccar_ailesi"));
+        CommandHandler.Execute(s, new("governor", "add", Choice: "gozupek"));
+        CommandHandler.Execute(s, new("governor", "confirm"));
+        CommandHandler.Execute(s, new("construction_start"));
+        Assert.True(s.Governor.Opinion(s, s.Works.Local("tuccarlar")) >= 5);
+        Assert.Equal(3, s.Governor.Opinion(s, s.Works.Local("yeniceri")));
+    }
+
+    [Fact]
+    public void EveryCityNamesItsPeopleFromItsOwnLists()
+    {
+        var lists = new[] { "izmir_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600" }.Select(Names.Men).ToArray();
+        Assert.Equal(5, lists.Select(l => l[0]).Distinct().Count());
+        Assert.Same(lists[0], Names.Men("bursa_1600"));
+        Assert.Contains(Names.Pick("surat_1600", "m", new(3)), lists[4]);
+    }
 }

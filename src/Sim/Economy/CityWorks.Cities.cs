@@ -74,7 +74,7 @@ public sealed partial class CityWorks
 
     // The local estate that takes the part the rules give to one of Izmir's.
     public string Local(string part) => Style.Parts.GetValueOrDefault(part, "");
-    private IEnumerable<string> PartsOf(string estate) => Style.Parts.Where(p => p.Value == estate).Select(p => p.Key);
+    public IEnumerable<string> PartsOf(string estate) => Style.Parts.Where(p => p.Value == estate).Select(p => p.Key);
 
     // The same sentence in the words of this city.
     public string Say(string text)

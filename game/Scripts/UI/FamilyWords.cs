@@ -41,7 +41,7 @@ public static class FamilyWords
     public static string HouseOf(string estate) => estate switch
     {
         "yeniceri" => "a Janissary house", "ulema" => "an Ulema house", "tuccarlar" => "a merchant house", "loncalar" => "a guild house",
-        "koyluler" => "a landed house", "frenk_konsolosluklari" => "a Frankish house", _ => "a notable house",
+        "koyluler" => "a landed house", "frenk_konsolosluklari" => "a Frankish house", _ => $"a house of the {Lexicon.Estates.GetValueOrDefault(estate, "notables")}",
     };
 
     public static string LawTitle(string city) => Household.Law(city) switch

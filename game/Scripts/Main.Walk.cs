@@ -38,6 +38,7 @@ public partial class Main
             UI.Governor.City = (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--city="))?["--city=".Length..] ?? "izmir") + "_1600";
             front!.GetChildren().OfType<TitleScreen>().Last().NewGame!();
             await Frames(30);
+            await Shot("00-governor");
             front!.GetChildren().OfType<CharacterScreen>().Last().FindChildren("*", "", true, false).OfType<TextItem>().First(t => t.Text.StartsWith("Begin"))
                 .EmitSignal(BaseButton.SignalName.Pressed);
             var opening = System.Diagnostics.Stopwatch.StartNew();

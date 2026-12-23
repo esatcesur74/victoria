@@ -569,15 +569,21 @@ public static class Names
     private static readonly string[] VenetianWomen = ["Elena", "Lucia", "Caterina", "Marina", "Isabella", "Chiara"];
     private static readonly string[] DutchMen = ["Pieter", "Jan", "Cornelis", "Willem", "Hendrick", "Andries", "Jacob", "Dirck"];
     private static readonly string[] DutchWomen = ["Maria", "Geertruyd", "Aeltje", "Catharina", "Neeltje", "Anna"];
+    private static readonly string[] GujaratiMen = ["Karim", "Yakub", "Rahim", "Habib", "Latif", "Daud", "İbrahim", "Salim"];
+    private static readonly string[] GujaratiWomen = ["Zeynep", "Amina", "Halima", "Mumtaz", "Sakina", "Nur"];
+
+    public static string[] Men(string city) => city switch
+    {
+        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
+    };
 
     public static string Pick(string city, string sex, SimRandom fate)
     {
         var list = (city, sex) switch
         {
-            ("venice_1600", "m") => VenetianMen, ("venice_1600", _) => VenetianWomen,
-            ("amsterdam_1600", "m") => DutchMen, ("amsterdam_1600", _) => DutchWomen,
-            ("isfahan_1600", "m") => PersianMen, ("isfahan_1600", _) => PersianWomen,
-            (_, "m") => OttomanMen, _ => OttomanWomen,
+            (_, "m") => Men(city),
+            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen,
+            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, _ => OttomanWomen,
         };
         return list[(int)(fate.NextDouble() * list.Length)];
     }

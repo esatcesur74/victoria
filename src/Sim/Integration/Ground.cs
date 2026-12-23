@@ -59,13 +59,13 @@ public sealed class Ground
 
     public CoffersAnswer[] Answers(SimState s)
     {
-        CoffersAnswer Made(string id, string title, string end = "")
+        CoffersAnswer Made(string id, string title)
         {
             var (work, timber, stone, haste) = Bill(s, id);
-            var (now, then) = (State * 100, After(id) * 100);
-            var order = (Math.Abs(then - now) < .5 ? FormattableString.Invariant($"Its state stays at {now:0}%") : FormattableString.Invariant($"Its state {(then > now ? "rises" : "falls")} from {now:0}% to {then:0}%")) + end;
+            var order = FormattableString.Invariant($"{After(id) * 100:0}% in order afterwards");
             if (id == "none") return new(id, $"{title} (free. {order})", null);
-            var bill = FormattableString.Invariant($"{work + haste:N0} akçe, {timber:0} timber, {stone:0} stone. ") + (haste > 0 ? FormattableString.Invariant($"{haste:N0} of the price is for material bought in haste. ") : "");
+            var extra = haste > 0 ? FormattableString.Invariant($", {haste:N0} of it for haste") : "";
+            var bill = FormattableString.Invariant($"{work + haste:N0} akçe{extra}. {timber:0} timber, {stone:0} stone. ");
             // Said only of an answer that makes the difference.
             var (left, keep) = (s.Treasury - work - haste, s.Works.Reserve(s));
             if (left < keep && (s.Treasury >= keep || work + haste > s.Treasury / 4)) order += ". Wages may run short before the harvest";
@@ -74,7 +74,7 @@ public sealed class Ground
         return
         [
             Made("whole", "Do all of it"), Made("half", "Patch the worst places"),
-            Made("levy", "Call the villages out to dig", ". They do not forget it"), Made("none", "Not this year"),
+            Made("levy", "Call the villages out to dig"), Made("none", "Not this year"),
         ];
     }
 
