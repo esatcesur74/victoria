@@ -55,19 +55,20 @@ public partial class CouncilScreen
     {
         var c = State.Coffers;
         var has = c.Has(d.Id);
+        var bought = d.Title.StartsWith("Buy ");
         var lost = !has && Coffers.Deeds.Any(x => x.Question == d.Question && c.Has(x.Id));
         var card = BuildScreen.Card(main, at, has);
         if (lost) card.Modulate = new(1, 1, 1, .5f);
         card.Add(BuildScreen.Disc(d.Icon, 44, false)).At(16, 14);
         card.Add(Ui.Text(d.Title, "AB", 20, Ui.Cream)).At(72, 10, 300, 28);
-        card.Add(Ui.Text(has ? "founded for ever" : lost ? "closed for ever" : $"{Coffers.CostOf(State, d):N0} akçe", "FS", 14, has ? Leaf : lost ? Rose : Ui.Gold, 1, HorizontalAlignment.Right)).At(376, 16, 142, 20);
+        card.Add(Ui.Text(has ? bought ? "bought for ever" : "founded for ever" : lost ? "closed for ever" : $"{Coffers.CostOf(State, d):N0} akçe", "FS", 14, has ? Leaf : lost ? Rose : Ui.Gold, 1, HorizontalAlignment.Right)).At(376, 16, 142, 20);
         card.Add(Ui.Text(Works.Say(d.Text), "AI", 14, Ui.Dim)).At(72, 38, 450, 20).ClipText = true;
         card.Add(BuildScreen.Rich(Works.Say(d.Promise) + ".", 14, 440, Soft)).At(72, 60, 446, 42);
         card.Add(EchoChips.Of(State, d.Likes.Select(l => new Reaction(Works.Local(l.Estate), l.Points)).Where(r => State.Estates.ContainsKey(r.Estate)), 24)).At(72, 110, 220, 28);
         if (has || lost) return;
         var why = c.DeedBlocker(State, d.Id);
         var sure = deedAsked == d.Id;
-        var go = card.Add(new GoldButton { Text = sure ? "Yes, for ever" : "Found it", Disabled = why is not null, TooltipText = why ?? $"This cannot be undone, and it closes: {Coffers.Deeds.First(x => x.Question == d.Question && x.Id != d.Id).Title}." }).At(318, 106, 200, 36);
+        var go = card.Add(new GoldButton { Text = sure ? "Yes, for ever" : bought ? "Buy them" : "Found it", Disabled = why is not null, TooltipText = why ?? $"This cannot be undone, and it closes: {Coffers.Deeds.First(x => x.Question == d.Question && x.Id != d.Id).Title}." }).At(318, 106, 200, 36);
         go.Pressed += () =>
         {
             if (sure) { deedAsked = ""; Order?.Invoke(new("coffers", "found", Choice: d.Id)); }
