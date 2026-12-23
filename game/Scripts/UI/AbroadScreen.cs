@@ -1,6 +1,7 @@
 using Godot;
 using Sim.Core;
 using Sim.Economy;
+using Sim.Politics;
 using Sim.Trade;
 
 namespace Victoria.UI;
@@ -16,13 +17,13 @@ public partial class AbroadScreen : Control
     public Action<string>? Build;
 
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
-    private static readonly Color[] RivalTones = [new("7d6a8f"), new("5f7f8c"), new("8f5f52")];
+    private static readonly Color[] RivalTones = [new("7d6a8f"), new("5f7f8c"), new("8f5f52"), new("6f7d58"), new("8a6d86")];
     private Control page = null!, side = null!, main = null!, foot = null!;
     private VBoxContainer list = null!;
     private ScrollContainer scroll = null!;
     private readonly List<TextItem> tabs = [];
     private string land = "", good = "tools";
-    private bool goods;
+    private bool goods, towns, pacts;
 
     private ForeignMarkets Abroad => State.Abroad;
 
@@ -37,11 +38,11 @@ public partial class AbroadScreen : Control
         page = this.Frame(.5f);
         side = page.Add(Ui.Panel()).At(26, 88, 372, 730);
         page.Add(Ui.Panel()).At(414, 88, 1160, 730);
-        for (var i = 0; i < 2; i++)
+        for (var i = 0; i < 3; i++)
         {
-            var second = i == 1;
-            var tab = page.Add(new TextItem { Text = second ? "Goods" : "Countries", NormalSize = 19, SelectedSize = 19, NormalAlpha = .65f, RuleSide = 24, RuleOffset = 2 }).At(62 + i * 150, 112, 150, 32);
-            tab.Pressed += () => { goods = second; scroll.ScrollVertical = 0; Refresh(); };
+            var which = i;
+            var tab = page.Add(new TextItem { Text = new[] { "Countries", "Rivals", "Goods" }[i], NormalSize = 19, SelectedSize = 19, NormalAlpha = .65f, RuleSide = 24, RuleOffset = 2 }).At(56 + i * 104, 112, 104, 32);
+            tab.Pressed += () => { (towns, goods) = (which == 1, which == 2); scroll.ScrollVertical = 0; Refresh(); };
             tabs.Add(tab);
         }
         scroll = page.Add(new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled }).At(56, 156, 322, 630);
@@ -54,10 +55,12 @@ public partial class AbroadScreen : Control
         close.Pressed += () => Closed?.Invoke();
     }
 
-    /// Opens on a country, or on a good.
+    /// Opens on a country ("venice", or "venice:pacts" for its treaties), on a rival city ("town:aleppo"), or on a good.
     public void Open(string country = "", string product = "")
     {
-        if (country != "") land = country;
+        towns = country.StartsWith("town:");
+        pacts = country.EndsWith(":pacts");
+        if (towns) town = country[5..]; else if (country != "") land = country.Split(':')[0];
         if (product != "") good = product;
         goods = product != "";
         Refresh();
@@ -68,9 +71,12 @@ public partial class AbroadScreen : Control
         if (!IsInsideTree() || !Abroad.Enabled) return;
         if (land == "" || ForeignMarkets.Countries.All(c => c.Id != land)) land = Abroad.Partners.OrderByDescending(p => ForeignMarkets.Standing(State, p.Id)).First().Id;
         foreach (var box in new Control[] { list, main, foot }) foreach (var child in box.GetChildren()) { box.RemoveChild(child); child.QueueFree(); }
-        tabs[0].Selected = !goods;
-        tabs[1].Selected = goods;
-        if (goods) { FillGoodsList(); FillGood(); } else { FillCountries(); FillCountry(); }
+        if (towns && Abroad.Towns.Count == 0) towns = false;
+        tabs[0].Selected = !goods && !towns;
+        tabs[1].Selected = towns;
+        tabs[2].Selected = goods;
+        tabs[1].Visible = Abroad.Towns.Count > 0;
+        if (towns) { FillTowns(); FillTown(); } else if (goods) { FillGoodsList(); FillGood(); } else { FillCountries(); FillCountry(); }
         FillFoot();
     }
 
@@ -91,8 +97,8 @@ public partial class AbroadScreen : Control
             row.Pressed += () => Choose(p.Id);
             row.Add(Seal(rank, shut is null, 34)).At(4, 8);
             row.Add(Ui.Text(c.Name, "AB", 17, Ui.Cream, shut is null ? 1 : .6f)).At(48, 4, 170, 24);
-            row.Add(Ui.Text(shut is null ? p.Lots.Any(l => l.Order > 0) ? "You buy here" : c.Region : p.Closed ? "Doors closed" : "No way there now", "FR", 12,
-                shut is not null ? Rose : p.Lots.Any(l => l.Order > 0) ? Leaf : Ui.Dim, .85f, HorizontalAlignment.Right)).At(170, 9, 126, 16);
+            row.Add(Ui.Text(shut is null ? p.Lots.Any(l => l.Order > 0) ? Abroad.PactWith(p.Id) is null ? "You buy here" : "Treaty · you buy here" : Abroad.PactWith(p.Id) is not null ? "Treaty" : c.Region : p.Closed ? "Doors closed" : "No way there now", "FR", 12,
+                shut is not null ? Rose : p.Lots.Any(l => l.Order > 0) || Abroad.PactWith(p.Id) is not null ? Leaf : Ui.Dim, .85f, HorizontalAlignment.Right)).At(170, 9, 126, 16);
             row.Add(new StandingBar { Value = standing }).At(48, 33, 218, 6);
             row.Add(Ui.Text($"{standing}", "FS", 13, Tone(standing), 1, HorizontalAlignment.Right)).At(262, 26, 34, 18);
         }
@@ -140,10 +146,16 @@ public partial class AbroadScreen : Control
         main.Add(Ui.Text(shut ?? $"{c.Region}. Goods arrive {c.Weeks} weeks after a sale. The next sale is in {Weeks(Math.Max(1, p.NextSale - State.Week))}.", "AI", 16, shut is null ? Ui.Dim : Rose)).At(80, 38, 640, 24);
         main.Add(Rich($"The best liked buyer is served first and the last one gets what is left. At {ForeignMarkets.ShutAt} the doors close.", 13, 300, Ui.Dim)).At(740, 6, 300, 50);
 
-        main.Add(BuildScreen.Caps("What they sell, and to whom")).At(0, 84, 500, 16);
+        for (var i = 0; i < 2; i++)
+        {
+            var second = i == 1;
+            var turn = main.Add(new TextItem { Text = second ? "Treaties" : "What they sell", NormalSize = 18, SelectedSize = 18, NormalAlpha = .65f, RuleSide = 22, RuleOffset = 1, Selected = pacts == second }).At(second ? 132 : -8, 72, second ? 100 : 136, 28);
+            turn.Pressed += () => { Sound.Play("page_1", -10); pacts = second; Refresh(); };
+        }
+        if (pacts) FillPacts(c);
         var y = 106f;
         var tall = p.Lots.Count > 5 ? 86 : 104;
-        foreach (var lot in p.Lots)
+        foreach (var lot in pacts ? [] : p.Lots)
         {
             FillLot(p, lot, y, tall);
             y += tall + 8;

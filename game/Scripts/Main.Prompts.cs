@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "divan"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "abroad-call", "rival-town", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "divan"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     private const int KnockRest = 3;

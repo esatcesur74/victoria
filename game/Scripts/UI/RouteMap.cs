@@ -23,6 +23,15 @@ public partial class RouteMap : Control
     private static readonly float[] Red = [32.5f, 30f, 34f, 27.5f, 37.5f, 21.5f, 41f, 16.5f, 43.1f, 12.6f], Aden = [51f, 12.6f],
         West = [-10f, 34f, -18.4f, 22f, -18.6f, 14f], Cape = [52.5f, 9.5f, 47.5f, -1f, 42f, -12f, 36f, -26f, 28f, -35f, 18f, -36.3f];
 
+    /// Rival cities: shown with the governed city, without a road.
+    private static readonly Dictionary<string, float[]> Towns = new()
+    {
+        ["aleppo"] = [37.16f, 36.2f], ["scala_nova"] = [27.26f, 37.86f], ["sidon"] = [35.37f, 33.56f], ["ragusa"] = [18.1f, 42.65f], ["ancona"] = [13.5f, 43.6f], ["trieste"] = [13.77f, 45.65f],
+        ["antwerp"] = [4.4f, 51.22f], ["hamburg"] = [10f, 53.55f], ["middelburg"] = [3.61f, 51.5f], ["tabriz"] = [46.3f, 38.07f], ["baghdad"] = [44.37f, 33.31f], ["kashan"] = [51.44f, 33.98f],
+        ["cambay"] = [72.62f, 22.31f], ["diu"] = [70.98f, 20.71f], ["goa"] = [73.9f, 15.5f],
+    };
+    private bool Town => Towns.ContainsKey(Port);
+
     private Vector2[] road = [];
 
     public RouteMap()
@@ -62,6 +71,12 @@ public partial class RouteMap : Control
 
     public override void _Ready()
     {
+        if (Town)
+        {
+            var (here, there) = (Homes.GetValueOrDefault(City, Homes["izmir_1600"]), Towns[Port]);
+            road = [WorldSheet.Place(here[0], here[1]), WorldSheet.Place(there[0], there[1])];
+            return;
+        }
         float[] way = [.. Homes.GetValueOrDefault(City, Homes["izmir_1600"]), .. Way(), .. Shores[Port]];
         var points = Enumerable.Range(0, way.Length / 2).Select(i => WorldSheet.Place(way[i * 2], way[i * 2 + 1])).ToArray();
         var smooth = new List<Vector2>();
@@ -74,7 +89,7 @@ public partial class RouteMap : Control
 
     public override void _Draw()
     {
-        var box = road.Aggregate(new Rect2(road[0], Vector2.Zero), (r, p) => r.Expand(p)).Grow(46);
+        var box = road.Aggregate(new Rect2(road[0], Vector2.Zero), (r, p) => r.Expand(p)).Grow(Town ? 52 : 46);
         var aspect = Size.X / Size.Y;
         var wide = new Vector2(Math.Max(box.Size.X, box.Size.Y * aspect), Math.Max(box.Size.Y, box.Size.X / aspect));
         var from = box.GetCenter() - wide / 2;
@@ -87,6 +102,13 @@ public partial class RouteMap : Control
         DrawRect(new Rect2(.5f, .5f, Size.X - 1, Size.Y - 1), new Color("a8833f"), false, 1);
 
         var line = road.Select(On).ToArray();
+        if (Town)
+        {
+            DrawLine(line[0], line[1], new Color("8e2a2c", .5f), 1.5f, true);
+            Mark(line[0], Title, true);
+            Mark(line[1], Place, false);
+            return;
+        }
         DrawPolyline(line, new Color("1a100a", .45f), 6, true);
         // Dashes of even length, however the bends fall.
         var run = 0f;

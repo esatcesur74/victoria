@@ -94,6 +94,7 @@ public class ForeignMarketsTests
     public void AFriendsTradeLineCarriesMore()
     {
         var s = Made();
+        s.Abroad.TownOf("aleppo")!.Strength = ForeignMarkets.Steady; // a rival city that neither gains nor loses ships
         s.Diplomacy.Influence["venice"] = 50;
         Assert.Equal(1, s.Abroad.LineFactor(s, "venice"), 6);
         s.Diplomacy.Influence["venice"] = 90;

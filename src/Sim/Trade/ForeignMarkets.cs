@@ -13,7 +13,9 @@ namespace Sim.Trade;
 public sealed record Country(string Id, string Name, string People, string Region, int Standing, int Weeks,
     (string Good, double Stock)[] Goods, string[] Rivals, string Enemy = "",
     // For ports an expedition has to find first: its price, its danger and who claims the coast.
-    long Outfit = 0, double Danger = 0, string Claims = "")
+    long Outfit = 0, double Danger = 0, string Claims = "",
+    // Winter ice stops the sales, and a toll on the way makes everything dearer.
+    bool Ice = false, double Toll = 0)
 {
     public bool Port => Outfit > 0;
 }
@@ -74,7 +76,7 @@ public sealed record Mood(string Estate, int Value, int Until);
 public sealed record Place(string Name, double Standing, double Wants, double Gets, bool Own);
 public sealed record DisputeAnswer(string Id, string Label, string? Blocker);
 
-public sealed class ForeignMarkets
+public sealed partial class ForeignMarkets
 {
     public const int SaleWeeks = 13, ShutAt = 10, OpenAt = 20, GiftGain = 7, EnemyCost = 3, GiftRest = 20, WhisperRest = 26, AnswerWeeks = 8, MoodWeeks = 78;
     public const long GiftCost = 700, WhisperCost = 900;
@@ -90,6 +92,7 @@ public sealed class ForeignMarkets
         new("marseille", "France", "the French", "Europe", 55, 5, [("wheat", 900), (Seed, 50), ("broadcloth", 20), ("paper", 40), ("dye", 30)], ["Spain", "Genoa", "Venice"], "london"),
         new("london", "England", "the English", "Europe", 45, 9, [("iron", 130), ("tools", 50), ("clay", 60), ("broadcloth", 30), ("gunpowder", 30)], ["France", "Holland", "Spain"], "amsterdam"),
         new("amsterdam", "Holland", "the Dutch", "Europe", 45, 9, [(Seed, 60), ("timber", 250), ("tools", 70), ("hemp", 150), ("sailcloth", 25), ("spices", 25)], ["France", "England", "Venice"], "london"),
+        new(Baltic, "The Baltic", "the men of Danzig", "Europe", 40, 12, [("timber", 420), ("hemp", 200), ("iron", 110), ("wheat", 500), ("beeswax", 60)], ["Holland", "England", "Spain"], Ice: true, Toll: .15),
         new("alexandria", "Egypt", "the Egyptians", "Africa", 50, 3, [("rice", 400), ("coffee", 50), ("sugar", 30), ("cotton", 300), ("wheat", 500)], ["Venice", "France", "The Ottomans"]),
         new("north_africa", "The Barbary ports", "the Barbary captains", "Africa", 40, 4, [("wheat", 500), ("raw_hides", 80), ("olive_oil", 120), ("wool", 120)], ["France", "England", "Genoa"], "venice"),
         new("persia", "Persia", "the Persians", "Asia", 40, 8, [("raw_silk", 60), ("cotton", 400), ("carpet", 14), ("madder", 60)], ["Venice", "Holland", "India"], "india"),
@@ -145,6 +148,7 @@ public sealed class ForeignMarkets
             s.Diplomacy.Influence[c.Id] = c.Standing;
             Add(s, c, Partners.Count);
         }
+        Widen(s);
     }
 
     private void Add(SimState s, Country c, int place)
@@ -158,7 +162,7 @@ public sealed class ForeignMarkets
     }
 
     // The first rival on the list is the country's oldest friend.
-    private static double Base(Country c, string rival) => c.Port ? 45 : 66 - 11 * Array.IndexOf(c.Rivals, rival);
+    private double Base(Country c, string rival) => TownNamed(rival) is { } town ? town.Weight : c.Port ? 45 : 66 - 11 * Array.IndexOf(c.Rivals, rival);
 
     private void Stock(SimState s, Partner p)
     {
@@ -169,7 +173,7 @@ public sealed class ForeignMarkets
             var lot = p.Lots.FirstOrDefault(l => l.Good == good);
             if (lot is null) p.Lots.Add(lot = new() { Good = good });
             lot.Stock = Math.Round(Math.Max(1, stock * size * p.Riches.GetValueOrDefault(good, 1) * (.6 + .8 * Dice.NextDouble())));
-            lot.Wants = p.Rivals.Keys.ToDictionary(r => r, _ => Math.Round(lot.Stock * (.35 + .4 * Dice.NextDouble())));
+            lot.Wants = p.Rivals.Keys.ToDictionary(r => r, r => Math.Round(lot.Stock * (.35 + .4 * Dice.NextDouble()) * (TownNamed(r) is { } town ? s.Week < town.TruceUntil ? .25 : .5 : 1)));
         }
     }
 
@@ -189,13 +193,16 @@ public sealed class ForeignMarkets
     {
         var p = Of(id)!;
         var lot = p.Lots.First(l => l.Good == good);
-        var left = lot.Stock;
+        var kept = Math.Min(lot.Stock * lot.Order / 4, lot.Stock * KeptShare(id));
+        var left = lot.Stock - kept;
         var list = new List<Place>();
         foreach (var (name, standing, wants, own) in lot.Wants.Select(w => (w.Key, p.Rivals.GetValueOrDefault(w.Key), w.Value, false))
             .Append(("You", (double)Standing(s, id), lot.Stock * lot.Order / 4, true)).OrderByDescending(x => x.Item2).ThenBy(x => x.Item4 ? 0 : 1))
         {
-            var gets = Math.Min(left, wants);
+            // What a treaty keeps for the city nobody else can take.
+            var gets = Math.Min(left, own ? wants - kept : wants);
             left -= gets;
+            if (own) gets += kept;
             list.Add(new(name, standing, wants, gets, own));
         }
         return list;
@@ -211,11 +218,11 @@ public sealed class ForeignMarkets
         var c = Get(id);
         var basis = good == Seed ? 14 : s.Defs.Goods[good].BasePrice;
         // A country that knows the city has nobody else asks for more.
-        return basis * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) / s.CurrencyValue;
+        return basis * (c.Port ? .6 : 1.2) * (1.25 - .5 * Standing(s, id) / 100) * (Leaning(id) > LeanShare ? 1 + LeanPrice : 1) * (1 + (PactWith(id)?.Kind == "open" ? 0 : c.Toll)) * (PactWith(id)?.Kind == "supply" ? 1 - SupplyDiscount : 1) / s.CurrencyValue;
     }
 
     // The merchants' own trade on the country's line follows the same standing.
-    public double LineFactor(SimState s, string route) => !Enabled || Of(route) is not { } p ? 1 : p.Closed ? 0 : .7 + .006 * Standing(s, route);
+    public double LineFactor(SimState s, string route) => !Enabled || Of(route) is not { } p ? 1 : p.Closed ? 0 : (.7 + .006 * Standing(s, route)) * (PactWith(route)?.Kind == "open" ? 1 + OpenGain : 1) * TownsOn(route);
 
     // True when a standing order or a ship under way will bring the good.
     public bool Coming(string good) => AtSea.Any(f => f.Good == good) || Partners.Any(p => !p.Closed && p.Lots.Any(l => l.Good == good && l.Order > 0));
@@ -225,7 +232,8 @@ public sealed class ForeignMarkets
     private void Sale(SimState s, Partner p)
     {
         var c = Get(p.Id);
-        p.NextSale = s.Week + 1 + SaleWeeks;
+        p.NextSale = Thaw(c, s.Week + 1 + SaleWeeks);
+        var spent = p.Bought;
         if (IsOpen(s, p.Id))
         {
             var bought = new List<string>();
@@ -254,14 +262,15 @@ public sealed class ForeignMarkets
                 s.Notify($"The sale in {c.Name}. {string.Join(", ", bought)}.");
             }
         }
+        Honour(s, p, p.Bought - spent);
         foreach (var r in p.Rivals.Keys.ToArray())
             p.Rivals[r] = Math.Clamp(p.Rivals[r] + (Base(c, r) - p.Rivals[r]) * .15 + (Dice.NextDouble() - .5) * 8
                 // A rival who has lost his place sends presents of his own.
                 + (p.Rivals[r] < Standing(s, p.Id) ? 2.5 : 0), 5, 95);
         // Others hear of a new port sooner or later.
-        if (c.Port && p.Rivals.Count < c.Rivals.Length && s.Week - p.Found > 52 * 5)
+        if (c.Port && p.Rivals.Keys.Count(c.Rivals.Contains) < c.Rivals.Length && s.Week - p.Found > 52 * 5)
         {
-            var name = c.Rivals[p.Rivals.Count];
+            var name = c.Rivals.First(r => !p.Rivals.ContainsKey(r));
             p.Rivals[name] = Base(c, name);
             s.Notify($"{name} has found the way to {c.Name}. There is one more buyer there now.");
         }
@@ -280,6 +289,7 @@ public sealed class ForeignMarkets
         if (!Enabled || s.GameOver) return "There is no foreign trade in this game.";
         var kind = action.Split(':')[0];
         var what = action.Contains(':') ? action[(action.IndexOf(':') + 1)..] : "";
+        if (kind == "call") return CallBlocker(s, what);
         if (kind == "answer") return Answers(s).FirstOrDefault(a => a.Id == what) is not { } a ? "Nobody is waiting for this answer." : a.Blocker;
         if (Countries.All(c => c.Id != id)) return "Unknown country.";
         if (kind == "sail")
@@ -290,6 +300,8 @@ public sealed class ForeignMarkets
         if (Of(id) is not { } p) return "Nobody has sailed there yet.";
         return kind switch
         {
+            "pact" => PactBlocker(s, id, what),
+            "unpact" => PactWith(id) is null ? "There is no treaty to end." : null,
             "gift" => s.Week < p.GiftAfter ? $"They have just had a gift. Wait {p.GiftAfter - s.Week} weeks." : s.Treasury < Gift(s) ? FormattableString.Invariant($"The treasury needs {Gift(s):N0} akçe.") : null,
             "whisper" => !p.Rivals.ContainsKey(what) ? "Unknown rival." : s.Week < p.WhisperAfter ? $"Your man there must lie low for {p.WhisperAfter - s.Week} weeks."
                 : s.Treasury < WhisperCost ? FormattableString.Invariant($"The treasury needs {WhisperCost:N0} akçe.") : null,
@@ -306,6 +318,9 @@ public sealed class ForeignMarkets
         switch (action.Split(':')[0])
         {
             case "answer": Settle(s, what); break;
+            case "call": AnswerCall(s, what); break;
+            case "pact": Sign(s, id, what); break;
+            case "unpact": Break(s, PactWith(id)!); break;
             case "sail": Sail(s, id, what); break;
             case "order": Of(id)!.Lots.First(l => l.Good == what).Order = value; break;
             case "gift":
@@ -349,7 +364,7 @@ public sealed class ForeignMarkets
     public double DangerOf(SimState s, string port, string size)
     {
         var ready = (s.Works.CareOf("use:sailcloth") + s.Works.CareOf("use:rope") + s.Works.CareOf("use:gunpowder")) / 3;
-        var plain = Get(port).Danger - (size == "strong" ? .15 : 0) - .15 * ready - (Maps.Contains(port) ? Charted : 0);
+        var plain = Get(port).Danger - (Pacts.Any(p => p.Kind == "brothers") ? BrotherSafety : 0) - (size == "strong" ? .15 : 0) - .15 * ready - (Maps.Contains(port) ? Charted : 0);
         return Math.Clamp(plain * (s.Works.Known.Contains("charts") ? 1 - Economy.CityWorks.ChartGain : 1), .05, .9);
     }
 
@@ -417,7 +432,7 @@ public sealed class ForeignMarkets
         if (Pending(s) is not { } q) return [];
         var (a, b) = (Get(q.A).Name, Get(q.B).Name);
         var merchants = Who(s, "tuccarlar"); var judges = Who(s, "ulema"); var guards = Who(s, "yeniceri"); var farmers = Who(s, "koyluler");
-        return q.Id switch
+        DisputeAnswer[] all = q.Id switch
         {
             "berth" => [new("a", $"Give it to {a} ({a} +8, {b} −10)", null), new("b", $"Give it to {b} ({b} +8, {a} −10)", null), new("none", $"Let the judge decide (both −2, {judges} +3)", null)],
             "refuge" => [new("a", $"Protect him ({a} +10, {b} −12, {guards} +3)", null), new("b", $"Hand him over ({b} +8, {a} −14, {merchants} −4)", null), new("none", $"Let him slip away at night ({a} +2, {b} −4, reputation −2)", null)],
@@ -425,11 +440,15 @@ public sealed class ForeignMarkets
             "duty" => [new("a", $"Grant it ({a} +12, {b} −5, their trade +10%, {merchants} −5)", null), new("b", $"Refuse ({a} −6, {merchants} +2)", null), new("none", $"Offer a gift instead (600 akçe, {a} +4)", s.Treasury < 600 ? "The treasury needs 600 akçe." : null)],
             _ => [new("a", $"Sell them grain from the granary (1,200 akçe for the treasury, {a} +12, {b} −4, {farmers} −5)", Grain(s) < 200 ? "The granary is too empty." : null), new("b", $"Refuse ({a} −8, {b} +4, {farmers} +3)", null), new("none", $"Say that you regret it ({a} −4)", null)],
         };
+        // A sworn friend who is wronged is a friend no more.
+        return [.. all.Select(x => PactWith(Hurt(q, x.Id)) is { Kind: "brothers" } pact ? x with { Label = x.Label[..^1] + $", breaks your friendship with {Get(pact.With).Name})" } : x)];
     }
 
     // The peoples of the city in the words of the country's own estates.
     private static string Who(SimState s, string part) => s.Works.City is "" or "izmir_1600" ? part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" }
         : s.Works.Say(part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" });
+
+    private static string Hurt(Dispute q, string answer) => answer == "b" ? q.A : answer == "a" && q.Id is ("berth" or "refuge" or "cargo") ? q.B : "";
 
     private static double Grain(SimState s) => s.Warehouses.Where(w => w.OwnerId == "state").Sum(w => w.Stock.GetValueOrDefault("wheat"));
 
@@ -437,6 +456,7 @@ public sealed class ForeignMarkets
     {
         var q = Quarrel!;
         Quarrel = null;
+        if (PactWith(Hurt(q, answer)) is { Kind: "brothers" } wronged) Break(s, wronged);
         void Move(int a, int b) { s.Diplomacy.Adjust(q.A, a); s.Diplomacy.Adjust(q.B, b); }
         switch ((q.Id, answer))
         {
@@ -485,7 +505,7 @@ public sealed class ForeignMarkets
         foreach (var p in Partners)
         {
             var standing = Standing(s, p.Id);
-            if (!p.Closed && standing <= ShutAt) { p.Closed = true; s.Notify($"{Get(p.Id).Name} has closed its doors. Nothing is bought or sold there until they think better of the city."); }
+            if (!p.Closed && standing <= ShutAt && PactWith(p.Id)?.Kind != "open") { p.Closed = true; s.Notify($"{Get(p.Id).Name} has closed its doors. Nothing is bought or sold there until they think better of the city."); }
             else if (p.Closed && standing >= OpenAt) { p.Closed = false; s.Notify($"{Get(p.Id).Name} opens its doors again."); }
         }
     }
@@ -494,6 +514,7 @@ public sealed class ForeignMarkets
     {
         if (!Enabled || s.GameOver) return;
         var next = s.Week + 1;
+        Widen(s);
         Moods.RemoveAll(m => m.Until <= s.Week);
         foreach (var f in AtSea.Where(f => f.Arrives <= next).ToArray())
         {
@@ -511,9 +532,12 @@ public sealed class ForeignMarkets
             foreach (var p in Partners)
             {
                 p.Bought *= .5;
+                if (PactWith(p.Id)?.Kind == "brothers") continue;
                 // Old favours and old insults fade alike.
                 s.Diplomacy.Adjust(p.Id, (int)Math.Round((Get(p.Id).Standing - Standing(s, p.Id)) * .12));
             }
+        StepPacts(s, next);
+        StepTowns(s, next);
         Doors(s);
     }
 

@@ -115,7 +115,8 @@ public partial class CouncilScreen : Control
             .Select(m => $"{(m.Points > 0 ? "+" : "−")}{Math.Abs(m.Points)}  {Mark(m.Key)}, {Weeks(m.Until - State.Week)} more");
         var laws = Works.InForce.Values.Select(CityWorks.LawOf).Select(l => (l.Title, Points: l.Likes.Where(x => Works.Local(x.Estate) == id).Sum(x => x.Points))).Where(x => x.Points != 0)
             .Select(x => $"{(x.Points > 0 ? "+" : "−")}{Math.Abs(x.Points)}  the law: {x.Title}");
-        var all = laws.Concat(marks).ToArray();
+        var pacts = State.Abroad.Pacts.SelectMany(p => Sim.Trade.ForeignMarkets.KindOf(p.Kind).Likes.Where(l => Works.Local(l.Estate) == id).Select(l => $"{(l.Points > 0 ? "+" : "−")}{Math.Abs(l.Points)}  the treaty with {Sim.Trade.ForeignMarkets.Get(p.With).Name}"));
+        var all = laws.Concat(pacts).Concat(marks).ToArray();
         return all.Length == 0 ? "Nothing you decided lately weighs on them." : "What you decided weighs on them:\n" + string.Join("\n", all);
     }
 
@@ -127,6 +128,7 @@ public partial class CouncilScreen : Control
             "build" => $"you built: {BuildScreen.WorkName(parts[1])}",
             "law" => "the last word in the council", "pledge" => "your pledge", "city_patron" => "a friend you chose in another town",
             "abroad" => $"your dealings with {(ForeignMarkets.Countries.FirstOrDefault(c => c.Id == parts[1])?.Name ?? "a country")}",
+            "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
             "schools" => "the schools", "study" => "what the scholars study", "crews" => "the building crews", "trade_close" => "a trade was closed",
             "guild_rate" => "the guild levy", "borrow" or "term_credit" => "a loan", "office" => "an office was filled", "agent" => "your agents", "diplomacy" => "a treaty",
             "bread_priority" => "who gets bread first", "endow" => "a school of the vakıf", "houses" => "the merchant houses",

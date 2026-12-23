@@ -67,6 +67,14 @@ public sealed class Echo
             "order" when c.Value > 0 => CityWorks.IsFood(c.Choice[6..]) ? [("koyluler", -1), ("yeniceri", 1)] : CityWorks.YardGoods.Contains(c.Choice[6..]) || c.Choice[6..] == "seed" ? [("tuccarlar", 1)] : [("tuccarlar", 1), ("loncalar", -1)],
             _ => [],
         },
+        "rival" => c.Choice switch
+        {
+            "press" => [("tuccarlar", 2), ("loncalar", -2), ("koyluler", -1)],
+            "lure" => [("loncalar", -3), ("tuccarlar", 1), ("ulema", 1)],
+            "truce" => [("loncalar", 1), ("ulema", 1), ("tuccarlar", -2)],
+            "break" => [("tuccarlar", 1), ("yeniceri", 1), ("ulema", -3)],
+            "ruin" => [("tuccarlar", 4), ("yeniceri", 1), ("ulema", -2), ("koyluler", -1)], _ => [],
+        },
         "houses" => c.Target switch
         {
             "bank" => [("tuccarlar", 3), ("ulema", -3)], "company" => [("tuccarlar", 3), ("loncalar", -3)],

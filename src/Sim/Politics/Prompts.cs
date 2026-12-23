@@ -38,6 +38,19 @@ public static class Prompts
         if (s.Abroad.Pending(s) is { } dispute)
             list.Add(new($"abroad-dispute:{dispute.Id}:{dispute.Deadline}", dispute.Title, dispute.Text, dispute.Deadline,
                 [.. s.Abroad.Answers(s).Select(a => One(a.Label, new("abroad", Choice: $"answer:{a.Id}"), a.Blocker))]));
+        if (s.Abroad.CallPending(s) is { } call)
+        {
+            var friend = Trade.ForeignMarkets.Get(call.From).Name;
+            list.Add(new($"abroad-call:{call.From}:{call.Deadline}", $"{friend} calls on its friend", $"{friend} is at war with {call.Foe}. The treaty says that you must help. Silence breaks it.", call.Deadline,
+            [
+                One(FormattableString.Invariant($"Send coins ({Trade.ForeignMarkets.CallCoins:N0} akçe, {friend} +6, {call.Foe} −6)"), new("abroad", call.From, Choice: "call:coins"), s.Abroad.Blocker(s, call.From, "call:coins")),
+                One($"Lend them ships (all trade −8% for half a year, {friend} +8, {call.Foe} −6)", new("abroad", call.From, Choice: "call:ships"), null),
+                One($"Refuse (the treaty is broken. {friend} −{Trade.ForeignMarkets.BreakCost}, reputation −{Trade.ForeignMarkets.BreakReputation}, and nobody forgets it for five years)", new("abroad", call.From, Choice: "call:refuse"), null),
+            ]));
+        }
+        if (s.Abroad.DarePending(s) is { } dare)
+            list.Add(new($"rival-town:{dare.Id}:{dare.Deadline}", s.Abroad.DareTitle(), s.Abroad.DareText(), dare.Deadline,
+                [.. s.Abroad.DareAnswers(s).Select(a => One(a.Label, new("rival", dare.Town, Choice: $"answer:{a.Id}"), a.Blocker))]));
         if (works.PathPending(s))
             list.Add(new("works-path", works.Say("What kind of city is Izmir?"), "The city can feed itself. Now it needs a trade to live by. This cannot be undone.", s.Week + 52,
                 [.. Economy.CityWorks.CityPaths.Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("city_path", Choice: p.Id), null))]));

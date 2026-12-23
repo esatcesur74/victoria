@@ -123,6 +123,7 @@ public static class CommandHandler
             case "houses_start": s.Houses.Open(s); break;
             case "houses": s.Houses.Act(s, c.Target, c.Choice); break;
             case "trade_close": s.Works.CloseTrade(s, c.Target); break;
+            case "rival": s.Abroad.Vie(s, c.Target, c.Choice); break;
             case "abroad": s.Abroad.Act(s, c.Target, c.Choice, (int)c.Value); break;
             case "venture":
                 s.Ventures.Start(s, c.Target, (long)c.Value, c.Choice);

@@ -111,6 +111,20 @@ public partial class Main
         Weeks(9);
         ShowAbroad(true, "guinea");
         await shot("w18-voyage", 8);
+        state.Treasury += 5_000;
+        state.Diplomacy.Influence["venice"] = 74;
+        ShowAbroad(true, "venice:pacts");
+        await shot("w27-treaties", 8);
+        CommandHandler.Execute(state, new("abroad", "venice", Choice: "pact:supply"));
+        ShowAbroad(true, "venice:pacts");
+        await shot("w28-treaty", 8);
+        ShowAbroad(true, "town:aleppo");
+        await shot("w29-rival", 8);
+        state.Abroad.Dare = new() { Id = "fire", Town = "sidon", Country = "marseille", Deadline = state.Week + 6 };
+        ShowAbroad(false);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("rival-town")));
+        await shot("w30-rival-card", 2);
+        ClosePrompt();
         ShowAbroad(true, "", "tools");
         await shot("w14-goods", 8);
         ShowAbroad(true, "", "salt");
@@ -194,6 +208,10 @@ public partial class Main
             var weeks = Math.Max(1, (int)Math.Ceiling((cost - got) / works.Thought(state)));
             yield return (works.Say(learning.Title), "The scholars study", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false, Math.Clamp(got / cost, 0, 1), () => ShowCouncil(true, "study", learning.Id));
         }
+        if (state.Abroad.Call is { } call)
+            yield return (ForeignMarkets.Get(call.From).Name + " calls for help", "Your sworn friend is at war", Math.Max(1, call.Deadline - state.Week) is 1 ? "1 WEEK" : $"{call.Deadline - state.Week} WEEKS", true, -1, () => ShowAbroad(true, call.From));
+        if (state.Abroad.Pacts.FirstOrDefault(p => p.Missed > 0) is { } owed)
+            yield return ("A promise to " + ForeignMarkets.Get(owed.With).Name, "Buy there at the next sale", "OR THE TREATY BREAKS", true, -1, () => ShowAbroad(true, owed.With));
         if (state.Abroad.Voyage is { } voyage)
         {
             var weeks = Math.Max(1, voyage.Returns - state.Week);
