@@ -177,7 +177,7 @@ Neden: Amsterdam'ın tarlası az. Hasat vergisi yiyecek ucuzlayınca yılda 204.
 
 ## Valinin kökeni yabancı şehirlerde
 
-`Governor.Opinion` artık şehirde aynı görevi gören zümreye de uygulanır (`Works.PartsOf`). Vali ekranı o şehrin zümre ve köken adlarını yazar (`Lexicon.GovernorIn`). Köylülerin yerini tutan zümre Amsterdam'da Regentler olduğu için "Man of the people" orada Regentleri memnun eder. Vali yabancı şehirlerde hâlâ Ahmed adı, Anadolu kökeni ve Osmanlı giysisiyle başlıyor (arayüz işi).
+`Governor.Opinion` artık şehirde aynı görevi gören zümreye de uygulanır (`Works.PartsOf`). Vali ekranı o şehrin zümre ve köken adlarını yazar (`Lexicon.GovernorIn`). Köylülerin yerini tutan zümre Amsterdam'da Regentler olduğu için "Man of the people" orada Regentleri memnun eder. Ad listesi (`Names.Men`), altı köken ile yüz, ten ve sakal başlangıcı (`CharacterScreen.Origins`) her şehrin kendisinindir; Surat ailesinin adları da Gucerat adlarıdır. Oyuncunun yazdığı ad şehir değişince korunur. Hitap: Ser Marco, Heer Pieter, Abbas Khan, Ahmed Pasha. Giysiler hâlâ Osmanlı (arayüz işi).
 
 ## Aynı kusura iki ceza ve cevapsız ceza kalktı
 
@@ -259,10 +259,10 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 25 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 26 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
-- Yabancı şehirlerde valinin adı, kökeni ve giysisi hâlâ Osmanlı.
+- Yabancı şehirlerde valinin giysisi hâlâ Osmanlı.
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
 - Kart ölçümü (dikkatli bot, 6 yıl, tohum 1–2): İzmir ilk yıl 8, sonra yılda 8–15 kart; Venedik yılda 4–9. Önceki sürümde İzmir'in ilk yılı 12–14 karttı.

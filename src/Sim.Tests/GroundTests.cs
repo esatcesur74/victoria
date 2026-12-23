@@ -204,4 +204,13 @@ public class GroundTests
         Assert.True(s.Governor.Opinion(s, s.Works.Local("tuccarlar")) >= 5);
         Assert.Equal(3, s.Governor.Opinion(s, s.Works.Local("yeniceri")));
     }
+
+    [Fact]
+    public void EveryCityNamesItsPeopleFromItsOwnLists()
+    {
+        var lists = new[] { "izmir_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600" }.Select(Names.Men).ToArray();
+        Assert.Equal(5, lists.Select(l => l[0]).Distinct().Count());
+        Assert.Same(lists[0], Names.Men("bursa_1600"));
+        Assert.Contains(Names.Pick("surat_1600", "m", new(3)), lists[4]);
+    }
 }
