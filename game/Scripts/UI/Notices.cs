@@ -238,6 +238,7 @@ public static partial class Notices
         {0} kişi taşındı. Yeni mahalle · {1} => {0} people have moved to {1}.
         {0} kişi iş ve düşük kira için taşındı. Yeni mahalle · {1} => {0} people moved to {1} for work and cheaper rent.
         {0} İkinci rüşvet kaydı => A second bribe has come to light: you are dismissed.
+        Aynı dosyadan bir rüşvet daha => The same file held another bribe. It has to be paid back as well.
         {0} hazineye {1} akçe verdi. Kefil {2}. => The {0} lent the treasury {1} akçe.
         {0} ailesi {1} için istenen kızı vermedi => A house has refused its daughter to {1}.
         {0} hastalığına yakalandı. => Someone in the family has fallen ill. Choose the treatment.

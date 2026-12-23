@@ -81,6 +81,9 @@ public sealed class SecretSociety
                 Bursts++;
                 s.Reputation = Math.Max(0, s.Reputation - BurstReputation);
                 s.InspectionRisk = Math.Min(1, s.InspectionRisk + BurstRisk);
+                // Everybody saw who they were: from now on they can be answered.
+                c.Exposed = true;
+                c.AnswerBy = s.Week + AnswerWeeks;
                 s.Notify($"Gizli cemiyet sokağa döküldü ({Bribery.Name(s, c.Founder)}): itibar −{BurstReputation}.");
                 return;
             }

@@ -38,7 +38,8 @@ public sealed class CounterIntel
     public int Wrong { get; set; }
 
     public const string ModifierId = "leak";
-    public static string[] Suspects => [.. Partners, Local];
+    // A city has no envoy of its own in its own streets.
+    public static string[] Suspects(SimState s) => [.. Partners.Where(p => !s.CityId.StartsWith(p)), Local];
     public bool Pending(SimState s) => Active is { } l && s.Week < l.Until;
 
     public void Step(SimState s)
@@ -50,7 +51,7 @@ public sealed class CounterIntel
             if (l.FindingAt > 0 && s.Week >= l.FindingAt && l.Finding == "")
             {
                 var right = Accuracy + (s.Agents.Hired.Contains("tercuman") ? TercumanBonus : 0);
-                var others = Suspects.Where(x => x != l.Source).ToList();
+                var others = Suspects(s).Where(x => x != l.Source).ToList();
                 l.Finding = Dice.NextDouble() < right ? l.Source : others[(int)(Dice.NextDouble() * others.Count)];
                 s.Notify($"Soruşturma sonucu: sızıntı {Name(l.Finding)} tarafından yapılıyor gibi görünüyor.");
             }
@@ -59,7 +60,8 @@ public sealed class CounterIntel
         }
         if (s.Agents.Hired.Count == 0 || (s.Week + 1) % CheckWeeks != 0) return;
         if (Dice.NextDouble() >= LeakChance + PerAgent * s.Agents.Hired.Count) return;
-        var source = Suspects[(int)(Dice.NextDouble() * Suspects.Length)];
+        var suspects = Suspects(s);
+        var source = suspects[(int)(Dice.NextDouble() * suspects.Length)];
         Active = new() { Id = NextId++, Source = source, Until = s.Week + LeakWeeks };
         s.Modifiers.RemoveAll(m => m.Id == ModifierId);
         s.Modifiers.Add(new() { Id = ModifierId, Target = "trade", Multiplier = TradeLoss, ExpiresWeek = s.Week + LeakWeeks });
@@ -78,7 +80,7 @@ public sealed class CounterIntel
             if (l.FindingAt > 0) return "Soruşturma zaten yapıldı.";
             return s.Treasury < InvestigateCost ? $"Soruşturma için {InvestigateCost} akçe gerekir." : null;
         }
-        if (choice.StartsWith("accuse:") && choice[7..] is var who && Suspects.Contains(who))
+        if (choice.StartsWith("accuse:") && choice[7..] is var who && Suspects(s).Contains(who))
             return l.Accused.Contains(who) ? "Bu taraf zaten suçlandı." : null;
         return "Geçersiz seçim.";
     }

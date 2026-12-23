@@ -103,8 +103,15 @@ public static class Prompts
         }
         if (works.Enabled && works.PendingClaim(s) is { } claim)
         {
+            var again = works.Granted(claim.Funder) > 0;
             var (title, text, yes, no) = claim.Funder switch
             {
+                "merchants" when again => ("The merchants want more", "Their food works are free of the guild levy already. They have built more since, and now they want the rest of their works freed as well.",
+                    "Grant it (none of the works they own today pays this levy again. Cannot be undone)", "Refuse (they pay for no works for two years and hold a grudge for three)"),
+                "vakif" when again => ("The vakıf wants cheaper bread", "The price of bread is fixed already, but it can still rise a quarter above the old price. It wants a tenth and no more.",
+                    "Promise it (bakers and farmers earn less from now on. Cannot be undone)", "Refuse (it pays for no works for two years and the ulema hold a grudge for three)"),
+                "city" when again => ("The guilds count the profit", "A third of what the city's works earn is theirs already. They have done the sums again and want half.",
+                    "Share it (half of the profit is theirs for good. Cannot be undone)", "Refuse (the guilds hold a grudge for three years)"),
                 "merchants" => ("The merchants present their bill", "They paid for the city's works. Now they want their food works freed from the guild levy.",
                     "Grant it (they never pay this levy again. Cannot be undone)", "Refuse (they pay for no works for two years and hold a grudge for three)"),
                 "vakif" => ("The vakıf asks for a promise", "It fed the city from its own chest. Now it wants the price of bread fixed for good.",
@@ -167,13 +174,13 @@ public static class Prompts
             var found = lk.Finding != "" ? $" Soruşturma {CounterIntel.Name(lk.Finding)} diyor." : lk.FindingAt > 0 ? " Soruşturma sürüyor." : "";
             list.Add(new($"intel:{lk.Id}", "Bilgi sızıntısı", "Ajanlarımızın işleri rakiplere sızıyor." + found, lk.Until,
                 [One($"Soruştur ({CounterIntel.InvestigateCost} akçe, {CounterIntel.InvestigateWeeks} hafta)", new("intel", Choice: "investigate"), ci.Blocker(s, "investigate")),
-                 .. CounterIntel.Suspects.Select(x => One($"{CounterIntel.Name(x)} suçla" + (x != CounterIntel.Local ? $" (yanlışsa duruş −{CounterIntel.WrongStanding})" : ""), new("intel", Choice: $"accuse:{x}"), ci.Blocker(s, $"accuse:{x}")))]));
+                 .. CounterIntel.Suspects(s).Select(x => One($"{CounterIntel.Name(x)} suçla" + (x != CounterIntel.Local ? $" (yanlışsa duruş −{CounterIntel.WrongStanding})" : ""), new("intel", Choice: $"accuse:{x}"), ci.Blocker(s, $"accuse:{x}")))]));
         }
         if (s.Law.Pending(s))
         {
             var lc = s.Law; var cs = lc.Open!; var bench = LawCourts.Of(s);
             string N(string e) => Bribery.Name(s, e);
-            list.Add(new($"court:{cs.Id}", "Mülk davası", $"{N(cs.Plaintiff)}, {N(cs.Defendant)} elindeki {cs.Value} akçelik mülkü istiyor. Tapu {N(cs.Deed)} adına.", cs.AnswerBy,
+            list.Add(new($"lawsuit:{cs.Id}", "Mülk davası", $"{N(cs.Plaintiff)}, {N(cs.Defendant)} elindeki {cs.Value} akçelik mülkü istiyor. Tapu {N(cs.Deed)} adına.", cs.AnswerBy,
                 [One($"{bench.Court} karar versin (temyiz {bench.Appeal})", new("court", Choice: "court"), lc.Blocker(s, "court")),
                  One($"Divanda {N(cs.Plaintiff)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Plaintiff}"), lc.Blocker(s, $"divan:{cs.Plaintiff}")),
                  One($"Divanda {N(cs.Defendant)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Defendant}"), lc.Blocker(s, $"divan:{cs.Defendant}"))]));

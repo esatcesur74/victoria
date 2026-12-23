@@ -129,13 +129,16 @@ public sealed class Bribery
         }
     }
 
-    // Called once per annual inspection that finds anything: every hidden bribe is exposed.
+    // Called once per annual inspection that finds anything: every hidden bribe is exposed. One
+    // inspection opens one file, however many bribes lie in it: the second file ends the term, so
+    // there is always a year on probation in between.
     public void Expose(SimState s)
     {
-        foreach (var d in Deals.Where(d => d.State == "hidden").ToList()) Charge(s, d, "Müfettiş rüşveti ortaya çıkardı");
+        var file = Deals.Where(d => d.State == "hidden").ToList();
+        for (var i = 0; i < file.Count; i++) Charge(s, file[i], "Müfettiş rüşveti ortaya çıkardı", sameFile: i > 0);
     }
 
-    private void Charge(SimState s, Deal d, string how)
+    private void Charge(SimState s, Deal d, string how, bool sameFile = false)
     {
         if (d.State != "hidden" || s.GameOver) return;
         d.State = "exposed";
@@ -143,6 +146,11 @@ public sealed class Bribery
         var fromPurse = Math.Min(due, Math.Max(0, s.Household.Purse));
         s.Household.Purse -= fromPurse;
         s.InspectionRestitution += due - fromPurse;
+        if (sameFile)
+        {
+            s.Notify($"Aynı dosyadan bir rüşvet daha çıktı ({Name(s, d.Estate)}, {d.Amount} akçe): {due} akçe tazmin.");
+            return;
+        }
         s.Reputation = Math.Max(0, s.Reputation - ExposureReputation);
         Strikes++;
         if (Strikes >= 2)

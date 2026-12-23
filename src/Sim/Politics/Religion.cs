@@ -31,6 +31,8 @@ public static class Religion
         new("gregoryen", "Ermeni Gregoryen", "hristiyan"),
         new("katolik", "Katolik", "hristiyan"),
         new("yahudi", "Yahudi", "yahudi"),
+        new("reformist", "Reformcu Protestan", "hristiyan"),
+        new("sii", "On İki İmam Şiîliği", "islam"),
     ];
 
     // Millet → faith. Frenk merchants are Catholic or Protestant; Catholic stands for both here.
@@ -47,7 +49,20 @@ public static class Religion
             ["ortodoks"] = Zimmi, ["gregoryen"] = Zimmi, ["yahudi"] = Zimmi,
             ["katolik"] = Mustemin,
         },
+        ["venetian"] = new() { ["katolik"] = State },
+        ["dutch"] = new() { ["reformist"] = State },
+        ["safavid"] = new() { ["sii"] = State },
+        ["mughal"] = new() { ["sunni"] = State },
     };
+
+    // Outside the Ottoman lands the same millet stands for the people of that land.
+    private static readonly Dictionary<(string Jurisdiction, string Millet), string> LocalFaith = new()
+    {
+        [("dutch", "frenk")] = "reformist", [("safavid", "muslim")] = "sii",
+    };
+
+    public static string? FaithOf(SimState s, string millet) =>
+        LocalFaith.GetValueOrDefault((s.Defs.City.Jurisdiction, millet)) ?? MilletFaith.GetValueOrDefault(millet);
 
     public static readonly Dictionary<string, string> StatusText = new()
     {
@@ -72,6 +87,10 @@ public static class Religion
         new("alevi", "Gizli Kızılbaş", "alevi", "alevi",
             "Bektaşi ocağına yakın: yeniçeri +4, köylü +2, ulema −1. Her yıl %5 ihtimalle ortaya çıkar: itibar −15, ulema kalıcı −10.",
             Opinion: new() { ["yeniceri"] = 4, ["koyluler"] = 2, ["ulema"] = -1 }),
+        // The faith of the state in the cities outside the Ottoman lands.
+        new("katolik", "Katolik", "katolik", "katolik", "Cumhuriyetin dini: kilise +2.", Opinion: new() { ["chiesa"] = 2 }),
+        new("reformist", "Reformcu Protestan", "reformist", "reformist", "Cumhuriyetin dini: vaizler +2.", Opinion: new() { ["predikanten"] = 2 }),
+        new("sii", "On İki İmam Şiîsi", "sii", "sii", "Devletin dini: ulema +2.", Opinion: new() { ["sii_ulema"] = 2 }),
     ];
 
     public static Faith Get(string id) => Faiths.FirstOrDefault(f => f.Id == id) ?? throw new InvalidOperationException("Böyle bir din yok.");
@@ -89,7 +108,7 @@ public static class Religion
         foreach (var p in s.Pops)
         {
             all += p.Size;
-            if (MilletFaith.GetValueOrDefault(p.Millet) == faith) same += p.Size;
+            if (FaithOf(s, p.Millet) == faith) same += p.Size;
         }
         return all <= 0 ? 0 : same / all;
     }

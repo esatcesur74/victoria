@@ -137,6 +137,8 @@ public sealed class Communities
         var all = Of(s);
         var c = all[(int)(Dice.NextDouble() * all.Length)];
         var kind = Dice.NextDouble() < .5 ? Representation : Trade;
+        // Nobody asks twice for what was granted in full.
+        if (History.Any(h => h.Community == c.Id && h.Kind == kind && h.Answer == "grant")) return;
         Pending = new() { Id = NextId++, Community = c.Id, Kind = kind, Deadline = s.Week + AnswerWeeks };
         s.Notify($"{c.Name} dilekçe verdi: {KindText(kind)} istiyor.");
     }

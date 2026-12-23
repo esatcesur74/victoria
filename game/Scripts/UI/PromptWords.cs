@@ -173,7 +173,7 @@ public static class PromptWords
         list.FirstOrDefault(x => x.Id == id).Text ?? fallback;
     private static string With(string title, IEnumerable<string> notes) => string.Join(", ", notes) is { Length: > 0 } n ? $"{title} ({n})" : title;
     private static string Moods(SimState s, Dictionary<string, int> opinion) =>
-        string.Join(", ", opinion.Select(x => $"{Who(s, x.Key)} {x.Value:+0;−0}"));
+        string.Join(", ", opinion.Where(x => x.Value != 0).Select(x => $"{Who(s, x.Key)} {x.Value:+0;−0}"));
     private static string[] Labels(Prompt p, Func<string, string?> text) =>
         [.. p.Options.Select(o => text(o.Commands[0].Target == "recuse" || o.Commands[0].Type == "recuse" ? "recuse" : o.Commands[0].Choice) ?? o.Label)];
 
@@ -240,7 +240,7 @@ public static class PromptWords
                 var giver = Who(s, bribe.Estate);
                 return ("A secret offer", $"{giver} offer you {bribe.Amount:N0} akçe. In return they want {Favours.GetValueOrDefault(bribe.Favour, "a favour")}.", Labels(p, id => id switch
                 {
-                    "accept" => $"Take it (purse +{bribe.Amount:N0}, treasury −{s.Bribes.Cost(bribe):N0}; it may come out)",
+                    "accept" => $"Take it (purse +{bribe.Amount:N0}, treasury −{s.Bribes.Cost(bribe):N0}; " + (s.Bribes.Strikes > 0 ? "one bribe is on your record already, a second one ends your term)" : "it may come out)"),
                     "refuse" => $"Refuse quietly ({giver} −{Bribery.Snub})",
                     "report" => $"Report it to Istanbul (reputation +{Bribery.ReportReputation}, {giver} −{Bribery.Enmity})",
                     _ => "Step aside and let the kadı refuse it",
@@ -261,8 +261,10 @@ public static class PromptWords
                     }));
             case "community" when s.Communities.Pending is { } ask:
                 var people = s.Communities.Get(s, ask.Community);
-                return ("A community petition", $"{Peoples.GetValueOrDefault(ask.Community, people.Name)} asks " + (ask.Kind == Communities.Representation
-                    ? "for a representative of its own." : "to open shops and stores outside its quarter."), Labels(p, id =>
+                var asking = Peoples.GetValueOrDefault(ask.Community, people.Name);
+                var many = asking.EndsWith('s');
+                return ("A community petition", asking + (many ? " ask " : " asks ") + (ask.Kind == Communities.Representation
+                    ? $"for a representative of {(many ? "their" : "its")} own." : $"to open shops and stores outside {(many ? "their" : "its")} quarter."), Labels(p, id =>
                 {
                     var (opinion, fee) = Communities.Outcome(s, people, ask.Kind, id);
                     return With(id switch { "grant" => "Grant it", "limited" => "Grant it in part", _ => "Refuse" },
@@ -328,6 +330,10 @@ public static class PromptWords
                 var claimant = Place(Asylum.Get(back.Group).Partner);
                 return ("They want them back", $"{claimant} demands the {back.Added} people you took in: {Lower(wanted.Who)}.", Labels(p, id => id == "keep"
                     ? $"Protect them ({claimant} −{Asylum.Standing})" : $"Hand them over (−{back.Added} people, {claimant} +{Asylum.Standing}, reputation −{Asylum.HandOverReputation})"));
+            case "lawsuit" when s.Law.Open is { } suit:
+                return ("Two deeds, one property", $"A property worth {suit.Value:N0} akçe is claimed by the {Who(s, suit.Plaintiff)} and held by the {Who(s, suit.Defendant)}. The register names the {Who(s, suit.Deed)}.",
+                    Labels(p, id => id == "court" ? "Let the judges decide (it takes months, and the loser can appeal)"
+                        : $"Give it to the {Who(s, id["divan:".Length..])} yourself (reputation −{LawCourts.DivanReputation}, no appeal)"));
             case "intel" when s.Intel.Active is { } leak:
                 string Suspect(string id) => id == CounterIntel.Local ? "a clerk of your own" : $"the envoy of {Place(id)}";
                 return ("Somebody is talking", "What your agents do is known to your rivals." + (leak.Finding != "" ? $" The inquiry points to {Suspect(leak.Finding)}." : leak.FindingAt > 0 ? " The inquiry is under way." : ""),
@@ -335,7 +341,7 @@ public static class PromptWords
                         : $"Accuse {Suspect(id["accuse:".Length..])}" + (id.EndsWith(CounterIntel.Local) ? "" : $" (if you are wrong, their standing −{CounterIntel.WrongStanding})")));
             case "society" when s.Society.Active is { } secret:
                 var founder = Who(s, secret.Founder);
-                return ("A secret society", $"{founder} meet behind closed doors. Their society has {secret.Strength * 100:0}% of the strength it needs.", Labels(p, id => id switch
+                return ("A secret society", $"{founder} meet behind closed doors. {(s.Society.Bursts > 0 ? "They have already been out in the streets, and it cost you your name. " : "")}Their society has {secret.Strength * 100:0}% of the strength it needs.", Labels(p, id => id switch
                 {
                     "crush" => $"Break it up ({SecretSociety.CrushCost} akçe, {founder} −{SecretSociety.CrushAnger}, and the pressure rises)",
                     "reconcile" => $"Make peace with them ({SecretSociety.ReconcileCost} akçe, {founder} +{SecretSociety.ReconcileOpinion}, and the society dissolves)",

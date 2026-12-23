@@ -133,7 +133,7 @@ public partial class Main
         }
         Wrapped(note.Title, "AB", 20, Ui.Cream);
         y += 2;
-        if (note.Text != "") { Wrapped(note.Text, "FR", 14, Ui.Dim); y += 6; }
+        if (note.Text != "") { Wrapped(InTown(note.Text), "FR", 14, Ui.Dim); y += 6; }
         foreach (var (icon, text, good) in note.Lines)
         {
             noteCard.Add(Ui.Image($"Icons/{icon}.png")).At(30, y + 1, 18, 18);

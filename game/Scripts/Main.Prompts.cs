@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "ground"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     /// These cannot wait for a quiet week, whatever came last.
@@ -64,6 +64,15 @@ public partial class Main
     /// English wording for a prompt; texts from the city's own catalogues stay as written there.
     private (string Title, string Text, string[] Labels) Words(Prompt p)
     {
+        var (title, text, labels) = Wording(p);
+        return (InTown(title), InTown(text), [.. labels.Select(InTown)]);
+    }
+
+    /// The same sentence in the words of the governed city: whose capital, whose estates.
+    private string InTown(string text) => state.Works.Enabled ? state.Works.Say(text) : text;
+
+    private (string Title, string Text, string[] Labels) Wording(Prompt p)
+    {
         var parts = p.Key.Split(':');
         if (PromptWords.For(state, p) is { } words) return words;
         var labels = p.Options.Select(o => o.Label).ToArray();
@@ -73,7 +82,7 @@ public partial class Main
                 AffairWords.Name(state);
                 string Told(string text) => AffairWords.Say(state, matter, text);
                 return (Told(matter.Title), string.Join(" ", new[] { Told(matter.Summary) }.Concat(matter.Lines.Take(2).Select(l => AffairWords.Entry(Told(l)).TrimEnd('.') + "."))),
-                    [.. labels.Select(l => Told(l).Split(" · ", 2) is [var what, var price] ? $"{what} ({AffairWords.Price(price).Replace(" (", " akçe, ").TrimEnd(')')})" : Told(l))]);
+                    [.. labels.Select(l => Told(l).Split(" · ", 2) is [var what, var price] ? $"{what} ({AffairWords.Price(price).Replace(" (", " akçe, ").TrimEnd(')') + (long.TryParse(price, out _) ? " akçe" : "")})" : Told(l))]);
             case "governor":
                 return ("The governor has died", "Choose the successor: his son, who gets fewer points to spend, or a governor appointed by Istanbul.",
                     ["His son succeeds", "Istanbul appoints"]);
@@ -82,7 +91,7 @@ public partial class Main
                     ["Accept", "Decline"]);
             case "petition":
                 var kind = parts[2] == "bread" ? "Bread is short in the district." : "People are losing their work.";
-                return ("A neighbourhood petition", $"{Petitions.Place(parts[1])}: {kind} Promise relief, or dismiss it.", ["Promise relief", "Dismiss"]);
+                return ("A neighbourhood petition", $"{UI.Names.Of(Petitions.Place(parts[1]))}: {kind} Promise relief, or dismiss it.", ["Promise relief", "Dismiss"]);
             case "venture":
                 return (VentureNames.GetValueOrDefault(parts[1], parts[1]), VentureTexts.GetValueOrDefault(parts[1], ""),
                     [.. p.Options.Select(o => VentureLabel(parts[1], o))]);
@@ -109,14 +118,14 @@ public partial class Main
         var weeks = Math.Max(0, p.Deadline - state.Week);
         var silence = FirstWords.Silence(p);
         var term = weeks > 1 ? $"{weeks} weeks to decide" : "Decide this week";
-        if (!p.Key.StartsWith("venture:")) card.Add(Ui.Text(silence == "" ? term : $"{term}. If you do not answer, {silence}.", "AI", 14, weeks <= 2 ? Ui.Red : Ui.Dim, .85f,
+        if (!p.Key.StartsWith("venture:")) card.Add(Ui.Text(silence == "" ? term : InTown($"{term}. If you do not answer, {silence}."), "AI", 14, weeks <= 2 ? Ui.Red : Ui.Dim, .85f,
             HorizontalAlignment.Center)).At(40, 92, 640, 19);
         var body = Ui.Text(text, "AR", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var tall = text.Length switch { < 80 => 30, < 170 => 54, < 260 => 78, _ => 102 };
         // The first card of its kind says what kind it is.
         var kind = p.Key.Split(':')[0];
-        if (state.Works.Enabled && (kindsSeen.Add(kind) || introduced == p.Key) && FirstWords.Of(kind) is { } lesson)
+        if (state.Works.Enabled && (kindsSeen.Add(kind) || introduced == p.Key) && FirstWords.Of(kind) is { } plain && InTown(plain) is { } lesson)
         {
             introduced = p.Key;
             var high = Ui.Font("AI").GetMultilineStringSize(lesson, HorizontalAlignment.Left, 584, 16).Y + 6;

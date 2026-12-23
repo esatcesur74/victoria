@@ -18,12 +18,12 @@ public sealed partial class CityWorks
         ["izmir_1600"] = new(Own.ToDictionary(e => e), [], Lacks: ["hemp_farm"], Rich: ["fig_orchard", "vineyard", "olive_grove_press"]),
         ["venice_1600"] = new(new() { ["loncalar"] = "arsenale", ["tuccarlar"] = "mercanti", ["ulema"] = "chiesa", ["koyluler"] = "popolani", ["yeniceri"] = "patrizi" },
             [("the Porte", "the Senate"), ("Istanbul", "the Senate"), ("vakıf", "scuola"), ("ulema", "clergy"), ("Ulema", "Church"), ("guild levy", "craft levy"), ("guilds", "arsenal workers"), ("Guilds", "Arsenal workers"), ("peasants", "popolani"), ("Peasants", "Popolani"),
-                ("janissaries", "patricians"), ("the empire", "the lagoon"), ("the Aegean", "the Adriatic"), ("Izmir", "Venice")], Lacks: ["cotton_farm", "madder_farm", "valonia_grove"], Rich: ["saltworks", "fishing_boat", "shipyard"]),
+                ("janissaries", "patricians"), ("the empire", "the lagoon"), ("the Aegean", "the Adriatic"), ("kadı", "judge"), ("Izmir", "Venice")], Lacks: ["cotton_farm", "madder_farm", "valonia_grove"], Rich: ["saltworks", "fishing_boat", "shipyard"]),
         ["amsterdam_1600"] = new(new() { ["loncalar"] = "loncalar", ["tuccarlar"] = "tuccarlar", ["ulema"] = "predikanten", ["koyluler"] = "regentler", ["yeniceri"] = "oranjistler" },
-            [("the Porte", "the States"), ("Istanbul", "the States"), ("vakıf", "diaconate"), ("ulema", "preachers"), ("Ulema", "Preachers'"), ("peasants", "regents"), ("Peasants", "Regents"), ("janissaries", "Orangists"),
-                ("the empire", "the Republic"), ("the Aegean", "the North Sea"), ("Izmir", "Amsterdam")], Lacks: ["cotton_farm", "vineyard", "fig_orchard", "valonia_grove", "quarry", "winery", "molasses_press", "raisin_dryer", "fig_dryer"], Rich: ["shepherd", "cheesemaker", "fishing_boat"]),
+            [("the Porte", "the States"), ("Istanbul", "the States"), ("the States needs", "the States need"), ("vakıf", "diaconate"), ("ulema", "preachers"), ("Ulema", "Preachers'"), ("peasants", "regents"), ("Peasants", "Regents"), ("janissaries", "Orangists"),
+                ("the empire", "the Republic"), ("the Aegean", "the North Sea"), ("kadı", "judge"), ("Izmir", "Amsterdam")], Lacks: ["cotton_farm", "vineyard", "fig_orchard", "valonia_grove", "quarry", "winery", "molasses_press", "raisin_dryer", "fig_dryer"], Rich: ["shepherd", "cheesemaker", "fishing_boat"]),
         ["isfahan_1600"] = new(new() { ["loncalar"] = "esnaf", ["tuccarlar"] = "kervan", ["ulema"] = "sii_ulema", ["koyluler"] = "saray", ["yeniceri"] = "kizilbas" },
-            [("the Porte", "the Shah"), ("Istanbul", "the Shah"), ("vakıf", "shrine foundation"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "court"), ("Peasants", "Court"), ("janissaries", "Qizilbash"), ("the empire", "the Safavids"), ("privileged fleet", "privileged company"),
+            [("Boats from", "Caravans from"), ("on your quay", "in your market"), ("on the quay", "in the market"), ("Farmers and fishermen", "Farmers and gardeners"), ("the Porte", "the Shah"), ("Istanbul", "the Shah"), ("vakıf", "shrine foundation"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "court"), ("Peasants", "Court"), ("janissaries", "Qizilbash"), ("the empire", "the Safavids"), ("privileged fleet", "privileged company"),
                 ("The first harbour of the Aegean", "The first bazaar of the East"), ("Ships go", "Caravans go"), ("A harbour for", "A bazaar for"), ("Captains quarrel over berths", "Caravans quarrel over rooms"), ("harbour", "bazaar"), ("Izmir", "Isfahan")], "Isfahan has no sea.", ["shipyard", "sailmaker", "valonia_grove", "hemp_farm", "lumberyard"], ["madder_farm", "carpet_weaver", "silk_workshop"]),
         ["surat_1600"] = new(new() { ["loncalar"] = "dokumaci", ["tuccarlar"] = "tuccar", ["ulema"] = "sarraf", ["koyluler"] = "liman", ["yeniceri"] = "fabrikalar" },
             [("the Porte", "the Emperor"), ("Istanbul", "the Emperor"), ("vakıf", "bankers' house"), ("ulema", "bankers"), ("Ulema", "Bankers'"), ("guild levy", "craft levy"), ("guilds", "weavers"), ("Guilds", "Weavers"), ("peasants", "port officials"), ("Peasants", "Port officials"),
@@ -55,8 +55,14 @@ public sealed partial class CityWorks
         }
         else
         {
-            s.Reputation = Math.Max(0, s.Reputation - CallReputation);
-            s.Notify(Say(FormattableString.Invariant($"Istanbul called for {call:N0} akçe of supplies and the treasury could not pay. Your name suffers.")));
+            // What is there is taken, the rest is owed. An empty chest that already failed to send the
+            // yearly share costs the name once, not twice in the same week.
+            var paid = Math.Max(0, s.Treasury);
+            var missing = call - paid;
+            s.AddTreasury(-paid);
+            s.DeferredRemittance += missing;
+            if (!s.Flags.Contains("remittance_unpaid")) s.Reputation = Math.Max(0, s.Reputation - CallReputation * missing / call);
+            s.Notify(Say(FormattableString.Invariant($"Istanbul called for {call:N0} akçe of supplies and the treasury could pay only {paid:N0}. The rest is owed, and your name suffers.")));
         }
         s.Reputation -= Math.Max(0, s.Reputation - FadeFrom) * FadeShare;
     }

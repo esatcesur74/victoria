@@ -121,7 +121,7 @@ public static class Affairs
                 [.. s.Agents.Hired.Select(id => $"Employed: {AgentNames.GetValueOrDefault(id, id)}")],
                 [.. Agents.All.Select(a => s.Agents.Hired.Contains(a.Id)
                     ? new AffairAction($"Dismiss the {AgentNames.GetValueOrDefault(a.Id, a.Id).ToLowerInvariant()}", new("agent", a.Id, Choice: "dismiss"))
-                    : new AffairAction($"Hire a {AgentNames.GetValueOrDefault(a.Id, a.Id).ToLowerInvariant()} · {s.Governor.Price(a.Hire)} + {a.Wage}/week", new("agent", a.Id), s.Agents.Blocker(s, a.Id)))]));
+                    : new AffairAction($"Hire a {AgentNames.GetValueOrDefault(a.Id, a.Id).ToLowerInvariant()} · {s.Governor.Price(a.Hire)} akçe, then {a.Wage} a week", new("agent", a.Id), s.Agents.Blocker(s, a.Id)))]));
         if (s.Governor.Locked)
         {
             var actions = new List<AffairAction>();
@@ -339,7 +339,7 @@ public static class Affairs
         var sc = s.Schools;
         list.Add(new("schools", Society, "Endowed schools", $"{sc.Schools} school(s), {sc.Graduates} graduates. Built and kept from the endowment's own funds.",
             [$"Access {sc.Access(s):P0} of school-age children"],
-            [new($"Found a school · {Endowments.FoundCost}" + (s.Works.Enabled ? " (the scholars learn faster)" : ""), new("endow", Choice: "found"), sc.Blocker(s, "found")),
+            [new($"Found a school · {Endowments.Sponsor} (the endowment pays the other {Endowments.FoundCost:N0}" + (s.Works.Enabled ? ", the scholars learn faster)" : ")"), new("endow", Choice: "found"), sc.Blocker(s, "found")),
              .. sc.Schools > 0 ? new[] { new AffairAction("Close a school", new("endow", Choice: "close"), sc.Blocker(s, "close")) } : []]));
     }
 

@@ -35,7 +35,7 @@ public partial class Main
         try
         {
             await Frames(5);
-            UI.Governor.City = "izmir_1600";
+            UI.Governor.City = (OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--city="))?["--city=".Length..] ?? "izmir") + "_1600";
             front!.GetChildren().OfType<TitleScreen>().Last().NewGame!();
             await Frames(30);
             front!.GetChildren().OfType<CharacterScreen>().Last().FindChildren("*", "", true, false).OfType<TextItem>().First(t => t.Text.StartsWith("Begin"))
@@ -60,7 +60,8 @@ public partial class Main
                 for (var guard = 0; guard < 6 && (state.PendingEvent != null || promptCard != null); guard++)
                 {
                     var title = state.PendingEvent ?? promptsSeen.LastOrDefault() ?? "";
-                    GD.Print($"WALK {When()} CARD {title}");
+                    var face = (promptCard ?? crisis!).FindChildren("*", "", true, false).Select(n => n switch { Label l => l.Text, TextItem i => i.Text, _ => "" });
+                    GD.Print($"WALK {When()} CARD {title} | {string.Join(" / ", face.Where(x => x.Length > 1)).ReplaceLineEndings(" ")}");
                     await Shot($"{state.Week:000}-{cards:00}-{title.Split(':')[0]}");
                     cards++;
                     var row = (promptCard ?? crisis!).FindChildren(state.PendingEvent != null ? "Option_*" : "Prompt_*", "", true, false).OfType<BaseButton>().FirstOrDefault(b => !b.Disabled);
@@ -92,6 +93,7 @@ public partial class Main
     private void WalkOrders()
     {
         void Try(PlayerCommand c) { try { CommandHandler.Execute(state, c); } catch (Exception) { } }
+        string Seller(string good) => state.Abroad.Partners.First(p => state.Abroad.IsOpen(state, p.Id) && p.Lots.Any(l => l.Good == good)).Id;
         var works = state.Works;
         if (state.Treasury > 1500 && works.Active.Count() < 2 && works.Shortages(state).FirstOrDefault() is { } worst)
             foreach (var def in state.Defs.Buildings.Keys.Where(d => state.Defs.Buildings[d].ProductionMethods.Any(m => state.Defs.Methods[m].Outputs.ContainsKey(worst.Good))))
@@ -99,8 +101,8 @@ public partial class Main
         switch (works.CurrentTask?.Id)
         {
             case "study": Try(new("study", "forge")); break;
-            case "abroad": Try(new("abroad", "venice", Choice: "gift")); break;
-            case "yard": Try(new("abroad", "venice", 2, "order:iron")); break;
+            case "abroad": Try(new("abroad", Seller("iron"), Choice: "gift")); break;
+            case "yard": Try(new("abroad", Seller("iron"), 2, "order:iron")); break;
             case "council": Try(new("law", Choice: "propose:leases")); break;
         }
         if (works.Studying == "") foreach (var s in CityWorks.Studies) if (works.StudyBlocker(state, s.Id) is null && !works.Known.Contains(s.Id)) { Try(new("study", s.Id)); break; }

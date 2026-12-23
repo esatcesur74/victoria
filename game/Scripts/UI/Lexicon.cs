@@ -73,6 +73,9 @@ public static class Lexicon
         ["muhtedi_rum"] = ("Convert (Greek-born)", "Ulema −2, Venice route ×1.03"),
         ["muhtedi_ermeni"] = ("Convert (Armenian-born)", "Ulema −2, Persia and China routes ×1.03"),
         ["muhtedi_yahudi"] = ("Convert (Jewish-born)", "Ulema −2, Merchants +3"),
+        ["katolik"] = ("Catholic", "Faith of the Republic: Church +2"),
+        ["reformist"] = ("Reformed", "Faith of the Republic: Preachers +2"),
+        ["sii"] = ("Twelver Shia", "Faith of the state: Shia clergy +2"),
         ["alevi"] = ("Secret Kızılbaş", "Janissaries +4; may be exposed"),
     };
 

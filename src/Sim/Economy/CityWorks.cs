@@ -50,7 +50,7 @@ public sealed partial class CityWorks
     public const long OpeningTreasury = 40_000, WorkingCapital = 2_000;
     public const int OpeningCrews = 2, MostCrews = 6, QueueRoom = 4, ClaimDelay = 26, ClaimWeeks = 8, GrudgeWeeks = 156, RefusalWeeks = 104;
     public const int NeglectOpinion = -6;
-    public const double NeglectReputation = 6, TaskReputation = 2, MerchantSpeed = .75, GuildShare = 1.0 / 3;
+    public const double NeglectReputation = 6, TaskReputation = 2, MerchantSpeed = .75, GuildShare = 1.0 / 3, SecondGuildShare = .5;
     public const double ShortageLine = .95, SevereLine = .75, WorkshopGap = .1;
     public const int InfluencePerWork = 200, StagesPerBuilding = 3;
     // Every work makes the next dearer, and the city's own works cost money to keep each week.
@@ -63,7 +63,7 @@ public sealed partial class CityWorks
     // Weeks in which a good work pays its price back to the merchants or the vakıf.
     public const double DearGrain = 1.5, LoomYield = .08;
     public const int PaybackWeeks = 104;
-    public const double CeilingFactor = 1.25;
+    public const double CeilingFactor = 1.25, SecondCeilingFactor = 1.1;
     public const double SettlerWorkerRatio = .8, ShiftCut = .92, ShiftRise = .03, ShortestShift = .3;
 
     public static readonly string[] Funders = ["city", "merchants", "vakif"];
@@ -342,6 +342,10 @@ public sealed partial class CityWorks
         Settle(s, PendingClaim(s)!, answer);
     }
 
+    // Who was granted the first bill asks for more with the second.
+    public int Granted(string funder) => Claims.Count(c => c.Funder == funder && c.Answer == "concede");
+    private double CeilingNow => Granted("vakif") > 1 ? SecondCeilingFactor : CeilingFactor;
+
     private void Settle(SimState s, CityClaim c, string answer)
     {
         c.Answer = answer; c.Answered = s.Week;
@@ -349,12 +353,12 @@ public sealed partial class CityWorks
             switch (c.Funder)
             {
                 case "merchants":
-                    // For good: the food works the merchants own never pay the guild levy again.
-                    foreach (var b in s.Buildings.Where(b => b.OwnerId == "merchant" && s.Defs.Buildings[b.DefId].Sector == "food")) b.TaxExemptUntil = int.MaxValue;
+                    // For good: the food works the merchants own never pay the guild levy again, and after a second bill none of their works do.
+                    foreach (var b in s.Buildings.Where(b => b.OwnerId == "merchant" && (Granted("merchants") > 1 || s.Defs.Buildings[b.DefId].Sector == "food"))) b.TaxExemptUntil = int.MaxValue;
                     break;
                 case "vakif":
                     BreadCeiling = true;
-                    s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingFactor;
+                    s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingNow;
                     break;
                 default: GuildShares = true; break;
             }
@@ -596,7 +600,7 @@ public sealed partial class CityWorks
         {
             var profit = b.Cash - WorkingCapital;
             b.Cash -= profit;
-            var guilds = GuildShares ? (long)(profit * GuildShare) : 0;
+            var guilds = GuildShares ? (long)(profit * (Granted("city") > 1 ? SecondGuildShare : GuildShare)) : 0;
             // The guild chest spends its share in the masters' own shops.
             var shop = guilds == 0 ? null : s.Buildings.FirstOrDefault(x => x.OwnerId != "state" && s.Defs.Buildings[x.DefId].Workforce.ContainsKey("esnaf_ustasi"));
             if (shop is null) guilds = 0; else shop.Cash = checked(shop.Cash + guilds);
@@ -628,7 +632,7 @@ public sealed partial class CityWorks
             Settle(s, c, "concede");
             s.Notify(Say("No answer was given, so the claim was taken as granted."));
         }
-        if (BreadCeiling) s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingFactor;
+        if (BreadCeiling) s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingNow;
 
         if ((s.Week + 1 - Began) % 52 == 0 && Projects.All(p => p.Private || p.Started < s.Week - 51) &&
             Shortages(s).Any(x => x.Met < (Abroad ? ShortageLine : SevereLine) && IsFood(x.Good) && Funders.Any(f => Blocker(s, x.DefId, f) is null)))
