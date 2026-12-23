@@ -7,7 +7,7 @@ using Sim.Trade;
 namespace Victoria.UI;
 
 /// The council of the city. On the left the estates, always in sight, because every page here moves them.
-/// Three pages: how the people live, which laws stand, and what the scholars know.
+/// Four pages: how the people live, which laws stand, what the scholars know, and the great works.
 public partial class CouncilScreen : Control
 {
     public SimState State = null!;
@@ -17,7 +17,7 @@ public partial class CouncilScreen : Control
     public Action<string>? Build;
 
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
-    private static readonly string[] Titles = ["The people", "The laws", "Knowledge"];
+    private static readonly string[] Titles = ["The people", "The laws", "Knowledge", "Great works"];
     private static readonly Dictionary<string, string> ClassIcons = new() { ["country"] = "wheat", ["hands"] = "hands", ["masters"] = "anvil" };
     private Control side = null!, main = null!, foot = null!;
     private readonly List<TextItem> tabs = [];
@@ -58,6 +58,7 @@ public partial class CouncilScreen : Control
         if (kind == "study") (tab, study) = (2, id);
         if (kind == "law") (tab, law) = (1, id);
         if (kind == "people") tab = 0;
+        if (kind == "great") (tab, great) = (3, id == "" ? great : id);
         Refresh();
     }
 
@@ -69,7 +70,7 @@ public partial class CouncilScreen : Control
         if (law == "" || CityWorks.AllLaws.All(l => l.Id != law)) law = Works.Debate?.Law ?? "leases";
         if (study == "" || CityWorks.Studies.All(x => x.Id != study)) study = Works.Studying != "" ? Works.Studying : "spinning";
         FillEstates();
-        if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else FillStudies();
+        if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else if (tab == 2) FillStudies(); else FillGreat();
         FillFoot();
     }
 
@@ -116,7 +117,8 @@ public partial class CouncilScreen : Control
         var laws = Works.InForce.Values.Select(CityWorks.LawOf).Select(l => (l.Title, Points: l.Likes.Where(x => Works.Local(x.Estate) == id).Sum(x => x.Points))).Where(x => x.Points != 0)
             .Select(x => $"{(x.Points > 0 ? "+" : "−")}{Math.Abs(x.Points)}  the law: {x.Title}");
         var pacts = State.Abroad.Pacts.SelectMany(p => Sim.Trade.ForeignMarkets.KindOf(p.Kind).Likes.Where(l => Works.Local(l.Estate) == id).Select(l => $"{(l.Points > 0 ? "+" : "−")}{Math.Abs(l.Points)}  the treaty with {Sim.Trade.ForeignMarkets.Get(p.With).Name}"));
-        var all = laws.Concat(pacts).Concat(marks).ToArray();
+        var stones = Works.Sites.Where(x => x.DoneWeek > 0).SelectMany(x => CityWorks.GreatOf(x.Id).Likes.Where(l => Works.Local(l.Estate) == id).Select(l => $"{(l.Points > 0 ? "+" : "−")}{Math.Abs(l.Points)}  {Works.GreatTitle(CityWorks.GreatOf(x.Id)).ToLowerInvariant()}"));
+        var all = laws.Concat(stones).Concat(pacts).Concat(marks).ToArray();
         return all.Length == 0 ? "Nothing you decided lately weighs on them." : "What you decided weighs on them:\n" + string.Join("\n", all);
     }
 
@@ -129,6 +131,7 @@ public partial class CouncilScreen : Control
             "law" => "the last word in the council", "pledge" => "your pledge", "city_patron" => "a friend you chose in another town",
             "abroad" => $"your dealings with {(ForeignMarkets.Countries.FirstOrDefault(c => c.Id == parts[1])?.Name ?? "a country")}",
             "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
+            "crack" => "a crack in a great wall", "great" => $"the building of {(CityWorks.GreatWorks.FirstOrDefault(w => w.Id == parts[1])?.Title ?? "a great work").ToLowerInvariant()}",
             "schools" => "the schools", "study" => "what the scholars study", "crews" => "the building crews", "trade_close" => "a trade was closed",
             "guild_rate" => "the guild levy", "borrow" or "term_credit" => "a loan", "office" => "an office was filled", "agent" => "your agents", "diplomacy" => "a treaty",
             "bread_priority" => "who gets bread first", "endow" => "a school of the vakıf", "houses" => "the merchant houses",

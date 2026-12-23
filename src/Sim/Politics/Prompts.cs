@@ -60,6 +60,17 @@ public static class Prompts
         if (s.Divan.Pending(s) is { } matter)
             list.Add(new($"divan:{matter.Id.Replace(':', '/')}:{s.Divan.Deadline}", matter.Title, string.Join(" ", new[] { matter.Summary }.Concat(matter.Lines.Take(2).Select(l => l.TrimEnd('.') + "."))), s.Divan.Deadline,
                 [.. Integration.Divan.Answers(matter).Select(a => new PromptOption(a.Label, [a.Command, new("divan")], null)), One("Not now", new("divan"), null)]));
+        if (works.CrackPending(s) is { } cracked)
+        {
+            var title = works.GreatTitle(Economy.CityWorks.GreatOf(cracked.Id));
+            list.Add(new($"great-crack:{cracked.Id}", "A crack in the wall", $"{title}. The master builder shows it to you by lamplight, before anybody else has seen it.", cracked.CrackUntil,
+            [
+                One(FormattableString.Invariant($"Cut it out and close it with iron ({works.MendCost(cracked):N0} akçe. Nothing is lost)"), new("great", cracked.Id, Choice: "mend"),
+                    s.Treasury < works.MendCost(cracked) ? FormattableString.Invariant($"The treasury needs {works.MendCost(cracked):N0} akçe.") : null),
+                One($"Pull the wall down and start it again ({Economy.CityWorks.RedoWeeks:0} more weeks of work and material)", new("great", cracked.Id, Choice: "redo"), null),
+                One($"Plaster over it (free. It gives only {Economy.CityWorks.Hidden * 100:0}% of what it could, for good)", new("great", cracked.Id, Choice: "hide"), null),
+            ]));
+        }
         if (works.PendingDemand(s) is { } demand)
         {
             var who = Economy.CityWorks.ClassDefOf(demand.Class).Title;

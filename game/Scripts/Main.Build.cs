@@ -32,6 +32,7 @@ public partial class Main
         hud.MoveChild(council, 0);
         council.Closed = () => ShowCouncil(false);
         council.Order = Act;
+        council.Abroad = good => ShowAbroad(true, "", good);
         council.Build = def => ShowBuild(true, def);
     }
 
@@ -184,6 +185,27 @@ public partial class Main
         await shot("w8-build-chapter", 8);
         ShowBuild(false);
         state.Works.ChaptersDone = 1;
+        // The late game: a city that can afford one thing nobody can take back.
+        state.Works.ChaptersDone = 2;
+        state.Works.Known.AddRange(new[] { "charts", "kilns", "medicine", "ledgers", "powder" }.Except(state.Works.Known));
+        state.Treasury = 120_000;
+        state.Diplomacy.Influence["venice"] = 74;
+        ShowCouncil(true, "great", "waters");
+        await shot("w32-great-choice", 8);
+        CommandHandler.Execute(state, new("great", "waters", Choice: "begin:foreign"));
+        state.Works.OpenSite!.Stage = 1;
+        state.Works.OpenSite.Left = 20;
+        foreach (var good in new[] { "timber", "stone", "iron", "copperware", "tools" }) state.Works.Yard[good] = 300;
+        ShowCouncil(true, "great", "waters");
+        await shot("w33-great-site", 8);
+        ShowCouncil(true, "great", "library");
+        await shot("w34-great-closed", 8);
+        ShowCouncil(false);
+        state.Works.OpenSite.CrackUntil = state.Week + CityWorks.CrackWeeks;
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("great-crack")));
+        await shot("w35-great-crack", 2);
+        ClosePrompt();
+        state.Works.Path = "";
         ShowPrompt(PendingPrompts().First(p => p.Key == "works-path"));
         await shot("w9-path", 2);
         ClosePrompt();
@@ -225,6 +247,16 @@ public partial class Main
             var weeks = Math.Max(1, (int)Math.Ceiling((cost - got) / works.Thought(state)));
             yield return (works.Say(learning.Title), "The scholars study", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false, Math.Clamp(got / cost, 0, 1), () => ShowCouncil(true, "study", learning.Id));
         }
+        if (works.OpenSite is { } site)
+        {
+            var name = works.GreatTitle(CityWorks.GreatOf(site.Id));
+            var lack = works.GreatLack(site);
+            if (site.Left <= 0) yield return (name, "The masters wait for your order", "GIVE IT", true, -1, () => ShowCouncil(true, "great", site.Id));
+            else yield return (name, lack == "" ? CityWorks.StageNames[site.Stage] : $"No {En(state.Defs.Goods[lack].Name).ToLowerInvariant()} in the yard", $"STAGE {site.Stage + 1} OF {CityWorks.GreatStages}", lack != "",
+                1 - Math.Min(1, site.Left / CityWorks.StageWeeks), () => ShowCouncil(true, "great", site.Id));
+        }
+        else if (works.GreatOpen(state) && CityWorks.GreatWorks.FirstOrDefault(w => CityWorks.Builders.Any(b => works.GreatBlocker(state, w.Id, b.Id) is null)) is { } could)
+            yield return ("A great work can begin", works.GreatTitle(could), "CHOOSE", false, -1, () => ShowCouncil(true, "great", could.Id));
         if (state.Abroad.Call is { } call)
             yield return (ForeignMarkets.Get(call.From).Name + " calls for help", "Your sworn friend is at war", Math.Max(1, call.Deadline - state.Week) is 1 ? "1 WEEK" : $"{call.Deadline - state.Week} WEEKS", true, -1, () => ShowAbroad(true, call.From));
         if (state.Abroad.Pacts.FirstOrDefault(p => p.Missed > 0) is { } owed)

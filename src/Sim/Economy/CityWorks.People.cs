@@ -68,7 +68,7 @@ public sealed partial class CityWorks
         var people = PeopleOf(s, id);
         if (people == 0) return 50;
         var life = PopsOf(s, id).Sum(p => p.Size * (50 * p.BasicFulfillment + 25 * p.DailyFulfillment + 25 * Math.Min(1, p.Wealth / 50.0))) / people;
-        return Math.Clamp(life + LawLiving(id), 0, 100);
+        return Math.Clamp(life + LawLiving(id) + GreatLiving(id), 0, 100);
     }
 
     public static string LivingWord(double living) => living switch { < 30 => "Hungry", < 45 => "Poor", < 60 => "Getting by", < 75 => "Secure", _ => "Comfortable" };
@@ -110,7 +110,7 @@ public sealed partial class CityWorks
             c.Idle = workers <= 0 ? 0 : Math.Clamp(1 - wanted / workers, 0, 1);
             var push = Math.Max(0, c.Used - now - 2) * .0018 + Math.Max(0, Hungry - now) * .0004 + Math.Max(0, c.Idle - .05) * .012 + Math.Max(0, best - now - Envy) * .0008;
             var ease = .004 + Math.Max(0, now - Content) * .0004;
-            c.Anger = Math.Clamp(c.Anger + push * LawCalm - ease, c.Scar, 1);
+            c.Anger = Math.Clamp(c.Anger + push * LawCalm * GreatCalm - ease, c.Scar, 1);
             c.Used += (now - c.Used) * UsedPace;
             if ((s.Week + 1 - Began) % 52 == 0) c.LastLiving = now;
         }

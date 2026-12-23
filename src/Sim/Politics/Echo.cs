@@ -51,6 +51,12 @@ public sealed class Echo
             ["quiet", _] => [("ulema", -1)], ["withdraw"] => [("yeniceri", -1), ("ulema", 1)],
             ["guard"] => [("yeniceri", 2), ("ulema", -1)], ["coins"] => [("koyluler", 1), ("tuccarlar", -1)], ["grant"] => [("loncalar", 1), ("tuccarlar", -1)], _ => [],
         },
+        // Who gets the work on a great site, and what becomes of a crack.
+        "great" => c.Choice switch
+        {
+            "begin:own" => [("loncalar", 3), ("tuccarlar", -1)], "begin:foreign" => [("frenk_konsolosluklari", 3), ("loncalar", -3)], "begin:levy" => [("koyluler", -5), ("tuccarlar", 1)],
+            "mend" => [("loncalar", 2), ("koyluler", -1)], "redo" => [("ulema", 2), ("tuccarlar", -1)], "hide" => [("ulema", -4), ("loncalar", -2)], _ => [],
+        },
         "crews" => c.Value > 0 ? [("loncalar", 2), ("koyluler", -1)] : [("loncalar", -2), ("tuccarlar", 1)],
         "trade_close" => [("loncalar", -4), ("koyluler", -1), ("tuccarlar", 1)],
         "study" when c.Target == "schools" => c.Value > 0 ? [("ulema", 2), ("yeniceri", -1)] : [("ulema", -2)],
@@ -152,7 +158,7 @@ public sealed class Echo
         if (!s.Works.Enabled || s.GameOver) return;
         var said = Of(s, c);
         if (said.Length == 0 && c.Type != "abroad") return;
-        var key = c.Type switch { "abroad" => $"abroad:{c.Target}:{(c.Choice.Contains(':') ? c.Choice : "gift")}", "study" => c.Target == "schools" ? "schools" : "study", "build" => $"build:{c.Target}", "law" => "law", _ => $"{c.Type}:{c.Target}" };
+        var key = c.Type switch { "abroad" => $"abroad:{c.Target}:{(c.Choice.Contains(':') ? c.Choice : "gift")}", "study" => c.Target == "schools" ? "schools" : "study", "build" => $"build:{c.Target}", "law" => "law", "great" when !c.Choice.StartsWith("begin") => $"crack:{c.Target}", _ => $"{c.Type}:{c.Target}" };
         Marks.RemoveAll(m => m.Key == key);
         foreach (var (part, points) in said)
             if (Whose(s, part) is { } estate)

@@ -44,30 +44,35 @@ public sealed partial class CityWorks
 
     public double YardOf(string good) => Yard.GetValueOrDefault(good);
     // What all works in hand still need of a good.
-    public double YardNeed(string good) => Active.Sum(p => BillOf(p.DefId).GetValueOrDefault(good) * p.Left / Plans[p.DefId].Weeks);
+    public double YardNeed(string good) => Active.Sum(p => BillOf(p.DefId).GetValueOrDefault(good) * p.Left / Plans[p.DefId].Weeks) + GreatNeed(good);
+    // What the yard deals in now: a great work wants one costly thing on top of the three.
+    public string[] YardList => OpenSite is { Left: > 0 } x ? [.. YardGoods, x.Rare] : YardGoods;
     // A crew without material goes on with the next order that has it.
     public string Awaits(CityProject p) => p.Done || !p.Begun && !Working.Contains(p) ? "" : Lack(p);
     // The first material that stops this work now, or "" when the yard has enough for it.
     public string Lack(CityProject p) => BillOf(p.DefId).Where(x => YardOf(x.Key) < x.Value / Plans[p.DefId].Weeks * .5).OrderBy(x => YardOf(x.Key)).Select(x => x.Key).FirstOrDefault() ?? "";
 
-    private double YardOrder(string good) => Math.Max(0, YardNeed(good) + YardReserve - YardOf(good)) is var gap && gap <= 0 ? 0 : Math.Max(Math.Min(gap, 4), gap * YardPace);
+    private static bool Carted(string good) => good is "timber" or "stone";
+    private double YardOrder(string good) => Math.Max(0, YardNeed(good) + (YardGoods.Contains(good) ? YardReserve : 0) - YardOf(good)) is var gap && gap <= 0 ? 0 : Math.Max(Math.Min(gap, 4), gap * YardPace);
 
     // The price of the work already covers what the yard buys.
     private void PostYard(SimState s)
     {
-        foreach (var good in YardGoods) if (!s.Policies.BannedGoods.Contains(good)) s.Market[good].Buy += YardOrder(good);
+        foreach (var good in YardList) if (!s.Policies.BannedGoods.Contains(good)) s.Market[good].Buy += YardOrder(good);
     }
 
     private void FillYard(SimState s)
     {
-        foreach (var good in YardGoods)
-            Yard[good] = YardOf(good) + (s.Week < SuppliedUntil && good != "iron" ? YardOrder(good) : s.Policies.BannedGoods.Contains(good) ? 0 : Math.Max(good == "iron" ? 0 : Math.Min(Carters, YardOrder(good)), YardOrder(good) * s.Market[good].Fulfillment));
+        foreach (var good in YardList)
+            Yard[good] = YardOf(good) + (s.Week < SuppliedUntil && Carted(good) ? YardOrder(good) : s.Policies.BannedGoods.Contains(good) ? 0 : Math.Max(!Carted(good) ? 0 : Math.Min(Carters, YardOrder(good)), YardOrder(good) * s.Market[good].Fulfillment));
     }
 
     // Takes the material for a piece of work and returns the share of it that could be done.
-    private double Draw(CityProject p, double step)
+    private double Draw(CityProject p, double step) => DrawFrom(BillOf(p.DefId), step / Plans[p.DefId].Weeks);
+
+    private double DrawFrom(Dictionary<string, double> bill, double part)
     {
-        var need = BillOf(p.DefId).ToDictionary(x => x.Key, x => x.Value * step / Plans[p.DefId].Weeks);
+        var need = bill.ToDictionary(x => x.Key, x => x.Value * part);
         var share = need.Select(n => Math.Min(1, YardOf(n.Key) / n.Value)).DefaultIfEmpty(1).Min();
         foreach (var (good, quantity) in need) Yard[good] = Math.Max(0, YardOf(good) - quantity * share);
         return share;

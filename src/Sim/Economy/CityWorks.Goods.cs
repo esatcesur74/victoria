@@ -168,7 +168,7 @@ public sealed partial class CityWorks
 
     // Kinds of trade the city has taken up since the opening, ordered ones included.
     public IEnumerable<string> Trades(SimState s) => s.Buildings.Select(b => b.DefId).Where(d => Plans.ContainsKey(d) && !Opening.Contains(d)).Distinct();
-    public int TradeRoom(SimState s) => TradesAtStart + s.Population / PeoplePerTrade + NameSteps.Count(n => s.Reputation >= n) + LawRoom;
+    public int TradeRoom(SimState s) => TradesAtStart + s.Population / PeoplePerTrade + NameSteps.Count(n => s.Reputation >= n) + LawRoom + GreatRoom;
     public bool NewTrade(SimState s, string def) => !Opening.Contains(def) && s.Buildings.All(b => b.DefId != def);
     // Trades beyond the room, after people or a good name were lost, spread the same hands and buyers thinner.
     public double Crowding(SimState s) => !Enabled ? 1 : 1 - Math.Min(.3, .05 * Math.Max(0, Trades(s).Count() - TradeRoom(s)));

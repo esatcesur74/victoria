@@ -90,6 +90,22 @@ Yabancı evlerin 30.000 akçenin üstündeki parasının haftada binde 4'ü yerl
 
 Şehirler gerçek yerlerdir; güç, şart ve olasılıklar oyun varsayımıdır.
 
+## Büyük eserler
+
+`src/Sim/Economy/CityWorks.Great.cs`, komut `great <eser> --choice begin:own/foreign/levy` ve `mend/redo/hide`. Bütün sayılar oyun varsayımıdır, tarihsel veri değildir.
+
+| Konu | Kural |
+|---|---|
+| Seçim | Üç soru, her birinin iki cevabı: harbour ya da walls, bazaar ya da mills, waters ya da library. İlk taş diğerini sonsuza kadar kapatır. Aynı anda tek eser yapılır. |
+| Koşul | İkinci bölüm biter ya da şehir ilk bölümü bitirip sekiz yılı doldurur. Her eser bir araştırma ister. |
+| Bedel | 48.000–62.000 akçe, üç aşamada. Sonraki her eser %70 daha pahalıdır. Bitenin haftalık gideri 90 akçe. |
+| Malzeme | Avludan kereste, taş, demir ve bir pahalı mal (alet, bakır, barut, cam, kâğıt). Pahalı mal her aşamada satıcısı olana göre seçilir. Mal yoksa iş durur. Bir ekip meşgul kalır. |
+| Ustalar | Kendi ustaları; yabancı (60 ilişki ister, %40 hızlı, %30 pahalı); angarya (%20 hızlı, %30 ucuz, köylü öfkelenir). |
+| Çatlak | İkinci aşamanın ortasında kart çıkar: parayla onar, 14 hafta yeniden yap ya da sıva. Sıvanan eser etkisinin %60'ını verir. Altı hafta cevapsızlık sıvamak sayılır. |
+| Etki | Kalıcı çarpan, yaşam, öfke, araştırma, iş yeri hakkı ve zümre görüşü. Aşama 26 hafta sahipsiz kalırsa lonca ve köylü söylenir. |
+
+Baltık artık taş da satar (260). Taş ocağı olmayan Amsterdam'da işler bu yüzden duruyordu; 14 yılda biten iş 33'ten 50 dolayına çıktı.
+
 ## Diğer dört şehir
 
 `CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
@@ -125,7 +141,7 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 ## Ekranlar
 
 - `UI/BuildScreen.cs`: "Build" veya B tuşu. `UI/AbroadScreen.cs`: "Abroad" veya T tuşu; ülkeler, uzak kıyılar (`UI/RouteMap.cs` ile) ve mal ağı. `Main.Build.cs`: yeni oyun akışı ve defter satırları.
-- `UI/CouncilScreen.cs`: "Council" veya C tuşu; halk, yasalar, bilgi. `UI/EchoChips.cs`: zümre rozetleri. İnşaat ekranında malzeme şeridi ve "How they work" sekmesi.
+- `UI/CouncilScreen.cs`: "Council" veya C tuşu; halk, yasalar, bilgi, büyük eserler (`CouncilScreen.Great.cs`, çizimler kodla). `UI/EchoChips.cs`: zümre rozetleri. İnşaat ekranında malzeme şeridi ve "How they work" sekmesi.
 - Diğer kararlar (`works-claim`, `works-path`, `works-year`, `abroad-dispute`) genel karar kartını kullanır ve oyunu bir kez durdurur.
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
@@ -140,9 +156,11 @@ Bu sürümde:
 
 - Antlaşma yapan ve rakiplere sürekli baskı kuran bot, 14 yıl, İzmir, Venedik, Amsterdam, tohum 1–4: 12 oyunun 12'si görevde, itibar 31–91. Tasfiye sınırı ikiye bu ölçümden sonra indirildi.
 
+- Büyük eser yapan aynı bot, 14 yıl: İzmir 4/4, Venedik ve Amsterdam 3/3 görevde. İzmir hazinesi 57.000–96.000 akçe (eserler olmadan önceki turda 105.000–383.000), itibar 27–80. Zayıf itibarla üçüncü esere başlayan İzmir oyunu 1615'te görevden alındı.
+
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

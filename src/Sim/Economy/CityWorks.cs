@@ -158,7 +158,7 @@ public sealed partial class CityWorks
     public IEnumerable<CityProject> Active => Projects.Where(p => !p.Done);
 
     // Orders are worked in the order they were given, one crew to each.
-    public IEnumerable<CityProject> Working => Active.OrderBy(p => Lack(p) == "" ? 0 : 1).Take(Crews);
+    public IEnumerable<CityProject> Working => Active.OrderBy(p => Lack(p) == "" ? 0 : 1).Take(Crews - GreatCrew);
 
     // A funder first enlarges its own building, up to three stages, then takes new land. Once the
     // land is gone it builds higher on what it has, and the rising price is the only limit.
@@ -224,7 +224,7 @@ public sealed partial class CityWorks
             s.Buildings.Add(target);
         }
         Projects.Add(new() { BuildingId = target.Id, DefId = def, Funder = funder, Levels = plan.Levels, Cost = cost, Started = s.Week, Due = due, Left = plan.Weeks * NextScale, Scale = NextScale });
-        s.Notify(Say(Active.Count() > Crews ? $"Ordered: {Name(def)}. It waits for a free crew." : $"Construction began: {Name(def)}, ready in {due - s.Week} weeks."));
+        s.Notify(Say(Active.Count() > Crews - GreatCrew ? $"Ordered: {Name(def)}. It waits for a free crew." : $"Construction began: {Name(def)}, ready in {due - s.Week} weeks."));
     }
 
     public string? CancelBlocker(string def) => Active.FirstOrDefault(p => p.DefId == def) is not { } p ? "This work was not ordered."
@@ -396,7 +396,7 @@ public sealed partial class CityWorks
             ("city", "tuccarlar") => -4,
             _ => 0
         };
-        value += YearOpinion(week, estate) + WayOpinion(estate) + LawOpinion(estate) + AngerOpinionOf(estate) + (estate == "ulema" && Known.Contains("press") ? PressOpinion : 0);
+        value += YearOpinion(week, estate) + WayOpinion(estate) + LawOpinion(estate) + AngerOpinionOf(estate) + GreatOpinion(week, estate) + (estate == "ulema" && Known.Contains("press") ? PressOpinion : 0);
         if (estate == "koyluler" && week < NeglectUntil) value += NeglectOpinion;
         return value;
     }
@@ -433,7 +433,7 @@ public sealed partial class CityWorks
         var v = View(s);
         var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue;
         var taxes = v.TaxIncome.Where(t => t.Key is not ("tithe" or "cizye")).Sum(t => t.Value);
-        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews - taxes);
+        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues - taxes);
     }
 
     // What the treasury must keep to reach the harvest, with Istanbul's share when that falls due first.
@@ -581,6 +581,7 @@ public sealed partial class CityWorks
         DrawHands(s);
         Grown = Math.Max(1, s.Population / OpeningPeople);
         Work(s);
+        StepGreat(s);
         PrivateOrder(s);
         StepYears(s);
 
@@ -613,7 +614,7 @@ public sealed partial class CityWorks
             shift = b.Cash < 0 && b.Profit < 0 ? Math.Max(ShortestShift, shift * ShiftCut) : Math.Min(1, shift + (b.Profit > 0 ? ShiftRise : 0));
             if (shift < 1) Shifts[b.Id] = shift; else Shifts.Remove(b.Id);
         }
-        Politics.FiscalObligations.Pay(s, "works_upkeep", WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews);
+        Politics.FiscalObligations.Pay(s, "works_upkeep", WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues);
 
         foreach (var c in Claims.Where(c => c.Answer == "" && s.Week + 1 >= c.Deadline).ToArray())
         {

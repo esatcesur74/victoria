@@ -92,7 +92,8 @@ public sealed partial class ForeignMarkets
         new("marseille", "France", "the French", "Europe", 55, 5, [("wheat", 900), (Seed, 50), ("broadcloth", 20), ("paper", 40), ("dye", 30)], ["Spain", "Genoa", "Venice"], "london"),
         new("london", "England", "the English", "Europe", 45, 9, [("iron", 130), ("tools", 50), ("clay", 60), ("broadcloth", 30), ("gunpowder", 30)], ["France", "Holland", "Spain"], "amsterdam"),
         new("amsterdam", "Holland", "the Dutch", "Europe", 45, 9, [(Seed, 60), ("timber", 250), ("tools", 70), ("hemp", 150), ("sailcloth", 25), ("spices", 25)], ["France", "England", "Venice"], "london"),
-        new(Baltic, "The Baltic", "the men of Danzig", "Europe", 40, 12, [("timber", 420), ("hemp", 200), ("iron", 110), ("wheat", 500), ("beeswax", 60)], ["Holland", "England", "Spain"], Ice: true, Toll: .15),
+        // Masts from the rivers, stone from Gotland: whoever builds on sand buys both here.
+        new(Baltic, "The Baltic", "the men of Danzig", "Europe", 40, 12, [("timber", 420), ("hemp", 200), ("iron", 110), ("wheat", 500), ("beeswax", 60), ("stone", 260)], ["Holland", "England", "Spain"], Ice: true, Toll: .15),
         new("alexandria", "Egypt", "the Egyptians", "Africa", 50, 3, [("rice", 400), ("coffee", 50), ("sugar", 30), ("cotton", 300), ("wheat", 500)], ["Venice", "France", "The Ottomans"]),
         new("north_africa", "The Barbary ports", "the Barbary captains", "Africa", 40, 4, [("wheat", 500), ("raw_hides", 80), ("olive_oil", 120), ("wool", 120)], ["France", "England", "Genoa"], "venice"),
         new("persia", "Persia", "the Persians", "Asia", 40, 8, [("raw_silk", 60), ("cotton", 400), ("carpet", 14), ("madder", 60)], ["Venice", "Holland", "India"], "india"),
