@@ -279,6 +279,59 @@ public static partial class Notices
         İskele krizi: => The harbour dispute is settled.
         {0} harçlığını yoksullara => {0} gave a month's pocket money to the poor.
         {0} artık öne => {0} stands out from the others.
+        Mülk davası: {0}, {1} elindeki {2} akçelik => A lawsuit: the {0} claim a property worth {2} akçe that the {1} hold.
+        Kesin hüküm: mülk {0} tarafına => The last word is spoken: the property belongs to the {0}.
+        {0}: mülk {1} lehine. => The judges have ruled for the {1}. The losing side may still appeal.
+        {0} kararı {1} önüne taşıdı => The {0} have taken the case to the higher court.
+        Tapu kaydı reformu: {0} hafta => The register of deeds is being drawn up. In {0} weeks the judges will follow it.
+        Soruşturma sonucu: sızıntı yerel => The inquiry is done: it points to a clerk of your own.
+        Soruşturma sonucu: sızıntı => The inquiry is done: it points to a foreign envoy.
+        Sızıntı kendiliğinden kurudu => The leak has dried up by itself.
+        Planlarımız sızıyor => Your plans are leaking: rivals know your trade before your ships sail.
+        Sızıntı kapatıldı: => You named the right one. The leak is closed, and your name gains by it.
+        Yanlış suçlama: => You accused an innocent. Your name suffers, and the leak goes on.
+        Sızıntı kapandı => The leak is closed. Whose it was, you will never know.
+        Yeni hak: => A new right is granted.
+        Hükümdar onayını çekti: => The ruler has withdrawn his consent, and a right falls.
+        {0} geri alındı: itibar −{1}, => A right was taken back: reputation −{1}, and those who held it will remember.
+        Geçici yetki: yılın merkez payı ({0} akçe) => This year's share of the capital, {0} akçe, is kept in trust.
+        Merkez sessiz: => The capital is silent. You have taken authority for the time being.
+        Emanet merkeze teslim edildi ({0} akçe) => The money in trust went to the capital: {0} akçe.
+        Emanet hazinede tutuldu; {0} akçe => The money in trust stays here. {0} akçe are written down as a debt to the capital.
+        Merkez döndü: emanetteki {0} akçe => The capital is back in order, and asks about the {0} akçe in trust.
+        Merkez döndü; => The capital is back in order. Your borrowed authority has ended.
+        {0} sığınanların iadesini istiyor => {0} wants the refugees back.
+        Sığınanlar teslim edilmedi: {0} duruşu −{1} => The refugees stay. {0} is offended (−{1}).
+        {0} sığınan {1} teslim edildi => {0} refugees were handed over.
+        {0} ({1} kişi) şehre sığınmak istiyor => {1} people ask for shelter in the city.
+        {0} kabul edildi: {1} kişi şehre yerleşti => {1} refugees have settled in the city.
+        {0} iade edildi. => The refugees were sent back.
+        {0} geri çevrildi. => They were turned away at the gate.
+        Uzlaşılan gizli cemiyet dağıldı => The secret society has dissolved, as agreed.
+        Gizli cemiyet sokağa döküldü ({0}): itibar −{1} => A secret society of the {0} took to the streets: reputation −{1}.
+        İhbar: {0} arasında gizli bir cemiyet => Word reaches you of a secret society among the {0}.
+        Cemiyet basıldı: {0} −{1}. => The secret society was broken up. The {0} will not forget it for two years.
+        {0} ile uzlaşıldı (+{1}); cemiyet {2} haftada => You made peace with the {0}. Their society dissolves in {2} weeks.
+        {0} arasındaki cemiyete göz yumuldu => You looked away from the society of the {0}.
+        Şehir {0} ile {1} birliğine girdi (haftada {2} akçe => The city has joined a league. Its dues are {2} akçe a week.
+        Şehir borcu olmadan birlikten => The city has left the league and owes it nothing.
+        Şehir aidat borcunu ödeyip => The city paid its dues and left the league.
+        Şehir borçlu ayrıldı: {0} akçe {1} itibar −{2}. => The city left the league and still owes it {0} akçe: reputation −{2}.
+        Birliğe olan borç ödendi => The debt to the league is paid.
+        {0}: işini bilen {1} liyakatle atandı => {1}, who knows the work, was appointed.
+        {0}: {1} adamı {2} atandı => {2}, a friend of the {1}, was appointed.
+        Bir {0} kapatıldı. => A school was closed.
+        {0} gelirinden yeni bir {1} açıldı ({2} öğrenci) => A new school lives from an endowment: {2} pupils.
+        {0} okulun yıllık giderini karşılayamadı => The endowment could not pay for its schools, and one had to close.
+        {0}, {1} ile evlendi; hanedan ittifakı => A marriage joins your house with {1}.
+        {0} ile hanedan ittifakı sona erdi => The alliance of the houses has ended: {0}.
+        {0} konsolosluğuna yargı imtiyazı => A consul was granted a court of his own.
+        {0} konsolosluğuna ticaret imtiyazı => A consul was granted rights of trade.
+        {0} konsolosluğunun imtiyazları iptal => The rights of a consul were taken back.
+        {0} antlaşması bitti; konsolosluk => A treaty has run out, and the rights of the consul with it.
+        Kuşak değişimi: {0} kişi => A new generation: {0} people have moved to another estate.
+        Valinin oğlu {0} yetişkin => Your son {0} has come of age.
+        Valinin kızı {0} yetişkin => Your daughter {0} has come of age.
         Görev süreniz => Your term has ended.
         """;
 
@@ -298,6 +351,7 @@ public static partial class Notices
         ["Venedik"] = "Venice", ["Hollanda"] = "Holland", ["venice"] = "Venice", ["amsterdam"] = "Amsterdam", ["marseille"] = "Marseille",
         ["İskele"] = "the port quarter", ["İç Mahalle"] = "the inner quarter", ["Zahire kapanı"] = "The grain hall", ["Kervansaray"] = "The caravanserai",
         ["Kuzey Afrika"] = "North Africa", ["İran"] = "Persia",
+        ["Simsar"] = "a broker", ["Kervanbaşı"] = "a caravan leader", ["Tercüman"] = "an interpreter", ["Kapı kethüdası"] = "an agent at the capital", ["Kaçakçı ağı"] = "a ring of smugglers",
         ["Sakız"] = "Chios", ["İzmir"] = "Izmir", ["İstanbul"] = "Istanbul", ["Selanik"] = "Salonica", ["İsfahan"] = "Isfahan", ["Marsilya"] = "Marseille",
         ["Hollanda iskele ayrıcalığı"] = "the Dutch berth", ["Venedik tahıl ruhsatı"] = "the Venetian grain licence", ["Venedik iskele önceliği"] = "the Venetian berth",
     };

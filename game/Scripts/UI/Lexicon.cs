@@ -104,10 +104,9 @@ public static class Lexicon
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",
     };
-    /// Who plays the parts of Izmir's estates in Lisbon and Seville, until the building game has its own table for them.
+    /// Who plays the parts of Izmir's estates in Seville, until the building game has its own table for them.
     private static readonly Dictionary<string, Dictionary<string, string>> Fallback = new()
     {
-        ["lisbon_1600"] = new() { ["yeniceri"] = "ribeira", ["ulema"] = "igreja", ["tuccarlar"] = "contratadores", ["loncalar"] = "mesteres", ["koyluler"] = "camara" },
         ["seville_1600"] = new() { ["yeniceri"] = "collaciones", ["ulema"] = "iglesia", ["tuccarlar"] = "cargadores", ["loncalar"] = "gremios", ["koyluler"] = "veinticuatros" },
     };
     private static readonly (string Word, string Part)[] Parts =
@@ -118,12 +117,11 @@ public static class Lexicon
     {
         if (!Governor.TryGetValue(id, out var g)) return (id, "");
         var (name, effect) = (Careers.GetValueOrDefault((city, id), g.Name), g.Effect);
-        var local = Sim.Economy.CityWorks.Styles.GetValueOrDefault(city)?.Parts ?? Fallback.GetValueOrDefault(city);
-        if (local == null || local.ContainsKey("frenk_konsolosluklari")) return (name, effect);
+        if (!Sim.Economy.CityWorks.Styles.TryGetValue(city, out var style) || style.Parts.ContainsKey("frenk_konsolosluklari")) return (name, effect);
         // The consuls of Izmir have no counterpart, and the faith of the state is nobody's favour there.
         effect = id == "sunni" ? "Faith of the state" : string.Join(", ", effect.Split(", ").Where(e => !e.StartsWith("consuls")));
         foreach (var (word, part) in Parts) effect = effect.Replace(word, $"<{part}>");
-        foreach (var (_, part) in Parts) effect = effect.Replace($"<{part}>", Estates.GetValueOrDefault(local.GetValueOrDefault(part, ""), part));
+        foreach (var (_, part) in Parts) effect = effect.Replace($"<{part}>", Estates.GetValueOrDefault(style.Parts.GetValueOrDefault(part, ""), part));
         return (name, effect);
     }
 

@@ -129,6 +129,14 @@ public sealed class Bribery
         }
     }
 
+    // The offer comes to nothing by a way of the governor's own (Integration/Cases).
+    public void Settle(SimState s)
+    {
+        var o = Pending!;
+        Pending = null;
+        Deals.Add(new() { Id = o.Id, Estate = o.Estate, Choice = "own", Amount = o.Amount, Week = s.Week });
+    }
+
     // Called once per annual inspection that finds anything: every hidden bribe is exposed. One
     // inspection opens one file, however many bribes lie in it: the second file ends the term, so
     // there is always a year on probation in between.

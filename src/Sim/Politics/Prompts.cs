@@ -18,6 +18,9 @@ public static class Prompts
         var list = new List<Prompt>();
         if (!s.Features.Politics || s.GameOver) return list;
 
+        // The one way out that only this story has.
+        PromptOption[] Own(string slot) => s.Cases.Of(s, slot) is { } story ? [One(Integration.Cases.Label(s, story), new("case", slot, Choice: "own"), s.Cases.Blocker(s, slot))] : [];
+
         // A governor died: choose the successor, then the office opens again.
         var g = s.Governor;
         // The son then gets the governor screen (background and traits); an appointee is set at once.
@@ -183,7 +186,7 @@ public static class Prompts
             var found = lk.Finding != "" ? $" Soruşturma {CounterIntel.Name(lk.Finding)} diyor." : lk.FindingAt > 0 ? " Soruşturma sürüyor." : "";
             list.Add(new($"intel:{lk.Id}", "Bilgi sızıntısı", "Ajanlarımızın işleri rakiplere sızıyor." + found, lk.Until,
                 [One($"Soruştur ({CounterIntel.InvestigateCost} akçe, {CounterIntel.InvestigateWeeks} hafta)", new("intel", Choice: "investigate"), ci.Blocker(s, "investigate")),
-                 .. CounterIntel.Suspects(s).Select(x => One($"{CounterIntel.Name(x)} suçla" + (x != CounterIntel.Local ? $" (yanlışsa duruş −{CounterIntel.WrongStanding})" : ""), new("intel", Choice: $"accuse:{x}"), ci.Blocker(s, $"accuse:{x}")))]));
+                 .. CounterIntel.Suspects(s).Select(x => One($"{CounterIntel.Name(x)} suçla" + (x != CounterIntel.Local ? $" (yanlışsa duruş −{CounterIntel.WrongStanding})" : ""), new("intel", Choice: $"accuse:{x}"), ci.Blocker(s, $"accuse:{x}"))), .. Own("intel")]));
         }
         if (s.Law.Pending(s))
         {
@@ -192,7 +195,7 @@ public static class Prompts
             list.Add(new($"lawsuit:{cs.Id}", "Mülk davası", $"{N(cs.Plaintiff)}, {N(cs.Defendant)} elindeki {cs.Value} akçelik mülkü istiyor. Tapu {N(cs.Deed)} adına.", cs.AnswerBy,
                 [One($"{bench.Court} karar versin (temyiz {bench.Appeal})", new("court", Choice: "court"), lc.Blocker(s, "court")),
                  One($"Divanda {N(cs.Plaintiff)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Plaintiff}"), lc.Blocker(s, $"divan:{cs.Plaintiff}")),
-                 One($"Divanda {N(cs.Defendant)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Defendant}"), lc.Blocker(s, $"divan:{cs.Defendant}"))]));
+                 One($"Divanda {N(cs.Defendant)} lehine hükmet (itibar −{LawCourts.DivanReputation}, temyiz yok)", new("court", Choice: $"divan:{cs.Defendant}"), lc.Blocker(s, $"divan:{cs.Defendant}")), .. Own("lawsuit")]));
         }
         if (s.Society.Pending(s))
         {
@@ -211,7 +214,7 @@ public static class Prompts
                 [One($"Kabul et (+{bribe.Amount} aile kesesi, hazine −{b.Cost(bribe)}, {who} +{Bribery.Favour}; ortaya çıkabilir)", new("bribe", Choice: "accept"), b.Blocker(s, "accept")),
                  One($"Sessizce reddet ({who} −{Bribery.Snub})", new("bribe", Choice: "refuse"), b.Blocker(s, "refuse")),
                  One($"İstanbul'a bildir (itibar +{Bribery.ReportReputation}, {who} −{Bribery.Enmity})", new("bribe", Choice: "report"), b.Blocker(s, "report")),
-                 .. Interests.Tied(s, bribe.Estate) ? [One("Karardan çekil (kadı reddeder; çıkar çatışması kaydı olmaz)", new("recuse", Choice: "bribe"), s.Interests.RecuseBlocker(s, "bribe"))] : Array.Empty<PromptOption>()]));
+                 .. Interests.Tied(s, bribe.Estate) ? [One("Karardan çekil (kadı reddeder; çıkar çatışması kaydı olmaz)", new("recuse", Choice: "bribe"), s.Interests.RecuseBlocker(s, "bribe"))] : Array.Empty<PromptOption>(), .. Own("bribe")]));
         }
         if (s.Plots.Active is { Discovered: true, InvestigationEnds: 0 } plot && s.Week < plot.AnswerBy)
         {
@@ -244,7 +247,7 @@ public static class Prompts
             list.Add(new($"community:{req.Id}", "Cemaat dilekçesi", $"{com.Name} {Communities.KindText(req.Kind)} istiyor.", req.Deadline,
                 [One(Label("grant", "Kabul et"), new("community", Choice: "grant"), cm.Blocker(s, "grant")),
                  One(Label("limited", "Sınırlı izin"), new("community", Choice: "limited"), cm.Blocker(s, "limited")),
-                 One(Label("refuse", "Reddet"), new("community", Choice: "refuse"), cm.Blocker(s, "refuse"))]));
+                 One(Label("refuse", "Reddet"), new("community", Choice: "refuse"), cm.Blocker(s, "refuse")), .. Own("community")]));
         }
         if (s.Accession.Pending(s).ToList() is { Count: > 0 } grants)
         {
@@ -305,7 +308,7 @@ public static class Prompts
                 ? [new("Fill the stores and show them", [new("ready", "hunger", Choice: "more"), new("rumour", Choice: rumour.Id)], s.Rumours.Blocker(s, rumour.Id) ??
                     (s.Treasury < s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost ? FormattableString.Invariant($"The treasury needs {s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost:N0} akçe.") : null))] : [];
             list.Add(new($"rumour:{rumour.Id}:{rumour.Started}", "Söylenti", $"{story.Text} ({story.Source}; {rumour.Until - s.Week} hafta içinde unutulur)", rumour.Until,
-                [One($"Yalanla ({Rumours.DenyCost} akçe; yanlışsa itibar +{Rumours.DenyReputation}, doğruysa −{Rumours.BackfireReputation})", new("rumour", Choice: rumour.Id), s.Rumours.Blocker(s, rumour.Id)), .. fill]));
+                [One($"Yalanla ({Rumours.DenyCost} akçe; yanlışsa itibar +{Rumours.DenyReputation}, doğruysa −{Rumours.BackfireReputation})", new("rumour", Choice: rumour.Id), s.Rumours.Blocker(s, rumour.Id)), .. fill, .. Own($"rumour:{rumour.Id}")]));
         }
         if (h.Active)
         {

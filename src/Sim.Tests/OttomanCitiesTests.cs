@@ -84,7 +84,7 @@ public class OttomanCitiesTests
     }
 
     [Theory]
-    [InlineData("bursa_1600", "kalenderoglu", 1607), InlineData("selanik_1600", "covo", 1636), InlineData("kahire_1600", "tulba", 1607), InlineData("istanbul_1600", "atmeydani", 1603), InlineData("london_1600", "essex", 1601)]
+    [InlineData("bursa_1600", "kalenderoglu", 1607), InlineData("selanik_1600", "covo", 1636), InlineData("kahire_1600", "tulba", 1607), InlineData("istanbul_1600", "atmeydani", 1603), InlineData("london_1600", "essex", 1601), InlineData("lisbon_1600", "sebastiao", 1601)]
     public void ItsOwnAffairOfStateComesAndEnds(string city, string chain, int year)
     {
         var s = Started(city);

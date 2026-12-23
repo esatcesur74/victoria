@@ -32,7 +32,28 @@ public sealed class Rumours
         new("kitlik", "Ambarların boşaldığı, ekmeğin biteceği söyleniyor.", Quarter),
     ];
 
-    public static Story Get(string id) => Stories.First(x => x.Id == id);
+    // Told only in games begun with the construction start, where work and trade suffer from talk (Integration/Cases).
+    public static readonly Story[] TownStories =
+    [
+        new("define", "Şantiyede altın dolu bir küp bulunduğu söyleniyor.", Quarter),
+        new("azil", "Valinin bahara kalmadan geri çağrılacağı konuşuluyor.", Port),
+        new("kuyu", "Tabakhanenin yanındaki kuyunun zehirli olduğu söyleniyor.", Quarter),
+        new("tercuman", "Tercümanın üç elçilikten para aldığı fısıldanıyor.", Port),
+    ];
+    public const double ShakyName = 35, FoulGround = .6;
+
+    private static Story[] Pool(SimState s) => s.Works.Enabled ? [.. Stories, .. TownStories] : Stories;
+
+    // In a long game the stories that were told least come first.
+    private const double Stale = .1;
+    private static double Fresh(SimState s, Story[] pool, Story story)
+    {
+        if (!s.Works.Enabled) return 1;
+        int Heard(string id) => s.Cases.Told.GetValueOrDefault("rumour:" + id);
+        return Heard(story.Id) > pool.Min(x => Heard(x.Id)) ? Stale : 1;
+    }
+
+    public static Story Get(string id) => Stories.Concat(TownStories).First(x => x.Id == id);
 
     // Whether the rumour is true in the current state of the game.
     public static bool True(SimState s, string id) => id switch
@@ -42,6 +63,9 @@ public sealed class Rumours
         "vergi" => s.WarFinance.Pending(s) || s.War.Pending != null,
         "veba" => s.Dangers.Coming == "plague",
         "kitlik" => s.Works.Enabled && s.Dangers.Level("hunger") == 0,
+        "azil" => s.Reputation < ShakyName,
+        "kuyu" => s.Ground.State < FoulGround,
+        "tercuman" => s.Intel.Pending(s),
         _ => false,
     };
 
@@ -80,11 +104,12 @@ public sealed class Rumours
         Live.RemoveAll(r => s.Week >= r.Until);
         if ((s.Week + 1) % CheckWeeks != 0 || Dice.NextDouble() >= StartChance) return;
         // A true story is twice as likely to be told.
-        var weights = Stories.Select(x => True(s, x.Id) ? 2.0 : 1.0).ToArray();
+        var pool = Pool(s);
+        var weights = pool.Select(x => (True(s, x.Id) ? 2.0 : 1.0) * Fresh(s, pool, x)).ToArray();
         var roll = Dice.NextDouble() * weights.Sum();
         var pick = 0;
-        while (pick < Stories.Length - 1 && roll >= weights[pick]) roll -= weights[pick++];
-        Spread(s, Stories[pick].Id);
+        while (pick < pool.Length - 1 && roll >= weights[pick]) roll -= weights[pick++];
+        Spread(s, pool[pick].Id);
     }
 
     // Starts a rumour unless it is still remembered. Returns whether it started.
