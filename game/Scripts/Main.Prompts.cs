@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     private const int KnockRest = 3;
@@ -53,7 +53,7 @@ public partial class Main
                 AffairWords.Name(state);
                 string Told(string text) => AffairWords.Say(state, matter, text);
                 return (Told(matter.Title), string.Join(" ", new[] { Told(matter.Summary) }.Concat(matter.Lines.Take(2).Select(l => AffairWords.Entry(Told(l)).TrimEnd('.') + "."))),
-                    [.. labels.Select(l => Told(l).Split(" · ", 2) is [var what, var price] ? $"{what} ({AffairWords.Price(price)})" : Told(l))]);
+                    [.. labels.Select(l => Told(l).Split(" · ", 2) is [var what, var price] ? $"{what} ({AffairWords.Price(price).Replace(" (", " akçe, ").TrimEnd(')')})" : Told(l))]);
             case "governor":
                 return ("The governor has died", "Choose the successor: his son, who gets fewer points to spend, or a governor appointed by Istanbul.",
                     ["His son succeeds", "Istanbul appoints"]);

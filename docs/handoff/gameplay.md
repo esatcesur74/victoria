@@ -118,6 +118,17 @@ Baltık artık taş da satar (260). Taş ocağı olmayan Amsterdam'da işler bu 
 | Zarar | Veba nüfus ve üretim, akıncı hazine, mal ve en işlek hat (20 hafta), yangın atölyeleri kapatır. |
 | Kalıcı iz | Büyük yangından sonra taş ya da ahşap: taş, sonraki yangınları kalıcı olarak %40 azaltır. Haraç alan akıncı daha güçlü döner. İyi ya da kötü geçen tehlike köylü ve loncada iki yıl hatırlanır. |
 
+## Belediye: siyasetin işe etkisi
+
+`src/Sim/Integration/Statecraft.cs`, ekran `CouncilScreen.Hall.cs` ("Town hall" sekmesi). Yalnız inşaat başlangıçlı oyunda çalışır; eski oyunlarda bütün çarpanlar 1'dir.
+
+- Makamlar: kadı naibi yasaları (+%15 / −%10), gümrük emini ticaret odasını (+1 yer) veya bina fiyatını (+%6), muhtesip ekip hızını (+%8 / −%7) belirler. İlk sayı ehil, ikinci sadık adam içindir. Haftalık maaş 14 / 6 akçe.
+- Vakıf okulu ve yabancı mahalle bilgi üretir; konsolos mahkemesi vebayı artırır. Savunma birliği akıncıyı, ticaret birliği oda sınırını etkiler. Meclis yasaları yavaşlatır, berat bir ticarete yer açar ama binaları pahalılaştırır, temsil akıncı zararını azaltır.
+- Sığınan ustalar ekiplere, tüccarlar odaya katkı verir. Gizli cemiyet, komplo, sızıntı ve söylentiler yalnız belirtileriyle görünür. Gizlenen çatlak ve kötü karşılanan tehlike cemiyetin baskısını artırır.
+- Müfettiş cezası (`fine pay/later`): ceza ödenmeden itibar artmıyordu ve bunu yalnız eski karar sayfası söylüyordu. Artık karttır, ertelenirse 26 hafta sonra döner.
+- Söylenti yalanlaması doğruysa bir kez geri teper, sonra kapanır. Önceden her hafta yinelenebiliyor ve her seferinde itibar −3 veriyordu. Kıtlık söylentisi ambarlar boşken doğrudur; ambar doldurularak bitirilebilir.
+- Saklayacak şeyi olmayan vali mal bildirimini bir kez elle yapar. Süresiz divan konuları her görüşmeden sonra daha uzun bekler.
+
 ## Diğer dört şehir
 
 `CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
@@ -159,7 +170,14 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 
 ## Ölçüm
 
-Bu sürümde:
+Bu sürümde, vali kurulmuş oyunlarla, 14 yıl (aşağıdaki eski ölçümler vali kurulmadan yapıldı, yani aile, makam, rüşvet, komplo, söylenti gibi 15 sistem o oyunlarda hiç çalışmadı; zorluk için yalnız bu bölüm geçerlidir):
+
+- Sonucu önceden tartan dikkatli bot (antlaşma, büyük eser, tehlike hazırlığı, ehil memurlar): İzmir 4/4, Amsterdam, İsfahan, Surat 2/2, Venedik 1/2 görevde. İtibar 83–100: bu bot insandan iyi oynar.
+- Hep ilk seçeneği alan, hazırlanmayan, sadık adam atayan bot: 10 oyunun 7'si görevde, itibar 42–80.
+- Boş vali: İzmir, Venedik, Surat, 6 oyunun 6'sı 1602–1606 arasında azil.
+- Toplam kart: İzmir 14 yılda 200–228, önceki sürümde 187–242.
+
+Valisiz eski ölçümler:
 
 - Boş vali, İzmir, tohum 1–4: 1604–1608 arasında azil.
 - Hediye veren, dışarıdan alan bot, 15 yıl, İzmir, tohum 1–4: hepsi görevde, itibar 56–82, hazine 5.000–324.000 akçe.
@@ -173,7 +191,7 @@ Bu sürümde:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

@@ -88,7 +88,7 @@ public sealed class Dangers
     public double Through(SimState s, string id)
     {
         double Great(string work, double left) => s.Works.SiteOf(work) is { DoneWeek: > 0 } x ? 1 - (1 - left) * (x.Crack == "hide" ? CityWorks.Hidden : 1) : 1;
-        var left = 1 - LevelGuard * Level(id);
+        var left = (1 - LevelGuard * Level(id)) * Statecraft.Danger(s, id);
         return id switch
         {
             "raid" => left * Great("walls", .55) / Math.Clamp(s.Multiplier("corsair_defense") / (s.Works.SiteOf("walls") is { DoneWeek: > 0 } ? 1.8 : 1), .8, 1.6),

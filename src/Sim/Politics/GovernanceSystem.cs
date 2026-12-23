@@ -8,6 +8,7 @@ public sealed class GovernanceSystem : ISimSystem
     public void Step(SimState s)
     {
         if(!s.Features.Politics)return;
+        Integration.Statecraft.Step(s);
         s.Works.Step(s);
         s.Echo.Step(s);
         s.Abroad.Step(s);

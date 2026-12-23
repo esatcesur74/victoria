@@ -60,6 +60,12 @@ public static class Prompts
         if (s.Divan.Pending(s) is { } matter)
             list.Add(new($"divan:{matter.Id.Replace(':', '/')}:{s.Divan.Deadline}", matter.Title, string.Join(" ", new[] { matter.Summary }.Concat(matter.Lines.Take(2).Select(l => l.TrimEnd('.') + "."))), s.Divan.Deadline,
                 [.. Integration.Divan.Answers(matter).Select(a => new PromptOption(a.Label, [a.Command, new("divan")], null)), One("Not now", new("divan"), null)]));
+        if (Integration.Statecraft.FinePending(s))
+            list.Add(new($"fine:{works.FineBy}", "The inspector's bill", "He found what he was looking for, and the capital wants the money back. Until it is paid, nothing you do will mend your name.", works.FineBy,
+            [
+                One(FormattableString.Invariant($"Pay it ({s.InspectionRestitution:N0} akçe. Your good works count again)"), new("fine", Choice: "pay"), Integration.Statecraft.FineBlocker(s)),
+                One("Let it wait (free. Your reputation cannot rise until it is paid)", new("fine", Choice: "later"), null),
+            ]));
         if (works.CrackPending(s) is { } cracked)
         {
             var title = works.GreatTitle(Economy.CityWorks.GreatOf(cracked.Id));
@@ -274,8 +280,13 @@ public static class Prompts
         foreach (var rumour in s.Rumours.Live.Where(r => s.Week < r.Until))
         {
             var story = Rumours.Get(rumour.Id);
+            if (rumour.Misfired) continue;
+            // Talk of empty stores ends when the stores are filled in front of everybody.
+            PromptOption[] fill = rumour.Id == "kitlik" && s.Works.Enabled && s.Dangers.Level("hunger") == 0
+                ? [new("Fill the stores and show them", [new("ready", "hunger", Choice: "more"), new("rumour", Choice: rumour.Id)], s.Rumours.Blocker(s, rumour.Id) ??
+                    (s.Treasury < s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost ? FormattableString.Invariant($"The treasury needs {s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost:N0} akçe.") : null))] : [];
             list.Add(new($"rumour:{rumour.Id}:{rumour.Started}", "Söylenti", $"{story.Text} ({story.Source}; {rumour.Until - s.Week} hafta içinde unutulur)", rumour.Until,
-                [One($"Yalanla ({Rumours.DenyCost} akçe; yanlışsa itibar +{Rumours.DenyReputation}, doğruysa −{Rumours.BackfireReputation})", new("rumour", Choice: rumour.Id), s.Rumours.Blocker(s, rumour.Id))]));
+                [One($"Yalanla ({Rumours.DenyCost} akçe; yanlışsa itibar +{Rumours.DenyReputation}, doğruysa −{Rumours.BackfireReputation})", new("rumour", Choice: rumour.Id), s.Rumours.Blocker(s, rumour.Id)), .. fill]));
         }
         if (h.Active)
         {

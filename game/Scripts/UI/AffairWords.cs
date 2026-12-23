@@ -37,13 +37,11 @@ public static partial class AffairWords
         foreach (var id in s.Defs.Estates.Keys) Affairs.EstateNames[id] = Lexicon.Estate(id, s.Defs);
     }
 
-    public static string Say(SimState s, Affair affair, string text)
-    {
-        text = Word().Replace(text, m => Known(s, affair, m.Value) ?? m.Value);
-        return text.Replace("Hire a agent at the porte", "Hire an agent at the Porte").Replace("agent at the porte", "agent at the Porte")
+    public static string Say(SimState s, Affair affair, string text) => Plain(Word().Replace(text, m => Known(s, affair, m.Value) ?? m.Value));
+
+    public static string Plain(string text) => text.Replace("Hire a agent at the porte", "Hire an agent at the Porte").Replace("agent at the porte", "agent at the Porte")
             .Replace("1 school(s)", "1 school").Replace("school(s)", "schools").Replace(" %", "%")
             .Replace("İzmir", "Izmir").Replace("İstanbul", "Istanbul").Replace("Selanik", "Salonica").Replace("İsfahan", "Isfahan");
-    }
 
     [GeneratedRegex(@"^(\p{L}+) (\d[\d.,]*%?)$")]
     private static partial Regex Measure();

@@ -104,6 +104,7 @@ public sealed class Echo
         "dynasty" => c.Choice == "end" ? [("ulema", -1), ("frenk_konsolosluklari", -1)] : [("yeniceri", 1), ("koyluler", -2)],
         "family" => [("ulema", 1), ("koyluler", -1)],
         "declare" => c.Choice == "full" ? [("ulema", 2), ("tuccarlar", -1)] : [("tuccarlar", 1)],
+        "fine" => c.Choice == "pay" ? [("ulema", 1), ("loncalar", 1)] : [("ulema", -2), ("yeniceri", 1)],
         "recuse" => [("ulema", 2)],
         "intel" => [("yeniceri", 1), ("tuccarlar", -1)],
         "asylum" => c.Choice switch { "accept" => [("ulema", 2), ("koyluler", -2)], "keep" => [("ulema", 1), ("frenk_konsolosluklari", -2)], "extradite" or "handover" => [("ulema", -2), ("frenk_konsolosluklari", 2)], _ => [("koyluler", 1), ("ulema", -1)] },

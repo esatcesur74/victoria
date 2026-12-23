@@ -126,6 +126,8 @@ public static class Affairs
         {
             var actions = new List<AffairAction>();
             var lines = new List<string>();
+            // In a building game each appointment says what it does to the works.
+            string Does(string post, string kind) => s.Works.Enabled ? $" ({Statecraft.PostText(post, kind)}. {(kind == Offices.Merit ? Statecraft.MeritWage : Statecraft.LoyalWage):0} akçe a week)" : "";
             foreach (var p in Offices.Posts)
             {
                 var name = PostNames.GetValueOrDefault(p.Id, p.Id);
@@ -137,8 +139,8 @@ public static class Affairs
                 else
                 {
                     lines.Add($"{name}: vacant");
-                    actions.Add(new($"{name}: appoint on merit · {Offices.AppointCost}", new("office", p.Id, Choice: Offices.Merit), s.Offices.Blocker(s, p.Id, Offices.Merit)));
-                    actions.Add(new($"{name}: appoint a loyal man · {Offices.AppointCost}", new("office", p.Id, Choice: Offices.Loyal), s.Offices.Blocker(s, p.Id, Offices.Loyal)));
+                    actions.Add(new($"{name}: appoint on merit · {Offices.AppointCost}{Does(p.Id, Offices.Merit)}", new("office", p.Id, Choice: Offices.Merit), s.Offices.Blocker(s, p.Id, Offices.Merit)));
+                    actions.Add(new($"{name}: appoint a loyal man · {Offices.AppointCost}{Does(p.Id, Offices.Loyal)}", new("office", p.Id, Choice: Offices.Loyal), s.Offices.Blocker(s, p.Id, Offices.Loyal)));
                 }
             }
             list.Add(new("offices", Court, "Offices", "Merit works faster and is honest; loyalty pleases patrons but risks corruption.", [.. lines], [.. actions]));
@@ -165,10 +167,10 @@ public static class Affairs
         var actions = new List<AffairAction>();
         foreach (var kind in rights)
             actions.Add(c.Has(kind) ? new($"Revoke the {RightName(kind)}", new("rights", Choice: $"revoke:{kind}"), c.Blocker(s, $"revoke:{kind}"))
-                                    : new($"Grant a {RightName(kind)}", new("rights", Choice: $"grant:{kind}"), c.Blocker(s, $"grant:{kind}")));
+                                    : new($"Grant a {RightName(kind)}" + (!s.Works.Enabled ? "" : kind == Constitution.Assembly ? " (everybody is pleased, laws pass more slowly)" : " (the capital sends ships against raiders)"), new("rights", Choice: $"grant:{kind}"), c.Blocker(s, $"grant:{kind}")));
         if (c.Has(Constitution.Charter)) actions.Add(new("Revoke the charter", new("rights", Choice: "revoke:berat"), c.Blocker(s, "revoke:berat")));
         else foreach (var e in s.Estates.Keys.Order(StringComparer.Ordinal))
-            actions.Add(new($"Grant a charter to the {Estate(e)}", new("rights", Choice: $"grant:berat:{e}"), c.Blocker(s, $"grant:berat:{e}")));
+            actions.Add(new($"Grant a charter to the {Estate(e)}" + (s.Works.Enabled ? " (room for one more trade, buildings 4% dearer)" : ""), new("rights", Choice: $"grant:berat:{e}"), c.Blocker(s, $"grant:berat:{e}")));
         list.Add(new("rights", Estates, "Assembly, charters and representation", "Which rights can be granted depends on the realm and the period. Taking a right back angers those who held it.",
             [.. c.Rights.Select(r => $"In force: {RightName(r.Kind)}" + (r.Estate != "" ? $" ({Estate(r.Estate)})" : ""))], [.. actions]));
         var st = s.Steward;
@@ -211,7 +213,7 @@ public static class Affairs
                         privilege == ForeignQuarters.Court ? "Consular jurisdiction over their own merchants." : "Their own warehouses and trade privileges.",
                         [held ? "Granted" : "Not granted"],
                         [held ? new("Revoke the quarter", new("quarter", Choice: $"revoke:{partner}"))
-                              : new("Grant it", new("quarter", Choice: $"grant:{partner}:{privilege}"))]));
+                              : new(s.Works.Enabled ? privilege == ForeignQuarters.Court ? "Grant it (their teachers come, but their ships will not wait in a plague)" : "Grant it (their teachers come)" : "Grant it", new("quarter", Choice: $"grant:{partner}:{privilege}"))]));
         }
         var sk = s.Sakiz;
         if (sk.Enabled && s.Features.Trade)
@@ -223,8 +225,8 @@ public static class Affairs
             list.Add(new("league", Diplomacy, "City league", lg.Member ? $"Member ({(lg.Kind == "savunma" ? "defence" : "trade")}); dues {CityLeague.Dues}/week." : "Join a league of cities for defence or trade.",
                 lg.Owed > 0 ? [$"Owed: {lg.Owed:F0}"] : [],
                 lg.Member ? [new("Leave the league", new("league", Choice: "leave"), lg.Blocker(s, "leave"))]
-                          : [new("Join for defence", new("league", Choice: "savunma"), lg.Blocker(s, "savunma")),
-                             new("Join for trade", new("league", Choice: "ticaret"), lg.Blocker(s, "ticaret")),
+                          : [new(s.Works.Enabled ? "Join for defence (raiders do much less harm)" : "Join for defence", new("league", Choice: "savunma"), lg.Blocker(s, "savunma")),
+                             new(s.Works.Enabled ? "Join for trade (room for one more trade)" : "Join for trade", new("league", Choice: "ticaret"), lg.Blocker(s, "ticaret")),
                              .. lg.Owed > 0 ? new[] { new AffairAction("Pay what is owed", new("league", Choice: "pay"), lg.Blocker(s, "pay")) } : []]));
     }
 
@@ -337,7 +339,7 @@ public static class Affairs
         var sc = s.Schools;
         list.Add(new("schools", Society, "Endowed schools", $"{sc.Schools} school(s), {sc.Graduates} graduates. Built and kept from the endowment's own funds.",
             [$"Access {sc.Access(s):P0} of school-age children"],
-            [new($"Found a school · {Endowments.FoundCost}", new("endow", Choice: "found"), sc.Blocker(s, "found")),
+            [new($"Found a school · {Endowments.FoundCost}" + (s.Works.Enabled ? " (the scholars learn faster)" : ""), new("endow", Choice: "found"), sc.Blocker(s, "found")),
              .. sc.Schools > 0 ? new[] { new AffairAction("Close a school", new("endow", Choice: "close"), sc.Blocker(s, "close")) } : []]));
     }
 

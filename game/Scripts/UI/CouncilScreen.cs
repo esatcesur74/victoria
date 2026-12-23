@@ -17,7 +17,7 @@ public partial class CouncilScreen : Control
     public Action<string>? Build;
 
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
-    private static readonly string[] Titles = ["The people", "The laws", "Knowledge", "Great works", "Dangers"];
+    private static readonly string[] Titles = ["The people", "The laws", "Knowledge", "Great works", "Dangers", "Town hall"];
     private static readonly Dictionary<string, string> ClassIcons = new() { ["country"] = "wheat", ["hands"] = "hands", ["masters"] = "anvil" };
     private Control side = null!, main = null!, foot = null!;
     private readonly List<TextItem> tabs = [];
@@ -41,7 +41,7 @@ public partial class CouncilScreen : Control
         for (var i = 0; i < Titles.Length; i++)
         {
             var n = i;
-            var item = page.Add(new TextItem { Text = Titles[i], NormalSize = 21, SelectedSize = 21, NormalAlpha = .65f, RuleSide = 30, RuleOffset = 2 }).At(446 + i * 160, 108, 156, 34);
+            var item = page.Add(new TextItem { Text = Titles[i], NormalSize = 21, SelectedSize = 21, NormalAlpha = .65f, RuleSide = 30, RuleOffset = 2 }).At(446 + i * 158, 108, 154, 34);
             item.Pressed += () => { Sound.Play("page_1", -8); tab = n; Refresh(); };
             tabs.Add(item);
         }
@@ -59,6 +59,7 @@ public partial class CouncilScreen : Control
         if (kind == "law") (tab, law) = (1, id);
         if (kind == "people") tab = 0;
         if (kind == "danger") tab = 4;
+        if (kind == "hall") tab = 5;
         if (kind == "great") (tab, great) = (3, id == "" ? great : id);
         Refresh();
     }
@@ -71,7 +72,7 @@ public partial class CouncilScreen : Control
         if (law == "" || CityWorks.AllLaws.All(l => l.Id != law)) law = Works.Debate?.Law ?? "leases";
         if (study == "" || CityWorks.Studies.All(x => x.Id != study)) study = Works.Studying != "" ? Works.Studying : "spinning";
         FillEstates();
-        if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else if (tab == 2) FillStudies(); else if (tab == 3) FillGreat(); else FillDangers();
+        if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else if (tab == 2) FillStudies(); else if (tab == 3) FillGreat(); else if (tab == 4) FillDangers(); else FillHall();
         FillFoot();
     }
 

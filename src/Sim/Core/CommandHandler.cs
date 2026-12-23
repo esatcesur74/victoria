@@ -11,6 +11,7 @@ public static class CommandHandler
         s.CashBook.Measure(s, "command:" + c.Type, () => Run(s, c));
         s.Works.Note(c);
         s.Echo.Hear(s, c);
+        Integration.Statecraft.Refresh(s);
     }
 
     private static void Run(SimState s, PlayerCommand c)
@@ -27,6 +28,7 @@ public static class CommandHandler
                 if (c.Choice == "reduce") s.RemittanceRelief = .5;
                 else s.PostponeRemittance = true;
                 break;
+            case "fine": Integration.Statecraft.Fine(s, c.Choice); break;
             case "inspection_restitution":
                 var restitution = Math.Min(s.InspectionRestitution, Math.Max(0, s.Treasury));
                 s.AddTreasury(-restitution); s.InspectionRestitution -= restitution;

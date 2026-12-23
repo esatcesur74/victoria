@@ -16,12 +16,15 @@ public sealed class Divan
     public int Next { get; set; } = FirstWeek;
     // Matter to the week it was last heard.
     public Dictionary<string, int> Heard { get; set; } = [];
+    // How often a matter was heard. One without a term of its own waits longer after every hearing.
+    public Dictionary<string, int> Times { get; set; } = [];
+    private int RestOf(Affair a) => a.Deadline > 0 ? 8 : a.Id == "offices" ? Rest / 2 : Rest * Math.Max(1, Times.GetValueOrDefault(a.Id));
 
     private static readonly string[] Skipped = ["mobility", "steward", "automation", "policies", "workshops", "event_mode", "panic"];
 
     public Affair? Pending(SimState s) => Matter == "" || s.GameOver ? null : Affairs.All(s).FirstOrDefault(a => a.Id == Matter);
 
-    public static AffairAction[] Answers(Affair a) => [.. a.Actions.Where(x => x.Blocker is null).Take(MostAnswers)];
+    public static AffairAction[] Answers(Affair a) => [.. a.Actions.Where(x => x.Blocker is null).Take(a.Id == "offices" ? 2 : MostAnswers)];
 
     // How much a matter presses now. Decisions with a term of their own come first.
     private double Weight(SimState s, Affair a)
@@ -31,7 +34,7 @@ public sealed class Divan
         {
             "pledge" => 12,
             "houses" when a.Id == "houses:tender" => s.Works.MaterialShare < .8 ? 10 : 0,
-            "offices" => s.Offices.Holder(Offices.Posts[0].Id) is null ? 8 : 3,
+            "offices" => Offices.Posts.Any(p => s.Offices.Holder(p.Id) is null) ? 8 : 3,
             "agents" => s.Agents.Hired.Count == 0 ? 7 : 2,
             "rights" => sour ? 8 : 4,
             "diplomacy" or "quarter" or "league" or "sakiz" => 5,
@@ -51,11 +54,12 @@ public sealed class Divan
             return;
         }
         if (s.Week + 1 < Next) return;
-        var matter = Affairs.All(s).Where(a => !Skipped.Contains(a.Id) && a.Group != Affairs.Setup && Answers(a).Length > 0 && s.Week - Heard.GetValueOrDefault(a.Id, -Rest) >= (a.Deadline > 0 ? 8 : Rest))
+        var matter = Affairs.All(s).Where(a => !Skipped.Contains(a.Id) && a.Group != Affairs.Setup && Answers(a).Length > 0 && s.Week - Heard.GetValueOrDefault(a.Id, -Rest) >= RestOf(a))
             .Select(a => (a, Weight: Weight(s, a))).Where(x => x.Weight > 0).OrderByDescending(x => x.Weight).ThenBy(x => x.a.Id, StringComparer.Ordinal).FirstOrDefault().a;
         if (matter is null) { Next = s.Week + 1 + Rhythm; return; }
         (Matter, Deadline) = (matter.Id, s.Week + 1 + AnswerWeeks);
         Heard[matter.Id] = s.Week;
+        Times[matter.Id] = Times.GetValueOrDefault(matter.Id) + 1;
     }
 
     public void Close(SimState s)

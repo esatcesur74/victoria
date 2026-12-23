@@ -40,6 +40,8 @@ public sealed class Rumours
         "rusvet" => s.Bribes.Hidden > 0,
         "komplo" => s.Plots.Active != null,
         "vergi" => s.WarFinance.Pending(s) || s.War.Pending != null,
+        "veba" => s.Dangers.Coming == "plague",
+        "kitlik" => s.Works.Enabled && s.Dangers.Level("hunger") == 0,
         _ => false,
     };
 
@@ -60,6 +62,7 @@ public sealed class Rumours
         public int Started { get; set; }
         public int Until { get; set; }
         public string[] Estates { get; set; } = [];
+        public bool Misfired { get; set; }                         // denied once although it was true
     }
 
     public SimRandom Dice { get; set; } = new(19);
@@ -102,6 +105,7 @@ public sealed class Rumours
     {
         if (s.GameOver) return "Oyun bitti.";
         if (Live.All(r => r.Id != id || s.Week >= r.Until)) return "Böyle bir söylenti dolaşmıyor.";
+        if (Live.Any(r => r.Id == id && r.Misfired)) return "Yalanlama bir kez geri tepti; bu söylentiye artık kimse inanmaktan vazgeçmez.";
         if (s.Treasury < DenyCost) return $"Münadi ve kadı ilanı için {DenyCost} akçe gerekir.";
         return null;
     }
@@ -113,6 +117,7 @@ public sealed class Rumours
         var story = Get(id);
         if (True(s, id))
         {
+            foreach (var r in Live.Where(r => r.Id == id)) r.Misfired = true;
             s.Reputation = Math.Max(0, s.Reputation - BackfireReputation);
             s.InspectionRisk = Math.Min(1, s.InspectionRisk + BackfireRisk);
             s.Notify($"Yalanlama tepti: herkes doğru olduğunu biliyor. İtibar −{BackfireReputation}, teftiş riski +{BackfireRisk:P0}.");

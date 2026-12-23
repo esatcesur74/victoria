@@ -51,7 +51,7 @@ public sealed class SecretSociety
     public int Pressure(SimState s) =>
         s.Estates.Count(e => e.Value.Satisfaction < Unhappy) +
         s.Autonomy.History.Count(h => h.Answer == "refuse" && s.Week - h.Week < MarkWeeks) +
-        Crackdowns.Count(w => s.Week - w < MarkWeeks);
+        Crackdowns.Count(w => s.Week - w < MarkWeeks) + Integration.Statecraft.Grudges(s);
 
     public int Opinion(int week, string estate) =>
         Marks.Where(m => m.Estate == estate && week < m.Until).Sum(m => m.Amount) +

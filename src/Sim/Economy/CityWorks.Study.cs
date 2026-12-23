@@ -68,7 +68,7 @@ public sealed partial class CityWorks
     public double StudyCost(SimState s, Study x) => Math.Round(x.Cost * (TeacherOf(s, x) != "" ? TeacherShare : 1));
 
     // What the scholars learn in a week. Without paper they work from memory.
-    public double Thought(SimState s) => (PlainThought + SchoolThought * Schools + s.Population / 6_000.0) * (1 - PaperShare + PaperShare * CareOf("use:paper")) * (Knows("press") ? 1 + PressGain : 1) * GreatThought;
+    public double Thought(SimState s) => (PlainThought + SchoolThought * Schools + s.Population / 6_000.0 + Integration.Statecraft.Thought(s)) * (1 - PaperShare + PaperShare * CareOf("use:paper")) * (Knows("press") ? 1 + PressGain : 1) * GreatThought;
 
     public string? StudyBlocker(SimState s, string id)
     {

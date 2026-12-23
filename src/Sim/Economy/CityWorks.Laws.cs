@@ -118,7 +118,7 @@ public sealed partial class CityWorks
     public const double PlainPace = 3.2, VoicePace = 9, CrowdPace = 1.5;
     // How much of the way the law makes in a week, of 100.
     public double Pace(SimState s, CityLaw law, string backing = "") =>
-        PlainPace + VoicePace * s.Estates.Keys.Sum(e => Voice(s, e, law)) + (backing != "" || Debate?.Law == law.Id && Debate.For != "" ? CrowdPace : 0);
+        PlainPace * Integration.Statecraft.LawPace(s) + VoicePace * s.Estates.Keys.Sum(e => Voice(s, e, law)) + (backing != "" || Debate?.Law == law.Id && Debate.For != "" ? CrowdPace : 0);
 
     public string? LawBlocker(SimState s, string id)
     {

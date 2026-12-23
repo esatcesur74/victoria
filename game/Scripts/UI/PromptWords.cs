@@ -313,7 +313,8 @@ public static class PromptWords
                 }));
             case "rumour":
                 return ("A rumour", $"{Tales.GetValueOrDefault(parts[1], "Talk is going round the city.")} It will be forgotten in {Math.Max(1, p.Deadline - s.Week)} weeks.",
-                    [$"Deny it ({Rumours.DenyCost} akçe; if false, reputation +{Rumours.DenyReputation}; if true, −{Rumours.BackfireReputation})"]);
+                    [$"Deny it ({Rumours.DenyCost} akçe; if false, reputation +{Rumours.DenyReputation}; if true, −{Rumours.BackfireReputation})",
+                     .. p.Options.Skip(1).Select(o => $"{o.Label} ({s.Dangers.LevelCost(s, "hunger") + Rumours.DenyCost:N0} akçe; then it is no longer true)")]);
             default:
                 return null;
         }

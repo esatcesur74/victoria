@@ -74,14 +74,18 @@ public partial class Main
         foreach (var (action, reason) in actions.Zip(reasons).OrderBy(a => a.Second != ""))
         {
             var parts = Say(action.Label).Split(" · ", 2);
+            // "100 (laws pass faster)": the price stays in its column, the rest is told when the row is touched.
+            var told = "";
+            if (parts.Length > 1 && parts[1].EndsWith(')') && parts[1].IndexOf(" (", StringComparison.Ordinal) is > 0 and var cut)
+                (parts[1], told) = (parts[1][..cut], char.ToUpperInvariant(parts[1][cut + 2]) + parts[1][(cut + 3)..^1] + ".\n");
             var estate = new[] { action.Command.Target, action.Command.Choice }.SelectMany(t => (t ?? "").Split(':')).FirstOrDefault(state.Defs.Estates.ContainsKey);
             var row = affairsPage.Add(new OrderRow(action.Command.ToString(), parts[0], parts.Length > 1 ? AffairWords.Price(parts[1]) : "", common ? "" : reason, action.Blocker != null,
                 estate == null ? "" : $"Portraits/{Lexicon.Portrait(estate)}.png", CircleMask));
             var command = action.Command;
             row.Pressed += () => Act(command);
             if (action.Blocker == null && state.Works.Enabled)
-                row.Felt = () => Sim.Politics.Echo.Preview(state, [command]) is { Length: > 0 } moved
-                    ? "The estates will say:\n" + string.Join("\n", moved.Select(m => $"{(m.Points > 0 ? "+" : "−")}{Math.Abs(m.Points):0.#}  {Lexicon.Estate(m.Estate, state.Defs)}")) : "No estate minds.";
+                row.Felt = () => told + (Sim.Politics.Echo.Preview(state, [command]) is { Length: > 0 } moved
+                    ? "The estates will say:\n" + string.Join("\n", moved.Select(m => $"{(m.Points > 0 ? "+" : "−")}{Math.Abs(m.Points):0.#}  {Lexicon.Estate(m.Estate, state.Defs)}")) : "No estate minds.");
         }
         affairsPage.Add(new Control { CustomMinimumSize = new(0, 10), MouseFilter = MouseFilterEnum.Ignore });
     }

@@ -147,12 +147,18 @@ public sealed partial class CityWorks
     public double Grown { get; set; } = 1;
     private const double OpeningPeople = 2_100;
     // The price once one more work, of the given kind, has been ordered; "" for the price now.
-    public long CostAfter(WorkPlan plan, string ordered) => (long)Math.Round(plan.Cost * PathCost(plan.DefId) * YearCost * (Known.Contains("ledgers") ? LedgerPrice : 1) *
+    public long CostAfter(WorkPlan plan, string ordered) => (long)Math.Round(plan.Cost * PathCost(plan.DefId) * YearCost * HallPrice * (Known.Contains("ledgers") ? LedgerPrice : 1) *
         (1 + (SameKindRise * (Projects.Count(p => p.DefId == plan.DefId) + (ordered == plan.DefId ? 1 : 0))
            + AnyKindRise * (Projects.Count + (ordered == "" ? 0 : 1))) / Grown) / 100) * 100;
     // Weeks the work takes at the pace of this week, not counting the wait for a crew.
     public int WeeksFor(WorkPlan plan, string funder) => (int)Math.Ceiling(plan.Weeks * NextScale / Pace(funder) - 1e-9);
-    private double Pace(string funder) => YearPace / (funder == "merchants" ? MerchantSpeed : 1);
+    // What the men and rights of the town hall do to pace and price (Statecraft).
+    public double HallPace { get; set; } = 1;
+    public double HallPrice { get; set; } = 1;
+    // An inspector's fine comes to the table until it is paid: the week the question closes, and the week it returns.
+    public int FineBy { get; set; }
+    public int FineNext { get; set; }
+    private double Pace(string funder) => YearPace * HallPace / (funder == "merchants" ? MerchantSpeed : 1);
     // Until this week a tender keeps the builders' yard full.
     public int SuppliedUntil { get; set; }
     public IEnumerable<CityProject> Active => Projects.Where(p => !p.Done);

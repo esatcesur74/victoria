@@ -57,6 +57,8 @@ public sealed class Interests
         if (PendingYear != 0 || s.Week % 52 != DeclareWeek || Declared.Contains(s.Year)) return;
         PendingYear = s.Year;
         Deadline = s.Week + AnswerWeeks;
+        // A governor with nothing to hide who has declared before lets the clerk write the paper again.
+        if (s.Works.Enabled && Declared.Count > 0 && Illicit(s) == 0) Answer(s, "full", quiet: true);
     }
 
     public long Illicit(SimState s) => s.Bribes.Deals.Where(d => d.State == "hidden").Sum(d => d.Amount);

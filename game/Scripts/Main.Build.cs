@@ -1,6 +1,7 @@
 using Godot;
 using Sim.Core;
 using Sim.Economy;
+using Sim.Politics;
 using Sim.Trade;
 using Victoria.UI;
 
@@ -32,6 +33,7 @@ public partial class Main
         hud.MoveChild(council, 0);
         council.Closed = () => ShowCouncil(false);
         council.Order = Act;
+        council.ToAffairs = group => { ShowCouncil(false); affairGroup = group; stalePages.Add("affairs"); Open("affairs"); };
         council.Abroad = good => ShowAbroad(true, "", good);
         council.Build = def => ShowBuild(true, def);
     }
@@ -212,6 +214,31 @@ public partial class Main
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("danger")));
         await shot("w37-danger-card", 2);
         ClosePrompt();
+        if (!state.Governor.Locked)
+        {
+            var now = state.Week;
+            state.Week = 0;
+            CommandHandler.Execute(state, new("governor", "background", Choice: Sim.Politics.Governor.Backgrounds[0].Id));
+            CommandHandler.Execute(state, new("governor", "name", Choice: "Ahmed"));
+            CommandHandler.Execute(state, new("governor", "confirm"));
+            state.Week = now;
+        }
+        // The town hall: who holds the posts, and what goes wrong at night.
+        ShowCouncil(true, "hall");
+        await shot("w38-hall-empty", 8);
+        foreach (var (post, kind) in new[] { ("naib", Offices.Merit), ("emin", Offices.Loyal) }) CommandHandler.Execute(state, new("office", post, Choice: kind));
+        state.Schools.Schools = 2;
+        state.Society.Active = new() { Founder = "loncalar", Strength = .3 };
+        ShowCouncil(true, "hall");
+        await shot("w39-hall", 8);
+        ShowCouncil(false);
+        state.Society.Active = null;
+        state.InspectionRestitution = 2_400;
+        state.Works.FineBy = state.Week + 6;
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("fine")));
+        await shot("w40-fine", 2);
+        ClosePrompt();
+        state.InspectionRestitution = 0;
         state.Dangers.Coming = "";
         state.Works.OpenSite.CrackUntil = state.Week + CityWorks.CrackWeeks;
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("great-crack")));
