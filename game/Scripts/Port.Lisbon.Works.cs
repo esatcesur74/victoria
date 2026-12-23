@@ -121,8 +121,12 @@ internal sealed partial class Port
     // House of friars: church, a cloister at its flank and two ranges of cells.
     private void Friary(float x,float z,float yaw,float k,int towers,Color wall,bool stone=false,bool dome=false,int hand=1)
     {
-        var roof=Pick(BarrelTile,.06f);Vector2 At(float u,float v)=>new(x+u*Cos(yaw)+v*Sin(yaw),z-u*Sin(yaw)+v*Cos(yaw));
-        LisbonChurch(x,z,yaw,k,towers,wall,roof,stone,dome);float c=2.3f*k,u0=hand*(.68f+.44f)*k+hand*c/2;
+        var roof=Pick(BarrelTile,.06f);LisbonChurch(x,z,yaw,k,towers,wall,roof,stone,dome);FriarsCourt(x,z,yaw,k,wall,roof,hand);
+    }
+    // Cloister at the flank of a church and the ranges round it.
+    private void FriarsCourt(float x,float z,float yaw,float k,Color wall,Color roof,int hand)
+    {
+        Vector2 At(float u,float v)=>new(x+u*Cos(yaw)+v*Sin(yaw),z-u*Sin(yaw)+v*Cos(yaw));float c=2.3f*k,u0=hand*(.68f+.44f)*k+hand*c/2;
         var a=At(u0,1.05f*k);var b=At(u0,-1.05f*k);var e=At(u0+hand*(c/2+.36f*k),0);
         ArcadeRange(a.X,a.Y,yaw+PI,c,.72f*k,2,.66f,wall,Lioz,Plaster,roof);ArcadeRange(b.X,b.Y,yaw,c,.72f*k,2,.66f,wall,Lioz,Plaster,roof);ArcadeRange(e.X,e.Y,yaw-hand*PI/2,2.8f*k,.72f*k,2,.66f,wall,Lioz,Plaster,roof);
         var m=At(u0,0);mesh.At(Surface(m.X,m.Y),yaw);mesh.Lathe(new(0,-.1f,0),Lioz,Masonry,8,new(.24f,0),new(.24f,.26f),new(.19f,.26f),new(.18f,.16f));mesh.Lathe(new(0,.1f,0),Lioz,Masonry,6,new(.04f,0),new(.04f,.36f),new(.12f,.42f),new(.01f,.52f));

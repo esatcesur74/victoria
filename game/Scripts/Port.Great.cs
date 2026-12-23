@@ -13,7 +13,7 @@ internal sealed partial class Port
     private const float BroadW=7.8f,BroadD=6.4f,GateLong=16.5f,WaterLong=18.6f;
     private Grounds? grounds;
     private static Grounds? izmirGrounds;
-    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English or Culture.Lusitan);
+    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian);
 
     private void LayGreat()
     {
@@ -40,6 +40,8 @@ internal sealed partial class Port
                 craft=(new(15,-34),.1f);name=(new(-24,28),.1f);gate=(new(33,-30),PI/2-.3f);water=(new(-20,-44),.2f);mole=(new(50.6f,8.6f),.1f);break;
             case CitySite.Lisbon:
                 craft=(new(-34,-5),.1f);name=(new(-31,-12),.1f);gate=(new(46,-9),PI/2-.4f);water=(new(30,-24),.2f);mole=(new(28,11),.3f);break;
+            case CitySite.Seville:
+                craft=(new(38,-9),.1f);name=(new(-58,-13),.1f);gate=(new(40,-28),PI/2-.4f);water=(new(-12,-44),.2f);mole=(new(35,8.4f),.2f);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -142,6 +144,7 @@ internal sealed partial class Port
         Culture.Venetian=>new(new("c4b394"),Masonry,new("d3cab7"),new("a9583c"),Tile,LeadGrey,Lead),
         Culture.Dutch=>new(new("8a503d"),Brick,Marble,new("5b5552"),Slate,new("7f9f90"),Lead),
         Culture.English=>new(new("9a5641"),Brick,Caen,new("62696c"),Slate,WeatheredLead,Lead),
+        Culture.Castilian=>new(new("cbb68c"),Masonry,Sandstone,new("a9694a"),Tile,new("4f7f94"),Faience),
         Culture.Lusitan=>new(new("d6caaf"),Masonry,Lioz,new("a85f42"),Tile,LisbonLead,Lead),
         Culture.Persian=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
         Culture.Cairene=>new(new("cbb58c"),Masonry,new("ddceae"),new("c3ad86"),Clay,new("d6c6a2"),Masonry),

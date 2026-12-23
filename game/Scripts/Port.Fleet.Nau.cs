@@ -6,7 +6,7 @@ namespace Victoria;
 // the red cross of the Order of Christ. The bow points along -z like every other ship.
 internal sealed partial class Port
 {
-    private static Node3D IndiaShip(Node parent,Material material)
+    private static Node3D IndiaShip(Node parent,Material material,bool castile=false,bool furled=false)
     {
         var m=new CityMesh();const float len=3.5f,wide=1.12f;
         Color tar=new("3f3026"),oak=new("5d4430"),pale=new("745638"),red=new("7d2f24"),gilt=new("8f7040"),canvas=new("e9dfc6"),cross=new("a92f24");
@@ -58,6 +58,13 @@ internal sealed partial class Port
         var stem=new Vector3(0,Top(-1)-.10f,Hull(-1,1,1.5f).Z);m.Beam(stem+new Vector3(0,-.3f,.6f),stem+new Vector3(0,.80f,-1.55f),.11f,oak);var sprit=stem+new Vector3(0,.80f,-1.55f);
         void Sail(Vector3 head,float yard,float drop,float foot,bool sign)
         {
+            if(furled)
+            {
+                // Rolled up on the yard, gathered thick in the middle.
+                Vector3 l=head+new Vector3(-yard*1.08f,0,0),r=head+new Vector3(yard*1.08f,0,0);m.Beam(l,r,.075f,tar);
+                for(int i=0;i<10;i++){float s=i/10f,t=(i+1)/10f,fat=.07f+.10f*Sin(PI*(s+t)/2);var o=new Vector3(0,-.02f-fat*.45f,-.05f);m.Beam(l.Lerp(r,.05f+s*.9f)+o,l.Lerp(r,.05f+t*.9f)+o,fat,canvas.Darkened(.24f+i%3*.03f));}
+                return;
+            }
             const int cols=8,rows=6;Vector3 P(float u,float v)=>new(head.X+(u-.5f)*2*Mathf.Lerp(yard,foot,v),head.Y-drop*v,head.Z-.10f-.62f*Sin(PI*Mathf.Clamp(v*.92f+.04f,0,1))*(.55f+.45f*Sin(PI*u)));
             m.Beam(P(-.06f,0)+Vector3.Back*.06f,P(1.06f,0)+Vector3.Back*.06f,.075f,tar);
             for(int j=0;j<rows;j++)for(int i=0;i<cols;i++)
@@ -69,6 +76,16 @@ internal sealed partial class Port
             float tall=drop*.36f,k=yard*2;foreach(float o in new[]{-.022f,.022f})
             {
                 Vector3 C(float x,float y)=>P(.5f+x*tall/k,.50f+y*tall/drop)+Vector3.Back*o;
+                // Castile sails under the ragged cross of Burgundy, two rough staves laid across each other.
+                if(castile)
+                {
+                    foreach(int q in new[]{-1,1})for(int s=0;s<8;s++)
+                    {
+                        float r0=-1.15f+s*2.3f/8,r1=r0+2.3f/8;Vector3 T(float r,float w)=>C(r*.92f-q*w*.7f,q*r*.92f+w*.7f);m.Face(T(r0,-.10f),T(r1,-.10f),T(r1,.10f),T(r0,.10f),cross,CityMesh.Cloth);
+                        if(s%2==1)m.Face(T(r0,.08f),T(r0+.10f,.08f),T(r0+.16f,.30f),T(r0+.10f,.30f),cross,CityMesh.Cloth);else m.Face(T(r0+.10f,-.30f),T(r0+.16f,-.30f),T(r0+.10f,-.08f),T(r0,-.08f),cross,CityMesh.Cloth);
+                    }
+                    continue;
+                }
                 for(int arm=0;arm<4;arm++)for(int s=0;s<3;s++){float r0=.0f+s/3f,r1=(s+1f)/3,w0=.12f+.16f*r0*r0,w1=.12f+.16f*r1*r1;Vector3 T(float r,float w)=>arm switch{0=>C(r,w),1=>C(-r,w),2=>C(w,r),_=>C(w,-r)};m.Face(T(r0,-w0),T(r1,-w1),T(r1,w1),T(r0,w0),cross,CityMesh.Cloth);}
             }
         }
@@ -85,11 +102,12 @@ internal sealed partial class Port
         foreach(var (u,peak,size) in new[]{(.55f,5.7f,1.7f),(.90f,4.6f,1.15f)})
         {
             float z=u*len;Vector3 a=new(.10f,peak,z+size*.62f),b=new(.10f,peak-size*1.35f,z-size*.95f),c=new(-.30f,peak-size*1.45f,z+size*.75f);m.Beam(a,b,.05f,tar);
+            if(furled){m.Beam(a.Lerp(b,.1f),a.Lerp(b,.9f),.11f,canvas.Darkened(.26f));continue;}
             for(int i=0;i<6;i++){float s=i/6f,t=(i+1)/6f;Vector3 B(float k)=>a.Lerp(b,k);Vector3 F(float k)=>a.Lerp(c,k)+new Vector3(-.16f*Sin(PI*k),0,0);m.Face(B(s),B(t),F(t),F(s),canvas.Darkened(i%2*.05f),CityMesh.Cloth);}m.Face(b,c,c,a.Lerp(b,1),canvas,CityMesh.Cloth);
         }
         // Stays and streamers.
         m.Beam(new(0,1.3f+5.0f*.58f,-.62f*len),sprit,.020f,tar);m.Beam(new(0,.9f+6.7f*.60f,-.04f*len),new(0,2.0f,-.62f*len),.020f,tar);m.Beam(new(0,1.9f+2.4f,.55f*len),new(0,1.5f,-.02f*len),.018f,tar);
-        foreach(var (z,y,l,tone) in new[]{(-.62f*len,6.3f,1.1f,new Color("e8e2d2")),(-.04f*len,7.6f,1.7f,new Color("b23a2b")),(.55f*len,6.1f,.9f,new Color("e8e2d2"))})for(int i=0;i<6;i++){Vector3 S(float t,float h)=>new(.16f*Sin(t*7),y+h*(1-t)*.24f-.12f*t,z-t*l);float s=i/6f,t2=(i+1)/6f;m.Face(S(s,-.5f),S(t2,-.5f),S(t2,.5f),S(s,.5f),i%2==0?tone:tone.Darkened(.08f),CityMesh.Cloth);}
+        foreach(var (z,y,l,tone) in new[]{(-.62f*len,6.3f,1.1f,castile?new Color("c79a3a"):new Color("e8e2d2")),(-.04f*len,7.6f,1.7f,new Color("b23a2b")),(.55f*len,6.1f,.9f,new Color("e8e2d2"))})for(int i=0;i<6;i++){Vector3 S(float t,float h)=>new(.16f*Sin(t*7),y+h*(1-t)*.24f-.12f*t,z-t*l);float s=i/6f,t2=(i+1)/6f;m.Face(S(s,-.5f),S(t2,-.5f),S(t2,.5f),S(s,.5f),i%2==0?tone:tone.Darkened(.08f),CityMesh.Cloth);}
         return m.Finish(parent,material,"Nau");
     }
 }

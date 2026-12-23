@@ -64,6 +64,12 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.94f,.80f),winter).Lerp(new(1.0f,1.12f,.88f),spring*.8f);s.Dry=.05f*winter+.06f*summer-.05f*spring;
                 s.Crop=.80f*Max(During(w,29,33,44,49),0);s.CropTone=new(.62f,.53f,.31f);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter).Lerp(new(.78f,.80f,.80f),autumn*.6f);s.Light=1-.09f*winter;
                 s.Falling=s.Snow>.3f&&chance<.34f?.8f:0;s.Rain=s.Falling==0&&s.Snow<.1f&&chance>.76f?.6f:0;break;
+            case CitySite.Seville:
+                // Never snow. Winter rain greens the plain, the grain is cut in June, and by August everything is straw and dust.
+                s.Bare=.40f*During(w,47,51,8,12);s.Autumn=.7f*During(w,43,47,50,52);
+                s.Turf=Vector3.One.Lerp(new(.84f,1.12f,.76f),Max(winter*.9f,spring));s.Dry=-.26f*winter-.30f*spring+.30f*summer+.16f*autumn;
+                s.Crop=.85f*Max(During(w,20,24,40,45),0);s.CropTone=new(.76f,.63f,.36f);s.Light=1+.02f*summer-.04f*winter;s.Haze=s.Haze.Lerp(new(.88f,.84f,.76f),summer*.6f);
+                s.Rain=Max(winter,autumn)>.5f&&chance>.74f?.7f:0;break;
             case CitySite.Lisbon:
                 // No snow: rain off the ocean greens the hills from November to May, the summer burns them pale.
                 s.Bare=.45f*During(w,46,50,9,13);s.Autumn=.8f*During(w,42,46,49,52);

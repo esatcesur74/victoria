@@ -137,6 +137,14 @@ internal sealed partial class Port
                     return y<.6f?0:Mathf.Clamp((Drift(x,z,27,5.6f)-.47f+.25f*Terrain.Flow(x,z)+.30f*Rise(5,10,y))*2.8f,0,1);
                 },(x,z)=>{float k=R();Plant(k<.40f?Oak:k<.66f?Elm:k<.86f?Beech:Thicket,x,z,Size(x,z,1.3f,2.4f));});
                 break;
+            case CitySite.Seville:
+                // Olive groves of the Aljarafe and the plain, holm oak on the higher ground, poplars where it is damp.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,30,6.2f)-.46f+.22f*Terrain.Flow(x,z)+.24f*Rise(6,14,y))*2.6f,0,.9f);
+                },(x,z)=>{float k=R();Plant(k<.66f?Olive:k<.84f?OakA:k<.93f?Pine:Thicket,x,z,Size(x,z,1.0f,1.8f));});
+                break;
             case CitySite.Lisbon:
                 // Olive and cork oak on the hills behind the city, stone pine towards the sea.
                 Far((x,z)=>
