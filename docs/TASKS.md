@@ -175,7 +175,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 | POL-77 | Bitti | Karşı istihbarat | POL-25 ajanlarına karşı bilgi sızıntısı tespiti ve yanlış suçlamanın diplomatik bedelini sına. | e932a1947617 | 9f614e1 ortak dalda; 1001/1001 test |
 | POL-78 | Bitti | Siyasi sürgün ve sığınma | Kabul ve iade ile nüfus, uzmanlık ve dış ilişki değişsin. Aynı kişiyi iki kez sayma. | 917122ee493f | 9f614e1 ortak dalda; 1001/1001 test |
 | POL-79 | Bitti | Merkezî otorite boşluğu | POL-63 sonrası otorite kesilirse geçici yetki oluştur. Merkez dönünce çift tahsilatı önle. | 0715dc56031b | 9f614e1 ortak dalda; 1001/1001 test |
-| POL-80 | Dalda | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | b855301cf055 | b855301 Constitution.cs; meclis/berat/temsil yönetim ve döneme göre, geri alma, onay düşmesi; ConstitutionTests 3/3; paket 961/961 |
+| POL-80 | Bitti | Temsil ve anayasal dönüşüm | Yerel meclis, berat ve temsil haklarını dönem ve yönetim koşullarına bağla. Geri almayı sına. | 81b3fcefd109 | 9f614e1 ortak dalda; 1001/1001 test |
 
 ## Ortak altyapı ve entegrasyon
 
