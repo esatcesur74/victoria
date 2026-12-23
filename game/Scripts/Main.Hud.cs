@@ -428,7 +428,8 @@ public partial class Main
     private Ornament menuRule = null!;
 
     /// The builders' page stands first in the row, and only in a game that has it.
-    private float MenuStep => state.Works.Enabled ? 70 : 90;
+    /// Few pages stand further apart, so that long names do not run together; twelve fill the bar at 70.
+    private float MenuStep => state.Works.Enabled ? Math.Clamp(840f / Math.Max(1, Pages.Count(p => Shown(p.Key))), 70, 90) : 90;
     /// Pages that are not open yet leave no gap: the row stays together in the middle.
     private float MenuX(int index)
     {
