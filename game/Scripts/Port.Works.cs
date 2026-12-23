@@ -97,7 +97,7 @@ internal sealed partial class Port
     private CityMesh.Part? sketch;
     /// Works out the bodies of everything the governor owns. Touches no scene, so it may run beside the game,
     /// one call at a time for each town; Raise then puts the result on stage.
-    public void Sketch(IReadOnlyList<Building> buildings,IReadOnlyList<SlotDef> slots)
+    public void Sketch(IReadOnlyList<Building> buildings,IReadOnlyList<SlotDef> slots,IReadOnlyList<Great> greats)
     {
         mesh=new();cards.Clear();sward.Clear();
         foreach(var pile in stones)pile.Clear();
@@ -127,6 +127,7 @@ internal sealed partial class Port
             else Work(b.DefId,h);
         }
         foreach(var h in edge.AsSpan(outside))Spare(h);
+        DrawGreats(greats);any|=greats.Count>0;
         sketch=any?mesh.Whole():null;
     }
     /// Only the last call's bodies stand; the caller frees the older ones.

@@ -12,7 +12,7 @@ internal sealed partial class Port
     {
         if(rim is Color c)Arch(s,side,u,y,w+.13f,h+.07f,c,proud*.5f);
         // Near-black grey stands for an open arch, browns for its plank doors.
-        int layer=fill.Luminance<.2f&&fill.R-fill.B<.10f?Plaster:0;
+        int layer=w<.75f&&fill.Luminance<.2f&&fill.R-fill.B<.10f?Plaster:0;   // worn plaster would show on a wide gate
         float spring=h-w/2;
         Panel(s,side,u,y,w,spring,proud,fill,layer);
         for(int i=0;i<6;i++)
@@ -572,7 +572,7 @@ internal sealed partial class Port
         Cemetery(14.6f,-22.6f,4.6f,3.6f);
         foreach(var (x,z) in new[]{(40.5f,-24.5f),(43.3f,-22.2f),(38.1f,-27.3f)}){Claim(x,z,0,2,2);Windmill(x,z,.5f);}
 
-        LayEdge(new(3,-5),new(41,20),1.75f);
+        LayGreat();LayEdge(new(3,-5),new(41,20),1.75f);
         Farmland(new(-49,-41),new(33,3),new(-2,27),8,8);
         Farmland(new(-14,-42),new(15,1),new(1,24),4,7);
         Farmland(new(4,-38),new(13,-1),new(1.6f,18),4,5);

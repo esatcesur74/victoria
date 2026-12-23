@@ -81,7 +81,7 @@ internal sealed partial class Port
             if(R()>City(new(x,z))*.7f||!Fits(x,z,a,b+.2f,d+.2f,.7f))continue;
             Claim(x,z,a,b,d);Home(Style.Gujarati,x,z,a,b,d,-.6f);
         }
-        LayEdge(new(-1,-9),new(45,25),1.7f);
+        LayGreat();LayEdge(new(-1,-9),new(45,25),1.7f);
         void Shade(float x,float z){float k=R();Plant(k<.44f?Palm:k<.60f?Mango:k<.70f?OakB:k<.80f?Banana:k<.92f?Orchard:Spreading,x,z,k<.50f?R(1.6f,2.6f):R(1.1f,1.9f));}
         Gardens(new(-1,-9),new(45,25),1700,Shade);
         Gardens(new(0,44),new(80,9),420,Shade);

@@ -132,7 +132,7 @@ public partial class CityView : Control
     public void Sync()
     {
         if(SiteOf(State.CityId)!=home)return;   // The scene still belongs to the last game; Enter calls again.
-        var key=(home==CitySite.Izmir?Port.EdgeKnown?"":"-":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"));
+        var key=(home==CitySite.Izmir?Port.EdgeKnown?"":"-":viewed+"|")+string.Join('|',State.Buildings.Select(b=>$"{b.SlotId}:{b.DefId}:{b.ConstructionWeeks>0}"))+string.Concat(Greats().Select(g=>$"!{g.Id}{g.Stage}"));
         if(key!=signature)
         {
             signature=key;
@@ -140,6 +140,9 @@ public partial class CityView : Control
         }
         QueueRedraw();
     }
+
+    // A great work shows the stage in hand while the masters work, and the last one finished while they wait.
+    private Port.Great[] Greats()=>State.Works.Sites.Select(x=>new Port.Great(x.Id,x.DoneWeek>0?4:Math.Clamp(x.Left>0?x.Stage+1:x.Stage,1,3))).ToArray();
 
     // Bodies are worked out beside the game, so that no week stumbles when a building starts or is done.
     // Orders that come in meanwhile are drawn in the next round.
@@ -156,8 +159,8 @@ public partial class CityView : Control
                 var port=here?new Port():visited;
                 if(stage==null||port==null){businesses?.QueueFree();businesses=null;continue;}
                 var works=State.Buildings.Select(b=>new Building{Id=b.Id,SlotId=b.SlotId,DefId=b.DefId,OwnerId=b.OwnerId,ConstructionWeeks=b.ConstructionWeeks}).ToArray();
-                var slots=State.Defs.Slots;
-                await Task.Run(()=>port.Sketch(works,slots));
+                var slots=State.Defs.Slots;var greats=Greats();
+                await Task.Run(()=>port.Sketch(works,slots,greats));
                 if(!IsInstanceValid(this))return;
                 if(!here&&stage!=model){drawn=null;continue;}
                 if(drawn!=signature)continue;

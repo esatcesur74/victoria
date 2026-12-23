@@ -9,7 +9,7 @@ internal sealed partial class Port
 {
     private IEnumerable<(BoatKind Kind,float X,float Z,float Angle,float Size)> Moorings()=>site switch
     {
-        CitySite.Venice=>[(BoatKind.Fluyt,24,27.5f,1.1f,.62f),(BoatKind.Pinnace,-26,27,1.9f,.62f),(BoatKind.Lateen,8,27,1.7f,.8f),(BoatKind.Lateen,-9,29,.6f,.7f),(BoatKind.Lateen,39,21,2.4f,.75f),
+        CitySite.Venice=>[(BoatKind.Fluyt,24,27.5f,1.1f,.62f),(BoatKind.Pinnace,-26,27,1.9f,.62f),(BoatKind.Lateen,8,27,1.7f,.8f),(BoatKind.Lateen,-9,29,.6f,.7f),(BoatKind.Lateen,47,28,2.4f,.75f),
             (BoatKind.Gondola,-12.7f,4.4f,1.2f,.62f),(BoatKind.Gondola,1.4f,-5,.2f,.62f),(BoatKind.Gondola,-6,17.3f,1.3f,.62f),(BoatKind.Gondola,-22,-18.8f,1.5f,.62f),(BoatKind.Gondola,-14,-19,1.7f,.62f),
             (BoatKind.Gondola,13.4f,20.9f,.2f,.62f),(BoatKind.Gondola,14.3f,21.1f,.1f,.62f),(BoatKind.Gondola,15.2f,21.3f,.15f,.62f),(BoatKind.Lighter,-40,-14.6f,1.6f,.6f),(BoatKind.Lighter,0,1.6f,.9f,.6f),(BoatKind.Lighter,3,23.6f,1.6f,.7f)],
         CitySite.Amsterdam=>[(BoatKind.Fluyt,-12,21,1.35f,.78f),(BoatKind.Fluyt,9,23,1.7f,.82f),(BoatKind.Pinnace,-27,24,1.2f,.86f),(BoatKind.Pinnace,24,27,1.9f,.8f),(BoatKind.Fluyt,-3,31,1.5f,.86f),(BoatKind.Fluyt,38,22,1.6f,.76f),
@@ -230,7 +230,7 @@ internal sealed partial class Port
         // No bare turf inside the city: every campo is paved up to the quay.
         for(float x=-47;x<47;x+=.5f)for(float z=-33;z<42;z+=.5f)if(Inland(x,z)>0){Stamp(mask,new(x,z),1.1f,2);if(Inland(x,z)<1.3f)Stamp(mask,new(x,z),.9f,0);}
         // The city itself has little room to spare; the crafts move to the islands of the lagoon.
-        LayEdge(new(0,-4),new(22,16),1.9f,16);LayEdge(new(-18,-52),new(2,1),6,34);LayEdge(new(0,-30),new(30,22),3.6f);
+        LayGreat();LayEdge(new(0,-4),new(22,16),1.9f,16);LayEdge(new(-18,-52),new(2,1),6,34);LayEdge(new(0,-30),new(30,22),3.6f);
         Gardens(new(0,-4),new(47,28),420,(x,z)=>Plant(R()<.35f?Cypress:R()<.6f?Orchard:OakB,x,z,R(.8f,1.7f)));
         Gardens(new(-12,37),new(26,4.2f),160,(x,z)=>Plant(R()<.4f?Cypress:Orchard,x,z,R(.8f,1.6f)));
         Gardens(new(86,-44),new(19,8),260,(x,z)=>Plant(R()<.3f?Pine:OakA,x,z,R(1.1f,1.8f)));
@@ -498,7 +498,8 @@ internal sealed partial class Port
         // The polder grid: main ditches on a skewed net, long strips between them.
         var ax=new Vector2(.96f,.28f);var ay=new Vector2(-.28f,.96f);
         bool Outside(Vector2 p)=>p.DistanceTo(hub)>40.5f&&Harbour(p.X)-p.Y>.8f;
-        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=Wander(a.Lerp(b,t/l),.9f);if(Outside(p)&&RegionalHeight(p.X,p.Y)<1.7f&&!NearRoad(p,.5f)){Stamp(mask,p,width*(.8f+.55f*Noise(p.X*.3f,p.Y*.3f)),1);Claim(p.X,p.Y,0,.3f,.3f,Way);if(R()<.10f){var q=p+(b-a).Normalized().Orthogonal()*(R()<.5f?-.36f:.36f);Tuft(Reeds,q.X,q.Y,R(.35f,.7f));}else if(R()<.022f){var q=p+(b-a).Normalized().Orthogonal()*.6f;Plant(Willow,q.X,q.Y,R(1.0f,1.6f));}}}}
+        void Ditch(Vector2 a,Vector2 b,float width){float l=a.DistanceTo(b);for(float t=0;t<l;t+=.12f){var p=Wander(a.Lerp(b,t/l),.9f);if(Outside(p)&&RegionalHeight(p.X,p.Y)<1.7f&&!NearRoad(p,.5f)&&(!Cell(p.X,p.Y,out int at)||plan[at]!=Built)){Stamp(mask,p,width*(.8f+.55f*Noise(p.X*.3f,p.Y*.3f)),1);Claim(p.X,p.Y,0,.3f,.3f,Way);if(R()<.10f){var q=p+(b-a).Normalized().Orthogonal()*(R()<.5f?-.36f:.36f);Tuft(Reeds,q.X,q.Y,R(.35f,.7f));}else if(R()<.022f){var q=p+(b-a).Normalized().Orthogonal()*.6f;Plant(Willow,q.X,q.Y,R(1.0f,1.6f));}}}}
+        LayGreat();   // Before the farms and ditches, which leave no broad ground.
         for(int i=0,done=0;i<900&&done<46;i++)
         {
             float x=R(-74,74),z=R(-66,12),a=R(-.6f,.6f);
@@ -803,7 +804,7 @@ internal sealed partial class Port
             if(Settle(x,z,0,3.4f,3.4f) is not Vector2 p)continue;
             Claim(p.X,p.Y,0,3.6f,3.6f);mesh.At(Surface(p.X,p.Y));FlatBlock(0,0,3.0f,2.8f,1.2f,clay,true);PersianDome(new(0,1.2f,-.2f),.95f,.5f,R()<.6f?blueTile:clay.Lightened(.05f),clay);TileMinaret(new(1.5f,0,1.4f),4.2f,clay);
         }
-        LayEdge(new(-1,-4),new(45,32),1.6f);
+        LayGreat();LayEdge(new(-1,-4),new(45,32),1.6f);
         Gardens(new(-1,-4),new(46,33),1300,(x,z)=>Plant(R()<.2f?Cypress:R()<.6f?Orchard:R()<.5f?Plane:Poplar,x,z,R(.9f,1.7f)));
         // Orchards and fields drink from the river.
         var crops=new Color[]{new("8c9450"),new("a5a05c"),new("c2ab6b"),new("798746"),new("b49a68"),new("cdb67c")};
