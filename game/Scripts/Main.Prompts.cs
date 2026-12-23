@@ -148,16 +148,23 @@ public partial class Main
             var option = p.Options[i];
             var blocked = option.Blocker != null;
             var felt = blocked ? null : moves?[i] is { Length: > 0 } some ? some : null;
-            var high = felt == null ? 50 : 76;
-            var row = card.Add(new GlowRow { Name = $"Prompt_{i}", Disabled = blocked }).At(40, y, 640, high);
-            if (felt != null) row.Add(EchoChips.Of(state, felt, 22)).At(52, 49, 570, 22);
-            var numeral = row.Add(Ui.Text(Numerals[Math.Min(i, Numerals.Length - 1)], "AB", 18, new("a8553f"))).At(16, 12, 30, 24);
             // What an option costs or brings stands in brackets at its end: that goes on a line of its own.
             var words = i < labels.Length ? labels[i] : option.Label;
             var bracket = words.EndsWith(')') ? words.LastIndexOf(" (", StringComparison.Ordinal) : -1;
             var note = bracket > 0 ? words[(bracket + 2)..^1] : "";
+            // A long one takes a second line and pushes the rest of the row down.
+            var second = note != "" && Ui.Font("FR").GetStringSize(note, HorizontalAlignment.Left, -1, 13).X > 560 ? 18 : 0;
+            var high = (felt == null ? 50 : 76) + second;
+            var row = card.Add(new GlowRow { Name = $"Prompt_{i}", Disabled = blocked }).At(40, y, 640, high);
+            if (felt != null) row.Add(EchoChips.Of(state, felt, 22)).At(52, 49 + second, 570, 22);
+            var numeral = row.Add(Ui.Text(Numerals[Math.Min(i, Numerals.Length - 1)], "AB", 18, new("a8553f"))).At(16, 12, 30, 24);
             var label = row.Add(Ui.Text(bracket > 0 ? words[..bracket] : words, "AR", 20, blocked ? Ui.Dim.A(.45f) : Ui.Dim, .9f)).At(52, note == "" ? 10 : 2, 570, 28);
-            if (note != "") row.Add(Ui.Text(char.ToUpperInvariant(note[0]) + note[1..], "FR", 13, blocked ? Ui.Dim.A(.4f) : Ui.Dim, .85f)).At(52, 29, 570, 18);
+            if (note != "")
+            {
+                var small = Ui.Text(char.ToUpperInvariant(note[0]) + note[1..], "FR", 13, blocked ? Ui.Dim.A(.4f) : Ui.Dim, .85f, HorizontalAlignment.Left, 0, false);
+                small.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+                row.Add(small).At(52, 29, 570, 18 + second);
+            }
             if (blocked) row.TooltipText = $"Not possible now: {PromptWords.Blocker(state, option.Blocker)}.";
             row.HoverChanged = lit =>
             {
