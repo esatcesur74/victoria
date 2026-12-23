@@ -43,6 +43,7 @@ public sealed class Accession
             new(1558, "I. Elizabeth"), new(1603, "I. James"), new(1625, "I. Charles"), new(1649, "Kralsız dönem"), new(1653, "Oliver Cromwell"),
             new(1658, "Richard Cromwell"), new(1660, "II. Charles"), new(1685, "II. James"), new(1689, "III. William ve II. Mary"),
         ],
+        ["castilian"] = [new(1598, "III. Felipe"), new(1621, "IV. Felipe"), new(1665, "II. Carlos")],
         // The kings of Spain wore the crown of Portugal until the first of December 1640.
         ["portuguese"] =
         [
@@ -54,13 +55,13 @@ public sealed class Accession
 
     public static string Title(string jurisdiction) => jurisdiction switch
     {
-        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", "portuguese" => "Portekiz kralı", _ => "Hükümdar",
+        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", "portuguese" => "Portekiz kralı", "castilian" => "İspanya kralı", _ => "Hükümdar",
     };
 
     // The estate that cares about who rules: a new ruler unsettles it for a year.
     public static readonly Dictionary<string, string> Court = new()
     {
-        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara",
+        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros",
     };
 
     public sealed class Grant

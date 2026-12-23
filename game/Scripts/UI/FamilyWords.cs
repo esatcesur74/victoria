@@ -63,7 +63,7 @@ public static class FamilyWords
     {
         var at = name.IndexOf(" Valisi", StringComparison.Ordinal);
         if (at < 0) return name;
-        var place = name[..at].Replace("İzmir", "Izmir").Replace("İstanbul", "Istanbul").Replace("Selanik", "Salonica").Replace("Venedik", "Venice").Replace("Londra", "London").Replace("Lizbon", "Lisbon").Replace("İsfahan", "Isfahan");
+        var place = name[..at].Replace("İzmir", "Izmir").Replace("İstanbul", "Istanbul").Replace("Selanik", "Salonica").Replace("Venedik", "Venice").Replace("Londra", "London").Replace("Lizbon", "Lisbon").Replace("Sevilla", "Seville").Replace("İsfahan", "Isfahan");
         var count = new string(name[at..].Where(char.IsDigit).ToArray());
         return count switch { "" => $"the Governor of {place}", "2" => "the Second Governor", "3" => "the Third Governor", _ => $"Governor {count} of {place}" };
     }

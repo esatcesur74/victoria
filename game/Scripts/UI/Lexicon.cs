@@ -12,6 +12,7 @@ public static class Lexicon
         ["regentler"] = "Regents", ["predikanten"] = "Preachers", ["oranjistler"] = "Orangists",
         ["aldermenler"] = "Aldermen", ["ruhban"] = "Bishop and clergy", ["ciraklar"] = "Apprentices",
         ["camara"] = "City Council", ["contratadores"] = "Contract merchants", ["mesteres"] = "House of Twenty-Four", ["igreja"] = "Church and Holy Office", ["ribeira"] = "Shipwrights and seamen",
+        ["veinticuatros"] = "The Twenty-Four", ["cargadores"] = "Merchants of the Indies", ["gremios"] = "Silk weavers and guilds", ["iglesia"] = "Cathedral and Holy Office", ["collaciones"] = "Parishes of Feria and Triana",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
@@ -24,6 +25,7 @@ public static class Lexicon
         ["regentler"] = "regentler", ["predikanten"] = "predikanten", ["oranjistler"] = "oranjistler",
         ["aldermenler"] = "alderman", ["ruhban"] = "anglikan", ["ciraklar"] = "cirak",
         ["camara"] = "camara", ["contratadores"] = "contratadores", ["mesteres"] = "mesteres", ["igreja"] = "igreja", ["ribeira"] = "ribeira",
+        ["veinticuatros"] = "veinticuatros", ["cargadores"] = "cargadores", ["gremios"] = "gremios", ["iglesia"] = "iglesia", ["collaciones"] = "collaciones",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
@@ -51,7 +53,7 @@ public static class Lexicon
         ("bursa_1600", "Bursa", "Sanjak of Hüdavendigâr"), ("selanik_1600", "Salonica", "Sanjak of Selanik"),
         ("kahire_1600", "Cairo", "Province of Egypt"),
         ("venice_1600", "Venice", "Most Serene Republic"), ("amsterdam_1600", "Amsterdam", "Province of Holland"),
-        ("london_1600", "London", "Kingdom of England"), ("lisbon_1600", "Lisbon", "Kingdom of Portugal"),
+        ("london_1600", "London", "Kingdom of England"), ("lisbon_1600", "Lisbon", "Kingdom of Portugal"), ("seville_1600", "Seville", "Crown of Castile"),
         ("isfahan_1600", "Isfahan", "Safavid capital"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
     ];
 
@@ -96,15 +98,17 @@ public static class Lexicon
         [("amsterdam_1600", "enderun")] = "Raised at the stadtholder's court", [("amsterdam_1600", "medrese")] = "Doctor of law from Leiden", [("amsterdam_1600", "sipahi")] = "Landowner of the polders",
         [("london_1600", "enderun")] = "Raised at the Queen's court", [("london_1600", "medrese")] = "Lawyer of the Inns of Court", [("london_1600", "sipahi")] = "Squire of the shires",
         [("lisbon_1600", "enderun")] = "Raised at the viceroy's court", [("lisbon_1600", "medrese")] = "Doctor of law from Coimbra", [("lisbon_1600", "sipahi")] = "Fidalgo of the Alentejo", [("lisbon_1600", "levent")] = "Captain of the India run",
+        [("seville_1600", "enderun")] = "Raised at the court in Madrid", [("seville_1600", "medrese")] = "Doctor of law from Salamanca", [("seville_1600", "sipahi")] = "Hidalgo of the Aljarafe", [("seville_1600", "levent")] = "Captain of the silver fleet",
         [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",
     };
-    /// Who plays the parts of Izmir's estates in Lisbon, until the building game has its own table for them.
+    /// Who plays the parts of Izmir's estates in Lisbon and Seville, until the building game has its own table for them.
     private static readonly Dictionary<string, Dictionary<string, string>> Fallback = new()
     {
         ["lisbon_1600"] = new() { ["yeniceri"] = "ribeira", ["ulema"] = "igreja", ["tuccarlar"] = "contratadores", ["loncalar"] = "mesteres", ["koyluler"] = "camara" },
+        ["seville_1600"] = new() { ["yeniceri"] = "collaciones", ["ulema"] = "iglesia", ["tuccarlar"] = "cargadores", ["loncalar"] = "gremios", ["koyluler"] = "veinticuatros" },
     };
     private static readonly (string Word, string Part)[] Parts =
         [("Janissaries", "yeniceri"), ("Ulema", "ulema"), ("Merchants", "tuccarlar"), ("Guilds", "loncalar"), ("Peasants", "koyluler")];

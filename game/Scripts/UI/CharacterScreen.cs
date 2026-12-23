@@ -61,6 +61,7 @@ public partial class CharacterScreen : Control
         "amsterdam_1600" => [("Hollander", 8, 22, 4), ("Zeelander", 0, 24, 3), ("Frisian", 3, 20, 4), ("Brabanter", 4, 28, 2), ("Fleming", 8, 26, 3), ("Huguenot", 1, 32, 1)],
         "london_1600" => [("Londoner", 8, 24, 3), ("Yorkshireman", 0, 22, 2), ("Devon man", 3, 26, 4), ("Welshman", 4, 26, 1), ("Scot", 8, 20, 3), ("Huguenot", 1, 32, 1)],
         "lisbon_1600" => [("Lisboner", 1, 40, 2), ("Man of the Minho", 3, 34, 2), ("Alentejano", 5, 48, 1), ("Algarvian", 0, 50, 1), ("Azorean", 4, 38, 3), ("Castilian", 8, 40, 0)],
+        "seville_1600" => [("Sevillian", 1, 42, 1), ("Castilian", 8, 38, 0), ("Granadan", 5, 50, 1), ("Basque", 3, 30, 2), ("Genoese", 0, 38, 2), ("Fleming", 8, 26, 3)],
         "isfahan_1600" => [("Persian", 1, 52, 1), ("Qizilbash Turkmen", 3, 48, 2), ("Georgian", 4, 34, 1), ("Circassian", 4, 26, 2), ("Kurd", 0, 50, 1), ("Lur", 5, 58, 1)],
         "surat_1600" => [("Gujarati", 5, 74, 1), ("Hindustani", 1, 70, 1), ("Iranian", 3, 52, 1), ("Turani", 4, 50, 1), ("Afghan", 0, 56, 2), ("Deccani", 5, 80, 1)],
         _ => [("Anatolian Turk", 1, 50, 0), ("Rumelian", 3, 40, 2), ("Bosnian", 8, 28, 4), ("Albanian", 0, 38, 3), ("Circassian", 4, 26, 1), ("Arab", 5, 74, 1)],

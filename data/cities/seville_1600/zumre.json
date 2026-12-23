@@ -1,0 +1,83 @@
+[
+  {
+    "id": "veinticuatros",
+    "name": "Yirmi Dörtler ve Asistente",
+    "institutional_power": 1800,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "cargadores",
+    "name": "Hint tüccarları ve Consulado",
+    "institutional_power": 1700,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "gremios",
+    "name": "İpekçiler ve öteki loncalar",
+    "institutional_power": 900,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "iglesia",
+    "name": "Katedral meclisi ve Engizisyon",
+    "institutional_power": 1300,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "collaciones",
+    "name": "Feria ve Triana mahalleleri",
+    "institutional_power": 700,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.2
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

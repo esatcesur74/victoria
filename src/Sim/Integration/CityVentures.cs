@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30, London and Lisbon: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), those of London and Lisbon with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London, Lisbon and Seville: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London, Lisbon and Seville with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -25,6 +25,7 @@ public sealed class CityVentures
         new("clearing", "amsterdam_1600", "Poliçe takası", 1000, 20000, ["bank", "direct"], 0),
         new("stock", "london_1600", "Doğu Hindistan seferine hisse", 500, 5000, ["insured", "open"], 52),
         new("fleet", "lisbon_1600", "Filoya ortaklık", 500, 5000, ["india", "brazil"], 52),
+        new("silver", "seville_1600", "Filoya yük", 500, 5000, ["new_spain", "tierra_firme"], 52),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -37,6 +38,9 @@ public sealed class CityVentures
     // The game shortens that to a year. The sugar caravels of Brazil are home in half of it, for less.
     public const double PepperReturn = 2.1, PepperLossChance = .3, SugarReturn = 1.3, SugarLossChance = .12, FleetSalvage = .1;
     public const int SugarWeeks = 26;
+    // The fleets of the Indies sailed under escort and were seldom lost, but the crown took the merchants' silver
+    // in a bad year and paid with bonds that were worth far less.
+    public const double VeracruzReturn = 1.45, VeracruzLossChance = .08, PortobeloReturn = 1.75, PortobeloLossChance = .14, SeizureChance = .12, SeizurePaid = .6;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -65,7 +69,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" or "fleet" => size,
+        "voyage" or "fleet" or "silver" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -84,7 +88,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage" or "fleet":
+            case "voyage" or "fleet" or "silver":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -131,6 +135,12 @@ public sealed class CityVentures
                 var pepper = v.Choice == "india";
                 var sunk = Fate.NextDouble() < (pepper ? PepperLossChance : SugarLossChance);
                 Book(s, (long)Math.Round(v.Size * (sunk ? FleetSalvage : pepper ? PepperReturn : SugarReturn)), v.Kind, v.Size);
+                break;
+            case "silver":
+                var galleons = v.Choice == "tierra_firme";
+                var fate = Fate.NextDouble();
+                var loss = galleons ? PortobeloLossChance : VeracruzLossChance;
+                Book(s, (long)Math.Round(v.Size * (fate < loss ? FleetSalvage : fate < loss + SeizureChance ? SeizurePaid : galleons ? PortobeloReturn : VeracruzReturn)), v.Kind, v.Size);
                 break;
             case "silk":
                 var cost = IsfahanSilk.Source((int)v.Size, Drought(s), Interrupted(s));
