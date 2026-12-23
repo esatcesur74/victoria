@@ -33,12 +33,7 @@ public static class AcceptanceRun
                 {
                     var counting = s.Week >= from;
                     if (s.PendingEvent != null) { try { CommandHandler.Execute(s, new("event_option", Value: 0)); } catch (InvalidOperationException) { s.PendingEvent = null; } }
-                    foreach (var p in Prompts.All(s))
-                        if (Best(s, p.Options.Where(o => o.Blocker == null).Select(o => (Action<SimState>)(c => Prompts.Take(c, o)))) is { } take)
-                            { take(s); Count(p.Key); }
-                    foreach (var a in Affairs.All(s).Where(a => a.Deadline > 0))
-                        if (Best(s, a.Actions.Where(x => x.Blocker == null).Select(x => (Action<SimState>)(c => CommandHandler.Execute(c, x.Command)))) is { } act)
-                            { act(s); Count("affair:" + a.Id); }
+                    foreach (var key in AnswerOpen(s)) Count(key);
                     s.Paused = false;
                     if (!runner.Advance(s) && s.PendingEvent == null) break;
                     void Count(string key) { if (!counting) return; decades[Math.Min(decades.Length - 1, (s.Week - from) / 520)]++; var k = key.Split(':')[0] + (key.StartsWith("affair:") ? ":" + key.Split(':')[1] : ""); kinds[k] = kinds.GetValueOrDefault(k) + 1; }
@@ -47,6 +42,19 @@ public static class AcceptanceRun
                 Console.WriteLine($"{city},{seed},{s.Year},{dismissed},{s.Population},{s.Treasury},{s.Reputation:F0},{decades.Sum()},{kinds.Count},{string.Join(" ", decades)},{string.Join(" ", kinds.OrderByDescending(k => k.Value).ThenBy(k => k.Key, StringComparer.Ordinal).Take(3).Select(k => $"{k.Key}={k.Value}"))}");
             }
         return 0;
+    }
+
+    // Answers every open prompt card and every waiting Affairs decision prudently; returns their keys.
+    public static List<string> AnswerOpen(SimState s)
+    {
+        var keys = new List<string>();
+        foreach (var p in Prompts.All(s))
+            if (Best(s, p.Options.Where(o => o.Blocker == null).Select(o => (Action<SimState>)(c => Prompts.Take(c, o)))) is { } take)
+                { take(s); keys.Add(p.Key); }
+        foreach (var a in Affairs.All(s).Where(a => a.Deadline > 0))
+            if (Best(s, a.Actions.Where(x => x.Blocker == null).Select(x => (Action<SimState>)(c => CommandHandler.Execute(c, x.Command)))) is { } act)
+                { act(s); keys.Add("affair:" + a.Id); }
+        return keys;
     }
 
     private static Action<SimState>? Best(SimState s, IEnumerable<Action<SimState>> options)

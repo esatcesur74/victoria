@@ -184,6 +184,9 @@ public static class PoliticsReport
         if (politics && active) Decide(s, branch);
         if (politics && active) Act(s);
         else if (politics) Respond(s);
+        // QA-07: the active bots also answer the prompt cards added after POL-58 (family, bribes,
+        // plots, society, courts...) prudently, as a careful player would.
+        if (politics && active) AcceptanceRun.AnswerOpen(s);
         s.Paused = false;
         if (runner.Advance(s)) tally.Observe(s);
     }
@@ -300,7 +303,21 @@ public static class PoliticsReport
                 var s = Start(defs, id, politics, policy);
                 var tally = new Tally();
                 var runner = new TickRunner();
-                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52) Week(s, runner, policy, politics, tally, active, branch);
+                var stuck = 0;
+                while (!s.GameOver && s.Week < (s.EndYear - s.StartYear) * 52)
+                {
+                    var week = s.Week;
+                    Week(s, runner, policy, politics, tally, active, branch);
+                    stuck = s.Week == week ? stuck + 1 : 0;
+                    if (Environment.GetEnvironmentVariable("POL_TRACE") == "1" && s.Week % 260 == 0 && s.Week != week)
+                    {
+                        var node = System.Text.Json.Nodes.JsonNode.Parse(System.Text.Json.JsonSerializer.Serialize(s, Sim.Data.Definitions.Json))!.AsObject();
+                        var big = node.Select(p => (p.Key, Len: p.Value?.ToJsonString().Length ?? 0)).OrderByDescending(x => x.Len).Take(4);
+                        Console.Error.WriteLine($"[{id} {(active ? branch ?? "active" : politics ? "on" : "off")} w{s.Week}] " + string.Join(" ", big.Select(b => $"{b.Key}={b.Len / 1000}k")));
+                    }
+                    if (stuck > 100) { Console.Error.WriteLine($"[{id}] stuck at week {s.Week}: event={s.PendingEvent} paused={s.Paused} :: {string.Join(" || ", s.Notifications.TakeLast(3))}"); break; }
+                }
+                if (s.GameOver && Environment.GetEnvironmentVariable("POL_TRACE") == "1") Console.Error.WriteLine($"[{id} {(active ? branch ?? "active" : politics ? "on" : "off")}] " + s.EndReason + " :: " + string.Join(" || ", s.Notifications.TakeLast(4)));
                 var row = Row(s, id, politics, tally, active, branch);
                 csv.WriteLine(row);
                 foreach (var line in Decades(s, id, row.Split(',')[1])) decades.WriteLine(line);
