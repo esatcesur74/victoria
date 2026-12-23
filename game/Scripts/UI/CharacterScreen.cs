@@ -321,8 +321,8 @@ public partial class CharacterScreen : Control
     private string Shown(string key, string[] values) => key switch
     {
         "city" => Lexicon.City(Governor.City).Name,
-        "background" => G.Background == "" ? "—" : $"{Lexicon.GovernorName(G.Background)}, {Sim.Politics.Governor.StartAge.GetValueOrDefault(G.Background, 35)}",
-        "faith" => Lexicon.GovernorName(G.Faith == "" ? "sunni" : G.Faith),
+        "background" => G.Background == "" ? "—" : $"{Lexicon.GovernorIn(Governor.City, G.Background).Name}, {Sim.Politics.Governor.StartAge.GetValueOrDefault(G.Background, 35)}",
+        "faith" => Lexicon.GovernorIn(Governor.City, G.Faith == "" ? "sunni" : G.Faith).Name,
         _ => Pick(key, values),
     };
 
@@ -398,8 +398,8 @@ public partial class CharacterScreen : Control
         var lines = new (string Head, string Body)[]
         {
             (region.Name, region.Region),
-            (Lexicon.GovernorName(G.Background), Lexicon.Governor.GetValueOrDefault(G.Background).Effect ?? ""),
-            (Lexicon.GovernorName(G.Faith == "" ? "sunni" : G.Faith), Lexicon.Governor.GetValueOrDefault(G.Faith == "" ? "sunni" : G.Faith).Effect ?? ""),
+            Lexicon.GovernorIn(Governor.City, G.Background),
+            Lexicon.GovernorIn(Governor.City, G.Faith == "" ? "sunni" : G.Faith),
         };
         for (var i = 0; i < lines.Length; i++)
         {
@@ -420,7 +420,7 @@ public partial class CharacterScreen : Control
             var y = 548 + i / 2 * 47f;
             var cell = dynamic.Add(new GlowRow { Chosen = chosen, Strength = .1f }).At(x, y, 168, 45);
             cell.Pressed += () => Choose(chosen ? "remove" : "add", trait.Id);
-            var (title, effect) = Lexicon.Governor.GetValueOrDefault(trait.Id, (trait.Title, trait.Summary));
+            var (title, effect) = Lexicon.GovernorIn(Governor.City, trait.Id);
             dynamic.Add(Ui.Text(title, chosen ? "AB" : "AR", 16, chosen ? Ui.Cream : flaw ? new Color("c98a7a") : Ui.Dim, chosen ? 1 : .8f)).At(x + 10, y + 6, 130, 22);
             var cost = flaw ? "+1" : new string('◆', trait.Points);
             dynamic.Add(Ui.Text(cost, "FS", 11, flaw ? Ui.Green : Ui.Gold, .9f, HorizontalAlignment.Right)).At(x + 120, y + 9, 40, 14);

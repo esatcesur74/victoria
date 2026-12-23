@@ -234,8 +234,12 @@ public sealed class Governor
     }
 
     // ---- effects ---------------------------------------------------------------------------
-    public int Opinion(SimState s, string estate) =>
-        Active.Sum(t => t.Opinion?.GetValueOrDefault(estate) ?? 0) + FaithOpinion(s, estate);
+    // The catalogue names the estates of Izmir; in another city the estate that takes the same part answers.
+    public int Opinion(SimState s, string estate)
+    {
+        var parts = s.Works.Enabled ? s.Works.PartsOf(estate).Append(estate).Distinct().ToArray() : [estate];
+        return Active.Sum(t => parts.Sum(p => t.Opinion?.GetValueOrDefault(p) ?? 0)) + FaithOpinion(s, estate, parts);
+    }
 
     private FaithChoice? Belief => Enabled && Locked ? Religion.Choice(Faith) : null;
 
@@ -245,16 +249,16 @@ public sealed class Governor
 
     private bool CommunityTies(SimState s) => Belief is { } b && b.Birth != b.Faith && Religion.Share(s, b.Birth) >= Religion.CommunityShare;
 
-    private int FaithOpinion(SimState s, string estate)
+    private int FaithOpinion(SimState s, string estate, string[] parts)
     {
         if (Belief is not { } b) return 0;
         var v = b.Opinion?.GetValueOrDefault(estate) ?? 0;
-        if (estate == "koyluler")
+        if (parts.Contains("koyluler"))
         {
             var a = Acceptance(s);
             v += a < Religion.LowAcceptance ? -2 : a >= Religion.HighAcceptance ? 2 : 0;
         }
-        if (estate == "tuccarlar" && CommunityTies(s)) v += 2;
+        if (parts.Contains("tuccarlar") && CommunityTies(s)) v += 2;
         if (estate == "ulema" && Exposed) v -= Religion.ExposureUlema;
         return v;
     }

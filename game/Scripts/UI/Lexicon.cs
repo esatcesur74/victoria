@@ -79,7 +79,31 @@ public static class Lexicon
         ["alevi"] = ("Secret Kızılbaş", "Janissaries +4; may be exposed"),
     };
 
-    public static string GovernorName(string id) => Governor.TryGetValue(id, out var g) ? g.Name : id;
+    /// Careers that go by another name outside the Ottoman lands.
+    private static readonly Dictionary<(string City, string Id), string> Careers = new()
+    {
+        [("venice_1600", "enderun")] = "Son of a patrician house", [("venice_1600", "medrese")] = "Doctor of law from Padua", [("venice_1600", "sipahi")] = "Landowner of the Terraferma",
+        [("amsterdam_1600", "enderun")] = "Raised at the stadtholder's court", [("amsterdam_1600", "medrese")] = "Doctor of law from Leiden", [("amsterdam_1600", "sipahi")] = "Landowner of the polders",
+        [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
+        [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
+    };
+    private static readonly (string Word, string Part)[] Parts =
+        [("Janissaries", "yeniceri"), ("Ulema", "ulema"), ("Merchants", "tuccarlar"), ("Guilds", "loncalar"), ("Peasants", "koyluler")];
+
+    /// A career, trait or faith as it is called in the city, with the estates that live there.
+    public static (string Name, string Effect) GovernorIn(string city, string id)
+    {
+        if (!Governor.TryGetValue(id, out var g)) return (id, "");
+        var (name, effect) = (Careers.GetValueOrDefault((city, id), g.Name), g.Effect);
+        if (city == "izmir_1600" || !Sim.Economy.CityWorks.Styles.TryGetValue(city, out var style)) return (name, effect);
+        // The consuls of Izmir have no counterpart, and the faith of the state is nobody's favour there.
+        effect = id == "sunni" ? "Faith of the state" : string.Join(", ", effect.Split(", ").Where(e => !e.StartsWith("consuls")));
+        foreach (var (word, part) in Parts) effect = effect.Replace(word, $"<{part}>");
+        foreach (var (_, part) in Parts) effect = effect.Replace($"<{part}>", Estates.GetValueOrDefault(style.Parts.GetValueOrDefault(part, ""), part));
+        return (name, effect);
+    }
+
+    public static string GovernorName(string id) => GovernorIn(Governed, id).Name;
 
     public static readonly string[] EstateOrder = ["yeniceri", "ulema", "tuccarlar", "loncalar", "koyluler", "frenk_konsolosluklari"];
 
