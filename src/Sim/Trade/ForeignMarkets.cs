@@ -86,7 +86,7 @@ public sealed class ForeignMarkets
     [
         new("istanbul", "The Ottomans", "the Ottomans", "Levant", 50, 3, [("wheat", 900), ("rice", 300), ("copperware", 20), ("coffee", 40), ("hemp", 120)], ["France", "England", "Genoa"], "venice"),
         new("izmir", "The Ottomans", "the Ottomans", "Levant", 45, 6, [("iron", 120), ("tools", 60), ("timber", 200), ("valonia", 60), (Seed, 50), ("paper", 40)], ["France", "England", "Venice"], "india"),
-        new("venice", "Venice", "the Venetians", "Europe", 50, 4, [("iron", 90), ("glass", 25), ("paper", 40), ("gunpowder", 25), ("silk_cloth", 15)], ["France", "The Empire", "Genoa"], "istanbul"),
+        new("venice", "Venice", "the Venetians", "Europe", 50, 4, [("iron", 90), ("glass", 25), ("paper", 40), ("timber", 160), ("gunpowder", 25), ("silk_cloth", 15)], ["France", "The Empire", "Genoa"], "istanbul"),
         new("marseille", "France", "the French", "Europe", 55, 5, [("wheat", 900), (Seed, 50), ("broadcloth", 20), ("paper", 40), ("dye", 30)], ["Spain", "Genoa", "Venice"], "london"),
         new("london", "England", "the English", "Europe", 45, 9, [("iron", 130), ("tools", 50), ("clay", 60), ("broadcloth", 30), ("gunpowder", 30)], ["France", "Holland", "Spain"], "amsterdam"),
         new("amsterdam", "Holland", "the Dutch", "Europe", 45, 9, [(Seed, 60), ("timber", 250), ("tools", 70), ("hemp", 150), ("sailcloth", 25), ("spices", 25)], ["France", "England", "Venice"], "london"),
@@ -137,7 +137,7 @@ public sealed class ForeignMarkets
     public void Open(SimState s)
     {
         Enabled = true;
-        Dice = new(s.Random.State ^ 0x5ea0f7a11ce5UL);
+        Dice = new(unchecked((s.Random.State ^ 0x5ea0f7a11ce5UL) * 0x9e3779b97f4a7c15UL));
         NextQuarrel = s.Week + 16;
         var home = Embargo.Domestic.GetValueOrDefault(s.Defs.City.Jurisdiction) ?? [];
         foreach (var c in Countries.Where(c => !c.Port && !home.Contains(c.Id) && s.Routes.Any(r => r.Id == c.Id)))
@@ -349,7 +349,8 @@ public sealed class ForeignMarkets
     public double DangerOf(SimState s, string port, string size)
     {
         var ready = (s.Works.CareOf("use:sailcloth") + s.Works.CareOf("use:rope") + s.Works.CareOf("use:gunpowder")) / 3;
-        return Math.Clamp(Get(port).Danger - (size == "strong" ? .15 : 0) - .15 * ready - (Maps.Contains(port) ? Charted : 0), .05, .9);
+        var plain = Get(port).Danger - (size == "strong" ? .15 : 0) - .15 * ready - (Maps.Contains(port) ? Charted : 0);
+        return Math.Clamp(plain * (s.Works.Known.Contains("charts") ? 1 - Economy.CityWorks.ChartGain : 1), .05, .9);
     }
 
     public static int VoyageWeeks(string port) => Get(port).Weeks * 2 + 4;
@@ -439,22 +440,22 @@ public sealed class ForeignMarkets
         void Move(int a, int b) { s.Diplomacy.Adjust(q.A, a); s.Diplomacy.Adjust(q.B, b); }
         switch ((q.Id, answer))
         {
-            case ("berth", "a"): Move(8, -10); break;
-            case ("berth", "b"): Move(-10, 8); break;
+            case ("berth", "a"): Move(8, -10); Feel(s, "tuccarlar", 2); break;
+            case ("berth", "b"): Move(-10, 8); Feel(s, "loncalar", 2); break;
             case ("berth", _): Move(-2, -2); Feel(s, "ulema", 3); break;
             case ("refuge", "a"): Move(10, -12); Feel(s, "yeniceri", 3); break;
             case ("refuge", "b"): Move(-14, 8); Feel(s, "tuccarlar", -4); break;
-            case ("refuge", _): Move(2, -4); s.Reputation = Math.Max(0, s.Reputation - 2); break;
-            case ("cargo", "a"): Move(6, -6); s.Reputation = Math.Max(0, s.Reputation - 3); break;
-            case ("cargo", "b"): Move(-9, 4); s.AddTreasury(1_500); break;
-            case ("cargo", _): Move(-2, -3); break;
+            case ("refuge", _): Move(2, -4); s.Reputation = Math.Max(0, s.Reputation - 2); Feel(s, "ulema", -2); break;
+            case ("cargo", "a"): Move(6, -6); Feel(s, "tuccarlar", 3); Feel(s, "ulema", -2); s.Reputation = Math.Max(0, s.Reputation - 3); break;
+            case ("cargo", "b"): Move(-9, 4); Feel(s, "yeniceri", 2); Feel(s, "tuccarlar", -3); s.AddTreasury(1_500); break;
+            case ("cargo", _): Move(-2, -3); Feel(s, "ulema", 1); Feel(s, "yeniceri", -1); break;
             case ("duty", "a"):
                 Move(12, -5); Feel(s, "tuccarlar", -5);
                 s.Modifiers.RemoveAll(m => m.Id == $"duty_{q.A}");
                 s.Modifiers.Add(new() { Id = $"duty_{q.A}", Target = $"route:{q.A}", Multiplier = 1.1, ExpiresWeek = s.Week + 104 });
                 break;
             case ("duty", "b"): Move(-6, 0); Feel(s, "tuccarlar", 2); break;
-            case ("duty", _): s.AddTreasury(-600); Move(4, 0); break;
+            case ("duty", _): s.AddTreasury(-600); Move(4, 0); Feel(s, "tuccarlar", -1); Feel(s, "ulema", 1); break;
             case ("hunger", "a"):
                 Move(12, -4); Feel(s, "koyluler", -5); s.AddTreasury(1_200);
                 foreach (var w in s.Warehouses.Where(w => w.OwnerId == "state" && w.Stock.GetValueOrDefault("wheat") > 0))
@@ -466,7 +467,7 @@ public sealed class ForeignMarkets
                 }
                 break;
             case ("hunger", "b"): Move(-8, 4); Feel(s, "koyluler", 3); break;
-            default: Move(-4, 0); break;
+            default: Move(-4, 0); Feel(s, "ulema", -1); break;
         }
     }
 

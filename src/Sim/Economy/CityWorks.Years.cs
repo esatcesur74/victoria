@@ -20,6 +20,9 @@ public sealed partial class CityWorks
     // Istanbul leaves a city its working money and takes a share of what lies idle above it.
     public const long IdleGold = 100_000;
     public const double IdleShare = .4;
+    // A hoard draws more than its share: this much on top of it from what lies above RichGold.
+    public const long RichGold = 250_000;
+    public const double RichShare = .35;
     private static readonly string[] FoodWorks = ["water_mill", "bakery", "wheat_farm", "barley_farm", "olive_grove_press", "fishing_boat"];
     private static readonly string[] FoodGoods = ["wheat", "barley", "flour", "bread", "fish", "olive_oil"];
 
@@ -185,7 +188,7 @@ public sealed partial class CityWorks
     }
 
     // What Istanbul would take at New Year from the treasury as it stands now.
-    public static long IdleLevy(SimState s) => (long)(Math.Max(0, s.Treasury - IdleGold) * IdleShare);
+    public static long IdleLevy(SimState s) => (long)(Math.Max(0, s.Treasury - IdleGold) * IdleShare + Math.Max(0, s.Treasury - RichGold) * RichShare);
 
     // No plan is also a plan: the year simply runs on.
     private void CloseYear(SimState s) { YearAsked = 0; Remember(s); }

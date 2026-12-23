@@ -21,6 +21,12 @@
         },
         {
           "remove_pop_pct": 0.01
+        },
+        {
+          "zumre": {
+            "ulema": 3,
+            "tuccarlar": -2
+          }
         }
       ]
     },

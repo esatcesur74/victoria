@@ -92,11 +92,22 @@ public sealed class WagesSystem : ISimSystem
                 foreach (var (job, count) in b.Employment)
                     s.PayrollArrearsByJob[job] = s.PayrollArrearsByJob.GetValueOrDefault(job) + (labor <= 0 ? 0 : b.UnpaidWages * count / labor);
             }
+            // A master takes twice what his men take.
+            double Part(string job) => s.Works.Enabled && job == "esnaf_ustasi" ? CityWorks.MasterPart : 1;
+            var parts = b.Employment.Sum(e => e.Value * Part(e.Key));
             foreach (var (job, count) in b.Employment)
-                wagePools[job] = wagePools.GetValueOrDefault(job) + (labor == 0 ? 0 : paid * count / labor);
+                wagePools[job] = wagePools.GetValueOrDefault(job) + (labor == 0 ? 0 : paid * count * Part(job) / parts);
             b.Profit -= paid;
             if (!isPublic && labor > 0)
-                b.Wage = Math.Clamp(b.Wage * (b.Profit > 0 ? 1.02 : .98), 1, 1000);
+            {
+                b.Wage = s.Works.Enabled ? s.Works.WageOf(b) : Math.Clamp(b.Wage * (b.Profit > 0 ? 1.02 : .98), 1, 1000);
+                // The master of a shop lives on what it earns, not on a wage alone.
+                if (s.Works.Enabled && b.Employment.ContainsKey("esnaf_ustasi") && Math.Min(b.Profit, b.Cash) * CityWorks.MasterShare is > 0 and var share)
+                {
+                    SettlementSystem.Transfer(b, -share);
+                    wagePools["esnaf_ustasi"] = wagePools.GetValueOrDefault("esnaf_ustasi") + share;
+                }
+            }
             var owner = s.Owners.First(o => o.Id == b.OwnerId);
             if (!isPublic && !b.JointTextile && b.Cash > 20000)
             {

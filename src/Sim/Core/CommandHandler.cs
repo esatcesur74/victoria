@@ -9,6 +9,7 @@ public static class CommandHandler
     {
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
         s.CashBook.Measure(s, "command:" + c.Type, () => Run(s, c));
+        s.Echo.Hear(s, c);
     }
 
     private static void Run(SimState s, PlayerCommand c)
@@ -115,6 +116,10 @@ public static class CommandHandler
             case "city_path": s.Works.ChoosePath(s, c.Choice); break;
             case "year_plan": s.Works.ChooseYear(s, c.Choice); break;
             case "works_claim": s.Works.AnswerClaim(s, c.Target, c.Choice); break;
+            case "way": s.Works.ChangeWay(s, c.Target, c.Choice); break;
+            case "law": s.Works.Rule(s, c.Choice); break;
+            case "study": s.Works.Learn(s, c.Target, (int)c.Value); break;
+            case "divan": s.Divan.Close(s); break;
             case "houses_start": s.Houses.Open(s); break;
             case "houses": s.Houses.Act(s, c.Target, c.Choice); break;
             case "trade_close": s.Works.CloseTrade(s, c.Target); break;

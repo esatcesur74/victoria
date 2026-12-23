@@ -9,6 +9,7 @@ public sealed class GovernanceSystem : ISimSystem
     {
         if(!s.Features.Politics)return;
         s.Works.Step(s);
+        s.Echo.Step(s);
         s.Abroad.Step(s);
         s.Houses.Step(s);
         s.Compact.Review(s);
@@ -54,6 +55,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Labour.Expire(s.Week + 1);
         s.War.Step(s);
         s.Governor.Step(s);
+        s.Divan.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

@@ -258,6 +258,7 @@ public class ForeignMarketsTests
     {
         var s = Made();
         s.Treasury = 1_000_000;
+        s.Works.Known.AddRange(CityWorks.Studies.Select(x => x.Id));
         var room = s.Works.TradeRoom(s);
         Assert.InRange(room, 2, 5);
         foreach (var def in new[] { "lumberyard", "quarry", "saltworks", "shepherd", "valonia_grove" }.Take(room))
@@ -287,10 +288,10 @@ public class ForeignMarketsTests
         Assert.True(hated.Works.Welcome(hated) < loved.Works.Welcome(loved));
         while (!loved.Works.Projects[0].Done) { Run(loved, 1); hated.Reputation = 31; Run(hated, 1); }
         Assert.True(hated.Population < loved.Population);
-        Assert.True(CityWorks.Hands(hated) < CityWorks.Hands(loved));
-        Assert.True(CityWorks.Hands(loved) < 1);
+        Assert.True(hated.Works.Hands(hated) < loved.Works.Hands(loved));
+        Assert.True(loved.Works.Hands(loved) < 1);
         Run(loved, 30);
-        Assert.True(CityWorks.Hands(loved) > .99);
+        Assert.True(loved.Works.Hands(loved) > .99);
     }
 
     [Fact]

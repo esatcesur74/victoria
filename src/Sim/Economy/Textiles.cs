@@ -27,7 +27,7 @@ public static class Textiles
     }
 
     public static double MaterialFactor(SimState s, string kind) =>
-        s.TextileTraining.GetValueOrDefault(kind) >= RequiredWeeks ? .95 : 1;
+        (s.TextileTraining.GetValueOrDefault(kind) >= RequiredWeeks ? .95 : 1) * s.Works.Takes(kind);
 
     public static void ReviewTraining(SimState s)
     {

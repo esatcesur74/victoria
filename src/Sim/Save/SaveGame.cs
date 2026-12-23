@@ -56,15 +56,31 @@ public static class SaveGame
         return save.State;
     }
 
+    // This content, by city, and the content it replaced.
+    private static readonly Dictionary<string, string> BeforeEstateAnswers = new()
+    {
+        ["E121F26F10A7BB09D328CF9C61AF7B2A91A937195EBAF7F412B6B8048367A9B7"] = "B880E3C08B78F964485B8532E41DB9AF8D4F69FE7C06A5DE7CF463F29483CA03", // amsterdam_1600
+        ["D5192707992A5E6F2C41ED412EC2165902B90EDCDBB59132A28D660244C4D815"] = "CFF496D75B63E70E95510429E7341ED6E41E779C2288D5632814959FCD74FCCC", // bursa_1600
+        ["478BAF84F6220518C36539D232B3297D0294123D26A02B81FDB835C89EC47CF5"] = "D168B1034945075736E102D5588ABA02E8E8762D09CA4B01D9DF61EF0BFF6D2C", // isfahan_1600
+        ["6758CB5497578CC81A6CD5CC122246CBE8ABB89DDF4FA9AA7289AEA5AF3BDAA5"] = "99F4757995C7BA5B792235951D16237FBCEB4A7C2CA4CEBD88AC1FB2A6DA0DCD", // istanbul_1600
+        ["C144727147614A2EAC571FDE980FE9222D630C10442FC6E78EA485EEEA51E00A"] = "F79BBA6B4F525406E1E4FC7BE1DB7951B4215EB6A28AB6DD73A991D4BBA50667", // izmir_1600
+        ["00D94A7DA6B104F5B1EB1EEFE55195AB92A1D854145EF2C98E9C46F0ABBE75A1"] = "1A817EE41A42D34CAA72128057146E813198747E45F074F3F3B35956457528A3", // selanik_1600
+        ["F79C3DE82E08AEEEB9A467F70DC5E4DF10811ECAF1DB837EC3437747CC301541"] = "79196ED9D2E3D32C8621A4CF7B0938B605DFDFA5E84842343BF4002E0139F74C", // surat_1600
+        ["F7F6AE448FEA6EA3279EBDAF6200B9ECD94A264CF35D626C8EDF1CF18EB09A54"] = "9C87B180E9E0604A2CD415787AFBBC2996A289C1DC06EE240C7AF1CABB960A7D", // venice_1600
+    };
+
     private static void Migrate(SimState state, int version, Definitions defs)
     {
         const string priorCatalogue = "E7720E7AE4A2D67C0623AFA9FF9A8F965B3A2AEAA9F235D7877E133440DA0294";
         const string regionalCatalogue = "F79BBA6B4F525406E1E4FC7BE1DB7951B4215EB6A28AB6DD73A991D4BBA50667";
+        // The estates' answers to five events changed no goods, prices or places: a save from just before fits as it is.
+        var before = BeforeEstateAnswers.GetValueOrDefault(defs.Fingerprint, defs.Fingerprint);
+        var estatesOnly = before != defs.Fingerprint && state.DefinitionFingerprint == before;
         // Moving regional defaults into city data did not change any price basis.
-        var regionalOnly = state.DefinitionFingerprint == priorCatalogue && defs.Fingerprint == regionalCatalogue;
+        var regionalOnly = estatesOnly || state.DefinitionFingerprint == priorCatalogue && before == regionalCatalogue;
         var recalibrated = state.DefinitionFingerprint != defs.Fingerprint && !regionalOnly;
         // Only these measured catalogue revisions may migrate into this exact content.
-        var knownUpgrade = defs.Fingerprint == regionalCatalogue &&
+        var knownUpgrade = before == regionalCatalogue &&
             ((version < 5 && state.DefinitionFingerprint == "B021220BA5060C58B2AF4BD757A138C3139EA3A994279582B0138041AD8A5853") ||
              (version <= 5 && state.DefinitionFingerprint is "56F77FC1EE6E06FD26ACBCE4C792FD80A6CDCDA51581DA74BE0940002021820C" or "50CA1DF6B89C109505B7526FF5026F8EC6EC47A3E5DE91E2D02E8F104CB66994" or "F76DE685E16A7BE85369A3084CE8314B905CF1389FB48AE2BE8C76A571F8AAA1"));
         if ((recalibrated && !knownUpgrade) || state.CityId != defs.City.Id) throw new InvalidDataException("Save definitions differ from installed content.");

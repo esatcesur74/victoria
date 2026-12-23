@@ -9,7 +9,7 @@ public static class WorkforceTransitions
         var demand = new Dictionary<string, double>();
         foreach (var b in s.Buildings)
         {
-            var mult = b.MethodId.Length == 0 ? 1 : s.Defs.Methods[b.MethodId].WorkforceMult;
+            var mult = (b.MethodId.Length == 0 ? 1 : s.Defs.Methods[b.MethodId].WorkforceMult) * s.Works.HandsOf(b.DefId);
             foreach (var (job, count) in s.Defs.Buildings[b.DefId].Workforce)
                 demand[job] = demand.GetValueOrDefault(job) + count * b.Level * mult;
         }

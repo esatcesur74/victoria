@@ -27,6 +27,12 @@
             "multiplier": 0.75,
             "weeks": 13
           }
+        },
+        {
+          "zumre": {
+            "koyluler": 3,
+            "tuccarlar": -2
+          }
         }
       ]
     },

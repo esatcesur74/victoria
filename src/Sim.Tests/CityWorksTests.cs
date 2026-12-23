@@ -123,6 +123,8 @@ public class CityWorksTests
     {
         var s = Made();
         // No yarn is spun in the city yet, so a weaver would stand idle.
+        Assert.Contains("learn", s.Works.Blocker(s, "weaver", "city"));
+        s.Works.Known.AddRange(CityWorks.Studies.Select(x => x.Id));
         Assert.Contains("yarn", s.Works.Blocker(s, "weaver", "city"));
         Refused(s, new("build", "weaver", Choice: "city"));
         Refused(s, new("build", "water_mill", Choice: "sultan"));
@@ -317,17 +319,25 @@ public class CityWorksTests
     }
 
     [Fact]
-    public void LocalTimberAndStoneMakeTheCrewsFaster()
+    public void AWorkTakesTheMaterialOnItsBillAndWaitsWithoutIt()
     {
-        var plan = CityWorks.Plan("water_mill")!;
-        var far = new CityWorks();
-        var near = new CityWorks { MaterialShare = 1 };
-        Assert.Equal(plan.Weeks, far.WeeksFor(plan, "city"));
-        Assert.Equal((int)Math.Ceiling(plan.Weeks / (1 + CityWorks.MaterialSpeed)), near.WeeksFor(plan, "city"));
         var s = Made();
         CommandHandler.Execute(s, new("build", "water_mill", Choice: "city"));
+        var p = s.Works.Projects[^1];
+        var bill = CityWorks.BillOf("water_mill");
+        var iron = s.Works.YardOf("iron");
         Run(s, 1);
-        Assert.True(s.Market["timber"].Buy >= CityWorks.TimberPerCrew);
+        Assert.True(p.Left < CityWorks.WholeOf(p));
+        Assert.True(s.Works.YardOf("iron") < iron);
+        Assert.Equal("", s.Works.Awaits(p));
+        s.Works.Yard["iron"] = 0;
+        var left = p.Left;
+        Run(s, 1);
+        // Nobody at home makes iron, so the crew stands and the page says what it waits for.
+        Assert.Equal(left, p.Left);
+        Assert.Equal("iron", s.Works.Awaits(p));
+        Assert.All(CityWorks.Catalogue, d => Assert.NotEmpty(CityWorks.BillOf(d)));
+        Assert.True(bill["timber"] < s.Works.BillFor("water_mill")["timber"] * 1.03);
     }
 
     [Fact]
@@ -414,6 +424,8 @@ public class CityWorksTests
         Assert.Equal(0, CityWorks.IdleLevy(s));
         s.Treasury += 10_000;
         Assert.Equal((long)(10_000 * CityWorks.IdleShare), CityWorks.IdleLevy(s));
+        s.Treasury = CityWorks.RichGold + 100_000;
+        Assert.True(CityWorks.IdleLevy(s) > (s.Treasury - CityWorks.IdleGold) * CityWorks.IdleShare);
     }
 
     [Fact]

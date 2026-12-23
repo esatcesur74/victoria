@@ -41,6 +41,12 @@
       "effects": [
         {
           "treasury": -1500
+        },
+        {
+          "zumre": {
+            "yeniceri": 4,
+            "loncalar": 2
+          }
         }
       ]
     }

@@ -159,6 +159,8 @@ public sealed class SimState
     public Economy.CityWorks Works { get; set; } = new();
     // Opens with the construction start.
     public Trade.ForeignMarkets Abroad { get; set; } = new();
+    public Politics.Echo Echo { get; set; } = new();
+    public Integration.Divan Divan { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
     public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();

@@ -44,6 +44,20 @@ public static class Prompts
         if (works.YearPending(s))
             list.Add(new($"works-year:{works.YearAsked}", $"The account of {s.StartYear + (works.YearAsked - 1) / 52}", works.YearReport(s), works.YearAsked + Economy.CityWorks.YearWeeks,
                 [.. works.YearOffers(s).Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("year_plan", Choice: p.Id), works.YearBlocker(s, p.Id)))]));
+        if (s.Divan.Pending(s) is { } matter)
+            list.Add(new($"divan:{matter.Id.Replace(':', '/')}:{s.Divan.Deadline}", matter.Title, string.Join(" ", new[] { matter.Summary }.Concat(matter.Lines.Take(2).Select(l => l.TrimEnd('.') + "."))), s.Divan.Deadline,
+                [.. Integration.Divan.Answers(matter).Select(a => new PromptOption(a.Label, [a.Command, new("divan")], null)), One("Not now", new("divan"), null)]));
+        if (works.PendingDemand(s) is { } demand)
+        {
+            var who = Economy.CityWorks.ClassDefOf(demand.Class).Title;
+            var wish = Economy.CityWorks.LawOf(demand.Law);
+            list.Add(new($"works-demand:{demand.Class}:{demand.Deadline}", $"{who} gather in the streets", works.Say($"They want a new law: {wish.Title}. {wish.Text}"), demand.Deadline,
+            [
+                One(works.Say("Bring it before the council (if it fails they will be angrier than now)"), new("law", Choice: "grant"), works.DemandBlocker(s, "grant")),
+                One(FormattableString.Invariant($"Hand out money ({works.CoinsCost(s, demand.Class):N0} akçe. Their anger falls, their wish stays)"), new("law", Choice: "coins"), works.DemandBlocker(s, "coins")),
+                One(works.Say($"Send the guard (reputation −{Economy.CityWorks.GuardReputation:0}. They go home and never forget it)"), new("law", Choice: "guard"), null),
+            ]));
+        }
         if (works.Enabled && works.PendingClaim(s) is { } claim)
         {
             var (title, text, yes, no) = claim.Funder switch

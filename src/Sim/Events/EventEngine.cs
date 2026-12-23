@@ -130,7 +130,12 @@ public sealed class EventEngine : ISimSystem
                     else s.AddTreasury(amount);
                     break;
                 case "zumre":
-                    foreach (var estate in v.EnumerateObject()) s.Estates[estate.Name].EventOpinion += estate.Value.GetDouble() * severity;
+                    foreach (var named in v.EnumerateObject())
+                    {
+                        // Events name Izmir's estates; elsewhere the local estate that plays the part is moved.
+                        var estate = s.Estates.ContainsKey(named.Name) ? named.Name : Economy.CityWorks.Styles.GetValueOrDefault(s.CityId)?.Parts.GetValueOrDefault(named.Name);
+                        if (estate is not null) s.Estates[estate].EventOpinion += named.Value.GetDouble() * severity;
+                    }
                     break;
                 case "add_pop":
                     var pop = JsonSerializer.Deserialize<Pop>(v.GetRawText(), Data.Definitions.Json)!;

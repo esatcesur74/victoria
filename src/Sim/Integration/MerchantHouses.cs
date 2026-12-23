@@ -180,6 +180,7 @@ public sealed class MerchantHouses
 
     private static readonly RegionalCredit[] Terms = [.. RegionalCredit.Compare(1, false, true, false)];
 
+    private static readonly string[] Borrowers = ["merchant", "vakif", "frenk"];
     // The licensed bank gathers one house's savings and lends to the house that builds in Izmir.
     private static void Lend(SimState s)
     {
@@ -188,8 +189,9 @@ public sealed class MerchantHouses
         if (bank.Book is { Deposits: 0, Waiting: 0 } && bank.LoanDue == null && Free(s, "rum_merchant") > 10_000) net.PlaceDeposit(s, Silk, "rum_merchant", 3_000);
         var spare = bank.Book.Reserve - (long)decimal.Ceiling(bank.Book.Deposits / 5m);
         var most = RegionalCredit.Compare(2_500, false, true, false).Single().Limit;
-        if (bank.LoanDue == null && bank.Book.Advances == 0 && bank.Book.Waiting == 0 && House(s, "merchant").Cash < 15_000 && Math.Min(spare, most) >= 500)
-            net.FinanceTrade(s, "armenian", "merchant", Math.Min(spare, most));
+        if (bank.LoanDue == null && bank.Book.Advances == 0 && bank.Book.Waiting == 0 && Math.Min(spare, most) >= 500
+            && Borrowers.Select(id => House(s, id)).Where(o => o.Id != bank.Book.Saver && o.Cash < 30_000).MinBy(o => o.Cash) is { } borrower)
+            net.FinanceTrade(s, "armenian", borrower.Id, Math.Min(spare, most));
 
         // The money-changers of Selanik: a rumour from the port can empty them (INT-33).
         var changers = net.Banks[Port];

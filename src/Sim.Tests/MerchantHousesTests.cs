@@ -68,7 +68,7 @@ public class MerchantHousesTests
             foreach (var b in s.Network.PrivateBanks.Values) Assert.True(b.Book.Reserve + b.Book.Advances >= b.Book.Deposits);
         });
         Assert.False(s.GameOver, s.EndReason);
-        Assert.True(luxuries > 0 && hoarded && lent);
+        Assert.True(luxuries > 0 && hoarded && lent, $"{luxuries} {hoarded} {lent}");
         Assert.True(s.Network.Specialties["bursa"].Grade > 0);
         Assert.NotEmpty(s.Network.PortCalls);
         Assert.NotEmpty(s.Network.Insurance);
@@ -162,12 +162,14 @@ public class MerchantHousesTests
         var s = Started();
         CommandHandler.Execute(s, new("build", "bakery", Choice: "city"));
         Run(s, 1);
+        foreach (var good in CityWorks.YardGoods) s.Works.Yard[good] = good == "iron" ? 50 : 0;
+        Run(s, 1);
         Assert.True(s.Works.MaterialShare < 1);
         var before = s.Treasury;
         Do(s, "tender", "open");
         Assert.True(s.Treasury < before);
         Assert.True(s.Tenders.Awards.Single().Reconciled);
-        Run(s, 1);
+        Run(s, 6);
         Assert.Equal(1, s.Works.MaterialShare);
         Assert.NotNull(s.Houses.Blocker(s, "tender", "open"));
     }

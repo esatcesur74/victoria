@@ -93,8 +93,11 @@ public class CityWorksCitiesTests
         var busy = Started(city);
         for (var i = 0; i < 52 * 16 && !busy.GameOver; i++)
         {
+            // A seller who serves others first gets a present.
+            foreach (var p in busy.Abroad.Partners.Where(p => p.Lots.Any(l => l.Good == "iron")).ToArray())
+                if (busy.Treasury > 6_000 && busy.Abroad.Rank(busy, p.Id) > 1 && busy.Abroad.Blocker(busy, p.Id, "gift") is null) CommandHandler.Execute(busy, new("abroad", p.Id, Choice: "gift"));
             foreach (var p in busy.Abroad.Partners)
-                foreach (var l in p.Lots.Where(l => l.Good is "tools" or "iron" && l.Order == 0)) CommandHandler.Execute(busy, new("abroad", p.Id, 2, $"order:{l.Good}"));
+                foreach (var l in p.Lots.Where(l => l.Order == 0 && (l.Good is "tools" or "iron" or "timber" || l.Good is "wheat" or "rice" && busy.Works.Supply(busy, "wheat") < .8))) CommandHandler.Execute(busy, new("abroad", p.Id, 2, $"order:{l.Good}"));
             if (busy.Works.Active.Count() < busy.Works.Crews)
                 foreach (var x in busy.Works.Shortages(busy))
                     if (CityWorks.Funders.FirstOrDefault(f => busy.Works.Blocker(busy, x.DefId, f) is null &&

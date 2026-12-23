@@ -31,6 +31,12 @@
         },
         {
           "set_flag": "crete_war"
+        },
+        {
+          "zumre": {
+            "yeniceri": 3,
+            "frenk_konsolosluklari": -3
+          }
         }
       ]
     },
@@ -55,6 +61,12 @@
         },
         {
           "treasury": -1200
+        },
+        {
+          "zumre": {
+            "tuccarlar": 2,
+            "frenk_konsolosluklari": -3
+          }
         }
       ]
     }

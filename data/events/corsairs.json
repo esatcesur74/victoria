@@ -26,6 +26,12 @@
             "multiplier": 1.3,
             "weeks": 26
           }
+        },
+        {
+          "zumre": {
+            "tuccarlar": 3,
+            "yeniceri": 2
+          }
         }
       ]
     },
@@ -38,6 +44,11 @@
             "target": "trade",
             "multiplier": 0.5,
             "weeks": 13
+          }
+        },
+        {
+          "zumre": {
+            "tuccarlar": -4
           }
         }
       ]

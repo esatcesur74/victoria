@@ -304,7 +304,7 @@ public static class Affairs
         if (s.Works.Enabled)
         {
             var cost = MerchantHouses.TenderUnits * MerchantHouses.TenderAsk(s);
-            list.Add(new("houses:tender", Trade, "Tender for timber and stone", $"Half a year of material for the crews, who then work up to {CityWorksSpeed:P0} faster.",
+            list.Add(new("houses:tender", Trade, "Tender for timber and stone", "Half a year of timber and stone for the builders' yard. The iron still has to come from abroad.",
                 s.Works.SuppliedUntil > s.Week ? [$"Supplied for {s.Works.SuppliedUntil - s.Week} more weeks"] : [],
                 [House(s, $"Open tender · up to {cost:N0}", "tender", "open"), .. PublicTender.Connected(s) ? new[] { House(s, "Favour the merchants you are tied to (an inspector may notice)", "tender", "merchant") } : []]));
         }
@@ -330,8 +330,6 @@ public static class Affairs
             list.Add(new($"houses:{id}", Province, $"Fields and workshops of {city.Name}", "Its harvest, craftsmen and traders shape what İzmir can buy and what Istanbul demands.", [.. lines], [.. actions]));
         }
     }
-
-    private static double CityWorksSpeed => Sim.Economy.CityWorks.MaterialSpeed;
 
     private static void SocietyAffairs(SimState s, List<Affair> list)
     {

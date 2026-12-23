@@ -23,6 +23,8 @@ public sealed class CityProject
     public bool Begun { get; set; }
     // Started by the merchants on their own because the governor ordered nothing.
     public bool Private { get; set; }
+    // How much larger than the plain plan it is, in weeks, timber, stone and iron.
+    public double Scale { get; set; } = 1;
 }
 
 public sealed class CityClaim
@@ -53,9 +55,6 @@ public sealed partial class CityWorks
     public const int InfluencePerWork = 200, StagesPerBuilding = 3;
     // Every work makes the next dearer, and the city's own works cost money to keep each week.
     public const double SameKindRise = .35, AnyKindRise = .1, WeeklyUpkeep = 30;
-    // Local timber and stone save the crews the haul from the coast. Without them a work takes its
-    // full time; with both at hand it goes up to 40% faster.
-    public const double TimberPerCrew = 8, StonePerCrew = 8, MaterialSpeed = .4;
     public const long CrewHire = 1_500;
     public const double CrewWage = 60;
     public const int PrivateAfter = 26;
@@ -121,6 +120,7 @@ public sealed partial class CityWorks
         // bolt would drown the treasury in gold and end the game's scarcity.
         s.Modifiers.Add(new() { Id = "loom_yield", Target = "production:cloth", Multiplier = LoomYield, ExpiresWeek = int.MaxValue });
         s.Applications.Clear();
+        foreach (var (good, quantity) in OpeningYard) Yard[good] = quantity;
         s.Abroad.Open(s);
         Remember(s);
         Politics.GovernanceSystem.Checkpoint(s);
@@ -139,20 +139,18 @@ public sealed partial class CityWorks
     public double Grown { get; set; } = 1;
     private const double OpeningPeople = 2_100;
     // The price once one more work, of the given kind, has been ordered; "" for the price now.
-    public long CostAfter(WorkPlan plan, string ordered) => (long)Math.Round(plan.Cost * PathCost(plan.DefId) * YearCost *
+    public long CostAfter(WorkPlan plan, string ordered) => (long)Math.Round(plan.Cost * PathCost(plan.DefId) * YearCost * (Known.Contains("ledgers") ? LedgerPrice : 1) *
         (1 + (SameKindRise * (Projects.Count(p => p.DefId == plan.DefId) + (ordered == plan.DefId ? 1 : 0))
            + AnyKindRise * (Projects.Count + (ordered == "" ? 0 : 1))) / Grown) / 100) * 100;
     // Weeks the work takes at the pace of this week, not counting the wait for a crew.
-    public int WeeksFor(WorkPlan plan, string funder) => (int)Math.Ceiling(plan.Weeks / Pace(funder) - 1e-9);
-    private double Pace(string funder) => (1 + MaterialSpeed * MaterialShare) * YearPace / (funder == "merchants" ? MerchantSpeed : 1);
-    // Share of last week's timber and stone the crews found in the city.
-    public double MaterialShare { get; set; }
-    // Until this week a tender keeps the crews in timber and stone.
+    public int WeeksFor(WorkPlan plan, string funder) => (int)Math.Ceiling(plan.Weeks * NextScale / Pace(funder) - 1e-9);
+    private double Pace(string funder) => YearPace / (funder == "merchants" ? MerchantSpeed : 1);
+    // Until this week a tender keeps the builders' yard full.
     public int SuppliedUntil { get; set; }
     public IEnumerable<CityProject> Active => Projects.Where(p => !p.Done);
 
     // Orders are worked in the order they were given, one crew to each.
-    public IEnumerable<CityProject> Working => Active.Take(Crews);
+    public IEnumerable<CityProject> Working => Active.OrderBy(p => Lack(p) == "" ? 0 : 1).Take(Crews);
 
     // A funder first enlarges its own building, up to three stages, then takes new land. Once the
     // land is gone it builds higher on what it has, and the rising price is the only limit.
@@ -181,6 +179,7 @@ public sealed partial class CityWorks
         if (def == "fishing_boat" && Style.NoSea != "") return Style.NoSea;
         if (Lacks.Contains(def)) return "The land here does not bear it. It has to come from abroad.";
         if (Plan(def) is not { } plan || !Funders.Contains(funder)) return "This building cannot be ordered.";
+        if (Unknown(def) is { } study) return $"Nobody here knows this craft yet. The scholars must first learn: {study.Title}.";
         if (NewTrade(s, def) && Trades(s).Count() >= TradeRoom(s)) return FormattableString.Invariant($"The city has room for {TradeRoom(s)} new trades and has them. More people or a better name make room for another.");
         if (Active.Count() >= Crews + QueueRoom) return "The crews already have more orders than they can take.";
         if (Active.Any(p => p.DefId == def)) return "This building is already under construction.";
@@ -216,7 +215,7 @@ public sealed partial class CityWorks
                 MethodId = s.Defs.Buildings[def].ProductionMethods[0], ConstructionWeeks = due - s.Week, Cash = 0 };
             s.Buildings.Add(target);
         }
-        Projects.Add(new() { BuildingId = target.Id, DefId = def, Funder = funder, Levels = plan.Levels, Cost = cost, Started = s.Week, Due = due, Left = plan.Weeks });
+        Projects.Add(new() { BuildingId = target.Id, DefId = def, Funder = funder, Levels = plan.Levels, Cost = cost, Started = s.Week, Due = due, Left = plan.Weeks * NextScale, Scale = NextScale });
         s.Notify(Say(Active.Count() > Crews ? $"Ordered: {Name(def)}. It waits for a free crew." : $"Construction began: {Name(def)}, ready in {due - s.Week} weeks."));
     }
 
@@ -250,24 +249,27 @@ public sealed partial class CityWorks
     public void PostMaterials(SimState s)
     {
         if (!Enabled) return;
-        var busy = Working.Count();
-        s.Market["timber"].Buy += TimberPerCrew * busy;
-        s.Market["stone"].Buy += StonePerCrew * busy;
+        PostYard(s);
         PostUses(s);
         PostBales(s);
     }
 
     private void Work(SimState s)
     {
+        FillYard(s);
         var working = Working.ToArray();
-        MaterialShare = working.Length == 0 ? 0 : s.Week < SuppliedUntil ? 1 : (s.Market["timber"].Fulfillment + s.Market["stone"].Fulfillment) / 2;
+        double asked = 0, done = 0;
         foreach (var p in working)
         {
             p.Begun = true;
-            p.Left -= Pace(p.Funder);
+            var step = Math.Min(p.Left, Pace(p.Funder));
+            var share = Draw(p, step);
+            asked += step; done += step * share;
+            p.Left -= step * share;
             if (p.Left <= 1e-9) { Finish(s, p); continue; }
             p.Due = s.Week + 1 + (int)Math.Ceiling(p.Left / Pace(p.Funder) - 1e-9);
         }
+        MaterialShare = asked <= 0 ? 1 : done / asked;
         // A new site opens only when its crew is done, however long that takes.
         foreach (var p in Active)
             if (s.Buildings.FirstOrDefault(b => b.Id == p.BuildingId) is { Level: 0 } site) site.ConstructionWeeks = Math.Max(2, p.Due - s.Week);
@@ -357,13 +359,13 @@ public sealed partial class CityWorks
     }
 
     public double Influence(string estate) => !Enabled ? 0 :
-        InfluencePerWork * Projects.Count(p => p.Done && p.Funder != "city" && Local(EstateOf(p.Funder)) == estate);
+        InfluencePerWork * Projects.Count(p => p.Done && p.Funder != "city" && Local(EstateOf(p.Funder)) == estate) + LawPowerOf(estate);
 
     public double Opinion(int week, string estate)
     {
         if (!Enabled) return 0;
         var value = PartsOf(estate).Sum(part => PartOpinion(week, part));
-        return value;
+        return value + GrudgeOpinion(week, estate);
     }
 
     private double PartOpinion(int week, string estate)
@@ -386,7 +388,7 @@ public sealed partial class CityWorks
             ("city", "tuccarlar") => -4,
             _ => 0
         };
-        value += YearOpinion(week, estate);
+        value += YearOpinion(week, estate) + WayOpinion(estate) + LawOpinion(estate) + AngerOpinionOf(estate) + (estate == "ulema" && Known.Contains("press") ? PressOpinion : 0);
         if (estate == "koyluler" && week < NeglectUntil) value += NeglectOpinion;
         return value;
     }
@@ -461,7 +463,8 @@ public sealed partial class CityWorks
             var f = Forecast(s, plan.DefId, makes);
             list.Add(new(good, market[good].Fulfillment, plan.DefId, makes, f.Before, f.After, f.NextGood, f.NextMet, f.NextAfter));
         }
-        return [.. list.OrderBy(x => x.Good != "salt" && IsFood(x.Good) || x.Good == "tools" && ToolsLeft(s) < .7 ? 0 : Wanted(s, x.Good) ? 1 : 2).ThenBy(x => x.Met).ThenBy(x => x.Good, StringComparer.Ordinal)];
+        var awaited = Active.Select(Lack).Where(g => g != "").ToHashSet();
+        return [.. list.OrderBy(x => awaited.Contains(x.Good) || x.Good != "salt" && IsFood(x.Good) || x.Good == "tools" && ToolsLeft(s) < .7 ? 0 : Wanted(s, x.Good) ? 1 : 2).ThenBy(x => x.Met).ThenBy(x => x.Good, StringComparer.Ordinal)];
     }
 
     // People or a workshop's recipe ask for it, not only a trade that would like it.
@@ -481,11 +484,11 @@ public sealed partial class CityWorks
         {
             var im = market[input];
             nextMet = Met(im.Sell, im.Buy);
-            nextAfter = Met(im.Sell, im.Buy + method.Inputs[input] * plan.Levels);
+            nextAfter = Met(im.Sell, im.Buy + method.Inputs[input] * Takes(def) * plan.Levels);
         }
         var tithe = d.HarvestWeeks.Length > 0 ? 1 - s.Compact.Tithe(s) : 1;
         var m = market[makes];
-        return new(makes, Met(m.Sell, m.Buy), Met(m.Sell + method.Outputs[makes] * s.Multiplier($"production:{makes}") * plan.Levels * nextAfter * tithe, m.Buy), input ?? "", nextMet, nextAfter);
+        return new(makes, Met(m.Sell, m.Buy), Met(m.Sell + method.Outputs[makes] * s.Multiplier($"production:{makes}") * Makes(def) * plan.Levels * nextAfter * tithe, m.Buy), input ?? "", nextMet, nextAfter);
     }
 
     // Share of a good's demand that is met; 1 when nobody asks for it.
@@ -551,6 +554,10 @@ public sealed partial class CityWorks
     {
         if (!Enabled || s.GameOver) return;
         StepGoods(s);
+        StepWays(s);
+        StepPeople(s);
+        StepLaws(s);
+        StepStudy(s);
         DrawHands(s);
         Grown = Math.Max(1, s.Population / OpeningPeople);
         Work(s);

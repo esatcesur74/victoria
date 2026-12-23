@@ -37,10 +37,12 @@ public sealed partial class CityWorks
     // Istanbul's grain quota and wars press Izmir every year. The other cities had no such weight,
     // so an idle governor there kept a perfect name. Their sovereign calls for supplies instead,
     // more each year, forgets old merits, and does not forgive a year without a single order.
-    public const long CallBase = 2_000, CallRise = 400;
+    public const long CallBase = 2_000, CallRise = 400, FullChest = 120_000;
+    // A sovereign who hears of a full chest asks for a part of it.
+    public const double ChestShare = .2;
     public const double CallReputation = 12, FadeFrom = 60, FadeShare = .15;
     private bool Abroad => City is not ("" or "izmir_1600");
-    public long SovereignCall(SimState s) => Enabled && Abroad ? CallBase + CallRise * Math.Max(0, s.Week / 52) : 0;
+    public long SovereignCall(SimState s) => Enabled && Abroad ? CallBase + CallRise * Math.Max(0, s.Week / 52) + (long)(Math.Max(0, s.Treasury - FullChest) * ChestShare) : 0;
 
     public void StepSovereign(SimState s)
     {

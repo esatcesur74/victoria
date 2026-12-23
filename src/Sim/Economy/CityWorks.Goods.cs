@@ -93,13 +93,14 @@ public sealed partial class CityWorks
     public const double WornTools = .2;
     // How good the tools of the city still are, over the trades that use them.
     public double ToolsLeft(SimState s) => Helpers.Where(h => h.Good == "tools" && s.Buildings.Any(b => b.DefId == h.DefId)).Select(h => CareOf($"{h.DefId}:tools")).DefaultIfEmpty(1).Average();
-    public double HelperBonus(string def) => !Enabled ? 1 : (Rich.Contains(def) && !Opening.Contains(def) ? RichLand : 1) * (1 + Helpers.Where(h => h.DefId == def)
+    public double HelperBonus(string def) => !Enabled ? 1 : Makes(def) * LawYield(def) * (Rich.Contains(def) && !Opening.Contains(def) ? RichLand : 1) * (1 + Helpers.Where(h => h.DefId == def)
         .Sum(h => h.Good == "tools" ? h.Gain * CareOf($"{def}:tools") - WornTools * (1 - CareOf($"{def}:tools")) : h.Gain * CareOf($"{def}:{h.Good}")));
 
     // The workshop buys its helpers with its material; the market settles both.
     public void PostHelpers(SimState s, Building b, double scale)
     {
         if (!Enabled || scale <= 0) return;
+        PostWay(s, b, scale);
         foreach (var h in Helpers)
         {
             if (h.DefId != b.DefId || s.Policies.BannedGoods.Contains(h.Good)) continue;
@@ -167,7 +168,7 @@ public sealed partial class CityWorks
 
     // Kinds of trade the city has taken up since the opening, ordered ones included.
     public IEnumerable<string> Trades(SimState s) => s.Buildings.Select(b => b.DefId).Where(d => Plans.ContainsKey(d) && !Opening.Contains(d)).Distinct();
-    public int TradeRoom(SimState s) => TradesAtStart + s.Population / PeoplePerTrade + NameSteps.Count(n => s.Reputation >= n);
+    public int TradeRoom(SimState s) => TradesAtStart + s.Population / PeoplePerTrade + NameSteps.Count(n => s.Reputation >= n) + LawRoom;
     public bool NewTrade(SimState s, string def) => !Opening.Contains(def) && s.Buildings.All(b => b.DefId != def);
     // Trades beyond the room, after people or a good name were lost, spread the same hands and buyers thinner.
     public double Crowding(SimState s) => !Enabled ? 1 : 1 - Math.Min(.3, .05 * Math.Max(0, Trades(s).Count() - TradeRoom(s)));
@@ -198,15 +199,15 @@ public sealed partial class CityWorks
     {
         var fed = s.Population == 0 ? 1 : s.Pops.Sum(p => p.BasicFulfillment * p.Size) / s.Population;
         if (s.Week == Began) fed = 1;
-        return Math.Clamp((s.Reputation - 15) / 40, .2, 1) * Math.Clamp(fed / .55, .3, 1);
+        return Math.Clamp((s.Reputation - 15) / 40, .2, 1) * Math.Clamp(fed / .55, .3, 1) * (1 - .5 * Unrest(s));
     }
 
-    private static Dictionary<string, double> Jobs(SimState s) => s.Buildings.Where(b => b.ConstructionWeeks == 0)
-        .SelectMany(b => s.Defs.Buildings[b.DefId].Workforce.Select(w => (w.Key, Count: (double)w.Value * b.Level)))
+    private Dictionary<string, double> Jobs(SimState s) => s.Buildings.Where(b => b.ConstructionWeeks == 0)
+        .SelectMany(b => s.Defs.Buildings[b.DefId].Workforce.Select(w => (w.Key, Count: w.Value * b.Level * HandsOf(b.DefId))))
         .GroupBy(x => x.Key).ToDictionary(g => g.Key, g => g.Sum(x => x.Count));
 
     // Share of the jobs in the city that have somebody to do them.
-    public static double Hands(SimState s)
+    public double Hands(SimState s)
     {
         var jobs = Jobs(s);
         var total = jobs.Values.Sum();
@@ -227,9 +228,21 @@ public sealed partial class CityWorks
         home.Size += people;
     }
 
-    // Empty jobs draw families week by week, as fast as the city's name and food allow.
+    // Empty jobs draw families week by week, as fast as the city's name and food allow. Day
+    // labourers who are already here without work are taken on first, a few of them each week.
+    public const double HireShare = .04;
     private void DrawHands(SimState s)
     {
+        foreach (var idle in s.Pops.Where(p => p.Profession == "irgat" && p.Size > 0).ToArray())
+            foreach (var (job, need) in Jobs(s).Where(j => j.Key != "esnaf_ustasi").OrderByDescending(j => j.Value).ThenBy(j => j.Key, StringComparer.Ordinal))
+            {
+                var gap = need - s.Pops.Where(p => p.Profession == job).Sum(p => (double)p.Workers);
+                var hired = (int)Math.Min(Math.Min(idle.Size, Math.Ceiling(idle.Size * HireShare)), Math.Floor(gap / SettlerWorkerRatio));
+                if (hired <= 0) continue;
+                idle.Size -= hired;
+                Settle(s, job, hired);
+                break;
+            }
         var room = s.Population * ArrivalShare * Welcome(s);
         foreach (var (job, need) in Jobs(s).OrderByDescending(j => j.Value).ThenBy(j => j.Key, StringComparer.Ordinal))
         {
@@ -284,7 +297,7 @@ public sealed partial class CityWorks
         var d = s.Defs.Buildings[def];
         var method = s.Defs.Methods[d.ProductionMethods[0]];
         var made = method.Outputs.Sum(o => o.Value * s.Multiplier($"production:{o.Key}") * market[o.Key].Price * (market[o.Key].Buy < 1 && !Exported(s, o.Key) ? 0 : 1));
-        return (made * HelperBonus(def) - method.Inputs.Sum(i => i.Value * market[i.Key].Price)) * Plans[def].Levels;
+        return (made * HelperBonus(def) - method.Inputs.Sum(i => i.Value * market[i.Key].Price) * Takes(def)) * Plans[def].Levels;
     }
 
     private static bool Exported(SimState s, string good) => s.Routes.Any(r => r.ExportGoods.Contains(good) && Trade.TradeSystem.IsOpen(s, r));
