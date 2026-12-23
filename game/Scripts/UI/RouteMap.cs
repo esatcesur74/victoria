@@ -98,8 +98,8 @@ public partial class RouteMap : Control
         Vector2 On(Vector2 p) => (p - from) * zoom;
 
         DrawTextureRectRegion(Ui.Tex("Maps/world.jpg"), new Rect2(Vector2.Zero, Size), new Rect2(from * Sheet, wide * Sheet), new Color(.86f, .8f, .72f));
-        for (var i = 0; i < 26; i++) DrawRect(new Rect2(i, i, Size.X - i * 2, Size.Y - i * 2), new Color("120b07", .3f * (1 - i / 26f)), false, 1);
-        DrawRect(new Rect2(.5f, .5f, Size.X - 1, Size.Y - 1), new Color("a8833f"), false, 1);
+        for (var i = 0; i < 26; i++) DrawRect(new Rect2(i, i, Size.X - i * 2, Size.Y - i * 2), new Color("120b07", .3f * (1 - i / 26f)), false, Ui.Hair);
+        DrawRect(new Rect2(.5f, .5f, Size.X - 1, Size.Y - 1), new Color("a8833f"), false, Ui.Hair);
 
         var line = road.Select(On).ToArray();
         if (Town)

@@ -372,14 +372,14 @@ public partial class WorldAtlas : Control
             DrawCircle(pin, city ? 6 : 4, Ink);
             DrawCircle(pin, city ? 4 : 2, color);
             DrawRect(box, p == selected ? new Color("782d26") : new Color(Ink, .9f));
-            DrawRect(box, new Color(Gold, .7f), false, 1);
+            DrawRect(box, new Color(Gold, .7f), false, UI.Ui.Hair);
             Text(p.Name, box.Position + new Vector2(11, 20), city ? 16 : 14, p == selected ? Paper : color);
         }
         DrawRect(new Rect2(0, 0, Size.X, 62), new Color(Ink, .89f));
         DrawRect(new Rect2(0, Size.Y - 62, Size.X, 62), new Color(Ink, .78f));
         Text($"{(zoom > 22 ? selected.Name : "DÜNYA")}    ◆    {State.Year}", new(25, 39), 20, Gold);
         Text("Tekerlek ile yaklaş    ◆    Sürükleyerek kaydır    ◆    Çift tıkla odaklan", new(360, 38), 16, Paper);
-        DrawRect(Back, Gold, false, 1);
+        DrawRect(Back, Gold, false, UI.Ui.Hair);
         Text("İzmir’e dön    [M]", Back.Position + new Vector2(24, 26), 16, Gold);
         string info = selected == Places[0] ? $"Nüfus  {State.Population:N0}     Hazine  {State.Treasury:N0} akçe" :
             State.Cities.TryGetValue(selected.Id, out var c) ? $"Nüfus  {c.Residents:N0}     Hazine  {c.Treasury:N0} akçe" :

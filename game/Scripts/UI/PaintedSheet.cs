@@ -208,8 +208,8 @@ public abstract partial class PaintedSheet : Control
         var at = (mouse + new Vector2(22, 18)).Clamp(new(10, 74), new Vector2(Size.X - 70, 836) - size);
         g.DrawRect(new Rect2(at + new Vector2(3, 4), size), new Color(0, 0, 0, .35f));
         g.DrawRect(new Rect2(at, size), new Color("17120e", .95f));
-        g.DrawRect(new Rect2(at, size), Ui.Gold.A(.6f), false, 1);
-        g.DrawRect(new Rect2(at + new Vector2(4, 4), size - new Vector2(8, 8)), Ui.Gold.A(.18f), false, 1);
+        g.DrawRect(new Rect2(at, size), Ui.Gold.A(.6f), false, Ui.Hair);
+        g.DrawRect(new Rect2(at + new Vector2(4, 4), size - new Vector2(8, 8)), Ui.Gold.A(.18f), false, Ui.Hair);
         return at;
     }
 
@@ -222,7 +222,7 @@ public abstract partial class PaintedSheet : Control
         var box = new Rect2(at + new Vector2(-16 - Width(name), 7), new(Width(name), 21));
         g.DrawRect(box.Grow(1), new Color("120a05", .7f));
         g.DrawRect(box, new Color("6b1d20"));
-        g.DrawRect(box, Ui.Gold, false, 1);
+        g.DrawRect(box, Ui.Gold, false, Ui.Hair);
         g.DrawString(Ui.Font("AB"), box.Position + new Vector2(0, 15.5f), name, HorizontalAlignment.Center, box.Size.X, 14, new Color("f9ebc9"));
     }
 

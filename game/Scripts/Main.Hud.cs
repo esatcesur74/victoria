@@ -266,8 +266,8 @@ public partial class Main
             Paint = o =>
             {
                 var index = Array.IndexOf(values, speed);
-                if (!state.Paused && index >= 0) o.DrawLine(new(1439 + index * 26, 42.5f), new(1455 + index * 26, 42.5f), Ui.Gold, 1);
-                o.DrawLine(new(1528.5f, 18), new(1528.5f, 50), Ui.RuleColor.A(.5f), 1);
+                if (!state.Paused && index >= 0) o.DrawLine(new(1439 + index * 26, 42.5f), new(1455 + index * 26, 42.5f), Ui.Gold, Ui.Hair);
+                o.DrawLine(new(1528.5f, 18), new(1528.5f, 50), Ui.RuleColor.A(.5f), Ui.Hair);
             }
         }).FullRect();
         var gears = right.Add(new TextureButton { TextureNormal = Ui.Tex("Icons/gears.png"), IgnoreTextureSize = true,
@@ -316,7 +316,7 @@ public partial class Main
         if (governor.Age > 0) UI.Governor.Age = governor.Age;
         var card = new Control { CustomMinimumSize = new(0, 132), MouseFilter = MouseFilterEnum.Ignore };
         card.Add(UI.People.Bust(UI.CharacterScreen.Worn(), 116, 62, 290)).At(4, 4, 116, 116);
-        card.Add(new Ornament { Paint = o => { o.DrawRect(new(3, 3, 118, 118), Ui.Gold.A(.8f), false, 1.5f); o.DrawRect(new(0, 0, 124, 124), Ui.Gold.A(.25f), false, 1); } }).At(0, 0, 124, 124);
+        card.Add(new Ornament { Paint = o => { o.DrawRect(new(3, 3, 118, 118), Ui.Gold.A(.8f), false, 1.5f); o.DrawRect(new(0, 0, 124, 124), Ui.Gold.A(.25f), false, Ui.Hair); } }).At(0, 0, 124, 124);
         card.Add(Ui.Text(Titled(governor.Name == "" ? UI.Governor.Name : governor.Name), "AB", 24, Ui.GoldLight)).At(140, 6, 260, 33);
         card.Add(Ui.Text(governor.Background == "" ? $"Aged {UI.Governor.Age}" : $"{Lexicon.GovernorName(governor.Background)}, aged {UI.Governor.Age}", "AI", 15, Ui.Dim, .85f)).At(140, 40, 260, 20);
         card.Add(Ui.Text(string.Join(" · ", governor.Picks.Concat(governor.Gained).Take(3).Select(Lexicon.GovernorName)), "AB", 16, Ui.Cream)).At(140, 68, 260, 22);
@@ -413,9 +413,9 @@ public partial class Main
         const float wide = 176, head = 30, step = 21;
         var box = new Rect2(0, 0, wide, head + (layerWords.Length > 0 ? layerWords.Length * step + 8 : 0));
         o.DrawRect(box, new Color("1a120ceb"));
-        o.DrawRect(box, new Color(Ui.Gold, .45f), false, 1);
+        o.DrawRect(box, new Color(Ui.Gold, .45f), false, Ui.Hair);
         o.DrawString(Ui.Font("AB"), new(14, 21), layerTitle, HorizontalAlignment.Left, wide - 28, 17, Ui.Cream);
-        if (layerWords.Length > 0) o.DrawLine(new(14, head), new(wide - 14, head), new Color(Ui.Gold, .35f), 1);
+        if (layerWords.Length > 0) o.DrawLine(new(14, head), new(wide - 14, head), new Color(Ui.Gold, .35f), Ui.Hair);
         for (var i = 0; i < layerWords.Length; i++)
         {
             var y = head + 14 + i * step;

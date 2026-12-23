@@ -39,7 +39,7 @@ public partial class AbroadScreen
                 y += 17;
             }
             var sum = weights.Sum(w => w.Points);
-            card.Add(new Ornament { Paint = o => o.DrawLine(new(0, 0), new(204, 0), Ui.RuleColor.A(.6f), 1) }).At(14, y + 2, 204, 2);
+            card.Add(new Ornament { Paint = o => o.DrawLine(new(0, 0), new(204, 0), Ui.RuleColor.A(.6f), Ui.Hair) }).At(14, y + 2, 204, 2);
             card.Add(Ui.Text(sum >= 0 ? "They would sign" : "They would refuse", "AB", 15, sum >= 0 ? Leaf : Rose)).At(14, y + 5, 150, 20);
             card.Add(Ui.Text(Signed(sum), "FS", 14, sum >= 0 ? Leaf : Rose, 1, HorizontalAlignment.Right)).At(180, y + 6, 38, 18);
             // The plain envoy when that is enough, the chest of coins when it could tip the scale.

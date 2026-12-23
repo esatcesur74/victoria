@@ -115,9 +115,9 @@ public partial class CharacterScreen : Control
                 o.DrawDiamondRule(new(800, 84), 138, 7, .7f, 12);
                 o.DrawDiamondRule(new(250, 172), 68, 7, .7f, 12);
                 o.DrawDiamondRule(new(1350, 172), 68, 7, .7f, 12);
-                o.DrawLine(new(80, 242.5f), new(420, 242.5f), Ui.RuleColor.A(.5f), 1);
-                o.DrawLine(new(1180, 504.5f), new(1520, 504.5f), Ui.RuleColor.A(.4f), 1);
-                o.DrawLine(new(1440, 934.5f), new(1540, 934.5f), Ui.Gold, 1);
+                o.DrawLine(new(80, 242.5f), new(420, 242.5f), Ui.RuleColor.A(.5f), Ui.Hair);
+                o.DrawLine(new(1180, 504.5f), new(1520, 504.5f), Ui.RuleColor.A(.4f), Ui.Hair);
+                o.DrawLine(new(1440, 934.5f), new(1540, 934.5f), Ui.Gold, Ui.Hair);
             }
         }).FullRect();
         desk.Add(new Ornament
@@ -367,7 +367,7 @@ public partial class CharacterScreen : Control
             var row = dynamic.Add(new GlowRow()).At(60, y - 5, 380, 34);
             var name = dynamic.Add(Ui.Text(label, "AR", 18, Ui.Dim, .9f)).At(80, y, 130, 24);
             row.HoverChanged = lit => Ui.Style(name, lit ? "AB" : "AR", 18, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .9f);
-            if (i < Identity.Length - 1) dynamic.Add(Ui.Fill(Ui.RuleColor.A(.15f))).At(80, y + 28, 340, 1);
+            if (i < Identity.Length - 1) dynamic.Add(Ui.Fill(Ui.RuleColor.A(.15f))).At(80, y + 28, 340, Ui.Thin);
             dynamic.Add(Ui.Text(Shown(key, values), "FR", 14, Ui.Cream, 1, HorizontalAlignment.Center)).At(226, y + 1, 188, 17);
             var left = dynamic.Add(new TextItem { Text = "‹", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(202, y - 4, 22, 30);
             var right = dynamic.Add(new TextItem { Text = "›", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(412, y - 4, 22, 30);
@@ -387,7 +387,7 @@ public partial class CharacterScreen : Control
                 Redraw();
             };
         }
-        dynamic.Add(Ui.Fill(Ui.RuleColor.A(.3f))).At(80, 430, 340, 1);
+        dynamic.Add(Ui.Fill(Ui.RuleColor.A(.3f))).At(80, 430, 340, Ui.Thin);
         if (tab == 0) FacePage();
         else if (tab == 1) HeadPage();
         else DressPage();
@@ -575,7 +575,7 @@ public partial class WeaveButton : Button
             // The tile holds the metal thread in red and the second colour in green.
             if (Weave != "plain") Motif(box);
         }
-        DrawRect(box, Chosen ? new Color("e9d2a0") : IsHovered() ? Ui.Gold : new Color(0, 0, 0, .5f), false, Chosen ? 2 : 1);
+        DrawRect(box, Chosen ? new Color("e9d2a0") : IsHovered() ? Ui.Gold : new Color(0, 0, 0, .5f), false, Chosen ? 2 : Ui.Hair);
     }
     private void Motif(Rect2 box)
     {

@@ -241,7 +241,7 @@ public partial class AbroadScreen : Control
                     if (part > 38) o.DrawString(Ui.Font("FS"), new(x + 5, 12), q.Name, HorizontalAlignment.Left, part - 8, 11, q.Own ? new("24180d") : new("f6ead0"));
                     x += part;
                 }
-                o.DrawRect(new Rect2(0, 0, w, h), Ui.RuleColor.A(.45f), false, 1);
+                o.DrawRect(new Rect2(0, 0, w, h), Ui.RuleColor.A(.45f), false, Ui.Hair);
             }
         }).At(290, mid - 28, 250, 16);
         var me = queue.First(q => q.Own);
@@ -492,7 +492,7 @@ public partial class StandingBar : Control
         var (a, b) = Plain ? (new Color("5c5146"), new Color("8d7f68")) : Value <= ForeignMarkets.OpenAt ? (new Color("8c322d"), new Color("d0685e")) : Value >= 65 ? (new Color("7f9a64"), new Color("a9c58c")) : (new Color("8c6b3d"), new Color("d8b46a"));
         var end = w * Math.Clamp(Value / 100, 0, 1);
         DrawPolygon([new(0, 0), new(end, 0), new(end, h), new(0, h)], [a, b, b, a]);
-        DrawLine(new(0, .5f), new(end, .5f), new Color(1, 1, 1, .18f), 1);
+        DrawLine(new(0, .5f), new(end, .5f), new Color(1, 1, 1, .18f), Ui.Hair);
         var gate = w * ForeignMarkets.ShutAt / 100;
         DrawLine(new(gate, -2), new(gate, h + 2), new Color("c0564f"), 1.5f);
     }
@@ -526,7 +526,7 @@ public partial class OrderDial : Control
     {
         var step = Size.X / 5;
         var shown = over >= 0 ? over : Value;
-        DrawLine(new(step / 2, 9), new(Size.X - step / 2, 9), Ui.RuleColor.A(.5f), 1);
+        DrawLine(new(step / 2, 9), new(Size.X - step / 2, 9), Ui.RuleColor.A(.5f), Ui.Hair);
         if (Value > 0) DrawLine(new(step / 2, 9), new(step * (Value + .5f), 9), Ui.Gold, 2);
         for (var i = 0; i < 5; i++)
         {

@@ -50,8 +50,8 @@ public partial class GroupRibbon : Control, IPrinted
         }
         var y = Size.Y - 4.5f;
         var peak = Step * (chosen + .5f);
-        DrawPolyline([new(0, y), new(peak - 8, y)], Ui.RuleColor.A(.4f), 1);
-        DrawPolyline([new(peak + 8, y), new(Size.X, y)], Ui.RuleColor.A(.4f), 1);
+        DrawPolyline([new(0, y), new(peak - 8, y)], Ui.RuleColor.A(.4f), Ui.Hair);
+        DrawPolyline([new(peak + 8, y), new(Size.X, y)], Ui.RuleColor.A(.4f), Ui.Hair);
         this.DrawDiamond(new(peak, y), 8, Ui.Gold);
     }
 }
@@ -82,7 +82,7 @@ public partial class AffairHead : GlowRow, IPrinted
         DrawString(heading, new(24, 27), title, HorizontalAlignment.Left, Size.X - right - 40, 19, open || IsHovered() ? Ui.GoldLight : Ui.Cream);
         if (note != "") DrawString(small, new(Size.X - right, 26), note, HorizontalAlignment.Left, -1, 15, urgent ? new("e08a6c") : Ui.Dim.A(.8f));
         if (!open) DrawString(small, new(24, 47), words, HorizontalAlignment.Left, Size.X - 34, 14, Ui.Dim.A(.8f));
-        DrawLine(new(0, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(open ? .4f : .16f), 1);
+        DrawLine(new(0, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(open ? .4f : .16f), Ui.Hair);
     }
 }
 
@@ -124,6 +124,6 @@ public partial class OrderRow : GlowRow, IPrinted
         DrawMultilineString(words, new(Indent, y + 16), label, HorizontalAlignment.Left, Size.X - Indent - (cost > 0 ? cost + 14 : 0), 17, -1, (on ? new("fff3d8") : Ui.Cream).A(alpha));
         if (cost > 0) DrawString(figures, new(Size.X - cost - 2, y + 16), price, HorizontalAlignment.Left, -1, 14, Ui.GoldLight.A(alpha));
         if (reason != "") DrawString(Ui.Font("AI"), new(Indent, y + top + 11), reason, HorizontalAlignment.Left, Size.X - Indent, 13, new Color("d99a7c").A(.85f));
-        DrawLine(new(Indent, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(.12f), 1);
+        DrawLine(new(Indent, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(.12f), Ui.Hair);
     }
 }

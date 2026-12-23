@@ -128,11 +128,19 @@ public static class Ui
         return band;
     }
 
+    private static float scale = 1;
+    /// Stroke of a one-pixel line. In a window smaller than the pages a width of 1 falls between two
+    /// screen pixels and whole edges vanish; a negative width always covers one.
+    public static float Hair => scale < 1 ? -1 : 1;
+    /// The same for a line made of a filled rectangle.
+    public static float Thin => Math.Max(1, 1 / scale);
+
     /// Wide windows are filled to their edges; only one narrower than the pages keeps a margin above and below.
     public static void Widen(Window window)
     {
         var aspect = window.Size.X * H >= window.Size.Y * 1600 ? Window.ContentScaleAspectEnum.KeepHeight : Window.ContentScaleAspectEnum.Keep;
         if (window.ContentScaleAspect != aspect) window.ContentScaleAspect = aspect;
+        scale = Math.Min(window.Size.X / 1600f, window.Size.Y / (float)H);
     }
 
     public static void FullRect(this Control control) => control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
@@ -157,8 +165,8 @@ public static class Ui
     public static void DrawDiamondRule(this CanvasItem item, Vector2 center, float side, float diamond = 8, float alpha = .7f, float gap = 8)
     {
         var y = Mathf.Round(center.Y) + .5f;
-        item.DrawLine(new(center.X - gap - side, y), new(center.X - gap, y), RuleColor.A(alpha), 1);
-        item.DrawLine(new(center.X + gap, y), new(center.X + gap + side, y), RuleColor.A(alpha), 1);
+        item.DrawLine(new(center.X - gap - side, y), new(center.X - gap, y), RuleColor.A(alpha), Hair);
+        item.DrawLine(new(center.X + gap, y), new(center.X + gap + side, y), RuleColor.A(alpha), Hair);
         DrawDiamond(item, center, diamond, Gold);
     }
 

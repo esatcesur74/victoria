@@ -536,9 +536,9 @@ public partial class BuildScreen : Control
         {
             Paint = o =>
             {
-                o.DrawLine(new(18, 68.5f), new(330, 68.5f), Ui.RuleColor.A(.3f), 1);
-                o.DrawLine(new(18, 122.5f), new(330, 122.5f), Ui.RuleColor.A(.3f), 1);
-                o.DrawLine(new(178.5f, 69), new(178.5f, 122), Ui.RuleColor.A(.3f), 1);
+                o.DrawLine(new(18, 68.5f), new(330, 68.5f), Ui.RuleColor.A(.3f), Ui.Hair);
+                o.DrawLine(new(18, 122.5f), new(330, 122.5f), Ui.RuleColor.A(.3f), Ui.Hair);
+                o.DrawLine(new(178.5f, 69), new(178.5f, 122), Ui.RuleColor.A(.3f), Ui.Hair);
             }
         }).FullRect();
         var thin = city && blocker is null && cost > Works.SafeToSpend(State);
@@ -758,8 +758,8 @@ public partial class CardSheet : Control
             foreach (var (a, b) in new[] { (new Vector2(0, 0), new Vector2(w, 0)), (new(w, 0), new(w, h)), (new(w, h), new(0, h)), (new(0, h), new(0, 0)) }) DrawDashedLine(a, b, edge, 1, 4);
             return;
         }
-        DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), edge, false, lit ? 1.6f : 1);
-        DrawLine(new(1, 1.5f), new(w - 1, 1.5f), Ui.GoldLight.A(lit ? .35f : .1f), 1);
+        DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), edge, false, lit ? 1.6f : Ui.Hair);
+        DrawLine(new(1, 1.5f), new(w - 1, 1.5f), Ui.GoldLight.A(lit ? .35f : .1f), Ui.Hair);
     }
 }
 
@@ -777,7 +777,7 @@ public partial class Bar : Control
         var w = Size.X * Math.Clamp(Share, 0, 1);
         if (w <= 0) return;
         DrawPolygon([new(0, 0), new(w, 0), new(w, Size.Y), new(0, Size.Y)], [a, b, b, a]);
-        DrawLine(new(0, .5f), new(w, .5f), new Color(1, 1, 1, .18f), 1);
+        DrawLine(new(0, .5f), new(w, .5f), new Color(1, 1, 1, .18f), Ui.Hair);
         if (Gold) DrawCircle(new(w, Size.Y / 2), Size.Y * .75f, Ui.GoldLight);
     }
 }
@@ -805,11 +805,11 @@ public partial class GoldButton : Button
         {
             var (top, foot) = (new Color("e6c680"), new Color("ac8640"));
             DrawPolygon([new(0, 0), new(w, 0), new(w, h), new(0, h)], [top, top, foot, foot]);
-            DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), new("f0d79c"), false, 1);
+            DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), new("f0d79c"), false, Ui.Hair);
             return;
         }
         DrawPolygon([new(0, 0), new(w, 0), new(w, h), new(0, h)], [Ui.Gold.A(Disabled ? .02f : .12f), Ui.Gold.A(Disabled ? .02f : .12f), Ui.Gold.A(.02f), Ui.Gold.A(.02f)]);
-        DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), Disabled ? Ui.RuleColor.A(.2f) : new Color("c09a55"), false, 1);
+        DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), Disabled ? Ui.RuleColor.A(.2f) : new Color("c09a55"), false, Ui.Hair);
     }
 }
 
@@ -835,7 +835,7 @@ public partial class WorkTile : Button
         var lit = Chosen || IsHovered();
         var (top, foot) = (new Color(lit ? "4a3521" : "2a1f17", .95f), new Color(lit ? "2a1d13" : "1a130f", .95f));
         DrawPolygon([new(0, 0), new(w, 0), new(w, h), new(0, h)], [top, top, foot, foot]);
-        DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), Chosen ? Ui.Gold : Ui.RuleColor.A(lit ? .7f : .3f), false, 1);
+        DrawRect(new Rect2(.5f, .5f, w - 1, h - 1), Chosen ? Ui.Gold : Ui.RuleColor.A(lit ? .7f : .3f), false, Ui.Hair);
         if (Share >= 0) { DrawRect(new Rect2(1, h - 4, w - 2, 3), new Color(0, 0, 0, .4f)); DrawRect(new Rect2(1, h - 4, (w - 2) * Share, 3), Ui.Gold); }
         if (Wanted) { DrawCircle(new(w - 13, 14), 6, new Color("c0564f", .25f)); DrawCircle(new(w - 13, 14), 3.4f, new("d0685e")); }
     }

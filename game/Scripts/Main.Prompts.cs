@@ -93,7 +93,7 @@ public partial class Main
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         var tall = text.Length switch { < 80 => 30, < 170 => 54, < 260 => 78, _ => 102 };
         card.Add(body.At(56, 126, 608, tall));
-        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 138 + tall, 640, 1);
+        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 138 + tall, 640, Ui.Thin);
 
         var y = 150f + tall;
         // What each answer would do to the estates, worked out in a copy of the game.

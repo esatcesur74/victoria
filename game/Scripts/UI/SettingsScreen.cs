@@ -127,7 +127,7 @@ public partial class SettingsScreen : Control
             Paint = o =>
             {
                 o.DrawDiamondRule(new(230, 138), 96, 8, .7f, 10);
-                o.DrawLine(new(150, 300.5f), new(300, 300.5f), Ui.RuleColor.A(.5f), 1);
+                o.DrawLine(new(150, 300.5f), new(300, 300.5f), Ui.RuleColor.A(.5f), Ui.Hair);
             }
         }).At(0, 0, 520, 960);
         for (var i = 0; i < Preferences.Categories.Length; i++)
@@ -153,7 +153,7 @@ public partial class SettingsScreen : Control
             Paint = o =>
             {
                 o.DrawDiamondRule(new(1040, 184), 166, 8, .7f, 10);
-                o.DrawLine(new(630, 722.5f), new(1450, 722.5f), Ui.RuleColor.A(.4f), 1);
+                o.DrawLine(new(630, 722.5f), new(1450, 722.5f), Ui.RuleColor.A(.4f), Ui.Hair);
             }
         }).At(0, 0, 1600, 960);
         rows = page.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 1600, 960);
@@ -170,7 +170,7 @@ public partial class SettingsScreen : Control
         var apply = page.Add(new TextItem { Text = "Apply", NormalFont = "AB", SelectedFont = "AB", NormalSize = 22, SelectedSize = 22,
             NormalColor = Ui.Cream, SelectedColor = new("fff3d8"), NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(1360, 750, 90, 30);
         apply.Pressed += () => { Preferences.Save(); Preferences.Apply(GetWindow()); };
-        page.Add(new Ornament { Paint = o => o.DrawLine(new(1396, 780.5f), new(1450, 780.5f), Ui.Gold, 1) }).At(0, 0, 1600, 960);
+        page.Add(new Ornament { Paint = o => o.DrawLine(new(1396, 780.5f), new(1450, 780.5f), Ui.Gold, Ui.Hair) }).At(0, 0, 1600, 960);
         Show(category);
     }
 
@@ -212,7 +212,7 @@ public partial class SettingsScreen : Control
             Ui.Style(label, lit ? "AB" : "AR", 20, lit ? Ui.Cream : Ui.Dim, lit ? 1 : .9f);
             if (lit) Describe(option);
         };
-        if (divider) rows.Add(new Ornament { Paint = o => o.DrawLine(new(0, .5f), new(820, .5f), Ui.RuleColor.A(.15f), 1) }).At(630, top + 56, 820, 2);
+        if (divider) rows.Add(new Ornament { Paint = o => o.DrawLine(new(0, .5f), new(820, .5f), Ui.RuleColor.A(.15f), Ui.Hair) }).At(630, top + 56, 820, 2);
         var value = Preferences.Get(option.Key);
         switch (option.Kind)
         {

@@ -62,7 +62,7 @@ public partial class Main
         var body = Ui.Text(text, "AR", 16, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart; // before it joins the card, or a long line keeps its full width
         card.Add(body.At(272, 376 - shift, 524, 69));
-        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 452 - shift, 760, 1);
+        card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 452 - shift, 760, Ui.Thin);
 
         for (var i = 0; i < e.Options.Count; i++)
         {
@@ -108,7 +108,7 @@ public partial class Main
             Paint = o =>
             {
                 o.DrawPolygon([new(0, 0), new(240, 0), new(240, 38), new(0, 38)], [new("8c262b"), new("8c262b"), new("61171c"), new("61171c")]);
-                o.DrawRect(new Rect2(.5f, .5f, 239, 37), Ui.Gold.A(.7f), false, 1);
+                o.DrawRect(new Rect2(.5f, .5f, 239, 37), Ui.Gold.A(.7f), false, Ui.Hair);
             }
         }).At(300, -18, 240, 38);
         ribbon.Add(Ui.Text("Paused", "AB", 19, new("f6e6c4"), 1, HorizontalAlignment.Center)).At(0, 6, 240, 26);

@@ -244,7 +244,7 @@ public partial class CouncilScreen : Control
         var moved = State.Estates.Keys.Select(e => new Reaction(e, Works.Stance(e, l))).Where(r => r.Points != 0).OrderByDescending(r => r.Points).ToArray();
         if (moved.Length > 0) card.Add(EchoChips.Of(State, moved, 34)).At(24, 124, 560, 40);
         var x = 640f;
-        card.Add(new Ornament { Paint = o => o.DrawLine(new(x - 24, 22), new(x - 24, 214), Ui.RuleColor.A(.3f), 1) }).FullRect();
+        card.Add(new Ornament { Paint = o => o.DrawLine(new(x - 24, 22), new(x - 24, 214), Ui.RuleColor.A(.3f), Ui.Hair) }).FullRect();
         var now = Works.Current(l.Topic) == l;
         var motion = Works.Debate is { } d && d.Law == l.Id ? d : null;
         var pace = Works.Pace(State, l);
@@ -344,7 +344,7 @@ public partial class CouncilScreen : Control
         if (s.Needs.Length > 0) card.Add(Ui.Text("After: " + string.Join(", ", s.Needs.Select(n => CityWorks.StudyOf(n).Title)), "FR", 13, s.Needs.All(Works.Known.Contains) ? Leaf : Rose)).At(22, 154, 440, 18);
         card.Add(EchoChips.Of(State, Echo.Says(State, new("study", s.Id)), 22)).At(22, 172, 300, 24);
 
-        card.Add(new Ornament { Paint = o => o.DrawLine(new(468, 20), new(468, 180), Ui.RuleColor.A(.3f), 1) }).FullRect();
+        card.Add(new Ornament { Paint = o => o.DrawLine(new(468, 20), new(468, 180), Ui.RuleColor.A(.3f), Ui.Hair) }).FullRect();
         if (known) { card.Add(Ui.Text("The city knows this", "AB", 19, Leaf)).At(486, 20, 200, 28); return; }
         var why = Works.StudyBlocker(State, s.Id);
         var weeks = (int)Math.Ceiling((Works.StudyCost(State, s) - Works.Learned.GetValueOrDefault(s.Id)) / Works.Thought(State));

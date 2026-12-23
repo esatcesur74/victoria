@@ -24,7 +24,7 @@ public partial class CouncilScreen
             main.Add(Ui.Text(q.Text, "AI", 14, Ui.Dim)).At(x, 25, 350, 20);
             var pair = CityWorks.GreatWorks.Where(w => w.Question == q.Id).ToArray();
             for (var n = 0; n < pair.Length; n++) GreatTile(pair[n], new(x, 52 + n * 128, 348, 112), pair[1 - n]);
-            main.Add(new Ornament { Paint = o => { o.DrawLine(new(20, 8), new(150, 8), Ui.RuleColor.A(.3f), 1); o.DrawLine(new(198, 8), new(328, 8), Ui.RuleColor.A(.3f), 1); } }).At(x, 164, 348, 16);
+            main.Add(new Ornament { Paint = o => { o.DrawLine(new(20, 8), new(150, 8), Ui.RuleColor.A(.3f), Ui.Hair); o.DrawLine(new(198, 8), new(328, 8), Ui.RuleColor.A(.3f), Ui.Hair); } }).At(x, 164, 348, 16);
             main.Add(Ui.Text("or", "AI", 15, Ui.Gold, 1, HorizontalAlignment.Center)).At(x + 150, 161, 48, 20);
         }
         FillGreatCard(CityWorks.GreatOf(great));
@@ -60,7 +60,7 @@ public partial class CouncilScreen
         var likes = w.Likes.Select(l => new Reaction(Works.Local(l.Estate), l.Points)).Where(r => State.Estates.ContainsKey(r.Estate));
         card.Add(EchoChips.Of(State, likes, 26)).At(24, 168, 430, 30);
         FillGreatBill(card, w, site);
-        card.Add(new Ornament { Paint = o => o.DrawLine(new(488, 20), new(488, 302), Ui.RuleColor.A(.3f), 1) }).FullRect();
+        card.Add(new Ornament { Paint = o => o.DrawLine(new(488, 20), new(488, 302), Ui.RuleColor.A(.3f), Ui.Hair) }).FullRect();
 
         if (site is { DoneWeek: > 0 })
         {
@@ -134,7 +134,7 @@ public partial class CouncilScreen
             var y = 78f + i * 78;
             var why = Works.GreatBlocker(State, w.Id, b.Id);
             var from = CityWorks.MastersAbroad(State);
-            if (i > 0) card.Add(new Ornament { Paint = o => o.DrawLine(new(0, 0), new(540, 0), Ui.RuleColor.A(.2f), 1) }).At(512, y - 5, 540, 2);
+            if (i > 0) card.Add(new Ornament { Paint = o => o.DrawLine(new(0, 0), new(540, 0), Ui.RuleColor.A(.2f), Ui.Hair) }).At(512, y - 5, 540, 2);
             card.Add(Ui.Text(b.Id == "foreign" && from != "" ? $"Masters from {ForeignMarkets.Get(from).Name}" : b.Title, "AB", 17, Ui.Cream, why is null ? 1 : .6f)).At(512, y, 330, 24);
             card.Add(Ui.Text(b.Text, "FR", 13, Ui.Dim)).At(512, y + 23, 350, 18);
             card.Add(EchoChips.Of(State, Echo.Says(State, new("great", w.Id, Choice: $"begin:{b.Id}")), 22)).At(512, y + 43, 330, 24);

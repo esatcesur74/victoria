@@ -158,7 +158,7 @@ public partial class FamilyScreen : Control
                     o.DrawRect(new Rect2(x, 2, w, 11), colour);
                     x += w;
                 }
-                o.DrawRect(new Rect2(.5f, 1.5f, o.Size.X - 1, 12), Ui.Gold.A(.35f), false, 1);
+                o.DrawRect(new Rect2(.5f, 1.5f, o.Size.X - 1, 12), Ui.Gold.A(.35f), false, Ui.Hair);
             }
         });
         var legend = household.Add(new HFlowContainer());

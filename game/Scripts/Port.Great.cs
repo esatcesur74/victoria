@@ -23,7 +23,7 @@ internal sealed partial class Port
         switch(site)
         {
             case CitySite.Venice:
-                craft=(new(40.6f,19.6f),-.16f);name=(new(-31.5f,17.8f),.04f);gate=(new(-53,14),-.5f);water=(new(48,-33),PI+.3f);mole=(new(45.2f,1),PI/2);break;
+                craft=(new(40.6f,19.6f),-.16f);name=(new(-31.5f,17.8f),.04f);gate=(new(-53,14),-.5f);water=(new(50.6f,-33.8f),PI+.3f);mole=(new(45.2f,1),PI/2);break;
             case CitySite.Amsterdam:
                 craft=(new(47,6),-.28f);name=(new(-48,-4.5f),-.28f);gate=(new(-42,-14),1.05f);water=(new(20,-33),-.28f);mole=(new(-33,12.6f),-.10f);break;
             case CitySite.Isfahan:

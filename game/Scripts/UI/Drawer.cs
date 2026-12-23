@@ -117,7 +117,7 @@ public partial class Heading : Control, IPrinted
         if (start > Size.X - 30) return;
         var middle = Mathf.Round(y - size * .28f) + .5f;
         if (major) this.DrawDiamond(new(start + 3, middle), 7, Ui.Gold);
-        DrawPolyline([new(start + (major ? 12 : 0), middle), new(Size.X, middle)], Ui.RuleColor.A(major ? .55f : .28f), 1);
+        DrawPolyline([new(start + (major ? 12 : 0), middle), new(Size.X, middle)], Ui.RuleColor.A(major ? .55f : .28f), Ui.Hair);
     }
 }
 
@@ -236,7 +236,7 @@ public partial class GoodRow : GlowRow
         DrawRect(lean < 0 ? new(middle + half * lean, 12, -half * lean, 5) : new(middle, 12, half * lean, 5), lean < 0 ? Ui.Red : Ui.Green);
         DrawRect(new(middle, 9, 1, 11), Ui.GoldLight);
         DrawString(Ui.Font("FR"), new(middle - half, 31), $"{supply:N0} / {demand:N0}", HorizontalAlignment.Center, half * 2, 11, Ui.Dim.A(.8f));
-        DrawLine(new(0, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(.14f), 1);
+        DrawLine(new(0, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(.14f), Ui.Hair);
     }
 }
 
@@ -261,7 +261,7 @@ public partial class EstateRow : Control
                 o.DrawString(Ui.Font("AB"), new(88, 24), name, HorizontalAlignment.Left, -1, 19, Ui.Cream);
                 Bar(44, "Satisfaction", $"{satisfaction:0}", (float)satisfaction / 100, tone);
                 Bar(64, "Power", $"{power:N0}", (float)(power / Math.Max(1, strongest)), Ui.Gold);
-                o.DrawLine(new(88, 82.5f), new(Size.X, 82.5f), Ui.RuleColor.A(.18f), 1);
+                o.DrawLine(new(88, 82.5f), new(Size.X, 82.5f), Ui.RuleColor.A(.18f), Ui.Hair);
                 void Bar(float y, string title, string value, float share, Color color)
                 {
                     o.DrawString(words, new(88, y + 4), title, HorizontalAlignment.Left, -1, 14, Ui.Dim.A(.85f));
@@ -300,6 +300,6 @@ public partial class RouteRow : Control, IPrinted
         DrawRect(new(Size.X - bar, 34, bar, 4), Ui.Track.A(.7f));
         var share = (float)(volume / Math.Max(.01, busiest));
         DrawRect(new(Size.X - bar * share, 34, bar * share, 4), Ui.Gold);
-        DrawLine(new(0, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(.16f), 1);
+        DrawLine(new(0, Size.Y - .5f), new(Size.X, Size.Y - .5f), Ui.RuleColor.A(.16f), Ui.Hair);
     }
 }
