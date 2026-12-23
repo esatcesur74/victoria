@@ -128,7 +128,7 @@ public sealed class EventChains
             return "Bekleyen karar yok.";
         var stage = Find(s.CityId, chainId).Stages.First(x => x.Id == state.Stage);
         if (stage.Options.FirstOrDefault(o => o.Id == choice) is not { } o) return "Geçersiz seçim.";
-        return Cost(stage.Id, choice) + o.Cost > s.Treasury ? "Hazine yetersiz." : null;
+        return Price(s, stage.Id, o) > s.Treasury ? "Hazine yetersiz." : null;
     }
 
     public void Answer(SimState s, string chainId, string choice)
@@ -138,6 +138,11 @@ public sealed class EventChains
         var state = Chains[chainId];
         Apply(s, chain, state, chain.Stages.First(x => x.Id == state.Stage), choice);
     }
+
+    // The amounts were set for a purse of a few thousand. The construction game takes in a hundred thousand a year,
+    // so there an affair of state costs as much as a building.
+    public const int WorksScale = 10;
+    public static long Price(SimState s, string stage, Option option) => (Cost(stage, option.Id) + option.Cost) * (s.Works.Enabled ? WorksScale : 1);
 
     private static long Cost(string stage, string choice) => (stage, choice) switch
     {
@@ -161,7 +166,7 @@ public sealed class EventChains
         state.Choices[stage.Id] = choice;
         state.Deadline = 0;
         var picked = stage.Options.First(o => o.Id == choice);
-        s.Treasury -= Cost(stage.Id, choice) + picked.Cost;
+        s.Treasury -= Price(s, stage.Id, picked);
         if (chain.Results != null)
             Effect(s, $"chain_{chain.Id}_{stage.Id}", picked.Reputation, picked.Moods, picked.Route, picked.Influence);
         else switch (stage.Id, choice)

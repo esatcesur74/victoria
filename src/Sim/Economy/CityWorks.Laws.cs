@@ -55,7 +55,7 @@ public sealed partial class CityWorks
         new("wages", "Wages", "coin",
         [
             new("custom", "wages", "Wages by custom", "Masters and men settle it between themselves.", []),
-            new("floor", "wages", "A lowest wage", "Nobody works for less than 24 akçe a week. Households live better, weak workshops earn less.", [("koyluler", 4), ("loncalar", -2), ("tuccarlar", -4)]),
+            new("floor", "wages", "A lowest wage", "Nobody works for less than 24 akçe a week. Households live better, weak workshops earn less, and bread may cost 12% more where its price is fixed.", [("koyluler", 4), ("loncalar", -2), ("tuccarlar", -4)]),
             new("cap", "wages", "A highest wage", "Nobody may ask for more than 20 akçe a week. Workshops earn more, households live worse.", [("tuccarlar", 5), ("loncalar", 2), ("koyluler", -4)]),
         ]),
         new("relief", "The poor", "bread",

@@ -6,7 +6,11 @@ namespace Sim.Economy;
 // What differs from city to city in the construction game: who plays which part, what the
 // people and places are called.
 // The rules, prices and pace are the same everywhere. All numbers are game-balance assumptions.
-public sealed record CityStyle(Dictionary<string, string> Parts, (string From, string To)[] Words, string NoSea = "", string[]? Lacks = null, string[]? Rich = null);
+public sealed record CityStyle(Dictionary<string, string> Parts, (string From, string To)[] Words, string NoSea = "", string[]? Lacks = null, string[]? Rich = null,
+    // The capital takes grain from here every year. The other cities are called on for money instead.
+    bool Quota = false,
+    // How much more than the others: Egypt sent the sultan a caravan of gold every year.
+    double Call = 1);
 
 public sealed partial class CityWorks
 {
@@ -15,7 +19,17 @@ public sealed partial class CityWorks
 
     public static readonly Dictionary<string, CityStyle> Styles = new()
     {
-        ["izmir_1600"] = new(Own.ToDictionary(e => e), [], Lacks: ["hemp_farm"], Rich: ["fig_orchard", "vineyard", "olive_grove_press"]),
+        ["izmir_1600"] = new(Own.ToDictionary(e => e), [], Lacks: ["hemp_farm"], Rich: ["fig_orchard", "vineyard", "olive_grove_press"], Quota: true),
+        // A town of silk and hot springs under a wooded mountain, half a day from its landing place at Mudanya.
+        ["bursa_1600"] = new(Own.ToDictionary(e => e),
+            [("Boats from", "Caravans from"), ("on your quay", "in your market"), ("on the quay", "in the market"), ("Farmers and fishermen", "Farmers and gardeners"), ("the Aegean", "Anatolia"), ("privileged fleet", "privileged company"),
+                ("The first harbour of the Aegean", "The first bazaar of Anatolia"), ("Ships go", "Caravans go"), ("A harbour for", "A bazaar for"), ("Captains quarrel over berths", "Caravans quarrel over rooms"), ("harbour", "bazaar"), ("Izmir", "Bursa")],
+            "Bursa has no sea.", ["shipyard", "sailmaker", "saltworks", "cotton_farm", "hemp_farm", "valonia_grove", "tobacco_farm"], ["silk_workshop", "lumberyard", "quarry"]),
+        // Wool from the mountains, grain from the plain, and looms that dress the janissaries.
+        ["selanik_1600"] = new(Own.ToDictionary(e => e), [("Izmir", "Salonica")], Lacks: ["fig_orchard", "fig_dryer", "valonia_grove", "madder_farm", "hemp_farm"], Rich: ["wheat_farm", "shepherd", "aba_weaver"], Quota: true),
+        // The river feeds everybody and nothing on its banks can be built with: Egypt has no forests.
+        ["kahire_1600"] = new(Own.ToDictionary(e => e), [("the Aegean", "the Nile"), ("Izmir", "Cairo")],
+            Lacks: ["lumberyard", "vineyard", "winery", "raisin_dryer", "molasses_press", "valonia_grove", "madder_farm", "hemp_farm"], Rich: ["wheat_farm", "barley_farm", "cotton_spinner"], Call: 6),
         ["venice_1600"] = new(new() { ["loncalar"] = "arsenale", ["tuccarlar"] = "mercanti", ["ulema"] = "chiesa", ["koyluler"] = "popolani", ["yeniceri"] = "patrizi" },
             [("the Porte", "the Senate"), ("Istanbul", "the Senate"), ("vakıf", "scuola"), ("ulema", "clergy"), ("Ulema", "Church"), ("guild levy", "craft levy"), ("guilds", "arsenal workers"), ("Guilds", "Arsenal workers"), ("peasants", "popolani"), ("Peasants", "Popolani"),
                 ("janissaries", "patricians"), ("the empire", "the lagoon"), ("the Aegean", "the Adriatic"), ("kadı", "judge"), ("Izmir", "Venice")], Lacks: ["cotton_farm", "madder_farm", "valonia_grove"], Rich: ["saltworks", "fishing_boat", "shipyard"]),
@@ -34,15 +48,15 @@ public sealed partial class CityWorks
     public string City { get; set; } = "";
     private CityStyle Style => Styles[City == "" ? "izmir_1600" : City];
 
-    // Istanbul's grain quota and wars press Izmir every year. The other cities had no such weight,
+    // Istanbul's grain quota and wars press Izmir and Salonica every year. The other cities had no such weight,
     // so an idle governor there kept a perfect name. Their sovereign calls for supplies instead,
     // more each year, forgets old merits, and does not forgive a year without a single order.
     public const long CallBase = 2_000, CallRise = 400, FullChest = 120_000;
     // A sovereign who hears of a full chest asks for a part of it.
     public const double ChestShare = .2;
     public const double CallReputation = 12, FadeFrom = 60, FadeShare = .15;
-    private bool Abroad => City is not ("" or "izmir_1600");
-    public long SovereignCall(SimState s) => Enabled && Abroad ? CallBase + CallRise * Math.Max(0, s.Week / 52) + (long)(Math.Max(0, s.Treasury - FullChest) * ChestShare) : 0;
+    private bool Abroad => !Style.Quota;
+    public long SovereignCall(SimState s) => Enabled && Abroad ? (long)((CallBase + CallRise * Math.Max(0, s.Week / 52)) * Style.Call) + (long)(Math.Max(0, s.Treasury - FullChest) * ChestShare) : 0;
 
     public void StepSovereign(SimState s)
     {

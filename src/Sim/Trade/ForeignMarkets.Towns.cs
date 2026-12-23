@@ -55,6 +55,15 @@ public sealed partial class ForeignMarkets
         ["surat_1600"] = [new("cambay", "Cambay", "The gulf fills with silt, but its weavers are the best on the coast.", "cotton", ["persia", "istanbul"]),
             new("diu", "Diu", "A Portuguese fort that asks every ship for its pass.", "spices", ["persia", "alexandria"]),
             new("goa", "Goa", "The viceroy's city, golden and tired.", "sugar", ["china", "london"])],
+        ["bursa_1600"] = [new("aleppo", "Aleppo", "The Persian silk can take another road, and it ends there.", "raw_silk", ["persia", "venice"]),
+            new("chios", "Chios", "An island of silk weavers, with a consul on every corner.", "silk_cloth", ["marseille", "venice"]),
+            new("tokat", "Tokat", "It dyes, it hammers copper, and it sits astride the caravan road.", "copperware", ["india", "crimea"])],
+        ["selanik_1600"] = [new("ragusa", "Ragusa", "Its merchants buy up the wool of the Balkans before it reaches the coast.", "wool", ["venice", "marseille"]),
+            new("rodosto", "Rodosto", "The granary at the gate of the straits, and the capital's favourite.", "wheat", ["crimea", "persia"]),
+            new("negroponte", "Negroponte", "An island with a bridge, a fortress and very low dues.", "cotton", ["amsterdam", "london"])],
+        ["kahire_1600"] = [new("aleppo", "Aleppo", "The other road from the East, and the older consuls.", "raw_silk", ["venice", "marseille"]),
+            new("jeddah", "Jeddah", "Every ship from India lies there first, and the sharif takes his half.", "coffee", ["india", "china"]),
+            new("tripoli", "Tripoli", "Corsairs at sea, and gold caravans out of the desert.", "raw_hides", ["taurus", "sennar"])],
     };
 
     public List<Town> Towns { get; set; } = [];

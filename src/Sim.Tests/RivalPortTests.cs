@@ -105,7 +105,7 @@ public class RivalPortTests
             Assert.Equal(JsonSerializer.Serialize(a, Definitions.Json), JsonSerializer.Serialize(b, Definitions.Json));
         }
         finally { File.Delete(path); }
-        Assert.False(RivalPort.Create("bursa_1600").Enabled);
+        Assert.False(RivalPort.Create("istanbul_1600").Enabled);
         var node = JsonNode.Parse(JsonSerializer.Serialize(At(), Definitions.Json))!.AsObject();
         node.Remove("sakiz");
         var old = JsonSerializer.Deserialize<SimState>(node.ToJsonString(), Definitions.Json)!;

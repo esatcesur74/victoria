@@ -228,6 +228,27 @@ Sonuç: ileriki yıllarda kart 12,8'den 12,2'ye indi, makam kartı 8 yılda 6–
 
 Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
 
+## Bursa, Selanik, Kahire
+
+Üçü de İzmir'in altı zümresiyle oynanır; toprağı, komşuları ve devlet işi kendisinindir. Tablolar: `CityWorks.Cities.cs` (Styles), `ForeignMarkets.Pacts.cs` (Reach), `ForeignMarkets.Towns.cs`, `Ground.cs`, `Dues.cs`, `CityProfiles.Ottoman.cs`.
+
+| | Bursa | Selanik | Kahire |
+|---|---|---|---|
+| Yetişmeyen | Deniz işleri, pamuk, tütün, kenevir, palamut | İncir, palamut, kökboya, kenevir | Kereste, bağ, kökboya, kenevir, palamut |
+| Bol olan | İpek atölyesi, kereste, taş | Buğday, koyun, aba | Buğday, arpa, pamuk ipliği |
+| Yeni ortaklar | Venedik, Marsilya, Kırım | Kırım | Toros iskeleleri (kereste), Sennar (altın, fildişi) |
+| Rakipler | Halep, Sakız, Tokat | Ragusa, Tekirdağ, Eğriboz | Halep, Cidde, Trablus |
+| Saraya | Para çağrısı | Tahıl kotası | Altı kat para çağrısı (Mısır irsaliyesi) |
+| Zemin | Dağ dereleri, hasat | Vardar ağzı, ticaret | Nil bentleri, hasat |
+| Kendi parası | İpek terazisi | Yeniçeri çuhası | Yemen kahvesi |
+| Devlet işi | Kalenderoğlu, 1607 | Haham Kovo, 1636 | Tulba ve asker isyanı, 1607 |
+
+- Tarih: Kalenderoğlu'nun Aralık 1607'de Bursa'ya girmesi, hisarın dayanması ve Emir Sultan'ın yanması ile Kul Kıran Mehmed Paşa'nın valiliği (1607–1611) kaynakta doğrulandı. Kovo'nun 1637'de asılması ve Tanta yemini (1609) genel bilgidir, ayrıca doğrulanmadı. Bütün sayılar oyun varsayımıdır.
+- Kırım İran'ın düşmanıdır: Bursa'da tahıl dostluğu ipek dostluğunu yıpratır.
+- `FloorBread`: en düşük ücret yasası varken ekmek tavanı %12 yükselir. Yoksa fırınlar zararına çalışıp kapanıyor, ekmek yıllarca %20'de kalıyordu. Bütün şehirlerde geçerli.
+- `EventChains.WorksScale`: devlet işlerinin bedeli inşaat oyununda on kattır (400 yerine 4.000 akçe). Kart bedeli ve itibar etkisini artık koddan yazar.
+- `CityStyle.Call`: saray çağrısının katı. Kahire'nin ilk yıl öşürü 100.000 akçeyi geçtiği için 6.
+
 ## Tüccar evleri
 
 `src/Sim/Integration/MerchantHouses.cs` (`s.Houses`). Yeni İzmir oyununda `construction_start` ardından `houses_start` ile açılır; arayüz bunu kendisi çağırır. Yalnız testlerin kurduğu ECO-46..65 parçalarını oyunda çalıştırır.
@@ -256,6 +277,8 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
 ## Ölçüm
+
+Sekiz şehir (2026-12-23, 14 yıl, tohum 1–4, ekmek ya da un %75'in altındayken yalnız gıda işi yaptıran dikkatli bot): 32 oyunun 32'si görevde. 1614 hazinesi, bin akçe: İzmir 36–70, Venedik 0–74, Amsterdam 39–127, İsfahan 33–78, Surat 83–128, Bursa 0–37, Selanik 7–87, Kahire 28–101. Gıdaya öncelik vermeyen bot Selanik'te 4 oyunun 3'ünde görevde kaldı: aba tezgâhları için koyun ağılı açıp halkı aç bıraktı. Bursa en küçük ve en yoksul başlangıçtır, iki oyunda 35.000 akçeyi aşan gecikmiş borç gördü.
 
 Şehir paraları ve komplo uyarısıyla (2026-12-23, 14 yıl, tohum 1–4, dikkatli bot): bütün oyunlar görevde. 1614 hazinesi, bin akçe:
 
@@ -293,7 +316,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 12 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `OttomanCitiesTests` 20 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

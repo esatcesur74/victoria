@@ -729,8 +729,12 @@ public partial class Main
             var row = ledger.Add(new GlowRow { Strength = .1f }).At(20, y, 290, 72);
             row.Pressed += click;
             if (first) ledger.Add(Ui.Fill(Ui.Gold)).At(20, y, 2, 62);
-            ledger.Add(Ui.Text(title, first ? "AB" : "AR", first ? 20 : 19, first ? Ui.Cream : Ui.Dim, first ? 1 : .85f)).At(32, y + 6, 280, 27);
-            ledger.Add(Ui.Text(text, "AI", 14, Ui.Dim, .7f)).At(32, y + 32, 280, 19);
+            var name = Ui.Text(title, first ? "AB" : "AR", first ? 20 : 19, first ? Ui.Cream : Ui.Dim, first ? 1 : .85f);
+            var line = Ui.Text(text, "AI", 14, Ui.Dim, .7f);
+            // The panel is narrow: a long line ends in dots instead of running over the city.
+            name.TextOverrunBehavior = line.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            ledger.Add(name).At(32, y + 6, 280, 27);
+            ledger.Add(line).At(32, y + 32, 280, 19);
             ledger.Add(Ui.Text(meta, "FR", 11, urgent ? new Color("d9786a") : Ui.Gold, 1, HorizontalAlignment.Left, 6)).At(32, y + 52, 160, 13);
             if (progress >= 0)
             {

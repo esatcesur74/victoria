@@ -5,7 +5,8 @@ namespace Sim.Integration;
 
 // What each city stands on, and what it takes to keep it. Isfahan drinks from channels, Surat from a river
 // that rises every monsoon, Amsterdam lies behind dikes, Venice in a lagoon that wants to become land, and
-// Izmir at the end of a gulf that a river fills with mud. Late every year, when the harvest is in, the
+// Izmir at the end of a gulf that a river fills with mud. Mountain streams run through Bursa, the marshes of the
+// Vardar creep towards the harbour of Salonica, and Cairo lives by what the dams of the Nile let through. Late every year, when the harvest is in, the
 // governor decides how much of it goes back into the ground. What is not kept decays, slowly at first, and
 // it takes years to mend. Timber and stone for it come out of the builders' yard, and so mostly from abroad.
 // Only in games begun with the construction start. All numbers are game-balance assumptions.
@@ -27,6 +28,9 @@ public sealed class Ground
         new("amsterdam_1600", "The dikes", "The dike wardens knock", "The land lies lower than the sea. The wardens have walked the dikes and written down every soft place.", "wheat", "harvest", "Harvests", .015, .2),
         new("venice_1600", "The lagoon", "The lagoon is filling up", "The rivers carry sand into the lagoon. Where galleys lay, a man can stand. The water magistrates want to turn the rivers away.", "anchor", "trade", "Trade and foreign deliveries", .08, .2),
         new("izmir_1600", "The mouth of the gulf", "Mud in the gulf", "The Gediz pours its mud into the gulf. The pilots have to feel their way in, and every year the channel is a little narrower.", "anchor", "trade", "Trade and foreign deliveries", .12, .3),
+        new("bursa_1600", "The streams of the mountain", "The snow has melted at once", "The streams that turn the mills and water the mulberry gardens come down from the mountain. This spring they brought half of it with them, and the walls along the banks have gone.", "mill", "harvest", "Harvests", .16, .35),
+        new("selanik_1600", "The mouths of the Vardar", "The Vardar has left its bed", "The river has broken through to the gulf in a new place and pushes a marsh before it, closer to the harbour every year. The pilots curse, and the fever comes up to the walls.", "anchor", "trade", "Trade and foreign deliveries", .1, .3),
+        new("kahire_1600", "The dams of the Nile", "The river has gone back", "When the flood is over, every village mends its dams and digs out its channels. The great dams belong to the sultan, and the inspectors ask what will be done for them this winter.", "wheat", "harvest", "Harvests", .3, .5),
     ];
 
     // From 0 (lost) to 1 (in good order).
