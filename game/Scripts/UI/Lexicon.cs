@@ -11,6 +11,7 @@ public static class Lexicon
         ["patrizi"] = "Patricians", ["mercanti"] = "Merchants", ["arsenale"] = "Arsenal workers", ["popolani"] = "Popolani", ["chiesa"] = "Church",
         ["regentler"] = "Regents", ["predikanten"] = "Preachers", ["oranjistler"] = "Orangists",
         ["aldermenler"] = "Aldermen", ["ruhban"] = "Bishop and clergy", ["ciraklar"] = "Apprentices",
+        ["camara"] = "City Council", ["contratadores"] = "Contract merchants", ["mesteres"] = "House of Twenty-Four", ["igreja"] = "Church and Holy Office", ["ribeira"] = "Shipwrights and seamen",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
@@ -22,6 +23,7 @@ public static class Lexicon
         ["patrizi"] = "patrizi", ["mercanti"] = "mercanti", ["arsenale"] = "arsenale", ["popolani"] = "popolani", ["chiesa"] = "chiesa",
         ["regentler"] = "regentler", ["predikanten"] = "predikanten", ["oranjistler"] = "oranjistler",
         ["aldermenler"] = "alderman", ["ruhban"] = "anglikan", ["ciraklar"] = "cirak",
+        ["camara"] = "camara", ["contratadores"] = "contratadores", ["mesteres"] = "mesteres", ["igreja"] = "igreja", ["ribeira"] = "ribeira",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
@@ -49,7 +51,7 @@ public static class Lexicon
         ("bursa_1600", "Bursa", "Sanjak of Hüdavendigâr"), ("selanik_1600", "Salonica", "Sanjak of Selanik"),
         ("kahire_1600", "Cairo", "Province of Egypt"),
         ("venice_1600", "Venice", "Most Serene Republic"), ("amsterdam_1600", "Amsterdam", "Province of Holland"),
-        ("london_1600", "London", "Kingdom of England"),
+        ("london_1600", "London", "Kingdom of England"), ("lisbon_1600", "Lisbon", "Kingdom of Portugal"),
         ("isfahan_1600", "Isfahan", "Safavid capital"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
     ];
 
@@ -80,7 +82,7 @@ public static class Lexicon
         ["muhtedi_rum"] = ("Convert (Greek-born)", "Ulema −2, Venice route ×1.03"),
         ["muhtedi_ermeni"] = ("Convert (Armenian-born)", "Ulema −2, Persia and China routes ×1.03"),
         ["muhtedi_yahudi"] = ("Convert (Jewish-born)", "Ulema −2, Merchants +3"),
-        ["katolik"] = ("Catholic", "Faith of the Republic: Church +2"),
+        ["katolik"] = ("Catholic", "Faith of the state: Church +2"),
         ["reformist"] = ("Reformed", "Faith of the Republic: Preachers +2"),
         ["anglikan"] = ("Church of England", "Faith of the realm: Clergy +2"),
         ["sii"] = ("Twelver Shia", "Faith of the state: Shia clergy +2"),
@@ -93,6 +95,7 @@ public static class Lexicon
         [("venice_1600", "enderun")] = "Son of a patrician house", [("venice_1600", "medrese")] = "Doctor of law from Padua", [("venice_1600", "sipahi")] = "Landowner of the Terraferma",
         [("amsterdam_1600", "enderun")] = "Raised at the stadtholder's court", [("amsterdam_1600", "medrese")] = "Doctor of law from Leiden", [("amsterdam_1600", "sipahi")] = "Landowner of the polders",
         [("london_1600", "enderun")] = "Raised at the Queen's court", [("london_1600", "medrese")] = "Lawyer of the Inns of Court", [("london_1600", "sipahi")] = "Squire of the shires",
+        [("lisbon_1600", "enderun")] = "Raised at the viceroy's court", [("lisbon_1600", "medrese")] = "Doctor of law from Coimbra", [("lisbon_1600", "sipahi")] = "Fidalgo of the Alentejo", [("lisbon_1600", "levent")] = "Captain of the India run",
         [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",

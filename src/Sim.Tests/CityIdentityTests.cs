@@ -69,6 +69,7 @@ public class CityIdentityTests
     [InlineData("venice_1600","venetian","veneto","venice")]
     [InlineData("amsterdam_1600","dutch","holland","amsterdam")]
     [InlineData("london_1600","english","middlesex","london")]
+    [InlineData("lisbon_1600","portuguese","estremadura","lisbon")]
     [InlineData("isfahan_1600","safavid","central_iran","persia")]
     [InlineData("surat_1600","mughal","gujarat","india")]
     public void ForeignStartsRejectOwnMarketAndWrongJurisdiction(string id,string country,string region,string market)

@@ -19,7 +19,7 @@ public static class Seaways
         // The Atlantic and the Narrow Seas
         ["vincent"] = (-9.8f, 36.5f), ["lisbon"] = (-10.4f, 39f), ["finisterre"] = (-10.2f, 43.4f), ["ushant"] = (-6f, 48.6f), ["wight"] = (-1.4f, 50.15f), ["dover"] = (1.5f, 51.05f),
         ["thames"] = (1.1f, 51.52f), ["texel"] = (4.4f, 52.9f), ["safi"] = (-10f, 32.8f), ["canaries"] = (-14.6f, 29.4f), ["blanco"] = (-18.4f, 22f), ["verde"] = (-18.6f, 14f), ["palmas"] = (-8f, 3.8f),
-        ["ascension"] = (-19f, 0f), ["trindade"] = (-13f, -20f), ["cape"] = (17f, -36f), ["agulhas"] = (27f, -35.6f), ["natal"] = (36f, -26f), ["comoros"] = (42.4f, -11.5f), ["malindi"] = (48.5f, 0f),
+        ["ascension"] = (-19f, 0f), ["bahia"] = (-26f, -6f), ["trindade"] = (-13f, -20f), ["cape"] = (17f, -36f), ["agulhas"] = (27f, -35.6f), ["natal"] = (36f, -26f), ["comoros"] = (42.4f, -11.5f), ["malindi"] = (48.5f, 0f),
         // The Red Sea and the Indian Ocean
         ["suez"] = (32.5f, 29.8f), ["qusayr"] = (35f, 26f), ["jeddah"] = (38.6f, 21f), ["mandeb"] = (43.2f, 12.65f), ["aden"] = (50f, 12.8f), ["arabia"] = (63f, 18f), ["hormuz"] = (57f, 25.6f), ["gujarat"] = (71.6f, 20.7f),
         ["comorin"] = (77f, 7f), ["galle"] = (80.6f, 5.2f), ["aceh"] = (94.4f, 6f), ["straits"] = (100.3f, 3.2f), ["johor"] = (104.1f, 1.2f), ["champa"] = (110.4f, 13f), ["pearl"] = (113.6f, 21.6f),
@@ -34,7 +34,7 @@ public static class Seaways
     [
         "smyrna lemnos dardanelles marmara bosphorus", "marmara mudanya bosphorus", "lemnos athos thermaic", "smyrna chios cythera zante corfu otranto adriatic lagoon", "athos chios rhodes cyprus rosetta",
         "lemnos chios", "smyrna rhodes", "rosetta crete cythera malta bon algiers alboran gibraltar", "zante malta", "bon sardinia provence", "algiers provence", "crete zante",
-        "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre",
+        "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre", "canaries lisbon", "verde bahia trindade",
         "verde ascension trindade cape agulhas natal comoros malindi arabia gujarat", "suez qusayr jeddah mandeb aden arabia", "arabia hormuz", "gujarat hormuz", "gujarat comorin galle aceh straits johor champa pearl", "aden comorin",
     ];
     private static readonly string[] Land =

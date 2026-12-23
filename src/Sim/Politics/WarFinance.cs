@@ -26,6 +26,7 @@ public sealed class WarFinance
         ["venetian"] = new("arsenale", "popolani", "mercanti"),
         ["dutch"] = new("loncalar", "oranjistler", "tuccarlar"),
         ["english"] = new("loncalar", "ciraklar", "tuccarlar"),
+        ["portuguese"] = new("mesteres", "ribeira", "contratadores"),
         ["safavid"] = new("esnaf", "esnaf", "kervan"),
         ["mughal"] = new("dokumaci", "dokumaci", "tuccar"),
     };
