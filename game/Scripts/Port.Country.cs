@@ -124,6 +124,11 @@ internal sealed partial class Port
                 },(x,z)=>{float k=R();Plant(k<.26f?Oak:k<.48f?OakA:k<.60f?Pine:k<.76f?Olive:Thicket,x,z,Size(x,z,1.0f,1.9f));});
                 Outcrops(600,240,.42f,1.4f);
                 break;
+            case CitySite.Cairo:
+                // Nothing grows out of reach of the flood; below it palms stand along every ditch.
+                Far((x,z)=>Arid(x,z)>.25f?0:Mathf.Clamp((Drift(x,z,22,3.4f)-.46f)*1.7f,0,.6f),(x,z)=>Plant(R()<.84f?Palm:R()<.6f?Spreading:Thicket,x,z,Size(x,z,1.6f,2.6f)));
+                Outcrops(1500,260,.60f,1.6f);
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});

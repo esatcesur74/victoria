@@ -36,12 +36,15 @@ public static class Lexicon
     };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
+    /// The Christians of Cairo are Copts; the simulation counts them under the id of the Greeks.
+    public static bool Coptic => Governed == "kahire_1600";
 
     /// Start cities in the order the governor screen offers them: name and the line under the emblem.
     public static readonly (string Id, string Name, string Region)[] Cities =
     [
         ("izmir_1600", "Izmir", "Sanjak of Aydın"), ("istanbul_1600", "Istanbul", "Seat of the Sultan"),
         ("bursa_1600", "Bursa", "Sanjak of Hüdavendigâr"), ("selanik_1600", "Salonica", "Sanjak of Selanik"),
+        ("kahire_1600", "Cairo", "Province of Egypt"),
         ("venice_1600", "Venice", "Most Serene Republic"), ("amsterdam_1600", "Amsterdam", "Province of Holland"),
         ("isfahan_1600", "Isfahan", "Safavid capital"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
     ];

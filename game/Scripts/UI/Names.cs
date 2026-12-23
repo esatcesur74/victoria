@@ -34,7 +34,8 @@ public static class Names
         ["Marsilya"] = "Marseille", ["Londra · Levant Şirketi"] = "London · Levant Company", ["İskenderiye"] = "Alexandria", ["İran kervanı"] = "Persian caravan",
         ["Hindistan"] = "India", ["Çin"] = "China", ["Cezayir · Tunus · Trablusgarp"] = "Algiers · Tunis · Tripoli", ["Sahra ötesi Afrika"] = "Trans-Saharan Africa",
         ["Şehir hazinesi"] = "City treasury", ["Şehir vakfı"] = "City vakıf", ["Gümrük mültezimi"] = "Customs tax farmer", ["İsfahan"] = "Isfahan", ["İzmir"] = "Izmir",
-        ["Selanik"] = "Salonica", ["Hassa hazinesi"] = "Royal treasury", ["Vakıflar"] = "Vakıfs", ["Mültezim"] = "Tax farmer",
+        ["Selanik"] = "Salonica", ["Kahire"] = "Cairo", ["Kahire tüccarları"] = "Merchants of Cairo", ["Mağripli tüccarlar"] = "Maghribi merchants",
+        ["Nil boyu"] = "The Nile", ["Cidde, Yemen ve Hindistan"] = "Jeddah, Yemen and India", ["Sennar ve Darfur kervanı"] = "Caravans of Sennar and Darfur", ["Hassa hazinesi"] = "Royal treasury", ["Vakıflar"] = "Vakıfs", ["Mültezim"] = "Tax farmer",
         ["Tebriz ve İzmir kervanı"] = "Tabriz and Izmir caravan", ["Mütesellim hazinesi"] = "Governor's treasury", ["Signoria hazinesi"] = "Treasury of the Signoria",
         ["Dazio kiracısı"] = "Dazio farmer", ["Naipler (vroedschap)"] = "Regents", ["VOC ve WIC tüccarları"] = "VOC and WIC merchants", ["Loncalar (gilden)"] = "Guilds",
         ["Kalvinist vaizler"] = "Calvinist preachers", ["Orange yanlıları"] = "Orangists", ["Saray ve gulamlar"] = "Court and ghulams",
@@ -55,5 +56,5 @@ public static class Names
         ["Öşür"] = "Tithe", ["Zahire kapanı"] = "Grain hall",
     };
 
-    public static string Of(string name) => name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
+    public static string Of(string name) => name == "Rum" && Lexicon.Coptic ? "Coptic" : name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
 }

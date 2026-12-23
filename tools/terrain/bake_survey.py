@@ -23,13 +23,19 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # centre: latitude and longitude of the origin. bearing: the way the usual view looks, in degrees.
 # metres: per unit. relief: units of height per metre. widen: units taken off every bank, so ships find room in narrow waters.
 # base: metres above the sea of the lowest ground, for inland cities. rivers: waters too small for the tiles, as
-# (width, points) in units of the finished map.
+# (width, points) in units of the finished map; a third number narrows the low valley floor on both sides from 32 units.
+# ponds: still waters as (x, z, half width, half depth).
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
     'Salonica': dict(centre=(40.6340, 22.9480), bearing=42, metres=32, relief=.075, widen=0, ragged=60, land=[],
                      sea=[[(22.9060, 40.6430), (22.9180, 40.6455), (22.9290, 40.6420), (22.9345, 40.6372), (22.9385, 40.6338), (22.9300, 40.6290), (22.9060, 40.6300)]]),
+    'Cairo': dict(centre=(30.0440, 31.2490), bearing=105, metres=56, relief=.080, widen=0, ragged=70, base=18, land=[], sea=[],
+                  rivers=[(12.5, [(420, -180), (353, -160), (250, -104), (177, -58), (128, -12), (96, 19), (74, 29.5), (50, 36.5), (28, 39), (8, 39.5), (-10, 44.5), (-24, 52), (-44, 60), (-80, 62), (-120, 66), (-160, 110), (-190, 190), (-230, 300), (-260, 420)]),
+                          (2.6, [(100, 10), (84, 14.6), (66, 19.6), (48, 22.6), (34, 26.5), (22, 33)], 14),
+                          (1.5, [(53, 26), (47, 19), (40, 12.5), (31, 6), (22, 1.6), (13, -1.2), (4, -4.4), (-5, -6.8), (-16, -7.2), (-27, -6.6), (-44, -6), (-66, -5.6), (-96, -2), (-130, 4), (-200, 20)], 5)],
+                  ponds=[(-14.6, 7.6, 5.2, 3.1), (21.6, -5.6, 3.4, 2.5), (9.5, 13.5, 2.4, 1.5)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
@@ -84,7 +90,7 @@ def survey(city, folder):
     px, py = pixel(lat + north / 111132, lon + east / (111320 * math.cos(math.radians(lat))))
     at = [py - ty[0] * 256 - .5, px - tx[0] * 256 - .5]
     level, bank = (ndimage.map_coordinates(a, at, order=1, mode='nearest') for a in (level, bank))
-    for width, points in city.get('rivers', []):
+    for width, points, *reach in city.get('rivers', []):
         # A soft line through the points, wandering a little.
         p = np.array(points, float)
         t = np.linspace(0, len(p) - 1, 60 * len(p))
@@ -93,7 +99,13 @@ def survey(city, folder):
         near, _ = cKDTree(line).query(np.stack([x.ravel(), z.ravel()], 1))
         near = near.reshape(x.shape) - width / 2
         # The valley floor on both sides lies low.
-        t = np.clip((near - 1) / 32, 0, 1)
+        t = np.clip((near - 1) / (reach[0] if reach else 32), 0, 1)
+        level *= t * t * (3 - 2 * t)
+        bank = np.minimum(bank, near)
+    for cx, cz, rx, rz in city.get('ponds', []):
+        a = np.arctan2(z - cz, x - cx)
+        near = (np.hypot((x - cx) / rx, (z - cz) / rz) - 1 - .07 * np.sin(3 * a + cx) - .05 * np.sin(5 * a)) * min(rx, rz)
+        t = np.clip((near - .5) / 8, 0, 1)
         level *= t * t * (3 - 2 * t)
         bank = np.minimum(bank, near)
     return level, bank

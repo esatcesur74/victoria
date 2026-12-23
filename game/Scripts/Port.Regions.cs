@@ -4,7 +4,7 @@ using static Victoria.CityMesh;
 
 namespace Victoria;
 
-internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul, Bursa, Salonica }
+internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul, Bursa, Salonica, Cairo }
 
 // Shared ground, water and quays of every city but Izmir. Recipe.cs says what sets them apart, each plan has a file of its own.
 internal sealed partial class Port
@@ -141,6 +141,15 @@ internal sealed partial class Port
     private bool Walled=>site is CitySite.Venice or CitySite.Amsterdam;
     private float QuayTop=>site==CitySite.Venice?.42f:.52f;
 
+    // Where the flood never reaches: a coarse map of bare desert, the shader breaks up its edge.
+    private static ImageTexture Barrens()
+    {
+        const int n=256;var share=new byte[n*n];
+        for(int j=0;j<n;j++)for(int i=0;i<n;i++)share[j*n+i]=(byte)(255*Arid(((i+.5f)/n-.5f)*Country.Span,((j+.5f)/n-.5f)*Country.Span));
+        using var image=Image.CreateFromData(n,n,false,Image.Format.R8,share);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     private void Fathom(ShaderMaterial water)
     {
         var depths=new byte[ShoreSize*ShoreSize];
@@ -261,12 +270,13 @@ internal sealed partial class Port
             if(hex!=null){land.SetShaderParameter(name,new Color(hex));leaf.SetShaderParameter(name,new Color(hex));}
         land.SetShaderParameter("dryness",soils.Dry);leaf.SetShaderParameter("dryness",soils.Dry);
         land.SetShaderParameter("paved",soils.Paved);
+        if(id==CitySite.Cairo){land.SetShaderParameter("barrens",Barrens());land.SetShaderParameter("rainless",1f);}
         if(soils.Strata>0)land.SetShaderParameter("strata",soils.Strata);
         water.SetShaderParameter("deep",new Color(tint.Deep));water.SetShaderParameter("shelf",new Color(tint.Shelf));
         water.SetShaderParameter("bed",new Color(tint.Bed));water.SetShaderParameter("clarity",tint.Clarity);water.SetShaderParameter("swell",tint.Swell);water.SetShaderParameter("surge",tint.Surge);
         land.SetShaderParameter("shore_rise",Here.Strand);
         if(id==CitySite.Amsterdam){water.SetShaderParameter("ice_edge",14f);}
-        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,CitySite.Bursa=>Bursa,CitySite.Salonica=>Salonica,_=>Surat};
+        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,CitySite.Bursa=>Bursa,CitySite.Salonica=>Salonica,CitySite.Cairo=>Cairo,_=>Surat};
         await Task.Run(()=>{Survey();town();Wilderness();Landscape();});
         Fathom(water);
         var contacts=new Vector4[32];

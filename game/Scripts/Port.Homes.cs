@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -508,6 +508,11 @@ internal sealed partial class Port
                 glazing=1;
                 form=Form(x,z,1.1f,w>1.3f?.7f:0,w>1.3f?.8f+.3f*rich:0,w>1.4f?.7f:0,.55f-.45f*rich,broad?.10f+.6f*rich*rich:0,.28f,wealth>0?.35f:0);
                 TimberHome(form,w,d,rich);break;
+            case Style.Cairene:
+                glazing=1;
+                if(wealth<=-1){form=3;CaireneHome(3,w,d,0);break;}
+                form=Form(x,z,1.15f,w>1.75f&&d>1.7f?.45f+.6f*rich:0,w>1.3f?.70f:0,.22f+Max(0,-wealth)*1.6f,w<1.75f?.55f:0,w>1.3f?.05f+.10f*rich:0,w>1.6f&&d>1.6f?.35f+.6f*rich:0,.85f);
+                CaireneHome(form,w,d,rich);break;
             default:
                 glazing=1;
                 form=Form(x,z,1.0f,w>1.3f?.20f+.7f*rich:0,.55f+.3f*rich,w>1.4f?.70f:.2f,roomy?.8f:0,area>1.6f?.30f:0,.14f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0,w>1.25f?.45f+.6f*rich:0,w>1.8f?.9f:0,w>1.5f&&d>1.5f?.15f+.45f*rich:0);

@@ -49,6 +49,11 @@ SPECS = {
                    ["celali_migration", "plague", "debasement", "murad_ban", "bad_harvest"], {}),
     "selanik_1600": ("Selanik", "ottoman", "", "loncalar", 200000, 1.0, True, {"rum": "yahudi"}, ("aba_weaver", "urban", "merchant", 6),
                      ["celali_migration", "plague", "corsairs", "debasement", "murad_ban", "crete_war", "bad_harvest"], {}),
+    # Second city of the empire, a river port. The Copts keep the id "rum": the rules treat them alike and the
+    # screens call them Copts. Celali bands and the corsairs' raids on the coast never reached it.
+    "kahire_1600": ("Kahire", "ottoman", "alexandria", "loncalar", 280000, 1.8, True, {}, ("weaver", "urban", "merchant", 8),
+                    ["plague", "debasement", "murad_ban", "crete_war", "bad_harvest"],
+                    {"merchant": "Kahire tüccarları", "rum_merchant": "Mağripli tüccarlar", "vakif": "Vakıflar"}),
     "venice_1600": ("Venedik", "venetian", "venice", "arsenale", 300000, 1.4, True, {"muslim": "frenk", "rum": "frenk"}, ("shipyard", "urban", "state", 4),
                     ["plague", "corsairs", "bad_harvest"], {"state": "Signoria hazinesi", "vakif": "Scuole Grandi", "tax_farmer": "Dazio kiracısı"}),
     "amsterdam_1600": ("Amsterdam", "dutch", "amsterdam", "loncalar", 300000, 1.3, True, {"muslim": "frenk", "rum": "frenk"}, ("weaver", "urban", "merchant", 6),
@@ -80,6 +85,36 @@ def isfahan_routes(inherited):
                    ["carpet", "silk_cloth"], ["broadcloth", "glass", "paper"])
     return [india, china, west]
 
+def kahire_routes(inherited):
+    """Cairo lives by passing goods on: rice and sugar come down the Nile, coffee, cloth and spices come up the
+    Red Sea, gold and ivory with the caravans of Sennar and Darfur, and all of it goes north through Alexandria
+    and Damietta. Egypt has no forests, so timber is bought. Prices are scenario assumptions."""
+    keep = {r["id"]: r for r in inherited}
+    keep["istanbul"].update(capacity=80, corsair_risk=0.05,
+        prices={"wheat": 8, "barley": 5, "olive_oil": 16, "rice": 12.5, "sugar": 30, "coffee": 27, "spices": 35, "hint_cloth": 33,
+                "timber": 8, "iron": 13, "copperware": 20, "gunpowder": 24},
+        export_goods=["wheat", "barley", "olive_oil", "rice", "sugar", "coffee", "spices", "hint_cloth"],
+        import_goods=["timber", "iron", "copperware", "gunpowder"])
+    keep["venice"].update(capacity=40,
+        prices={"spices": 37, "sugar": 31, "indigo": 28, "cotton": 14, "raw_hides": 12, "glass": 28, "paper": 12, "silk_cloth": 32},
+        export_goods=["spices", "sugar", "indigo", "cotton", "raw_hides"], import_goods=["glass", "paper", "silk_cloth"])
+    keep["marseille"].update(capacity=25,
+        prices={"spices": 36, "indigo": 27, "raw_hides": 12, "cotton_yarn": 16.25, "broadcloth": 32, "paper": 12, "dye": 16},
+        export_goods=["spices", "indigo", "raw_hides", "cotton_yarn"], import_goods=["broadcloth", "paper", "dye"])
+    keep["india"].update(name="Cidde, Yemen ve Hindistan", capacity=30, corsair_risk=0.03, delay_weeks=10, intermediaries=["jeddah"], markup=0.05,
+        prices={"broadcloth": 50, "copperware": 32, "glass": 43, "coffee": 16, "hint_cloth": 20, "indigo": 15.5, "spices": 21},
+        export_goods=["broadcloth", "copperware", "glass"], import_goods=["coffee", "hint_cloth", "indigo", "spices"])
+    keep["china"].update(intermediaries=["jeddah", "india"], markup=0.2)
+    keep["sub_saharan"].update(name="Sennar ve Darfur kervanı", capacity=15, delay_weeks=12, intermediaries=["asyut"], markup=0.05,
+        prices={"cloth": 375, "copperware": 31.25, "glass": 43.75, "gold": 80, "ivory": 42})
+    keep["north_africa"].update(
+        prices={"hint_cloth": 34, "coffee": 27, "spices": 35, "cloth": 375, "raw_hides": 7.2, "olive_oil": 12},
+        export_goods=["hint_cloth", "coffee", "spices", "cloth"], import_goods=["raw_hides", "olive_oil"])
+    nile = caravan("nile", "Nil boyu", "merchant", "muslim", 80, 1,
+                   {"soap": 22, "tools": 24, "footwear": 24, "rice": 6.5, "sugar": 17, "wheat": 5.2, "cotton": 8},
+                   ["soap", "tools", "footwear"], ["rice", "sugar", "wheat", "cotton"])
+    return [nile, *(keep[i] for i in ("istanbul", "venice", "marseille", "india", "china", "north_africa", "sub_saharan"))]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -99,6 +134,8 @@ def build(cid, spec):
             r["closed_from"], r["closed_through"] = 1645, 1669   # Cretan War, from the Venetian side
     if cid == "isfahan_1600":
         routes = isfahan_routes(routes)
+    if cid == "kahire_1600":
+        routes = kahire_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

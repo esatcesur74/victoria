@@ -1,0 +1,531 @@
+{
+  "id": "kahire_1600",
+  "name": "Kahire",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 280000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "muslim",
+      "size": 1440,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "rum",
+      "size": 855,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "rum",
+      "size": 450,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "muslim",
+      "size": 342,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "muslim",
+      "size": 324,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "muslim",
+      "size": 32,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "rum",
+      "size": 22,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Şehir hazinesi",
+      "type": "state",
+      "millet": "muslim",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Kahire tüccarları",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Mağripli tüccarlar",
+      "type": "merchant",
+      "millet": "rum",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Vakıflar",
+      "type": "vakif",
+      "millet": "muslim",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Venedikli tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Gümrük mültezimi",
+      "type": "tax_farmer",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Ermeni kervan tüccarları",
+      "type": "merchant",
+      "millet": "ermeni",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "weaver_1",
+      "def_id": "weaver",
+      "level": 8,
+      "slot_id": "expansion_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "nile",
+      "name": "Nil boyu",
+      "owner_id": "merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": false,
+      "capacity": 80,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "soap": 22,
+        "tools": 24,
+        "footwear": 24,
+        "rice": 6.5,
+        "sugar": 17,
+        "wheat": 5.2,
+        "cotton": 8
+      },
+      "export_goods": [
+        "soap",
+        "tools",
+        "footwear"
+      ],
+      "import_goods": [
+        "rice",
+        "sugar",
+        "wheat",
+        "cotton"
+      ],
+      "delay_weeks": 1,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "istanbul",
+      "name": "İstanbul",
+      "owner_id": "merchant",
+      "millet": "muslim",
+      "sea": true,
+      "capacity": 80,
+      "freight": 0.05,
+      "corsair_risk": 0.05,
+      "prices": {
+        "wheat": 8,
+        "barley": 5,
+        "olive_oil": 16,
+        "rice": 12.5,
+        "sugar": 30,
+        "coffee": 27,
+        "spices": 35,
+        "hint_cloth": 33,
+        "timber": 8,
+        "iron": 13,
+        "copperware": 20,
+        "gunpowder": 24
+      },
+      "indirect": false,
+      "export_goods": [
+        "wheat",
+        "barley",
+        "olive_oil",
+        "rice",
+        "sugar",
+        "coffee",
+        "spices",
+        "hint_cloth"
+      ],
+      "import_goods": [
+        "timber",
+        "iron",
+        "copperware",
+        "gunpowder"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "venice",
+      "name": "Venedik",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 40,
+      "freight": 0.1,
+      "corsair_risk": 0.1,
+      "prices": {
+        "spices": 37,
+        "sugar": 31,
+        "indigo": 28,
+        "cotton": 14,
+        "raw_hides": 12,
+        "glass": 28,
+        "paper": 12,
+        "silk_cloth": 32
+      },
+      "indirect": false,
+      "export_goods": [
+        "spices",
+        "sugar",
+        "indigo",
+        "cotton",
+        "raw_hides"
+      ],
+      "import_goods": [
+        "glass",
+        "paper",
+        "silk_cloth"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600,
+      "closed_from": 1645,
+      "closed_through": 1669
+    },
+    {
+      "id": "marseille",
+      "name": "Marsilya",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 25,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "spices": 36,
+        "indigo": 27,
+        "raw_hides": 12,
+        "cotton_yarn": 16.25,
+        "broadcloth": 32,
+        "paper": 12,
+        "dye": 16
+      },
+      "export_goods": [
+        "spices",
+        "indigo",
+        "raw_hides",
+        "cotton_yarn"
+      ],
+      "import_goods": [
+        "broadcloth",
+        "paper",
+        "dye"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "india",
+      "name": "Cidde, Yemen ve Hindistan",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.03,
+      "prices": {
+        "broadcloth": 50,
+        "copperware": 32,
+        "glass": 43,
+        "coffee": 16,
+        "hint_cloth": 20,
+        "indigo": 15.5,
+        "spices": 21
+      },
+      "export_goods": [
+        "broadcloth",
+        "copperware",
+        "glass"
+      ],
+      "import_goods": [
+        "coffee",
+        "hint_cloth",
+        "indigo",
+        "spices"
+      ],
+      "delay_weeks": 10,
+      "intermediaries": [
+        "jeddah"
+      ],
+      "markup": 0.05,
+      "opens_year": 1600
+    },
+    {
+      "id": "china",
+      "name": "Çin",
+      "owner_id": "armenian",
+      "millet": "ermeni",
+      "sea": false,
+      "indirect": true,
+      "capacity": 10,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "porcelain": 48
+      },
+      "export_goods": [],
+      "import_goods": [
+        "porcelain"
+      ],
+      "delay_weeks": 24,
+      "intermediaries": [
+        "jeddah",
+        "india"
+      ],
+      "markup": 0.2,
+      "opens_year": 1600
+    },
+    {
+      "id": "north_africa",
+      "name": "Cezayir · Tunus · Trablusgarp",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "hint_cloth": 34,
+        "coffee": 27,
+        "spices": 35,
+        "cloth": 375,
+        "raw_hides": 7.2,
+        "olive_oil": 12
+      },
+      "export_goods": [
+        "hint_cloth",
+        "coffee",
+        "spices",
+        "cloth"
+      ],
+      "import_goods": [
+        "raw_hides",
+        "olive_oil"
+      ],
+      "delay_weeks": 0,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "sub_saharan",
+      "name": "Sennar ve Darfur kervanı",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": true,
+      "capacity": 15,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cloth": 375,
+        "copperware": 31.25,
+        "glass": 43.75,
+        "gold": 80,
+        "ivory": 42
+      },
+      "export_goods": [
+        "cloth",
+        "copperware",
+        "glass"
+      ],
+      "import_goods": [
+        "gold",
+        "ivory"
+      ],
+      "delay_weeks": 12,
+      "intermediaries": [
+        "asyut"
+      ],
+      "markup": 0.05,
+      "opens_year": 1600
+    }
+  ],
+  "ships": [
+    {
+      "id": "ship_1",
+      "owner_id": "merchant",
+      "route_id": "istanbul",
+      "capacity": 1
+    },
+    {
+      "id": "ship_2",
+      "owner_id": "frenk",
+      "route_id": "venice",
+      "capacity": 1
+    },
+    {
+      "id": "ship_marseille",
+      "owner_id": "frenk",
+      "route_id": "marseille",
+      "capacity": 1
+    },
+    {
+      "id": "ship_north_africa",
+      "owner_id": "rum_merchant",
+      "route_id": "north_africa",
+      "capacity": 1
+    }
+  ],
+  "events": [
+    "plague",
+    "debasement",
+    "murad_ban",
+    "crete_war",
+    "bad_harvest"
+  ],
+  "jurisdiction": "ottoman",
+  "annual_inflation": 0.015,
+  "market": "alexandria"
+}

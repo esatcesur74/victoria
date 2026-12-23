@@ -238,7 +238,7 @@ internal sealed partial class Port
                 Claim(mid.X,mid.Y,yaw,side<2?bay:1.0f,side<2?1.0f:bay);
                 float low=Min(level,level-drop)-.5f,top=Max(level,level-drop)+.05f;mesh.At(new(x,0,z),yaw);
                 float U=side<2?u:q*(reach+.47f),V=side<2?q*(reach+.47f):u,W=side<2?bay+.02f:.95f,D=side<2?.95f:bay+.02f;
-                mesh.Box(U,low,V,W,top-low,D,tone,Rubble);
+                mesh.Box(U,low-1.4f,V,W,top-low+1.4f,D,tone,Rubble);
                 if(drop>0)
                 {
                     float U1=side<2?u:q*(reach+.90f),V1=side<2?q*(reach+.90f):u;mesh.Box(U1,top,V1,side<2?W:.14f,.22f,side<2?.14f:D,stone,Masonry);
@@ -265,7 +265,7 @@ internal sealed partial class Port
         }
     }
 
-    private void Curtain(Vector2[] line,float h,float thick,Color stone,bool brick,int gap,float tower,bool square=true,float dry=.5f)
+    private void Curtain(Vector2[] line,float h,float thick,Color stone,bool brick,int gap,float tower,bool square=true,float dry=.5f,float rise=1.38f)
     {
         var red=new Color("a0674c");
         var points=new List<Vector2>();
@@ -290,7 +290,7 @@ internal sealed partial class Port
             }
             else
             {
-                mesh.Lathe(new(0,-1.8f,0),tone,Rubble,14,new(tower*1.12f,0),new(tower,1.8f+top),new(tower*1.08f,1.85f+top),new(tower*1.08f,1.95f+top),new(.01f,1.96f+top));
+                mesh.Lathe(new(0,-1.8f,0),tone,Rubble,14,new(tower*1.30f,0),new(tower*1.06f,1.9f),new(tower,1.8f+top),new(tower*1.08f,1.85f+top),new(tower*1.08f,1.95f+top),new(.01f,1.96f+top));
                 for(int k=0;k<9;k++){float a=Tau*k/9;mesh.Box(tower*.92f*Cos(a),top+.14f,tower*.92f*Sin(a),.18f,.20f,.18f,tone,Rubble);}
             }
         }
@@ -313,7 +313,7 @@ internal sealed partial class Port
                 mesh.Box(0,h*1.12f,0,1.5f,.07f,g.D+.1f,Marble,Masonry);foreach(int q in new[]{-1,0,1})mesh.Box(q*.5f,h*1.12f+.07f,0,.26f,.2f,g.D,stone,Rubble);
                 continue;
             }
-            if(i%gap==gap/2){Tower(m,yaw,h*1.38f);continue;}
+            if(i%gap==gap/2){Tower(m,yaw,h*rise);continue;}
             if(Bad(m))continue;
             Claim(m.X,m.Y,yaw,len,thick+.35f);mesh.At(Surface(m.X,m.Y),yaw);
             var wall=new Shell(0,0,len,thick);var tint=stone.Darkened(R(0,.05f));
@@ -327,9 +327,11 @@ internal sealed partial class Port
     private void Arches(Vector2 from,Vector2 to,float level,float thick,Color stone)
     {
         float length=from.DistanceTo(to);var along=(to-from)/length;float yaw=Atan2(-along.Y,along.X);int n=(int)Round(length/.92f);float bay=length/n;
+        // Roads are noted first: the bays below are claimed as passages themselves.
+        var road=new bool[n+1];for(int i=0;i<=n;i++){var p=from+along*bay*i;road[i]=Cell(p.X,p.Y,out int at)&&plan[at]==Way;}
         for(int i=0;i<=n;i++)
         {
-            var p=from+along*bay*i;float y=GroundAt(p.X,p.Y);bool way=Cell(p.X,p.Y,out int at)&&plan[at]==Way;
+            var p=from+along*bay*i;float y=GroundAt(p.X,p.Y);bool way=road[i];
             float tall=level-y;
             if(!way){mesh.At(new(p.X,y,p.Y),yaw);mesh.Box(0,-.8f,0,bay*.30f,.8f+tall-.25f,thick,stone.Darkened(R(0,.07f)),Rubble);if(tall>1.6f)mesh.Box(0,-.5f,0,bay*.38f,.5f+tall*.42f,thick*1.35f,stone.Darkened(.06f),Rubble);Claim(p.X,p.Y,yaw,bay*.36f,thick);}
             if(i==n)continue;

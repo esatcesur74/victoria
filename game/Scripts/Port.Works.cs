@@ -12,7 +12,7 @@ internal sealed partial class Port
     private readonly record struct Holding(Vector2 At,float Yaw,float Size,bool Rural=false);
     private readonly Dictionary<string,Holding> holdings=[];
     private IReadOnlyList<SlotDef>? wanted;
-    private Style Local=>Ways switch{Culture.Venetian=>Style.Venetian,Culture.Dutch=>Style.Dutch,Culture.Persian=>Style.Persian,Culture.Gujarati=>Style.Gujarati,_=>site==CitySite.Izmir?Style.Aegean:Style.Bosphorus};
+    private Style Local=>Ways switch{Culture.Venetian=>Style.Venetian,Culture.Dutch=>Style.Dutch,Culture.Persian=>Style.Persian,Culture.Gujarati=>Style.Gujarati,Culture.Cairene=>Style.Cairene,_=>site==CitySite.Izmir?Style.Aegean:Style.Bosphorus};
     private bool NorthSea=>Ways is Culture.Venetian or Culture.Dutch;
 
     /// The plots of the governed city, kept free when its streets are filled with houses.
@@ -312,7 +312,7 @@ internal sealed partial class Port
             int inner=i==0?1:i==1?0:i==2?3:2;float span=w-2*t;
             for(int k=0;k<3;k++)Arch(s,inner,((k+.5f)/3-.5f)*span,.04f,.28f,.62f,new("2c231b"),.02f,Ashlar);
             Row(s,i,4,.62f,.13f,.20f,Ashlar);
-            if(Ways is Culture.Persian or Culture.Gujarati){mesh.Box(s.X,tall,s.Z,s.W+.05f,.07f,s.D+.05f,tone.Lightened(.08f),layer);for(int k=0;k<3&&i>1;k++)mesh.Dome(new(s.X,tall+.06f,(k-1)*span/3),.22f,.16f,tone.Lightened(.04f),layer,12,4);}
+            if(Ways is Culture.Persian or Culture.Gujarati or Culture.Cairene){mesh.Box(s.X,tall,s.Z,s.W+.05f,.07f,s.D+.05f,tone.Lightened(.08f),layer);for(int k=0;k<3&&i>1;k++)mesh.Dome(new(s.X,tall+.06f,(k-1)*span/3),.22f,.16f,tone.Lightened(.04f),layer,12,4);}
             else GableRoof(i>1?s with{D=s.D+t}:s,tall,.55f,.08f,roof,tone,layer,i>1);
         }
         var gate=new Shell(0,w/2+.03f,.9f,.2f);

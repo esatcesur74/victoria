@@ -15,10 +15,12 @@ uniform vec3 soil : source_color=vec3(.54,.465,.365);
 uniform vec3 street : source_color=vec3(.60,.55,.47);
 uniform vec3 cliff : source_color=vec3(.485,.480,.450);
 uniform float dryness=.45;
+uniform float rainless=0.;       // walls that never see rain carry dust, no runs, lichen or ivy
 uniform float paved=.5;
 uniform float shore_rise=1.;   // how far above the water sand and damp ground reach
 uniform sampler2D landform : filter_linear_mipmap_anisotropic, repeat_disable; // slope x, slope z, running water, sediment
 uniform float country_span=720.;
+uniform sampler2D barrens : filter_linear, repeat_disable, hint_default_black;   // share of bare desert
 uniform float strata=0.;       // visible beds in the rock
 uniform float twilight : hint_range(0,1);
 varying vec3 world;
@@ -105,6 +107,16 @@ void fragment(){
         float fan=smoothstep(.34,.70,scree+.35*(patchy-.5))*smoothstep(.05,.16,slope)*(.35+.65*dryness);
         col=mix(col,mix(pigment(cliff),pigment(soil),.5)*surface(8.,p*.13)*(.86+.3*broad),fan*.8);
         float grit=fractal(p*.9+world.y*.6);
+        // Desert: gravel plains with drifts of pale sand in the lee, darker flint on the crests.
+        float barren=texture(barrens,p/country_span+.5).r;
+        if(barren>0.){
+            barren=smoothstep(.36,.62,barren+(broad-.5)*.42+(patchy-.5)*.30+(fine-.5)*.12);
+            float drifted=smoothstep(.44,.62,fractal(p*.043+27.)+.16*(patchy-.5));
+            vec3 gravel=pigment(cliff)*mix(surface(8.,p*.13),surface(6.,turned*.29),.45)*(.74+.34*broad)*mix(vec3(1.),vec3(.80,.74,.68),smoothstep(.55,.72,patchy)*.6);
+            vec3 sand=pigment(cliff)*vec3(1.17,1.10,.98)*mix(surface(13.,p*.14),vec3(1.),.35)*(.86+.24*broad);
+            col=mix(col,mix(gravel,sand,drifted),barren);
+            b=mix(b,mix(bump(8.,p*.13),bump(13.,p*.14),drifted),barren);
+        }
         float rock=smoothstep(.20,.31,slope+.24*(patchy-.5)+.14*(fine-.5)+smoothstep(11.,30.,world.y)*.09);
         if(rock>.01){
             // Three projections blended by the direction of the face, at two scales against tiling.
@@ -343,14 +355,15 @@ void fragment(){
             tint*=mix(1.,layer==4?mix(.56,1.06,joint):mix(.78,1.04,joint),wall);
             bumpy=mix(1.,layer==4?.55:.8,wall);
             float patch_=fractal(along*vec2(.62,.9)+71.)+.14*(fractal(along*4.7)-.5);
-            float fresh=smoothstep(.60,.64,patch_)*wall*(layer==10?.45:.6);
+            float fresh=smoothstep(.60,.64,patch_)*wall*(layer==10?.45:.6)*(1.-.8*rainless);
             tint=mix(tint,mix(tint,vec3(dot(tint,vec3(.33)))*vec3(1.22,1.12,.96),.65)*1.06,fresh);
-            tint*=1.-.30*smoothstep(.40,.30,patch_)*wall;
+            tint*=1.-.30*smoothstep(.40,.30,patch_)*wall*(1.-.8*rainless);
             // Rain runs from the coping and from below the sills, darker where the wall stays damp.
             float run=fractal(vec2(along.x*6.,along.y*.5+9.));
-            tint*=1.-.34*smoothstep(.54,.76,run)*smoothstep(.15,1.2,height)*wall;
+            tint*=1.-.34*smoothstep(.54,.76,run)*smoothstep(.15,1.2,height)*wall*(1.-.85*rainless);
             // Orange and grey lichen on old stone.
-            float crust=smoothstep(.60,.72,fractal(along*vec2(3.1,3.7)+17.))*smoothstep(.45,.6,stain)*wall;
+            float crust=smoothstep(.60,.72,fractal(along*vec2(3.1,3.7)+17.))*smoothstep(.45,.6,stain)*wall*(1.-rainless);
+            tint=mix(tint,vec3(dot(tint,vec3(.3,.59,.11)))*vec3(1.13,.99,.79),.45*rainless*wall);
             tint=mix(tint,tint*(layer==10?vec3(.74,.78,.66):vec3(1.04,.84,.52)),crust*.55);
         }
         if(layer==4||layer==11||layer==7){
@@ -360,7 +373,7 @@ void fragment(){
     }
     // Ivy climbs here and there from the foot of a wall, thickest low down, with leaves that catch the light one by one.
     if((layer==3||layer==4||layer==10||layer==11)&&abs(up.y)<.4&&world.y>.5){
-        float ivy=clamp(.75-.8*dryness,0.,1.);   // damp countries are greener
+        float ivy=clamp(.75-.8*dryness,0.,1.)-6.*rainless;   // damp countries are greener
         vec2 at=vec2(dot(world.xz,normalize(vec2(up.z,-up.x)+1e-4)),world.y);
         float stem=fractal(vec2(at.x*.55+3.,world.x*.04+world.z*.03))+.30*(fractal(at*vec2(2.3,1.3)+41.)-.5);
         float grown=smoothstep(.0,.05,stem-(.80-.17*ivy)-.075*height);

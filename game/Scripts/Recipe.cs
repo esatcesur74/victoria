@@ -2,7 +2,7 @@ using Godot;
 namespace Victoria;
 
 /// Whose way of building, dressing and planting a city follows. Several cities share one.
-internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati }
+internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati, Cairene }
 
 internal readonly record struct Soils(string Street,string Meadow,string Straw,string Soil,string? Cliff=null,float Paved=0,float Dry=.3f,float Strata=0);
 internal readonly record struct Waters(string Deep,string Shelf,string Bed,float Clarity,float Swell,float Surge=1);
@@ -52,6 +52,10 @@ internal sealed record Recipe(CitySite Site,string Name,string City,Culture Cult
         new(CitySite.Salonica,"Salonica","selanik_1600",Culture.Ottoman,new(new(-11,2,-6),106,.36f,-.12f))
         {
             Soils=new("ab9c82","747c48","ab9d68","97805f","a79a84",.45f,.38f,.35f),Waters=new("0b2a33","1f5a5c","8c866a",.92f,.95f),Surveyed=true,Strand=.42f
+        },
+        new(CitySite.Cairo,"Cairo","kahire_1600",Culture.Cairene,new(new(-6,2,11),98,.41f,-.26f))
+        {
+            Soils=new("a8906c","5c6c38","97894f","846f4e","a78f69",.12f,.26f,.9f),Waters=new("2c3a2e","5d6444","8a7650",.46f,.42f,.14f),Surveyed=true,Strand=.35f,Gulls=34
         }
     ];
     public static Recipe Of(CitySite site)=>All[(int)site];

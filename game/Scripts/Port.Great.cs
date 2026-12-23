@@ -34,6 +34,8 @@ internal sealed partial class Port
                 craft=(new(-27,6),.1f);name=(new(28.5f,3),.1f);gate=(new(47,13),PI/2);water=(new(-30,-15),.1f);mole=(new(0,0),0);break;
             case CitySite.Salonica:
                 craft=(new(-28,-3),.1f);name=(new(-15,-26),.1f);gate=(new(27,-12),PI/2);water=(new(-24,-46),.1f);mole=(new(-33,15.6f),0);break;
+            case CitySite.Cairo:
+                craft=(new(0,19),.1f);name=(new(-34,10),.1f);gate=(new(-40,-20),PI/2);water=(new(-38,24),.1f);mole=(new(-4,36),.3f);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -136,6 +138,7 @@ internal sealed partial class Port
         Culture.Venetian=>new(new("c4b394"),Masonry,new("d3cab7"),new("a9583c"),Tile,LeadGrey,Lead),
         Culture.Dutch=>new(new("8a503d"),Brick,Marble,new("5b5552"),Slate,new("7f9f90"),Lead),
         Culture.Persian=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
+        Culture.Cairene=>new(new("cbb58c"),Masonry,new("ddceae"),new("c3ad86"),Clay,new("d6c6a2"),Masonry),
         Culture.Gujarati=>new(new("b98a66"),Brick,new("d3bd9a"),new("a8674a"),Tile,new("d2c6b0"),Plaster),
         _=>new(new("b9aa8d"),Masonry,new("cbc1ab"),new("a9583c"),Tile,LeadGrey,Lead)
     };

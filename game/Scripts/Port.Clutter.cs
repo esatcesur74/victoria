@@ -114,7 +114,7 @@ internal sealed partial class Port
                 if(Cell(x+.42f*Cos(t),z+.42f*Sin(t),out int near)&&plan[near]==Built){wall+=new Vector2(Cos(t),Sin(t));hits++;}
             }
             // One straight wall, not a gap between two houses.
-            if(hits is <3 or >7||wall.Length()<hits*.72f||DryLand(x,z)<.42f)continue;
+            if(hits is <3 or >7||wall.Length()<hits*.72f||DryLand(x,z)<.42f||site==CitySite.Cairo&&(Arid(x,z)>.3f&&z<-31||x>33&&Arid(x,z)>.3f))continue;
             var p=new Vector2(x,z);bool crowded=false;
             foreach(var q in taken)if(q.DistanceSquaredTo(p)<.75f){crowded=true;break;}
             foreach(var q in lanterns)if(q.DistanceSquaredTo(p)<.12f){crowded=true;break;}
@@ -126,7 +126,7 @@ internal sealed partial class Port
             if(kind<.20f)
             {
                 int n=1+house.Next(3);
-                if(north||Ways==Culture.Ottoman){for(int i=0;i<n;i++)Cask((i-.5f*(n-1))*.185f,H(-.02f,.05f),H(.9f,1.1f));if(n==3)Cask(.02f,.24f,1,true);}
+                if(north||Ways is Culture.Ottoman){for(int i=0;i<n;i++)Cask((i-.5f*(n-1))*.185f,H(-.02f,.05f),H(.9f,1.1f));if(n==3)Cask(.02f,.24f,1,true);}
                 else for(int i=0;i<n+1;i++)Jar((i-.5f*n)*.20f,H(-.03f,.06f),H(.8f,1.25f));
             }
             else if(kind<.36f)

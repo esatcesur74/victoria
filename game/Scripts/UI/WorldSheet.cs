@@ -20,7 +20,7 @@ public partial class WorldSheet : PaintedSheet
         new("marseille", "Marseille", 5.37f, 43.3f, new(-9, 10)), new("london", "London", -.13f, 51.51f, new(-9, 0)),
         new("amsterdam", "Amsterdam", 4.9f, 52.37f, new(9, -8)), new("alexandria", "Alexandria", 29.9f, 31.2f, new(-9, 8)),
         new("persia", "Isfahan", 51.67f, 32.65f, new(9, 4)), new("india", "Surat", 72.83f, 21.17f, new(-9, 8)),
-        new("china", "Canton", 113.26f, 23.13f, new(9, 8)),
+        new("china", "Canton", 113.26f, 23.13f, new(9, 8)), new("nile", "Asyut", 31.18f, 27.18f, new(9, 6)),
     ];
 
     // Longitude and latitude pairs from Izmir. Ships keep to the sea, caravans to the old roads. Representative, not surveyed.
@@ -37,11 +37,25 @@ public partial class WorldSheet : PaintedSheet
         ["china"] = [29.5f, 39f, 36f, 40f, 43f, 40f, 49f, 37.8f, 54f, 37f, 60f, 37.8f, 66.9f, 39.6f, 73f, 39.8f, 79f, 41f, 88f, 42.8f, 95f, 40.2f, 103f, 36.4f, 109f, 34.2f, 112.6f, 28f],
     };
 
+    // Cairo sits at the other end of the sea: down the Nile to Alexandria and on, or by the Red Sea to the east.
+    private static readonly Dictionary<string, float[]> FromCairo = new()
+    {
+        ["nile"] = [31.1f, 29f, 30.8f, 28.1f],
+        ["istanbul"] = [30.6f, 30.9f, 30.3f, 31.5f, 28.9f, 34.2f, 27.7f, 36.1f, 26.3f, 37.6f, 25.7f, 39.6f, 26.2f, 40.05f, 27.6f, 40.75f, 28.9f, 40.95f],
+        ["venice"] = [30.6f, 30.9f, 29.8f, 31.6f, 25.6f, 34.3f, 22.4f, 35.9f, 20.6f, 37f, 19.2f, 39.2f, 18.4f, 41f, 15.4f, 43.3f, 13f, 45.1f],
+        ["marseille"] = [30.6f, 30.9f, 29.8f, 31.6f, 24f, 34.2f, 18f, 35.9f, 14.4f, 36.1f, 11.2f, 37.6f, 8.5f, 40.8f, 6.4f, 42.6f, 5.4f, 43.2f],
+        ["india"] = [32.5f, 29.9f, 34f, 27.3f, 37f, 23f, 38.9f, 20.6f, 41f, 16f, 43.2f, 12.7f, 47f, 12f, 55f, 15.5f, 64f, 19.6f, 71.6f, 20.8f],
+        ["china"] = [32.5f, 29.9f, 34f, 27.3f, 37f, 23f, 38.9f, 20.6f, 41f, 16f, 43.2f, 12.7f, 48f, 12.2f, 60f, 11f, 74f, 7.4f, 80.5f, 5.2f, 94f, 6f, 100f, 3.4f, 103.9f, 1.2f, 107f, 6f, 110.6f, 14f, 113f, 21f],
+    };
+    private bool Cairo => State.CityId == "kahire_1600";
+    /// Goods that go by the Nile and the Red Sea travel under sail, though the ledger counts them as inland trade.
+    private bool Sails(Sim.Core.TradeRoute route) => route.Sea || Cairo && FromCairo.ContainsKey(route.Id);
+
     // The lanes were drawn from Izmir; the star stands on the governed city.
     private static readonly Vector2 Izmir = Place(27.14f, 38.42f);
     private Vector2 Home => State.CityId switch
     {
-        "istanbul_1600" => Place(28.97f, 41.01f), "bursa_1600" => Place(29.06f, 40.18f), "selanik_1600" => Place(22.94f, 40.64f),
+        "istanbul_1600" => Place(28.97f, 41.01f), "bursa_1600" => Place(29.06f, 40.18f), "selanik_1600" => Place(22.94f, 40.64f), "kahire_1600" => Place(31.25f, 30.05f),
         "venice_1600" => Place(12.33f, 45.44f), "amsterdam_1600" => Place(4.9f, 52.37f),
         "isfahan_1600" => Place(51.67f, 32.65f), "surat_1600" => Place(72.83f, 21.17f), _ => Izmir,
     };
@@ -65,9 +79,9 @@ public partial class WorldSheet : PaintedSheet
         }
         Lay("world.jpg", map, DrawInk, DrawTraffic);
         paint.SetShaderParameter("home", names.FindIndex(n => n.Text == "OTTOMAN EMPIRE") + 1f);
-        foreach (var (id, lane) in Lanes)
+        foreach (var (id, lane) in Cairo ? FromCairo : Lanes)
         {
-            var points = new List<Vector2> { Izmir };
+            var points = new List<Vector2> { Cairo ? Home : Izmir };
             for (var i = 0; i < lane.Length; i += 2) points.Add(Place(lane[i], lane[i + 1]));
             var end = Ports.First(p => p.Id == id);
             points.Add(Place(end.Longitude, end.Latitude));
@@ -201,7 +215,7 @@ public partial class WorldSheet : PaintedSheet
         var rows = new List<(string, string, Color)>
         {
             ("Route", open ? "Open" : State.Year < route.OpensYear ? $"Opens in {route.OpensYear}" : "Closed", open ? Ui.Green : Ui.Red),
-            ("Travels by", route.Sea ? "Sea" : "Caravan", Ui.Cream),
+            ("Travels by", route.Id == "nile" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
             ("Capacity", $"{route.Capacity * route.CapacityMultiplier:0}", Ui.Cream),
             ("Freight", $"{route.Freight:P0}", Ui.Cream),
         };
@@ -235,7 +249,7 @@ public partial class WorldSheet : PaintedSheet
                 var at = Screen(lane[i].Lerp(lane[i + 1], t - i));
                 var ahead = (lane[i + 1].X - lane[i].X) * (trip < 1 ? 1 : -1);
                 g.DrawSetTransform(at + new Vector2(0, Mathf.Sin(clock * 1.8f + seed) * .7f), Mathf.Sin(clock * 1.3f + seed) * (route.Sea ? .05f : 0), new Vector2(ahead < 0 ? -scale : scale, scale));
-                if (route.Sea) DrawShip(g); else DrawCamel(g);
+                if (Sails(route)) DrawShip(g); else DrawCamel(g);
             }
         }
         g.DrawSetTransform(Vector2.Zero, 0, Vector2.One);

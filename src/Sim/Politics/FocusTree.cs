@@ -134,12 +134,26 @@ public sealed class FocusTree
             [new("production:bread", 1.05)], O(("tuccarlar", -4)), Reputation: 6, FromYear: 1620, Capstone: true),
     ];
 
+    private static readonly Focus[] Kahire =
+    [
+        new("nil_halic", "nil", "Halic kanalını temizlet", 400, 26, [], [], [],
+            [new("production:wheat", 1.05)], O(("koyluler", 3), ("loncalar", -2))),
+        new("nil_kahve", "nil", "Yemen kahvesine han aç", 500, 26, ["nil_halic"], [], [],
+            [new("route:india", 1.08)], O(("tuccarlar", 4), ("ulema", -3))),
+        new("nil_hac", "nil", "Hac kervanını donat", 600, 26, ["nil_halic"], [], [],
+            [], O(("ulema", 5), ("yeniceri", 2)), Reputation: 4),
+        new("nil_kapi", "nil", "İki denizin kapısı", 1200, 52, ["nil_kahve", "nil_hac"], [], [],
+            [new("trade", 1.05), new("route:sub_saharan", 1.05)], O(("tuccarlar", 5), ("koyluler", -4)),
+            FromYear: 1620, Capstone: true),
+    ];
+
     public static readonly Dictionary<string, Focus[]> Trees = new()
     {
         ["izmir_1600"] = [.. Liman, .. Iase, .. Lonca, .. Period],
         ["bursa_1600"] = [.. Bursa, .. Iase, .. Lonca, .. Period],
         ["selanik_1600"] = [.. Selanik, .. Iase, .. Lonca, .. Period],
         ["istanbul_1600"] = [.. Istanbul, .. Iase, .. Lonca, .. Period],
+        ["kahire_1600"] = [.. Kahire, .. Iase, .. Lonca, .. Period],
         // City depth: Venice, Amsterdam, İsfahan and Surat carry their own trees (CityProfiles).
         [CityProfiles.Venice] = CityProfiles.Trees[CityProfiles.Venice],
         [CityProfiles.Amsterdam] = CityProfiles.Trees[CityProfiles.Amsterdam],
