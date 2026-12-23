@@ -112,8 +112,8 @@ public static class Statecraft
 
         if (Ground.Of(s) is { } footing)
             Add("ground", footing.Name, footing.Icon, "", FormattableString.Invariant($"{s.Ground.State * 100:0}% in order"), s.Ground.Effect(s) + " The masters come with their bill every autumn.", s.Ground.State >= .95 ? 1 : s.Ground.State < .7 ? -1 : 0, []);
-        if (Convoys.Here(s))
-            Add("convoy", "Convoys and licences", "anchor", "", s.Convoys.Now(s), "What passing ships pay grows with the goodwill of every country whose doors are open. The dues are set anew every three years.", s.Convoys.Rate == "" ? 0 : 1, []);
+        if (Dues.Of(s) is { } office)
+            Add("dues", office.Name, office.Icon, "", s.Dues.Now(s), office.Effect + " It is settled anew every three years.", Math.Sign(s.Dues.Current(s)), []);
         foreach (var (id, title, icon) in new[] { ("naib", "Deputy judge", "gavel"), ("emin", "Customs intendant", "scales"), ("muhtesib", "Market inspector", "trowel") })
         {
             var h = s.Offices.Holder(id);

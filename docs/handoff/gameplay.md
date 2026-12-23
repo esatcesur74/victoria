@@ -166,14 +166,26 @@ Baltık artık taş da satar (260). Taş ocağı olmayan Amsterdam'da işler bu 
 
 Tam onarım 40 kereste ve 40 taş ister; avluda eksik olan 4 kat fiyatla alınır. Durum bir yıl bakımsızlıkta %30 düşer, tam bakımda %20 düzelir. Köylüyü çağırmak ucuzdur ama uzun süre unutulmaz. Neden: İsfahan 1614'te yılda 80.000–107.000 akçelik ücreti ödemiyordu, Surat'ın öşürü 335.000'e çıkıyordu. Yer adları gerçektir, sayılar oyun varsayımıdır.
 
-## Amsterdam: geçen gemilerin rüsumu
+## Her şehrin kendi parası
 
-Neden: Amsterdam'ın tarlası az. Hasat vergisi yiyecek ucuzlayınca yılda 204.000'den 70.000 akçeye iniyor, ücretler 80.000–90.000'de kalıyor. `src/Sim/Integration/Convoys.cs` (`s.Convoys`, komut `convoy usual|high|open`) şehre kendi gelirini verir. Tarihsel dayanak: Hollanda amiralliklerinin convooien en licenten gelirleri. Tutarlar oyun varsayımıdır.
+`src/Sim/Integration/Dues.cs` (`s.Dues`, komut `dues <seçim>`, kart `dues:`). Eski `Convoys` bunun içindedir. İkinci yıldan başlayarak üç yılda bir sorulur, cevap süresi 6 hafta. Tutarlar `Passing` payıdır: kapısı açık her ülke, ilişkisi oranında yılda en çok 7.000 akçe. Her cevabın zümre etkisi `Echo` içindedir.
 
-- İkinci yıldan başlayarak üç yılda bir kart gelir, cevap süresi 6 hafta. Cevapsız kalırsa eski oran sürer.
-- Kapısı açık her ülke, ilişkisi oranında yılda en çok 7.000 akçelik geçiş getirir. İlişki bozulursa gelir düşer.
-- Olağan: %60, etkisiz. Tam: %100, her ülkeyle ilişki −5. Açık liman: gelir yok, dış mal %7 ucuz, ilişki +5.
-- Gelir üç ayda bir yatar.
+| Şehir | Konu | Kolay cevap | Para getiren | Üçüncü yol |
+|---|---|---|---|---|
+| Amsterdam | Geçen gemiler | Olağan rüsum: %60 | Tam: %100, ülkeler −5 | Açık liman: gelir yok, dış mal %7 ucuz, ülkeler +5 |
+| İzmir | Yasak yükler | Koyları koru: itibar +2 | Göz yum: %30, ülkeler +3, itibar −5 | Ruhsat sat: %60 peşin, yılda %25 geri |
+| Venedik | Tuz tekeli | Fiyat aynı | Pahalı tuz: %45, her yıl yarıya iner, itibar −3 | Tuza karşı borç: %60 peşin, yılda %25 geri |
+| İsfahan | İpek | Herkes satsın | Saray satsın: %30, dış mal %4 pahalı, ülkeler −6 | Culfa avansı: %60 peşin, yılda %25 geri |
+| Surat | Hac gemileri | Gemi sahipleri | Hacıdan geçiş parası: %25, itibar −5 | Yoksulu şehir taşısın: gider %20, itibar +5, ülkeler +3 |
+
+- Amsterdam'da kolay cevap da para getirir, çünkü tarlası az: hasat vergisi yılda 204.000'den 70.000'e inerken ücretler 80.000–90.000'de kalıyor.
+- Boş kasa geri ödemeyi yapamazsa kalan %10 gecikmeyle yazılır, itibar −1. Kasa eksiye düşmez. Cevapsız kart avansı ikinci kez almaz.
+- Tarih: Hollanda'nın convooien en licenten vergisi, Batı Anadolu ürününe konan ihraç yasağı ve kaçakçılık, Venedik Tuz Dairesi, şahın ipek tekeli (gerçekte 1619'dan sonra), Surat'ın Mekke filosu. Seçenekler ve sayılar oyun varsayımıdır.
+- Gümrük iltizamı zaten `RevenueBook` içinde olduğu için burada tekrarlanmadı.
+
+## Komplo artık haber veriyor
+
+İzmir 2. tohum her ölçümde 1606'da düşüyordu: loncaların memnuniyeti bir hafta 26'ya inince komplo başlıyor, 50'ye çıksalar bile 50 hafta gizlice ilerliyor ve oyuncu hiç uyarılmadan görevden alınıyordu. İnşaat oyununda (`Works.Enabled`) komplo en geç yarı yolda ortaya çıkar. Elebaşının memnuniyeti 45'e dönerse komplo geriler ve dağılır; memnun destekçiler çekilir. Klasik kipte kural değişmedi. Belediye sayfasında bela işaretleri artık ilk sırada (sayfa dokuz kart alır).
 
 ## Valinin kökeni yabancı şehirlerde
 
@@ -233,7 +245,17 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 
 ## Ölçüm
 
-Rüsum ve vali kökeniyle (2026-12-23, 14 yıl, tohum 1–4): Venedik, Amsterdam, İsfahan, Surat 16 oyunun 16'sında görevde. 1614 hazinesi Amsterdam olağan rüsumla 25.000–80.000 akçe, borç 14.000–19.000 (önce 113.000'e kadar). Tam rüsumla 8.000–130.000, borç 11.000–41.000; açık limanla 0–101.000, borç 21.000–58.000. Venedik 9.000–102.000, İsfahan 43.000–101.000, Surat 61.000–93.000.
+Şehir paraları ve komplo uyarısıyla (2026-12-23, 14 yıl, tohum 1–4, dikkatli bot): bütün oyunlar görevde. 1614 hazinesi, bin akçe:
+
+| Şehir | Kolay cevap | Para getiren | Üçüncü yol |
+|---|---|---|---|
+| İzmir | 56–97 | 66–110 | 42–134 |
+| Venedik | 32–76 | 13–82 | 0–61 |
+| İsfahan | 34–105 | 36–146 | 40–115 |
+| Surat | 79–118 | 73–100 | 83–146 |
+| Amsterdam | 25–80 | 8–130 | 0–101 |
+
+Venedik'te sürekli borç alan bir oyun 53.000 akçe gecikmiş borç ve 41 itibarla bitti: tuza karşı borç gerçekten tehlikeli.
 
 Önceki ölçüm (2026-12-23, zemin kurallarıyla, 14 yıl, 5 şehir, tohum 1–4): dikkatli bot 20 oyunun 19'unda görevde (İzmir 2. tohum 1606'da komployla düştü). 1614 hazinesi İzmir 61.000–136.000, Venedik 26.000–78.000, İsfahan 30.000–93.000, Surat 63.000–141.000, Amsterdam 0–78.000 akçe. Amsterdam'da iki tohum 84.000–113.000 akçe borçla bitiyordu. Dikkatsiz bot, İzmir: 6 oyunun 2'si ayakta, ikisi ikinci rüşvet kaydından, ikisi tutulmayan söz ve bozulan antlaşmalardan düşüyor.
 
@@ -259,7 +281,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 26 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

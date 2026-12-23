@@ -146,7 +146,7 @@ public partial class CouncilScreen : Control
             "law" => "the last word in the council", "pledge" => "your pledge", "city_patron" => "a friend you chose in another town",
             "abroad" => $"your dealings with {(ForeignMarkets.Countries.FirstOrDefault(c => c.Id == parts[1])?.Name ?? "a country")}",
             "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
-            "convoy" => "the dues of the passing ships",
+            "dues" => "how you raise the city's own money",
             "ground" => "what you did for the ground under the city", "danger" => "how you met a danger", "ready" => $"the {(Sim.Integration.Dangers.All.FirstOrDefault(d => d.Id == parts[1])?.Guard ?? "guard").ToLowerInvariant()}",
             "coffers" => parts[1] switch { "crown" => "what you gave the capital", "country" => "your answer to a loan", "soldiers" => "the men in the courtyard", _ => "the people on the steps" },
             "crack" => "a crack in a great wall", "great" => $"the building of {(CityWorks.GreatWorks.FirstOrDefault(w => w.Id == parts[1])?.Title ?? "a great work").ToLowerInvariant()}",

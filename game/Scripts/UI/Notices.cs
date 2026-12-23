@@ -272,6 +272,7 @@ public static partial class Notices
         {0} rüşvet teklifi İstanbul'a => You reported the bribe of the {0} to Istanbul.
         {0} talebi reddedildi => The demand of the {0} was refused.
         Çıkar çatışması: {0} valinin => A conflict of interest: the {0} are tied to you by marriage.
+        {0} şikâyetinden vazgeçti: gönülleri alındı. => The {0} are content again. Their complaint was never sent.
         İhbar: {0} sana karşı => Word reaches you: the {0} are preparing a complaint against you in Istanbul.
         İnceleme: {0} çıkar çatışması => An inquiry found {0} conflicts of interest.
         İskele krizi: {0} {1} ayrıcalığına => A harbour dispute: {0} contests the privilege of {1}.

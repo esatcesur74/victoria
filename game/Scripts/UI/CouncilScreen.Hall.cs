@@ -15,7 +15,8 @@ public partial class CouncilScreen
     private void FillHall()
     {
         var s = State;
-        var ties = Statecraft.All(s);
+        // Signs of trouble come first: the page has room for nine.
+        var ties = Statecraft.All(s).OrderBy(t => t.Id == "shadow" ? 0 : 1).ToList();
         var head = BuildScreen.Card(main, new(0, 0, 1080, 92), false);
         var figures = new (string Icon, string Title, string Text, int Tone)[]
         {

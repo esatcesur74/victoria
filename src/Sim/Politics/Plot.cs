@@ -9,7 +9,8 @@ namespace Sim.Politics;
 // pardons. A plot that matures makes its attempt: a failed attempt strengthens the governor and
 // breaks the leader; a successful one ends the term (dismissal).
 // Historical frame: factional complaints (şikâyet, mahzar) and plots against provincial governors
-// were common; the thresholds, chances and timings are game assumptions.
+// were common. In a built city (Works) the letters are seen on the road once, half way to the capital, and
+// people who have become content again let the matter rest, so nobody falls to a plot unwarned. The thresholds, chances and timings are game assumptions.
 public sealed class Plot
 {
     public const int CheckWeeks = 13;
@@ -21,6 +22,7 @@ public sealed class Plot
     public const long InvestigationCost = 400;
     public const double InvestigationOdds = .6, InvestigationPerTie = .1, InvestigationMax = .9;
     public const double FailedInvestigationSetback = .2;
+    public const double WarnedAt = .5, Cooling = .02;
     public const double AttemptOdds = .3, AttemptPerSupporter = .1, AttemptPerFriend = .1;
     public const int CrushedReputation = 2, FailedAttemptReputation = 3, PardonReputation = 2;
     public const int Resentment = 3, Gratitude = 3, OpinionWeeks = 104;
@@ -36,12 +38,13 @@ public sealed class Plot
         public int AnswerBy { get; set; }
         public int InvestigationEnds { get; set; }
         public int Started { get; set; }
+        public bool Warned { get; set; }
     }
 
     public sealed class Outcome
     {
         public string Leader { get; set; } = "";
-        public string Result { get; set; } = "";     // crushed / pardoned / failed / succeeded
+        public string Result { get; set; } = "";     // crushed / pardoned / failed / succeeded / dropped
         public int Week { get; set; }
     }
 
@@ -85,10 +88,22 @@ public sealed class Plot
             if (s.Week + 1 >= c.InvestigationEnds) Investigate(s, c);
             return;
         }
+        if (s.Works.Enabled)
+        {
+            c.Supporters.RemoveAll(e => s.Estates[e].Satisfaction >= SupporterBelow);
+            if (s.Estates[c.Leader].Satisfaction >= SupporterBelow)
+            {
+                c.Progress -= Cooling;
+                if (c.Progress <= 0) End(s, c, "dropped", $"{Bribery.Name(s, c.Leader)} şikâyetinden vazgeçti: gönülleri alındı.");
+                return;
+            }
+        }
         c.Progress += ProgressPerMember * (1 + c.Supporters.Count) * s.Meddling.Pace(s.Week, c);
         if (c.Progress >= 1) { Attempt(s, c); return; }
-        if (!c.Discovered && Roll() < InformantChance + InformantPerFriend * Friends(s, c))
+        var seen = s.Works.Enabled && !c.Warned && c.Progress >= WarnedAt;
+        if (!c.Discovered && (Roll() < InformantChance + InformantPerFriend * Friends(s, c) || seen))
         {
+            c.Warned = true;
             c.Discovered = true;
             c.AnswerBy = s.Week + AnswerWeeks;
             s.Notify($"İhbar: {Names(s, c)} sana karşı İstanbul'a şikâyet hazırlıyor (ilerleme %{c.Progress * 100:0}). Soruştur ya da affet.");

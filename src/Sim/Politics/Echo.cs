@@ -67,8 +67,12 @@ public sealed class Echo
             ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
             _ => [],
         },
-        "convoy" => c.Choice switch
+        "dues" => c.Choice switch
         {
+            "watch" => [("ulema", 2), ("frenk_konsolosluklari", -3)], "wink" => [("koyluler", 3), ("frenk_konsolosluklari", 3), ("ulema", -4), ("yeniceri", 1)], "licence" => [("tuccarlar", 3), ("ulema", -1), ("loncalar", -3)],
+            "plain" => [("koyluler", 1), ("tuccarlar", -1)], "dear" => [("yeniceri", 2), ("koyluler", -5), ("ulema", -1)], "pawn" => [("tuccarlar", 3), ("koyluler", -2)],
+            "free" => [("tuccarlar", 2), ("yeniceri", -2)], "court" => [("yeniceri", 5), ("tuccarlar", -5), ("loncalar", -1)], "julfa" => [("tuccarlar", 3), ("ulema", -3)],
+            "custom" => [("tuccarlar", 1), ("ulema", -1)], "toll" => [("yeniceri", 2), ("ulema", -5), ("koyluler", -2)], "alms" => [("ulema", 4), ("koyluler", 3), ("tuccarlar", -3)],
             "high" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "usual" => [("koyluler", 1), ("tuccarlar", -1)], "open" => [("tuccarlar", 5), ("loncalar", -3), ("yeniceri", -1)], _ => [],
         },
         "ground" => c.Choice switch

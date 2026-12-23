@@ -164,7 +164,7 @@ public sealed class SimState
     public Integration.Dangers Dangers { get; set; } = new();
     public Integration.Coffers Coffers { get; set; } = new();
     public Integration.Ground Ground { get; set; } = new();
-    public Integration.Convoys Convoys { get; set; } = new();
+    public Integration.Dues Dues { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
     public Integration.MerchantHouses Houses { get; set; } = new();
     public Integration.PortPower PortPower { get; set; } = new();

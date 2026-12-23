@@ -123,7 +123,7 @@ public static class CommandHandler
             case "law": s.Works.Rule(s, c.Choice); break;
             case "coffers": s.Coffers.Act(s, c.Target, c.Choice); break;
             case "ground": s.Ground.Answer(s, c.Choice); break;
-            case "convoy": s.Convoys.Answer(s, c.Choice); break;
+            case "dues": s.Dues.Answer(s, c.Choice); break;
             case "danger": s.Dangers.Decide(s, c.Choice); break;
             case "ready": s.Dangers.Prepare(s, c.Target, c.Choice); break;
             case "great": s.Works.Raise(s, c.Target, c.Choice); break;
