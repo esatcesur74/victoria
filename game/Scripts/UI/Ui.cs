@@ -82,6 +82,7 @@ public static class Ui
     public static TextureRect Image(string path, bool cover = false) => new()
     {
         Texture = Tex(path), MouseFilter = Control.MouseFilterEnum.Ignore,
+        TextureFilter = path.StartsWith("Icons/") ? CanvasItem.TextureFilterEnum.LinearWithMipmaps : CanvasItem.TextureFilterEnum.ParentNode,
         ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
         StretchMode = cover ? TextureRect.StretchModeEnum.KeepAspectCovered : TextureRect.StretchModeEnum.Scale,
     };

@@ -13,33 +13,80 @@ public partial class BuildScreen : Control
     /// Runs a command; the owner refreshes the game afterwards.
     public Action<PlayerCommand>? Order;
 
+    /// Opens the page of a good: who makes it, who needs it and who sells it.
+    public Action<string>? Abroad;
+
     private sealed record Look(string Title, string Works, string Text, string Icon);
     private static readonly Dictionary<string, Look> Looks = new()
     {
-        ["water_mill"] = new("Enlarge the water mills", "Water mills", "Three new millstones on the Meles.", "mill"),
+        ["water_mill"] = new("Enlarge the water mills", "Water mills", "Three new pairs of millstones on the river.", "mill"),
         ["bakery"] = new("Build bakeries", "Bakeries", "Four new ovens near the markets.", "bread"),
-        ["wheat_farm"] = new("Plough wheat fields", "Wheat fields", "Eight new fields with their barns, up the valley.", "wheat"),
-        ["barley_farm"] = new("Plough barley fields", "Barley fields", "Five new fields with their barns, on the drier slopes.", "barley"),
-        ["olive_grove_press"] = new("Plant olive groves", "Olive groves", "Three terraces of trees and a stone press.", "olive"),
         ["fishing_boat"] = new("Launch fishing boats", "Fishing boats", "Five new boats for the gulf.", "boat"),
+        ["olive_grove_press"] = new("Plant olive groves", "Olive groves", "Three terraces of trees and a stone press.", "olive"),
+        ["saltworks"] = new("Dig salt pans", "Salt pans", "Shallow ponds where the sun does the work.", "salt"),
+        ["cheesemaker"] = new("Open dairies", "Dairies", "Three houses that turn the shepherds' milk into cheese.", "cheese"),
+        ["winery"] = new("Open wineries", "Wineries", "Three presses and a cool cellar.", "wine"),
+        ["molasses_press"] = new("Set up molasses presses", "Molasses presses", "Two kettles that boil grapes down to syrup.", "molasses"),
+        ["raisin_dryer"] = new("Lay out raisin yards", "Raisin yards", "Two drying yards. Raisins travel well.", "grapes"),
+        ["fig_dryer"] = new("Lay out fig yards", "Fig yards", "Two drying yards. Europe pays well for figs.", "figs"),
+        ["wheat_farm"] = new("Plough wheat fields", "Wheat fields", "Eight new fields with their barns.", "wheat"),
+        ["barley_farm"] = new("Plough barley fields", "Barley fields", "Five new fields with their barns, on drier land.", "barley"),
         ["cotton_farm"] = new("Plant cotton", "Cotton fields", "Three wide fields on the plain. Spinners need them.", "cotton"),
-        ["cotton_spinner"] = new("Open spinning rooms", "Spinning rooms", "Two rooms of wheels that turn cotton into yarn.", "spindle"),
-        ["weaver"] = new("Set up looms", "Looms", "Two weavers' houses. Cloth is the dearest thing this city can make.", "cloth"),
-        ["soapworks"] = new("Open soap works", "Soap works", "Two boilers that turn olive oil into soap.", "soap"),
+        ["shepherd"] = new("Bring in flocks", "Flocks", "Four flocks: wool, milk, hides and tallow at once.", "sheep"),
+        ["vineyard"] = new("Plant vineyards", "Vineyards", "Three slopes of vines.", "grapes"),
+        ["fig_orchard"] = new("Plant fig orchards", "Fig orchards", "Three orchards in the warm valleys.", "figs"),
+        ["hemp_farm"] = new("Sow hemp", "Hemp fields", "Two fields. Rope and sails begin here.", "hemp"),
+        ["madder_farm"] = new("Sow madder", "Madder fields", "Two fields of the red root the dyers want.", "roots"),
+        ["valonia_grove"] = new("Gather valonia", "Valonia oaks", "Two groves whose acorn cups tan leather.", "acorn"),
+        ["tobacco_farm"] = new("Plant tobacco", "Tobacco fields", "Two fields of a new and disputed leaf.", "tobacco"),
+        ["apiary"] = new("Set out beehives", "Beehives", "Honey for the table, wax for the candles.", "honey"),
         ["lumberyard"] = new("Open a timber yard", "Timber yards", "With timber at hand every crew works faster.", "timber"),
-        ["quarry"] = new("Open a quarry", "Quarries", "With stone at hand every crew works faster.", "stone"),
+        ["quarry"] = new("Open a quarry", "Quarries", "Stone and clay. Every crew works faster with it.", "stone"),
+        ["charcoal_burner"] = new("Burn charcoal", "Charcoal burners", "Six kilns in the woods. No forge burns without them.", "charcoal"),
+        ["smith"] = new("Open smithies", "Smithies", "Two forges for tools. Their iron always comes from abroad.", "anvil"),
+        ["brickworks"] = new("Open brick kilns", "Brick kilns", "Two kilns for bricks and tiles.", "bricks"),
+        ["ropewalk"] = new("Lay a rope walk", "Rope walks", "One long shed where hemp turns into rigging.", "rope"),
+        ["tannery"] = new("Open tanneries", "Tanneries", "Two yards that turn hides into leather. Keep them downwind.", "leather"),
+        ["dyeworks"] = new("Open dye works", "Dye works", "Two rows of vats. Dyed cloth is worth far more.", "dye"),
+        ["cotton_spinner"] = new("Open spinning rooms", "Spinning rooms", "Two rooms of wheels that turn cotton into yarn.", "spindle"),
+        ["weaver"] = new("Set up looms", "Looms", "Two weavers' houses for cotton cloth.", "cloth"),
+        ["wool_spinner"] = new("Open wool rooms", "Wool rooms", "A room that turns fleece into yarn.", "wool"),
+        ["aba_weaver"] = new("Set up aba looms", "Aba looms", "Coarse warm cloth for cloaks and soldiers.", "coat"),
+        ["silk_workshop"] = new("Open a silk workshop", "Silk workshops", "The dearest cloth of all. Raw silk comes from abroad.", "silk"),
+        ["carpet_weaver"] = new("Set up carpet looms", "Carpet looms", "Slow work that kings buy.", "carpet"),
+        ["soapworks"] = new("Open soap works", "Soap works", "Two boilers that turn olive oil into soap.", "soap"),
+        ["chandler"] = new("Open candle makers", "Candle makers", "Two shops. Longer evenings for the whole city.", "candles"),
+        ["cobbler"] = new("Open cobblers", "Cobblers", "Two shops that need the tanners' leather.", "boots"),
+        ["potter"] = new("Open potteries", "Potteries", "Two wheels and a kiln. Oil and wine travel in jars.", "pottery"),
+        ["coppersmith"] = new("Open a coppersmith", "Coppersmiths", "Kettles for kitchens, dyers and syrup makers.", "copper"),
+        ["sailmaker"] = new("Open a sail loft", "Sail lofts", "One loft. Every merchant ship needs new sails.", "sail"),
+        ["shipyard"] = new("Lay down a shipyard", "Shipyards", "New hulls, so that every trade line carries more.", "galleon"),
+        ["caravanserai"] = new("Build a caravanserai", "Caravanserais", "Rooms and mules. The caravans carry more.", "camel"),
+        ["powderworks"] = new("Open a powder mill", "Powder mills", "Powder for the harbour guns, far from the houses.", "gunpowder"),
+        ["bathhouse"] = new("Build bathhouses", "Bathhouses", "Two baths. A clean city is a contented one.", "bath"),
+        ["coffeehouse"] = new("Open coffeehouses", "Coffeehouses", "Two rooms full of talk. The coffee comes from abroad.", "beans"),
     };
     private static readonly Dictionary<string, string> GoodIcons = new()
     {
-        ["flour"] = "flour", ["bread"] = "bread", ["wheat"] = "wheat", ["barley"] = "barley", ["fish"] = "fish", ["olive_oil"] = "olive",
-        ["cotton"] = "cotton", ["cotton_yarn"] = "yarn", ["cloth"] = "cloth", ["soap"] = "soap", ["timber"] = "timber", ["stone"] = "stone",
+        ["olive_oil"] = "olive", ["olives"] = "olive", ["cotton_yarn"] = "yarn", ["wool_yarn"] = "yarn", ["raw_silk"] = "yarn", ["millet"] = "wheat", ["bulgur"] = "wheat", ["sesame"] = "wheat",
+        ["valonia"] = "acorn", ["madder"] = "roots", ["raw_hides"] = "leather", ["milk"] = "molasses", ["beeswax"] = "honey", ["tallow"] = "candles", ["raisins"] = "grapes", ["dried_figs"] = "figs",
+        ["aba"] = "coat", ["silk_cloth"] = "silk", ["broadcloth"] = "coat", ["hint_cloth"] = "cloth", ["sailcloth"] = "sail", ["footwear"] = "boots", ["copperware"] = "copper", ["ship"] = "galleon",
+        ["coffee"] = "beans", ["coffeehouse"] = "beans", ["bathhouse"] = "bath", ["transport"] = "camel", ["opium"] = "roots",
     };
+    public static string GoodIcon(string good)
+    {
+        var icon = GoodIcons.GetValueOrDefault(good, good);
+        return ResourceLoader.Exists($"res://Art/UI/Icons/{icon}.png") ? icon : "question";
+    }
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
 
     private VBoxContainer lack = null!;
     private Control main = null!, others = null!;
     private string selected = "";
     private bool chosen;
+    private string group = "table";
+    /// The row along the bottom turns to the group of a work picked elsewhere.
+    private bool follow = true;
 
     public static string WorkName(string def) => Looks.TryGetValue(def, out var look) ? look.Works : Names.Of(def);
     public static string WorkIcon(string def) => Looks.TryGetValue(def, out var look) ? look.Icon : "trowel";
@@ -71,6 +118,7 @@ public partial class BuildScreen : Control
     {
         chosen = def != "";
         selected = def;
+        follow = true;
         Refresh();
     }
 
@@ -81,6 +129,8 @@ public partial class BuildScreen : Control
         // Until the player picks something, the page follows the worst shortage nobody is working on yet.
         if (!chosen || !Looks.ContainsKey(selected))
             selected = shortages.FirstOrDefault(x => Works.Active.All(p => p.DefId != x.DefId))?.DefId ?? (shortages.Count > 0 ? shortages[0].DefId : "water_mill");
+        if (CityWorks.Groups.FirstOrDefault(g => g.Works.Contains(selected)) is { } home && (follow || CityWorks.Groups.All(g => g.Id != group))) group = home.Id;
+        follow = false;
         foreach (var box in new Control[] { lack, main, others }) foreach (var child in box.GetChildren()) { box.RemoveChild(child); child.QueueFree(); }
         FillLack(shortages);
         FillWork(shortages);
@@ -90,7 +140,7 @@ public partial class BuildScreen : Control
     private void Choose(string def)
     {
         Sound.Play("slip", -6);
-        (selected, chosen) = (def, true);
+        (selected, chosen, follow) = (def, true, true);
         Refresh();
     }
 
@@ -105,33 +155,50 @@ public partial class BuildScreen : Control
         {
             var row = lack.Add(new GlowRow { CustomMinimumSize = new(302, 104), Chosen = selected == first.DefId, TooltipText = $"Show: {WorkName(first.DefId)}" });
             row.Pressed += () => Choose(first.DefId);
-            row.Add(Disc(GoodIcons[first.Good], 44, true)).At(4, 6);
+            row.Add(Disc(GoodIcon(first.Good), 44, true)).At(4, 6);
             row.Add(Ui.Text(GoodName(first.Good), "AB", 20, Ui.Cream)).At(62, 13, 150, 28);
             row.Add(Ui.Text(Percent(first.Met), "AB", 25, Rose, 1, HorizontalAlignment.Right)).At(200, 9, 94, 34);
             row.Add(new Bar { Share = (float)first.Met, Low = true }).At(4, 58, 290, 7);
             row.Add(Ui.Text(first.Makes == first.Good ? $"{WorkName(first.DefId)} make too little of it." : $"It waits for {GoodName(first.Makes).ToLowerInvariant()}: enlarge the {WorkName(first.DefId).ToLowerInvariant()}.",
                 "FR", 13, Ui.Dim)).At(4, 74, 290, 20);
         }
-        foreach (var x in shortages.Skip(1).Take(5))
+        foreach (var x in shortages.Skip(1).Take(4))
         {
             var row = lack.Add(new GlowRow { CustomMinimumSize = new(302, 34), Chosen = selected == x.DefId, Strength = .1f, TooltipText = $"Show: {WorkName(x.DefId)}" });
             row.Pressed += () => Choose(x.DefId);
-            row.Add(Ui.Image($"Icons/{GoodIcons[x.Good]}.png")).At(6, 7, 20, 20);
+            row.Add(Ui.Image($"Icons/{GoodIcon(x.Good)}.png")).At(6, 7, 20, 20);
             row.Add(Ui.Text(GoodName(x.Good), "FR", 14, Ui.Cream)).At(36, 7, 110, 20);
             row.Add(new Bar { Share = (float)x.Met, Low = x.Met < CityWorks.SevereLine, Middling = true }).At(136, 15, 108, 5);
             row.Add(Ui.Text(Percent(x.Met), "FS", 13, x.Met < CityWorks.SevereLine ? Rose : Ui.Gold, 1, HorizontalAlignment.Right)).At(248, 8, 46, 18);
         }
-        var fine = new[] { "bread", "flour", "wheat", "barley", "fish", "olive_oil" }.Where(g => shortages.All(x => x.Good != g)).ToArray();
-        if (fine.Length > 0)
-        {
-            Gap(lack, 12);
-            lack.Add(Caps("Well supplied"));
-            var line = lack.Add(Ui.Text(string.Join("  ·  ", fine.Select(GoodName)), "FR", 13, Leaf));
-            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            line.CustomMinimumSize = new(290, 0);
-        }
+        if (shortages.Count > 5) lack.Add(Ui.Text($"and {shortages.Count - 5} more, less pressing", "AI", 14, Ui.Dim));
+        Gap(lack, 14);
+        FillRoom();
         Gap(lack, 16);
         if (Works.CurrentTask is { } current && State.Week < Works.Began + 53) FillTasks(current); else FillChapter();
+    }
+
+    /// What the city can carry: trades by its people and its name, work by the hands it has.
+    private void FillRoom()
+    {
+        lack.Add(Caps("What the city can carry"));
+        var (trades, room) = (Works.Trades(State).Count(), Works.TradeRoom(State));
+        var next = CityWorks.NameSteps.FirstOrDefault(n => State.Reputation < n);
+        Row("New trades", $"{trades} of {room}", trades / (float)Math.Max(1, room), trades > room,
+            $"No city can make everything. Yours has room for {room} new kinds of trade:\none more for every {CityWorks.PeoplePerTrade:N0} people ({State.Population:N0} now)" + (next > 0 ? $", and one more at {next} reputation." : ".") +
+            (trades > room ? "\nThere are more than it can carry, so every workshop makes less." : ""));
+        var hands = CityWorks.Hands(State);
+        Row("Jobs with hands", Percent(hands), (float)hands, hands < .9, "Every new work needs people. Families move here week by week, faster to a city\nwith a good name and full shelves. Until they come, the workshops share the hands there are.");
+        var tools = Works.ToolsLeft(State);
+        Row("Tools in good order", Percent(tools), (float)tools, tools < .4, "Tools wear out, and fields and workshops make up to a fifth less with worn ones.\nSmiths need iron, and all iron comes from abroad.");
+
+        void Row(string title, string value, float share, bool low, string tip)
+        {
+            var row = lack.Add(new Control { CustomMinimumSize = new(302, 30), MouseFilter = MouseFilterEnum.Pass, TooltipText = tip });
+            row.Add(Ui.Text(title, "FR", 13, Ui.Cream)).At(0, 4, 160, 18);
+            row.Add(new Bar { Share = share, Low = low, Middling = true }).At(136, 12, 84, 5);
+            row.Add(Ui.Text(value, "FS", 13, low ? Rose : Ui.Gold, 1, HorizontalAlignment.Right)).At(224, 4, 70, 18);
+        }
     }
 
     private void FillTasks(WorkTask current)
@@ -205,17 +272,17 @@ public partial class BuildScreen : Control
         var active = Works.Active.FirstOrDefault(p => p.DefId == selected);
         main.Add(Disc(look.Icon, 60, false)).At(0, 2);
         main.Add(Ui.Text(look.Title, "AB", 32, Ui.Cream)).At(78, -4, 620, 42);
-        main.Add(Ui.Text($"{look.Text} About {CityWorks.Settlers(State, selected)} people settle here to work.", "AI", 16, Ui.Dim)).At(78, 38, 700, 24);
+        main.Add(Ui.Text(Works.Say(look.Text), "AI", 16, Ui.Dim)).At(78, 38, 700, 24);
         FillCrews();
 
         var f = Works.Forecast(State, selected);
         var next = shortages.FirstOrDefault(x => x.DefId != selected && x.Good != f.Makes && Works.Active.All(p => p.DefId != x.DefId))?.DefId ?? "";
         if (f.NextGood != "" && f.NextAfter < CityWorks.ShortageLine && CityWorks.BuildingFor(State, f.NextGood) is { Length: > 0 } feeder) next = feeder;
-        Link(0, GoodIcons.GetValueOrDefault(f.Makes, "question"), GoodName(f.Makes), f.Before, f.After, f.After > f.Before + .004 ? "of what the city asks for"
+        Link(0, GoodIcon(f.Makes), GoodName(f.Makes), f.Before, f.After, f.After > f.Before + .004 ? "of what the city asks for"
             : f.Before >= .995 ? "the rest can be sold abroad" : "nothing gained until its material arrives", false);
         Arrow(347);
         if (f.NextGood != "")
-            Link(373, GoodIcons.GetValueOrDefault(f.NextGood, "question"), "But then, " + GoodName(f.NextGood).ToLowerInvariant(), f.NextMet, f.NextAfter,
+            Link(373, GoodIcon(f.NextGood), "But then, " + GoodName(f.NextGood).ToLowerInvariant(), f.NextMet, f.NextAfter,
                 f.NextAfter < CityWorks.ShortageLine ? "the work eats what the city has" : "there is still enough for all", f.NextAfter < CityWorks.ShortageLine);
         else
         {
@@ -238,9 +305,39 @@ public partial class BuildScreen : Control
             press.Pressed += () => Choose(next);
         }
 
+        FillHelpers();
         if (active is not null) { FillProgress(active, look, plan); return; }
-        main.Add(Caps("Who pays decides who grows strong")).At(0, 208, 600, 16);
+        main.Add(Caps("Who pays decides who grows strong")).At(0, 208, 420, 16);
         for (var i = 0; i < CityWorks.Funders.Length; i++) FillFunder(i * 366, CityWorks.Funders[i], plan);
+    }
+
+    /// The goods that make this trade work better, each a door to its own page.
+    private void FillHelpers()
+    {
+        var x = 1080f;
+        if (Works.Trades(State).Contains(selected))
+        {
+            var why = Works.CloseBlocker(State, selected);
+            x -= 150;
+            var drop = main.Add(new TextItem { Text = "Give up this trade", NormalFont = "AI", SelectedFont = "AI", NormalSize = 15, SelectedSize = 15, NormalColor = Rose, NormalAlpha = .9f, SelectedColor = Ui.Cream,
+                RuleOnHover = false, Alignment = HorizontalAlignment.Right, Disabled = why is not null, TooltipText = why ?? "Closes all of it for good and makes room for another trade.\nWhat it cost to build is lost." }).At(x, 204, 150, 22);
+            drop.Pressed += () => Order?.Invoke(new("trade_close", selected));
+        }
+        var helpers = CityWorks.Helpers.Where(h => h.DefId == selected).ToArray();
+        if (helpers.Length == 0) return;
+        var there = State.Buildings.Any(b => b.DefId == selected && b.ConstructionWeeks == 0);
+        x -= 14;
+        foreach (var h in helpers.Reverse())
+        {
+            var care = there ? Works.CareOf($"{h.DefId}:{h.Good}") : State.Market[h.Good].Fulfillment;
+            x -= 112;
+            var chip = main.Add(new GlowRow { Strength = .12f, TooltipText = (h.Good == "tools" ? $"With worn tools this trade makes up to {CityWorks.WornTools * 100:0}% less." : $"With enough {GoodName(h.Good).ToLowerInvariant()} this trade makes {h.Gain * 100:0}% more.") + "\nClick to see where it comes from." }).At(x, 201, 110, 27);
+            chip.Add(Ui.Image($"Icons/{GoodIcon(h.Good)}.png")).At(6, 4, 19, 19);
+            chip.Add(Ui.Text(GoodName(h.Good), "FR", 12, Ui.Cream)).At(29, 5, 50, 17).ClipText = true;
+            chip.Add(Ui.Text(Percent(care), "FS", 12, care < .35 ? Rose : care > .8 ? Leaf : Ui.Gold, 1, HorizontalAlignment.Right)).At(70, 5, 36, 17);
+            chip.Pressed += () => Abroad?.Invoke(h.Good);
+        }
+        main.Add(Ui.Text("Works better with", "AI", 14, Ui.Dim, 1, HorizontalAlignment.Right)).At(x - 128, 205, 120, 20);
     }
 
     private void FillCrews()
@@ -322,7 +419,7 @@ public partial class BuildScreen : Control
 
         card.Add(Caps("What changes now")).At(18, 168, 300, 16);
         var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : Works.Say("Ulema"))} power +{CityWorks.InfluencePerWork}[/color] for good.";
-        var text = city ? $"It is yours. Its profit flows to the treasury, and it costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep." : $"It is theirs, and so is what it earns. {power}";
+        var text = city ? $"It is yours. Its profit, {Earning()}, flows to the treasury, and it costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep." : $"It is theirs, and so is its profit, {Earning()}. {power}";
         if (Works.WouldDominate(funder)) text += $" [color=#{Rose.ToHtml(false)}]{(city ? "The merchants see a city that wants it all." : "Most works would be theirs, and the other estates resent it.")}[/color]";
         else if (thin) text += $" [color=#{Rose.ToHtml(false)}]Wages may run short before the harvest.[/color]";
         card.Add(Rich(text, 14, 312, Soft)).At(18, 186, 312, 80);
@@ -336,6 +433,8 @@ public partial class BuildScreen : Control
         var go = card.Add(new GoldButton { Text = order, Disabled = blocker is not null }).At(18, 366, 312, 44);
         go.Pressed += () => Order?.Invoke(new("build", selected, Choice: funder));
     }
+
+    private string Earning() => Works.Earns(State, selected) is var week && week >= 1 ? FormattableString.Invariant($"about {week:N0} akçe a week before wages") : "nothing at this week's prices";
 
     private string Bill(string funder) => Works.Say(funder switch
     {
@@ -408,10 +507,17 @@ public partial class BuildScreen : Control
 
     private void FillOthers(List<Shortage> shortages)
     {
-        others.Add(Caps("All works")).At(34, 36, 110, 16);
-        others.Add(Ui.Text("any time, any order", "AI", 14, Ui.Dim)).At(34, 54, 130, 20);
+        for (var n = 0; n < CityWorks.Groups.Length; n++)
+        {
+            var g = CityWorks.Groups[n];
+            var tab = others.Add(new TextItem { Text = g.Title, NormalSize = 16, SelectedSize = 16, NormalAlpha = .6f, RuleOnHover = false, Alignment = HorizontalAlignment.Left, Selected = g.Id == group }).At(40, 2 + n * 22, 118, 22);
+            if (g.Id == group) others.Add(new Ornament { Paint = o => o.DrawDiamond(new(5, 5), 9, Ui.Gold) }).At(25, 8 + n * 22, 10, 10);
+            if (shortages.Take(5).Any(x => g.Works.Contains(x.DefId) && Works.Active.All(p => p.DefId != x.DefId)))
+                others.Add(new Ornament { Paint = o => { o.DrawCircle(new(5, 5), 5, new Color("c0564f", .25f)); o.DrawCircle(new(5, 5), 3, new("d0685e")); } }).At(148, 8 + n * 22, 10, 10);
+            tab.Pressed += () => { Sound.Play("page_1", -10); group = g.Id; Refresh(); };
+        }
         var i = 0;
-        foreach (var def in Looks.Keys)
+        foreach (var def in CityWorks.Groups.First(g => g.Id == group).Works)
         {
             var plan = CityWorks.Plan(def)!;
             var look = Looks[def];

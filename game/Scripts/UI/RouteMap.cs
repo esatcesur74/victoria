@@ -1,0 +1,127 @@
+using Godot;
+
+namespace Victoria.UI;
+
+/// The part of the world sheet between the governed city and a far shore, with the road the ships would take.
+/// The roads follow the coasts of the time and are representative, not surveyed.
+public partial class RouteMap : Control
+{
+    public string City = "izmir_1600", Port = "", Title = "", Place = "";
+    /// How far the ships are: 0 at home, 1 back again; below 0 when none has left.
+    public float Progress = -1;
+
+    private const float Sheet = 2.5f; // pixels of the picture for one unit of the sheet
+    private static readonly Dictionary<string, float[]> Homes = new()
+    {
+        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f],
+    };
+    private static readonly Dictionary<string, float[]> Shores = new()
+    {
+        ["mocha"] = [43.25f, 13.3f], ["massawa"] = [39.45f, 15.6f], ["mombasa"] = [39.7f, -4.05f], ["guinea"] = [-1.35f, 5.1f],
+        ["golconda"] = [81.1f, 16.2f], ["bengal"] = [90.4f, 22.3f], ["aceh"] = [95.3f, 5.55f], ["nagasaki"] = [129.9f, 32.75f],
+    };
+    private static readonly float[] Red = [32.5f, 30f, 34f, 27.5f, 37.5f, 21.5f, 41f, 16.5f, 43.1f, 12.6f], Aden = [51f, 12.6f],
+        West = [-10f, 34f, -18.4f, 22f, -18.6f, 14f], Cape = [52.5f, 9.5f, 47.5f, -1f, 42f, -12f, 36f, -26f, 28f, -35f, 18f, -36.3f];
+
+    private Vector2[] road = [];
+
+    public RouteMap()
+    {
+        MouseFilter = MouseFilterEnum.Ignore;
+        ClipContents = true;
+    }
+
+    private static float[] Back(float[] way) => [.. Enumerable.Range(0, way.Length / 2).Reverse().SelectMany(i => new[] { way[i * 2], way[i * 2 + 1] })];
+
+    private float[] Way()
+    {
+        float[] med = City switch
+        {
+            "venice_1600" => [13f, 45f, 15.4f, 43.3f, 18.4f, 41f, 19.2f, 38.6f, 21.2f, 36.2f, 25f, 34f, 29.9f, 31.8f],
+            "izmir_1600" => [26.1f, 38.4f, 25.9f, 37.3f, 27.4f, 36f, 28.6f, 34.4f, 30f, 31.8f],
+            _ => [],
+        };
+        var north = City == "amsterdam_1600";
+        // To the mouth of the Gulf of Aden, from where the Indian Ocean opens.
+        float[] open = med.Length > 0 ? [.. med, .. Red, .. Aden] : north ? [3.4f, 52.4f, -1.4f, 50f, -6.4f, 48.6f, -11f, 42f, .. West, -20f, 0f, -12f, -20f, .. Back(Cape), .. Aden]
+            : City == "isfahan_1600" ? [56.4f, 27f, 58f, 25f, 61f, 20f] : [71f, 19.5f];
+        float[] south = [65f, 9f, 76f, 7f, 81f, 5.3f];
+        return Port switch
+        {
+            "mocha" => med.Length > 0 ? [.. med, .. Red[..8]] : [.. open, .. (north ? Array.Empty<float>() : Aden), 43.6f, 12.4f],
+            "massawa" => med.Length > 0 ? [.. med, .. Red[..6]] : [.. open, .. (north ? Array.Empty<float>() : Aden), 43.4f, 12.5f, 41.3f, 15f],
+            "mombasa" => north ? [.. open[..^8], 43f, -8f] : [.. open, 52.5f, 10f, 47.5f, 0f],
+            "guinea" => med.Length > 0 ? [.. med[..Math.Min(med.Length, City == "venice_1600" ? 8 : 4)], 18f, 35.6f, 11.3f, 37.7f, 4f, 37.4f, -5.6f, 35.9f, .. West, -13f, 7f, -7.5f, 3.8f]
+                : north ? [3.4f, 52.4f, -1.4f, 50f, -6.4f, 48.6f, -11f, 42f, .. West, -13f, 7f, -7.5f, 3.8f] : [.. open, .. Cape, 8f, -20f, 3f, 0f],
+            "golconda" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.6f, 81.5f, 5.3f, 83f, 10f] : [.. open, .. south, 83f, 10f],
+            "bengal" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.6f, 81.5f, 5.3f, 86f, 12f, 90f, 20f] : [.. open, .. south, 86f, 12f, 90f, 20f],
+            "aceh" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.4f, 81.5f, 5f, 92f, 6f] : [.. open, .. south, 92f, 6f],
+            _ => [.. City == "surat_1600" ? new[] { 71.5f, 17f, 75f, 9f, 77.5f, 6.4f, 81.5f, 5f } : [.. open, .. south], 92f, 6.4f, 97.8f, 6f, 100.6f, 3f, 104.2f, 1.2f, 106.5f, 6f, 112f, 14f, 119.6f, 22f, 126f, 30f],
+        };
+    }
+
+    public override void _Ready()
+    {
+        float[] way = [.. Homes.GetValueOrDefault(City, Homes["izmir_1600"]), .. Way(), .. Shores[Port]];
+        var points = Enumerable.Range(0, way.Length / 2).Select(i => WorldSheet.Place(way[i * 2], way[i * 2 + 1])).ToArray();
+        var smooth = new List<Vector2>();
+        for (var i = 0; i < points.Length - 1; i++)
+            for (var t = 0; t < 10; t++)
+                smooth.Add(points[i].CubicInterpolate(points[i + 1], points[Math.Max(0, i - 1)], points[Math.Min(points.Length - 1, i + 2)], t / 10f));
+        smooth.Add(points[^1]);
+        road = [.. smooth];
+    }
+
+    public override void _Draw()
+    {
+        var box = road.Aggregate(new Rect2(road[0], Vector2.Zero), (r, p) => r.Expand(p)).Grow(46);
+        var aspect = Size.X / Size.Y;
+        var wide = new Vector2(Math.Max(box.Size.X, box.Size.Y * aspect), Math.Max(box.Size.Y, box.Size.X / aspect));
+        var from = box.GetCenter() - wide / 2;
+        from = new(Mathf.Clamp(from.X, 0, 1600 - wide.X), Mathf.Clamp(from.Y, 0, 960 - wide.Y));
+        var zoom = Size.X / wide.X;
+        Vector2 On(Vector2 p) => (p - from) * zoom;
+
+        DrawTextureRectRegion(Ui.Tex("Maps/world.jpg"), new Rect2(Vector2.Zero, Size), new Rect2(from * Sheet, wide * Sheet), new Color(.86f, .8f, .72f));
+        for (var i = 0; i < 26; i++) DrawRect(new Rect2(i, i, Size.X - i * 2, Size.Y - i * 2), new Color("120b07", .3f * (1 - i / 26f)), false, 1);
+        DrawRect(new Rect2(.5f, .5f, Size.X - 1, Size.Y - 1), new Color("a8833f"), false, 1);
+
+        var line = road.Select(On).ToArray();
+        DrawPolyline(line, new Color("1a100a", .45f), 6, true);
+        // Dashes of even length, however the bends fall.
+        var run = 0f;
+        for (var i = 1; i < line.Length; i++)
+        {
+            var length = line[i - 1].DistanceTo(line[i]);
+            for (var at = 0f; at < length;)
+            {
+                var phase = run % 13;
+                var step = Math.Min(length - at, phase < 8 ? 8 - phase : 13 - phase) + .001f;
+                if (phase < 8) DrawLine(line[i - 1].Lerp(line[i], at / length), line[i - 1].Lerp(line[i], Math.Min(1, (at + step) / length)), new Color("8e2a2c"), 2.4f, true);
+                at += step;
+                run += step;
+            }
+        }
+        Mark(line[0], Title, true);
+        Mark(line[^1], Place, false);
+        if (Progress < 0) return;
+        var there = Progress < .5f ? Progress * 2 : 2 - Progress * 2;
+        var ship = line[(int)(Mathf.Clamp(there, 0, 1) * (line.Length - 1))];
+        for (var i = 6; i > 0; i--) DrawCircle(ship, 13 + i * 2, Ui.Gold.A(.06f));
+        DrawCircle(ship, 15, new("1c130e"));
+        DrawArc(ship, 15, 0, Mathf.Tau, 48, Ui.Gold, 1.5f, true);
+        DrawTextureRect(Ui.Tex("Icons/galleon.png"), new Rect2(ship - new Vector2(10, 10), new(20, 20)), false);
+    }
+
+    private void Mark(Vector2 at, string name, bool home)
+    {
+        if (home) DrawColoredPolygon(Ui.Star(at, 11, 4.5f, 8), new Color("8e2a2c")); else this.DrawDiamond(at, 18, new Color("1c130e"));
+        if (!home) this.DrawDiamond(at, 13, Ui.GoldLight);
+        var font = Ui.Font("AB");
+        var width = font.GetStringSize(name, HorizontalAlignment.Left, -1, 19).X;
+        var left = at.X + width + 24 > Size.X;
+        var foot = at + new Vector2(left ? -width - 15 : 15, 6);
+        DrawStringOutline(font, foot, name, HorizontalAlignment.Left, -1, 19, 7, new Color("120b07", .75f));
+        DrawString(font, foot, name, HorizontalAlignment.Left, -1, 19, Ui.Cream);
+    }
+}

@@ -1,15 +1,17 @@
 using Godot;
 using Sim.Core;
 using Sim.Economy;
+using Sim.Trade;
 using Victoria.UI;
 
 namespace Victoria;
 
-/// The construction game around the simulation's CityWorks: the builders' page and
+/// The construction game around the simulation's CityWorks: the builders' page, the world outside and
 /// what they add to the ledger. Nothing here shows unless the game was started with scarce money.
 public partial class Main
 {
     private BuildScreen build = null!;
+    private AbroadScreen abroad = null!;
 
     private void BuildWorks()
     {
@@ -17,13 +19,26 @@ public partial class Main
         hud.MoveChild(build, 0);
         build.Closed = () => ShowBuild(false);
         build.Order = Act;
+        build.Abroad = good => ShowAbroad(true, "", good);
+        abroad = hud.Add(new AbroadScreen { State = state, Visible = false });
+        hud.MoveChild(abroad, 0);
+        abroad.Closed = () => ShowAbroad(false);
+        abroad.Order = Act;
+        abroad.Build = def => ShowBuild(true, def);
     }
 
     private void ShowBuild(bool visible, string def = "")
     {
-        if (visible) ShowFamily(false);
+        if (visible) { ShowFamily(false); ShowAbroad(false); }
         Cover(build, visible);
         if (visible) build.Open(def);
+    }
+
+    private void ShowAbroad(bool visible, string country = "", string good = "")
+    {
+        if (visible) { ShowFamily(false); ShowBuild(false); }
+        Cover(abroad, visible);
+        if (visible) abroad.Open(country, good);
     }
 
     /// A new game starts with little money and the builders' page. The merchant houses need Izmir's neighbours.
@@ -67,6 +82,30 @@ public partial class Main
         await shot("w3-build-bakery", 8);
         ShowBuild(false);
         await shot("w4-hud", 2);
+        CommandHandler.Execute(state, new("abroad", "venice", 2, "order:iron"));
+        CommandHandler.Execute(state, new("abroad", "london", 4, "order:tools"));
+        CommandHandler.Execute(state, new("abroad", "marseille", Choice: "gift"));
+        Weeks(6);
+        promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
+        Refresh();
+        ShowAbroad(true, "london");
+        await shot("w12-country", 8);
+        ShowAbroad(true, "golconda");
+        await shot("w13-shore", 8);
+        state.Treasury += 20_000;
+        CommandHandler.Execute(state, new("abroad", "guinea", Choice: "sail:strong"));
+        Weeks(9);
+        ShowAbroad(true, "guinea");
+        await shot("w18-voyage", 8);
+        ShowAbroad(true, "", "tools");
+        await shot("w14-goods", 8);
+        ShowAbroad(true, "", "salt");
+        await shot("w15-goods-salt", 8);
+        ShowAbroad(false);
+        ShowBuild(true, "smith");
+        await shot("w16-build-smith", 8);
+        ShowBuild(false);
+        if (PendingPrompts().FirstOrDefault(p => p.Key.StartsWith("abroad-dispute")) is { } quarrel) { ShowPrompt(quarrel); await shot("w17-quarrel", 2); ClosePrompt(); }
         Weeks(30);
         promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
         Refresh();
@@ -102,12 +141,18 @@ public partial class Main
         if (!works.Enabled) yield break;
         if (works.CurrentTask is { } task && state.Week < works.Began + 53)
             yield return (works.Say(task.Title), "Your first year", $"{works.TasksDone.Count} OF {CityWorks.Tasks.Length}", false, (double)works.TasksDone.Count / CityWorks.Tasks.Length,
-                () => ShowBuild(true));
+                () => { if (task.Id == "abroad") ShowAbroad(true); else ShowBuild(true); });
         else if (works.CurrentChapter(state) is { } chapter)
         {
             var goals = works.Goals(state, chapter.Id);
             yield return (works.Say(chapter.Title), goals.OrderBy(g => g.Now / g.Target).First().Text, $"{goals.Count(g => g.Now >= g.Target)} OF {goals.Length} MET", false,
                 goals.Average(g => Math.Clamp(g.Now / g.Target, 0, 1)), () => ShowBuild(true));
+        }
+        if (state.Abroad.Voyage is { } voyage)
+        {
+            var weeks = Math.Max(1, voyage.Returns - state.Week);
+            yield return ("Expedition to " + ForeignMarkets.Get(voyage.Port).Name, "The ships are at sea", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false,
+                (state.Week - voyage.Left) / (double)Math.Max(1, voyage.Returns - voyage.Left), () => ShowAbroad(true, voyage.Port));
         }
         if (works.Active.FirstOrDefault() is { } first)
         {
