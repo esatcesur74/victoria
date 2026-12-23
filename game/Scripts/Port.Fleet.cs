@@ -2,7 +2,7 @@ using Godot;
 using static System.MathF;
 namespace Victoria;
 
-internal enum BoatKind { Lateen, Fluyt, Pinnace, Lighter, Dhow, Gondola }
+internal enum BoatKind { Lateen, Fluyt, Pinnace, Lighter, Dhow, Gondola, Nau }
 
 internal sealed partial class Port
 {
@@ -11,6 +11,7 @@ internal sealed partial class Port
     {
         if(kind==BoatKind.Lateen)return Vessel(parent,material);
         if(kind is BoatKind.Fluyt or BoatKind.Pinnace)return Merchantman(parent,kind);
+        if(kind==BoatKind.Nau)return IndiaShip(parent,material);
         bool cargo=kind==BoatKind.Fluyt, dhow=kind==BoatKind.Dhow, narrow=kind==BoatKind.Gondola;
         float length=cargo?4.1f:dhow?3.36f:narrow?2.32f:2.12f;
         float width=cargo?1.29f:dhow?.95f:narrow?.38f:.79f;
@@ -145,7 +146,7 @@ internal sealed partial class Port
 
     public static Vector4 WaterContact(Node3D ship, BoatKind kind)
     {
-        float size=kind switch {BoatKind.Fluyt or BoatKind.Pinnace=>4.1f,BoatKind.Dhow=>3.36f,BoatKind.Lateen=>2.66f,_=>2.12f};
+        float size=kind switch {BoatKind.Nau=>3.9f,BoatKind.Fluyt or BoatKind.Pinnace=>4.1f,BoatKind.Dhow=>3.36f,BoatKind.Lateen=>2.66f,_=>2.12f};
         return new(ship.Position.X,ship.Position.Z,ship.Rotation.Y,size*ship.Scale.X);
     }
 }

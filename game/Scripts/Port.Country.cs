@@ -137,6 +137,15 @@ internal sealed partial class Port
                     return y<.6f?0:Mathf.Clamp((Drift(x,z,27,5.6f)-.47f+.25f*Terrain.Flow(x,z)+.30f*Rise(5,10,y))*2.8f,0,1);
                 },(x,z)=>{float k=R();Plant(k<.40f?Oak:k<.66f?Elm:k<.86f?Beech:Thicket,x,z,Size(x,z,1.3f,2.4f));});
                 break;
+            case CitySite.Lisbon:
+                // Olive and cork oak on the hills behind the city, stone pine towards the sea.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,27,7.4f)-.50f+.28f*Terrain.Flow(x,z))*2.6f,0,.9f);
+                },(x,z)=>{float k=R();Plant(k<.40f?Olive:k<.66f?OakA:k<.86f?Pine:Thicket,x,z,Size(x,z,1.0f,1.9f));});
+                Outcrops(500,240,.42f,1.3f);
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});
