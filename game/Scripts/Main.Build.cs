@@ -12,6 +12,7 @@ public partial class Main
 {
     private BuildScreen build = null!;
     private AbroadScreen abroad = null!;
+    private CouncilScreen council = null!;
 
     private void BuildWorks()
     {
@@ -20,23 +21,36 @@ public partial class Main
         build.Closed = () => ShowBuild(false);
         build.Order = Act;
         build.Abroad = good => ShowAbroad(true, "", good);
+        build.Council = (kind, id) => ShowCouncil(true, kind, id);
         abroad = hud.Add(new AbroadScreen { State = state, Visible = false });
         hud.MoveChild(abroad, 0);
         abroad.Closed = () => ShowAbroad(false);
         abroad.Order = Act;
         abroad.Build = def => ShowBuild(true, def);
+        council = hud.Add(new CouncilScreen { State = state, Visible = false });
+        hud.MoveChild(council, 0);
+        council.Closed = () => ShowCouncil(false);
+        council.Order = Act;
+        council.Build = def => ShowBuild(true, def);
+    }
+
+    private void ShowCouncil(bool visible, string kind = "", string id = "")
+    {
+        if (visible) { ShowFamily(false); ShowBuild(false); ShowAbroad(false); }
+        Cover(council, visible);
+        if (visible) council.Open(kind, id);
     }
 
     private void ShowBuild(bool visible, string def = "")
     {
-        if (visible) { ShowFamily(false); ShowAbroad(false); }
+        if (visible) { ShowFamily(false); ShowAbroad(false); ShowCouncil(false); }
         Cover(build, visible);
         if (visible) build.Open(def);
     }
 
     private void ShowAbroad(bool visible, string country = "", string good = "")
     {
-        if (visible) { ShowFamily(false); ShowBuild(false); }
+        if (visible) { ShowFamily(false); ShowBuild(false); ShowCouncil(false); }
         Cover(abroad, visible);
         if (visible) abroad.Open(country, good);
     }
@@ -104,14 +118,32 @@ public partial class Main
         ShowAbroad(false);
         ShowBuild(true, "smith");
         await shot("w16-build-smith", 8);
-        ShowBuild(false);
+        ShowBuild(true, "wheat_farm:ways");
+        await shot("w20-ways", 8);
+        ShowCouncil(true, "people");
+        await shot("w21-people", 8);
+        CommandHandler.Execute(state, new("law", Choice: "propose:leases"));
+        Weeks(5);
+        ShowCouncil(true, "law", "leases");
+        await shot("w22-law", 8);
+        ShowCouncil(true, "law", "open");
+        await shot("w23-law-open", 8);
+        CommandHandler.Execute(state, new("study", "schools", 1));
+        ShowCouncil(true, "study", "forge");
+        await shot("w24-knowledge", 8);
+        ShowCouncil(false);
+        state.Works.Classes.Single(c => c.Id == "hands").Anger = .8;
+        Weeks(1);
+        if (PendingPrompts().FirstOrDefault(p => p.Key.StartsWith("works-demand")) is { } demand) { ShowPrompt(demand); await shot("w25-demand", 2); ClosePrompt(); }
+        for (var i = 0; i < 30 && state.Divan.Matter == ""; i++) Weeks(1);
+        if (PendingPrompts().FirstOrDefault(p => p.Key.StartsWith("divan:")) is { } matter) { ShowPrompt(matter); await shot("w26-divan", 2); ClosePrompt(); }
         if (PendingPrompts().FirstOrDefault(p => p.Key.StartsWith("abroad-dispute")) is { } quarrel) { ShowPrompt(quarrel); await shot("w17-quarrel", 2); ClosePrompt(); }
         Weeks(30);
         promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
         Refresh();
         if (PendingPrompts().FirstOrDefault(p => p.Key.StartsWith("works-claim")) is { } claim) { ShowPrompt(claim); await shot("w6-claim", 2); }
         ClosePrompt();
-        Weeks(state.Works.Began + 53 - state.Week);
+        for (var i = 0; i < 60 && PendingPrompts().All(p => !p.Key.StartsWith("works-year")); i++) Weeks(1);
         promptsSeen.UnionWith(PendingPrompts().Select(p => p.Key));
         Refresh();
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("works-year")));
@@ -148,6 +180,20 @@ public partial class Main
             yield return (works.Say(chapter.Title), goals.OrderBy(g => g.Now / g.Target).First().Text, $"{goals.Count(g => g.Now >= g.Target)} OF {goals.Length} MET", false,
                 goals.Average(g => Math.Clamp(g.Now / g.Target, 0, 1)), () => ShowBuild(true));
         }
+        if (works.Demand is { } demand)
+        {
+            var weeks = Math.Max(1, demand.Deadline - state.Week);
+            yield return (works.Say(CityWorks.ClassDefOf(demand.Class).Title) + " make demands", CityWorks.LawOf(demand.Law).Title, weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", true, -1, () => ShowCouncil(true, "people"));
+        }
+        if (works.Debate is { } debate)
+            yield return ("The council debates", works.Say(CityWorks.LawOf(debate.Law).Title), $"{Math.Max(0, debate.Progress):0}% WON", false, Math.Clamp(debate.Progress / 100, 0, 1), () => ShowCouncil(true, "law", debate.Law));
+        if (works.Studying != "")
+        {
+            var learning = CityWorks.StudyOf(works.Studying);
+            var (cost, got) = (works.StudyCost(state, learning), works.Learned.GetValueOrDefault(learning.Id));
+            var weeks = Math.Max(1, (int)Math.Ceiling((cost - got) / works.Thought(state)));
+            yield return (works.Say(learning.Title), "The scholars study", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false, Math.Clamp(got / cost, 0, 1), () => ShowCouncil(true, "study", learning.Id));
+        }
         if (state.Abroad.Voyage is { } voyage)
         {
             var weeks = Math.Max(1, voyage.Returns - state.Week);
@@ -159,7 +205,7 @@ public partial class Main
             var more = works.Active.Count() - 1;
             var weeks = Math.Max(1, first.Due - state.Week);
             yield return (BuildScreen.WorkName(first.DefId), more == 0 ? "Under construction" : $"and {more} more under construction or waiting", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false,
-                1 - first.Left / CityWorks.Plan(first.DefId)!.Weeks, () => ShowBuild(true, first.DefId));
+                1 - first.Left / CityWorks.WholeOf(first), () => ShowBuild(true, first.DefId));
         }
         else if (works.Shortages(state).FirstOrDefault() is { } worst)
             yield return ("The crews are idle", $"{En(state.Defs.Goods[worst.Good].Name)}: only {worst.Met * 100:0}% of what the city needs", "BUILD", worst.Met < CityWorks.SevereLine, -1, () => ShowBuild(true));

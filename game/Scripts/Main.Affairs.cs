@@ -79,6 +79,9 @@ public partial class Main
                 estate == null ? "" : $"Portraits/{Lexicon.Portrait(estate)}.png", CircleMask));
             var command = action.Command;
             row.Pressed += () => Act(command);
+            if (action.Blocker == null && state.Works.Enabled)
+                row.Felt = () => Sim.Politics.Echo.Preview(state, [command]) is { Length: > 0 } moved
+                    ? "The estates will say:\n" + string.Join("\n", moved.Select(m => $"{(m.Points > 0 ? "+" : "−")}{Math.Abs(m.Points):0.#}  {Lexicon.Estate(m.Estate, state.Defs)}")) : "No estate minds.";
         }
         affairsPage.Add(new Control { CustomMinimumSize = new(0, 10), MouseFilter = MouseFilterEnum.Ignore });
     }

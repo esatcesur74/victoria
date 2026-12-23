@@ -15,6 +15,8 @@ public partial class BuildScreen : Control
 
     /// Opens the page of a good: who makes it, who needs it and who sells it.
     public Action<string>? Abroad;
+    /// Opens the council page on a study or a law.
+    public Action<string, string>? Council;
 
     private sealed record Look(string Title, string Works, string Text, string Icon);
     private static readonly Dictionary<string, Look> Looks = new()
@@ -40,8 +42,8 @@ public partial class BuildScreen : Control
         ["valonia_grove"] = new("Gather valonia", "Valonia oaks", "Two groves whose acorn cups tan leather.", "acorn"),
         ["tobacco_farm"] = new("Plant tobacco", "Tobacco fields", "Two fields of a new and disputed leaf.", "tobacco"),
         ["apiary"] = new("Set out beehives", "Beehives", "Honey for the table, wax for the candles.", "honey"),
-        ["lumberyard"] = new("Open a timber yard", "Timber yards", "With timber at hand every crew works faster.", "timber"),
-        ["quarry"] = new("Open a quarry", "Quarries", "Stone and clay. Every crew works faster with it.", "stone"),
+        ["lumberyard"] = new("Open a timber yard", "Timber yards", "Planks and beams. Nothing in the city is built without them.", "timber"),
+        ["quarry"] = new("Open a quarry", "Quarries", "Stone and clay for every wall in the city.", "stone"),
         ["charcoal_burner"] = new("Burn charcoal", "Charcoal burners", "Six kilns in the woods. No forge burns without them.", "charcoal"),
         ["smith"] = new("Open smithies", "Smithies", "Two forges for tools. Their iron always comes from abroad.", "anvil"),
         ["brickworks"] = new("Open brick kilns", "Brick kilns", "Two kilns for bricks and tiles.", "bricks"),
@@ -87,6 +89,8 @@ public partial class BuildScreen : Control
     private string group = "table";
     /// The row along the bottom turns to the group of a work picked elsewhere.
     private bool follow = true;
+    /// The middle shows how the trade works instead of who enlarges it.
+    private bool ways;
 
     public static string WorkName(string def) => Looks.TryGetValue(def, out var look) ? look.Works : Names.Of(def);
     public static string WorkIcon(string def) => Looks.TryGetValue(def, out var look) ? look.Icon : "trowel";
@@ -113,9 +117,11 @@ public partial class BuildScreen : Control
         close.Pressed += () => Closed?.Invoke();
     }
 
-    /// Opens on the given work, or on the one the city needs most.
+    /// Opens on the given work, or on the one the city needs most. A work ending in ":ways" opens on how it works.
     public void Open(string def = "")
     {
+        ways = def.EndsWith(":ways");
+        def = def.Split(':')[0];
         chosen = def != "";
         selected = def;
         follow = true;
@@ -187,7 +193,7 @@ public partial class BuildScreen : Control
         Row("New trades", $"{trades} of {room}", trades / (float)Math.Max(1, room), trades > room,
             $"No city can make everything. Yours has room for {room} new kinds of trade:\none more for every {CityWorks.PeoplePerTrade:N0} people ({State.Population:N0} now)" + (next > 0 ? $", and one more at {next} reputation." : ".") +
             (trades > room ? "\nThere are more than it can carry, so every workshop makes less." : ""));
-        var hands = CityWorks.Hands(State);
+        var hands = Works.Hands(State);
         Row("Jobs with hands", Percent(hands), (float)hands, hands < .9, "Every new work needs people. Families move here week by week, faster to a city\nwith a good name and full shelves. Until they come, the workshops share the hands there are.");
         var tools = Works.ToolsLeft(State);
         Row("Tools in good order", Percent(tools), (float)tools, tools < .4, "Tools wear out, and fields and workshops make up to a fifth less with worn ones.\nSmiths need iron, and all iron comes from abroad.");
@@ -306,10 +312,123 @@ public partial class BuildScreen : Control
         }
 
         FillHelpers();
-        if (active is not null) { FillProgress(active, look, plan); return; }
-        main.Add(Caps("Who pays decides who grows strong")).At(0, 208, 420, 16);
+        var there = State.Buildings.Any(b => b.DefId == selected && b.ConstructionWeeks == 0) && CityWorks.WaysOf(selected).Length > 0;
+        if (there) FillTabs();
+        if (there && ways) { FillWays(); return; }
+        if (active is not null) { FillProgress(active, plan, there); return; }
+        if (!there) main.Add(Caps(Works.Unknown(selected) is null ? "Who pays decides who grows strong" : "What the city must learn first")).At(0, 208, 420, 16);
+        if (Works.Unknown(selected) is { } study) { FillUnknown(study); return; }
+        FillBill();
         for (var i = 0; i < CityWorks.Funders.Length; i++) FillFunder(i * 366, CityWorks.Funders[i], plan);
     }
+
+    private void FillTabs()
+    {
+        for (var i = 0; i < 2; i++)
+        {
+            var second = i == 1;
+            var tab = main.Add(new TextItem { Text = second ? "How they work" : "Enlarge", NormalSize = 18, SelectedSize = 18, NormalAlpha = .65f, RuleSide = 22, RuleOffset = 1, Selected = ways == second }).At(second ? 112 : -8, 198, second ? 150 : 104, 28);
+            tab.Pressed += () => { Sound.Play("page_1", -10); ways = second; Refresh(); };
+        }
+    }
+
+    /// Timber, stone and iron: what the work takes, what lies in the yard, and a door to whoever sells it.
+    private void FillBill()
+    {
+        var strip = Box(new(0, 236, 1080, 40), false);
+        strip.Add(Caps("It takes")).At(18, 13, 90, 16);
+        var x = 100f;
+        foreach (var (good, quantity) in Works.BillFor(selected))
+        {
+            var (have, need) = (Works.YardOf(good), Works.YardNeed(good));
+            var free = Math.Max(0, have - need);
+            var enough = free >= quantity;
+            var makes = State.Market[good].Sell > 0;
+            var coming = State.Abroad.Coming(good);
+            var item = strip.Add(new GlowRow { Strength = .12f, TooltipText = $"The builders' yard holds {have:0} and the works under way still need {need:0}.\n" +
+                (good == "iron" ? "No one in the city makes iron. It has to be bought abroad." : makes ? "The city makes some of its own; the yard buys it week by week." : "Nobody in the city makes it. Carters bring a cartload a week, the rest comes from abroad.") + "\nClick to see who sells it." }).At(x, 4, 316, 32);
+            item.Pressed += () => Abroad?.Invoke(good);
+            item.Add(Ui.Image($"Icons/{GoodIcon(good)}.png")).At(8, 6, 20, 20);
+            item.Add(Ui.Text($"{quantity:0} {GoodName(good).ToLowerInvariant()}", "AB", 17, Ui.Cream)).At(38, 4, 110, 24);
+            item.Add(Ui.Text(enough ? $"{free:0} to spare in the yard" : coming ? $"{free:0} to spare, more ordered" : makes && good != "iron" ? $"{free:0} to spare, comes slowly" : $"{free:0} to spare, nobody brings it",
+                "FR", 13, enough ? Leaf : coming || makes && good != "iron" ? Ui.Gold : Rose)).At(136, 7, 178, 18);
+            x += 324;
+        }
+    }
+
+    /// A craft nobody in the city knows: the study that opens it.
+    private void FillUnknown(Study study)
+    {
+        var card = Box(new(0, 236, 1080, 200), true);
+        card.Add(Disc("book", 74, false)).At(26, 30);
+        card.Add(Caps("Nobody here knows this craft yet")).At(126, 26, 600, 16);
+        card.Add(Ui.Text(study.Title, "AB", 28, Ui.Cream)).At(126, 44, 620, 38);
+        card.Add(Rich($"{Works.Say(study.Text)}{(study.Works.Length > 1 ? $" It also opens {string.Join(", ", study.Works.Where(w => w != selected).Select(w => WorkName(w).ToLowerInvariant()))}." : "")}", 15, 590, Soft)).At(126, 86, 600, 46);
+        var cost = Works.StudyCost(State, study);
+        var done = Works.Learned.GetValueOrDefault(study.Id);
+        card.Add(new Bar { Share = (float)Math.Clamp(done / cost, 0, 1), Gold = true }).At(126, 146, 590, 8);
+        var why = Works.StudyBlocker(State, study.Id);
+        var left = (int)Math.Ceiling((cost - done) / Works.Thought(State));
+        card.Add(Ui.Text(Works.Studying == study.Id ? $"The scholars work on it. {Weeks(left)} left" : why is not null ? why : $"{Weeks(left)} of study at today's pace", "FR", 13, why is not null && Works.Studying != study.Id ? Rose : Ui.Gold)).At(126, 162, 590, 18);
+        var go = card.Add(new GoldButton { Text = Works.Studying == study.Id ? "Under study" : "Let the scholars study it", Disabled = why is not null, TooltipText = why ?? "" }).At(756, 46, 296, 46);
+        go.Pressed += () => Order?.Invoke(new("study", study.Id));
+        var see = card.Add(new GoldButton { Text = "See all studies" }).At(756, 104, 296, 46);
+        see.Pressed += () => Council?.Invoke("study", study.Id);
+        var teacher = CityWorks.TeacherOf(State, study);
+        main.Add(Rich(teacher != "" ? $"[b]{Sim.Trade.ForeignMarkets.Get(teacher).Name}[/b] sends a teacher, because your standing there is high. It takes a third less time."
+            : $"A teacher from [b]{string.Join("[/b], [b]", study.Teachers.Where(t => State.Abroad.Of(t) is not null).Select(t => Sim.Trade.ForeignMarkets.Get(t).Name))}[/b] would shorten it by a third. They come when your standing there reaches {CityWorks.TeacherStanding}.", 15, 1000, Soft)).At(4, 452, 1070, 44);
+    }
+
+    /// The ways this trade can work: what each gives, what it asks for, and who pays for it.
+    private void FillWays()
+    {
+        var all = CityWorks.WaysOf(selected);
+        var now = Works.WayOf(selected);
+        for (var i = 0; i < all.Length; i++) FillWay(i * 366, all[i], all[i] == now);
+    }
+
+    private void FillWay(float x, Way way, bool now)
+    {
+        var card = Box(new(x, 236, 348, 428), true);
+        if (now) card.Add(new Ornament { Paint = o => o.DrawRect(new Rect2(2, 2, 344, 424), Ui.Gold.A(.8f), false, 2) }).FullRect();
+        var change = Works.Changing.GetValueOrDefault(selected);
+        var coming = change?.To == way.Id;
+        card.Add(Ui.Text(way.Title, "AB", 23, Ui.Cream)).At(20, 16, 310, 32);
+        card.Add(Ui.Text(now ? "The city works this way now" : coming ? $"Ready in {Weeks(Math.Max(1, change!.Due - State.Week))}" : way.Forever ? "Once done it cannot be undone" : $"{Weeks(way.Weeks)} to change over", "AI", 15,
+            now || coming ? Ui.Gold : way.Forever ? Rose : Ui.Dim)).At(20, 46, 310, 20);
+        card.Add(Rich(Works.Say(way.Text), 14, 308, Soft)).At(20, 74, 308, 60);
+        var y = 142f;
+        void Fact(string icon, string text, int tone)
+        {
+            card.Add(Ui.Image($"Icons/{icon}.png")).At(20, y + 1, 18, 18);
+            card.Add(Ui.Text(text, "FR", 14, tone > 0 ? Leaf : tone < 0 ? Rose : Ui.Dim)).At(48, y, 284, 20);
+            y += 25;
+        }
+        string Sign(double share) => $"{(share > 0 ? "+" : "−")}{Math.Abs(share) * 100:0}%";
+        if (way.Id == CityWorks.OldWay) Fact("scales", "nothing gained, nobody angered", 0);
+        if (way.Output != 0) Fact(look, $"{Sign(way.Output)} made" + (way.Extra != "" ? $", with enough {GoodName(way.Extra).ToLowerInvariant()}" : ""), Math.Sign(way.Output));
+        if (way.Input != 0) Fact("chest", $"{Sign(way.Input)} material used", -Math.Sign(way.Input));
+        if (way.Hands != 0) Fact("hands", $"{Sign(way.Hands)} hands needed" + (way.Hands < -.1 ? ", others lose their work" : ""), way.Hands < 0 ? 0 : -1);
+        if (way.Extra != "") Fact(GoodIcon(way.Extra), $"needs {GoodName(way.Extra).ToLowerInvariant()} every week ({State.Market[way.Extra].Fulfillment * 100:0}% supplied)", State.Market[way.Extra].Fulfillment > .6 ? 0 : -1);
+        if (way.Ground < 0) Fact("warning", "wears out: a little less every year", -1);
+        if (way.Ground > 0) Fact("laurel", "recovers a little every week", 1);
+        var ground = Works.GroundOf(selected);
+        if (now && Math.Abs(ground - 1) > .004) Fact(ground < 1 ? "warning" : "laurel", $"the ground gives {ground * 100:0}% of what it did", ground < 1 ? -1 : 1);
+        var moved = way.Opinion.Select(o => new Sim.Politics.Reaction(Works.Local(o.Estate), o.Points)).Where(o => State.Estates.ContainsKey(o.Estate)).ToArray();
+        if (moved.Length > 0) card.Add(EchoChips.Of(State, moved, 26)).At(20, y + 6, 308, 28);
+
+        if (now || coming) return;
+        var why = Works.WayBlocker(State, selected, way.Id);
+        if (why is not null) Lock(card, 282, $"[b]Not possible now.[/b] {Works.Say(why)}", new Color("8d7f68"));
+        else Lock(card, 282, way.Forever ? "[b]There is no way back.[/b] The old shops and farms disappear, and those who lived by them stay angry for a long time." : "While it changes over, a quarter of the work stands still. You can go back later for half the price.", way.Forever ? new Color("c0564f") : new Color("8a9d72"));
+        var study = Works.UnknownWay(way.Id);
+        var law = way.Law != "" && !Works.Allows(way.Law);
+        var cost = Works.WayCost(State, selected, way);
+        var go = card.Add(new GoldButton { Text = study is not null ? "See the study it needs" : law ? "See the law it needs" : cost > 0 ? $"Change for {cost:N0} akçe" : "Change over", Disabled = why is not null && study is null && !law }).At(18, 370, 312, 44);
+        go.Pressed += () => { if (study is not null) Council?.Invoke("study", study.Id); else if (law) Council?.Invoke("law", way.Law); else Order?.Invoke(new("way", selected, Choice: way.Id)); };
+    }
+
+    private string look => Looks[selected].Icon;
 
     /// The goods that make this trade work better, each a door to its own page.
     private void FillHelpers()
@@ -397,40 +516,41 @@ public partial class BuildScreen : Control
         var blocker = Works.Blocker(State, selected, funder);
         var cost = Works.CostOf(plan);
         var city = funder == "city";
-        var card = Box(new(x, 236, 348, 428), true);
-        card.Add(new Medallion { Picture = Ui.Tex($"Portraits/{portrait}.png"), Ring = Ui.Gold, Faded = blocker is not null }.At(18, 18, 62, 62));
-        card.Add(Ui.Text(name, "AB", 22, Ui.Cream)).At(96, 22, 230, 30);
-        card.Add(Ui.Text(purse, "AI", 15, Ui.Dim)).At(96, 51, 230, 20);
+        var card = Box(new(x, 288, 348, 376), true);
+        card.Add(new Medallion { Picture = Ui.Tex($"Portraits/{portrait}.png"), Ring = Ui.Gold, Faded = blocker is not null }.At(18, 12, 48, 48));
+        card.Add(Ui.Text(name, "AB", 22, Ui.Cream)).At(78, 10, 160, 28);
+        card.Add(Ui.Text(purse, "AI", 15, Ui.Dim)).At(78, 37, 170, 20);
+        card.Add(EchoChips.Of(State, Sim.Politics.Echo.Says(State, new("build", selected, Choice: funder)), 22)).At(174, 128, 160, 24).AddThemeConstantOverride("separation", 2);
         card.Add(new Ornament
         {
             Paint = o =>
             {
-                o.DrawLine(new(18, 96.5f), new(330, 96.5f), Ui.RuleColor.A(.3f), 1);
-                o.DrawLine(new(18, 156.5f), new(330, 156.5f), Ui.RuleColor.A(.3f), 1);
-                o.DrawLine(new(178.5f, 97), new(178.5f, 156), Ui.RuleColor.A(.3f), 1);
+                o.DrawLine(new(18, 68.5f), new(330, 68.5f), Ui.RuleColor.A(.3f), 1);
+                o.DrawLine(new(18, 122.5f), new(330, 122.5f), Ui.RuleColor.A(.3f), 1);
+                o.DrawLine(new(178.5f, 69), new(178.5f, 122), Ui.RuleColor.A(.3f), 1);
             }
         }).FullRect();
         var thin = city && blocker is null && cost > Works.SafeToSpend(State);
-        card.Add(Ui.Text(city ? $"{cost:N0} akçe" : "Free", "AB", 22, Ui.Cream)).At(18, 101, 160, 30);
-        var left = card.Add(Ui.Text(city ? $"leaves you {Math.Max(0, State.Treasury - cost):N0}" : $"they pay {cost:N0}", "FR", 13, thin ? Rose : Ui.Dim)).At(18, 131, 160, 18);
+        card.Add(Ui.Text(city ? $"{cost:N0} akçe" : "Free", "AB", 22, Ui.Cream)).At(18, 71, 160, 28);
+        var left = card.Add(Ui.Text(city ? $"leaves you {Math.Max(0, State.Treasury - cost):N0}" : $"they pay {cost:N0}", "FR", 13, thin ? Rose : Ui.Dim)).At(18, 99, 160, 18);
         if (thin) { left.MouseFilter = MouseFilterEnum.Stop; left.TooltipText = $"Too little for the wages until the harvest.\nYou need about {Works.Reserve(State):N0} akçe in reserve."; }
-        card.Add(Ui.Text(Weeks(Works.WeeksFor(plan, funder)), "AB", 22, Ui.Cream)).At(194, 101, 140, 30);
-        card.Add(Ui.Text(Works.Working.Count() < Works.Crews ? "until it opens" : "once a crew is free", "FR", 13, Ui.Dim)).At(194, 131, 140, 18);
+        card.Add(Ui.Text(Weeks(Works.WeeksFor(plan, funder)), "AB", 22, Ui.Cream)).At(194, 71, 140, 28);
+        card.Add(Ui.Text(Works.Working.Count() < Works.Crews ? "until it opens" : "once a crew is free", "FR", 13, Ui.Dim)).At(194, 99, 140, 18);
 
-        card.Add(Caps("What changes now")).At(18, 168, 300, 16);
+        card.Add(Caps("What changes now")).At(18, 133, 300, 16);
         var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : Works.Say("Ulema"))} power +{CityWorks.InfluencePerWork}[/color] for good.";
         var text = city ? $"It is yours and costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep. {Earning("Its profit flows to the treasury, ")}" : $"It is theirs. {Earning("They keep its profit, ")} {power}";
         if (Works.WouldDominate(funder)) text += $" [color=#{Rose.ToHtml(false)}]{(city ? "The merchants see a city that wants it all." : "Most works would be theirs, and the other estates resent it.")}[/color]";
         else if (thin) text += $" [color=#{Rose.ToHtml(false)}]Wages may run short before the harvest.[/color]";
-        card.Add(Rich(text, 14, 312, Soft)).At(18, 186, 312, 80);
+        card.Add(Rich(text, 14, 312, Soft)).At(18, 151, 312, 80);
 
         var paid = Works.Projects.Count(p => p.Funder == funder);
         var bill = CityWorks.BringsClaim(paid + 1);
-        if (blocker is not null) Lock(card, 274, $"[b]Not possible now.[/b] {Works.Say(blocker)}", new Color("8d7f68"));
-        else if (bill) Lock(card, 274, Bill(funder), new Color("c0564f"));
-        else Lock(card, 274, "[b]No new demand[/b] comes with this one. A funder names its price after its first work and after its fourth.", new Color("8a9d72"));
+        if (blocker is not null) Lock(card, 234, $"[b]Not possible now.[/b] {Works.Say(blocker)}", new Color("8d7f68"));
+        else if (bill) Lock(card, 234, Bill(funder), new Color("c0564f"));
+        else Lock(card, 234, "[b]No new demand[/b] comes with this one. A funder names its price after its first work and after its fourth.", new Color("8a9d72"));
 
-        var go = card.Add(new GoldButton { Text = order, Disabled = blocker is not null }).At(18, 366, 312, 44);
+        var go = card.Add(new GoldButton { Text = order, Disabled = blocker is not null }).At(18, 322, 312, 42);
         go.Pressed += () => Order?.Invoke(new("build", selected, Choice: funder));
     }
 
@@ -457,21 +577,32 @@ public partial class BuildScreen : Control
     }
 
     /// The chosen work is already ordered: how far it is, and what it will bring.
-    private void FillProgress(CityProject p, Look look, WorkPlan plan)
+    private void FillProgress(CityProject p, WorkPlan plan, bool tabs)
     {
         var (name, _, portrait, _) = Who(p.Funder);
         var waits = !Works.Working.Contains(p);
-        main.Add(Caps(waits ? "Waiting for a crew" : "Under way")).At(0, 208, 600, 16);
+        var lack = Works.Awaits(p);
+        if (!tabs) main.Add(Caps(lack != "" ? $"It waits for {GoodName(lack).ToLowerInvariant()}" : waits ? "Waiting for a crew" : "Under way")).At(0, 208, 600, 16);
         var card = Box(new(0, 236, 714, 250), true);
         card.Add(new Medallion { Picture = Ui.Tex($"Portraits/{portrait}.png"), Ring = Ui.Gold }.At(22, 22, 62, 62));
-        card.Add(Ui.Text(waits ? "The order stands in the queue" : p.Due - State.Week <= 1 ? "It opens this week" : $"Opens in {Weeks(p.Due - State.Week)}", "AB", 25, Ui.Cream)).At(102, 22, 580, 34);
+        card.Add(Ui.Text(lack != "" ? $"No {GoodName(lack).ToLowerInvariant()} left to build with" : waits ? "The order stands in the queue" : p.Due - State.Week <= 1 ? "It opens this week" : $"Opens in {Weeks(p.Due - State.Week)}", "AB", 25, Ui.Cream)).At(102, 22, 580, 34);
         card.Add(Ui.Text(p.Private ? "The merchants built this on their own, because you ordered nothing" : $"{name} paid {p.Cost:N0} akçe", "AI", 16, Ui.Dim)).At(102, 56, 580, 22);
-        var share = 1 - p.Left / plan.Weeks;
+        var share = 1 - p.Left / CityWorks.WholeOf(p);
         card.Add(new Bar { Share = (float)Math.Clamp(share, 0, 1), Gold = true }).At(22, 106, 670, 10);
         card.Add(Ui.Text($"{share * 100:0}% built", "FS", 13, Ui.Gold)).At(22, 122, 200, 18);
-        var near = Works.MaterialShare;
-        card.Add(Rich(near > .02 ? $"Timber and stone at hand: [b]{near * 100:0}%[/b]. The crews work [color=#{Leaf.ToHtml(false)}]{near * CityWorks.MaterialSpeed * 100:0}% faster[/color] than with stone from the coast."
-            : "Timber and stone come by sea. A [b]timber yard[/b] and a [b]quarry[/b] of your own make every crew up to 40% faster.", 14, 660, Soft)).At(22, 152, 670, 44);
+        var at = 22f;
+        foreach (var (good, whole) in CityWorks.BillOf(p.DefId))
+        {
+            var need = whole * p.Left / CityWorks.Plan(p.DefId)!.Weeks;
+            var have = Works.YardOf(good);
+            var short_ = have < need * .5;
+            var item = card.Add(new GlowRow { Strength = .12f, TooltipText = short_ ? "The yard runs short. Click to see who sells it." : "The yard has it." }).At(at, 148, 214, 36);
+            item.Pressed += () => Abroad?.Invoke(good);
+            item.Add(Ui.Image($"Icons/{GoodIcon(good)}.png")).At(6, 8, 20, 20);
+            item.Add(Ui.Text($"{Math.Ceiling(need):0} {GoodName(good).ToLowerInvariant()} to go", "FR", 14, Ui.Cream)).At(34, 2, 176, 18);
+            item.Add(Ui.Text($"{have:0} in the yard", "FR", 12, short_ ? Rose : Leaf)).At(34, 19, 176, 16);
+            at += 224;
+        }
         if (waits)
         {
             var back = card.Add(new GoldButton { Text = $"Take the order back, {(p.Funder == "city" ? "with your" : "and return their")} {p.Cost:N0} akçe" }).At(22, 196, 420, 40);
@@ -525,12 +656,12 @@ public partial class BuildScreen : Control
             var why = p is null ? CityWorks.Funders.Select(f => Works.Blocker(State, def, f)).ToArray() : [];
             var off = p is null && why.All(w => w is not null);
             var wanted = shortages.Take(3).Any(x => x.DefId == def) && p is null;
-            var tile = others.Add(new WorkTile { Chosen = def == selected, Wanted = wanted, Share = p is null ? -1 : (float)Math.Clamp(1 - p.Left / plan.Weeks, 0, 1), TooltipText = off ? $"Not possible now: {Works.Say(why[0]!)}" : wanted ? "The city is short of what this makes" : "" })
+            var tile = others.Add(new WorkTile { Chosen = def == selected, Wanted = wanted, Share = p is null ? -1 : (float)Math.Clamp(1 - p.Left / CityWorks.WholeOf(p), 0, 1), TooltipText = off ? $"Not possible now: {Works.Say(why[0]!)}" : wanted ? "The city is short of what this makes" : "" })
                 .At(166 + i % 6 * 236, i / 6 * 58, 228, 52);
             tile.Pressed += () => Choose(def);
             tile.Add(Disc(look.Icon, 34, false)).At(9, 9);
             tile.Add(Ui.Text(look.Works, "AB", 16, Ui.Cream, off ? .55f : 1)).At(52, 5, 170, 22);
-            tile.Add(Ui.Text(p is null ? $"{Works.CostOf(plan):N0} akçe · {Works.WeeksFor(plan, "city")} wks" : Works.Working.Contains(p) ? $"{Weeks(Math.Max(1, p.Due - State.Week))} left" : "waits for a crew",
+            tile.Add(Ui.Text(p is null && Works.Unknown(def) is { } lost ? $"study: {lost.Title}" : p is null ? $"{Works.CostOf(plan):N0} akçe · {Works.WeeksFor(plan, "city")} wks" : Works.Awaits(p) is { Length: > 0 } stuck ? $"waits for {GoodName(stuck).ToLowerInvariant()}" : Works.Working.Contains(p) ? $"{Weeks(Math.Max(1, p.Due - State.Week))} left" : "waits for a crew",
                 "FR", 12, p is null ? Ui.Dim : Ui.Gold, off ? .55f : 1)).At(52, 28, 170, 16);
             i++;
         }

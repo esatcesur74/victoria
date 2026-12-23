@@ -12,7 +12,11 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "works-claim", "works-path", "works-year", "works-heirs"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "abroad-dispute", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "divan"];
+    /// Smaller matters come to the table too, but never two within three weeks.
+    private static readonly string[] Knocking = ["bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
+    private const int KnockRest = 3;
+    private int lastCard = -KnockRest;
 
     private List<Prompt> PendingPrompts() => state.Features.Politics ? Prompts.All(state) : [];
 
@@ -21,7 +25,10 @@ public partial class Main
     {
         if (state.PendingEvent != null || promptCard != null || front != null) return;
         var fresh = PendingPrompts().FirstOrDefault(p => !promptsSeen.Contains(p.Key) && Interrupting.Contains(p.Key.Split(':')[0]));
+        if (fresh == null && state.Works.Enabled && (state.Week - lastCard >= KnockRest || state.Week < lastCard))
+            fresh = PendingPrompts().FirstOrDefault(p => !promptsSeen.Contains(p.Key) && Knocking.Contains(p.Key.Split(':')[0]) && p.Options.Any(o => o.Blocker == null));
         if (fresh == null) return;
+        lastCard = state.Week;
         promptsSeen.Add(fresh.Key);
         ShowPrompt(fresh);
     }
@@ -42,6 +49,11 @@ public partial class Main
         var labels = p.Options.Select(o => o.Label).ToArray();
         switch (parts[0])
         {
+            case "divan" when state.Divan.Pending(state) is { } matter:
+                AffairWords.Name(state);
+                string Told(string text) => AffairWords.Say(state, matter, text);
+                return (Told(matter.Title), string.Join(" ", new[] { Told(matter.Summary) }.Concat(matter.Lines.Take(2).Select(l => AffairWords.Entry(Told(l)).TrimEnd('.') + "."))),
+                    [.. labels.Select(l => Told(l).Split(" · ", 2) is [var what, var price] ? $"{what} ({AffairWords.Price(price)})" : Told(l))]);
             case "governor":
                 return ("The governor has died", "Choose the successor: his son, who gets fewer points to spend, or a governor appointed by Istanbul.",
                     ["His son succeeds", "Istanbul appoints"]);
@@ -84,11 +96,16 @@ public partial class Main
         card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 138 + tall, 640, 1);
 
         var y = 150f + tall;
+        // What each answer would do to the estates, worked out in a copy of the game.
+        var moves = state.Works.Enabled ? Echo.Previews(state, p.Options.Select(o => (IEnumerable<Sim.Core.PlayerCommand>)(o.Blocker == null ? o.Commands : []))) : null;
         for (var i = 0; i < p.Options.Length; i++)
         {
             var option = p.Options[i];
             var blocked = option.Blocker != null;
-            var row = card.Add(new GlowRow { Name = $"Prompt_{i}", Disabled = blocked }).At(40, y, 640, 50);
+            var felt = blocked ? null : moves?[i] is { Length: > 0 } some ? some : null;
+            var high = felt == null ? 50 : 76;
+            var row = card.Add(new GlowRow { Name = $"Prompt_{i}", Disabled = blocked }).At(40, y, 640, high);
+            if (felt != null) row.Add(EchoChips.Of(state, felt, 22)).At(52, 49, 570, 22);
             var numeral = row.Add(Ui.Text(Numerals[Math.Min(i, Numerals.Length - 1)], "AB", 18, new("a8553f"))).At(16, 12, 30, 24);
             // What an option costs or brings stands in brackets at its end: that goes on a line of its own.
             var words = i < labels.Length ? labels[i] : option.Label;
@@ -109,7 +126,7 @@ public partial class Main
                 ClosePrompt();
                 Refresh();
             };
-            y += 54;
+            y += high + 4;
         }
         var later = card.Add(new TextItem { Text = "Decide later  ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(500, y + 6, 180, 22);

@@ -9,7 +9,7 @@ public partial class Main
 {
     private static readonly (string Key, string Title, string Icon)[] Pages =
     [
-        ("build", "Build", "trowel"), ("abroad", "Abroad", "globe"), ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
+        ("build", "Build", "trowel"), ("council", "Council", "gavel"), ("abroad", "Abroad", "globe"), ("market", "Market", "shop"), ("budget", "Treasury", "chest"), ("decisions", "Decrees", "quill"),
         ("detail", "Population", "people"), ("estates", "Estates", "hands"), ("trade", "Trade", "galleon"),
         ("politics", "Politics", "seal"), ("affairs", "Affairs", "scroll"), ("family", "Family", "heart"),
     ];
@@ -158,7 +158,7 @@ public partial class Main
 
     private void ShowFamily(bool visible, int who = 0)
     {
-        if (visible) { ShowBuild(false); ShowAbroad(false); }
+        if (visible) { ShowBuild(false); ShowAbroad(false); ShowCouncil(false); }
         Cover(family, visible);
         if (visible) family.Open(who);
     }
@@ -172,10 +172,10 @@ public partial class Main
             {
                 ShowMap(false);
                 Open(null);
-                covered.AddRange(hud.GetChildren().Concat(right.GetChildren()).OfType<Control>().Where(c => c == leftPanel || c == middle || c != family && c != build && c != abroad && c != right && c != toast && c != drawer && c.Visible && c.Position.Y > 71));
+                covered.AddRange(hud.GetChildren().Concat(right.GetChildren()).OfType<Control>().Where(c => c == leftPanel || c == middle || c != family && c != build && c != abroad && c != council && c != right && c != toast && c != drawer && c.Visible && c.Position.Y > 71));
                 foreach (var c in covered) c.Visible = false;
                 drawer.Visible = false;
-                if (page == build || page == abroad) toast.Visible = false;
+                if (page == build || page == abroad || page == council) toast.Visible = false;
             }
             else
             {
@@ -406,8 +406,8 @@ public partial class Main
     private Ornament menuRule = null!;
 
     /// The builders' page stands first in the row, and only in a game that has it.
-    private float MenuStep => state.Works.Enabled ? 76 : 90;
-    private float MenuX(int index) => state.Works.Enabled ? 412 + index * MenuStep : 443 + (index - 2) * MenuStep;
+    private float MenuStep => state.Works.Enabled ? 72 : 90;
+    private float MenuX(int index) => state.Works.Enabled ? 400 + index * MenuStep : 443 + (index - 3) * MenuStep;
 
     private void BuildMenu()
     {
@@ -460,7 +460,7 @@ public partial class Main
         {
             var on = openPage == key;
             var x = MenuX(Array.FindIndex(Pages, p => p.Key == key));
-            icon.Visible = label.Visible = key is not ("build" or "abroad") || state.Works.Enabled;
+            icon.Visible = label.Visible = key is not ("build" or "abroad" or "council") || state.Works.Enabled;
             label.Position = new(x - 5, label.Position.Y);
             label.Size = new(MenuStep + 10, 72);
             badge.Position = new(x + MenuStep / 2 + 2, badge.Position.Y);
@@ -475,10 +475,11 @@ public partial class Main
                 "budget" => state.MissedRemittances,
                 "affairs" => WaitingAffairs(),
                 "build" => state.Works.Enabled && !state.Works.Active.Any() ? state.Works.Shortages(state).Count(x => x.Met < Sim.Economy.CityWorks.SevereLine) : 0,
+                "council" => state.Works.Demand is null ? 0 : 1,
                 "family" => PendingPrompts().Count(p => p.Key.StartsWith("family:") && !p.Key.Contains(":bride:") && !p.Key.Contains(":education:")),
                 _ => 0,
             };
-            badge.Visible = n > 0 && !family.Visible && !build.Visible && !abroad.Visible;
+            badge.Visible = n > 0 && !family.Visible && !build.Visible && !abroad.Visible && !council.Visible;
             count.Text = n.ToString();
         }
     }
@@ -515,6 +516,7 @@ public partial class Main
         if (key == "family") { ShowFamily(true); return; }
         if (key == "build") { ShowBuild(true); return; }
         if (key == "abroad") { ShowAbroad(true); return; }
+        if (key == "council") { ShowCouncil(true); return; }
         if (key != null) { ShowFamily(false); ShowBuild(false); ShowAbroad(false); }
         openPage = key;
         if (key != null) BuildPage(key);
@@ -586,7 +588,7 @@ public partial class Main
             shownToast = status.Text;
             toastTime = 0;
             // The builders' page says by itself what an order did, and leaves no room for a notice.
-            var notices = UI.Preferences.On("notifications") && !build.Visible && !abroad.Visible;
+            var notices = UI.Preferences.On("notifications") && !build.Visible && !abroad.Visible && !council.Visible;
             if (shownToast != "" && notices) Motion.Show(toast, ToastHome, new(family.Visible ? -30 : 30, 0)); else toast.Visible = false;
             var estate = Lexicon.EstatesOf(state).FirstOrDefault(id =>
                 shownToast.Contains(Lexicon.Estate(id, state.Defs).Split(' ')[0], StringComparison.OrdinalIgnoreCase));

@@ -93,6 +93,10 @@ public partial class OrderRow : GlowRow, IPrinted
     private const int Indent = 36;
     private readonly string key, label, price, reason, portrait;
     private readonly float top;
+    /// What the estates think of it; worked out only when the pointer rests on the row.
+    public Func<string>? Felt;
+    private string? felt;
+    public override string _GetTooltip(Vector2 atPosition) => felt ??= Felt?.Invoke() ?? "";
 
     public OrderRow(string key, string label, string price, string reason, bool blocked, string portrait, Material mask)
     {
