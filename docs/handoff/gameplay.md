@@ -277,6 +277,28 @@ Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
 - Günlükte Türkçe kalmış elliye yakın satır `Notices.cs` içinde çevrildi. `Lexicon` içindeki geçici Lizbon tablosu kalktı.
 - Tarih kaynakları görev sırasında tarandı; oranlar, ücretler ve süreler oyun varsayımıdır.
 
+## Sevilla
+
+- Yetişmeyen: kereste, taş, pamuk, kökboya, palamut, kenevir, tütün, melas; tersane yok. Bol olan: zeytinyağı, sabun, ipek. Yeni ortaklar `new_spain` (22 hafta), `tierra_firme` (24 hafta) ve Baltık. Rakipler Cádiz, Lizbon, Málaga. Zemin: Guadalquivir'in sığlıkları (ticaret). Kendi parası: filonun kayıt dışı gümüşü. Devlet işi: 1603 bakır para buyruğu (`resello`).
+- Tarih: 18 Eylül 1603 buyruğu (bakır para darphanede damgalanıp iki katı değerle geçti, süre 30 gün) ve nehrin sığlıkları, batıkları, Triana tuğlacılarının kıyıyı aşındırması kaynakta görüldü. Tersane yokluğu, gümüş kartı ve bütün sayılar oyun varsayımıdır.
+- Kendi ülkesi artık şehre yurt dışında rakip olmaz (Lizbon'a karşı Portekiz, Sevilla'ya karşı İspanya).
+- `hold` devam olayı Tierra Firme için de gelir. `Lexicon` içindeki geçici Sevilla tablosu kalktı.
+
+## Boş hazine
+
+- `Straits.cs` (`s.Straits`): hazine 1.000 akçenin, borç 5.000 akçenin yanlış tarafında sekiz hafta kalırsa alacaklılar kart olarak gelir. Hasada altı hafta kalmışsa beklerler. Cevaptan sonra bir yıl gelmezler. Komut `straits --choice <yol>`.
+
+| Yol | Ne getirir | Ne götürür |
+|---|---|---|
+| half | Kamu ücretleri bir yıl %40 az | Ticaret bir yıl %5 az, köylü ve yeniçeri küser |
+| settle | Borcun yarısı silinir, üç yılda bir | İtibar −4, her ülke −6, bütün zümreler küser, en çok tüccar |
+| offices | 14.000 akçe, bir kez | Atölyeler kalıcı −%3 |
+| plate | 11.000 akçe, bir kez | İtibar −2, ulema −8 |
+| commons | 24.000 akçe, bir kez | Hasat kalıcı −%5, köylü −7 |
+| crown | Bütün borç ödenir, bir kez | Yıllık çağrı kalıcı %30 fazla, itibar −6 |
+
+- Tutarlar nüfusla ölçeklenir. Kartta ilk dört açık yol görünür. Cevapsızlık itibar −2. İzmir ve Selanik'te çağrı olmadığı için `crown` yoktur; kamu yapısı olmayan şehirde `half` yoktur.
+
 ## Tüccar evleri
 
 `src/Sim/Integration/MerchantHouses.cs` (`s.Houses`). Yeni İzmir oyununda `construction_start` ardından `houses_start` ile açılır; arayüz bunu kendisi çağırır. Yalnız testlerin kurduğu ECO-46..65 parçalarını oyunda çalıştırır.
@@ -305,6 +327,8 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
 ## Ölçüm
+
+Sevilla ve boş hazine krizi (2026-12-23, 14 yıl, dikkatli bot): Lizbon 8/8 (krizden önce 7/8), Sevilla 7/8 (2. tohum 1602'de lonca komplosu), diğer on şehir 4 tohumla 40/40 görevde. Kriz Lizbon'da 8 oyunun 7'sinde, oyun başına 1–4 kez; bot yarım maaşı ve borç silmeyi hiç seçmedi, bu iki yolun dengesi ölçülmedi; diğer on şehrin 40 oyununda toplam 7 oyunda. Lizbon para bakımından en zor başlangıç. Boş vali Sevilla'da 1605'te azil.
 
 Lizbon ve kart hikâyeleri (2026-12-23, 14 yıl, dikkatli bot): 11 şehirde 4 tohumla 44 oyunun 44'ü görevde. Son iki ekten sonra (yeni söylenti sırası, köle gemisi) yalnız Lizbon, İzmir ve Venedik 8 tohumla yeniden ölçüldü: Lizbon 7/8, İzmir 8/8, Venedik 8/8. Lizbon'un kaybı 3. tohum: 1606 ve 1607 hasadı yarıya indi, hazine bitti, genel valinin çağrısı üç yıl ödenemedi, 1612'de azil. Boş vali 1604–1606 arasında azil. 1614 hazinesi Lizbon 0–64.000 akçe.
 
@@ -348,7 +372,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 19, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

@@ -71,7 +71,9 @@ public sealed class Echo
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
         "straits" => c.Choice switch
         {
-            "half" => [("koyluler", -4), ("yeniceri", -3), ("loncalar", -1), ("tuccarlar", 2)], "settle" => [("tuccarlar", -6), ("loncalar", -4), ("koyluler", 2)],
+            "half" => [("koyluler", -4), ("yeniceri", -3), ("loncalar", -1), ("tuccarlar", 2)], 
+            // Half of the arrears no longer weighs on anybody, so the grudge has to be larger than that relief.
+            "settle" => [("tuccarlar", -14), ("loncalar", -11), ("koyluler", -8), ("yeniceri", -8), ("ulema", -6), ("frenk_konsolosluklari", -10)],
             "offices" => [("tuccarlar", 4), ("loncalar", -4), ("koyluler", -2)], "plate" => [("ulema", -8), ("yeniceri", 2), ("koyluler", -1)],
             "commons" => [("koyluler", -7), ("tuccarlar", 4), ("ulema", -1)], "crown" => [("yeniceri", 3), ("koyluler", -3), ("tuccarlar", -2)], _ => [],
         },
