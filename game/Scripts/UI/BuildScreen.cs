@@ -419,7 +419,7 @@ public partial class BuildScreen : Control
 
         card.Add(Caps("What changes now")).At(18, 168, 300, 16);
         var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : Works.Say("Ulema"))} power +{CityWorks.InfluencePerWork}[/color] for good.";
-        var text = city ? $"It is yours. Its profit, {Earning()}, flows to the treasury, and it costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep." : $"It is theirs, and so is its profit, {Earning()}. {power}";
+        var text = city ? $"It is yours and costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep. {Earning("Its profit flows to the treasury, ")}" : $"It is theirs. {Earning("They keep its profit, ")} {power}";
         if (Works.WouldDominate(funder)) text += $" [color=#{Rose.ToHtml(false)}]{(city ? "The merchants see a city that wants it all." : "Most works would be theirs, and the other estates resent it.")}[/color]";
         else if (thin) text += $" [color=#{Rose.ToHtml(false)}]Wages may run short before the harvest.[/color]";
         card.Add(Rich(text, 14, 312, Soft)).At(18, 186, 312, 80);
@@ -434,7 +434,7 @@ public partial class BuildScreen : Control
         go.Pressed += () => Order?.Invoke(new("build", selected, Choice: funder));
     }
 
-    private string Earning() => Works.Earns(State, selected) is var week && week >= 1 ? FormattableString.Invariant($"about {week:N0} akçe a week before wages") : "nothing at this week's prices";
+    private string Earning(string whose) => Works.Earns(State, selected) is var week && week >= 1 ? whose + FormattableString.Invariant($"about {week:N0} akçe a week before wages.") : "At this week's prices it earns nothing.";
 
     private string Bill(string funder) => Works.Say(funder switch
     {

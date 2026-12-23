@@ -7,26 +7,54 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 - İnşaat odaklı döngü, önce İzmir'in ilk yılı denenir. Ekonomi dosyalarına ayrı dalda dokunmak onaylandı.
 - Oyun tek düze olmayacak, siyaset dengeyi kuracak, her seçimin küçük ve büyük etkisi olacak, bazı kararlar geri alınamayacak.
 - İnşaat ve rıhtım ekranlarının taslağı onaylandı ve kodlandı. Arayüz metni İngilizce.
+- 21:40–21:48: rıhtımda tek ortak seçme kaldırıldı. Siyasi kararlar ülke ilişkisini oynatır, ilişki satış sırasını belirler, en dipte kapılar kapanır. Çok sayıda ve birbirine bağlı mal; ama hepsini üretmek mümkün değil (nüfus, iş gücü, itibar, para). Her şehir dışa bağımlı; Afrika ve Asya'ya keşif seferi; hepsi yerin kaynaklarına göre.
 - 20:46: "Oynanış Victoria 3 tarzı olana kadar devam et, kararları kendin ver." Ortak dala birleştirme bunun dışında, ayrıca sorulur.
 
 ## Çalışma biçimi
 
-`src/Sim/Economy/CityWorks.cs` ve `CityWorks.Years.cs` (`s.Works`). Kapalı başlar; İzmir, Venedik, Amsterdam, İsfahan ve Surat'ın yeni oyununda, 0. haftada `construction_start` komutu açar. Arayüz bunu kendisi çağırır. Açılmadıkça eski kayıtlar ve denge botları değişmez.
+`src/Sim/Economy/CityWorks.cs`, `CityWorks.Years.cs`, `CityWorks.Goods.cs` (`s.Works`) ve `src/Sim/Trade/ForeignMarkets.cs` (`s.Abroad`). Kapalı başlar; İzmir, Venedik, Amsterdam, İsfahan ve Surat'ın yeni oyununda, 0. haftada `construction_start` komutu açar. Arayüz bunu kendisi çağırır. Açılmadıkça eski kayıtlar ve denge botları değişmez.
 
 | Konu | Kural |
 |---|---|
 | Para | 40.000 akçe. Ambardaki açılış tahılı üreticinin emanetidir, satışı hazineye girmez. Öşür yılda bir gelir; `Reserve` hasada kadar gereken parayı söyler. Yılbaşında 100.000 akçenin üstündeki paranın %40'ını İstanbul alır. |
-| İnşaat | `build <bina> --choice city/merchants/vakif`, `build_cancel`, `crews ±1`. 2 ekip, en çok 6; ekip sayısının 4 fazlası sırada bekler. Yerli kereste ve taş işi %40'a kadar hızlandırır. Her iş sonrakini pahalılaştırır. Arsa biterse eldeki bina büyür. |
+| İnşaat | `build <bina> --choice city/merchants/vakif`, `build_cancel`, `crews ±1`. 2 ekip, en çok 6; ekip sayısının 4 fazlası sırada bekler. Yerli kereste ve taş işi %40'a kadar hızlandırır. Her iş sonrakini pahalılaştırır, büyüyen nüfus bunu hafifletir. Arsa biterse dış mahallede yer açılır (bin kişiye 5 bina); oradaki bina sahnede görünmez. |
 | Finansör | Tüccar İstanbul'un tahılı için 6.000 akçe ayırır, kalanıyla öder. Tüccar ve vakıf işi iki yılda kendini öder. 26 hafta sipariş gelmezse tüccar kendi başına yapar. |
 | Üretim | Atölye yalnız malzemesi kadar üretir. Zarar eden atölye vardiyasını kısaltır. Tarlalar kendi ambar yerini getirir; önceden hasadın fazlası ambar dolduğu için yok oluyordu. |
 | Dokuma | Bir top kumaş 300 akçe. Tezgâh verimi bu başlangıçta 0,08'e indirildi, yoksa hazineye haftada 50.000+ akçe giriyordu. |
 | Talep | Finansör 1. ve 4. işinden 26 hafta sonra bedel ister. Kabul kalıcıdır, cevapsızlık kabul sayılır. |
 | İaşe | Gemilerin yılbaşına kadar taşımadığı kota, para varsa hazineden 1,5 kat fiyatla tamamlanır. Para yoksa eski itibar cezası sürer. |
-| Rıhtım | 8–52. haftalar arasında `quay venice/amsterdam/local`. Geri alınamaz. |
 | Yıl | Her yılbaşı hesap ve üç plandan biri (`year_plan`). Yılda biten her iş 1 itibar, en çok 4. |
 | Bölümler | İlk yıl görevlerinden sonra dört bölüm: feed, craft, harbour, century. İlkinden sonra şehrin yolu bir kez seçilir (`city_path`). |
 
 Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
+
+## Mal ağı, kapasite ve iş gücü
+
+`CityWorks.Goods.cs`. 46 iş beş grupta. Üç tür bağ var:
+
+- Reçete: malzemesi yoksa atölye durur, malzemesi hiç bulunmayan iş sipariş edilemez.
+- Yardımcı mal (`Helpers`): iş onsuz da yürür, onunla %4–20 fazla verir. Alet yıpranır; aletsiz kalan iş %20'ye kadar az üretir. Demir hiçbir şehirde çıkmaz.
+- Şehrin kendi kullanımı (`Uses`): gemi, yelken, halat ve kervan ticareti; barut korsan savunmasını; kâğıt itibarı besler.
+
+Kapasite: açılıştaki mesleklerin üstüne `1 + nüfus/1000 + itibar basamakları (45, 60, 75, 90)` yeni meslek sığar. Fazlası herkesi %5'er yavaşlatır. `trade_close <iş>` meslekten vazgeçer. Yeni iş ailesinin yarısı açılışta, kalanı itibar ve gıdaya göre haftalar içinde gelir (`Hands`).
+
+`Lacks` ve `Rich` şehrin toprağıdır: orada hiç kurulamayan ve %25 fazla veren işler.
+
+Yabancı evlerin 30.000 akçenin üstündeki parasının haftada binde 4'ü yerli tüccara, binde 3'ü memleketine gider. Önceden tek ev 800.000 akçe biriktiriyordu.
+
+## Dış dünya
+
+| Konu | Kural (`abroad <ülke> --choice …`) |
+|---|---|
+| Sıra | Her ülke 13 haftada bir sınırlı mal satar. En sevilen alıcı önce alır, sona kalan artanı alır. Sevgi `s.Diplomacy.Influence` değeridir, yani onu oynatan bütün siyasi kararlar sırayı da oynatır. |
+| Sipariş | `order:<mal>` değer 0–4 (çeyrek pay), her satışta tekrarlanır. Mal yol süresi sonunda şehre gelir ve pazarda satılır; satılmayanı tüccar %80 fiyata başka şehre götürür. Tohum bir sonraki hasadı en çok %20 artırır. |
+| Kapılar | 10 ve altında kapanır, 20'de açılır. Tüccarın o ülkeyle hattı da ilişkiye göre 0,70–1,30 arası çalışır. |
+| Yakınlaşma | `gift` (düşmanı −3), `whisper:<rakip>` (%65; yakalanırsa iki ülke de kızar). |
+| Fiyat | Harcamanın %55'inden fazlası tek ülkeye giderse %15 pahalı. Keşfedilen limanlar Avrupa'nın yarı fiyatına. |
+| Anlaşmazlık | 30–50 haftada bir beş türden biri; her cevap birini sevindirir, birini kırar (`answer:a/b/none`). |
+| Sefer | `sail:small/strong`: Moha, Musavva, Mombasa, Gine, Golkonda, Bengal, Açe, Nagazaki. Yelken, halat, barut ve harita tehlikeyi azaltır. Kıyıyı kendinin sayan ülke −8. Toprağın zenginliği varınca belli olur. |
+
+Ülkeler ve mallar döneme uygundur; stok, fiyat ve olasılıklar oyun varsayımıdır.
 
 ## Diğer dört şehir
 
@@ -34,13 +62,11 @@ Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
 
 - `Parts`: İzmir'in altı zümresinden her birinin rolünü üstlenen yerel zümre.
 - `Say`: İzmir için yazılmış cümleyi şehrin sözcükleriyle verir. Yeni oyuncu metni eklenirse buradan geçmeli.
-- `Quays`: bir kez verilebilen ticaret ayrıcalığı. İsfahan'da rıhtım yerine kervansaray; İsfahan'da balıkçı teknesi de yok.
+- İsfahan'da balıkçı teknesi yok.
 - Hükümdarın çağrısı: her yılbaşı 2.000 akçe, her yıl 400 akçe artar. Ödenemezse itibar −12. İzmir'de yok, orada İstanbul kotası var.
 - 60'ın üstündeki itibarın %15'i her yılbaşı silinir. Bir yıl hiç iş verilmez ve bir mal %95'in altında kalırsa itibar −6.
 
 Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
-
-Ölçüm, 40 yıl, tohum 1: boş vali 1609 (Venedik, Amsterdam, Surat) ve 1612'de (İsfahan) azledildi. Üç finansörü kullanan bot dördünde de 1640'a ulaştı; yalnız şehir parasıyla oynayan bot İsfahan'da 1618'de iflas etti. Hazine 70.000–540.000 akçe; döngüden önce kabul botu 0,9–7 milyon ölçmüştü. İyi oynayanda itibar 73–97 arasında kalıyor, hâlâ kolay sayılır.
 
 ## Tüccar evleri
 
@@ -58,30 +84,29 @@ Tüccar evleri bu şehirlerde kapalıdır, çünkü komşu şehirleri yok.
 | Ev başına 28 yılda bir miras | `heirs tax/waive`: karar kartı `works-heirs`, cevapsızlık vergisiz sayılır |
 | Kira, lüks alım, liman seçimi, harp senedi, akçe ayarı | `tender open/merchant`: ustalara yarım yıllık malzeme |
 
-Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır. Bu dalda kayıtları gösteren çekmece yok; arayüz işinde yapılıyor. O gelene kadar yalnız miras kartı ekranda görünür.
+Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" sayfasında görünür.
 
-Bağlanmayanlar: `CreditChain` ve `TransitMarket` hesap yardımcısıdır; yönlendirme zaten `reroute_import` ile oynanır.
+`TransitMarket` artık ülke sayfasında kapalı yolda kalan malın aktarma tekliflerini verir. `CreditChain` bağlanmadı: yalnız iki borcun aynı anda battığı durumu hesaplayan bir deneme aracıdır, oyuncu kararı değildir.
 
 ## Ekranlar
 
-- `UI/BuildScreen.cs`: menüde "Build" veya B tuşu. `Main.Build.cs`: yeni oyun akışı, defter satırları, rıhtım kartı. `UI/QuayCard.cs`: üç teklif.
-- Diğer kararlar (`works-claim`, `works-path`, `works-year`) genel karar kartını kullanır ve oyunu bir kez durdurur.
+- `UI/BuildScreen.cs`: "Build" veya B tuşu. `UI/AbroadScreen.cs`: "Abroad" veya T tuşu; ülkeler, uzak kıyılar (`UI/RouteMap.cs` ile) ve mal ağı. `Main.Build.cs`: yeni oyun akışı ve defter satırları.
+- Diğer kararlar (`works-claim`, `works-path`, `works-year`, `abroad-dispute`) genel karar kartını kullanır ve oyunu bir kez durdurur.
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
 ## Ölçüm
 
-Tohum 1–4, olay kartında ilk seçenek:
+Bu sürümde:
 
-- Boş oyun: 1606–1612 arasında azil. İlk yıl sonu hazine yaklaşık 37.000 akçe (tohum 1).
-- Kıtlık listesini izleyen basit bot, üç finansörle: azil 1645–1687. Yalnız şehir parasıyla: 1636–1651.
-- Tüccar evleri açık ve kapalı, 45 yıl, tohum 1–6, aynı bot: açıkken 4, kapalıyken 2 oyun azille bitti. Hazine ve nüfus aynı aralıkta.
-- Gıda karşılanması ikinci yılda %65'ten yaklaşık %80'e çıkıyor (tohum 1). Hazine 30.000–350.000 akçe arasında kalıyor.
+- Boş vali, İzmir, tohum 1–4: 1606–1611 arasında azil.
+- Hediye veren, dışarıdan alan bot, 15 yıl, İzmir, tohum 1–4: hepsi görevde, itibar 69–89. 25 yıl, tohum 1: Venedik 75, Amsterdam 77, İsfahan 95, Surat 88 itibar.
+- Yalnız eksik listesini izleyip alet alan dikkatsiz bot, 15 yıl, tohum 1–8: İzmir'de 5–6 oyun ayakta.
 
 ## Testler
 
-`CityWorksTests` 30, `MerchantHousesTests` 14, `CityWorksCitiesTests` 20 test. Tüm takım 1066 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16 test. Tüm takım 1083 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
-- `houses:*` kayıtlarını ekranda gösteren çekmece.
+- Dış mahalledeki binalar şehir sahnesinde görünmüyor.

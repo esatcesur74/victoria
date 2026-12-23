@@ -69,7 +69,9 @@ internal sealed partial class Port
             {
                 // The first farms and the first quays are part of the scenery.
                 if(b.SlotId is "slot_0" or "slot_1" or "slot_5" or "slot_6")continue;
-                h=new(Plot(state.Defs.Slots.First(slot=>slot.Id==b.SlotId)),-.14f,1);
+                // Works beyond the twenty-five plots lie out of sight, behind the hills.
+                if(state.Defs.Slots.FirstOrDefault(slot=>slot.Id==b.SlotId) is not {} plot)continue;
+                h=new(Plot(plot),-.14f,1);
             }
             else if(!holdings.TryGetValue(b.SlotId,out h))continue;
             any=true;
