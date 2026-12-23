@@ -83,3 +83,11 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Affairs sayfası (`Main.Affairs.cs`, `UI/AffairRows.cs`, `UI/AffairWords.cs`): `Sim.Integration.Affairs.All` kaydını olduğu gibi çizer. Yeni bir kayıt eklemek yeterlidir, arayüzde satır gerekmez. Kayıttaki kimlikler (`Known`) ve ret metinleri (`Refusals.cs`) İngilizce karşılık ister; karşılığı olmayan ret "That cannot be done now." olarak görünür. Yeni bir grup `AffairWords.Groups` listesine eklenmelidir, yoksa görünmez.
 - Bu yönetimin hiç yapamayacağı seçenekler (`AffairWords.Never`) gizlenir; şimdilik yapılamayanlar soluk ve sebebiyle görünür.
 - `perf/optimize`, `integration/claude`, `feature/gameplay` ve yeni sokak figürleri bu dalda birleşti.
+
+## Kurulum denemesi
+- `--resolution 1600x960 -- --play-tour=<klasör>` (`Main.Trial.cs`): başlıktan yeni İzmir oyununa kendi düğmeleriyle geçer, üç bina ısmarlar, Affairs sayfalarını çeker, Decrees ve Affairs açıkken en yüksek hızda sekizer hafta ölçer, sonra Venedik ve Surat'ı bütün arsaları dolu gösterir. "Begin" düğmesi oyuncunun `governor.cfg` dosyasını yeniden yazar; denemeden önce yedeğini al.
+- Düzeltildi: oyun sürerken kurulan bina şehirde görünmüyordu, çünkü `CityView.Sync` yalnız açılışta çağrılıyordu. Artık `Refresh` çağırır. Yabancı şehirde anahtar bakılan şehri de içerir; başka şehre bakıp dönünce binalar yeniden kurulur.
+- Ölçüm (RTX 4060 Ti, 1920×1152, kare sınırı yok): Decrees 4,64 ms, Affairs 4,82 ms ortalama; en uzun kare 27,7 ve 25,9 ms, yalnız bazı hafta dönüşlerinde. Başlık ekranı 6,1 sn.
+- Sınandı: derleme, `--smoke-test`, `--regional-preview`, `--play-tour`. 1046 birim testi 9bd8f3b üzerinde geçti; sonrasında `src` değişmedi.
+- Açılış: İzmir başlık ekranının arkasında kurulur (`Port.Build(..., aside)`, `CityView.raising`). `CityView.Stands` şehir bitene kadar yanlıştır; yükleme ekranı ve turlar onu bekler. Otomatik denemelerde (`AutomatedRun`) şehir eskisi gibi beklenerek kurulur. İki şehir aynı anda kurulmaz.
+- Sınandı: 1046 simülasyon testi, `--smoke-test`, `--regional-preview`.

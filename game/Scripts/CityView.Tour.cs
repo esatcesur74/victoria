@@ -77,4 +77,15 @@ public partial class CityView
         }
         catch(Exception error){GD.PushError(error.ToString());GetTree().Quit(2);}
     }
+
+    /// Whether the bodies of the governor's buildings stand in the city on view.
+    public bool Built=>businesses!=null&&businesses.IsInsideTree()&&businesses.IsVisibleInTree();
+
+    /// Sets the camera this far from the middle of the town or from a plot of Izmir, for pictures of the governed city.
+    public void Look(float away,Sim.Data.SlotDef? at=null)
+    {
+        if(at!=null){var plot=Port.Plot(at);focus=new(plot.X,town.PlotAt(at.Id)?.Y??1.5f,plot.Y);}
+        if(gallery.Visible){range=reach=away;elevation=.62f;PlaceCamera();}
+        else{distance=away;pitch=.62f;Settle();}
+    }
 }

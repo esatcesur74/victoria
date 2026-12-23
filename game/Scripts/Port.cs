@@ -163,16 +163,21 @@ internal sealed partial class Port
         return new((float)slot.X*64-32,(float)slot.Y*36-24);
     }
 
-    public void Build(Node parent,ShaderMaterial material,ShaderMaterial water,ShaderMaterial foliage)
+    /// Drawn aside, the town takes shape on another thread and only its finished parts are handed to the scene.
+    public async Task Build(Node parent,ShaderMaterial material,ShaderMaterial water,ShaderMaterial foliage,bool aside)
     {
-        Izmir();
-        Wilderness();
-        Land();
-        foreach(float x in new[]{-16f,-1.4f,16.2f,26f})Wharf(x,R(4.5f,7));
-        Upload(Bake(),material,water,foliage);
+        void Draw()
+        {
+            Izmir();
+            Wilderness();
+            Land();
+            foreach(float x in new[]{-16f,-1.4f,16.2f,26f})Wharf(x,R(4.5f,7));
+        }
+        if(aside)await Task.Run(Draw);else Draw();
+        Upload(aside?await Task.Run(Bake):Bake(),material,water,foliage);
         FinishNature(parent,foliage,material);
         FinishLife(parent,72,new(4,4,8),new(34,5,16));
         FinishFolk(parent,material);
-        CityMesh.Finish(parent,material,"İzmir",mesh.Tiles(Parcel));
+        CityMesh.Finish(parent,material,"İzmir",aside?await Task.Run(()=>mesh.Tiles(Parcel)):mesh.Tiles(Parcel));
     }
 }
