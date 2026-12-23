@@ -156,7 +156,7 @@ void fragment(){
             // Still water in the ditches freezes, a bare rim shows where it lies.
             float frozen=smoothstep(.45,.75,snow);
             tint=mix(tint,vec3(.36,.44,.48),water*frozen);
-            b=mix(b,vec4(.5+(f1+f2)*.55*(1.-frozen),mix(.06,.24,frozen),.5),water);
+            b=mix(b,vec4(.5+(f1+f2)*.40*(1.-frozen),mix(.15,.24,frozen),.5),water);
             trodden=max(trodden,water*mix(1.,.45,frozen));
             uv=p;spec=mix(spec,.5,water);bumpy=mix(bumpy,1.,water);
         }

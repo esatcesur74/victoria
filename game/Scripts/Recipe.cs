@@ -5,7 +5,7 @@ namespace Victoria;
 internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati }
 
 internal readonly record struct Soils(string Street,string Meadow,string Straw,string Soil,string? Cliff=null,float Paved=0,float Dry=.3f,float Strata=0);
-internal readonly record struct Waters(string Deep,string Shelf,string Bed,float Clarity,float Swell);
+internal readonly record struct Waters(string Deep,string Shelf,string Bed,float Clarity,float Swell,float Surge=1);
 internal readonly record struct Outlook(Vector3 Pivot,float Range,float Elevation,float Bearing);
 
 /// What sets one city apart from the next. A new city needs an entry here, a plan of its streets and landmarks,
@@ -44,6 +44,10 @@ internal sealed record Recipe(CitySite Site,string Name,string City,Culture Cult
         new(CitySite.Istanbul,"Istanbul","istanbul_1600",Culture.Ottoman,new(new(2,2,-3),108,.40f,-.16f))
         {
             Soils=new("a39680","667542","a39a68","947f62","a39579",.35f,.30f,.35f),Waters=new("0a2831","1d5457","8a8468",.90f,1.05f),Surveyed=true,Strand=.42f
+        },
+        new(CitySite.Bursa,"Bursa","bursa_1600",Culture.Ottoman,new(new(-1,4,-4),104,.27f,.08f))
+        {
+            Soils=new("a89a82","5f7440","96995c","8c7458","8f8a80",.30f,.16f,.25f),Waters=new("22372b","4c5f42","7d7252",.62f,.30f,.16f),Surveyed=true,Strand=.35f,Gulls=30
         }
     ];
     public static Recipe Of(CitySite site)=>All[(int)site];

@@ -105,6 +105,16 @@ internal sealed partial class Port
                     return y<.8f?0:Mathf.Clamp((Drift(x,z,29,4.1f)-.50f+.35f*Terrain.Flow(x,z)+.35f*Rise(60,220,z))*2.6f,0,1);
                 },(x,z)=>{float k=R();Plant(k<.34f?Oak:k<.60f?OakA:k<.74f?Pine:Thicket,x,z,Size(x,z,1.1f,2.1f));});
                 break;
+            case CitySite.Bursa:
+                // Beech and chestnut on the flanks of Uludag, firs over them, bare stone and snow at the top.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    if(z>24)return y<.5f?0:Mathf.Clamp((Drift(x,z,30,6.2f)-.56f)*2.4f,0,1);
+                    return Mathf.Clamp((Drift(x,z,27,2.7f)-.22f+.35f*Terrain.Flow(x,z))*3.2f+.35f*Rise(10,26,y),0,1)*(1-Rise(62,84,y+10*Drift(x,z,11,4)));
+                },(x,z)=>{float y=Surface(x,z).Y,k=R();Plant(y>40&&k<.8f||k<.12f?Pine:k<.50f?Beech:k<.78f?Oak:Thicket,x,z,Size(x,z,1.3f,2.3f));});
+                Outcrops(700,250,.45f,1.7f);
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});

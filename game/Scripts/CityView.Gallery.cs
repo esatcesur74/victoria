@@ -222,10 +222,15 @@ public partial class CityView
 
     private void PlaceCamera()
     {
-        var place=pivot+new Vector3(0,Mathf.Sin(elevation),Mathf.Cos(elevation)).Rotated(Vector3.Up,bearing)*range;
+        // Close to a hillside town the view turns about the ground itself, from afar about the level of the plain.
+        float hill=0;
+        if(range<95&&visited!=null)
+            for(int i=0;i<9;i++)hill+=visited.GroundAt(pivot.X+(i%3-1)*3,pivot.Z+(i/3-1)*3)/9;
+        var centre=pivot with{Y=Mathf.Lerp(Mathf.Max(pivot.Y,hill+1),pivot.Y,Mathf.SmoothStep(30,95,range))};
+        var place=centre+new Vector3(0,Mathf.Sin(elevation),Mathf.Cos(elevation)).Rotated(Vector3.Up,bearing)*range;
         place.Y=Mathf.Max(place.Y,(visited?.GroundAt(place.X,place.Z)??0)+5);
         regionalCamera.Position=place;
-        regionalCamera.LookAt(pivot+Vector3.Up*Raise(elevation,12,range));
+        regionalCamera.LookAt(centre+Vector3.Up*Raise(elevation,12,range));
         regionalAtmosphere.SetShaderParameter("focus_distance",range);
         if(Visiting)return;
         if(!entering)Clouds?.Invoke(Veil);
@@ -260,7 +265,7 @@ public partial class CityView
             if((m.ButtonMask&(MouseButtonMask.Left|MouseButtonMask.Middle))!=0)
             {
                 pivot-=new Vector3(m.Relative.X,0,m.Relative.Y/Mathf.Sin(elevation)).Rotated(Vector3.Up,bearing)*range*.00064f*scale;
-                pivot=pivot.Clamp(new Vector3(-35,1,-25),new Vector3(35,1,18));
+                float side=Recipe.Of(viewed).Surveyed?46:35;pivot=pivot.Clamp(new Vector3(-side,1,-25),new Vector3(side,1,18));
             }
         }
         PlaceCamera();
@@ -287,7 +292,7 @@ public partial class CityView
         try
         {
             var original=State.CityId;
-            foreach(var key in new[]{Key.F2,Key.F3,Key.F4,Key.F6,Key.F7,Key.Escape})
+            foreach(var key in new[]{Key.F2,Key.F3,Key.F4,Key.F6,Key.F7,Key.F8,Key.Escape})
             {
                 for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 GetViewport().PushInput(new InputEventKey {Keycode=key,Pressed=true});

@@ -4,7 +4,7 @@ using static Victoria.CityMesh;
 
 namespace Victoria;
 
-internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul }
+internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul, Bursa }
 
 // Shared ground, water and quays of every city but Izmir. Recipe.cs says what sets them apart, each plan has a file of its own.
 internal sealed partial class Port
@@ -263,10 +263,10 @@ internal sealed partial class Port
         land.SetShaderParameter("paved",soils.Paved);
         if(soils.Strata>0)land.SetShaderParameter("strata",soils.Strata);
         water.SetShaderParameter("deep",new Color(tint.Deep));water.SetShaderParameter("shelf",new Color(tint.Shelf));
-        water.SetShaderParameter("bed",new Color(tint.Bed));water.SetShaderParameter("clarity",tint.Clarity);water.SetShaderParameter("swell",tint.Swell);
+        water.SetShaderParameter("bed",new Color(tint.Bed));water.SetShaderParameter("clarity",tint.Clarity);water.SetShaderParameter("swell",tint.Swell);water.SetShaderParameter("surge",tint.Surge);
         land.SetShaderParameter("shore_rise",Here.Strand);
         if(id==CitySite.Amsterdam){water.SetShaderParameter("ice_edge",14f);}
-        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,_=>Surat};
+        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,CitySite.Bursa=>Bursa,_=>Surat};
         await Task.Run(()=>{Survey();town();Wilderness();Landscape();});
         Fathom(water);
         var contacts=new Vector4[32];

@@ -1,6 +1,6 @@
 # Şehir önizlemeleri
 
-İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan, F6 Surat ve F7 İstanbul sahnesini açar. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
+İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan, F6 Surat, F7 İstanbul ve F8 Bursa sahnesini açar. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
 
 Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampanya seçimi, yerel yönetim ve ayrı ekonomi verisi INT-20 ile INT-21 kapsamında açıktır.
 
@@ -41,6 +41,10 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - Osmanlı parçaları `Port.Ottoman.cs` içindedir: `Imperial` (sıfır, bir, iki veya dört yarım kubbeli selatin camisi), `Medrese`, `Turbe`, `Minare`, `Curtain` (sur), `Arches` (su kemeri), `Revetment` (terasın istinat duvarı), `Overgrow` (dik yamaçları yeşillendirir). Bursa ve Selanik için de bunlar kullanılır.
 - Ahşap cumbalı evler `Port.Homes.Timber.cs` içinde, `Style.Bosphorus` biçimidir.
 - İstanbul 1600 yılına göredir: Sultanahmet Camii, Yeni Cami, Revan ve Bağdat köşkleri yoktur. Anıtların yeri gerçek koordinatlardan gelir, boyları araziye göre büyüktür. Marmara'dan Eyüp'e bir birim 56 metredir, yükselti yaklaşık dört kat abartılıdır.
+- Bursa 1600 yılına göredir. Doğudan batıya (soldan sağa) Yıldırım, Emir Sultan, Yeşil, çarşı ve Ulu Cami, hisar, Muradiye gerçek sırasıyla durur; bir birim 40 metre, yükselti yaklaşık iki kat abartılıdır. Şehrin önündeki nehir (Nilüfer) manzara için gerçek yerinden çok daha yakına alındı, Çekirge kaplıcası da şehre yaklaştırıldı. Bunlar oyun varsayımıdır.
+- Deniz seviyesinin üstündeki şehirler: `bake_survey.py` içinde `base` en alçak zeminin yüksekliği, `rivers` ise ölçümde görünmeyen dar sulardır. Yamaçtan inen dere `beds` listesiyle yatağını açar, suyu `Stamp(mask,…,1)` ile boyanır. Nehirde `Waters.Surge` düşük tutulur, yoksa deniz köpüğü çıkar.
+- Erken Osmanlı parçaları `Port.Bursa.Works.cs` içindedir: `UluCami` (çok kubbeli), `Lodge` (ters T planlı zaviyeli cami), `GreenTomb`, `PrincesGarden` (türbe bahçesi), `ShopBridge` (dükkânlı köprü), `HotBaths`, `SilkLines`, `Mulberries`.
+- Yakın bakışta kamera zemini izler (`PlaceCamera`), böylece yamaçtaki mahalleler ekranın ortasında kalır.
 - Duvara yapışık parçalar (`Panel`, `Arch`, `Ledge`) gölge haritasına çizilmez (`CityMesh.Flat`).
 
 ## Liman, su ve sık doku

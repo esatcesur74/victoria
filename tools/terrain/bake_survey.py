@@ -14,6 +14,7 @@ import tempfile
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from scipy.spatial import cKDTree
 from bake_country import HIGH, LOW, SIZE, SPAN, drain, resize, write_png
 
 ZOOM, REACH = 13, 32.0
@@ -21,10 +22,14 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 
 # centre: latitude and longitude of the origin. bearing: the way the usual view looks, in degrees.
 # metres: per unit. relief: units of height per metre. widen: units taken off every bank, so ships find room in narrow waters.
+# base: metres above the sea of the lowest ground, for inland cities. rivers: waters too small for the tiles, as
+# (width, points) in units of the finished map.
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
+    'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
+                  rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
 
 
@@ -62,9 +67,12 @@ def survey(city, folder):
     parts, count = ndimage.label(~wet)
     big = ndimage.sum(~wet, parts, range(1, count + 1))
     wet = ~np.isin(parts, 1 + np.flatnonzero(big > (160 / size) ** 2))
-    bank = (ndimage.distance_transform_edt(~wet) - ndimage.distance_transform_edt(wet)) * size / city['metres'] - city['widen']
+    if wet.any():
+        bank = (ndimage.distance_transform_edt(~wet) - ndimage.distance_transform_edt(wet)) * size / city['metres'] - city['widen']
+    else:
+        bank = np.full(whole.shape, 999.0)
     # The roofs of today are part of the measurement, a light blur takes most of them out.
-    level = ndimage.gaussian_filter(np.where(wet, 0, np.maximum(whole, 0)), 55 / size) * city['relief']
+    level = ndimage.gaussian_filter(np.where(wet, 0, np.maximum(whole - city.get('base', 0), 0)), 55 / size) * city['relief']
 
     grid = (np.arange(SIZE) + .5) * SPAN / SIZE - SPAN / 2
     x, z = np.meshgrid(grid, grid)
@@ -74,6 +82,18 @@ def survey(city, folder):
     px, py = pixel(lat + north / 111132, lon + east / (111320 * math.cos(math.radians(lat))))
     at = [py - ty[0] * 256 - .5, px - tx[0] * 256 - .5]
     level, bank = (ndimage.map_coordinates(a, at, order=1, mode='nearest') for a in (level, bank))
+    for width, points in city.get('rivers', []):
+        # A soft line through the points, wandering a little.
+        p = np.array(points, float)
+        t = np.linspace(0, len(p) - 1, 60 * len(p))
+        line = np.stack([ndimage.gaussian_filter1d(np.interp(t, np.arange(len(p)), p[:, k]), 18, mode='nearest') for k in (0, 1)], 1)
+        line[:, 1] += 1.1 * np.sin(line[:, 0] * .21) + .5 * np.sin(line[:, 0] * .53)
+        near, _ = cKDTree(line).query(np.stack([x.ravel(), z.ravel()], 1))
+        near = near.reshape(x.shape) - width / 2
+        # The valley floor on both sides lies low.
+        t = np.clip((near - 1) / 32, 0, 1)
+        level *= t * t * (3 - 2 * t)
+        bank = np.minimum(bank, near)
     return level, bank
 
 

@@ -16,6 +16,7 @@ uniform vec3 deep : source_color=vec3(.052,.092,.098);
 uniform vec3 shelf : source_color=vec3(.095,.195,.200);
 uniform vec3 bed : source_color=vec3(.50,.49,.39);
 uniform float clarity=1.;
+uniform float surge=1.;   // surf on the banks: 1 at sea, next to nothing on a river
 uniform float swell=1.;
 uniform vec3 sun_dir=vec3(.5,.6,.4);   // towards the sun
 uniform bool regional;
@@ -71,7 +72,7 @@ void fragment(){
     float surf=exp(-abs(line)*2.2)*lace*1.25;
     float wash=lace*lace*torn*exp(-depth*.48)*smoothstep(.1,.5,depth)*1.15;
     float exposure=regional ? .92 : .80+.20*smoothstep(13.,30.,abs(p.x-5.));
-    float foam=(surf+wash*swell)*exposure*(mix(.22,1.,sea));
+    float foam=(surf*surge+wash*swell*surge)*exposure*(mix(.22,1.,sea));
     float churn=exp(-wall*.62)*smoothstep(.32,.60,fractal(p*.30+vec2(t*.03,-t*.02))+.20*exp(-wall*2.2));
     vec2 broad=p*.55+slope*1.4+vec2(t*.05,-t*.03);
     float web=clamp(1.-abs(coastal_noise(broad)*.62+coastal_noise(broad*2.3+7.)*.38-.5)*8.5,0.,1.);

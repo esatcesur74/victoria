@@ -108,6 +108,19 @@ internal sealed partial class Port
     private readonly List<Cutting> terraces=[];
     private void Shelf(float x,float z,float yaw,float w,float d,float lift=0,float bank=2.6f)=>
         terraces.Add(new(new(x,z),yaw,w,d,Measured(x,z)+lift,bank));
+    // Bed of a stream that runs down a slope, above the level of the water plane.
+    private sealed record Bed(Vector2[] Line,float Half,float Depth,float Bank)
+    {
+        private readonly Rect2 around=Line.Aggregate(new Rect2(Line[0],Vector2.Zero),(r,p)=>r.Expand(p)).Grow(Half+Bank);
+        public bool Near(Vector2 p)=>around.HasPoint(p);
+    }
+    private readonly List<Bed> beds=[];
+    private static float Off(Vector2[] line,Vector2 p)
+    {
+        float least=float.MaxValue;
+        for(int i=1;i<line.Length;i++)least=Min(least,p.DistanceSquaredTo(Geometry2D.GetClosestPointToSegment(p,line[i-1],line[i])));
+        return Sqrt(least);
+    }
     private float Measured(float x,float z)
     {
         float inland=Inland(x,z);
@@ -125,6 +138,12 @@ internal sealed partial class Port
             float u=x-t.At.X,v=z-t.At.Y,c=Cos(t.Yaw),s=Sin(t.Yaw);
             float out_=new Vector2(Max(0,Abs(u*c-v*s)-t.W/2),Max(0,Abs(u*s+v*c)-t.D/2)).Length();
             if(out_<t.Bank)y=Mathf.Lerp(t.Y,y,Rise(0,t.Bank,out_));
+        }
+        foreach(var b in beds)
+        {
+            if(!b.Near(new(x,z)))continue;
+            float off=Off(b.Line,new(x,z));
+            if(off<b.Half+b.Bank)y=Max(.05f,y-b.Depth*(1-Rise(b.Half,b.Half+b.Bank,off)));
         }
         return y;
     }

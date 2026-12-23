@@ -30,6 +30,8 @@ internal sealed partial class Port
                 craft=(new(-44,17),0);name=(new(47,4),0);gate=(new(40,-27),-.55f);water=(new(27,29),PI/2);mole=(new(0,0),0);break;
             case CitySite.Istanbul:
                 craft=(new(33,-22),.1f);name=(new(43,-8),.1f);gate=(new(52,-22),PI/2);water=(new(40,-38),.1f);mole=(new(-4.5f,-23.2f),PI);break;
+            case CitySite.Bursa:
+                craft=(new(-27,6),.1f);name=(new(28.5f,3),.1f);gate=(new(47,13),PI/2);water=(new(-30,-15),.1f);mole=(new(0,0),0);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -97,7 +99,7 @@ internal sealed partial class Port
         }
         if(ways.Count==0)ways.Add(0);
         var w=Long(water,WaterLong,1.2f,true);
-        grounds=new(Broad(craft),Broad(name),g,w,site==CitySite.Isfahan?null:new(mole.At,mole.Yaw,1),afloat,[..ways]);
+        grounds=new(Broad(craft),Broad(name),g,w,site is CitySite.Isfahan or CitySite.Bursa?null:new(mole.At,mole.Yaw,1),afloat,[..ways]);
         if(site==CitySite.Izmir)izmirGrounds=grounds;
     }
 
