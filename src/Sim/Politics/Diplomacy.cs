@@ -384,7 +384,7 @@ public sealed class Diplomacy
                     t.Delivered += received;
                     var route = s.Routes.FirstOrDefault(r => r.Id == "amsterdam");
                     if (route != null && s.Amsterdam.PolicyFactor > 0)
-                        t.PremiumValue += received * route.Prices["cotton"] * (DutchPremium - 1);
+                        t.PremiumValue += received * route.Prices.GetValueOrDefault("cotton") * (DutchPremium - 1);
                     t.QuarterDelivered += received;
                     if ((s.Week + 1 - t.Start) % Quarter == 0 && Review(s, t)) continue;
                 }
