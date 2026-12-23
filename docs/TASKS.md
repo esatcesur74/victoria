@@ -224,7 +224,7 @@ Tek güncel liste `origin/balance/fixes-v1:docs/TASKS.md`. Her iki çalışma al
 
 | Görev | Durum | İş | Kabul ölçütü | Kanıt | Sonuç veya engel |
 |---|---|---|---|---|---|
-| QA-01 | Açık | Tempo ölçümü | Arka plan, bekleme ve tekrar oynanan süreyi ayır. Yerel kayıt verisini doğrula. | — | — |
+| QA-01 | Bekliyor | Tempo ölçümü | Arka plan, bekleme ve tekrar oynanan süreyi ayır. Yerel kayıt verisini doğrula. | 6444819d2a79 | Gerçek oyuncu oturum kaydı gerekiyor (arka plan, bekleme, tekrar süresi); bot süresi insan süresi değil |
 | QA-02 | Açık | İlk 10 yıl | 1600–1610 için altı oyuncuyla iki hız dene. İlk karar, boş bekleme, 40–55 dakika ve 10–20 anlamlı seçim hedeflerini ölç. | — | — |
 | QA-03 | Dalda | Orta ve geç dönem | 1650 ve 1690 başlangıçlarında 10 yıllık kesitlerle karar çeşitliliğini ve tekrarları ölç. | 9a539517efd8 | fe753c5 1650/1690 kesitleri 5 şehir×3 tohum: mal bildirimi yılda bir, aile kartları 1650'lerde 17–38; docs/qa/QA-03.md |
 | QA-04 | Dalda | Tarihsel denetim | Kurum ve olayların dönem, bölge, kaynak ve denge varsayımlarını ayır. Alternatif tarihte önkoşulları test et. | 69ff1bfc395e | 6254018 Girit kararları alternatif tarihte olayla kayıyor (hata düzeltildi); olay pencereleri test edildi; docs/qa/QA-04.md |
