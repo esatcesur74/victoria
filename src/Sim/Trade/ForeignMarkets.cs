@@ -105,6 +105,8 @@ public sealed partial class ForeignMarkets
         new("sennar", "Sennar", "the Funj", "Africa", 40, 14, [("gold", 3), ("ivory", 9), ("raw_hides", 100), ("copperware", 8)], ["The Hejaz", "Abyssinia"]),
         new("newcastle", "The Tyne", "the hostmen of Newcastle", "Europe", 50, 2, [("charcoal", 420), ("salt", 260), ("glass", 14), ("iron", 60)], ["Scotland", "Holland", "Hull"]),
         new("danube", "The Danube lands", "the Wallachians", "Europe", 45, 3, [("wheat", 900), ("timber", 260), ("salt", 200), ("honey", 80), ("beeswax", 70), ("raw_hides", 90)], ["Poland", "The Empire", "Venice"]),
+        // The crown's own coast across the ocean. Its mills are worked by enslaved people brought from Africa.
+        new("brazil", "Brazil", "the planters of Bahia", "America", 50, 12, [("sugar", 90), ("dye", 45), ("raw_hides", 110), ("tobacco", 60), ("timber", 90)], ["Holland", "France", "England"], "amsterdam"),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),

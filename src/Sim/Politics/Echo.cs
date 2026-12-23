@@ -80,7 +80,8 @@ public sealed class Echo
             "bolts" => [("yeniceri", 1), ("loncalar", -1)], "thin" => [("loncalar", 3), ("tuccarlar", 2), ("yeniceri", -7)], "wool" => [("loncalar", 4), ("yeniceri", 3), ("frenk_konsolosluklari", -5), ("tuccarlar", -2)],
             "beans" => [("tuccarlar", 2), ("ulema", -1)], "corner" => [("yeniceri", 3), ("tuccarlar", -4), ("koyluler", -2)], "holy" => [("ulema", 6), ("koyluler", 1), ("tuccarlar", -3)],
             "share" => [("loncalar", 1), ("tuccarlar", -1)], "hold" => [("tuccarlar", 4), ("yeniceri", -5), ("koyluler", -3), ("ulema", -2)], "loaf" => [("yeniceri", 4), ("koyluler", 3), ("loncalar", -2), ("tuccarlar", -3)],
-            "bushel" => [("tuccarlar", 1), ("koyluler", -1)], "heap" => [("koyluler", 3), ("yeniceri", -4), ("tuccarlar", -3)], "office" => [("koyluler", 2), ("loncalar", -3), ("yeniceri", -1)], _ => [],
+            "bushel" => [("tuccarlar", 1), ("koyluler", -1)], "heap" => [("koyluler", 3), ("yeniceri", -4), ("tuccarlar", -3)], "office" => [("koyluler", 2), ("loncalar", -3), ("yeniceri", -1)],
+            "stamp" => [("koyluler", 1), ("tuccarlar", -1)], "heavy" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "contract" => [("tuccarlar", 3), ("koyluler", -2), ("ulema", -1)], _ => [],
         },
         "ground" => c.Choice switch
         {

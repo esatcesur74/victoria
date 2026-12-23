@@ -33,7 +33,7 @@ public class GroundTests
     }
 
     [Theory]
-    [InlineData("izmir_1600", "trade"), InlineData("venice_1600", "trade"), InlineData("amsterdam_1600", "harvest"), InlineData("isfahan_1600", "harvest"), InlineData("surat_1600", "harvest"), InlineData("bursa_1600", "harvest"), InlineData("selanik_1600", "trade"), InlineData("kahire_1600", "harvest"), InlineData("istanbul_1600", "production"), InlineData("london_1600", "trade")]
+    [InlineData("izmir_1600", "trade"), InlineData("venice_1600", "trade"), InlineData("amsterdam_1600", "harvest"), InlineData("isfahan_1600", "harvest"), InlineData("surat_1600", "harvest"), InlineData("bursa_1600", "harvest"), InlineData("selanik_1600", "trade"), InlineData("kahire_1600", "harvest"), InlineData("istanbul_1600", "production"), InlineData("london_1600", "trade"), InlineData("lisbon_1600", "production")]
     public void EveryCityHasItsOwnGroundAndNeglectIsFeltThere(string city, string target)
     {
         var s = Asked(city);

@@ -127,6 +127,23 @@ public static partial class CityProfiles
 
     private static EventChains.Chain[] LisbonChains() =>
     [
+        // He was a Calabrian who knew no Portuguese. Venice let him go in December 1600; Spain hanged him in 1603.
+        new("sebastiao", "Gizli kral", 1601, 1601, NextWeeks: 26, OutcomeWeeks: 40, Stages:
+        [
+            new("letters", "Venedik'te bir adam Kral Sebastião olduğunu söylüyor: Fas'ta ölmemiş, yirmi yıl tövbe etmiş. Mektupları Lizbon'da elden ele geziyor.",
+                [new("burn", "Mektupları Rossio'da yak", Reputation: 3, Moods: [("mesteres", -4, 52), ("camara", 2, 52)]),
+                 new("envoy", "Yüzünü bilen birini yolla (300)", Cost: 300, Moods: [("igreja", 3, 52), ("mesteres", 2, 52)]),
+                 new("listen", "Bırak okusunlar", Reputation: -4, Moods: [("mesteres", 5, 104), ("ribeira", 3, 52), ("contratadores", -2, 52)])], "burn"),
+            new("friar", "Adam İspanya'nın eline geçti. Onun için yazan rahip Alfama'da saklanıyor, saray onu istiyor.",
+                [new("give", "Rahibi ver", Reputation: 2, Moods: [("igreja", -5, 52), ("mesteres", -3, 52)]),
+                 new("boat", "Gece bir karavele bindir (400)", Cost: 400, Moods: [("igreja", 4, 52), ("ribeira", 2, 52)]),
+                 new("cloister", "Manastır kapısında dur", Reputation: -2, Moods: [("igreja", 3, 52), ("camara", -2, 52)])], "give"),
+        ], Results:
+        [
+            R("Tacir onu tanımadı, şehir de sustu. Saray bunu unutmadı.", [("letters", "envoy"), ("friar", "give")], reputation: 4, moods: [("camara", 3, 104)]),
+            R("Sisli sabahlarda insanlar hâlâ rıhtıma iniyor. Kral dönmedi ama beklemek vergiden ucuz.", [("letters", "listen")], reputation: -2, moods: [("mesteres", 4, 104), ("camara", -3, 104)]),
+            R("Kürekte bir adam öldü, bir efsane kaldı.", [], reputation: 1),
+        ]),
         new("af", "Genel af", 1604, 1605, NextWeeks: 26, OutcomeWeeks: 26, Stages:
         [
             new("plea", "Yeni Hristiyanlar, Engizisyon'un tutuklularına genel af için krala büyük bir para öneriyor.",

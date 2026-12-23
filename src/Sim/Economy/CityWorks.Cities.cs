@@ -32,6 +32,11 @@ public sealed partial class CityWorks
         // The river feeds everybody and nothing on its banks can be built with: Egypt has no forests.
         ["kahire_1600"] = new(Own.ToDictionary(e => e), [("the Aegean", "the Nile"), ("Izmir", "Cairo")],
             Lacks: ["lumberyard", "vineyard", "winery", "raisin_dryer", "molasses_press", "valonia_grove", "madder_farm", "hemp_farm"], Rich: ["wheat_farm", "barley_farm", "cotton_spinner"], Call: 6),
+        // The oceans lead here and the king is in Madrid. Salt, oil and shipwrights, but no masts and never enough bread.
+        ["lisbon_1600"] = new(new() { ["loncalar"] = "mesteres", ["tuccarlar"] = "contratadores", ["ulema"] = "igreja", ["koyluler"] = "camara", ["yeniceri"] = "ribeira" },
+            [("the Porte", "the viceroy"), ("Istanbul", "the viceroy"), ("vakıf", "Misericórdia"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "council"), ("Peasants", "Council"), ("janissaries", "shipyard men"), ("Janissaries", "Shipyard men"),
+                ("the empire", "the kingdom"), ("the Aegean", "the Tagus"), ("kadı", "judge"), ("Izmir", "Lisbon")],
+            Lacks: ["lumberyard", "cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "raisin_dryer", "molasses_press"], Rich: ["saltworks", "olive_grove_press", "shipyard"]),
         // The largest city of all. The court eats first, the ships bring the rest.
         ["istanbul_1600"] = new(Own.ToDictionary(e => e), [("Istanbul's", "the palace's"), ("Istanbul", "the palace"), ("the Porte", "the palace"), ("the Aegean", "the empire"), ("Izmir", "Istanbul")],
             Lacks: ["cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "lumberyard"], Rich: ["fishing_boat", "tannery", "shipyard"], Call: 3, Capital: true),

@@ -7,7 +7,8 @@ namespace Sim.Integration;
 // that rises every monsoon, Amsterdam lies behind dikes, Venice in a lagoon that wants to become land, and
 // Izmir at the end of a gulf that a river fills with mud. Mountain streams run through Bursa, the marshes of the
 // Vardar creep towards the harbour of Salonica, and Cairo lives by what the dams of the Nile let through. Istanbul drinks
-// from the aqueducts, and the Lord Mayor of London is keeper of the Thames. Late every year, when the harvest is in, the
+// from the aqueducts, the Lord Mayor of London is keeper of the Thames, and Lisbon
+// lives on the springs under Alfama. Late every year, when the harvest is in, the
 // governor decides how much of it goes back into the ground. What is not kept decays, slowly at first, and
 // it takes years to mend. Timber and stone for it come out of the builders' yard, and so mostly from abroad.
 // Only in games begun with the construction start. All numbers are game-balance assumptions.
@@ -34,6 +35,7 @@ public sealed class Ground
         new("kahire_1600", "The dams of the Nile", "The river has gone back", "When the flood is over, every village mends its dams and digs out its channels. The great dams belong to the sultan, and the inspectors ask what will be done for them this winter.", "wheat", "harvest", "Harvests", .3, .5),
         new("istanbul_1600", "The water of the forty fountains", "The fountains run thin", "The water comes from the forest over arches as high as minarets. Every winter roots and frost open the channels. The bakers, the tanners and the baths are the first to wait.", "mill", "production", "All workshops and fields", .1, .2),
         new("london_1600", "The bed of the Thames", "The shoals are growing", "The Lord Mayor is keeper of the river from Staines to the Medway. Weirs, wrecks and the ballast of a thousand colliers choke it, and at low water the ships lie in the mud.", "anchor", "trade", "Trade and foreign deliveries", .1, .3),
+        new("lisbon_1600", "The springs of Alfama", "They fight at the fountain", "Lisbon lies beside a river of salt water and drinks from a few old springs under the castle hill. In summer people wait half the night at the king's fountain, and somebody always draws a knife. The council has the pipes and basins in its care.", "mill", "production", "All workshops and fields", .1, .2),
     ];
 
     // From 0 (lost) to 1 (in good order).

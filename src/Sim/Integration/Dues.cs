@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -18,7 +18,8 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 // buildings; the shah's silk monopoly (in fact from 1619); the Mecca fleet of Surat; the silk scales of Bursa, farmed
 // out for ready money; the cloth that the Jewish weavers of Salonica owed the janissaries; the Yemen coffee that
 // made the merchants of Cairo rich around 1600, and the grain Egypt sent to the holy cities; the one quay (kapan) for the flour of
-// Istanbul; the metage of coal and corn that James I confirmed to the City of London. Numbers and choices are game assumptions.
+// Istanbul; the metage of coal and corn that James I confirmed to the City of London; the Brazil sugar
+// that passed the customs house of Lisbon on its way north. Numbers and choices are game assumptions.
 public sealed class Dues
 {
     public const int AskWeek = 12, AnswerWeeks = 6, Years = 3, Quarter = 13;
@@ -107,6 +108,14 @@ public sealed class Dues
                 new("bushel", "One fee, one honest bushel", "The bushel is honest"),
                 new("heap", "Raise the fee on coal and corn", "The fee on coal and corn is up", Year: .3, Price: 1.03, Reputation: -2),
                 new("office", "Sell the meters' places for three years", "The meters' places are sold", Now: .6, Year: -.25),
+            ]),
+        new("lisbon_1600", "The sugar chests", "sugar", "The chests from Bahia",
+            "The sugar fleet is in. Two thousand chests stand on the quay, each as heavy as four men, and all of Europe wants what is in them. The customs house opens, weighs and stamps. Its judge asks how it shall be done in the next three years.",
+            "The north has no sugar of its own and has to buy it here, as long as that costs less than taking it.", "The judge of the customs house asks about the sugar chests.",
+            [
+                new("stamp", "Open them, weigh them, stamp them", "The chests are weighed and stamped"),
+                new("heavy", "Weigh with a heavy hand", "The customs house weighs with a heavy hand", Year: .35, Fades: .8, Countries: -5),
+                new("contract", "Sell the customs of three years to a contractor", "The sugar customs are farmed out", Now: .6, Year: -.25),
             ]),
     ];
 
