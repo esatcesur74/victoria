@@ -100,7 +100,7 @@ internal sealed partial class Port
 
     private void Furnish(int count,float reach=46)
     {
-        bool north=Ways is Culture.Venetian or Culture.Dutch;
+        bool north=NorthSea;
         var taken=new List<Vector2>();
         for(int tries=0;tries<count*40&&taken.Count<count;tries++)
         {

@@ -46,6 +46,17 @@ public static class People
             { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("ece6d8"), Grey = .6f, Skin = -1 }, new("565a58"), 92, 266),
         ("oranjistler", new(8, "cap_capotain", new("8a6a34"), new("b5662a"), new("c9702a"))
             { RobeWeave = "plain", KaftanWeave = "striped", Fur = new("4a3626"), Beard = new("7a4a24"), Skin = -.9f }, new("8a4a24"), 92, 266),
+        // London: scarlet gowns of the aldermen, company black, the rochet of the bishop and flat caps in the lanes.
+        ("alderman", new(2, "cap_bonnet", new("8e1f22"), new("6e1c1e"), new("b58a34"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("5a3a24"), Grey = .8f, Skin = -.9f, Build = 1.08f }, new("5a4634"), 92, 266),
+        ("kumpanya", new(8, "cap_capotain", new("23262c"), new("6b2430"), new("8a6a34"))
+            { RobeWeave = "plain", KaftanWeave = "ogival", Fur = new("e6dfd0"), Beard = new("6b3f22"), Skin = -.8f }, new("46606a"), 92, 266),
+        ("livery", new(3, "cap_barata", new("2c4a6a"), new("a8332c"), new("3a2a20"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("22262e"), Fur = new("6a5138"), Beard = new("8a5a30"), Grey = .15f, Skin = -.7f, Build = 1.05f }, new("6b5a40"), 104, 258),
+        ("anglikan", new(6, "cap_bonnet", new("f0eadc"), new("1c1c1f"), new("1c1c1f"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("1c1c1f"), Grey = .7f, Skin = -.9f }, new("4e5a4c"), 92, 266),
+        ("cirak", new(4, "cap_bonnet", new("2f4c78"), new("c4b48f"), new("6b5238"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("3a4a6a"), Wrap = new("3a4a6a"), Fur = new("2f4c78"), Beard = new("9a6a3a"), Skin = -.6f, Build = .94f }, new("7a6a4c"), 92, 266),
         // Isfahan: silk of the court, the red cap of the Qizilbash, shawls of the bazaar.
         ("saray", new(1, "cap_shawl", new("b58a34"), new("7c2f4a"), new("e0c98a"))
             { RobeWeave = "ogival", KaftanWeave = "sprigs", Cap = new("8c2a2c"), Wrap = new("e4dccb"), Fur = new("2a201a"), Beard = new("1c1714") }, new("3f6a6e"), 106, 254),

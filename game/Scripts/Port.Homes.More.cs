@@ -668,7 +668,7 @@ internal sealed partial class Port
                 // Mud walls under deep thatch, with a lean-to for the cow.
                 var mud=Pick(MudBrick);var straw=Pick([new("a08a5c"),new("8d7a54"),new("b19a68")]);var hut=new Shell(-w*.05f,0,w*.76f,d*.80f);
                 mesh.Box(hut.X,-.7f,0,hut.W,1.30f,hut.D,mud,Clay);Pane(hut,0,0,-.05f,.24f,.48f,.02f,3,timber);Panel(hut,0,0,.0f,hut.W,.16f,.012f,new("d9cbb0"),Plaster);
-                HipRoof(hut,.58f,.82f,.22f,straw,Cloth);LeanTo(w*.40f,0,w*.24f,d*.6f,.36f,.50f,straw.Darkened(.1f),Cloth);foreach(int q in new[]{-1,1})mesh.Beam(new(w*.48f,-.2f,q*d*.25f),new(w*.48f,.40f,q*d*.25f),.035f,Wood);
+                HipRoof(hut,.58f,.82f,.22f,straw,Thatch);LeanTo(w*.40f,0,w*.24f,d*.6f,.36f,.50f,straw.Darkened(.1f),Thatch);foreach(int q in new[]{-1,1})mesh.Beam(new(w*.48f,-.2f,q*d*.25f),new(w*.48f,.40f,q*d*.25f),.035f,Wood);
                 break;
             }
             case 8:

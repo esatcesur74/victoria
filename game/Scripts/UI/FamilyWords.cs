@@ -46,13 +46,14 @@ public static class FamilyWords
 
     public static string LawTitle(string city) => Household.Law(city) switch
     {
-        Household.Fraterna => "Inheritance by joint purse", Household.Equal => "Inheritance by equal shares",
+        Household.Fraterna => "Inheritance by joint purse", Household.Equal => "Inheritance by equal shares", Household.Thirds => "Inheritance by the custom of London",
         Household.Zabt => "The estate returns to the emperor", _ => "Inheritance by Islamic shares",
     };
     public static string LawText(string city) => $"Law of {Lexicon.City(city).Name}: " + Household.Law(city) switch
     {
         Household.Fraterna => "the brothers keep one joint purse; the widow takes back an eighth as her dowry.",
         Household.Equal => "the widow keeps half; the children share the rest equally.",
+        Household.Thirds => "a third to the widow, a third to the children; the last third, left by will, goes to the children too.",
         Household.Zabt => "an officer's estate returns to the emperor; the sons recover a quarter.",
         _ => "the widow takes an eighth; a son takes two shares to a daughter's one.",
     };
@@ -62,7 +63,7 @@ public static class FamilyWords
     {
         var at = name.IndexOf(" Valisi", StringComparison.Ordinal);
         if (at < 0) return name;
-        var place = name[..at].Replace("İzmir", "Izmir").Replace("İstanbul", "Istanbul").Replace("Selanik", "Salonica").Replace("Venedik", "Venice").Replace("İsfahan", "Isfahan");
+        var place = name[..at].Replace("İzmir", "Izmir").Replace("İstanbul", "Istanbul").Replace("Selanik", "Salonica").Replace("Venedik", "Venice").Replace("Londra", "London").Replace("İsfahan", "Isfahan");
         var count = new string(name[at..].Where(char.IsDigit).ToArray());
         return count switch { "" => $"the Governor of {place}", "2" => "the Second Governor", "3" => "the Third Governor", _ => $"Governor {count} of {place}" };
     }

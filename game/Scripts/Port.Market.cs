@@ -94,7 +94,7 @@ internal sealed partial class Port
             {
                 // Bread and cheeses, or the morning's catch.
                 float x=((i%7+.5f)/7-.5f)*w,z=(i/7-.5f)*d*.5f;
-                if(Ways is Culture.Venetian or Culture.Dutch)Tube(new("aeb6b4"),Cloth,5,(new(x,y+.010f,z-.045f),.003f,.010f),(new(x+.004f,y+.012f,z-.01f),.013f,.010f),(new(x+.004f,y+.012f,z+.025f),.008f,.007f),(new(x+.004f,y+.012f,z+.040f),.002f,.004f),(new(x+.004f,y+.012f,z+.055f),.002f,.014f));
+                if(NorthSea)Tube(new("aeb6b4"),Cloth,5,(new(x,y+.010f,z-.045f),.003f,.010f),(new(x+.004f,y+.012f,z-.01f),.013f,.010f),(new(x+.004f,y+.012f,z+.025f),.008f,.007f),(new(x+.004f,y+.012f,z+.040f),.002f,.004f),(new(x+.004f,y+.012f,z+.055f),.002f,.014f));
                 else mesh.Lathe(new(x,y,z),Pick([new("c08a4a"),new("d0a05c"),new("e2d6b4")]),Cloth,8,new(.036f,0),new(.038f,.012f),new(.024f,.024f),new(.003f,.027f));
             }
     }

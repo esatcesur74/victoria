@@ -14,50 +14,33 @@ public partial class WorldSheet : PaintedSheet
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
     private record Port(string Id, string Name, float Longitude, float Latitude, Vector2 Shift);
 
-    private static readonly Port[] Ports =
+    private Port[] Ports => State.CityId == "london_1600" ? [.. Harbours, .. Atlantic] : Harbours;
+    /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
+    private static readonly Port[] Atlantic = [new("north_africa", "Safi", -9.24f, 32.3f, new(-9, 8)), new("sub_saharan", "The Gold Coast", -1.35f, 5.1f, new(9, 10))];
+    private static readonly Port[] Harbours =
     [
         new("istanbul", "Istanbul", 28.98f, 41.01f, new(9, -4)), new("venice", "Venice", 12.34f, 45.44f, new(-9, -6)),
         new("marseille", "Marseille", 5.37f, 43.3f, new(-9, 10)), new("london", "London", -.13f, 51.51f, new(-9, 0)),
         new("amsterdam", "Amsterdam", 4.9f, 52.37f, new(9, -8)), new("alexandria", "Alexandria", 29.9f, 31.2f, new(-9, 8)),
         new("persia", "Isfahan", 51.67f, 32.65f, new(9, 4)), new("india", "Surat", 72.83f, 21.17f, new(-9, 8)),
-        new("china", "Canton", 113.26f, 23.13f, new(9, 8)), new("nile", "Asyut", 31.18f, 27.18f, new(9, 6)),
+        new("china", "Canton", 113.26f, 23.13f, new(9, 8)), new("izmir", "Izmir", 27.14f, 38.42f, new(-9, 8)), new("nile", "Asyut", 31.18f, 27.18f, new(9, 6)),
     ];
 
-    // Longitude and latitude pairs from Izmir. Ships keep to the sea, caravans to the old roads. Representative, not surveyed.
-    private static readonly Dictionary<string, float[]> Lanes = new()
-    {
-        ["istanbul"] = [26.2f, 38.7f, 25.7f, 39.6f, 26.2f, 40.05f, 27.6f, 40.75f, 28.9f, 40.95f],
-        ["venice"] = [26.1f, 38.4f, 24.6f, 37.7f, 23.2f, 36.2f, 21.2f, 36.6f, 19.2f, 39.2f, 18.4f, 41f, 15.4f, 43.3f, 13f, 45.1f],
-        ["marseille"] = [26.1f, 38.4f, 24.6f, 37.6f, 23f, 36.1f, 18f, 36.2f, 14.4f, 36.1f, 11.2f, 37.6f, 8.5f, 40.8f, 6.4f, 42.6f, 5.4f, 43.2f],
-        ["london"] = [26.1f, 38.4f, 24.5f, 37.5f, 22.9f, 35.9f, 17f, 35.6f, 11.3f, 37.7f, 4f, 37.6f, -2f, 36.3f, -5.6f, 35.95f, -9.6f, 36.6f, -10.3f, 41f, -9f, 45f, -6f, 48.6f, -1.5f, 50f, 1.3f, 51f, 1.2f, 51.5f],
-        ["amsterdam"] = [26.1f, 38.4f, 24.5f, 37.4f, 22.8f, 35.7f, 17f, 35.3f, 11.4f, 37.5f, 4f, 37.3f, -2f, 36f, -5.6f, 35.85f, -10f, 36.4f, -10.8f, 41f, -9.6f, 45f, -6.4f, 48.8f, -1.4f, 50.2f, 1.6f, 51f, 3.4f, 52.4f, 4.7f, 52.6f],
-        ["alexandria"] = [26.2f, 38.2f, 26.4f, 37.2f, 27.4f, 36.1f, 28.6f, 34.4f, 29.7f, 31.5f],
-        ["persia"] = [29.5f, 38.7f, 32.5f, 39f, 36f, 39.4f, 39.6f, 39.9f, 43.4f, 39.4f, 46.3f, 38.1f, 48.6f, 35.8f, 50.6f, 34f],
-        ["india"] = [30.6f, 37.9f, 36.4f, 37.1f, 43f, 36.3f, 44.4f, 33.4f, 51.6f, 32.7f, 57f, 32f, 62f, 32.4f, 65.7f, 31.6f, 70f, 31f, 74.3f, 31.4f, 77.2f, 28.6f, 76f, 25f, 73.4f, 22.4f],
-        ["china"] = [29.5f, 39f, 36f, 40f, 43f, 40f, 49f, 37.8f, 54f, 37f, 60f, 37.8f, 66.9f, 39.6f, 73f, 39.8f, 79f, 41f, 88f, 42.8f, 95f, 40.2f, 103f, 36.4f, 109f, 34.2f, 112.6f, 28f],
-    };
-
-    // Cairo sits at the other end of the sea: down the Nile to Alexandria and on, or by the Red Sea to the east.
-    private static readonly Dictionary<string, float[]> FromCairo = new()
-    {
-        ["nile"] = [31.1f, 29f, 30.8f, 28.1f],
-        ["istanbul"] = [30.6f, 30.9f, 30.3f, 31.5f, 28.9f, 34.2f, 27.7f, 36.1f, 26.3f, 37.6f, 25.7f, 39.6f, 26.2f, 40.05f, 27.6f, 40.75f, 28.9f, 40.95f],
-        ["venice"] = [30.6f, 30.9f, 29.8f, 31.6f, 25.6f, 34.3f, 22.4f, 35.9f, 20.6f, 37f, 19.2f, 39.2f, 18.4f, 41f, 15.4f, 43.3f, 13f, 45.1f],
-        ["marseille"] = [30.6f, 30.9f, 29.8f, 31.6f, 24f, 34.2f, 18f, 35.9f, 14.4f, 36.1f, 11.2f, 37.6f, 8.5f, 40.8f, 6.4f, 42.6f, 5.4f, 43.2f],
-        ["india"] = [32.5f, 29.9f, 34f, 27.3f, 37f, 23f, 38.9f, 20.6f, 41f, 16f, 43.2f, 12.7f, 47f, 12f, 55f, 15.5f, 64f, 19.6f, 71.6f, 20.8f],
-        ["china"] = [32.5f, 29.9f, 34f, 27.3f, 37f, 23f, 38.9f, 20.6f, 41f, 16f, 43.2f, 12.7f, 48f, 12.2f, 60f, 11f, 74f, 7.4f, 80.5f, 5.2f, 94f, 6f, 100f, 3.4f, 103.9f, 1.2f, 107f, 6f, 110.6f, 14f, 113f, 21f],
-    };
     private bool Cairo => State.CityId == "kahire_1600";
     /// Goods that go by the Nile and the Red Sea travel under sail, though the ledger counts them as inland trade.
-    private bool Sails(Sim.Core.TradeRoute route) => route.Sea || Cairo && FromCairo.ContainsKey(route.Id);
+    private bool Sails(Sim.Core.TradeRoute route) => route.Sea || Cairo && route.Id is "nile" or "india" or "china";
 
-    // The lanes were drawn from Izmir; the star stands on the governed city.
-    private static readonly Vector2 Izmir = Place(27.14f, 38.42f);
-    private Vector2 Home => State.CityId switch
+    private (float X, float Y) Seat => State.CityId switch
     {
-        "istanbul_1600" => Place(28.97f, 41.01f), "bursa_1600" => Place(29.06f, 40.18f), "selanik_1600" => Place(22.94f, 40.64f), "kahire_1600" => Place(31.25f, 30.05f),
-        "venice_1600" => Place(12.33f, 45.44f), "amsterdam_1600" => Place(4.9f, 52.37f),
-        "isfahan_1600" => Place(51.67f, 32.65f), "surat_1600" => Place(72.83f, 21.17f), _ => Izmir,
+        "istanbul_1600" => (28.97f, 41.01f), "bursa_1600" => (29.06f, 40.18f), "selanik_1600" => (22.94f, 40.64f), "kahire_1600" => (31.25f, 30.05f),
+        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f),
+        "isfahan_1600" => (51.67f, 32.65f), "surat_1600" => (72.83f, 21.17f), _ => (27.14f, 38.42f),
+    };
+    private Vector2 Home => Place(Seat.X, Seat.Y);
+    /// The realm of the governed city on the painted sheet; the small republics have no name there.
+    private string Sovereign => State.CityId switch
+    {
+        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" => "MUGHAL EMPIRE", _ => "OTTOMAN EMPIRE",
     };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];
@@ -78,14 +61,15 @@ public partial class WorldSheet : PaintedSheet
             names.Add(new(e.GetProperty("name").GetString()!, new(N("x"), N("y")), N("size"), N("bend"), N("angle"), N("length")));
         }
         Lay("world.jpg", map, DrawInk, DrawTraffic);
-        paint.SetShaderParameter("home", names.FindIndex(n => n.Text == "OTTOMAN EMPIRE") + 1f);
-        foreach (var (id, lane) in Cairo ? FromCairo : Lanes)
+        paint.SetShaderParameter("home", names.FindIndex(n => n.Text == Sovereign) + 1f);
+        foreach (var route in State.Routes)
         {
-            var points = new List<Vector2> { Cairo ? Home : Izmir };
-            for (var i = 0; i < lane.Length; i += 2) points.Add(Place(lane[i], lane[i + 1]));
-            var end = Ports.First(p => p.Id == id);
+            if (Ports.FirstOrDefault(p => p.Id == route.Id) is not { } end) continue;
+            var way = Seaways.Way(Seat.X, Seat.Y, end.Longitude, end.Latitude, Sails(route));
+            var points = new List<Vector2> { Home };
+            for (var i = 0; i < way.Length; i += 2) points.Add(Place(way[i], way[i + 1]));
             points.Add(Place(end.Longitude, end.Latitude));
-            curves[id] = Smooth(points);
+            curves[route.Id] = Smooth(points);
         }
         Apply();
     }
@@ -199,7 +183,7 @@ public partial class WorldSheet : PaintedSheet
     {
         var text = Title(Realm);
         var width = Math.Max(150, Ui.Font("AB").GetStringSize(text, HorizontalAlignment.Left, -1, 18).X + 36);
-        var home = Realm == "OTTOMAN EMPIRE";
+        var home = Realm == Sovereign;
         var at = Card(g, new(width, home ? 58 : 38));
         g.DrawString(Ui.Font("AB"), at + new Vector2(0, 25), text, HorizontalAlignment.Center, width, 18, Ui.Cream);
         if (home) g.DrawString(Ui.Font("AI"), at + new Vector2(0, 45), "Your sovereign", HorizontalAlignment.Center, width, 14, Ui.Gold);

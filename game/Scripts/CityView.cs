@@ -260,12 +260,12 @@ public partial class CityView : Control
         if(!gallery.Visible)Glide((float)delta);else Drift((float)delta);
         PassSeasons((float)delta);
         if(!outskirts&&Port.EdgeKnown&&State!=null){outskirts=true;Sync();}
-        if(!gallery.Visible&&raising.IsCompletedSuccessfully){town.Regard(distance);Shade(sun,distance);town.Walk((float)delta);}
+        if(!gallery.Visible&&raising.IsCompletedSuccessfully){Shade(sun,distance);town.Walk((float)delta);town.Regard(camera);}
         else
         {
-            visited?.Regard(range);
             if(regionalSun!=null)Shade(regionalSun,range);
             visited?.Walk((float)delta);
+            visited?.Regard(regionalCamera);
             for(int i=0;i<visitingBoats.Count;i++)
             {
                 var vessel=visitingBoats[i];

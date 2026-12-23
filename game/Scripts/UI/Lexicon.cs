@@ -10,6 +10,7 @@ public static class Lexicon
         ["loncalar"] = "Guilds", ["koyluler"] = "Peasants", ["frenk_konsolosluklari"] = "Frankish consuls",
         ["patrizi"] = "Patricians", ["mercanti"] = "Merchants", ["arsenale"] = "Arsenal workers", ["popolani"] = "Popolani", ["chiesa"] = "Church",
         ["regentler"] = "Regents", ["predikanten"] = "Preachers", ["oranjistler"] = "Orangists",
+        ["aldermenler"] = "Aldermen", ["ruhban"] = "Bishop and clergy", ["ciraklar"] = "Apprentices",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
@@ -20,6 +21,7 @@ public static class Lexicon
         ["loncalar"] = "loncalar", ["koyluler"] = "koylu", ["frenk_konsolosluklari"] = "konsolos",
         ["patrizi"] = "patrizi", ["mercanti"] = "mercanti", ["arsenale"] = "arsenale", ["popolani"] = "popolani", ["chiesa"] = "chiesa",
         ["regentler"] = "regentler", ["predikanten"] = "predikanten", ["oranjistler"] = "oranjistler",
+        ["aldermenler"] = "alderman", ["ruhban"] = "anglikan", ["ciraklar"] = "cirak",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
@@ -28,10 +30,11 @@ public static class Lexicon
     public static string[] EstatesOf(Sim.Core.SimState s) =>
         [.. EstateOrder.Where(s.Estates.ContainsKey), .. s.Estates.Keys.Where(k => !EstateOrder.Contains(k)).Order(StringComparer.Ordinal)];
 
-    /// The merchants and guilds of Amsterdam share their names with those of Izmir, but not their faces.
+    /// The merchants and guilds of Amsterdam and London share their names with those of Izmir, but not their faces.
     public static string Portrait(string id) => (Governed, id) switch
     {
         ("amsterdam_1600", "tuccarlar") => "voc", ("amsterdam_1600", "loncalar") => "gilden",
+        ("london_1600", "tuccarlar") => "kumpanya", ("london_1600", "loncalar") => "livery",
         _ => Portraits.GetValueOrDefault(id, "kethuda"),
     };
     /// The city on screen; set when a game is adopted.
@@ -46,6 +49,7 @@ public static class Lexicon
         ("bursa_1600", "Bursa", "Sanjak of Hüdavendigâr"), ("selanik_1600", "Salonica", "Sanjak of Selanik"),
         ("kahire_1600", "Cairo", "Province of Egypt"),
         ("venice_1600", "Venice", "Most Serene Republic"), ("amsterdam_1600", "Amsterdam", "Province of Holland"),
+        ("london_1600", "London", "Kingdom of England"),
         ("isfahan_1600", "Isfahan", "Safavid capital"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
     ];
 
@@ -78,6 +82,7 @@ public static class Lexicon
         ["muhtedi_yahudi"] = ("Convert (Jewish-born)", "Ulema −2, Merchants +3"),
         ["katolik"] = ("Catholic", "Faith of the Republic: Church +2"),
         ["reformist"] = ("Reformed", "Faith of the Republic: Preachers +2"),
+        ["anglikan"] = ("Church of England", "Faith of the realm: Clergy +2"),
         ["sii"] = ("Twelver Shia", "Faith of the state: Shia clergy +2"),
         ["alevi"] = ("Secret Kızılbaş", "Janissaries +4; may be exposed"),
     };
@@ -87,6 +92,7 @@ public static class Lexicon
     {
         [("venice_1600", "enderun")] = "Son of a patrician house", [("venice_1600", "medrese")] = "Doctor of law from Padua", [("venice_1600", "sipahi")] = "Landowner of the Terraferma",
         [("amsterdam_1600", "enderun")] = "Raised at the stadtholder's court", [("amsterdam_1600", "medrese")] = "Doctor of law from Leiden", [("amsterdam_1600", "sipahi")] = "Landowner of the polders",
+        [("london_1600", "enderun")] = "Raised at the Queen's court", [("london_1600", "medrese")] = "Lawyer of the Inns of Court", [("london_1600", "sipahi")] = "Squire of the shires",
         [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",

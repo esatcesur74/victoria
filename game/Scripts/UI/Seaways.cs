@@ -1,0 +1,105 @@
+using Godot;
+
+namespace Victoria.UI;
+
+/// The sea lanes and caravan roads of the old world as one net of way points, so that every city finds its own way
+/// to every market. The lines follow the coasts and roads of the time and are representative, not surveyed.
+public static class Seaways
+{
+    /// Way points: longitude and latitude.
+    private static readonly Dictionary<string, (float X, float Y)> Points = new()
+    {
+        // The Aegean and the Straits
+        ["smyrna"] = (26.1f, 38.4f), ["lemnos"] = (25.7f, 39.6f), ["dardanelles"] = (26.2f, 40.05f), ["marmara"] = (27.6f, 40.75f), ["bosphorus"] = (28.9f, 40.95f),
+        ["mudanya"] = (28.9f, 40.5f), ["athos"] = (24.1f, 39.7f), ["thermaic"] = (22.9f, 40.3f), ["chios"] = (25.2f, 37.7f), ["rhodes"] = (27.7f, 36.1f),
+        // The Mediterranean
+        ["cythera"] = (22.9f, 36f), ["zante"] = (20.7f, 37f), ["corfu"] = (19.2f, 39.2f), ["otranto"] = (18.4f, 41f), ["adriatic"] = (15.4f, 43.3f), ["lagoon"] = (13f, 45.1f),
+        ["crete"] = (25.6f, 34.3f), ["cyprus"] = (28.8f, 34.2f), ["rosetta"] = (30f, 31.6f), ["malta"] = (15.4f, 35.9f), ["bon"] = (11.3f, 37.6f), ["sardinia"] = (8.4f, 40.8f),
+        ["provence"] = (6.2f, 42.6f), ["algiers"] = (3.4f, 37.2f), ["alboran"] = (-2f, 36.2f), ["gibraltar"] = (-5.6f, 35.92f),
+        // The Atlantic and the Narrow Seas
+        ["vincent"] = (-9.8f, 36.5f), ["lisbon"] = (-10.4f, 39f), ["finisterre"] = (-10.2f, 43.4f), ["ushant"] = (-6f, 48.6f), ["wight"] = (-1.4f, 50.15f), ["dover"] = (1.5f, 51.05f),
+        ["thames"] = (1.1f, 51.52f), ["texel"] = (4.4f, 52.9f), ["safi"] = (-10f, 32.8f), ["canaries"] = (-14.6f, 29.4f), ["blanco"] = (-18.4f, 22f), ["verde"] = (-18.6f, 14f), ["palmas"] = (-8f, 3.8f),
+        ["ascension"] = (-19f, 0f), ["trindade"] = (-13f, -20f), ["cape"] = (17f, -36f), ["agulhas"] = (27f, -35.6f), ["natal"] = (36f, -26f), ["comoros"] = (42.4f, -11.5f), ["malindi"] = (48.5f, 0f),
+        // The Red Sea and the Indian Ocean
+        ["suez"] = (32.5f, 29.8f), ["qusayr"] = (35f, 26f), ["jeddah"] = (38.6f, 21f), ["mandeb"] = (43.2f, 12.65f), ["aden"] = (50f, 12.8f), ["arabia"] = (63f, 18f), ["hormuz"] = (57f, 25.6f), ["gujarat"] = (71.6f, 20.7f),
+        ["comorin"] = (77f, 7f), ["galle"] = (80.6f, 5.2f), ["aceh"] = (94.4f, 6f), ["straits"] = (100.3f, 3.2f), ["johor"] = (104.1f, 1.2f), ["champa"] = (110.4f, 13f), ["pearl"] = (113.6f, 21.6f),
+        // The caravan roads
+        ["afyon"] = (30.5f, 38.7f), ["izmit"] = (30.4f, 40.6f), ["sivas"] = (36.8f, 39.7f), ["erzurum"] = (41.2f, 39.9f), ["tabriz"] = (46.3f, 38.1f), ["qazvin"] = (50f, 36.2f), ["konya"] = (32.5f, 37.9f), ["aleppo"] = (37.1f, 36.2f),
+        ["mosul"] = (43f, 36.3f), ["baghdad"] = (44.4f, 33.4f), ["hamadan"] = (48.5f, 34.8f), ["yazd"] = (54.4f, 31.9f), ["farah"] = (62f, 32.4f), ["kandahar"] = (65.7f, 31.6f), ["lahore"] = (74.3f, 31.5f), ["agra"] = (78f, 27.2f), ["ajmer"] = (74.7f, 26.4f),
+        ["mashhad"] = (59.6f, 36.3f), ["bukhara"] = (64.4f, 39.8f), ["kashgar"] = (76f, 39.5f), ["turfan"] = (89f, 42.8f), ["dunhuang"] = (95f, 40.2f), ["xian"] = (109f, 34.2f), ["hunan"] = (112.6f, 28f),
+        ["cairo"] = (31.25f, 30.05f), ["monastir"] = (21.3f, 41f), ["edirne"] = (26.5f, 41.6f), ["kavala"] = (24.4f, 41f),
+    };
+
+    private static readonly string[] Sea =
+    [
+        "smyrna lemnos dardanelles marmara bosphorus", "marmara mudanya bosphorus", "lemnos athos thermaic", "smyrna chios cythera zante corfu otranto adriatic lagoon", "athos chios rhodes cyprus rosetta",
+        "lemnos chios", "smyrna rhodes", "rosetta crete cythera malta bon algiers alboran gibraltar", "zante malta", "bon sardinia provence", "algiers provence", "crete zante",
+        "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre",
+        "verde ascension trindade cape agulhas natal comoros malindi arabia gujarat", "suez qusayr jeddah mandeb aden arabia", "arabia hormuz", "gujarat hormuz", "gujarat comorin galle aceh straits johor champa pearl", "aden comorin",
+    ];
+    private static readonly string[] Land =
+    [
+        "smyrna afyon sivas erzurum tabriz qazvin", "bosphorus izmit sivas", "mudanya izmit afyon konya aleppo mosul baghdad hamadan", "qazvin hamadan", "hamadan yazd farah kandahar lahore agra ajmer gujarat",
+        "qazvin mashhad bukhara kashgar turfan dunhuang xian hunan pearl", "thermaic kavala edirne bosphorus", "yazd mashhad", "suez cairo rosetta",
+    ];
+
+    // The isthmus is short, but goods change ship there and pay for it: ships bound for the ocean sooner round the Cape.
+    private const float Isthmus = 115;
+
+    private static readonly Dictionary<string, List<(string To, float Length, bool Wet)>> Net = Weave();
+
+    private static float Far((float X, float Y) a, (float X, float Y) b) =>
+        new Vector2((a.X - b.X) * Mathf.Cos(Mathf.DegToRad((a.Y + b.Y) / 2)), a.Y - b.Y).Length();
+
+    private static Dictionary<string, List<(string, float, bool)>> Weave()
+    {
+        var net = Points.Keys.ToDictionary(p => p, _ => new List<(string, float, bool)>());
+        void Tie(string line, bool wet)
+        {
+            var stops = line.Split(' ');
+            for (var i = 1; i < stops.Length; i++)
+            {
+                var length = Far(Points[stops[i - 1]], Points[stops[i]]);
+                net[stops[i - 1]].Add((stops[i], length, wet));
+                net[stops[i]].Add((stops[i - 1], length, wet));
+            }
+        }
+        foreach (var line in Sea) Tie(line, true);
+        foreach (var line in Land) Tie(line, false);
+        // For ships the isthmus of Suez is a costly portage.
+        net["rosetta"].Add(("suez", Isthmus, true));
+        net["suez"].Add(("rosetta", Isthmus, true));
+        return net;
+    }
+
+    /// The way points between two places, as longitude and latitude pairs without the ends.
+    public static float[] Way(float fromX, float fromY, float toX, float toY, bool ship)
+    {
+        // A place may lie on a river or behind a cape, so both ends try the near points and the shortest whole way wins.
+        Dictionary<string, float> Near((float X, float Y) at) => Points.Where(p => Net[p.Key].Any(e => e.Wet == ship)).OrderBy(p => Far(p.Value, at)).Take(2)
+            .ToDictionary(p => p.Key, p => Far(p.Value, at) * 1.3f);
+        var (start, goal) = (Near((fromX, fromY)), Near((toX, toY)));
+        var cost = new Dictionary<string, float>(start);
+        var before = new Dictionary<string, string>();
+        var open = new HashSet<string>(start.Keys);
+        while (open.Count > 0)
+        {
+            var at = open.MinBy(p => cost[p])!;
+            open.Remove(at);
+            foreach (var (to, length, wet) in Net[at])
+            {
+                if (wet != ship) continue;
+                var sum = cost[at] + length;
+                if (cost.TryGetValue(to, out var known) && known <= sum) continue;
+                cost[to] = sum;
+                before[to] = at;
+                open.Add(to);
+            }
+        }
+        var ends = goal.Where(g => cost.ContainsKey(g.Key)).ToList();
+        if (ends.Count == 0) return [];
+        var way = new List<string>();
+        for (var at = ends.MinBy(g => cost[g.Key] + g.Value).Key; at != null; at = before.GetValueOrDefault(at)) way.Insert(0, at);
+        return [.. way.SelectMany(p => new[] { Points[p].X, Points[p].Y })];
+    }
+}

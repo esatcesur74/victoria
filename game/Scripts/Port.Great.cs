@@ -13,7 +13,7 @@ internal sealed partial class Port
     private const float BroadW=7.8f,BroadD=6.4f,GateLong=16.5f,WaterLong=18.6f;
     private Grounds? grounds;
     private static Grounds? izmirGrounds;
-    private bool Domed=>Ways!=Culture.Venetian&&Ways!=Culture.Dutch;
+    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English);
 
     private void LayGreat()
     {
@@ -36,6 +36,8 @@ internal sealed partial class Port
                 craft=(new(-28,-3),.1f);name=(new(-15,-26),.1f);gate=(new(27,-12),PI/2);water=(new(-24,-46),.1f);mole=(new(-33,15.6f),0);break;
             case CitySite.Cairo:
                 craft=(new(0,19),.1f);name=(new(-34,10),.1f);gate=(new(-40,-20),PI/2);water=(new(-38,24),.1f);mole=(new(-4,36),.3f);break;
+            case CitySite.London:
+                craft=(new(15,-34),.1f);name=(new(-24,28),.1f);gate=(new(33,-30),PI/2-.3f);water=(new(-20,-44),.2f);mole=(new(50.6f,8.6f),.1f);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -137,6 +139,7 @@ internal sealed partial class Port
     {
         Culture.Venetian=>new(new("c4b394"),Masonry,new("d3cab7"),new("a9583c"),Tile,LeadGrey,Lead),
         Culture.Dutch=>new(new("8a503d"),Brick,Marble,new("5b5552"),Slate,new("7f9f90"),Lead),
+        Culture.English=>new(new("9a5641"),Brick,Caen,new("62696c"),Slate,WeatheredLead,Lead),
         Culture.Persian=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
         Culture.Cairene=>new(new("cbb58c"),Masonry,new("ddceae"),new("c3ad86"),Clay,new("d6c6a2"),Masonry),
         Culture.Gujarati=>new(new("b98a66"),Brick,new("d3bd9a"),new("a8674a"),Tile,new("d2c6b0"),Plaster),
@@ -290,7 +293,7 @@ internal sealed partial class Port
         {
             var gate=new Shell(0,s.Z+q*(d/2+.10f),1.65f,.55f);
             mesh.Box(0,-.1f,gate.Z,gate.W,2.55f,gate.D,f.Wall.Lightened(.06f),f.Layer);mesh.Box(0,2.42f,gate.Z,gate.W+.14f,.10f,gate.D+.12f,f.Trim,Masonry);
-            Arch(gate,q>0?0:1,0,0,.98f,1.62f,Dark,.03f,f.Trim);Panel(gate,q>0?0:1,0,1.86f,1.10f,.34f,.03f,Ways==Culture.Dutch?new("ddd3bf"):new Color("2f6a70"),Ways==Culture.Dutch?0:Faience);
+            Arch(gate,q>0?0:1,0,0,.98f,1.62f,Dark,.03f,f.Trim);Panel(gate,q>0?0:1,0,1.86f,1.10f,.34f,.03f,OfBrick?new("ddd3bf"):new Color("2f6a70"),OfBrick?0:Faience);
             foreach(int p in new[]{-1,1})if(Domed)Crown(p*.58f,2.50f,gate.Z,.21f);else mesh.Lathe(new(p*.62f,2.5f,gate.Z),f.Trim,Masonry,10,new(.12f,0),new(.06f,.18f),new(.13f,.34f),new(.01f,.50f));
         }
         if(Domed){mesh.Lathe(new(0,tall+.5f,s.Z),f.Wall.Lightened(.05f),f.Layer,8,new(1.02f,0),new(1.02f,.95f),new(1.08f,1.0f));for(int k=0;k<8;k++){float a=Tau*(k+.5f)/8;mesh.Box(.93f*Cos(a),tall+.85f,s.Z+.93f*Sin(a),.20f,.34f,.20f,Dark);}Crown(0,tall+1.48f,s.Z,.92f);}
@@ -450,7 +453,7 @@ internal sealed partial class Port
     private void Aqueduct(Holding h,int stage)
     {
         const int spans=11;const float bay=WaterLong/spans,pier=.46f,deep=.40f,r=(bay-pier)/2;
-        var f=Fine;var stone=Ways switch{Culture.Dutch=>f.Wall,Culture.Venetian=>new Color("cdbfa2"),_=>f.Wall.Darkened(.04f)};
+        var f=Fine;var stone=Ways switch{Culture.Dutch or Culture.English=>f.Wall,Culture.Venetian=>new Color("cdbfa2"),_=>f.Wall.Darkened(.04f)};
         float high=float.MinValue;for(float t=-WaterLong/2;t<=WaterLong/2;t+=.6f)high=Max(high,Along(h,t));
         float mid=Max(high+1.25f,2.2f),top=mid+1.42f;
         mesh.At(new(h.At.X,0,h.At.Y),h.Yaw);
@@ -510,7 +513,7 @@ internal sealed partial class Port
     // Curtain walls, round towers with guns, and a gatehouse on every road they cross.
     private void GreatWalls(Holding h,float rise,bool done)
     {
-        var f=Fine;var stone=Ways switch{Culture.Dutch=>f.Wall,Culture.Persian or Culture.Gujarati=>f.Wall.Darkened(.05f),_=>new Color("bcae90")};int layer=Ways is Culture.Dutch or Culture.Persian or Culture.Gujarati?f.Layer:Rubble;
+        var f=Fine;var stone=Ways switch{Culture.Dutch or Culture.English=>f.Wall,Culture.Persian or Culture.Gujarati=>f.Wall.Darkened(.05f),_=>new Color("bcae90")};int layer=Ways is Culture.Dutch or Culture.English or Culture.Persian or Culture.Gujarati?f.Layer:Rubble;
         const float half=GateLong/2,wide=.86f,tall=2.0f;const int steps=14;
         mesh.At(new(h.At.X,0,h.At.Y),h.Yaw);
         float Low(float t)=>Max(Min(Along(h,t,.6f),Along(h,t,-.6f)),-1.4f);
@@ -549,7 +552,7 @@ internal sealed partial class Port
             mesh.Box(t,low,0,2.3f,up-low,1.7f,stone.Lightened(.05f),Masonry);mesh.Box(t,up,0,2.46f,.10f,1.86f,f.Trim,Masonry);
             foreach(int side in new[]{0,1})
             {
-                Arch(s,side,0,g,1.06f,1.62f,Dark,.04f,f.Trim);Panel(s,side,0,g+1.92f,1.0f,.36f,.03f,Ways==Culture.Dutch?new("ddd3bf"):new Color("2f6a70"),Ways==Culture.Dutch?0:Faience);
+                Arch(s,side,0,g,1.06f,1.62f,Dark,.04f,f.Trim);Panel(s,side,0,g+1.92f,1.0f,.36f,.03f,OfBrick?new("ddd3bf"):new Color("2f6a70"),OfBrick?0:Faience);
                 foreach(int q in new[]{-1,1})Panel(s,side,q*.82f,g+1.3f,.09f,.38f,.02f,Dark);
             }
             foreach(int q in new[]{-1,1})for(int k=0;k<6;k++)mesh.Box(t+(k-2.5f)*.40f,up+.08f,q*.80f,.25f,.32f,.15f,stone.Lightened(.05f),layer);
@@ -634,7 +637,7 @@ internal sealed partial class Port
         // The light.
         mesh.At(new(tip.X,0,tip.Y),turn);
         mesh.Lathe(Vector3.Zero,QuayStone,Masonry,24,new(1.95f,-2),new(1.80f,.92f),new(1.90f,.96f),new(1.90f,1.08f),new(.02f,1.09f));
-        float up=stage==3?2.2f:4.4f;var f=Fine;var wall=Ways==Culture.Dutch?f.Wall:new Color("cdc2ab");int layer=Ways==Culture.Dutch?Brick:Masonry;
+        float up=stage==3?2.2f:4.4f;var f=Fine;var wall=OfBrick?f.Wall:new Color("cdc2ab");int layer=OfBrick?Brick:Masonry;
         mesh.Lathe(Vector3.Up*1.08f,wall,layer,8,new(1.02f,0),new(1.02f,.55f),new(.92f,.62f),new(.68f,up));
         if(stage==3){Scaffolding(new(0,0,2.0f,2.0f),3.1f);return;}
         mesh.Lathe(Vector3.Up*(1.08f+up),f.Trim,Masonry,8,new(.68f,-.08f),new(.98f,.10f),new(.98f,.24f),new(.60f,.25f));

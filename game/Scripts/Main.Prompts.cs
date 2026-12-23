@@ -193,12 +193,14 @@ public partial class Main
     private static readonly Dictionary<string, string> VentureNames = new()
     {
         ["voyage"] = "A Levant voyage", ["clearing"] = "Clear bills at the Exchange Bank",
+        ["stock"] = "Subscribe to an East India voyage",
         ["silk"] = "Order a silk caravan", ["weaving"] = "Advance money to the weavers",
     };
     private static readonly Dictionary<string, string> VentureTexts = new()
     {
         ["voyage"] = "Fit out a galley for the Levant. It returns in half a year; one in eight is lost. A partner shares a third of the profit and all of a loss; a lender takes a fixed fee.",
         ["clearing"] = "Settle the city's bills against a merchant's incoming payment. Through the bank only the difference moves and the fee is a quarter as large.",
+        ["stock"] = "Take a share in ships bound for Bantam and Surat. They are home in a year with pepper and indigo, or not at all. The Office of Assurance at the Exchange covers four fifths for a tenth of the stake.",
         ["silk"] = "Buy silk at home or from Gilan, weave it and send it west. The caravan sells after eight weeks; drought and broken roads raise the cost.",
         ["weaving"] = "European factors pay a quarter in advance for cloth. Ships do not sail in the monsoon; a cancelled order returns the advance.",
     };
@@ -206,7 +208,7 @@ public partial class Main
     {
         var c = o.Commands[0];
         var unit = kind switch { "silk" or "weaving" => " bolts", _ => " akçe" };
-        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", _ => "" };
+        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", _ => "" };
         return $"{c.Value:N0}{unit}{how}";
     }
 

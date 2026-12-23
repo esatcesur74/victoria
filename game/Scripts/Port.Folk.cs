@@ -15,7 +15,7 @@ internal sealed partial class Port
         public required Vector3[] Path;
         public int Slot;
         public float Along,Speed,Side,Size;
-        public required MultiMesh Crowd;
+        public required Troop Troop;
     }
     private readonly record struct Soul(Vector3 Place,float Yaw,float Size,Color Cloth,bool Walks,Vector3[]? Path,float From,float Side);
     private readonly Dictionary<string,List<Soul>> folk=[];
@@ -40,7 +40,7 @@ internal sealed partial class Port
     private static Role[] CastOf(Culture ways)=>ways switch
     {
         Culture.Venetian=>[..Northern,new("senator",Dress.Gown,13,Manner.Either),new("procurator",Dress.Gown,7,Manner.Stands),new("notary",Dress.Gown,7,Manner.Stands)],
-        Culture.Dutch=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
+        Culture.Dutch or Culture.English=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
             new("skipper",Dress.Burgher,9,Manner.Stands),new("schoolmaster",Dress.Burgher,4,Manner.Walks)],
         Culture.Persian or Culture.Cairene=>Eastern,
         Culture.Gujarati=>[
@@ -126,7 +126,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",_=>"izmir"}}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch or Culture.English=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));
@@ -134,33 +134,71 @@ internal sealed partial class Port
         {
             Mesh Body(string of)=>figures.FindChildren("*","MeshInstance3D",true,false).Cast<MeshInstance3D>().First(m=>m.Name==of).Mesh;
             var (fine,plain)=(Body(name),Body(name+"_far"));
-            var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,Mesh=plain,InstanceCount=souls.Count};
-            crowds.Add((many,fine,plain));
+            MultiMesh Stand(Mesh body)
+            {
+                var many=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,UseCustomData=true,Mesh=body,InstanceCount=souls.Count,VisibleInstanceCount=0};
+                group.AddChild(new MultiMeshInstance3D{Name=many.Mesh==fine?name:name+"_far",Multimesh=many,MaterialOverride=cloth,CustomAabb=new(new(-90,-5,-90),new(180,60,180))});
+                return many;
+            }
+            var troop=new Troop(Stand(fine),Stand(plain),souls.Count);troops.Add(troop);
             for(int i=0;i<souls.Count;i++)
             {
                 var s=souls[i];
-                many.SetInstanceTransform(i,new(new Basis(Vector3.Up,s.Yaw).Scaled(Vector3.One*s.Size),s.Place));
-                many.SetInstanceColor(i,Colors.White);   // without it the compatibility renderer multiplies by black
-                many.SetInstanceCustomData(i,new(s.Cloth.R,s.Cloth.G,s.Cloth.B,F(.02f,.95f)+(s.Walks?1:0)));
-                if(s.Path!=null)passers.Add(new(){Path=s.Path,Slot=i,Along=s.From,Speed=F(.52f,.74f)*(fate.Next(2)*2-1),Side=s.Side,Size=s.Size,Crowd=many});
+                troop.Place[i]=new(new Basis(Vector3.Up,s.Yaw).Scaled(Vector3.One*s.Size),s.Place);
+                troop.Look[i]=new(s.Cloth.R,s.Cloth.G,s.Cloth.B,F(.02f,.95f)+(s.Walks?1:0));
+                if(s.Path!=null)passers.Add(new(){Path=s.Path,Slot=i,Along=s.From,Speed=F(.52f,.74f)*(fate.Next(2)*2-1),Side=s.Side,Size=s.Size,Troop=troop});
             }
-            group.AddChild(new MultiMeshInstance3D{Name=name,Multimesh=many,MaterialOverride=cloth,CustomAabb=new(new(-90,-5,-90),new(180,60,180))});
         }
         figures.Free();folk.Clear();
         Walk(0);
     }
 
-    // From further off a person is a dozen pixels tall, and a figure of a sixth of the faces looks the same.
-    private const float Recognise=50;
-    private readonly List<(MultiMesh Stand,Mesh Fine,Mesh Plain)> crowds=[];
-    private bool recognised;
-    public Vector3 Gathering{get;private set;}
-    public void Regard(float distance)
+    // Everybody of one role, held here and handed to the renderer afresh each frame: the ones close to the camera as
+    // full figures, the others in view as figures of a sixth of the faces, and nobody else.
+    private sealed class Troop(MultiMesh near,MultiMesh far,int count)
     {
-        bool close=distance<Recognise;
-        if(close==recognised)return;
-        recognised=close;
-        foreach(var (stand,fine,plain) in crowds)stand.Mesh=close?fine:plain;
+        private const int Stride=20;
+        public readonly Transform3D[] Place=new Transform3D[count];
+        public readonly Color[] Look=new Color[count];
+        private readonly float[] close=new float[count*Stride],distant=new float[count*Stride];
+        private int shownClose,shownDistant;
+
+        public void Show(Vector3 eye,Plane[] view)
+        {
+            int here=0,there=0;
+            for(int i=0;i<Place.Length;i++)
+            {
+                var at=Place[i].Origin;
+                bool seen=true;
+                foreach(var side in view)if(side.DistanceTo(at)>Shadow){seen=false;break;}
+                if(!seen)continue;
+                if(at.DistanceSquaredTo(eye)<Recognise*Recognise)Write(close,here++,i);else Write(distant,there++,i);
+            }
+            // An empty stand that was empty before needs no upload.
+            if(here+shownClose>0)near.Buffer=close;
+            if(there+shownDistant>0)far.Buffer=distant;
+            near.VisibleInstanceCount=shownClose=here;far.VisibleInstanceCount=shownDistant=there;
+        }
+
+        private void Write(float[] to,int slot,int i)
+        {
+            var (b,o,c)=(Place[i].Basis,Place[i].Origin,Look[i]);
+            ReadOnlySpan<float> row=[b.Row0.X,b.Row0.Y,b.Row0.Z,o.X,b.Row1.X,b.Row1.Y,b.Row1.Z,o.Y,b.Row2.X,b.Row2.Y,b.Row2.Z,o.Z,
+                1,1,1,1,c.R,c.G,c.B,c.A];   // white, or the compatibility renderer multiplies by black
+            row.CopyTo(to.AsSpan(slot*Stride,Stride));
+        }
+    }
+
+    // Beyond this a person is under twenty pixels tall, and the plain figure looks the same.
+    private const float Recognise=30;
+    private const float Shadow=1.5f;   // how far a shadow reaches into the picture from somebody just outside it
+    private readonly List<Troop> troops=[];
+    public Vector3 Gathering{get;private set;}
+    public void Regard(Camera3D camera)
+    {
+        if(troops.Count==0)return;
+        var view=camera.GetFrustum().ToArray();var eye=camera.GlobalPosition;
+        foreach(var troop in troops)troop.Show(eye,view);
     }
 
     // Moves everyone who is under way. Path points stand half a unit apart, so speed is in points per second.
@@ -177,7 +215,7 @@ internal sealed partial class Port
             var heading=(t<.5f?Stretch(i-1).Lerp(Stretch(i),t+.5f):Stretch(i).Lerp(Stretch(i+1),t-.5f))*Sign(p.Speed);
             heading.Y=0;heading=heading.Normalized();
             var place=p.Path[i].Lerp(p.Path[i+1],t)+new Vector3(-heading.Z,0,heading.X)*p.Side;
-            p.Crowd.SetInstanceTransform(p.Slot,new(new Basis(Vector3.Up,Atan2(-heading.Z,heading.X)).Scaled(Vector3.One*p.Size),place));
+            p.Troop.Place[p.Slot]=new(new Basis(Vector3.Up,Atan2(-heading.Z,heading.X)).Scaled(Vector3.One*p.Size),place);
         }
     }
 

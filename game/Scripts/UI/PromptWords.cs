@@ -48,6 +48,18 @@ public static class PromptWords
         ["amsterdam:dewitt"] = ("The brothers De Witt are in the hands of an angry crowd. The regents ask for protection.",
             [("protect", "Send the schutterij to protect the regents"), ("stand_aside", "Stand with the Prince"), ("elders", "Talk to both sides and disperse the crowd")]),
 
+        ["london:levy"] = ("The city is asked to pay for the fleet and the army.",
+            [.. Levy, ("spread", "Spread it over the wards and companies"), ("negotiate", "Bargain with Westminster (half the levy)"),
+             ("crew", "Press the Thames watermen into the fleet"), ("elders", "Share it fairly with the wards' elders")]),
+        ["london:dunkirk"] = ("Dunkirk privateers are taking the coal and corn ships at the mouth of the river.",
+            [("convoy", "Bring the ships in under guard"), ("wait", "Hold them back until the danger has passed"), ("letters", "Give the merchants letters of marque (+200)")]),
+        ["london:sides"] = ("The King has left the city. King and Parliament both claim the militia of London.",
+            [("parliament", "Give the militia to Parliament"), ("king", "Stay loyal to the King"), ("fetva", "Have the preachers call for peace, and hold the walls for the city")]),
+        ["london:medway"] = ("The Dutch fleet is in the Medway. No coal comes up the river and the city is afraid.",
+            [("chain", "Sink ships and block the river"), ("guns", "Send guns and volunteers to Woolwich"), ("treaty", "Press for the peace talks at Breda")]),
+        ["london:orange"] = ("King James has fled and the Prince of Orange is nearing the city.",
+            [("welcome", "Go out with the aldermen to welcome the Prince"), ("shut", "Shut the gates and wait"), ("terms", "Ask his word for the city's charter")]),
+
         ["isfahan:levy"] = ("The Shah asks for men and provisions for the campaign.",
             [.. Levy, ("spread", "Spread it over quarters and guilds"), ("negotiate", "Bargain with the vizier (half the levy)"),
              ("crew", "Send the tribal horsemen"), ("elders", "Share it fairly with the kadkhudas")]),
@@ -73,7 +85,7 @@ public static class PromptWords
 
     private static readonly Dictionary<string, string> WarNames = new()
     {
-        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars",
+        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm",
         ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war",
     };
 
@@ -116,6 +128,14 @@ public static class PromptWords
             [("honour", "The contracts stand"), ("void", "Suspend the contracts")]),
         ["tulpen:settle"] = ("The tulip mania", "The courts propose to settle at three and a half per cent of the debt.",
             [("accept", "Settle at three and a half per cent"), ("courts", "Leave it to the courts")]),
+        ["cockayne:dye"] = ("Cockayne's project", "Alderman Cockayne wants the export of undyed cloth forbidden, and the dyeing done in London.",
+            [("support", "Support the project"), ("oppose", "Stand with the Merchant Adventurers")]),
+        ["cockayne:ban"] = ("Cockayne's project", "The Dutch have shut their door to English cloth. The warehouses are filling up.",
+            [("restore", "Call the old company back"), ("hold", "Hold out")]),
+        ["yangin:houses"] = ("The Great Fire", "A fire from Pudding Lane is growing with the wind. Shall the houses in its way be pulled down?",
+            [("pull", "Pull them down at once"), ("wait", "Wait for the owners' leave")]),
+        ["yangin:plan"] = ("The Great Fire", "Christopher Wren has laid a plan of wide new streets before the city.",
+            [("wren", "Carry out the new plan (500)"), ("lanes", "Rebuild the old streets in brick")]),
         ["culfa:settle"] = ("The Armenians of Julfa", "Shah Abbas has brought the Armenians of Julfa on the Aras to Isfahan.",
             [("quarter", "Settle them south of the Zayandeh Rud (300)"), ("outside", "Leave them outside the city")]),
         ["culfa:church"] = ("The Armenians of Julfa", "The Armenians ask leave to build a church.",
@@ -156,13 +176,13 @@ public static class PromptWords
     {
         ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
-        ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
+        ["hollanda"] = "The Dutch embassy", ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
     };
     private static string People(string id, string name) => id == "rum" && Lexicon.Coptic ? "The Coptic community" : Peoples.GetValueOrDefault(id, name);
     private static readonly Dictionary<string, string> Peoples = new()
     {
         ["rum"] = "The Greek community", ["ermeni"] = "The Armenian community", ["yahudi"] = "The Jewish community", ["frenk"] = "The Frankish merchants",
-        ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["zerdust"] = "The Zoroastrians",
+        ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations", ["zerdust"] = "The Zoroastrians",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()
@@ -174,7 +194,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Rulers = new()
     {
         ["Ekber"] = "Akbar", ["Cihangir"] = "Jahangir", ["Şah Cihan"] = "Shah Jahan", ["Evrengzib"] = "Aurangzeb", ["Süleyman"] = "Suleiman",
-        ["İbrahim"] = "Ibrahim", ["Sultan Hüseyin"] = "Soltan Hoseyn", ["Statthaltersız dönem"] = "no stadtholder",
+        ["İbrahim"] = "Ibrahim", ["Sultan Hüseyin"] = "Soltan Hoseyn", ["Statthaltersız dönem"] = "no stadtholder", ["Kralsız dönem"] = "the Commonwealth",
     };
     private static readonly Dictionary<string, string> Treaties = new()
         { ["dutch_berth"] = "the Dutch berth", ["grain_license"] = "the Venetian grain licence", ["venice_berth"] = "the Venetian berth" };
@@ -193,6 +213,7 @@ public static class PromptWords
     /// "III. Mehmed" → "Mehmed III".
     public static string Ruler(string name)
     {
+        if (name == "III. William ve II. Mary") return "William III and Mary II";
         var at = name.IndexOf(". ", StringComparison.Ordinal);
         var numeral = at > 0 && at < 5 ? " " + name[..at] : "";
         var own = numeral == "" ? name : name[(at + 2)..];
