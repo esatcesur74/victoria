@@ -83,6 +83,9 @@ public static class Prompts
         if (s.Dues.Pending(s) && Integration.Dues.Of(s) is { } office)
             list.Add(new($"dues:{s.Dues.Deadline}", office.Title, office.Text, s.Dues.Deadline,
                 [.. s.Dues.Answers(s).Select(a => One(a.Label, new("dues", Choice: a.Id), a.Blocker))]));
+        if (s.Aftermath.Pending(s) is { } sequel)
+            list.Add(new($"aftermath:{sequel.Id}", works.Say(sequel.Title), works.Say(sequel.Text), s.Aftermath.Deadline,
+                [.. s.Aftermath.Answers(s).Select(a => One(works.Say(a.Label), new("aftermath", sequel.Id, Choice: a.Id), a.Blocker))]));
         if (s.Ground.Pending(s))
             list.Add(new($"ground:{s.Ground.Deadline}", Integration.Ground.Of(s)!.Title, Integration.Ground.Text(s), s.Ground.Deadline,
                 [.. s.Ground.Answers(s).Select(a => One(works.Say(a.Label), new("ground", Choice: a.Id), a.Blocker))]));

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Sim.Core;
 using Sim.Economy;
+using Sim.Integration;
 
 namespace Sim.Politics;
 
@@ -67,6 +68,7 @@ public sealed class Echo
             ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
             _ => [],
         },
+        "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
         "dues" => c.Choice switch
         {
             "watch" => [("ulema", 2), ("frenk_konsolosluklari", -3)], "wink" => [("koyluler", 3), ("frenk_konsolosluklari", 3), ("ulema", -4), ("yeniceri", 1)], "licence" => [("tuccarlar", 3), ("ulema", -1), ("loncalar", -3)],

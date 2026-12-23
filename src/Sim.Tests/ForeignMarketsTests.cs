@@ -136,7 +136,7 @@ public class ForeignMarketsTests
     [Fact]
     public void EveryQuarrelPleasesSomebodyAndOffendsSomebody()
     {
-        foreach (var kind in new[] { "berth", "refuge", "cargo", "duty", "hunger" })
+        foreach (var kind in new[] { "berth", "refuge", "cargo", "duty", "hunger", "prize", "map", "masters" })
             foreach (var answer in new[] { "a", "b", "none" })
             {
                 var s = Made();

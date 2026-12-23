@@ -18,6 +18,7 @@ public sealed class Ground
     public const double Timber = 40, Stone = 40;
     public const long Least = 1_500;
     public const double Haste = 4;
+    public const int AskAgain = 2, QuietYears = 3;
 
     public static readonly Footing[] Footings =
     [
@@ -32,6 +33,9 @@ public sealed class Ground
     public double State { get; set; } = 1;
     public int Asked { get; set; }
     public int Deadline { get; set; }
+    // The answer that was given last, and how many years in a row. After two alike the masters stop asking for a while.
+    public string Order { get; set; } = "";
+    public int Alike { get; set; }
 
     public static Footing? Of(SimState s) => Footings.FirstOrDefault(f => f.City == s.CityId);
     public bool Pending(SimState s) => s.Works.Enabled && !s.GameOver && Deadline > 0 && Of(s) is not null;
@@ -78,6 +82,12 @@ public sealed class Ground
         ];
     }
 
+    private static bool Affordable(SimState s)
+    {
+        var (work, _, _, haste) = Bill(s, "whole");
+        return s.Treasury - work - haste >= s.Works.Reserve(s);
+    }
+
     private double After(string id) => Math.Clamp(State + Change(id), 0, 1);
 
     public void Answer(SimState s, string id)
@@ -89,6 +99,8 @@ public sealed class Ground
         s.Works.Yard["timber"] = Math.Max(0, s.Works.YardOf("timber") - timber);
         s.Works.Yard["stone"] = Math.Max(0, s.Works.YardOf("stone") - stone);
         State = After(id);
+        Alike = Order == id ? Alike + 1 : 1;
+        Order = id;
         Deadline = 0;
     }
 
@@ -104,6 +116,15 @@ public sealed class Ground
         if (s.WeekOfYear != AskWeek || s.Week < s.Works.Began + 52 || Asked == s.Year) return;
         Asked = s.Year;
         Deadline = s.Week + 1 + AnswerWeeks;
+        // Only an order that keeps the ground as it is stands by itself, and only while the wages are safe.
+        if (Order == "whole" && Alike is >= AskAgain and var years && years % (AskAgain + QuietYears) >= AskAgain && Affordable(s))
+        {
+            var before = s.Treasury;
+            Answer(s, "whole");
+            s.Echo.Hear(s, new("ground", Choice: "whole"));
+            s.Notify(FormattableString.Invariant($"{f.Name}: done as every year, for {before - s.Treasury:N0} akçe."));
+            return;
+        }
         s.Notify($"{f.Title}.");
     }
 

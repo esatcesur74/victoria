@@ -24,7 +24,8 @@ public sealed class Divan
 
     public Affair? Pending(SimState s) => Matter == "" || s.GameOver ? null : Affairs.All(s).FirstOrDefault(a => a.Id == Matter);
 
-    public static AffairAction[] Answers(Affair a) => [.. a.Actions.Where(x => x.Blocker is null).Take(a.Id == "offices" ? 2 : MostAnswers)];
+    // For an empty post only those who could fill it: with two holders the third post was never offered.
+    public static AffairAction[] Answers(Affair a) => [.. a.Actions.Where(x => x.Blocker is null && !(a.Id == "offices" && x.Command.Choice == "dismiss")).Take(a.Id == "offices" ? 2 : MostAnswers)];
 
     // How much a matter presses now. Decisions with a term of their own come first.
     private double Weight(SimState s, Affair a)
@@ -34,7 +35,8 @@ public sealed class Divan
         {
             "pledge" => 12,
             "houses" when a.Id == "houses:tender" => s.Works.MaterialShare < .8 ? 10 : 0,
-            "offices" => Offices.Posts.Any(p => s.Offices.Holder(p.Id) is null) ? 8 : 3,
+            // Only an empty post comes to the table; who holds one can be sent away in the town hall.
+            "offices" => Offices.Posts.Any(p => s.Offices.Holder(p.Id) is null) ? 8 : 0,
             "agents" => s.Agents.Hired.Count == 0 ? 7 : 2,
             "rights" => sour ? 8 : 4,
             "diplomacy" or "quarter" or "league" or "sakiz" => 5,
