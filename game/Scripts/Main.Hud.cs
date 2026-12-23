@@ -406,8 +406,8 @@ public partial class Main
     private Ornament menuRule = null!;
 
     /// The builders' page stands first in the row, and only in a game that has it.
-    private float MenuStep => state.Works.Enabled ? 72 : 90;
-    private float MenuX(int index) => state.Works.Enabled ? 400 + index * MenuStep : 443 + (index - 3) * MenuStep;
+    private float MenuStep => state.Works.Enabled ? 70 : 90;
+    private float MenuX(int index) => state.Works.Enabled ? 396 + index * MenuStep : 443 + (index - 3) * MenuStep;
 
     private void BuildMenu()
     {

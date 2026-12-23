@@ -8,6 +8,7 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 - Oyun tek düze olmayacak, siyaset dengeyi kuracak, her seçimin küçük ve büyük etkisi olacak, bazı kararlar geri alınamayacak.
 - İnşaat ve rıhtım ekranlarının taslağı onaylandı ve kodlandı. Arayüz metni İngilizce.
 - 21:40–21:48: rıhtımda tek ortak seçme kaldırıldı. Siyasi kararlar ülke ilişkisini oynatır, ilişki satış sırasını belirler, en dipte kapılar kapanır. Çok sayıda ve birbirine bağlı mal; ama hepsini üretmek mümkün değil (nüfus, iş gücü, itibar, para). Her şehir dışa bağımlı; Afrika ve Asya'ya keşif seferi; hepsi yerin kaynaklarına göre.
+- 2026-12-23: bu dalda sormadan, durmadan derinleştir. Bazı yapılar önce araştırma ister, inşaat kolay olmaz, hammadde dışarıdan gelir. Valinin her kararı zümrelere işler; siyaset dalında kodlanan her şey oyunda kullanılır.
 - 20:46: "Oynanış Victoria 3 tarzı olana kadar devam et, kararları kendin ver." Ortak dala birleştirme bunun dışında, ayrıca sorulur.
 
 ## Çalışma biçimi
@@ -16,8 +17,8 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 
 | Konu | Kural |
 |---|---|
-| Para | 40.000 akçe. Ambardaki açılış tahılı üreticinin emanetidir, satışı hazineye girmez. Öşür yılda bir gelir; `Reserve` hasada kadar gereken parayı söyler. Yılbaşında 100.000 akçenin üstündeki paranın %40'ını İstanbul alır. |
-| İnşaat | `build <bina> --choice city/merchants/vakif`, `build_cancel`, `crews ±1`. 2 ekip, en çok 6; ekip sayısının 4 fazlası sırada bekler. Yerli kereste ve taş işi %40'a kadar hızlandırır. Her iş sonrakini pahalılaştırır, büyüyen nüfus bunu hafifletir. Arsa biterse dış mahallede yer açılır (bin kişiye 5 bina); oradaki bina sahnede görünmez. |
+| Para | 40.000 akçe. Ambardaki açılış tahılı üreticinin emanetidir, satışı hazineye girmez. Öşür yılda bir gelir; `Reserve` hasada kadar gereken parayı söyler. Yılbaşında 100.000 akçenin üstündeki paranın %40'ını, 250.000 üstünün ayrıca %35'ini İstanbul alır. |
+| İnşaat | `build <bina> --choice city/merchants/vakif`, `build_cancel`, `crews ±1`. 2 ekip, en çok 6; ekip sayısının 4 fazlası sırada bekler. Yerli kereste ve taş işi %40'a kadar hızlandırır. Her iş sonrakini pahalılaştırır, büyüyen nüfus bunu hafifletir. Arsa biterse dış mahallede yer açılır (bin kişiye 5 bina); sahnede şehrin kenarında çizilir. |
 | Finansör | Tüccar İstanbul'un tahılı için 6.000 akçe ayırır, kalanıyla öder. Tüccar ve vakıf işi iki yılda kendini öder. 26 hafta sipariş gelmezse tüccar kendi başına yapar. |
 | Üretim | Atölye yalnız malzemesi kadar üretir. Zarar eden atölye vardiyasını kısaltır. Tarlalar kendi ambar yerini getirir; önceden hasadın fazlası ambar dolduğu için yok oluyordu. |
 | Dokuma | Bir top kumaş 300 akçe. Tezgâh verimi bu başlangıçta 0,08'e indirildi, yoksa hazineye haftada 50.000+ akçe giriyordu. |
@@ -27,6 +28,20 @@ Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens
 | Bölümler | İlk yıl görevlerinden sonra dört bölüm: feed, craft, harbour, century. İlkinden sonra şehrin yolu bir kez seçilir (`city_path`). |
 
 Bütün sayılar oyun dengesi varsayımıdır, tarihî veri değildir.
+
+## Araştırma, malzeme, yasalar, zümreler
+
+| Konu | Dosya | Kural |
+|---|---|---|
+| Araştırma | `CityWorks.Study.cs` | `study <konu>`; 23 konu. Bilinmeyen iş sipariş edilemez. Okul (1.800 akçe, en çok 4) ve kâğıt hızlandırır; ilişkisi 60'a varan ülkenin hocası süreyi üçte bir kısaltır. |
+| Avlu | `CityWorks.Yard.cs` | Her iş kereste, taş ve demir ister. Avlu 230/110/26 ile açılır; haftada ancak 1,5 kereste ve taş kendiliğinden gelir. Demir hiçbir şehirde yoktur, dışarıdan alınır. Malzemesiz iş durur, ekip sıradakine geçer. |
+| Çalışma biçimi | `CityWorks.Ways.cs` | `way <iş> --choice <biçim>`; bazısı araştırma veya yasa ister, bazısı geri alınamaz. |
+| Halk | `CityWorks.People.cs` | Sınıfların geçimi ve öfkesi; öfke hareketi, hareket yasa talebini veya grevi getirir. |
+| Yasalar | `CityWorks.Laws.cs` | `law --choice <yasa>`; altı alan, her birinde üç yasa. Divan oyu zümrelerin gücünün kareköküyle, köylülerde yarısıyla sayılır. Bazıları kalıcıdır. |
+| Divan | `Integration/Divan.cs` | 7 haftada bir, siyaset dalının sırada bekleyen işlerinden birini önüne getirir. `divan` kapatır. |
+| Zümre izi | `Politics/Echo.cs` | Her komut zümrelerde bir yıl süren iz bırakır (en çok 8). `Echo.Previews` seçimden önce sonucu gösterir; arayüzde portre ve işaretli sayı. Yalnız ayar olan `automation_limit` etkisizdir. |
+
+Beş olay dosyasına (`bad_harvest`, `corsairs`, `crete_war`, `debasement`, `plague`) zümre etkisi eklendi. İçerik özeti değiştiği için `SaveGame.BeforeEstateAnswers` önceki sürümün kayıtlarını kabul eder. Veri bir daha değişirse bu eşleme yenilenmeli.
 
 ## Mal ağı, kapasite ve iş gücü
 
@@ -91,6 +106,7 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 ## Ekranlar
 
 - `UI/BuildScreen.cs`: "Build" veya B tuşu. `UI/AbroadScreen.cs`: "Abroad" veya T tuşu; ülkeler, uzak kıyılar (`UI/RouteMap.cs` ile) ve mal ağı. `Main.Build.cs`: yeni oyun akışı ve defter satırları.
+- `UI/CouncilScreen.cs`: "Council" veya C tuşu; halk, yasalar, bilgi. `UI/EchoChips.cs`: zümre rozetleri. İnşaat ekranında malzeme şeridi ve "How they work" sekmesi.
 - Diğer kararlar (`works-claim`, `works-path`, `works-year`, `abroad-dispute`) genel karar kartını kullanır ve oyunu bir kez durdurur.
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
@@ -98,15 +114,16 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 
 Bu sürümde:
 
-- Boş vali, İzmir, tohum 1–4: 1606–1611 arasında azil.
-- Hediye veren, dışarıdan alan bot, 15 yıl, İzmir, tohum 1–4: hepsi görevde, itibar 69–89. 25 yıl, tohum 1: Venedik 75, Amsterdam 77, İsfahan 95, Surat 88 itibar.
-- Yalnız eksik listesini izleyip alet alan dikkatsiz bot, 15 yıl, tohum 1–8: İzmir'de 5–6 oyun ayakta.
+- Boş vali, İzmir, tohum 1–4: 1604–1608 arasında azil.
+- Hediye veren, dışarıdan alan bot, 15 yıl, İzmir, tohum 1–4: hepsi görevde, itibar 56–82, hazine 5.000–324.000 akçe.
+- Aynı bot, 14 yıl: Venedik ve Amsterdam 4/4, İsfahan ve Surat 3/3 görevde.
+- Bütün köktenci yasaları geçiren bot, İzmir: 4 oyunun 3'ü ayakta.
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16 test. Tüm takım 1083 test. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
-- Dış mahalledeki binalar şehir sahnesinde görünmüyor.
+- Baltık kereste ülkesi, antlaşmalar ve bölgede rakip şehirler sonraki işler.
