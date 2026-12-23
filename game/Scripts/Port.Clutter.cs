@@ -100,7 +100,7 @@ internal sealed partial class Port
 
     private void Furnish(int count,float reach=46)
     {
-        bool north=site is CitySite.Venice or CitySite.Amsterdam;
+        bool north=Ways is Culture.Venetian or Culture.Dutch;
         var taken=new List<Vector2>();
         for(int tries=0;tries<count*40&&taken.Count<count;tries++)
         {
@@ -126,7 +126,7 @@ internal sealed partial class Port
             if(kind<.20f)
             {
                 int n=1+house.Next(3);
-                if(north||site==CitySite.Izmir){for(int i=0;i<n;i++)Cask((i-.5f*(n-1))*.185f,H(-.02f,.05f),H(.9f,1.1f));if(n==3)Cask(.02f,.24f,1,true);}
+                if(north||Ways==Culture.Ottoman){for(int i=0;i<n;i++)Cask((i-.5f*(n-1))*.185f,H(-.02f,.05f),H(.9f,1.1f));if(n==3)Cask(.02f,.24f,1,true);}
                 else for(int i=0;i<n+1;i++)Jar((i-.5f*n)*.20f,H(-.03f,.06f),H(.8f,1.25f));
             }
             else if(kind<.36f)

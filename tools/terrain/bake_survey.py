@@ -1,0 +1,108 @@
+"""Bakes the measured country around a city: its real hills, coast and waters, turned towards the usual view.
+
+python3 tools/terrain/bake_survey.py <city> <output folder> [<tile folder>]
+
+country_<city>.png has the layout of bake_country.py. shore_<city>.png holds the signed distance to the nearest
+bank in R, G (16 bits, -32 to +32 units, positive on land) for the same 720 x 720 units.
+Elevation: Terrain Tiles on AWS (Mapzen/Tilezen, SRTM and others), see game/Art/City/SOURCES.md.
+"""
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage
+from bake_country import HIGH, LOW, SIZE, SPAN, drain, resize, write_png
+
+ZOOM, REACH = 13, 32.0
+TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
+
+# centre: latitude and longitude of the origin. bearing: the way the usual view looks, in degrees.
+# metres: per unit. relief: units of height per metre. widen: units taken off every bank, so ships find room in narrow waters.
+# sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
+CITIES = {
+    'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
+                     land=[], sea=[]),
+}
+
+
+def tile(folder, x, y):
+    path = f'{folder}/{ZOOM}_{x}_{y}.png'
+    if not os.path.exists(path):
+        subprocess.run(['curl', '-sf', '--retry', '3', '-o', path, f'{TILES}/{ZOOM}/{x}/{y}.png'], check=True)
+    a = np.asarray(Image.open(path).convert('RGB')).astype(np.float64)
+    return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
+
+
+def survey(city, folder):
+    lat, lon = city['centre']
+    reach = SPAN / 2 * 1.42 * city['metres']
+    dlat, dlon = reach / 111132, reach / (111320 * math.cos(math.radians(lat)))
+    n = 2 ** ZOOM * 256
+
+    def pixel(la, lo):
+        return (lo + 180) / 360 * n, (1 - np.arcsinh(np.tan(np.radians(la))) / math.pi) / 2 * n
+    (x0, y0), (x1, y1) = pixel(lat + dlat, lon - dlon), pixel(lat - dlat, lon + dlon)
+    tx, ty = range(int(x0) // 256, int(x1) // 256 + 1), range(int(y0) // 256, int(y1) // 256 + 1)
+    whole = np.vstack([np.hstack([tile(folder, x, y) for x in tx]) for y in ty])
+    size = 2 * math.pi * 6378137 * math.cos(math.radians(lat)) / n
+    wet = whole <= .5
+    for rings, value in ((city['land'], False), (city['sea'], True)):
+        for ring in rings:
+            image = Image.new('L', (whole.shape[1], whole.shape[0]))
+            ImageDraw.Draw(image).polygon([(pixel(b, a)[0] - tx[0] * 256, pixel(b, a)[1] - ty[0] * 256) for a, b in ring], fill=1)
+            wet = np.where(np.asarray(image) > 0, value, wet)
+    # Modern quays and breakwaters are rounded off; ponds and reservoirs away from the sea are filled.
+    wet = ndimage.gaussian_filter(wet.astype(float), city['ragged'] / size / 2) > .5
+    parts, count = ndimage.label(wet)
+    big = ndimage.sum(wet, parts, range(1, count + 1))
+    wet = np.isin(parts, 1 + np.flatnonzero(big > (900 / size) ** 2))
+    parts, count = ndimage.label(~wet)
+    big = ndimage.sum(~wet, parts, range(1, count + 1))
+    wet = ~np.isin(parts, 1 + np.flatnonzero(big > (160 / size) ** 2))
+    bank = (ndimage.distance_transform_edt(~wet) - ndimage.distance_transform_edt(wet)) * size / city['metres'] - city['widen']
+    # The roofs of today are part of the measurement, a light blur takes most of them out.
+    level = ndimage.gaussian_filter(np.where(wet, 0, np.maximum(whole, 0)), 55 / size) * city['relief']
+
+    grid = (np.arange(SIZE) + .5) * SPAN / SIZE - SPAN / 2
+    x, z = np.meshgrid(grid, grid)
+    turn = math.radians(city['bearing'])
+    ahead, right = -z * city['metres'], x * city['metres']
+    east, north = ahead * math.sin(turn) + right * math.cos(turn), ahead * math.cos(turn) - right * math.sin(turn)
+    px, py = pixel(lat + north / 111132, lon + east / (111320 * math.cos(math.radians(lat))))
+    at = [py - ty[0] * 256 - .5, px - tx[0] * 256 - .5]
+    level, bank = (ndimage.map_coordinates(a, at, order=1, mode='nearest') for a in (level, bank))
+    return level, bank
+
+
+def main():
+    name, out = sys.argv[1], sys.argv[2]
+    folder = sys.argv[3] if len(sys.argv) > 3 else tempfile.mkdtemp()
+    level, bank = survey(CITIES[name], folder)
+    dry = np.maximum(level, .05)
+    half = resize(dry, 512)
+    order, into, _ = drain(half, resize(bank, 512) <= 0)
+    m = 514
+    area = np.pad(np.ones((512, 512)), 1).ravel().tolist()
+    to = into.tolist()
+    for k in reversed(order):
+        if to[k] != k:
+            area[to[k]] += area[k]
+    flow = np.log1p(np.array(area).reshape(m, m)[1:-1, 1:-1])
+    flow = resize(ndimage.gaussian_filter(flow, .7), SIZE)
+    flow = np.clip((flow - np.percentile(flow, 40)) / (np.percentile(flow, 99.6) - np.percentile(flow, 40)), 0, 1)
+    gz, gx = np.gradient(dry, SPAN / SIZE)
+    silt = np.clip(1 - np.hypot(gx, gz) * 4, 0, 1) * np.clip(.35 + flow, 0, 1)
+    height = np.where(bank > 0, dry, np.maximum(bank * .55, LOW))
+    code = np.clip((height - LOW) / (HIGH - LOW) * 65535, 0, 65535).astype(int)
+    write_png(f'{out}/country_{name.lower()}.png', np.dstack([code >> 8, code & 255, (flow * 255).astype(int), (silt * 255).astype(int)]))
+    code = np.clip((bank / REACH * .5 + .5) * 65535, 0, 65535).astype(int)
+    full = np.full_like(code, 255)
+    write_png(f'{out}/shore_{name.lower()}.png', np.dstack([code >> 8, code & 255, full * 0, full]))
+    print(name, 'height', height.max().round(1), 'land', (bank > 0).mean().round(2))
+
+
+if __name__ == '__main__':
+    main()

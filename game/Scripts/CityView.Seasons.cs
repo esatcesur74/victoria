@@ -56,6 +56,13 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.90f,.80f),winter).Lerp(new(1.02f,1.10f,.88f),spring*.7f);s.Dry=.10f*winter+.10f*summer-.05f*spring;
                 s.Crop=.8f*During(w,29,34,9,14);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter);s.Light=1-.08f*winter;
                 s.Falling=s.Snow>.3f&&chance<.35f?.7f:0;s.Rain=s.Falling==0&&autumn>.6f&&chance>.7f?.6f:0;break;
+            case CitySite.Istanbul:
+                // Cold winds from the Black Sea bring snow in some weeks of January and February.
+                s.Snow=chance<.55f?.62f*During(w,50.5f,1.5f,6,9):0;s.Line=Mathf.Lerp(200,30,During(w,47,51,9,14));
+                s.Bare=.95f*During(w,45,49,11,15);s.Autumn=During(w,40,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(.92f,.98f,.82f),winter).Lerp(new(.92f,1.12f,.80f),spring);s.Dry=-.10f*winter-.22f*spring+.16f*summer+.04f*autumn;
+                s.Crop=.75f*Max(During(w,25,29,42,46),0);s.CropTone=new(.62f,.52f,.31f);s.Light=1-.07f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
+                s.Falling=s.Snow>.3f&&chance<.30f?.7f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.72f?.6f:0;break;
             case CitySite.Isfahan:
                 s.Snow=.74f*During(w,49.5f,.5f,6,9.5f);s.Line=Mathf.Lerp(200,16,During(w,44,49,10,17));
                 s.Bare=During(w,45,49,11,14);s.Autumn=During(w,40,45,48,51);

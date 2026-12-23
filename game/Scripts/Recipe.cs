@@ -1,0 +1,51 @@
+using Godot;
+namespace Victoria;
+
+/// Whose way of building, dressing and planting a city follows. Several cities share one.
+internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati }
+
+internal readonly record struct Soils(string Street,string Meadow,string Straw,string Soil,string? Cliff=null,float Paved=0,float Dry=.3f,float Strata=0);
+internal readonly record struct Waters(string Deep,string Shelf,string Bed,float Clarity,float Swell);
+internal readonly record struct Outlook(Vector3 Pivot,float Range,float Elevation,float Bearing);
+
+/// What sets one city apart from the next. A new city needs an entry here, a plan of its streets and landmarks,
+/// and either formulas for its ground or a survey baked by tools/terrain/bake_survey.py.
+internal sealed record Recipe(CitySite Site,string Name,string City,Culture Culture,Outlook View)
+{
+    public Soils Soils { get; init; }
+    public Waters Waters { get; init; }
+    /// Shore and heights come from measured terrain.
+    public bool Surveyed { get; init; }
+    /// How high above the water sand and damp ground reach.
+    public float Strand { get; init; }=1;
+    public int Lanterns { get; init; }=640;
+    public int Gulls { get; init; }=72;
+
+    public static readonly Recipe[] All=
+    [
+        // Izmir has materials and a view of its own, see CityView.cs.
+        new(CitySite.Izmir,"Izmir","izmir_1600",Culture.Ottoman,default){Lanterns=620},
+        new(CitySite.Venice,"Venice","venice_1600",Culture.Venetian,new(new(0,1,-3),110,.33f,-.29f))
+        {
+            Soils=new("9d9384","5f6a42","8d8a62","8b7d68",null,1.2f,.3f),Waters=new("0c272b","205350","8a8262",.90f,1.12f),Lanterns=420
+        },
+        new(CitySite.Amsterdam,"Amsterdam","amsterdam_1600",Culture.Dutch,new(new(0,1,1),102,.33f,.27f))
+        {
+            Soils=new("a3957f","66793f","8d9a52","74664f","b3a27e",.95f,.10f),Waters=new("0d252a","234c4b","7d7455",.85f,1.15f),Lanterns=560,Strand=.3f
+        },
+        new(CitySite.Isfahan,"Isfahan","isfahan_1600",Culture.Persian,new(new(0,1,-3),110,.33f,.14f))
+        {
+            Soils=new("b59f7d","8a8756","b7a077","b49874","a48c72",0,.86f,1),Waters=new("1d3a33","3f5f50","9b8b68",.72f,.55f),Gulls=36
+        },
+        new(CitySite.Surat,"Surat","surat_1600",Culture.Gujarati,new(new(1,1,0),95,.47f,-.18f))
+        {
+            Soils=new("a18b6d","64763c","a39a63","a07850","8a6a50",0,.24f,.55f),Waters=new("0c252b","1c4547","86795a",.80f,1.1f)
+        },
+        new(CitySite.Istanbul,"Istanbul","istanbul_1600",Culture.Ottoman,new(new(2,2,-3),108,.40f,-.16f))
+        {
+            Soils=new("a39680","667542","a39a68","947f62","a39579",.35f,.30f,.35f),Waters=new("0a2831","1d5457","8a8468",.90f,1.05f),Surveyed=true,Strand=.42f
+        }
+    ];
+    public static Recipe Of(CitySite site)=>All[(int)site];
+    public static CitySite SiteOf(string city)=>All.FirstOrDefault(r=>r.City==city)?.Site??CitySite.Izmir;
+}

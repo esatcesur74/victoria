@@ -19,6 +19,11 @@ internal sealed partial class Port
             (BoatKind.Dhow,4.6f,Tapti(4.6f)+1.0f,.18f,.78f),(BoatKind.Lateen,21,Tapti(21)-3.4f,1.5f,.66f),(BoatKind.Dhow,29,Tapti(29)+3.4f,1.93f,.92f),(BoatKind.Lighter,-7.5f,Tapti(-7.5f)-1.6f,.3f,.6f),(BoatKind.Lighter,8.4f,Tapti(8.4f)-4.6f,1.4f,.6f),
             (BoatKind.Dhow,44,Tapti(44)+2,1.7f,.8f),(BoatKind.Lateen,-46,Tapti(-46)-1,1.5f,.7f),(BoatKind.Lighter,16,Tapti(16)-4.5f,1.3f,.6f),(BoatKind.Pinnace,-25,Tapti(-25)+8,1.3f,.86f),(BoatKind.Lateen,-4,Tapti(-4)+8.6f,1.0f,.70f),(BoatKind.Lighter,20,Tapti(20)+9.4f,2.2f,.60f),
             (BoatKind.Lighter,-16,Tapti(-16)+10.4f,1.9f,.62f),(BoatKind.Lateen,36,Tapti(36)+10,1.9f,.72f),(BoatKind.Lighter,33,Tapti(33)-2.4f,.1f,.60f),(BoatKind.Lighter,2,Tapti(2)+11,1.2f,.6f)],
+        CitySite.Istanbul=>[(BoatKind.Fluyt,-8,16.4f,1.3f,.78f),(BoatKind.Pinnace,-15,20.5f,1.0f,.84f),(BoatKind.Lateen,-2.4f,14.2f,1.5f,.72f),(BoatKind.Lateen,6.2f,12.4f,1.4f,.66f),(BoatKind.Lateen,11.8f,13.6f,1.7f,.70f),(BoatKind.Lateen,18.4f,15.6f,1.3f,.68f),
+            (BoatKind.Fluyt,24.6f,17.8f,1.5f,.70f),(BoatKind.Lateen,31.4f,17.4f,1.6f,.66f),(BoatKind.Lateen,40.6f,17.4f,1.3f,.66f),(BoatKind.Lateen,49.0f,22.2f,1.1f,.62f),(BoatKind.Lateen,2.2f,15.2f,1.2f,.60f),(BoatKind.Dhow,-16,28,.5f,.70f),
+            (BoatKind.Fluyt,-24,27,.9f,.88f),(BoatKind.Pinnace,-27,38,.3f,.9f),(BoatKind.Lateen,-20,40,2.6f,.80f),(BoatKind.Lateen,-32,31,.7f,.76f),(BoatKind.Lateen,-41,15,2.2f,.80f),(BoatKind.Fluyt,-44,-8,2.4f,.92f),(BoatKind.Pinnace,-26,-26,2.0f,.92f),
+            (BoatKind.Lateen,-12,-30,1.2f,.80f),(BoatKind.Lateen,4,-44,.6f,.78f),(BoatKind.Lateen,-22,52,.2f,.74f),(BoatKind.Lateen,-30,64,2.9f,.78f),
+            (BoatKind.Lighter,-6.2f,13.0f,.4f,.60f),(BoatKind.Lighter,.6f,12.4f,1.9f,.58f),(BoatKind.Lighter,9.0f,15.2f,.9f,.58f),(BoatKind.Lighter,15.4f,12.6f,2.2f,.60f),(BoatKind.Lighter,28.2f,18.4f,.8f,.58f),(BoatKind.Lighter,-12.0f,17.6f,2.0f,.60f),(BoatKind.Lighter,36.0f,16.4f,1.8f,.58f),(BoatKind.Lighter,-29,20,1.0f,.60f),(BoatKind.Lighter,-34,48,2.0f,.60f)],
         _=>[]
     };
     // Gondolas and barges pass each other along the Grand Canal.

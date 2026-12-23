@@ -97,6 +97,14 @@ internal sealed partial class Port
                 Far((x,z)=>Surface(x,z).Y>46?0:.10f+.6f*Rise(.35f,.75f,Terrain.Flow(x,z)),(x,z)=>Plant(R()<.6f?Scrub:R()<.7f?Bush:Olive,x,z,R(.5f,1.1f)));
                 Outcrops(1300,240,.55f,1.6f);
                 break;
+            case CitySite.Istanbul:
+                // Open downs of Thrace, oak and chestnut on the heights above the Bosphorus.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.8f?0:Mathf.Clamp((Drift(x,z,29,4.1f)-.50f+.35f*Terrain.Flow(x,z)+.35f*Rise(60,220,z))*2.6f,0,1);
+                },(x,z)=>{float k=R();Plant(k<.34f?Oak:k<.60f?OakA:k<.74f?Pine:Thicket,x,z,Size(x,z,1.1f,2.1f));});
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});

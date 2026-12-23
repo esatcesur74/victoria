@@ -16,14 +16,13 @@ public partial class CityView
     private readonly PanelContainer strip = new();
     private readonly UI.Passage voyage = new();
     private readonly ShaderMaterial regionalAtmosphere = new();
-    private static readonly string[] PlaceNames = ["Izmir","Venice","Amsterdam","Isfahan","Surat"];
     private Node3D? model;
     private readonly List<Node3D> visitingBoats=[];
     private CitySite viewed;
-    // The city that is governed. Venice, Amsterdam, Isfahan and Surat stand in the regional view, behind the interface.
+    // The city that is governed. All but Izmir stand in the regional view, behind the interface.
     private CitySite home;
     private bool entering;
-    private readonly Button[] places=new Button[PlaceNames.Length];
+    private readonly Button[] places=new Button[Recipe.All.Length];
     private readonly Dictionary<string,Vector3> plots=[];
     private bool Visiting=>viewed!=home;
     /// The governed city stands complete and can be shown.
@@ -34,19 +33,13 @@ public partial class CityView
     // Close to the houses it keeps them in the middle.
     private static float Raise(float angle,float most,float away)=>most*(1-Mathf.SmoothStep(.30f,.75f,angle))*Mathf.SmoothStep(20,95,away);
 
-    private static CitySite SiteOf(string city)=>city switch
-    {
-        "venice_1600"=>CitySite.Venice,"amsterdam_1600"=>CitySite.Amsterdam,
-        "isfahan_1600"=>CitySite.Isfahan,"surat_1600"=>CitySite.Surat,_=>CitySite.Izmir
-    };
-
     /// Shows the city of the current game.
     public async void Enter()
     {
-        home=SiteOf(State.CityId);
+        home=Recipe.SiteOf(State.CityId);
         for(int i=0;i<places.Length;i++)
         {
-            places[i].Text=i==(int)home?$"Back to {PlaceNames[i]}  [Esc]":PlaceNames[i];
+            places[i].Text=i==(int)home?$"Back to {Recipe.All[i].Name}  [Esc]":Recipe.All[i].Name;
             // The view of Izmir is the governor's own; it cannot be visited from elsewhere.
             places[i].Visible=i!=0||home==CitySite.Izmir;
         }
@@ -91,7 +84,7 @@ public partial class CityView
         placeTitle.AddThemeColorOverride("font_color",new("f3d596"));
         placeTitle.AddThemeFontSizeOverride("font_size",19);
         row.AddChild(placeTitle);
-        for(int i=0;i<PlaceNames.Length;i++)
+        for(int i=0;i<Recipe.All.Length;i++)
         {
             var id=(CitySite)i;
             var b=places[i]=new Button{Flat=true};
@@ -187,12 +180,10 @@ public partial class CityView
         Dress();
         Rest();
         PassSeasons(0,true);
-        placeTitle.Text=PlaceNames[(int)id]+"  ·  Preview";
-        pivot=id==CitySite.Surat?new(1,1,0):new(0,1,id==CitySite.Amsterdam?1:-3);
-        range=reach=id switch{CitySite.Amsterdam=>102,CitySite.Surat=>95,_=>110};
+        placeTitle.Text=Recipe.Of(id).Name+"  ·  Preview";
+        (pivot,range,elevation,bearing)=Recipe.Of(id).View;
+        reach=range;
         if(UI.Motion.On&&Visiting)range=150;
-        elevation=id==CitySite.Surat?.47f:.33f;
-        bearing=id switch {CitySite.Venice=>-.29f,CitySite.Amsterdam=>.27f,CitySite.Surat=>-.18f,_=>.14f};
         plots.Clear();
         if(!Visiting)foreach(var slot in State.Defs.Slots)plots[slot.Id]=town.PlotAt(slot.Id)??Site(town,slot);
         Sync();
@@ -278,13 +269,15 @@ public partial class CityView
     public override void _UnhandledKeyInput(InputEvent e)
     {
         if(e is not InputEventKey {Pressed:true,Echo:false} k || atlas?.Visible==true)return;
+        int last=Recipe.All.Length-1;
         if(k.Keycode is >=Key.F2 and <=Key.F4)
             Travel((CitySite)((int)k.Keycode-(int)Key.F2+1));
-        else if(k.Keycode==Key.F6) Travel(CitySite.Surat);
+        else if(k.Keycode is >=Key.F6 and <=Key.F8&&(int)k.Keycode-(int)Key.F6+4<=last)
+            Travel((CitySite)((int)k.Keycode-(int)Key.F6+4));
         else if(!Visiting)return;
         else if(k.Keycode==Key.Escape)Travel(home);
-        else if(k.Keycode==Key.Right)Travel((CitySite)((int)viewed%4+1));
-        else if(k.Keycode==Key.Left)Travel((CitySite)(((int)viewed+2)%4+1));
+        else if(k.Keycode==Key.Right)Travel((CitySite)((int)viewed%last+1));
+        else if(k.Keycode==Key.Left)Travel((CitySite)(((int)viewed+last-2)%last+1));
         else if(k.Keycode!=Key.M)return;
         GetViewport().SetInputAsHandled();
     }
@@ -294,7 +287,7 @@ public partial class CityView
         try
         {
             var original=State.CityId;
-            foreach(var key in new[]{Key.F2,Key.F3,Key.F4,Key.F6,Key.Escape})
+            foreach(var key in new[]{Key.F2,Key.F3,Key.F4,Key.F6,Key.F7,Key.Escape})
             {
                 for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 GetViewport().PushInput(new InputEventKey {Keycode=key,Pressed=true});

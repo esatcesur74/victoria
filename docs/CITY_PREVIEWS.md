@@ -1,6 +1,6 @@
 # Şehir önizlemeleri
 
-İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan ve F6 Surat sahnesini açar. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
+İzmir açıkken F2 Venedik, F3 Amsterdam, F4 İsfahan, F6 Surat ve F7 İstanbul sahnesini açar. F5 kayıt için ayrılmıştır. Önizlemede ok tuşları veya alt şeritle şehir değiştirilebilir. Sol tuşla sürükle, sağ tuşla döndür, tekerlekle yaklaş veya uzaklaş. Esc ile İzmir'e dön. Önizleme mevcut oyunu duraklatmaz. Gezinirken zamanın ilerlememesi için önce oyunu duraklat.
 
 Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampanya seçimi, yerel yönetim ve ayrı ekonomi verisi INT-20 ile INT-21 kapsamında açıktır.
 
@@ -26,8 +26,22 @@ Sahneler ölçeği ve tarihi yapıları yorumlayan 3D taslaklardır. Yeni kampan
 - Port.Fleet.cs yük mavnası, gondol, üçgen yelkenli ve çift direkli tekneyi üretir. Büyük ticaret gemileri taranmış modellerdir.
 - [Doku, model ve gökyüzü kaynakları](../game/Art/City/SOURCES.md). Yapıların ölçüsü, konumu ve sayısı yorumdur, ölçülü bir rekonstrüksiyon değildir.
 - Işık yarı pozlamada hesaplanır, atmosphere.gdshader AgX eğrisiyle geri açar. Yeni malzemelerde renkler gerçek yüzey rengi olarak verilmelidir.
-- Godot .NET ile `--path game -- --regional-preview` dört şehri sırayla yükler ve İzmir'e dönüşü kontrol eder. Grafik modunda önceden oluşturulmuş `.tools` klasörüne her şehir için PNG yazar. `--city-preview` ve `--smoke-test` İzmir seçimini ve simülasyonu doğrular.
+- Godot .NET ile `--path game -- --regional-preview` İzmir dışındaki bütün şehirleri sırayla yükler ve İzmir'e dönüşü kontrol eder. Grafik modunda önceden oluşturulmuş `.tools` klasörüne her şehir için PNG yazar. `--city-preview` ve `--smoke-test` İzmir seçimini ve simülasyonu doğrular.
 - Ağaçlar iki aşamalıdır. Uzaktakiler `trees.webp` resimleridir. Kameraya 50 birimden yakın olanların yerine `NearTrees.cs` en çok 260 model koyar (`trees_near.glb`), geçişi `foliage.gdshader` yumuşatır. Yapraksız kış ağaçları her uzaklıkta resimdir, gölgeyi hep resim düşürür. Yakınlaşma sınırı `CityView.Closest` (10) değeridir.
+
+## Yeni şehir ekleme
+
+Şehir dört parçadan oluşur: ölçülmüş arazi, bölgesel yapı biçimi, sokak planı ve iki ile dört arası elle kurulmuş simge yapı.
+
+1. `tools/terrain/bake_survey.py` içindeki `CITIES` tablosuna merkez, bakış yönü ve ölçek yaz, çalıştır. `country_<şehir>.png` ve `shore_<şehir>.png` çıkar; `.import` dosyalarında `importer="image"` olmalıdır.
+2. `CitySite` listesine ad, `Recipe.cs` tablosuna satır ekle (`Surveyed=true`). Toprak, su, kültür, kamera ve kumsal yüksekliği orada durur. Kültür; ev tipini, sokak insanlarını, pazarı ve eserleri seçer.
+3. Kendi dosyasında planı kur (`Port.Istanbul.cs` örnektir). Sıra önemlidir: anıtlar için `Shelf` ve `Claim`, sokaklar, surlar, anıt gövdeleri, mahalleler, bahçeler, kırlar.
+4. `Port.Regions.cs` (`town`), `Port.Country.cs`, `Port.Great.cs` (`LayGreat`), `Port.Cities.cs` (`Moorings`) ve `CityView.Seasons.cs` içine birer dal ekle.
+
+- Osmanlı parçaları `Port.Ottoman.cs` içindedir: `Imperial` (sıfır, bir, iki veya dört yarım kubbeli selatin camisi), `Medrese`, `Turbe`, `Minare`, `Curtain` (sur), `Arches` (su kemeri), `Revetment` (terasın istinat duvarı), `Overgrow` (dik yamaçları yeşillendirir). Bursa ve Selanik için de bunlar kullanılır.
+- Ahşap cumbalı evler `Port.Homes.Timber.cs` içinde, `Style.Bosphorus` biçimidir.
+- İstanbul 1600 yılına göredir: Sultanahmet Camii, Yeni Cami, Revan ve Bağdat köşkleri yoktur. Anıtların yeri gerçek koordinatlardan gelir, boyları araziye göre büyüktür. Marmara'dan Eyüp'e bir birim 56 metredir, yükselti yaklaşık dört kat abartılıdır.
+- Duvara yapışık parçalar (`Panel`, `Arch`, `Ledge`) gölge haritasına çizilmez (`CityMesh.Flat`).
 
 ## Liman, su ve sık doku
 

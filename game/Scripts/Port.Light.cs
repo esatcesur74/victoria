@@ -179,7 +179,7 @@ internal sealed partial class Port
         var field=Image.CreateFromData(MaskSize,MaskSize,false,Image.Format.Rgba8,mask);
         field.GenerateMipmaps();
         HangLanterns();
-        Furnish(site switch{CitySite.Izmir=>620,CitySite.Venice=>420,CitySite.Amsterdam=>560,_=>640});
+        Furnish(Here.Lanterns);
         var (sky,works)=OpenSky();
         return(field,sky,works,LanternGlow(),Terrain.Relief((x,z)=>Earth(x,z).Y));
     }

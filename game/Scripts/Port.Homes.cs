@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -39,7 +39,7 @@ internal sealed partial class Port
             default:origin=new(s.X-s.W/2-proud,y,s.Z+u);along=Vector3.Back;break;
         }
         var a=origin-along*w/2;var b=origin+along*w/2;var top=Vector3.Up*h;
-        mesh.Face(a,b,b+top,a+top,tint,layer);
+        int mark=mesh.Mark;mesh.Face(a,b,b+top,a+top,tint,layer);if(proud<.06f)mesh.Flat(mark);
     }
     // What fills an opening: 0 leaded glass, 1 timber lattice, 2 plank leaves, 3 open to a dark room.
     // The shader sets it back into the wall, so it needs the true size of the opening.
@@ -504,6 +504,10 @@ internal sealed partial class Port
                 form=Form(x,z,roomy?1.2f:.55f,w>1.8f?.3f+.7f*rich:0,d>1.6f?.5f:0,.40f-.2f*rich,.65f,
                     Min(w,d)>1.3f?.40f:0,w>1.5f?.15f+.65f*rich:0,w>1.9f&&d>1.7f?.50f:0,.38f);
                 if(form==0)PersianHome(w,d,wealth);else if(form>4)PersianMore(form,w,d,rich);else PersianForm(form,w,d,rich);break;
+            case Style.Bosphorus:
+                glazing=1;
+                form=Form(x,z,1.1f,w>1.3f?.7f:0,w>1.3f?.8f+.3f*rich:0,w>1.4f?.7f:0,.55f-.45f*rich,broad?.10f+.6f*rich*rich:0,.28f,wealth>0?.35f:0);
+                TimberHome(form,w,d,rich);break;
             default:
                 glazing=1;
                 form=Form(x,z,1.0f,w>1.3f?.20f+.7f*rich:0,.55f+.3f*rich,w>1.4f?.70f:.2f,roomy?.8f:0,area>1.6f?.30f:0,.14f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0,w>1.25f?.45f+.6f*rich:0,w>1.8f?.9f:0,w>1.5f&&d>1.5f?.15f+.45f*rich:0);

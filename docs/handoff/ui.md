@@ -98,3 +98,9 @@ Dal: `feature/ui` (`balance/fixes-v1` üzerinden). Görsel tasarım panonun dı�
 - Büyük eserler `Port.Great.cs` içinde üç boyutludur: çarşı, fabrika, kütüphane, su kemeri, surlar ve derin liman (İsfahan'da liman yerine kervan yolu). `CityView.Greats` eserleri `State.Works.Sites` kaydından okur; aşama 1 temel, 2 duvar, 3 son taşlar, 4 bitmiş yapıdır. Yerleri `LayGreat` şehrin kıyısındaki arsalardan önce ayırır; boş dururken tarla görünürler. Çarşı ile fabrika aynı arsayı paylaşır, çünkü oyunda ikisinden yalnız biri seçilir.
 - Yalnız görüntüdür, simülasyona dokunmaz. Sınandı: derleme, `--smoke-test`, `--regional-preview`, beş şehirde altı eser, İzmir'de yapım aşamaları.
 - İnce çizgiler: 1600×960'tan küçük pencerede (varsayılan 1440×864) 1 kalınlıklı çizgiler iki piksel arasına düşüp kayboluyordu. Tek piksellik çizimde `1` yerine `Ui.Hair`, dolu dikdörtgenle çizilen ayraçta `Ui.Thin` kullan. Sınandı: `--smoke-test`, `--regional-preview`, 1440×864 pencerede Council sayfaları.
+
+## Dünya şehirleri (feature/ui-screens)
+- Kullanıcı kararı (23 Aralık): oyun adım adım dünyanın önemli şehirlerine genişler. Sıra: İstanbul, Bursa, Selanik; Kahire, Londra, Lizbon, Sevilla, Paris; Agra, Pekin, Osaka; Malakka, Manila, Meksiko, Timbuktu. Yöntem: `docs/CITY_PREVIEWS.md`, "Yeni şehir ekleme".
+- İstanbul bitti: ölçülmüş arazi, Ayasofya, Topkapı Sarayı, Süleymaniye, Beyazıt, Şehzade, Fatih, Selimiye, Mihrimah, Kapalıçarşı, At Meydanı, Bozdoğan Kemeri, kara ve deniz surları, Galata Kulesi, tersane, Kız Kulesi, Üsküdar. `istanbul_1600` oyunu artık bu sahneyi açar.
+- Sınandı: derleme, `--smoke-test`, `--regional-preview` (beş şehir), `--walk-tour --city=istanbul` (ekransız, bir hafta), eski dört şehir ve İzmir görüntü karşılaştırması. En ağır yakın bakış yaklaşık 8 milyon üçgen; gerçek ekran kartında ölçülmedi.
+- Sıradaki: Bursa ve Selanik. Vali kıyafetleri (`CharacterScreen.Clothe`) hâlâ her şehirde Osmanlıdır.

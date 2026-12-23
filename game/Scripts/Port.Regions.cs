@@ -4,12 +4,14 @@ using static Victoria.CityMesh;
 
 namespace Victoria;
 
-internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat }
+internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul }
 
-// Shared ground, water and quays of the four foreign cities. Their plans are in Port.Cities.cs.
+// Shared ground, water and quays of every city but Izmir. Recipe.cs says what sets them apart, each plan has a file of its own.
 internal sealed partial class Port
 {
     private CitySite site=CitySite.Izmir;
+    private Recipe Here=>Recipe.Of(site);
+    private Culture Ways=>Here.Culture;
     private readonly Color blueTile = new("2b7f92"), sandstone = new("cdb48a");
     private const int ShoreSize=1024;
     private const float ShoreCell=.25f;
@@ -34,6 +36,7 @@ internal sealed partial class Port
     // Signed distance to the nearest bank, positive on land.
     private float Bank(float x,float z)
     {
+        if(Here.Surveyed)return Terrain.Bank(x,z)+.22f*Sin(.83f*x+.4f*z)+.16f*Sin(1.31f*z-.7f*x);
         var p=new Vector2(x,z);
         switch(site)
         {
@@ -253,38 +256,17 @@ internal sealed partial class Port
     {
         site=id;
         channel=Curve([new(-52,-13),new(-36,-15),new(-21,-19),new(-7,-17),new(2.5f,-9.5f),new(-1,-.5f),new(-12.5f,4.5f),new(-15,12),new(-5,17.5f),new(6,20.5f),new(20,26)]);
-        Action town;
-        void Tone(string name,string hex){land.SetShaderParameter(name,new Color(hex));leaf.SetShaderParameter(name,new Color(hex));}
-        void Water(string deep,string shelf,string bed,float clarity,float swell)
-        {
-            water.SetShaderParameter("deep",new Color(deep));water.SetShaderParameter("shelf",new Color(shelf));
-            water.SetShaderParameter("bed",new Color(bed));water.SetShaderParameter("clarity",clarity);water.SetShaderParameter("swell",swell);
-        }
-        void Dry(float amount){land.SetShaderParameter("dryness",amount);leaf.SetShaderParameter("dryness",amount);}
-        switch(id)
-        {
-            case CitySite.Venice:
-                Tone("street","9d9384");Tone("meadow","5f6a42");Tone("straw","8d8a62");Tone("soil","8b7d68");
-                land.SetShaderParameter("paved",1.2f);Dry(.3f);
-                Water("0c272b","205350","8a8262",.90f,1.12f);
-                town=Venice;break;
-            case CitySite.Amsterdam:
-                Tone("street","a3957f");Tone("meadow","66793f");Tone("straw","8d9a52");Tone("soil","74664f");
-                land.SetShaderParameter("paved",.95f);Dry(.10f);land.SetShaderParameter("shore_rise",.3f);
-                Tone("cliff","b3a27e");Water("0d252a","234c4b","7d7455",.85f,1.15f);
-                water.SetShaderParameter("ice_edge",14f);
-                town=Amsterdam;break;
-            case CitySite.Isfahan:
-                Tone("street","b59f7d");Tone("meadow","8a8756");Tone("straw","b7a077");Tone("soil","b49874");Tone("cliff","a48c72");
-                land.SetShaderParameter("paved",0f);Dry(.86f);land.SetShaderParameter("strata",1f);
-                Water("1d3a33","3f5f50","9b8b68",.72f,.55f);
-                town=Isfahan;break;
-            default:
-                Tone("street","a18b6d");Tone("meadow","64763c");Tone("straw","a39a63");Tone("soil","a07850");Tone("cliff","8a6a50");
-                land.SetShaderParameter("paved",0f);Dry(.24f);land.SetShaderParameter("strata",.55f);
-                Water("0c252b","1c4547","86795a",.80f,1.1f);
-                town=Surat;break;
-        }
+        var (soils,tint)=(Here.Soils,Here.Waters);
+        foreach(var (name,hex) in new[]{("street",soils.Street),("meadow",soils.Meadow),("straw",soils.Straw),("soil",soils.Soil),("cliff",soils.Cliff)})
+            if(hex!=null){land.SetShaderParameter(name,new Color(hex));leaf.SetShaderParameter(name,new Color(hex));}
+        land.SetShaderParameter("dryness",soils.Dry);leaf.SetShaderParameter("dryness",soils.Dry);
+        land.SetShaderParameter("paved",soils.Paved);
+        if(soils.Strata>0)land.SetShaderParameter("strata",soils.Strata);
+        water.SetShaderParameter("deep",new Color(tint.Deep));water.SetShaderParameter("shelf",new Color(tint.Shelf));
+        water.SetShaderParameter("bed",new Color(tint.Bed));water.SetShaderParameter("clarity",tint.Clarity);water.SetShaderParameter("swell",tint.Swell);
+        land.SetShaderParameter("shore_rise",Here.Strand);
+        if(id==CitySite.Amsterdam){water.SetShaderParameter("ice_edge",14f);}
+        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,_=>Surat};
         await Task.Run(()=>{Survey();town();Wilderness();Landscape();});
         Fathom(water);
         var contacts=new Vector4[32];
@@ -302,7 +284,7 @@ internal sealed partial class Port
         water.SetShaderParameter("boat_count",count);
         Upload(await Task.Run(Bake),land,water,leaf);
         FinishNature(parent,leaf,land);
-        FinishLife(parent,site is CitySite.Isfahan?36:72,new(0,4,4),new(36,5,22));
+        FinishLife(parent,Here.Gulls,new(0,4,4),new(36,5,22));
         FinishFolk(parent,land);
         CityMesh.Finish(parent,land,id.ToString(),await Task.Run(()=>mesh.Tiles(Parcel)));
         if(id==CitySite.Amsterdam)FrostFair(parent,land);

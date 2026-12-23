@@ -103,8 +103,35 @@ internal sealed partial class Port
     }
 
     private Country Terrain=>Country.Of(site);
+    // Squares and courts cut level into the slope, laid down before the shore is surveyed.
+    private readonly record struct Cutting(Vector2 At,float Yaw,float W,float D,float Y,float Bank);
+    private readonly List<Cutting> terraces=[];
+    private void Shelf(float x,float z,float yaw,float w,float d,float lift=0,float bank=2.6f)=>
+        terraces.Add(new(new(x,z),yaw,w,d,Measured(x,z)+lift,bank));
+    private float Measured(float x,float z)
+    {
+        float inland=Inland(x,z);
+        if(inland<.12f)return Max(-3,inland*.6f);
+        float wild=Rise(34,62,Max(Abs(x),Abs(z)*1.1f));
+        float y=.72f+Max(0,Terrain.Height(x,z))+(Folds(x,z,9,3)-.5f)*(.35f+1.5f*wild*Rise(2,7,inland));
+        return Max(-3,Min(Max(.5f,y),inland*(.38f+.32f*Folds(x,z,6,2)+.05f*inland)));
+    }
+    private float Levelled(float x,float z)
+    {
+        float y=Measured(x,z);
+        if(y<0||Max(Abs(x),Abs(z))>90)return y;
+        foreach(var t in terraces)
+        {
+            float u=x-t.At.X,v=z-t.At.Y,c=Cos(t.Yaw),s=Sin(t.Yaw);
+            float out_=new Vector2(Max(0,Abs(u*c-v*s)-t.W/2),Max(0,Abs(u*s+v*c)-t.D/2)).Length();
+            if(out_<t.Bank)y=Mathf.Lerp(t.Y,y,Rise(0,t.Bank,out_));
+        }
+        return y;
+    }
+
     private float RegionalHeight(float x,float z)
     {
+        if(Here.Surveyed)return Levelled(x,z);
         float y=Outskirts(x,z),k=Beyond(x,z);
         if(k<=0)return y;
         float inland=Inland(x,z),far=Terrain.Height(x,z);

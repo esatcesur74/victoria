@@ -2,13 +2,14 @@ using Godot;
 using static System.MathF;
 namespace Victoria;
 
-// Eroded relief around a city, baked by tools/terrain/bake_country.py.
+// Relief around a city, eroded by tools/terrain/bake_country.py or measured and turned by bake_survey.py.
 internal sealed class Country
 {
     public const float Span=720, Reach=352;
     private const int Size=1024;
     private const float Low=-12, High=116;
     private readonly float[] height=new float[Size*Size];
+    private readonly float[]? bank;   // Distance to the nearest shore, for measured cities.
     private readonly byte[] flow=new byte[Size*Size], silt=new byte[Size*Size];
     private static readonly Dictionary<CitySite,Country> loaded=[];
 
@@ -27,6 +28,11 @@ internal sealed class Country
             flow[i]=data[4*i+2];
             silt[i]=data[4*i+3];
         }
+        if(!Recipe.Of(site).Surveyed)return;
+        using var shore=GD.Load<Image>($"res://Art/City/Country/shore_{site.ToString().ToLowerInvariant()}.png");
+        data=shore.GetData();
+        bank=new float[Size*Size];
+        for(int i=0;i<bank.Length;i++)bank[i]=64*((data[4*i]*256+data[4*i+1])/65535f-.5f);
     }
 
     private static (int At,float U,float V) Find(float x,float z)
@@ -34,11 +40,13 @@ internal sealed class Country
         float u=Math.Clamp((x/Span+.5f)*Size-.5f,0,Size-1.001f),v=Math.Clamp((z/Span+.5f)*Size-.5f,0,Size-1.001f);
         return ((int)v*Size+(int)u,u-(int)u,v-(int)v);
     }
-    public float Height(float x,float z)
+    private static float Blend(float[] map,float x,float z)
     {
         var (at,u,v)=Find(x,z);
-        return (height[at]*(1-u)+height[at+1]*u)*(1-v)+(height[at+Size]*(1-u)+height[at+Size+1]*u)*v;
+        return (map[at]*(1-u)+map[at+1]*u)*(1-v)+(map[at+Size]*(1-u)+map[at+Size+1]*u)*v;
     }
+    public float Height(float x,float z)=>Blend(height,x,z);
+    public float Bank(float x,float z)=>Blend(bank!,x,z);
     public float Flow(float x,float z)=>flow[Find(x,z).At]/255f;
 
     // Slope of the finished ground with running water and sediment, one texel per height sample.
