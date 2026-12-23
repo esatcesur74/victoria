@@ -44,6 +44,14 @@ public sealed partial class ForeignMarkets
             "Their enemy hates you for it. In a quarrel you may not wrong them, and when they call for help you must come.", [("yeniceri", 3), ("ulema", -3)]),
     ];
 
+    // Countries a city deals with although no merchants' line of its own runs there. Nobody drags masts across
+    // the deserts to Isfahan, or around Africa to Surat. Bursa meets the western ships at Mudanya.
+    public static readonly Dictionary<string, string[]> Reach = new()
+    {
+        ["izmir_1600"] = [Baltic], ["venice_1600"] = [Baltic], ["amsterdam_1600"] = [Baltic],
+        ["bursa_1600"] = ["venice", "marseille", "crimea"], ["selanik_1600"] = ["crimea"], ["kahire_1600"] = ["taurus", "sennar"],
+    };
+
     public List<Pact> Pacts { get; set; } = [];
     // The weeks in which the city broke its word.
     public List<int> Broken { get; set; } = [];
@@ -62,11 +70,10 @@ public sealed partial class ForeignMarkets
         if (Wide) return;
         Wide = true;
         Fate = new(unchecked((s.Random.State ^ 0x71a7e5c17e5UL) * 0x9e3779b97f4a7c15UL));
-        // Nobody drags masts across the deserts to Isfahan, or around Africa to Surat.
-        if (Of(Baltic) is null && s.CityId is ("izmir_1600" or "venice_1600" or "amsterdam_1600"))
+        foreach (var id in Reach.GetValueOrDefault(s.CityId, []).Where(id => Of(id) is null))
         {
-            s.Diplomacy.Influence[Baltic] = Get(Baltic).Standing;
-            Add(s, Get(Baltic), Partners.Count);
+            s.Diplomacy.Influence[id] = Get(id).Standing;
+            Add(s, Get(id), Partners.Count);
         }
         SettleTowns(s);
     }

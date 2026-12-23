@@ -99,6 +99,10 @@ public sealed partial class ForeignMarkets
         new("persia", "Persia", "the Persians", "Asia", 40, 8, [("raw_silk", 60), ("cotton", 400), ("carpet", 14), ("madder", 60)], ["Venice", "Holland", "India"], "india"),
         new("india", "India", "the Gujaratis", "Asia", 50, 14, [("cotton", 400), ("indigo", 30), ("spices", 25), ("sugar", 30), ("iron", 80)], ["England", "Portugal", "Persia"], "persia"),
         new("china", "China", "the Chinese", "Asia", 40, 24, [("porcelain", 8), ("raw_silk", 60), ("copperware", 20), ("paper", 50)], ["Portugal", "Holland", "Persia"]),
+        // Neighbours that only some cities can reach (Reach). The khans fight the Persians for the sultan.
+        new("crimea", "The Crimea", "the Tatars", "Europe", 45, 4, [("wheat", 700), ("salt", 260), ("hemp", 160), ("raw_hides", 110), ("beeswax", 50), ("timber", 120)], ["Muscovy", "Poland", "Genoa"], "persia"),
+        new("taurus", "The Taurus coast", "the men of Alanya", "Levant", 45, 4, [("timber", 460), ("charcoal", 260), ("iron", 80), ("honey", 60), ("wool", 90)], ["Cyprus", "Syria", "Venice"]),
+        new("sennar", "Sennar", "the Funj", "Africa", 40, 14, [("gold", 3), ("ivory", 9), ("raw_hides", 100), ("copperware", 8)], ["The Hejaz", "Abyssinia"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -460,8 +464,7 @@ public sealed partial class ForeignMarkets
     }
 
     // The peoples of the city in the words of the country's own estates.
-    private static string Who(SimState s, string part) => s.Works.City is "" or "izmir_1600" ? part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" }
-        : s.Works.Say(part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" });
+    private static string Who(SimState s, string part) => s.Works.Say(part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" });
 
     private static string Hurt(Dispute q, string answer) => answer == "b" ? q.A : answer == "a" && q.Id is ("berth" or "refuge" or "cargo" or "prize") ? q.B : "";
 

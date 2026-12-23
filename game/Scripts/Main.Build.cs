@@ -295,7 +295,7 @@ public partial class Main
         if (works.Demand is { } demand)
         {
             var weeks = Math.Max(1, demand.Deadline - state.Week);
-            yield return (works.Say(CityWorks.ClassDefOf(demand.Class).Title) + " make demands", CityWorks.LawOf(demand.Law).Title, weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", true, -1, () => ShowCouncil(true, "people"));
+            yield return (works.Say(CityWorks.ClassDefOf(demand.Class).Title), "They demand: " + CityWorks.LawOf(demand.Law).Title, weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", true, -1, () => ShowCouncil(true, "people"));
         }
         if (works.Debate is { } debate)
             yield return ("The council debates", works.Say(CityWorks.LawOf(debate.Law).Title), $"{Math.Max(0, debate.Progress):0}% WON", false, Math.Clamp(debate.Progress / 100, 0, 1), () => ShowCouncil(true, "law", debate.Law));

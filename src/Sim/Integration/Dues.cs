@@ -10,12 +10,14 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
 // tables of Istanbul, and the smuggling around it; the Venetian Salt Office, whose income paid for loans and
-// buildings; the shah's silk monopoly (in fact from 1619); the Mecca fleet of Surat. Numbers and choices are game assumptions.
+// buildings; the shah's silk monopoly (in fact from 1619); the Mecca fleet of Surat; the silk scales of Bursa, farmed
+// out for ready money; the cloth that the Jewish weavers of Salonica owed the janissaries; the Yemen coffee that
+// made the merchants of Cairo rich around 1600, and the grain Egypt sent to the holy cities. Numbers and choices are game assumptions.
 public sealed class Dues
 {
     public const int AskWeek = 12, AnswerWeeks = 6, Years = 3, Quarter = 13;
@@ -64,6 +66,30 @@ public sealed class Dues
                 new("custom", "Leave it to the ship-owners", "The ship-owners set the fare"),
                 new("toll", "Ask a toll of every pilgrim", "Every pilgrim pays", Year: .25, Reputation: -5),
                 new("alms", "Carry the poor at the city's cost", "The poor travel free", Year: -.2, Countries: 3, Reputation: 5),
+            ]),
+        new("bursa_1600", "The silk scales", "scales", "Who holds the scales?",
+            "Every bale of raw silk that enters Bursa is weighed on the sultan's scales, and every weighing is paid for. The Persians say that the scales are honest. The keeper asks how it shall be for the next three years.",
+            "No silk is sold before it has been weighed. Whoever holds the scales holds the road.", "The keeper of the silk scales asks for his orders.",
+            [
+                new("scales", "One bale, one weighing", "The scales are honest"),
+                new("twice", "Weigh it when it comes and when it goes", "Every bale is weighed twice", Year: .3, Price: 1.03, Countries: -5),
+                new("farm", "Farm the scales out for three years", "The scales are farmed out", Now: .6, Year: -.25),
+            ]),
+        new("selanik_1600", "The janissaries' cloth", "cloth", "Cloth for forty thousand coats",
+            "Every year the weavers of Salonica owe the janissaries of the capital their winter cloth. It is counted, stamped and felt between two fingers. The elders of the weavers ask how it shall be done in the next three years.",
+            "The capital sees this city in the coats of its soldiers.", "The elders ask about the cloth for the janissaries.",
+            [
+                new("bolts", "Send what is owed", "The cloth goes out as always"),
+                new("thin", "Weave it thinner and sell the rest", "Thin cloth, and a full chest", Year: .35, Fades: .8, Reputation: -6),
+                new("wool", "Buy the best wool before the foreigners do", "The best wool stays here", Year: -.1, Countries: -4, Reputation: 6),
+            ]),
+        new("kahire_1600", "The coffee of Yemen", "beans", "The beans from the Red Sea",
+            "The caravan from Suez is in, a thousand camels under coffee. The whole empire has begun to drink it, and nearly all of it passes through the inns of Cairo. The merchants ask for the terms of the next three years.",
+            "The world drinks what this city lets through.", "The coffee caravan is in. On what terms?",
+            [
+                new("beans", "Let the merchants sell it", "The merchants sell the coffee"),
+                new("corner", "Hold it back until the price has risen", "The city holds the coffee back", Year: .35, Fades: .7, Countries: -5),
+                new("holy", "Give a share to Mecca and Medina", "A share goes to the holy cities", Year: -.2, Countries: 2, Reputation: 6),
             ]),
     ];
 

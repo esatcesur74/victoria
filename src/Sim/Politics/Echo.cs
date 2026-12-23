@@ -75,7 +75,10 @@ public sealed class Echo
             "plain" => [("koyluler", 1), ("tuccarlar", -1)], "dear" => [("yeniceri", 2), ("koyluler", -5), ("ulema", -1)], "pawn" => [("tuccarlar", 3), ("koyluler", -2)],
             "free" => [("tuccarlar", 2), ("yeniceri", -2)], "court" => [("yeniceri", 5), ("tuccarlar", -5), ("loncalar", -1)], "julfa" => [("tuccarlar", 3), ("ulema", -3)],
             "custom" => [("tuccarlar", 1), ("ulema", -1)], "toll" => [("yeniceri", 2), ("ulema", -5), ("koyluler", -2)], "alms" => [("ulema", 4), ("koyluler", 3), ("tuccarlar", -3)],
-            "high" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "usual" => [("koyluler", 1), ("tuccarlar", -1)], "open" => [("tuccarlar", 5), ("loncalar", -3), ("yeniceri", -1)], _ => [],
+            "high" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "usual" => [("koyluler", 1), ("tuccarlar", -1)], "open" => [("tuccarlar", 5), ("loncalar", -3), ("yeniceri", -1)],
+            "scales" => [("tuccarlar", 1), ("yeniceri", -1)], "twice" => [("yeniceri", 3), ("tuccarlar", -5), ("loncalar", -1)], "farm" => [("tuccarlar", 3), ("loncalar", -3), ("ulema", -1)],
+            "bolts" => [("yeniceri", 1), ("loncalar", -1)], "thin" => [("loncalar", 3), ("tuccarlar", 2), ("yeniceri", -7)], "wool" => [("loncalar", 4), ("yeniceri", 3), ("frenk_konsolosluklari", -5), ("tuccarlar", -2)],
+            "beans" => [("tuccarlar", 2), ("ulema", -1)], "corner" => [("yeniceri", 3), ("tuccarlar", -4), ("koyluler", -2)], "holy" => [("ulema", 6), ("koyluler", 1), ("tuccarlar", -3)], _ => [],
         },
         "ground" => c.Choice switch
         {

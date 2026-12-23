@@ -36,7 +36,7 @@ public class DuesTests
     }
 
     [Theory]
-    [InlineData("izmir_1600"), InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600")]
+    [InlineData("izmir_1600"), InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600"), InlineData("bursa_1600"), InlineData("selanik_1600"), InlineData("kahire_1600")]
     public void EveryCityHasAChoiceOfItsOwnAndEveryAnswerIsFeltByTheEstates(string city)
     {
         var s = Asked(city);

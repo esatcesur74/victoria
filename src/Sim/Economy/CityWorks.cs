@@ -63,7 +63,7 @@ public sealed partial class CityWorks
     // Weeks in which a good work pays its price back to the merchants or the vakıf.
     public const double DearGrain = 1.5, LoomYield = .08;
     public const int PaybackWeeks = 104;
-    public const double CeilingFactor = 1.25, SecondCeilingFactor = 1.1;
+    public const double CeilingFactor = 1.25, SecondCeilingFactor = 1.1, FloorBread = 1.12;
     public const double SettlerWorkerRatio = .8, ShiftCut = .92, ShiftRise = .03, ShortestShift = .3;
 
     public static readonly string[] Funders = ["city", "merchants", "vakif"];
@@ -108,7 +108,7 @@ public sealed partial class CityWorks
     public void Begin(SimState s)
     {
         if (Enabled || s.Week != 0 || !Styles.ContainsKey(s.CityId) || !s.Features.Storage || !s.Features.Politics || !s.Features.Trade)
-            throw new InvalidOperationException("The construction start is available only for a new game in one of the five cities.");
+            throw new InvalidOperationException("The construction start is available only for a new game in a city that has a builders' page.");
         Enabled = true; Began = s.Week; City = s.CityId;
         Opening = [.. s.Buildings.Select(b => b.DefId).Distinct()];
         // The tools of the opening are good for a while yet.
@@ -344,7 +344,8 @@ public sealed partial class CityWorks
 
     // Who was granted the first bill asks for more with the second.
     public int Granted(string funder) => Claims.Count(c => c.Funder == funder && c.Answer == "concede");
-    private double CeilingNow => Granted("vakif") > 1 ? SecondCeilingFactor : CeilingFactor;
+    // The vakıf fixes the price after the baker's own bills: where the law sets a lowest wage, a loaf may cost a little more.
+    private double CeilingNow => (Granted("vakif") > 1 ? SecondCeilingFactor : CeilingFactor) * (Stands("floor") ? FloorBread : 1);
 
     private void Settle(SimState s, CityClaim c, string answer)
     {

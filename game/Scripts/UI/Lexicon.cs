@@ -95,6 +95,8 @@ public static class Lexicon
         [("london_1600", "enderun")] = "Raised at the Queen's court", [("london_1600", "medrese")] = "Lawyer of the Inns of Court", [("london_1600", "sipahi")] = "Squire of the shires",
         [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
+        [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
+        [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",
     };
     /// Who plays the parts of Izmir's estates in London, until the building game has its own table for the city.
     private static readonly Dictionary<string, string> London = new()
@@ -108,7 +110,7 @@ public static class Lexicon
         if (!Governor.TryGetValue(id, out var g)) return (id, "");
         var (name, effect) = (Careers.GetValueOrDefault((city, id), g.Name), g.Effect);
         var local = Sim.Economy.CityWorks.Styles.GetValueOrDefault(city)?.Parts ?? (city == "london_1600" ? London : null);
-        if (city == "izmir_1600" || local == null) return (name, effect);
+        if (local == null || local.ContainsKey("frenk_konsolosluklari")) return (name, effect);
         // The consuls of Izmir have no counterpart, and the faith of the state is nobody's favour there.
         effect = id == "sunni" ? "Faith of the state" : string.Join(", ", effect.Split(", ").Where(e => !e.StartsWith("consuls")));
         foreach (var (word, part) in Parts) effect = effect.Replace(word, $"<{part}>");

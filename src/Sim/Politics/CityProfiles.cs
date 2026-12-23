@@ -450,6 +450,7 @@ public static partial class CityProfiles
             ["gracht_keur"] = 4, ["vroedschap_kilise"] = 2, ["gracht_altin"] = 3,
         }),
         [London] = LondonRival(),
+        [Bursa] = BursaRival(), [Salonica] = SalonicaRival(), [Cairo] = CairoRival(),
         [Isfahan] = new("basra", "Basra", ["india", "china"], new()
         {
             ["meydan_carsi"] = -3, ["harir_serbest"] = -4, ["harir_kervansaray"] = -3, ["rakip_basra"] = -10, ["donem_hurmuz"] = -6,
@@ -470,6 +471,7 @@ public static partial class CityProfiles
 
     public static readonly Dictionary<string, EventChains.Chain[]> Chains = new()
     {
+        [Bursa] = BursaChains(), [Salonica] = SalonicaChains(), [Cairo] = CairoChains(),
         [Venice] =
         [
             new("interdetto", "Papalık yasağı", 1606, 1607, NextWeeks: 26, Stages:
@@ -601,6 +603,7 @@ public static partial class CityProfiles
     // triggers come from the district systems, which still need the city's data (INT).
     public static readonly Dictionary<string, (string Bread, string Jobs)> PetitionEstates = new()
     {
+        [Bursa] = ("ulema", "loncalar"), [Salonica] = ("ulema", "loncalar"), [Cairo] = ("ulema", "loncalar"),
         [Venice] = ("popolani", "arsenale"),
         [Amsterdam] = ("predikanten", "loncalar"),
         [London] = ("ciraklar", "loncalar"),

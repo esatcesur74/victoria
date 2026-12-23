@@ -100,6 +100,18 @@ public static class PromptWords
             [("treasury", "Pay from the treasury"), ("estates", "Lay it on the estates")]),
         ["holy_league:league"] = ("Vienna and the Holy League", "Venice has joined the Holy League. Venetian ships are in the harbour.",
             [("cut", "Cut trade with Venice"), ("quiet", "Let it go on quietly")]),
+        ["kalenderoglu:gate"] = ("Kalenderoğlu at the gates", "The rebel horsemen of Kalenderoğlu are riding for Bursa. Most of its quarters lie outside the walls.",
+            [("castle", "Bring the people into the castle and leave the outer quarters"), ("street", "Hold every street with the guilds (400)"), ("ransom", "Pay them to ride on (900)")]),
+        ["kalenderoglu:ash"] = ("Kalenderoğlu at the gates", "The riders are gone. The quarter of Emir Sultan is ash, and the silk shops are empty.",
+            [("rebuild", "Rebuild it from the treasury (600)"), ("share", "Lay the bill on the merchants and the vakıfs"), ("leave", "Let everybody build his own house")]),
+        ["covo:cloth"] = ("The journey of Rabbi Covo", "The officers of the janissaries find this year's cloth too thin. The weavers say that wool has become dear, and ask for less to be asked of them.",
+            [("plead", "Send Rabbi Covo to Istanbul with a petition"), ("weave", "Make up the cloth from the treasury (700)"), ("press", "Order the looms to work by night as well")]),
+        ["covo:answer"] = ("The journey of Rabbi Covo", "Hard news from Istanbul: the envoys themselves are to answer for the cloth.",
+            [("save", "Put all your weight behind them"), ("silent", "Do not meddle with the judgement")]),
+        ["tulba:levy"] = ("The soldiers' own tax", "Cavalrymen ride from village to village and take a tax that stands in no law. The peasants leave their fields and flee into the city.",
+            [("ban", "Forbid it, and hang whoever collects it"), ("share", "Take half for the treasury and ask no more (+700)"), ("wink", "Look the other way")]),
+        ["tulba:oath"] = ("The soldiers' own tax", "The cavalrymen have sworn an oath at the shrine of Tanta. They have chosen a sultan of their own and are marching on Cairo.",
+            [("guns", "Meet them with the beys and the guns (800)"), ("sheikhs", "Send the sheikhs of al-Azhar to speak with them"), ("yield", "Give them what they want")]),
         ["interdetto:sarpi"] = ("The papal interdict", "Pope Paul V has excommunicated the Republic. The Senate waits for Paolo Sarpi's defence.",
             [("support", "Support Sarpi"), ("yield", "Seek an accord with the Pope")]),
         ["interdetto:jesuits"] = ("The papal interdict", "What is to become of the Jesuits who will not disobey the interdict?",
@@ -237,7 +249,17 @@ public static class PromptWords
                     return Pick(war.Options, id, id) + (cost > 0 ? $" ({cost:N0} akçe)" : "");
                 }));
             case "chain" when Chains.TryGetValue($"{parts[1]}:{parts[2]}", out var chain):
-                return (chain.Title, chain.Text, Labels(p, id => Pick(chain.Options, id, id)));
+                var step = EventChains.Find(s.CityId, parts[1]).Stages.First(x => x.Id == parts[2]);
+                return (chain.Title, chain.Text, Labels(p, id =>
+                {
+                    var option = step.Options.First(o => o.Id == id);
+                    var price = EventChains.Price(s, step.Id, option);
+                    string[] facts = [price > 0 ? $"{price:N0} akçe" : price < 0 ? $"+{-price:N0} akçe" : "", option.Reputation != 0 ? $"reputation {(option.Reputation > 0 ? "+" : "−")}{Math.Abs(option.Reputation):0}" : ""];
+                    var said = string.Join(", ", facts.Where(f => f != ""));
+                    // The sentence may carry the old amount at its end.
+                    var text = System.Text.RegularExpressions.Regex.Replace(Pick(chain.Options, id, id), @"\s*\(\+?[\d,.]+( akçe)?\)$", "");
+                    return said == "" ? text : $"{text} ({said})";
+                }));
             case "court" when parts[2] != "concession" && Courts.TryGetValue($"{parts[1]}:{parts[2]}", out var court):
                 return ($"The court of {Place(parts[1])}", $"{court.Text} Lobbying is optional and costs {ForeignCourts.LobbyCost} akçe.",
                     ["Lobby for: " + court.A, "Lobby for: " + court.B]);
