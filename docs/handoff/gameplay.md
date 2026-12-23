@@ -152,6 +152,33 @@ Baltık artık taş da satar (260). Taş ocağı olmayan Amsterdam'da işler bu 
 - Ülke borcu dörtte bir fazlasıyla dört yılda döner, duruş 35'in altına inerse o taksit yanar. Başkent her taksiti %30 olasılıkla unutur.
 - Geri alınamayan iki seçim: hastane veya saray, şehir bankası veya şehrin özgürlüğü. Biri seçilince öteki kapanır. Birinci bölümden sonra açılır, düğme iki kez basılarak onaylanır.
 
+## Şehrin zemini: her yerin kendi bedeli
+
+`src/Sim/Integration/Ground.cs` (`s.Ground`, komut `ground --choice whole/half/levy/none`). İkinci yıldan sonra her 44. haftada kart gelir, 6 hafta cevap beklenir, cevapsızlık "bu yıl yapılmasın" sayılır.
+
+| Şehir | Zemin | Bedel (o yılın öşüründen pay) | Bakımsızlığın zararı |
+|---|---|---|---|
+| İsfahan | Nehrin su kanalları | %28 | Hasat, en çok %45 |
+| Surat | Tapti'nin kıyıları | %22 | Hasat, en çok %45 |
+| Amsterdam | Setler | %1,5 (en az 1.500 akçe) | Hasat, en çok %20 |
+| Venedik | Lagünün dolması | %8 | Ticaret ve dış teslimat, en çok %20; dış alım pahalanır |
+| İzmir | Gediz'in çamuru | %12 | Ticaret ve dış teslimat, en çok %30; dış alım pahalanır |
+
+Tam onarım 40 kereste ve 40 taş ister; avluda eksik olan 4 kat fiyatla alınır. Durum bir yıl bakımsızlıkta %30 düşer, tam bakımda %20 düzelir. Köylüyü çağırmak ucuzdur ama uzun süre unutulmaz. Neden: İsfahan 1614'te yılda 80.000–107.000 akçelik ücreti ödemiyordu, Surat'ın öşürü 335.000'e çıkıyordu. Yer adları gerçektir, sayılar oyun varsayımıdır.
+
+## Aynı kusura iki ceza ve cevapsız ceza kalktı
+
+- Bir teftiş tek dosya açar: iki gizli rüşvet birlikte bulunursa bir kayıt düşer, ikisi de tazmin edilir. Kayıt varken gelen teklif kartı ikinci kaydın görevi bitireceğini yazar.
+- Sokağa dökülen gizli cemiyet açığa çıkmış sayılır, kartı gelir. Önce altı haftada bir −3 itibarla sürüyor, cevap verilemiyordu.
+- Hükümdarın çağrısı ödenemezse eksik kadar itibar gider, eksik borca yazılır; aynı hafta yıllık pay da ödenmemişse ikinci kez itibar düşmez.
+- Finansörün ikinci talebi birinciyi tekrar etmez (`Granted`): tüccar bütün işlerini, vakıf %10 ekmek sınırını, lonca kârın yarısını ister. Tam tanınan cemaat hakkı bir daha istenmez.
+
+## Diğer dört şehirde bulunan hatalar
+
+- Vali ekranı Venedik, Amsterdam, İsfahan ve Surat'ta istisna atıyordu, çünkü `Religion.Countries` yalnız Osmanlı'yı tanıyordu. Her ülkenin kendi dini eklendi (`katolik`, `reformist`, `sii`).
+- Mülk davası kartı `court:` anahtarını yabancı sarayla paylaşıyordu; kart geldiğinde ekran istisnayla duruyordu (İzmir dahil). Anahtar artık `lawsuit:`, metni İngilizce.
+- Kartların tamamı `Works.Say`'den geçer; Venedik'te İstanbul, Amsterdam'da kadı yazmaz. `--walk-tour` artık `--city=venice` alır ve kart metnini basar.
+
 ## Diğer dört şehir
 
 `CityWorks.Cities.cs`. Kurallar, fiyatlar ve hız aynıdır. Şehre göre değişenler:
@@ -193,6 +220,8 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 
 ## Ölçüm
 
+Son ölçüm (2026-12-23, zemin kurallarıyla, 14 yıl, 5 şehir, tohum 1–4): dikkatli bot 20 oyunun 19'unda görevde (İzmir 2. tohum 1606'da komployla düştü). 1614 hazinesi İzmir 61.000–136.000, Venedik 26.000–78.000, İsfahan 30.000–93.000, Surat 63.000–141.000, Amsterdam 0–78.000 akçe. Amsterdam'da iki tohum 84.000–113.000 akçe borçla bitiyor: açık iş. Dikkatsiz bot, İzmir: 6 oyunun 2'si ayakta, ikisi ikinci rüşvet kaydından, ikisi tutulmayan söz ve bozulan antlaşmalardan düşüyor.
+
 Bu sürümde, vali kurulmuş oyunlarla, 14 yıl (aşağıdaki eski ölçümler vali kurulmadan yapıldı, yani aile, makam, rüşvet, komplo, söylenti gibi 15 sistem o oyunlarda hiç çalışmadı; zorluk için yalnız bu bölüm geçerlidir):
 
 - Sonucu önceden tartan dikkatli bot (antlaşma, büyük eser, tehlike hazırlığı, ehil memurlar): İzmir 4/4, Amsterdam, İsfahan, Surat 2/2, Venedik 1/2 görevde. İtibar 83–100: bu bot insandan iyi oynar.
@@ -215,9 +244,11 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 18 test. 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
+- Amsterdam ücretleri taşıyamıyor (2/4 tohum borçlu); sıradaki denge işi.
+- Vali kökeni ve özelliklerinin zümre etkileri yalnız İzmir zümre adlarıyla yazılı; diğer dört şehirde etkisiz.
 - İnsan denemesi yok; zorluk yalnız botlarla ölçüldü.
 - Kart ölçümü (dikkatli bot, 6 yıl, tohum 1–2): İzmir ilk yıl 8, sonra yılda 8–15 kart; Venedik yılda 4–9. Önceki sürümde İzmir'in ilk yılı 12–14 karttı.
