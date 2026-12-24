@@ -323,6 +323,14 @@ public partial class Main
             var left = Math.Max(1, state.Ages.Ends - state.Week);
             yield return (works.Say(age.Title), works.Say($"{age.Aim.Text.Split(':')[0]}, {state.Ages.Told(state, age.Aim)}"), left == 1 ? "1 WEEK" : $"{left} WEEKS", false, 1 - left / (double)Sim.Integration.Ages.Length, () => ShowCouncil(true, "danger"));
         }
+        if (state.Terms.Now is { } wish)
+        {
+            var left = Math.Max(1, state.Terms.Ends - state.Week);
+            var patience = state.Terms.Patience(state);
+            var behind = state.Terms.Behind(state);
+            yield return (works.Say(Sim.Integration.Terms.Get(wish.Id).Title), $"Your promise: {state.Terms.Told(state)}. Patience {patience} of {Sim.Integration.Terms.Most(state)}", left == 1 ? "1 WEEK" : $"{left} WEEKS",
+                behind && (left <= Sim.Integration.Terms.WarnWeeks || patience == 1), 1 - left / (double)Sim.Integration.Terms.Length, () => ShowCouncil(true, "danger"));
+        }
         if (state.Dangers.Coming != "")
         {
             var left = Math.Max(1, state.Dangers.Strikes - state.Week);

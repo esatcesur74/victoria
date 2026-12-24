@@ -170,6 +170,7 @@ public sealed class SimState
     public Integration.Ministries Ministries { get; set; } = new();
     public Integration.Ages Ages { get; set; } = new();
     public Integration.Masteries Masters { get; set; } = new();
+    public Integration.Terms Terms { get; set; } = new();
     public Integration.Aftermath Aftermath { get; set; } = new();
     public Integration.Cases Cases { get; set; } = new();
     // Off for older saves, other cities and the balance bots.

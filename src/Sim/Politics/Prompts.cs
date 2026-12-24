@@ -86,6 +86,9 @@ public static class Prompts
         if (s.Ages.Pending(s))
             list.Add(new($"age:{s.Ages.Now}:{s.Ages.Asking}:{s.Ages.Began}", works.Say(s.Ages.Title(s)), works.Say(s.Ages.Text(s)), s.Ages.Deadline,
                 [.. s.Ages.Answers(s).Select(a => One(works.Say(a.Label), new("age", s.Ages.Now, Choice: a.Id), a.Blocker))]));
+        if (s.Terms.Pending(s))
+            list.Add(new($"term:{s.Terms.Asking}:{s.Terms.Began}", works.Say(s.Terms.Title(s)), works.Say(s.Terms.Text(s)), s.Terms.Deadline,
+                [.. s.Terms.Answers(s).Select(a => One(works.Say(a.Label), new("term", s.Terms.Asking, Choice: a.Id), a.Blocker))]));
         if (s.Masters.Pending(s))
             list.Add(new($"mastery:{s.Masters.Asking}:{s.Masters.Deadline}", works.Say(s.Masters.Title(s)), works.Say(s.Masters.Text(s)), s.Masters.Deadline,
                 [.. s.Masters.Answers(s).Select(a => One(works.Say(a.Label), new("mastery", s.Masters.Asking, Choice: a.Id), a.Blocker))]));
