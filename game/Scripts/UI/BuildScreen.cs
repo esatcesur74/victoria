@@ -516,7 +516,7 @@ public partial class BuildScreen : Control
 
     private (string Name, string Purse, string Portrait, string Button) Who(string funder) => funder switch
     {
-        "city" => ("The city", "from your treasury", "mutesellim", "Build with city money"),
+        "city" => ("The city", "from your treasury", Lexicon.Steward, "Build with city money"),
         "merchants" => ("The merchants", "from their own purse", Lexicon.Portrait(Works.Local("tuccarlar")), "Let the merchants build"),
         "vakif" => (Works.Say("The vakıf"), "from its own chest", Lexicon.Portrait(Works.Local("ulema")), Works.Say("Let the vakıf build")),
         // An estate that took the workshop for a debt.

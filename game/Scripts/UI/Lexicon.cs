@@ -43,6 +43,12 @@ public static class Lexicon
         ("london_1600", "tuccarlar") => "kumpanya", ("london_1600", "loncalar") => "livery",
         _ => Portraits.GetValueOrDefault(id, "kethuda"),
     };
+    /// The governor's own man, dressed as people of the city dress; never the face of one of its estates.
+    public static string Steward => Governed switch
+    {
+        "venice_1600" => "regentler", "amsterdam_1600" => "konsolos", "london_1600" => "regentler", "lisbon_1600" => "cargadores",
+        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", _ => "mutesellim",
+    };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
     /// The Christians of Cairo are Copts; the simulation counts them under the id of the Greeks.
