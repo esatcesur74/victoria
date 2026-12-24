@@ -364,4 +364,12 @@ internal sealed partial class Port
         foreach(int side in new[]{0,1}){Arch(o,side,0,g,1.0f,1.34f,new("33231a"),.03f,WhiteStone);Panel(o,side,0,g+1.52f,.70f,.24f,.03f,new("d8b45a"));}
         mesh.Box(t,up,0,w-.02f,.012f,d-.02f,new("a39c90"),Paving);var keep=mesh.Frame;foreach(int q in new[]{0,1}){mesh.Frame=keep*new Transform3D(new Basis(Vector3.Up,q*PI),new(t,0,0));Parapet(w,up,d/2-.05f,tone);}mesh.Frame=keep;Towered(new(t,0,w*.76f,d*.56f),up,false,Charcoal.Lightened(.10f));
     }
+    // Roofed resting place half way along the raised road, open to the carts that pass under it.
+    private void MingShelter(float y)
+    {
+        const float w=3.4f,d=1.9f;var s=new Shell(0,0,w,d);var tile=Charcoal.Lightened(.10f);var under=BeamGreen.Darkened(.25f);const float h=1.02f;
+        for(int i=0;i<4;i++)foreach(int q in new[]{-1,1}){float x=(i/3f-.5f)*(w-.16f);mesh.Box(x,y,q*(d/2-.10f),.20f,.12f,.20f,WhiteStone,Masonry);mesh.Beam(new(x,y+.10f,q*(d/2-.10f)),new(x,y+h,q*(d/2-.10f)),.12f,Vermilion);if(i<3)foreach(float k in new[]{.22f,.34f})mesh.Beam(new(x,y+k,q*(d/2-.10f)),new(x+(w-.16f)/3,y+k,q*(d/2-.10f)),.035f,Vermilion);}
+        Frieze(s,y+h,.15f,10);var up=new Shell(0,0,w-.9f,d-.62f);Slopes(s,new(w/2+.28f,d/2+.28f),new(up.W/2,up.D/2),y+h+.15f,.36f,.13f,tile,2,.055f,under);
+        mesh.Box(0,y+h+.46f,0,up.W,.24f,up.D,Lacquer);Frieze(up,y+h+.62f,.12f,8);TileRoof(up,y+h+.74f,.62f,.26f,.14f,tile,1,.06f,under);
+    }
 }

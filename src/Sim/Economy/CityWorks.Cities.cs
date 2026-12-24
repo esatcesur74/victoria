@@ -45,7 +45,7 @@ public sealed partial class CityWorks
         // The stone, the plaster and the wine are at the gates, the bread and the wood come by river, and the king looks out of the Louvre.
         ["paris_1600"] = new(new() { ["loncalar"] = "metiers", ["tuccarlar"] = "merciers", ["ulema"] = "sorbonne", ["koyluler"] = "parlement", ["yeniceri"] = "quartiers" },
             [("Istanbul's", "the king's"), ("the Porte", "the king"), ("Istanbul", "the king"), ("vakıf", "parish"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "men of the Parlement"), ("Peasants", "Men of the Parlement"), ("janissaries", "city militia"), ("Janissaries", "City militia"),
-                ("the empire", "the kingdom"), ("the Aegean", "the Seine"), ("kadı", "judge"), ("Izmir", "Paris")],
+                ("the empire", "the kingdom"), ("the Aegean", "the Seine"), ("kadı", "judge"), ("sultan", "king"), ("Izmir", "Paris")],
             Lacks: ["lumberyard", "shipyard", "sailmaker", "saltworks", "cotton_farm", "madder_farm", "valonia_grove", "tobacco_farm", "fig_orchard", "fig_dryer", "olive_grove_press", "raisin_dryer", "molasses_press"], Rich: ["quarry", "tannery", "vineyard"], Capital: true),
         // The largest city of all. The court eats first, the ships bring the rest.
         ["istanbul_1600"] = new(Own.ToDictionary(e => e), [("Istanbul's", "the palace's"), ("Istanbul", "the palace"), ("the Porte", "the palace"), ("the Aegean", "the empire"), ("Izmir", "Istanbul")],
@@ -66,12 +66,12 @@ public sealed partial class CityWorks
         // Red stone from the ridge of Fatehpur, indigo at the gates, and the emperor's own workshops inside the fort.
         ["agra_1600"] = new(new() { ["loncalar"] = "karhane", ["tuccarlar"] = "mahajan", ["ulema"] = "sadr", ["koyluler"] = "zemindar", ["yeniceri"] = "mansabdar" },
             [("Istanbul's", "the emperor's"), ("the Porte", "the emperor"), ("Istanbul", "the emperor"), ("vakıf", "endowment"), ("ulema", "scholars"), ("Ulema", "Scholars"), ("guild levy", "workshop levy"), ("guilds", "workshops"), ("Guilds", "Workshops"), ("peasants", "zamindars"), ("Peasants", "Zamindars"),
-                ("janissaries", "mansabdars"), ("Janissaries", "Mansabdars"), ("the empire", "Hindustan"), ("the Aegean", "the Yamuna"), ("Izmir", "Agra")],
+                ("janissaries", "mansabdars"), ("Janissaries", "Mansabdars"), ("the empire", "Hindustan"), ("the Aegean", "the Yamuna"), ("sultan", "emperor"), ("Izmir", "Agra")],
             "Agra has no sea.", ["shipyard", "sailmaker", "saltworks", "vineyard", "winery", "raisin_dryer", "fig_orchard", "fig_dryer", "olive_grove_press", "valonia_grove", "madder_farm", "hemp_farm", "lumberyard", "molasses_press"], ["quarry", "carpet_weaver", "wheat_farm"], Capital: true),
         // Marble and coal in the hills, clay at the gates, and rice from a thousand miles away. The emperor lives in the middle of it.
         ["beijing_1600"] = new(new() { ["loncalar"] = "puhang", ["tuccarlar"] = "huiguan", ["ulema"] = "hanlin", ["koyluler"] = "hadim", ["yeniceri"] = "garnizon" },
             [("Istanbul's", "the emperor's"), ("the Porte", "the emperor"), ("Istanbul", "the emperor"), ("vakıf", "charity house"), ("ulema", "scholars"), ("Ulema", "Scholars"), ("guild levy", "craft levy"), ("guilds", "shops"), ("Guilds", "Shops"), ("peasants", "palace eunuchs"), ("Peasants", "Palace eunuchs"),
-                ("janissaries", "garrison"), ("Janissaries", "Garrison"), ("coffeehouse", "teahouse"), ("Coffeehouse", "Teahouse"), ("coffee", "tea"), ("Coffee", "Tea"), ("the empire", "the realm"), ("the Aegean", "the Grand Canal"), ("Izmir", "Beijing")],
+                ("janissaries", "garrison"), ("Janissaries", "Garrison"), ("coffeehouse", "teahouse"), ("Coffeehouse", "Teahouse"), ("coffee", "tea"), ("Coffee", "Tea"), ("the empire", "the realm"), ("the Aegean", "the Grand Canal"), ("sultan rode through the city", "emperor sent his eunuchs through the city"), ("sultan", "emperor"), ("Izmir", "Beijing")],
             "Beijing has no sea.", ["shipyard", "sailmaker", "saltworks", "lumberyard", "vineyard", "winery", "raisin_dryer", "fig_orchard", "fig_dryer", "olive_grove_press", "valonia_grove", "madder_farm", "molasses_press"], ["quarry", "brickworks", "charcoal_burner"], Capital: true),
         ["surat_1600"] = new(new() { ["loncalar"] = "dokumaci", ["tuccarlar"] = "tuccar", ["ulema"] = "sarraf", ["koyluler"] = "liman", ["yeniceri"] = "fabrikalar" },
             [("the Porte", "the Emperor"), ("Istanbul", "the Emperor"), ("vakıf", "bankers' house"), ("ulema", "bankers"), ("Ulema", "Bankers'"), ("guild levy", "craft levy"), ("guilds", "weavers"), ("Guilds", "Weavers"), ("peasants", "port officials"), ("Peasants", "Port officials"),
@@ -132,13 +132,13 @@ public sealed partial class CityWorks
         {
             s.Reputation = Math.Max(0, s.Reputation - OvenHarm);
             Felt("yeniceri", -4); Felt("koyluler", -2);
-            s.Notify(FormattableString.Invariant($"The sultan rode through the city in plain clothes and found the ovens cold. There is bread for {bread * 100:0} of a hundred (reputation −{OvenHarm:0})."));
+            s.Notify(Say(FormattableString.Invariant($"The sultan rode through the city in plain clothes and found the ovens cold. There is bread for {bread * 100:0} of a hundred (reputation −{OvenHarm:0}).")));
         }
         else if (bread >= OvenGood)
         {
             s.Reputation = Math.Min(100, s.Reputation + OvenPraise);
             Felt("yeniceri", 2);
-            s.Notify(FormattableString.Invariant($"The sultan rode through the city in plain clothes. The bread was white and cheap (reputation +{OvenPraise:0})."));
+            s.Notify(Say(FormattableString.Invariant($"The sultan rode through the city in plain clothes. The bread was white and cheap (reputation +{OvenPraise:0}).")));
         }
     }
 

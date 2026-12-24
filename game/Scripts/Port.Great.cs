@@ -598,6 +598,7 @@ internal sealed partial class Port
         mesh.Box(c,deck,0,l,.07f,half*2+.12f,new("b8a689"),Paving);
         foreach(int q in new[]{-1,1})for(int i=0;i<ready*2;i++){float x=-GateLong/2+(i+.5f)*bay/2;mesh.Box(x,deck+.05f,q*half,bay/2*.94f,.30f,.13f,f.Wall.Lightened(.06f),f.Layer);if(i%4==1)Lantern(new(x+bay/4,deck+.30f,q*half),.9f,false);}
         if(stage<4)return;
+        if(Ways==Culture.Chinese){MingShelter(deck);return;}
         var s=new Shell(0,0,2.1f,2.3f);float t0=deck;
         foreach(int q in new[]{-1,1})
         {
