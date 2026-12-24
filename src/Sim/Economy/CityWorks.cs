@@ -139,8 +139,8 @@ public sealed partial class CityWorks
     public static WorkPlan? Plan(string def) => Plans.GetValueOrDefault(def);
     public static IEnumerable<string> Catalogue => Plans.Keys;
 
-    public static string OwnerOf(string funder) => funder switch { "city" => "state", "merchants" => "merchant", _ => "vakif" };
-    private static string EstateOf(string funder) => funder switch { "city" => "loncalar", "merchants" => "tuccarlar", _ => "ulema" };
+    public static string OwnerOf(string funder) => funder switch { "city" => "state", "merchants" => "merchant", "vakif" => "vakif", _ => $"estate_{funder}" };
+    private static string EstateOf(string funder) => funder switch { "city" => "loncalar", "merchants" => "tuccarlar", "vakif" => "ulema", _ => funder };
 
     public long CostOf(WorkPlan plan) => CostAfter(plan, "");
     // Good ground runs out with every work, but a grown city has more of it to offer.
@@ -444,11 +444,11 @@ public sealed partial class CityWorks
         var v = View(s);
         var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue * v.Straits.Pay(v);
         var taxes = v.TaxIncome.Where(t => t.Key is not ("tithe" or "cizye")).Sum(t => t.Value);
-        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues + s.Dangers.Keep - taxes);
+        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues + s.Dangers.Keep + s.Loans.Weekly(s) - s.Ministries.Weekly(s) - s.Ages.Weekly(s) - taxes);
     }
 
     // What the treasury must keep to reach the harvest, with Istanbul's share when that falls due first.
-    public long Reserve(SimState s) => (long)Math.Ceiling(WeeklyNeed(s) * WeeksToHarvest(s) + s.DeferredRemittance +
+    public long Reserve(SimState s) => (long)Math.Ceiling(WeeklyNeed(s) * WeeksToHarvest(s) + s.DeferredRemittance + s.Loans.Soon(s) +
         (s.WeekOfYear >= HarvestWeek ? s.TaxableRevenueYear * .1 + SovereignCall(s) : 0));
     public long SafeToSpend(SimState s) => Math.Max(0, s.Treasury - Reserve(s));
     private int PaidCrews => Crews - OpeningCrews - (FreeCrew ? 1 : 0);

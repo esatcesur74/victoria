@@ -83,6 +83,15 @@ public static class Prompts
         if (s.Coffers.Pending(s))
             list.Add(new($"coffers:{s.Coffers.Asking}:{s.Coffers.Deadline}", s.Coffers.Title(s), s.Coffers.Text(s), s.Coffers.Deadline,
                 [.. s.Coffers.Answers(s).Select(a => One(a.Label, new("coffers", "answer", Choice: $"{s.Coffers.Asking}:{a.Id}"), a.Blocker))]));
+        if (s.Ages.Pending(s))
+            list.Add(new($"age:{s.Ages.Now}:{s.Ages.Asking}:{s.Ages.Began}", works.Say(s.Ages.Title(s)), works.Say(s.Ages.Text(s)), s.Ages.Deadline,
+                [.. s.Ages.Answers(s).Select(a => One(works.Say(a.Label), new("age", s.Ages.Now, Choice: a.Id), a.Blocker))]));
+        if (s.Loans.Pending(s) is { } loan)
+            list.Add(new(Integration.EstateLoans.Key(loan), Integration.EstateLoans.Title(s, loan), s.Loans.Text(s, loan), loan.Deadline,
+                [.. s.Loans.Answers(s).Select(a => One(a.Label, new("lender", loan.Part, Choice: $"due:{a.Id}"), a.Blocker))]));
+        if (s.Ministries.Pending(s))
+            list.Add(new($"cabinet:{s.Ministries.Regime}:{s.Ministries.Deadline}", s.Ministries.Title(s), s.Ministries.Text(s), s.Ministries.Deadline,
+                [.. s.Ministries.Answers(s).Select(a => One(a.Label, new("ministry", "cabinet", Choice: a.Id), a.Blocker))]));
         if (s.Straits.Pending(s))
             list.Add(new($"straits:{s.Straits.Deadline}", Integration.Straits.Title, works.Say(Integration.Straits.Text(s)), s.Straits.Deadline,
                 [.. s.Straits.Answers(s).Select(a => One(works.Say(a.Label), new("straits", Choice: a.Id), a.Blocker))]));

@@ -12,11 +12,11 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "ground", "dues", "aftermath"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "age", "ground", "dues", "aftermath"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     /// These cannot wait for a quiet week, whatever came last.
-    private static readonly string[] Pressing = ["governor", "war", "crisis", "chain", "danger", "danger-stone", "fine", "straits", "great-crack", "works-year", "works-path", "abroad-call"];
+    private static readonly string[] Pressing = ["governor", "war", "crisis", "chain", "danger", "danger-stone", "fine", "straits", "loan-due", "great-crack", "works-year", "works-path", "abroad-call"];
     private int lastCard = -99;
     /// Kinds of card this player has met, so that each is introduced once.
     private readonly HashSet<string> kindsSeen = [];
@@ -83,6 +83,10 @@ public partial class Main
                 string Told(string text) => AffairWords.Say(state, matter, text);
                 return (Told(matter.Title), string.Join(" ", new[] { Told(matter.Summary) }.Concat(matter.Lines.Take(2).Select(l => AffairWords.Entry(Told(l)).TrimEnd('.') + "."))),
                     [.. labels.Select(l => Told(l).Split(" · ", 2) is [var what, var price] ? $"{what} ({AffairWords.Price(price).Replace(" (", " akçe, ").TrimEnd(')') + (long.TryParse(price, out _) ? " akçe" : "")})" : Told(l))]);
+            case "loan-due":
+                // The rules know a workshop by its key, the player by its name.
+                return (p.Title, p.Text, [.. labels.Select(l => state.Loans.Open(parts[1])?.Pledged.Select(id => state.Buildings.FirstOrDefault(b => b.Id == id)?.DefId).OfType<string>()
+                    .Aggregate(l, (text, def) => text.Replace($"the {Sim.Integration.EstateLoans.Work(def)}", $"the {BuildScreen.WorkName(def).ToLowerInvariant()}")) ?? l)]);
             case "governor":
                 return ("The governor has died", "Choose the successor: his son, who gets fewer points to spend, or a governor appointed by Istanbul.",
                     ["His son succeeds", "Istanbul appoints"]);

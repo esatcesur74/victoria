@@ -19,8 +19,8 @@ public partial class CouncilScreen : Control
     public Action<string>? Build;
 
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
-    private static readonly string[] Titles = ["The people", "The laws", "Knowledge", "Great works", "Dangers", "Town hall", "Treasury"];
-    private static readonly string[] Keys = ["people", "law", "study", "great", "danger", "hall", "coffers"];
+    private static readonly string[] Titles = ["The people", "The laws", "Knowledge", "Great works", "Dangers", "Town hall", "Treasury", "Cabinet", "Lenders"];
+    private static readonly string[] Keys = ["people", "law", "study", "great", "danger", "hall", "coffers", "seats", "loans"];
     private static readonly Dictionary<string, string> ClassIcons = new() { ["country"] = "wheat", ["hands"] = "hands", ["masters"] = "anvil" };
     private Control side = null!, main = null!, foot = null!;
     private readonly List<TextItem> tabs = [];
@@ -44,7 +44,7 @@ public partial class CouncilScreen : Control
         for (var i = 0; i < Titles.Length; i++)
         {
             var n = i;
-            var item = page.Add(new TextItem { Text = Titles[i], NormalSize = 21, SelectedSize = 21, NormalAlpha = .65f, RuleSide = 30, RuleOffset = 2 }).At(446 + i * 150, 108, 148, 34);
+            var item = page.Add(new TextItem { Text = Titles[i], NormalSize = 20, SelectedSize = 20, NormalAlpha = .65f, RuleSide = 30, RuleOffset = 2 }).At(446 + i * 150, 108, 148, 34);
             item.Pressed += () => { Sound.Play("page_1", -8); tab = n; Refresh(); };
             tabs.Add(item);
         }
@@ -64,6 +64,8 @@ public partial class CouncilScreen : Control
         if (kind == "danger") tab = 4;
         if (kind == "hall") tab = 5;
         if (kind == "coffers") tab = 6;
+        if (kind == "seats") tab = 7;
+        if (kind == "loans") tab = 8;
         if (kind == "great") (tab, great) = (3, id == "" ? great : id);
         Refresh();
     }
@@ -77,13 +79,15 @@ public partial class CouncilScreen : Control
         {
             tabs[i].Selected = i == tab;
             tabs[i].Visible = i == tab || Shown(Keys[i]);
-            tabs[i].Position = new(x, tabs[i].Position.Y);
-            if (tabs[i].Visible) x += 150;
+            // As wide as its words, so that nine of them fit on one line.
+            var wide = Ui.Font("AB").GetStringSize(Titles[i], HorizontalAlignment.Left, -1, 20).X + 8;
+            tabs[i].At(x, tabs[i].Position.Y, wide, 34);
+            if (tabs[i].Visible) x += wide + 21;
         }
         if (law == "" || CityWorks.AllLaws.All(l => l.Id != law)) law = Works.Debate?.Law ?? "leases";
         if (study == "" || CityWorks.Studies.All(x => x.Id != study)) study = Works.Studying != "" ? Works.Studying : "spinning";
         FillEstates();
-        if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else if (tab == 2) FillStudies(); else if (tab == 3) FillGreat(); else if (tab == 4) FillDangers(); else if (tab == 5) FillHall(); else FillCoffers();
+        if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else if (tab == 2) FillStudies(); else if (tab == 3) FillGreat(); else if (tab == 4) FillDangers(); else if (tab == 5) FillHall(); else if (tab == 6) FillCoffers(); else if (tab == 7) FillSeats(); else FillLoans();
         FillFoot();
     }
 
@@ -131,9 +135,11 @@ public partial class CouncilScreen : Control
             .Select(x => $"{(x.Points > 0 ? "+" : "−")}{Math.Abs(x.Points)}  the law: {x.Title}");
         var pacts = State.Abroad.Pacts.SelectMany(p => Sim.Trade.ForeignMarkets.KindOf(p.Kind).Likes.Where(l => Works.Local(l.Estate) == id).Select(l => $"{(l.Points > 0 ? "+" : "−")}{Math.Abs(l.Points)}  the treaty with {Sim.Trade.ForeignMarkets.Get(p.With).Name}"));
         var stones = Works.Sites.Where(x => x.DoneWeek > 0).SelectMany(x => CityWorks.GreatOf(x.Id).Likes.Where(l => Works.Local(l.Estate) == id).Select(l => $"{(l.Points > 0 ? "+" : "−")}{Math.Abs(l.Points)}  {Works.GreatTitle(CityWorks.GreatOf(x.Id)).ToLowerInvariant()}"));
+        string[] table = [.. new[] { (Points: State.Ministries.Opinion(State, id), Why: State.Ministries.Regime switch { "own" => "your own men in every seat", "monopoly" when id != State.Ministries.Ruler => "one estate holds the cabinet", _ => "seats in the cabinet" }),
+            (Points: State.Loans.Opinion(State, id), Why: "a right they took for a debt") }.Where(x => x.Points != 0).Select(x => $"{(x.Points > 0 ? "+" : "−")}{Math.Abs(x.Points)}  {x.Why}")];
         var memory = State.Dangers.Opinion(State, id) is not 0 and var held ? new[] { $"{(held > 0 ? "+" : "−")}{Math.Abs(held)}  how the last danger ended" } : [];
         var deeds = State.Coffers.Done.Select(Sim.Integration.Coffers.Of).SelectMany(d => d.Likes.Where(l => Works.Local(l.Estate) == id).Select(l => $"{(l.Points > 0 ? "+" : "−")}{Math.Abs(l.Points)}  {Works.Say(d.Title).ToLowerInvariant()}"));
-        var all = laws.Concat(memory).Concat(deeds).Concat(stones).Concat(pacts).Concat(marks).ToArray();
+        var all = laws.Concat(memory).Concat(table).Concat(deeds).Concat(stones).Concat(pacts).Concat(marks).ToArray();
         return all.Length == 0 ? "Nothing you decided lately weighs on them." : "What you decided weighs on them:\n" + string.Join("\n", all);
     }
 
@@ -148,6 +154,7 @@ public partial class CouncilScreen : Control
             "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
             "aftermath" => "what you made of an old decision",
             "straits" => "how you got out of debt",
+            "age" => "how you met the times", "lender" => "money you borrowed from an estate", "ministry" => "who sits in your cabinet",
             "dues" => "how you raise the city's own money",
             "ground" => "what you did for the ground under the city", "danger" => "how you met a danger", "ready" => $"the {(Sim.Integration.Dangers.All.FirstOrDefault(d => d.Id == parts[1])?.Guard ?? "guard").ToLowerInvariant()}",
             "coffers" => parts[1] switch { "crown" => "what you gave the capital", "country" => "your answer to a loan", "soldiers" => "the men in the courtyard", _ => "the people on the steps" },

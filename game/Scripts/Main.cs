@@ -353,8 +353,8 @@ public partial class Main : Control
     private void Answer(string type)
     {
         if(type is "event_option" or "pause")return;
-        var money=new[]{"borrow","repay","city_repay","city_grant","city_advance","city_trade","city_expand","purchase_claim","discount_bills","pay_term_credit","fair_accept","district_relief"};
-        var sealed_=new[]{"permit","term_credit","bill_registry","bill_mandate","remittance_relief","invite_city","restore_review","city_path","abroad","law","rival","great"};
+        var money=new[]{"borrow","repay","city_repay","city_grant","city_advance","city_trade","city_expand","purchase_claim","discount_bills","pay_term_credit","fair_accept","district_relief","lender"};
+        var sealed_=new[]{"permit","term_credit","bill_registry","bill_mandate","remittance_relief","invite_city","restore_review","city_path","abroad","law","rival","great","ministry"};
         if(money.Contains(type))Sound.Play("coins_2",-9);
         else if(sealed_.Contains(type))Sound.Play("seal",-9);
         else if(type is "public_build" or "method" or "city_road" or "build" or "crews")Sound.Play("hammer",-11);

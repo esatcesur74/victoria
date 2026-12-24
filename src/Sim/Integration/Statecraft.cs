@@ -28,17 +28,17 @@ public static class Statecraft
     private static bool Leak(SimState s) => s.Intel.Pending(s);
 
     // Weeks of work a crew does in a week.
-    public static double WorkPace(SimState s) => !On(s) ? 1 : By(Kind(s, "muhtesib"), MeritWork, LoyalWork) * (Refugees(s, "usta") ? MasterWork : 1) * (Sabotage(s) ? SabotageWork : 1);
-    public static double WorkPrice(SimState s) => !On(s) ? 1 : By(Kind(s, "emin"), 1, LoyalPrice) * (s.Charters.Has(Constitution.Charter) ? CharterPrice : 1) * (Leak(s) ? LeakPrice : 1) * (1 + Coffers.Glut(s));
-    public static int Room(SimState s) => !On(s) ? 0 : (Kind(s, "emin") == Offices.Merit ? 1 : 0) + (s.League.Kind == "ticaret" ? 1 : 0) + (s.Charters.Has(Constitution.Charter) ? 1 : 0) + (Refugees(s, "tuccar") ? 1 : 0);
-    public static double LawPace(SimState s) => !On(s) ? 1 : By(Kind(s, "naib"), MeritLaw, LoyalLaw) * (s.Charters.Has(Constitution.Assembly) ? AssemblyLaw : 1)
+    public static double WorkPace(SimState s) => !On(s) ? 1 : By(Kind(s, "muhtesib"), MeritWork, LoyalWork) * s.Ministries.Works(s) * s.Ages.Factor("work") * (Refugees(s, "usta") ? MasterWork : 1) * (Sabotage(s) ? SabotageWork : 1);
+    public static double WorkPrice(SimState s) => !On(s) ? 1 : By(Kind(s, "emin"), 1, LoyalPrice) * s.Ministries.Price * s.Ages.Factor("price") * (s.Charters.Has(Constitution.Charter) ? CharterPrice : 1) * (Leak(s) ? LeakPrice : 1) * (1 + Coffers.Glut(s));
+    public static int Room(SimState s) => !On(s) ? 0 : (Kind(s, "emin") == Offices.Merit ? 1 : 0) + (s.League.Kind == "ticaret" ? 1 : 0) + (s.Charters.Has(Constitution.Charter) ? 1 : 0) + (Refugees(s, "tuccar") ? 1 : 0) + s.Loans.Room;
+    public static double LawPace(SimState s) => !On(s) ? 1 : By(Kind(s, "naib"), MeritLaw, LoyalLaw) * s.Ministries.Laws(s) * s.Ages.Factor("laws") * s.Loans.Laws * (s.Charters.Has(Constitution.Assembly) ? AssemblyLaw : 1)
         * (OwnCourt(s) ? CourtLaw : 1) * (Intrigue(s) ? IntrigueLaw : 1) * (Told(s, "rusvet") ? GossipLaw : 1);
     public static double Thought(SimState s) => !On(s) ? 0 : SchoolThought * s.Schools.Schools + QuarterThought * s.Quarters.Grants.Count;
 
     // The part of a danger's harm that politics lets through.
-    public static double Danger(SimState s, string id) => !On(s) ? 1 : id switch
+    public static double Danger(SimState s, string id) => !On(s) ? 1 : s.Ages.Factor(id) * id switch
     {
-        "raid" => (s.League.Kind == "savunma" ? LeagueRaid : 1) * (s.Charters.Has(Constitution.Representation) ? SeatRaid : 1),
+        "raid" => s.Ministries.Danger(s, id) * (s.League.Kind == "savunma" ? LeagueRaid : 1) * (s.Charters.Has(Constitution.Representation) ? SeatRaid : 1),
         "plague" => (s.Quarters.Grants.Any(g => g.Privilege == ForeignQuarters.Court) ? ConsulPlague : 1) * (Told(s, "veba") ? RumourPlague : 1) * (s.Coffers.Has("hospital") ? Coffers.HospitalPlague : 1),
         _ => 1,
     };
@@ -47,7 +47,7 @@ public static class Statecraft
     public static int Grudges(SimState s) => !On(s) ? 0 : s.Works.Sites.Count(x => x.Crack == "hide") + (s.Dangers.Memory < 0 && s.Week < s.Dangers.MemoryUntil ? 1 : 0) + (s.Coffers.Has("palace") ? 1 : 0);
 
     // Honest men live on their pay, the others only partly.
-    public static double Wages(SimState s) => s.Offices.Holders.Sum(h => h.Kind == Offices.Merit ? MeritWage : LoyalWage);
+    public static double Wages(SimState s) => s.Offices.Holders.Sum(h => h.Kind switch { Offices.Merit => MeritWage, Ministries.Estate => 0, _ => LoyalWage });
 
     // The works read these between two weeks, so they are kept up to date after every order as well.
     public static void Refresh(SimState s)
@@ -118,9 +118,9 @@ public static class Statecraft
         {
             var h = s.Offices.Holder(id);
             var both = $"One who knows: {PostText(id, Offices.Merit)}. A loyal man: {PostText(id, Offices.Loyal)}.";
-            Add(id, title, icon, "offices", h is null ? "Nobody holds the post" : h.Kind == Offices.Merit ? $"{h.Name}, who knows the work" : $"{h.Name}, somebody's friend",
-                h is null ? both : char.ToUpperInvariant(PostText(id, h.Kind)[0]) + PostText(id, h.Kind)[1..] + (h.Kind == Offices.Loyal ? ". An inspector may find out why." : $". He asks {MeritWage:0} akçe a week."),
-                h is null ? 0 : h.Kind == Offices.Merit ? 1 : -1, Of("offices", a => a.Command.Target == id));
+            Add(id, title, icon, "offices", h is null ? "Nobody holds the post" : h.Kind == Offices.Merit ? $"{h.Name}, who knows the work" : h.Kind == Ministries.Estate ? $"{h.Name}, sent by {EstateLoans.Name(s, Ministries.PartOf(s, h.Estate))}" : $"{h.Name}, somebody's friend",
+                h is null ? both : h.Kind == Ministries.Estate ? Ministries.Capital(Ministries.Effect(s, id, Ministries.PartOf(s, h.Estate))) + ". The seats are given on their own page." : char.ToUpperInvariant(PostText(id, h.Kind)[0]) + PostText(id, h.Kind)[1..] + (h.Kind == Offices.Loyal ? ". An inspector may find out why." : $". He asks {MeritWage:0} akçe a week."),
+                h is null ? 0 : h.Kind == Offices.Merit ? 1 : h.Kind == Ministries.Estate ? Math.Sign(Ministries.Of(id).Skill(Ministries.PartOf(s, h.Estate))) : -1, Of("offices", a => a.Command.Target == id));
         }
         var schools = s.Schools.Schools;
         Add("schools", "Endowed schools", "book", "schools", schools == 0 ? "No school lives from an endowment" : schools == 1 ? "One school" : $"{schools} schools",

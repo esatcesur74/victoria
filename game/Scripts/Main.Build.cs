@@ -311,6 +311,11 @@ public partial class Main
             var weeks = Math.Max(1, (int)Math.Ceiling((cost - got) / works.Thought(state)));
             yield return (works.Say(learning.Title), "The scholars study", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false, Math.Clamp(got / cost, 0, 1), () => ShowCouncil(true, "study", learning.Id));
         }
+        if (state.Ages.Current is { } age)
+        {
+            var left = Math.Max(1, state.Ages.Ends - state.Week);
+            yield return (works.Say(age.Title), works.Say($"{age.Aim.Text.Split(':')[0]}, {state.Ages.Told(state, age.Aim)}"), left == 1 ? "1 WEEK" : $"{left} WEEKS", false, 1 - left / (double)Sim.Integration.Ages.Length, () => ShowCouncil(true, "danger"));
+        }
         if (state.Dangers.Coming != "")
         {
             var left = Math.Max(1, state.Dangers.Strikes - state.Week);
