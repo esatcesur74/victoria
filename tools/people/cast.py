@@ -119,4 +119,34 @@ beijing = dict(
     lad=boy(race='east', skin='cfa078', gown=dict(hem=.105, flare=.12), lapel=COTTON, belt=tone('7a2f28'), hose=tone('b9ad94'), hose_loose=.005, shoe=GAUZE, hair=INK, hat=('bun', tone(INK), tone('a8342a'), .8), pose='ease', walk=True),
     lass=girl(race='east', skin='d8ad88', gown=dict(hem=.030, flare=.30, folds=.09, colour=tone('d9c6a6')), lapel=COTTON, shoe=tone('8a3a34'), hair=INK, hat=('bun', tone(INK), tone('c0322a'), .9), pose='fold'))
 
-CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing)
+# Keicho dress: kosode for everyone, crossed to the right; hakama and stiff kataginu for the sword-bearers, short coats and
+# bare legs for porters, long hair tied at the nape for women. Grown townsmen shave the crown.
+STRAW = tone('b39a62'); TABI = tone('d9d2c2'); INDIGO = tone('2c3f5c')
+samurai = dict(race='east', skin='cfa078', gown=dict(hem=.022, flare=.26, folds=.10, count=12, colour=tone('4a4a50')), loose=.012, lapel=COTTON, hose=TABI, shoe=TABI, hair=INK, shaved=True, belt=tone('2a2624'), hat=('knot', tone(INK)), sleeves=.93)
+kosode = dict(race='east', skin='c99a70', gown=dict(hem=.030, flare=.07, folds=.03), loose=.010, lapel=tone('b9ae98'), hose=None, shoe=STRAW, hair=INK, shaved=True, belt=tone('4a3a2c'), hat=('knot', tone(INK)), sleeves=.88)
+short_ = dict(race='east', skin='b9845c', gown=dict(hem=.128, flare=.08, folds=.04), loose=.004, lapel=tone('6f7a86'), belt=tone('6a5a44'), hose=None, shoe=STRAW, hair=INK, sleeves=.62)
+kimono = dict(race='east', skin='dbb18c', gown=dict(hem=.014, flare=.10, folds=.04, count=7), loose=.013, lapel=tone('b84a3a'), belt=tone('c79a4a'), hose=None, shoe=STRAW, hair=INK, hat=('fall', tone(INK), COTTON), sleeves=.88)
+osaka = dict(
+    samurai=man(**dict(samurai, wings=OWN), swords=2, pose='ease', walk=True, age=.5, weight=.45, muscle=.7, height=.55),
+    steward=man(**dict(samurai, wings=SHADE, gown=dict(hem=.022, flare=.26, folds=.10, count=12, colour=SHADE)), swords=2, pose='talk', beard=INK, short=True, age=.68, weight=.6),
+    ronin=man(**dict(samurai, shaved=False, gown=dict(hem=.030, flare=.22, folds=.10, count=12, colour=tone('5d5346')), hat=('knot', tone(INK), True)), swords=2, pose='fold', beard=INK, short=True, age=.55, weight=.4, muscle=.75),
+    retainer=man(**dict(samurai, gown=dict(hem=.115, flare=.16, folds=.06, colour=OWN), hose=INDIGO, shoe=STRAW, hat=('kasa', tone('2e2622'))), swords=1, pose='stick', age=.45, muscle=.8, load='spear'),
+    merchant=man(**kosode, pose='talk', age=.64, weight=.85, height=.42),
+    clerk=man(**kosode, pose='ease', walk=True, age=.45, weight=.4, load=None),
+    elder=man(**dict(kosode, shaved=False, hair=GREY, hat=('melon', tone('4a3324'), tone('4a3324'))), pose='stick', walk=True, beard=GREY, age=.97, weight=.4, height=.38, load='staff'),
+    hand=man(**dict(short_, hat=('band', COTTON)), pose='ease', walk=True, age=.42, weight=.35, muscle=.75),
+    idler=man(**dict(short_, hat=('knot', tone(INK), True)), pose='hips', age=.5, weight=.5, muscle=.75),
+    porter=man(**dict(short_, hat=('kasa', tone('c0a468'))), pose='yoke', walk=True, age=.52, weight=.35, muscle=.9, load='yoke'),
+    carter=man(**dict(short_, hat=('band', INDIGO)), pose='back', walk=True, age=.6, weight=.5, muscle=.95, load='sack'),
+    monk=man(race='east', skin='c4946c', torso=tone('26221f'), sleeve=tone('26221f'), gown=dict(hem=.020, flare=.20, folds=.05, colour=tone('26221f')), cloak=(.150, tone('8a4a24')), loose=.022, lapel=COTTON, belt=None, hose=TABI, shoe=STRAW, pose='fold', age=.7, weight=.5),
+    pilgrim=man(**dict(kosode, torso=tone('d6cdb8'), sleeve=tone('d6cdb8'), gown=dict(hem=.095, flare=.10, folds=.04, colour=tone('d6cdb8')), hose=tone('8f8672'), shaved=False, hat=('kasa', tone('b8965a'))), pose='stick', walk=True, age=.6, load='staff'),
+    sitter=man(**dict(short_, gown=dict(hem=.002, flare=.05), hat=('band', COTTON)), pose='bench', age=.8, weight=.45),
+    wife=woman(**kimono, pose='ease', walk=True, age=.44),
+    lady=woman(**dict(kimono, belt=tone('8a2f2a'), lapel=COTTON), pose='fold', age=.4, weight=.4, height=.55, cloak=(.120, tone('8f3f4a'))),
+    matron=woman(**dict(kimono, belt=tone('4a5a4a'), hat=('bun', tone(INK), tone('c79a4a'), .9)), pose='talk', age=.68, weight=.8, height=.42),
+    market=woman(**dict(kimono, gown=dict(hem=.060, flare=.08, folds=.04), hat=('scarf', tone('d8d0bd'))), apron=INDIGO, pose='head', walk=True, age=.55, weight=.55, load='basket'),
+    widow=woman(**dict(kimono, belt=tone('5a5048'), lapel=COTTON, hat=('scarf', tone('e2dccf'))), pose='stick', walk=True, age=.97, weight=.4, height=.35, load='staff'),
+    lad=boy(race='east', skin='cfa078', gown=dict(hem=.110, flare=.10), lapel=COTTON, belt=tone('7a2f28'), hose=None, shoe=STRAW, hair=INK, hat=('knot', tone(INK), True), pose='ease', walk=True),
+    lass=girl(race='east', skin='dbb18c', gown=dict(hem=.030, flare=.10, folds=.05), lapel=tone('c0322a'), belt=tone('c79a4a'), shoe=STRAW, hair=INK, hat=('bun', tone(INK), tone('c0322a'), .9), pose='fold'))
+
+CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka)

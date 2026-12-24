@@ -20,6 +20,7 @@ def tone(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (0.,)
 OWN, SHADE = (1., 1., 1., 1.), (.66, .66, .66, 1.)     # alpha 1 takes the colour of the wearer
 LINEN, LEATHER, HAIR = tone('d9cfb8'), tone('3a271b'), tone('241a14')
+COTTON_CORD = tone('e6dfd0')
 
 # ---- the body -----------------------------------------------------------------------------------------------------
 
@@ -238,7 +239,7 @@ def skin_colours(name, uv, target, head):
 
 def dress(spec):
     s = dict(sex=1, age=.5, weight=.5, muscle=.55, height=.5, race='', pose='ease', walk=False, skin='b58560', torso=OWN, sleeve=OWN, sleeves=1., loose=.004,
-             hose=None, hose_loose=.003, shoe=LEATHER, gown=None, belt=None, front=None, beard=None, hair=None, hat=None, veil=None, load=None, collar=None, apron=None, cloak=None, lapel=None, badge=None)
+             hose=None, hose_loose=.003, shoe=LEATHER, gown=None, belt=None, front=None, beard=None, hair=None, hat=None, veil=None, load=None, collar=None, apron=None, cloak=None, lapel=None, badge=None, shaved=False, wings=None, swords=None)
     s.update(spec)
     b = make_body(s['sex'], s['age'], s['weight'], s['muscle'], s['height'], s['race'], s['pose'])
     p, where, uv = b['p'], b['where'], b['uv']; n = 13380
@@ -284,6 +285,7 @@ def dress(spec):
         heads[chin] += np.outer(w[chin] * d * length, (.30, -.85, 0))
     if s['hair']:
         scalp = head & (y > mouth[1] - (.2 if s['sex'] > .5 else .9) * d) & ((y > eye[1] + 1.02 * d) | (x < eye[0] - 1.02 * d))
+        if s['shaved']: scalp &= ~((z < .86 * d) & (x > eye[0] - 2.35 * d))      # the pate of a grown man in Japan
         colour[scalp] = tone(s['hair']); heads[scalp] += nor[scalp] * d * .22
     F.add(heads, of(0), colour, 0, 560 if not s['veil'] else 420)
     for first, side in ((14598, 'l'), (14670, 'r')):
@@ -354,6 +356,27 @@ def dress(spec):
     if s['badge']:      # square of rank on the breast
         c = skin_of(shoulder - .052, 0, .006); F.add(*box((c[0] - .010, c[1] - .021, c[2] - .021), (c[0] + .0025, c[1] + .021, c[2] + .021)), s['badge'], 0, 12)
         F.add(*box((c[0], c[1] - .011, c[2] - .011), (c[0] + .0040, c[1] + .011, c[2] + .011)), SHADE, 0, 12)
+    if s['wings']:      # stiff shoulders of a kataginu, narrowing to the belt in front and behind
+        deep = (float(np.percentile(chest[:, 0], 98)) - float(np.percentile(chest[:, 0], 2))) / 2 + .010; mid = float(np.percentile(chest[:, 0], [2, 98]).mean())
+        tip = float(np.abs(at['upperarm_l'][2] - eye[2])) + .026; rise = shoulder + .013 - waist; n_, m_ = 17, 4
+        for side in (-1, 1):
+            pts, fs = [], []
+            for i in range(n_):
+                v = i / (n_ - 1) * 2 - 1; a_ = v * math.pi / 2; near_ = girth * .70 * (1 - abs(v)) ** .6 + .002; far = tip + (.026 - tip) * abs(v) ** 1.7
+                for j in range(m_):
+                    w_ = j / (m_ - 1); pts.append((mid - deep * math.sin(a_), waist + rise * math.cos(a_) ** .55 - .004 * w_ * math.cos(a_), eye[2] + side * (near_ + (far - near_) * w_)))
+            for i in range(n_ - 1):
+                for j in range(m_ - 1):
+                    f_ = (i * m_ + j, i * m_ + j + 1, i * m_ + m_ + j + 1, i * m_ + m_ + j); fs.append(f_ if side > 0 else f_[::-1])
+            up_ = len(pts); pts += [(x_, y_ - .0022, z_) for x_, y_, z_ in pts]; fs += [tuple(k_ + up_ for k_ in f_[::-1]) for f_ in fs]
+            F.add(pts, fs, s['wings'], 0, 110)
+    if s['swords']:     # a long and a short sword pushed through the belt at the left hip, edge upwards
+        x0, z0 = float(at['pelvis'][0]), eye[2] - float(np.abs(chest[np.abs(chest[:, 1] - waist) < .02][:, 2] - eye[2]).max()) - .011
+        for k_, (long_, lift_, out_) in enumerate(((1., 0., 0.), (.66, .014, .012))[:s['swords']]):
+            line = lambda u_: (x0 + .066 - .200 * u_ * long_, waist + .018 + lift_ - .060 * u_ * long_ - .018 * (u_ * long_) ** 2, z0 + out_ * (1 - u_) - .006 * u_)
+            F.add(*tube([line(0), line(.13), line(.27)], [.0034, .0032, .0034], 6), tone('3a4a58' if k_ else '2a2a30'), 0, 24)
+            F.add(*tube([line(.265), line(.29)], [.0085, .0085], 8), tone('6d5a34'), 0, 20)
+            F.add(*tube([line(.29), line(.5), line(.75), line(1.)], [.0040, .0040, .0038, .0032], 6), tone('1c1517' if not k_ else '5a1f1a'), 0, 36)
     if s['collar']:
         base = float(at['neck_01'][1]); wide, c = s['collar']
         F.add(*lathe((at['neck_01'][0] + .004, base, eye[2]), [(girth * wide, -.006), (girth * wide * .98, -.001), (girth * .72, .010), (girth * .66, .013)], 16), c, 0, 90)
@@ -418,6 +441,23 @@ def dress(spec):
             big = tones[2] if len(tones) > 2 else 1.
             F.add(*lathe((c[0] - g * .35, top - .004, c[2]), [(g * .30, -.004), (g * .52 * big, .10 * d + .002), (g * .56 * big, .42 * d * big), (g * .34 * big, .74 * d * big), (.0005, .82 * d * big)], 10), tones[0], 0, 80)
             if len(tones) > 1 and tones[1]: F.add(*tube([(c[0] - g * .35, top + .30 * d, c[2] - g * .80 * big), (c[0] - g * .35, top + .36 * d, c[2] + g * .80 * big)], [.0016, .0022], 5), tones[1], 0, 14)
+        elif kind == 'knot':        # a queue doubled forward over the shaved crown, or a tuft that stands like a tea whisk
+            back = (c[0] - g * .95, top - .55 * d, c[2])
+            if len(tones) > 1 and tones[1]: run = [back, (c[0] - g * .72, top + .02 * d, c[2]), (c[0] - g * .62, top + .50 * d, c[2]), (c[0] - g * .52, top + .85 * d, c[2])]; wide = [.0036, .0044, .0036, .0074]
+            else: run = [back, (c[0] - g * .92, top + .04 * d, c[2]), (c[0] - g * .62, top + .30 * d, c[2]), (c[0] - g * .12, top + .20 * d, c[2]), (c[0] + g * .10, top + .12 * d, c[2])]; wide = [.0040, .0056, .0060, .0056, .0030]
+            F.add(*tube(run, wide, 7), tones[0], 0, 60)
+            F.add(*tube([run[1], tuple(np.array(run[1]) * .6 + np.array(run[2]) * .4)], [.0066, .0066], 7), COTTON_CORD, 0, 14)
+        elif kind == 'kasa':        # a wide shallow hat of sedge
+            put([(g * 1.0, .42 * d), (g * 2.35, .16 * d), (g * 2.40, .24 * d), (g * 1.55, .74 * d), (g * .70, 1.02 * d), (.0005, 1.10 * d)], tones[0], 20, 190)
+        elif kind == 'fall':        # hair combed back and tied low, hanging down the back
+            nape = (float(np.percentile(chest[:, 0], 2)) - .004, shoulder - .01, c[2])
+            F.add(*tube([(c[0] - g * .75, top - .5 * d, c[2]), (c[0] - g * 1.02, eye[1], c[2]), (min(c[0] - g * .92, nape[0]), mouth[1] - 1.2 * d, c[2]), nape, (nape[0] - .003, shoulder - .055, c[2]), (nape[0] + .001, waist - .01, c[2])], [.012, .0135, .0095, .0085, .0080, .0030], 8), tones[0], 0, 90)
+            F.add(*tube([(nape[0] + .000, nape[1] - .004, c[2]), (nape[0] - .001, nape[1] - .014, c[2])], [.0098, .0098], 8), tones[1], 0, 20)
+        elif kind == 'band':        # a twisted towel round the brow
+            put([(g * 1.10, .12 * d), (g * 1.22, .24 * d), (g * 1.18, .42 * d), (g * 1.08, .48 * d)], tones[0], 16, 70, wind=.03)
+            F.add(*tube([(c[0] - g * .35, top - .1 * d, c[2]), (c[0] - g * .40, top + .55 * d, c[2])], [.0052, .0066], 7), tone(s['hair'] or '1b1715'), 0, 24)
+        elif kind == 'hood':        # the cowl of a mendicant or an old nun
+            put([(g * 1.12, .30 * d), (g * 1.20, .55 * d), (g * .95, up + .22 * d), (.0005, up + .34 * d)], tones[0], 14, 90)
         elif kind == 'cloth':       # a kerchief knotted round the topknot
             put([(g * 1.07, .16 * d), (g * 1.13, .40 * d), (g * 1.08, .62 * d), (g * .80, up + .16 * d), (g * .40, up + .24 * d), (g * .42, up + .60 * d), (.0005, up + .70 * d)], tones[0], 12, 110)
         elif kind in ('coif', 'scarf'):
