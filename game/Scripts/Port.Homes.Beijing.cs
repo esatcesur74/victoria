@@ -23,6 +23,10 @@ internal sealed partial class Port
     // The curve of the rafters: flat at the eave and steeper towards the ridge.
     private static float Sag(float t)=>.60f*t+.40f*t*t;
 
+    // Bark and shingle borrow the same slopes, and other countries close their gables in another colour.
+    private int cover=TubeTile;
+    private Color? verge;
+
     // Four slopes between the eave and a smaller rectangle above it, with corners that lift.
     private void Slopes(Shell s,Vector2 low,Vector2 high,float y,float rise,float curl,Color tile,int rows,float ridge,Color? under=null)
     {
@@ -40,7 +44,7 @@ internal sealed partial class Port
             for(int j=0;j<rows;j++)for(int i=0;i+1<cols.Length;i++)
             {
                 Vector3 a=P(side,cols[i],j/(float)rows),b=P(side,cols[i+1],j/(float)rows),c=P(side,cols[i+1],(j+1f)/rows),d=P(side,cols[i],(j+1f)/rows);
-                if(c.DistanceSquaredTo(d)<1e-5f)mesh.Face(a,b,c,c,tile,TubeTile);else mesh.Face(a,b,c,d,tile,TubeTile);
+                if(c.DistanceSquaredTo(d)<1e-5f)mesh.Face(a,b,c,c,tile,cover);else mesh.Face(a,b,c,d,tile,cover);
             }
             for(int i=0;i+1<cols.Length;i++)
             {
@@ -79,10 +83,10 @@ internal sealed partial class Port
         for(int j=0;j<3;j++)
         {
             float a=j/3f,b=(j+1)/3f;
-            mesh.Face(P(-len-over,a,1),P(len+over,a,1),P(len+over,b,1),P(-len-over,b,1),tile,TubeTile);
-            mesh.Face(P(len+over,a,-1),P(-len-over,a,-1),P(-len-over,b,-1),P(len+over,b,-1),tile,TubeTile);
+            mesh.Face(P(-len-over,a,1),P(len+over,a,1),P(len+over,b,1),P(-len-over,b,1),tile,cover);
+            mesh.Face(P(len+over,a,-1),P(-len-over,a,-1),P(-len-over,b,-1),P(len+over,b,-1),tile,cover);
             foreach(int e in new[]{-1,1})foreach(int o in new[]{-1,1})mesh.Beam(P(e*(len+over),a,o),P(e*(len+over),b,o),ridge,tile.Lightened(.04f));
-            var skin=Lacquer.Lightened(.04f);
+            var skin=verge??Lacquer.Lightened(.04f);
             mesh.Face(P(len-.01f,a,1),P(len-.01f,a,-1),P(len-.01f,b,-1),P(len-.01f,b,1),skin);mesh.Face(P(-len+.01f,a,-1),P(-len+.01f,a,1),P(-len+.01f,b,1),P(-len+.01f,b,-1),skin);
         }
         if(!turned)Spine(s,y+rise,len+over,ridge*1.35f,tile);

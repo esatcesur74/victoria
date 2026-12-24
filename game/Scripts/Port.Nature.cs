@@ -34,7 +34,8 @@ internal sealed partial class Port
     private (Transform3D,Color) Card(TreeKind kind,float x,float z,float height)
     {
         float radius=kind.Radius*height,middle=kind.Middle*height;
-        return(new Transform3D(new Basis(Vector3.Right*radius,Vector3.Up*middle,Vector3.Back*radius),Lay(x,z)-Vector3.Up*.03f*height),
+        var foot=Lay(x,z);if(OnDeck(x,z,out float deck))foot.Y=Max(foot.Y,deck);
+        return(new Transform3D(new Basis(Vector3.Right*radius,Vector3.Up*middle,Vector3.Back*radius),foot-Vector3.Up*.03f*height),
             new Color(kind.Row,R(),Mathf.Clamp((kind.Row is 9 or 20 or 21?.36f:.44f)+R(-.25f,.25f)+R(-.1f,.1f),0,1),R()*R()*(kind.Row is 9 or 20 or 21?.6f:1)));
     }
 

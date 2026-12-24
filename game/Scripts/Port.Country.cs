@@ -159,6 +159,15 @@ internal sealed partial class Port
                 // A bare plain: mango groves round the villages, thorn on the ravines of the river.
                 Far((x,z)=>Surface(x,z).Y<.6f?0:Mathf.Clamp((Drift(x,z,21,4.7f)-.52f)*2.0f,0,.8f),(x,z)=>{float k=R();Plant(k<.42f?Mango:k<.66f?OakB:k<.74f?Palm:k<.84f?Spreading:Scrub,x,z,Size(x,z,1.2f,2.2f));});
                 break;
+            case CitySite.Osaka:
+                // Pine and evergreen oak on the Ikoma hills and the northern range, shrine groves on the plain.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,23,4.3f)-.60f)*1.8f+.95f*Rise(4,11,y)*(.5f+.8f*Terrain.Flow(x,z)),0,.95f);
+                },(x,z)=>{float k=R();bool hill=Surface(x,z).Y>5;Plant(hill?k<.44f?Pine:k<.70f?OakA:k<.84f?Thicket:k<.93f?Cypress:Beech:k<.55f?Pine:k<.75f?Elm:Thicket,x,z,Size(x,z,1.1f,2.1f));});
+                Outcrops(260,240,.55f,1.4f);
+                break;
             case CitySite.Beijing:
                 // Groves round villages and graves on the plain; oak, pine and thorn on the shaded sides of the Western Hills.
                 Far((x,z)=>
