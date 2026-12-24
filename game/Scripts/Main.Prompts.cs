@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "ground", "dues", "aftermath"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "age", "ground", "dues", "aftermath"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     /// These cannot wait for a quiet week, whatever came last.

@@ -357,7 +357,29 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Tekel 156 hafta sürerse makamlar âdetle onların olur (`Rooted`): tek tek geri alınamaz, kırmak itibar −8 ve üç yıl −24 (önce −4 ve −15). Yarım yıl önceden haber verilir. İlk olay 30 hafta sonra, sonrakiler 78 hafta arayla.
 - Tarih: zümrelere makam satma ve borca karşı gelir devri dönemde yaygındı; beş makamlı ortak kabine ve bütün sayılar oyun varsayımıdır.
 
+## Çağlar
+
+- `Ages.cs` (`s.Ages`), komut `age <çağ> --choice <tutum>|hold|ease`. İlk çağ altıncı yılda başlar, dört yıl sürer, arada 78–156 hafta boşluk kalır. Sıra kendi zarıyla (`Dice`) çekilir; dokuzu da görülmeden biri tekrarlanmaz.
+- Başta kart: üç tutumdan biri (çarpan, haftalık para, itibar, zümrelerde çağ boyunca süren iz). İki yıl sonra bir kez: aynen kal, zararı para ile yarıya indir (9.000 akçe, nüfusla ölçekli) ya da tutumu değiştir (itibar −1). Cevapsız kalırsa en ucuz tutum.
+- Sonda hedef ölçülür: tutarsa itibar +3 ve kalıcı iyi miras, tutmazsa −2 ve kalıcı kötü miras (%3–6). Hedef ve kalan süre ana ekranın defterinde.
+
+| Çağ | Zarar | Hedef |
+|---|---|---|
+| `cold` yazsız yıllar | Hasat −%12 | Dört yılda ihtiyacın ortalama %90'ı |
+| `silver` değersiz para | Yapılar +%12 | 12 yeni yapı |
+| `war` uzun savaş | Ticaret −%8 | İtibar 65 |
+| `smoke` tütün ve kahve | Yasalar −%12 | Hazinede 40.000 akçe |
+| `corsairs` korsanlar | Ticaret −%5, akın +%35 | Üçüncü basamak kıyı muhafızı |
+| `fever` veba yılları | Atölye −%6, veba +%25 | Nüfus +%2 |
+| `looms` köy tezgâhları | Atölye −%5 | Lonca 55 |
+| `zeal` vaizler | Yasalar −%10, ticaret −%3 | Hiçbir zümre 45 altında değil |
+| `north` kuzeyin gemileri | Ticaret −%6 | İki ülkeyle ilişki 60 |
+
+- Tarih: soğuk yıllar, fiyat artışı, 1618–1648 savaşları, tütün ve kahve, Mağrip korsanları, veba, köy dokumacılığı, Kadızadeliler ve kuzey gemileri dönemin olgularıdır. Sıra, süre ve bütün sayılar oyun varsayımıdır.
+
 ## Ölçüm
+
+Çağlar (2026-12-24, 30 yıl, tohum 1–4, dikkatli bot): Londra 4/4, Venedik 3/4 görevde; biten 32 çağın 25'inde hedef tuttu. Venedik 1. tohum 1629'da itibarla azledildi: hazine 1625'te, büyük liman eserinden (111.000 akçe) sonra boşaldı. Çağsız 40 yıllık oyunda aynı tohum görevde kalıyordu, yani çağlar dar bütçeyi zorluyor. İzmir hâlâ fazla zengin (1640'ta 375.000–550.000 akçe). 40 yılda beş yılda bir görülen yeni kart 8'den 9–17'ye çıktı.
 
 Zümre borcu ve kabine (2026-12-24, 14 yıl, dikkatli bot): hazine 4.000 altına inince her seferinde borç alan bot Lizbon 4/4, İzmir 4/4, Sevilla 2/2, İsfahan 2/2; paylaşılan kabine İzmir 4/4; makamları yeniçeriye veren bot İzmir 4/4 görevde. Bot borcu para ile hiç ödemedi, hep atölye, imtiyaz ya da makam verdi: Lizbon'da oyun başına 4–6 atölye gitti, 4 oyunun 2'sinde borç makama, makam tekele dönüştü ve itibar 35–38'e indi. Bu iki sistem kullanılmadığında eski ölçümler geçerlidir. Kendi adamlarıyla İzmir 2/2, Venedik 2/2 görevde. Diğer şehirler ölçülmedi.
 

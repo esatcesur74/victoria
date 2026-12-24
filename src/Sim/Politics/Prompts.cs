@@ -83,6 +83,9 @@ public static class Prompts
         if (s.Coffers.Pending(s))
             list.Add(new($"coffers:{s.Coffers.Asking}:{s.Coffers.Deadline}", s.Coffers.Title(s), s.Coffers.Text(s), s.Coffers.Deadline,
                 [.. s.Coffers.Answers(s).Select(a => One(a.Label, new("coffers", "answer", Choice: $"{s.Coffers.Asking}:{a.Id}"), a.Blocker))]));
+        if (s.Ages.Pending(s))
+            list.Add(new($"age:{s.Ages.Now}:{s.Ages.Asking}:{s.Ages.Began}", works.Say(s.Ages.Title(s)), works.Say(s.Ages.Text(s)), s.Ages.Deadline,
+                [.. s.Ages.Answers(s).Select(a => One(works.Say(a.Label), new("age", s.Ages.Now, Choice: a.Id), a.Blocker))]));
         if (s.Loans.Pending(s) is { } loan)
             list.Add(new(Integration.EstateLoans.Key(loan), Integration.EstateLoans.Title(s, loan), s.Loans.Text(s, loan), loan.Deadline,
                 [.. s.Loans.Answers(s).Select(a => One(a.Label, new("lender", loan.Part, Choice: $"due:{a.Id}"), a.Blocker))]));

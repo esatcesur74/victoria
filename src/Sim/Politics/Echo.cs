@@ -83,6 +83,8 @@ public sealed class Echo
             "due:shop" => [(c.Target, 2), ("loncalar", -2), ("koyluler", -1)], "due:right" or "due:seat" => [(c.Target, 1), (Integration.Ministries.Rival(c.Target), -3)],
             "due:wait" => [(c.Target, -3)], "due:refuse" => [("koyluler", 1)], _ => [],
         },
+        // A stance is felt for as long as the age lasts, and by its own rules; the rest is noticed like any other money.
+        "age" => c.Choice switch { "hold" => [("ulema", 1), ("tuccarlar", -1)], "ease" => [("koyluler", 2), ("loncalar", 1), ("yeniceri", -1)], _ => [("ulema", -1)] },
         "ministry" when c.Target == "cabinet" => c.Choice switch
         {
             "neither" => [("ulema", -1)], "two" => [("koyluler", 1)], "feast" => [("koyluler", -1), ("tuccarlar", 1)], "ignore" => [("yeniceri", -1)],
