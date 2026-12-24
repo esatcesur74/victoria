@@ -126,6 +126,8 @@ public static class CommandHandler
             case "case": s.Cases.Answer(s, c.Target); break;
             case "aftermath": s.Aftermath.Answer(s, c.Choice); break;
             case "straits": s.Straits.Answer(s, c.Choice); break;
+            case "lender": s.Loans.Act(s, c.Target, c.Choice); break;
+            case "ministry": s.Ministries.Act(s, c.Target, c.Choice); break;
             case "dues": s.Dues.Answer(s, c.Choice); break;
             case "danger": s.Dangers.Decide(s, c.Choice); break;
             case "ready": s.Dangers.Prepare(s, c.Target, c.Choice); break;

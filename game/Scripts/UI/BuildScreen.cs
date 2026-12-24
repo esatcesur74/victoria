@@ -518,7 +518,9 @@ public partial class BuildScreen : Control
     {
         "city" => ("The city", "from your treasury", "mutesellim", "Build with city money"),
         "merchants" => ("The merchants", "from their own purse", Lexicon.Portrait(Works.Local("tuccarlar")), "Let the merchants build"),
-        _ => (Works.Say("The vakıf"), "from its own chest", Lexicon.Portrait(Works.Local("ulema")), Works.Say("Let the vakıf build")),
+        "vakif" => (Works.Say("The vakıf"), "from its own chest", Lexicon.Portrait(Works.Local("ulema")), Works.Say("Let the vakıf build")),
+        // An estate that took the workshop for a debt.
+        _ => (Lexicon.Estate(Works.Local(funder), State.Defs), "from their own chest", Lexicon.Portrait(Works.Local(funder)), ""),
     };
 
     private void FillFunder(float x, string funder, WorkPlan plan)

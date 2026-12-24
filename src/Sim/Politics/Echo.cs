@@ -76,6 +76,19 @@ public sealed class Echo
             "offices" => [("tuccarlar", 4), ("loncalar", -4), ("koyluler", -2)], "plate" => [("ulema", -8), ("yeniceri", 2), ("koyluler", -1)],
             "commons" => [("koyluler", -7), ("tuccarlar", 4), ("ulema", -1)], "crown" => [("yeniceri", 3), ("koyluler", -3), ("tuccarlar", -2)], _ => [],
         },
+        // Whoever is asked for money feels needed; the one who was passed over does not. A seat is noticed by whoever sits opposite.
+        "lender" => c.Choice switch
+        {
+            "shop" or "word" => [(c.Target, 2), (Integration.Ministries.Rival(c.Target), -2)], "pay" or "due:pay" => [(c.Target, 1)],
+            "due:shop" => [(c.Target, 2), ("loncalar", -2), ("koyluler", -1)], "due:right" or "due:seat" => [(c.Target, 1), (Integration.Ministries.Rival(c.Target), -3)],
+            "due:wait" => [(c.Target, -3)], "due:refuse" => [("koyluler", 1)], _ => [],
+        },
+        "ministry" when c.Target == "cabinet" => c.Choice switch
+        {
+            "neither" => [("ulema", -1)], "two" => [("koyluler", 1)], "feast" => [("koyluler", -1), ("tuccarlar", 1)], "ignore" => [("yeniceri", -1)],
+            "seat" or "right" => [("koyluler", -1), ("loncalar", -1)], "pay" => [("koyluler", -2)], "refuse" => [("koyluler", 1)], "break" => [("koyluler", 1)], _ => [("ulema", 1)],
+        },
+        "ministry" => c.Choice == "own" ? [("ulema", 1), ("yeniceri", -1)] : c.Choice == "empty" ? [("ulema", -1)] : [(c.Choice, 1), (Integration.Ministries.Rival(c.Choice), -2)],
         "dues" => c.Choice switch
         {
             "watch" => [("ulema", 2), ("frenk_konsolosluklari", -3)], "wink" => [("koyluler", 3), ("frenk_konsolosluklari", 3), ("ulema", -4), ("yeniceri", 1)], "licence" => [("tuccarlar", 3), ("ulema", -1), ("loncalar", -3)],

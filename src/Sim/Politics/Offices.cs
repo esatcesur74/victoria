@@ -55,7 +55,7 @@ public sealed class Offices
     public Official? Holder(string post) => Holders.FirstOrDefault(h => h.Post == post);
 
     // Agenda pace: the product over the filled posts.
-    public double Pace => Holders.Aggregate(1.0, (f, h) => f * (h.Kind == Merit ? MeritPace : LoyalPace));
+    public double Pace => Holders.Aggregate(1.0, (f, h) => f * (h.Kind switch { Merit => MeritPace, Loyal => LoyalPace, _ => 1 }));
     public int Weeks(int weeks) => Holders.Count == 0 ? weeks : Math.Max(1, (int)Math.Round(weeks * Pace));
 
     public int Opinion(int week, string estate) =>

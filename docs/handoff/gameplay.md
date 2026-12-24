@@ -326,9 +326,42 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Diğer kararlar (`works-claim`, `works-path`, `works-year`, `abroad-dispute`) genel karar kartını kullanır ve oyunu bir kez durdurur.
 - Görüntüler: `--ui-tour=<klasör> --works-only`.
 
+## Zümreden borç
+
+- `EstateLoans.cs` (`s.Loans`), komut `lender <zümre> --choice shop|word|pay|due:<cevap>`. Council sayfasında `Lenders` sekmesi (28. hafta, hazine 3.000 altına inerse daha erken). En çok iki açık borç, bir zümreden bir tane. Memnuniyeti 35 altındaki zümre vermez. Tutar nüfus ve memnuniyetle ölçeklenir.
+- `shop`: şehrin kendi atölyelerinden en çok üçü rehin, tutar değerlerinin 1,25 katıyla sınırlı. `word`: yalnız valinin sözü, tutar %60, faiz 8 puan fazla. Hazine makamını tutan zümre 5 puan ucuza verir. Vadesi 26 haftadan yakın borç `Reserve` içinde sayılır.
+
+| Zümre | Tutar | Faiz | Hafta | Kalıcı imtiyaz |
+|---|---|---|---|---|
+| Tüccar | 18.000 | %22 | 78 | Kapı vergisiz, haftada 45 akçe |
+| Lonca | 9.000 | %12 | 52 | Bir yeni iş kolu yeri eksik |
+| Ulema | 12.000 | %15 | 104 | Kendi mahkemesi, yasalar %10 yavaş |
+| Yeniçeri | 14.000 | %28 | 52 | Şehrin sofrası, haftada 55 akçe |
+| Köylü | 6.000 | %6 | 40 | Hasattan ilk pay, hasat −%3 |
+| Konsoloslar | 22.000 | %30 | 104 | Rıhtımda bayrak, ticaret −%5 |
+
+- Vadede kart (`loan-due`, 6 hafta): öde; rehin atölyeleri ver (sahibi ve `Funder` değişir, kârı onlara gider, geri gelmez); imtiyaz ver (kalıcı, zümre +5, güç +250); imtiyaz zaten varsa makam ver (üç yıl geri alınamaz); bir yıl ertele (+%25, bir kez); kov (itibar −8, üç yıl küs, beş yıl kimse vermez). Cevapsız kalırsa sırayla para, atölye, imtiyaz alınır.
+- Yeni sahip `estate_<rol>` kaydıdır; tüccar ve ulema mevcut `merchant` ve `vakif` sahibini kullanır.
+
+## Kabine
+
+- `Ministries.cs` (`s.Ministries`), komut `ministry <makam> --choice <zümre>|own|empty`. Council sayfasında `Cabinet` sekmesi (46. hafta veya ilk atamada). Beş makam: hazine `defterdar`, gümrük `emin`, işler `muhtesib`, mahkeme `naib`, muhafız `subasi`. Kişiler `Offices.Holders` içindedir (`zumre` türü); eski `office` komutu üç makamda çalışmaya devam eder.
+- Her zümrenin her makamda −2 ile +2 arası becerisi vardır: haftada 30 akçe, ticaret %1,5, ekip %5, yasa %5, akın zararı %7 (adım başına). Makam alan zümre +3 (en çok iki makam sayılır) ve makam başına 150 güç kazanır, karşısındaki −2. Makamı elinden alınan iki yıl −6.
+
+| Düzen | Koşul | Sonuç | Kendi olayı |
+|---|---|---|---|
+| Paylaşılan | En az 4 makam, 3 zümre, kimsede 3 makam yok | Herkes +2, yasalar %10 yavaş | İki zümre kavga eder, birini haklı bul ya da iş 13 hafta yavaşlasın |
+| Tekel | Bir zümrede 3 veya daha çok | İyi becerileri 1,5 kat, yasalar %10 hızlı, yapılar %5 pahalı, ötekiler −4 (beşi de onlarda ise −7), 400 güç | Fazlasını ister: makam, para, imtiyaz, ret ya da tekeli kır |
+| Kendi adamları | En az 4 liyakatli | Yasalar %10 hızlı, bütün zümreler −3 | İstanbul'a mektup: iki makam ver, ziyafet ya da itibar −4 |
+
+- Tekel 156 hafta sürerse makamlar âdetle onların olur (`Rooted`): tek tek geri alınamaz, kırmak itibar −8 ve üç yıl −24 (önce −4 ve −15). Yarım yıl önceden haber verilir. İlk olay 30 hafta sonra, sonrakiler 78 hafta arayla.
+- Tarih: zümrelere makam satma ve borca karşı gelir devri dönemde yaygındı; beş makamlı ortak kabine ve bütün sayılar oyun varsayımıdır.
+
 ## Ölçüm
 
-Sevilla ve boş hazine krizi (2026-12-23, 14 yıl, dikkatli bot): Lizbon 8/8 (krizden önce 7/8), Sevilla 7/8 (2. tohum 1602'de lonca komplosu), diğer on şehir 4 tohumla 40/40 görevde. Kriz Lizbon'da 8 oyunun 7'sinde, oyun başına 1–4 kez; bot yarım maaşı ve borç silmeyi hiç seçmedi, bu iki yolun dengesi ölçülmedi; diğer on şehrin 40 oyununda toplam 7 oyunda. Lizbon para bakımından en zor başlangıç. Boş vali Sevilla'da 1605'te azil.
+Zümre borcu ve kabine (2026-12-24, 14 yıl, dikkatli bot): hazine 4.000 altına inince her seferinde borç alan bot Lizbon 4/4, İzmir 4/4, Sevilla 2/2, İsfahan 2/2; paylaşılan kabine İzmir 4/4; makamları yeniçeriye veren bot İzmir 4/4 görevde. Bot borcu para ile hiç ödemedi, hep atölye, imtiyaz ya da makam verdi: Lizbon'da oyun başına 4–6 atölye gitti, 4 oyunun 2'sinde borç makama, makam tekele dönüştü ve itibar 35–38'e indi. Bu iki sistem kullanılmadığında eski ölçümler geçerlidir. Kendi adamlarıyla İzmir 2/2, Venedik 2/2 görevde. Diğer şehirler ölçülmedi.
+
+Sevilla ve boş hazine krizi (2026-12-23, 14 yıl, dikkatli bot): Lizbon 8/8 (krizden önce 7/8), Sevilla 7/8 (2. tohum 1602'de lonca komplosu), diğer on şehir 4 tohumla 40/40 görevde. Kriz Lizbon'da 8 oyunun 7'sinde, oyun başına 1–4 kez; bot yarım maaşı ve borç silmeyi hiç seçmedi; 2026-12-24'te ikisi de zorla seçtirildi: Lizbon 8 tohum, yarım maaş 8/8 (itibar 45–90), borç silme 8/8 (itibar 63–90) görevde; diğer on şehrin 40 oyununda toplam 7 oyunda. Lizbon para bakımından en zor başlangıç. Boş vali Sevilla'da 1605'te azil.
 
 Lizbon ve kart hikâyeleri (2026-12-23, 14 yıl, dikkatli bot): 11 şehirde 4 tohumla 44 oyunun 44'ü görevde. Son iki ekten sonra (yeni söylenti sırası, köle gemisi) yalnız Lizbon, İzmir ve Venedik 8 tohumla yeniden ölçüldü: Lizbon 7/8, İzmir 8/8, Venedik 8/8. Lizbon'un kaybı 3. tohum: 1606 ve 1607 hasadı yarıya indi, hazine bitti, genel valinin çağrısı üç yıl ödenemedi, 1612'de azil. Boş vali 1604–1606 arasında azil. 1614 hazinesi Lizbon 0–64.000 akçe.
 
@@ -372,7 +405,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
