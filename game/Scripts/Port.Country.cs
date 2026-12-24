@@ -129,6 +129,7 @@ internal sealed partial class Port
                 Far((x,z)=>Arid(x,z)>.25f?0:Mathf.Clamp((Drift(x,z,22,3.4f)-.46f)*1.7f,0,.6f),(x,z)=>Plant(R()<.84f?Palm:R()<.6f?Spreading:Thicket,x,z,Size(x,z,1.6f,2.6f)));
                 Outcrops(1500,260,.60f,1.6f);
                 break;
+            case CitySite.Paris:
             case CitySite.London:
                 // Oak and hornbeam on the northern heights, elms in the hedges of the valley.
                 Far((x,z)=>

@@ -13,7 +13,7 @@ internal sealed partial class Port
     private const float BroadW=7.8f,BroadD=6.4f,GateLong=16.5f,WaterLong=18.6f;
     private Grounds? grounds;
     private static Grounds? izmirGrounds;
-    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian);
+    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian);
 
     private void LayGreat()
     {
@@ -42,6 +42,8 @@ internal sealed partial class Port
                 craft=(new(-34,-5),.1f);name=(new(-31,-12),.1f);gate=(new(46,-9),PI/2-.4f);water=(new(30,-24),.2f);mole=(new(28,11),.3f);break;
             case CitySite.Seville:
                 craft=(new(38,-9),.1f);name=(new(-58,-13),.1f);gate=(new(40,-28),PI/2-.4f);water=(new(-12,-44),.2f);mole=(new(45.6f,Arenal(45.6f)-.6f),.05f);break;
+            case CitySite.Paris:
+                craft=(new(54,-22),.1f);name=(new(-48,-17),.1f);gate=(new(28,-44),PI/2-.4f);water=(new(-26,-46),.2f);mole=(new(54,VilleBank(54)-.6f),-.5f);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -145,6 +147,7 @@ internal sealed partial class Port
         Culture.Dutch=>new(new("8a503d"),Brick,Marble,new("5b5552"),Slate,new("7f9f90"),Lead),
         Culture.English=>new(new("9a5641"),Brick,Caen,new("62696c"),Slate,WeatheredLead,Lead),
         Culture.Castilian=>new(new("cbb68c"),Masonry,Sandstone,new("a9694a"),Tile,new("4f7f94"),Faience),
+        Culture.Parisian=>new(new("cbc0a8"),Masonry,Lutetian,new("5c656c"),Slate,new("7f898d"),Lead),
         Culture.Lusitan=>new(new("d6caaf"),Masonry,Lioz,new("a85f42"),Tile,LisbonLead,Lead),
         Culture.Persian=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
         Culture.Cairene=>new(new("cbb58c"),Masonry,new("ddceae"),new("c3ad86"),Clay,new("d6c6a2"),Masonry),

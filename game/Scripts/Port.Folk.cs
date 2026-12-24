@@ -40,7 +40,7 @@ internal sealed partial class Port
     private static Role[] CastOf(Culture ways)=>ways switch
     {
         Culture.Venetian=>[..Northern,new("senator",Dress.Gown,13,Manner.Either),new("procurator",Dress.Gown,7,Manner.Stands),new("notary",Dress.Gown,7,Manner.Stands)],
-        Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
+        Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
             new("skipper",Dress.Burgher,9,Manner.Stands),new("schoolmaster",Dress.Burgher,4,Manner.Walks)],
         Culture.Persian or Culture.Cairene=>Eastern,
         Culture.Gujarati=>[
@@ -126,7 +126,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",_=>"izmir"}}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));
