@@ -225,7 +225,7 @@ public partial class CharacterScreen
         Rule(300);
 
         Small("Estates", left, 310);
-        Small("Strength", left + 252, 310);
+        Small("Strength", left + 290, 310);
         Small("Mood", left + 508, 310);
         var opening = Sim.Politics.EstateBalance.Opening(start);
         var y = 331f;
@@ -240,12 +240,14 @@ public partial class CharacterScreen
                 o.DrawSetTransform(Vector2.Zero);
             } }).At(left, y, 42, 42);
             head.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
-            card.Add(Ui.Text(Lexicon.Estate(estate, defs), "AR", 19, Ui.Cream)).At(left + 54, y + 7, 196, 28);
+            var called = Lexicon.Estate(estate, defs);
+            var size = (int)Math.Min(19, 19 * 224 / Ui.Font("AR").GetStringSize(called, fontSize: 19).X);
+            card.Add(Ui.Text(called, "AR", size, Ui.Cream)).At(left + 54, y + 7 + (19 - size) / 2f, 230, 28);
             var bar = card.Add(new Ornament { Paint = o =>
             {
-                o.DrawStyleBox(Sheet(new Color(1, 1, 1, .11f), 4, false), new Rect2(0, 0, 200, 9));
-                o.DrawStyleBox(Sheet(new Color("e2b85e"), 4, false), new Rect2(0, 0, Math.Max(9, 200 * (float)(share / opening[0].Share)), 9));
-            } }).At(left + 252, y + 17, 200, 9);
+                o.DrawStyleBox(Sheet(new Color(1, 1, 1, .11f), 4, false), new Rect2(0, 0, 162, 9));
+                o.DrawStyleBox(Sheet(new Color("e2b85e"), 4, false), new Rect2(0, 0, Math.Max(9, 162 * (float)(share / opening[0].Share)), 9));
+            } }).At(left + 290, y + 17, 162, 9);
             card.Add(Ui.Text($"{share * 100:0}%", "FM", 15, Ui.Cream, 1, HorizontalAlignment.Right)).At(left + 452, y + 11, 44, 20);
             var (feeling, tone) = Mood(mood);
             card.Add(Ui.Text(feeling, "FM", 15, tone)).At(left + 508, y + 11, 90, 20);
@@ -282,7 +284,7 @@ public partial class CharacterScreen
             }
             y += (goods.Length + 3) / 4 * 34 + 8;
         }
-        string GoodName(string good) => Victoria.UI.Names.Of(defs.Goods[good].Name);
+        string GoodName(string good) => Victoria.UI.Names.Of(defs.Goods[good].Name) is var said && said == "Uşak carpets" && id is not ("izmir_1600" or "bursa_1600") ? "Carpets" : said;
         // What a place is built for, each good once.
         string[] Goods(IEnumerable<string> works) => [.. works.Where(defs.Buildings.ContainsKey).SelectMany(w => defs.Buildings[w].ProductionMethods.Take(1)).Select(m => defs.Methods[m].Outputs.Keys.FirstOrDefault()).OfType<string>().Distinct()];
     }
@@ -320,6 +322,8 @@ public partial class CharacterScreen
     {
         string Name(string id) => (id, s.CityId) switch
         {
+            // The data has five communities only; far cities use the nearest one for their own people.
+            ("muslim", "beijing_1600") => "Hui", ("frenk", "beijing_1600") => "Han Chinese", ("frenk", "osaka_1600") => "Buddhist and Shinto", ("ermeni", "surat_1600" or "agra_1600") => "Hindu",
             ("muslim", _) => "Muslim", ("rum", "kahire_1600") => "Coptic", ("rum", _) => "Greek", ("ermeni", _) => "Armenian", ("yahudi", _) => "Jewish",
             ("frenk", "london_1600" or "amsterdam_1600") => "Protestant", ("frenk", _) => "Catholic", _ => id,
         };
