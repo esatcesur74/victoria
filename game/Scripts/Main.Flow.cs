@@ -119,6 +119,7 @@ public partial class Main
         var screen = new CharacterScreen { Back = ShowTitle, Draft = city => SimState.Create(DefsFor(city)) };
         screen.Begin = chosen => { building = BeginWorks(chosen); Adopt(chosen); ShowLoading(false); };
         Swap(screen);
+        screen.PickCity();
     }
 
     private void ShowSettings(Action back) => Swap(new SettingsScreen { Back = back });
@@ -188,7 +189,8 @@ public partial class Main
             ShowSettings(ShowTitle);
             await Shot("2-settings");
             ShowCharacter();
-            await Shot("3-character");
+            await Shot("3-cities");
+            foreach (var c in new[] { "london_1600", "izmir_1600", "bursa_1600" }) { front!.GetChildren().OfType<CharacterScreen>().First().ShowCity(c); await Shot("3-cities-" + c[..^5]); }
             for (var k = 1; k < 6; k++) { front!.GetChildren().OfType<CharacterScreen>().First().Preview(k, k % 5, k % 3); await Shot("3-character-" + k); }
             front!.GetChildren().OfType<CharacterScreen>().First().Approach();
             await Shot("3-character-near");

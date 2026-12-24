@@ -338,6 +338,8 @@ public partial class CharacterScreen : Control
     /// Another look for the screen tour.
     public void Preview(int origin, int background, int page)
     {
+        cities?.QueueFree();
+        cities = null;
         Set(("origin", origin));
         Try("background", Sim.Politics.Governor.Backgrounds[background].Id);
         Settle(origin);
@@ -382,7 +384,7 @@ public partial class CharacterScreen : Control
             var right = dynamic.Add(new TextItem { Text = "›", NormalSize = 22, SelectedSize = 22, NormalColor = Ui.Gold, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false }).At(412, y - 4, 22, 30);
             left.Pressed += () => Step(key, -1);
             right.Pressed += () => Step(key, 1);
-            row.Pressed += () => Step(key, 1);
+            row.Pressed += () => { if (key == "city") PickCity(); else Step(key, 1); };
         }
 
         for (var i = 0; i < Tabs.Length; i++)
@@ -406,7 +408,7 @@ public partial class CharacterScreen : Control
         var region = Lexicon.City(Governor.City);
         var lines = new (string Head, string Body)[]
         {
-            (region.Name, region.Region),
+            (region.Name, Sim.Integration.Terms.Of(Governor.City).Why),
             Lexicon.GovernorIn(Governor.City, G.Background),
             Lexicon.GovernorIn(Governor.City, G.Faith == "" ? "sunni" : G.Faith),
         };
@@ -418,6 +420,10 @@ public partial class CharacterScreen : Control
             var body = Ui.Text(lines[i].Body, "AR", 15, Ui.Dim, .85f, HorizontalAlignment.Left, 0, false);
             body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             dynamic.Add(body.At(1198, y + 27, 322, 44));
+            if (i > 0) continue;
+            var level = Sim.Integration.Terms.Of(Governor.City).Level;
+            dynamic.Add(new Ornament { Paint = o => Level(o, new(1366, y + 14), level, 8) }).FullRect();
+            dynamic.Add(Ui.Text(Sim.Integration.Terms.Levels[level - 1], "AB", 15, Hard[level - 1], 1, HorizontalAlignment.Right)).At(1430, y + 3, 90, 22);
         }
 
         for (var i = 0; i < Choosable.Length; i++)

@@ -54,6 +54,16 @@ public abstract partial class PaintedSheet : Control
         Apply();
     }
 
+    /// Begins with the whole sheet and glides until a point of it stands at a place of the window.
+    protected void Look(Vector2 point, Vector2 place, float times)
+    {
+        (Zoom, offset) = (Least, Fit(place - point * Least, Least));
+        aim = Mathf.Clamp(Least * times, Least, MaxZoom);
+        aimOffset = Fit(place - point * aim, aim);
+        if (!Motion.On) (Zoom, offset) = (aim, aimOffset);
+        Apply();
+    }
+
     private void Refit()
     {
         // A sheet that filled the window goes on filling it.
