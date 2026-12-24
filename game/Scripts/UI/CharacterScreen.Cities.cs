@@ -22,45 +22,109 @@ public partial class CharacterScreen
         cities?.QueueFree();
         cities = this.Add(new Control { MouseFilter = MouseFilterEnum.Stop });
         cities.FullRect();
-        world = cities.Add(new StartMap { Picked = ShowCity });
-        cities.Add(Ui.Vignette()).FullRect();
-        var head = cities.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 0, 700, 130);
-        head.Add(Ui.Panel()).At(-30, -40, 560, 150);
-        head.Add(Ui.Text("Choose Your City", "AB", 32, Ui.GoldLight)).At(40, 16, 460, 44);
-        head.Add(Ui.Text("What the land gives decides how hard the years will be.", "AI", 17, Ui.Dim, .95f)).At(40, 62, 460, 24);
-        var foot = cities.Frame(0);
-        var back = foot.Add(new TextItem { Text = "‹  Back", NormalFont = "AI", SelectedFont = "AI", NormalSize = 20, SelectedSize = 20,
-            NormalColor = Ui.GoldLight, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(40, 908, 120, 27);
-        back.Pressed += () => Back?.Invoke();
         page = null;
-        Aside("Press a city on the map to see what it is rich in, what it has to buy, and how hard it is to govern.");
+        world = cities.Add(new StartMap { Picked = id => { if (id == "") LeaveCity(); else ShowCity(id); } });
+        cities.Add(Ui.Vignette(.5f, .72f)).FullRect();
+        var dusk = new Gradient();
+        dusk.SetColor(0, new Color("0b0705", .88f));
+        dusk.SetColor(1, new Color("0b0705", 0));
+        TextureRect Shade(bool top) => new() { Texture = new GradientTexture2D { Gradient = dusk, FillFrom = new(0, top ? 0 : 1), FillTo = new(0, top ? 1 : 0), Width = 4, Height = 64 },
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = MouseFilterEnum.Ignore };
+        cities.Add(Shade(true)).Across(0, 170);
+        cities.Add(Shade(false)).Across(830, 130);
+
+        var desk = cities.Frame(.5f);
+        desk.Add(Ui.Text("Choose Your City", "AB", 38, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(400, 22, 800, 52);
+        desk.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(800, 84), 150, 7, .8f, 12) }).FullRect();
+        hint = desk.Add(Ui.Text(Hint, "AI", 18, Ui.Cream, .9f, HorizontalAlignment.Center)).At(400, 98, 800, 26);
+
+        // What the colours of the points mean.
+        var widths = Terms.Levels.Select(l => Ui.Font("AR").GetStringSize(l, HorizontalAlignment.Left, -1, 16).X + 50).ToArray();
+        for (var i = 0; i < 5; i++)
+        {
+            var (level, x) = (i, 814 - widths.Sum() / 2 + widths.Take(i).Sum());
+            desk.Add(new Ornament { Paint = o =>
+            {
+                for (var k = 4; k > 0; k--) o.DrawCircle(new(8, 12), 4 + k * 2, Hard[level].A(.08f));
+                o.DrawCircle(new(8, 12), 6.5f, new Color("120a05"), true, -1, true);
+                o.DrawCircle(new(8, 12), 4.8f, Hard[level], true, -1, true);
+            } }).At(x, 908, 16, 24);
+            desk.Add(Ui.Text(Terms.Levels[i], "AR", 16, Ui.Cream, .92f)).At(x + 22, 909, 90, 22);
+        }
+        var back = cities.Frame(0).Add(new TextItem { Text = "‹  Back", NormalFont = "AI", SelectedFont = "AI", NormalSize = 20, SelectedSize = 20,
+            NormalColor = Ui.GoldLight, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(40, 906, 120, 27);
+        back.Pressed += () => { if (world.Chosen != "") LeaveCity(); else Back?.Invoke(); };
     }
 
-    /// The page before a city is pressed.
-    private void Aside(string text)
+    private const string Hint = "Press a point of light. What its land gives decides how hard the years will be.";
+    private Label? hint;
+
+    /// The page slides away and the map draws back.
+    private void LeaveCity()
     {
-        Page(150);
-        var hint = Ui.Text(text, "AI", 18, Ui.Cream, .9f, HorizontalAlignment.Center, 0, false);
-        hint.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        page!.Add(hint).At(34, 34, 332, 90);
+        if (world.Chosen == "") return;
+        Sound.Play("book", -14);
+        world.Rise();
+        hint!.Text = Hint;
+        Slide(null);
     }
 
-    private void Page(float height)
+    public override void _UnhandledKeyInput(InputEvent e)
     {
-        page?.QueueFree();
-        page = cities!.Frame(1).Add(new Control { MouseFilter = MouseFilterEnum.Stop }).At(1170, 90, 400, height);
-        page.Add(Ui.Fill(new Color("17120e", .96f))).FullRect();
-        page.Add(new Ornament { Paint = o => o.DrawRect(new Rect2(Vector2.Zero, o.Size), Ui.Gold.A(.6f), false, Ui.Hair) }).FullRect();
+        if (cities == null || world.Chosen == "" || e is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape }) return;
+        LeaveCity();
+        GetViewport().SetInputAsHandled();
+    }
+
+    /// The map melts into the page of the governor.
+    private void Melt()
+    {
+        var map = cities!;
+        cities = null;
+        page = null;
+        if (!Motion.On) { map.QueueFree(); return; }
+        map.ProcessMode = ProcessModeEnum.Disabled;
+        foreach (var part in map.FindChildren("*", "Control", true, false).OfType<Control>().Append(map)) part.MouseFilter = MouseFilterEnum.Ignore;
+        var melt = CreateTween();
+        melt.TweenProperty(map, "modulate:a", 0f, .45);
+        melt.TweenCallback(Callable.From(map.QueueFree));
+    }
+
+    /// One page leaves to the right while the next follows from there.
+    private void Slide(Control? next)
+    {
+        var old = page;
+        page = next;
+        if (old != null && !Motion.On) old.QueueFree();
+        else if (old != null)
+        {
+            old.MouseFilter = MouseFilterEnum.Ignore;
+            old.ProcessMode = ProcessModeEnum.Disabled;
+            var away = cities!.CreateTween().SetParallel().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.In);
+            away.TweenProperty(old, "position:x", old.Position.X + 120, .24);
+            away.TweenProperty(old, "modulate:a", 0f, .22);
+            away.Chain().TweenCallback(Callable.From(old.QueueFree));
+        }
+        if (next == null || !Motion.On) return;
+        var x = next.Position.X;
+        next.Position += new Vector2(190, 0);
+        next.Modulate = new Color(1, 1, 1, 0);
+        var come = next.CreateTween().SetParallel().SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        come.TweenProperty(next, "position:x", x, .55).SetDelay(.45);
+        come.TweenProperty(next, "modulate:a", 1f, .4).SetDelay(.45);
     }
 
     public void ShowCity(string id)
     {
-        world.Choose(id);
+        Sound.Play("book", -14);
+        world.Visit(id);
+        hint!.Text = "";
+        var card = cities!.Frame(1).Add(new Control { MouseFilter = MouseFilterEnum.Stop }).At(1160, 80, 400, 800);
+        card.Add(Ui.Fill(new Color(0, 0, 0, .35f))).At(6, 8, 400, 800);
+        card.Add(Ui.Fill(new Color("17120e", .97f))).FullRect();
         var (_, name, region) = Lexicon.Cities.First(c => c.Id == id);
         var hard = Terms.Of(id);
         var style = CityWorks.Styles[id];
-        Page(800);
-        var card = page!;
         if (ResourceLoader.Exists($"res://Art/UI/Cities/{id}.jpg"))
         {
             card.Add(Ui.Image($"Cities/{id}.jpg", true)).At(1, 1, 398, 126);
@@ -98,7 +162,16 @@ public partial class CharacterScreen
         card.Add(Ui.Fill(Ui.RuleColor.A(.4f))).At(24, 698, 352, Ui.Thin);
         card.Add(Ui.Text(Terms.Demands(hard.Level), "AI", 16, Ui.Gold)).At(24, 706, 352, 22);
         var go = card.Add(new GoldButton { Text = $"Govern {name}" }).At(24, 738, 352, 44);
-        go.Pressed += () => { cities?.QueueFree(); cities = null; notice = ""; Open(id, G.Background, G.Faith, [.. G.Picks]); };
+        go.Pressed += () => { notice = ""; Open(id, G.Background, G.Faith, [.. G.Picks]); Melt(); };
+
+        card.Add(new Ornament { Paint = o =>
+        {
+            o.DrawRect(new Rect2(Vector2.Zero, o.Size), Ui.Gold.A(.75f), false, Ui.Hair);
+            o.DrawRect(new Rect2(new(5, 5), o.Size - new Vector2(10, 10)), Ui.Gold.A(.2f), false, Ui.Hair);
+        } }).FullRect();
+        var shut = card.Add(new TextItem { Text = "×", NormalSize = 30, SelectedSize = 30, NormalColor = Ui.Cream, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false, TooltipText = "Back to the whole map" }).At(356, 6, 36, 38);
+        shut.Pressed += LeaveCity;
+        Slide(card);
 
         void Heading(string text, Color color)
         {
