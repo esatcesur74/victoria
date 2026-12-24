@@ -149,4 +149,34 @@ osaka = dict(
     lad=boy(race='east', skin='cfa078', gown=dict(hem=.110, flare=.10), lapel=COTTON, belt=tone('7a2f28'), hose=None, shoe=STRAW, hair=INK, hat=('knot', tone(INK), True), pose='ease', walk=True),
     lass=girl(race='east', skin='dbb18c', gown=dict(hem=.030, flare=.10, folds=.05), lapel=tone('c0322a'), belt=tone('c79a4a'), shoe=STRAW, hair=INK, hat=('bun', tone(INK), tone('c0322a'), .9), pose='fold'))
 
-CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka)
+# Malacca: a handful of Portuguese in black, Tamils in white cotton, Malays and Javanese in wrapped cloths and a headcloth, Chinese
+# traders in their own dress, slaves and porters of every shore.
+BATIK, RED = tone('4a2a1c'), tone('8a2a24')
+malay = dict(race='east', skin='94633f', torso=OWN, sleeve=OWN, sleeves=.86, gown=dict(hem=.075, flare=.05, folds=.06, colour=BATIK), loose=.006, belt=tone('b8863a'), hose=BARE, shoe=BARE, hair=INK, hat=('cloth', BATIK))
+bare = dict(race='east', skin='86572f', torso=BARE, sleeve=BARE, gown=dict(hem=.110, flare=.05, folds=.08), hose=BARE, shoe=BARE, belt=tone('6a4a2c'), hair=INK)
+sarong = dict(race='east', skin='a5734c', torso=SHADE, sleeve=SHADE, sleeves=.84, gown=dict(hem=.020, flare=.05, folds=.05), loose=.004, belt=tone('c2a05a'), hose=BARE, shoe=BARE, hair=INK, hat=('bun', tone(INK), tone('d2a850'), 1.05))
+fidalgo = dict(breeches, skin='bd8b69')
+malacca = dict(
+    casado=man(**fidalgo, pose='ease', walk=True, beard=DARK, short=True, age=.55, cloak=(.170, OWN)),
+    fidalgo=man(**fidalgo, pose='hips', beard=BROWN, short=True, age=.48, muscle=.75, height=.6, cloak=(.170, OWN)),
+    friar=man(skin='c69a78', torso=tone('6b553c'), sleeve=tone('6b553c'), gown=dict(hem=.016, flare=.20, folds=.06, colour=tone('6b553c')), loose=.020, belt=tone('d8ccb0'), shoe=LEATHER, hat=('hood', tone('6b553c')), beard=BROWN, pose='fold', age=.66, weight=.5),
+    soldier=man(**dict(breeches, skin='b5825f', collar=(1.4, WHITE), hat=('helm', tone('8f9294'), tone('5a4632'), tone('a8241e'))), pose='stick', beard=DARK, short=True, age=.42, muscle=.85, load='spear'),
+    chetti=man(**dhoti | dict(torso=OWN, sleeve=OWN, sleeves=.8), pose='talk', beard=DARK, short=True, age=.64, weight=.92, hat=('turban', WHITE, RED, 1.02)),
+    keling=man(**dhoti | dict(torso=OWN, sleeve=OWN, sleeves=.8), pose='ease', walk=True, beard=DARK, short=True, age=.48, hat=('turban', tone('b43f33'), tone('d9b648'), .92)),
+    babu=man(**coat | dict(gown=dict(hem=.030, flare=.18, folds=.05)), pose='talk', beard=INK, short=True, age=.6, weight=.7, hat=('square', GAUZE)),
+    malay=man(**malay, pose='ease', walk=True, age=.45, weight=.4, muscle=.7, swords=1),
+    orangkaya=man(**dict(malay, gown=dict(hem=.030, flare=.06, folds=.06, colour=tone('6a1f22')), hat=('cloth', RED)), pose='fold', beard=INK, short=True, age=.62, weight=.6, swords=1),
+    jau=man(**malay, pose='hips', age=.52, weight=.45, muscle=.8),
+    hand=man(**dict(bare, hat=('cloth', tone('7a3a2a'))), pose='ease', walk=True, age=.4, weight=.3, muscle=.8),
+    porter=man(**dict(bare, hat=('cone', tone('b8965a'))), pose='yoke', walk=True, age=.5, weight=.35, muscle=.9, load='yoke'),
+    carrier=man(**dict(bare, skin='5d3a26', race='south', hat=('band', COTTON)), pose='back', walk=True, age=.5, weight=.4, muscle=.95, load='sack'),
+    sitter=man(**dict(malay, gown=dict(hem=.002, flare=.03, colour=BATIK)), pose='floor', age=.7, weight=.5, mat=tone('b39a62')),
+    nyonya=woman(**sarong, pose='ease', walk=True, age=.42),
+    market=woman(**sarong, pose='head', walk=True, age=.55, weight=.55, load='basket'),
+    matron=woman(**sarong, pose='talk', age=.68, weight=.85, height=.42),
+    waterbearer=woman(**dict(sari, torso=OWN), pose='head', walk=True, age=.42, weight=.35, load='pot'),
+    dona=woman(**dict(pale, skin='c4916c', torso=SHADE, gown=dict(hem=.014, flare=.30, folds=.06, count=11), collar=(1.55, WHITE), loose=.003), pose='fold', hair=DARK, age=.45, hat=('scarf', BLACK)),
+    lad=boy(**dict(bare, gown=dict(hem=.100, flare=.05)), pose='ease', walk=True),
+    lass=girl(**sarong, pose='fold'))
+
+CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka, Malacca=malacca)

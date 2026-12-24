@@ -59,7 +59,6 @@ public static class Lexicon
     };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
-    /// Where the simulation's coffee is tea.
     /// The Christians of Cairo are Copts; the simulation counts them under the id of the Greeks.
     public static bool Coptic => Governed == "kahire_1600";
 

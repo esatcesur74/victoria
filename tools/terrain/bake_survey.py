@@ -36,6 +36,14 @@ def moat(*corners, step=6):
     return out + [corners[-1]]
 
 
+def ashore(centre, bearing, metres, points):
+    """Points in units of the finished map as (longitude, latitude), for a coast that is known better from old plans."""
+    s, c = math.sin(math.radians(bearing)), math.cos(math.radians(bearing))
+    return [(centre[1] + (-z * s + x * c) * metres / (111320 * math.cos(math.radians(centre[0]))), centre[0] + (-z * c - x * s) * metres / 111132) for x, z in points]
+
+
+# The beach of Malacca in 1600: the sea came to the walls and to the backs of the houses; all land in front of it is later.
+MALACCA = (2.1925, 102.2485), 40, 11
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
@@ -103,6 +111,14 @@ CITIES = {
                           (2.1, moat((-15.6, -17.6), (18.6, -17.6), (18.6, -53.4), (-16.6, -53.4), (-16.6, -17.6), step=5), 2.2),
                           (1.7, moat((9.4, -33), (9.4, -25.4), (-10.4, -25.4), (-10.4, -45.4), (9.4, -45.4), (9.4, -38), step=5), 1.8)],
                   ponds=[(52, -118, 26, 15), (6, -170, 20, 13)]),
+    # The river of Malacca in its old bed, wider than it was, with the stream of Ilher; the hill of the church, Bukit China and the hills
+    # behind them are measured, and drawn four times as high as they are. The islet of the ships lay off the fort until it was joined to the land.
+    'Malacca': dict(centre=MALACCA[0], bearing=MALACCA[1], metres=MALACCA[2], relief=.38, widen=0, ragged=30, base=9, wander=.6,
+                    land=[[(101.9, 2.0), (101.9, 2.5), (102.6, 2.5), (102.6, 2.0)]],
+                    sea=[ashore(*MALACCA, [(-700, 220), (-560, 173), (-420, 122), (-286, 72), (-200, 36), (-150, 17), (-114, 8), (-84, 5.5), (-60, 5.6), (-40, 6.6), (-24, 7.4), (0, 7), (24, 6.6), (36, 4), (48, .5), (62, -3), (90, -8), (120, -19), (150, -30), (235, -55), (330, -74), (467, -95), (700, -130),
+                                            (700, 700), (12, 700), (12, 74), (15, 66), (13, 57), (5, 52), (-6, 53), (-11, 60), (-10, 69), (-3, 76), (6, 78), (12, 74), (12, 700), (-700, 700)])],
+                    rivers=[(5.6, [(-13, 12), (-13, 4), (-13.4, -6), (-15, -16), (-18.6, -27), (-25, -38), (-35, -50), (-44, -68), (-50, -88), (-55, -106), (-74, -126), (-104, -146), (-142, -177), (-168, -230), (-150, -300), (-190, -420)], 11),
+                            (1.5, [(57, 4), (56, -6), (52, -18), (54, -32), (62, -46), (78, -62), (104, -82), (140, -120)], 6)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
