@@ -85,7 +85,8 @@ public partial class CouncilScreen : Control
             if (tabs[i].Visible) x += wide + 21;
         }
         if (law == "" || CityWorks.AllLaws.All(l => l.Id != law)) law = Works.Debate?.Law ?? "leases";
-        if (study == "" || CityWorks.Studies.All(x => x.Id != study)) study = Works.Studying != "" ? Works.Studying : "spinning";
+        if (study == "" && Works.Studying == "" && State.Masters.Now != "") study = "school:" + Sim.Integration.Masteries.Of(State.Masters.Now).Field;
+        if (!study.StartsWith("school:") && CityWorks.Studies.All(x => x.Id != study)) study = Works.Studying != "" ? Works.Studying : "spinning";
         FillEstates();
         if (tab == 0) FillPeople(); else if (tab == 1) FillLaws(); else if (tab == 2) FillStudies(); else if (tab == 3) FillGreat(); else if (tab == 4) FillDangers(); else if (tab == 5) FillHall(); else if (tab == 6) FillCoffers(); else if (tab == 7) FillSeats(); else FillLoans();
         FillFoot();
@@ -154,7 +155,7 @@ public partial class CouncilScreen : Control
             "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
             "aftermath" => "what you made of an old decision",
             "straits" => "how you got out of debt",
-            "age" => "how you met the times", "lender" => "money you borrowed from an estate", "ministry" => "who sits in your cabinet",
+            "age" => "how you met the times", "mastery" => "the schools of the city", "lender" => "money you borrowed from an estate", "ministry" => "who sits in your cabinet",
             "dues" => "how you raise the city's own money",
             "ground" => "what you did for the ground under the city", "danger" => "how you met a danger", "ready" => $"the {(Sim.Integration.Dangers.All.FirstOrDefault(d => d.Id == parts[1])?.Guard ?? "guard").ToLowerInvariant()}",
             "coffers" => parts[1] switch { "crown" => "what you gave the capital", "country" => "your answer to a loan", "soldiers" => "the men in the courtyard", _ => "the people on the steps" },
@@ -320,6 +321,8 @@ public partial class CouncilScreen : Control
             main.Add(Ui.Image($"Icons/{field.Icon}.png")).At(x + 2, 6, 24, 24);
             main.Add(Ui.Text(field.Title, "AB", 19, Ui.Cream)).At(x + 36, 4, 160, 28);
             main.Add(Ui.Text($"{list.Count(s => Works.Known.Contains(s.Id))} of {list.Length}", "FR", 13, Ui.Dim, 1, HorizontalAlignment.Right)).At(x + 190, 10, 70, 18);
+            // The school of the field stands under its studies, so a long list is set a little closer.
+            var step = list.Length > 8 ? 38 : 42;
             for (var n = 0; n < list.Length; n++)
             {
                 var s = list[n];
@@ -328,7 +331,7 @@ public partial class CouncilScreen : Control
                 var why = known ? null : Works.StudyBlocker(State, s.Id);
                 var cost = Works.StudyCost(State, s);
                 var got = Works.Learned.GetValueOrDefault(s.Id);
-                var tile = main.Add(new WorkTile { Chosen = s.Id == study, Share = busy || got > 0 && !known ? (float)Math.Clamp(got / cost, 0, 1) : -1 }).At(x, 40 + n * 42, 262, 38);
+                var tile = main.Add(new WorkTile { Chosen = s.Id == study, Share = busy || got > 0 && !known ? (float)Math.Clamp(got / cost, 0, 1) : -1 }).At(x, 40 + n * step, 262, step - 4);
                 tile.Pressed += () => { Sound.Play("slip", -6); study = s.Id; Refresh(); };
                 tile.Add(new Ornament
                 {
@@ -343,8 +346,9 @@ public partial class CouncilScreen : Control
                 tile.Add(Ui.Text(Works.Say(s.Title), "AB", 15, known ? Leaf : Ui.Cream, known || busy || why is null ? 1 : .5f)).At(36, 8, 170, 22).ClipText = true;
                 tile.Add(Ui.Text(known ? "known" : why is not null && !busy ? "later" : Weeks((int)Math.Ceiling((cost - got) / Works.Thought(State))), "FR", 12, busy ? Ui.Gold : Ui.Dim, 1, HorizontalAlignment.Right)).At(192, 11, 62, 16);
             }
+            SchoolTile(field.Id, x, 42 + list.Length * step, step - 4);
         }
-        FillStudy(CityWorks.StudyOf(study));
+        if (study.StartsWith("school:")) FillField(study[7..]); else FillStudy(CityWorks.StudyOf(study));
         FillSchools();
     }
 
@@ -417,7 +421,7 @@ public partial class CouncilScreen : Control
         var unrest = Works.Unrest(State);
         Fact("people", "The mood of the city", unrest > .3 ? "angry; families stay away" : unrest > .12 ? "restless" : "calm", unrest > .3 ? Rose : unrest > .12 ? Ui.Gold : Leaf, 0);
         Fact("gavel", "Before the council", Works.Debate is { } d ? $"{CityWorks.LawOf(d.Law).Title}, {Math.Max(0, d.Progress):0}% won" : State.Week < Works.NextLaw ? $"rests for {Weeks(Works.NextLaw - State.Week)}" : "no law; one can be brought now", Works.Debate is null && State.Week >= Works.NextLaw ? Ui.Gold : Ui.Dim, 1);
-        Fact("book", "The scholars", Works.Studying != "" ? $"{CityWorks.StudyOf(Works.Studying).Title}" : "they choose a study this week", Ui.Gold, 2);
+        Fact("book", "The scholars", State.Masters.Now != "" ? Sim.Integration.Masteries.Of(State.Masters.Now).Title : Works.Studying != "" ? $"{CityWorks.StudyOf(Works.Studying).Title}" : "they choose a study this week", Ui.Gold, 2);
         Fact("tower", "What the estates remember", State.Echo.Marks.Count == 0 ? "nothing yet" : $"{State.Echo.Marks.Select(m => m.Key).Distinct().Count()} of your decisions", Ui.Dim, tab);
     }
 

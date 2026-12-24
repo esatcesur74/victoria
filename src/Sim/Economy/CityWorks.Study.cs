@@ -91,6 +91,7 @@ public sealed partial class CityWorks
         {
             if (StudyBlocker(s, what) is { } reason) throw new InvalidOperationException(reason);
             Studying = what;
+            s.Masters.Now = "";
             return;
         }
         if (change is not (1 or -1)) throw new InvalidOperationException("Schools open and close one at a time.");
@@ -103,6 +104,7 @@ public sealed partial class CityWorks
     {
         Politics.FiscalObligations.Pay(s, "schools", SchoolWage * Schools);
         // Scholars without orders follow the trades of the city: the cheapest study within reach.
+        if (s.Masters.Learn(s, Thought(s))) return;
         if (Studying == "")
             Studying = Studies.Where(x => StudyBlocker(s, x.Id) is null).OrderBy(x => x.Cost - Learned.GetValueOrDefault(x.Id)).ThenBy(x => x.Id, StringComparer.Ordinal).FirstOrDefault()?.Id ?? "";
         if (Studying == "") return;

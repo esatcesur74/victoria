@@ -304,7 +304,14 @@ public partial class Main
         }
         if (works.Debate is { } debate)
             yield return ("The council debates", works.Say(CityWorks.LawOf(debate.Law).Title), $"{Math.Max(0, debate.Progress):0}% WON", false, Math.Clamp(debate.Progress / 100, 0, 1), () => ShowCouncil(true, "law", debate.Law));
-        if (works.Studying != "")
+        if (state.Masters.Now != "")
+        {
+            var (school, rank) = (Sim.Integration.Masteries.Of(state.Masters.Now), state.Masters.Rank(state.Masters.Now));
+            var left = state.Masters.Left(school.Id);
+            var weeks = Math.Max(1, (int)Math.Ceiling(left / works.Thought(state)));
+            yield return (works.Say(school.Title), rank == 0 ? "The city founds a school" : $"Towards rank {rank + 1} of {Sim.Integration.Masteries.Ranks}", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", false, Math.Clamp(1 - left / Sim.Integration.Masteries.Cost[rank], 0, 1), () => ShowCouncil(true, "study", "school:" + school.Field));
+        }
+        else if (works.Studying != "")
         {
             var learning = CityWorks.StudyOf(works.Studying);
             var (cost, got) = (works.StudyCost(state, learning), works.Learned.GetValueOrDefault(learning.Id));

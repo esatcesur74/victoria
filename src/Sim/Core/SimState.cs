@@ -169,6 +169,7 @@ public sealed class SimState
     public Integration.EstateLoans Loans { get; set; } = new();
     public Integration.Ministries Ministries { get; set; } = new();
     public Integration.Ages Ages { get; set; } = new();
+    public Integration.Masteries Masters { get; set; } = new();
     public Integration.Aftermath Aftermath { get; set; } = new();
     public Integration.Cases Cases { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
@@ -247,7 +248,7 @@ public sealed class SimState
         }
         finally { (CommandLog, ReviewCheckpointJson) = (log, checkpoint); }
     }
-    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target) * Aftermath.Factor(target) * Straits.Factor(Week, target) * Loans.Factor(target) * Ministries.Factor(this, target) * Ages.Factor(target), (v, m) => v * m.Multiplier);
+    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target) * Aftermath.Factor(target) * Straits.Factor(Week, target) * Loans.Factor(target) * Ministries.Factor(this, target) * Ages.Factor(target) * Masters.Factor(target), (v, m) => v * m.Multiplier);
     public void AddTreasury(double amount)
     {
         TreasuryRemainder += amount;

@@ -377,7 +377,25 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 
 - Tarih: soğuk yıllar, fiyat artışı, 1618–1648 savaşları, tütün ve kahve, Mağrip korsanları, veba, köy dokumacılığı, Kadızadeliler ve kuzey gemileri dönemin olgularıdır. Sıra, süre ve bütün sayılar oyun varsayımıdır.
 
+## Okullar (araştırmanın ikinci basamağı)
+
+- `Masteries.cs` (`s.Masters`), komut `mastery <okul>` (kur ya da sürdür), `mastery <okul> --choice shrink` (bir basamak küçült), kart cevabı `mastery <kart> --choice <cevap>`. Arayüz `CouncilScreen.Schools.cs`, Knowledge sekmesinde her alanın altında.
+- Bir alandaki bütün araştırmalar bitince o alanda iki okuldan biri kurulur; kurulmayan sonsuza dek kapanır. Üç basamak, 260, 420 ve 640 puan. Kartla seçilen okul öteki araştırmalar bitince başlar, sayfadan emredilirse hemen. Her basamak itibar +2.
+- Basamak başına haftada 6–10 akçe gider. Üçüncü basamakta okul ünlenir ve giderinin sekiz katını kazandırır. Ustaya söz verilen zam hep ödenir. Okullar zümrelerde +1/−1 kalıcı iz bırakır.
+
+| Alan | Okul | Basamak başına | Karşısındaki | Basamak başına |
+|---|---|---|---|---|
+| Toprak | `deep` | Hasat +%1,5 | `gardens` | Ticaret +%2,5, hasat −%1 |
+| Zanaat | `piece` | Atölye +%1,5, ticaret +%1 | `hundred` | Atölye +%3 |
+| Deniz | `pilots` | Ticaret +%2,5 | `watch` | Akın zararı −%10, yasalar +%1 |
+| Şehir | `code` | Yasalar +%4 | `news` | Ekipler +%3, ticaret +%1 |
+
+- Sekiz hikâye (`offer`, `pupils`, `secret`, `heresy`, `quarrel`, `proof`, `war`, `statue`): 70–130 haftada bir, kendi zarıyla. Cevapsız kalırsa para istemeyen son seçenek uygulanır.
+- `FiscalObligations.CloseYear`: inşaat oyununda yıllık pay için hazinede ne varsa gönderilir, itibar cezası (en çok 15) eksik kalan paya göredir. Önceden bir akçe eksik olsa hiçbir şey ödenmiyordu. `CallYears`: saraydan gelen yıllık istek yirmi yıldan sonra yarı hızla artar.
+
 ## Ölçüm
+
+Okullar (2026-12-24, 30 yıl, tohum 1–8, dikkatli bot): Londra 8/8, Venedik 6/8 görevde. Aynı kurallarla okul kurmayan bot Venedik'te 8/8 kaldı, yani okullar dar bütçeli şehirde hâlâ yük; kesin sebep bulunamadı, ne tek başına çarpanlar (8/8) ne tek başına zümre izi (7/8) aynı kaybı veriyor. Bot dört okulu da körlemesine kuruyor ve hiç küçültmüyor. İzmir'in 1640 hazinesi okullarla 536.000 akçeden 290.000–307.000 akçeye indi (tek tohum, son ayardan önce). 14 yıl, 4 tohum: İzmir 4/4, Venedik 4/4, Lizbon 4/4, Sevilla 3/4 (bilinen 2. tohum lonca komplosu).
 
 Çağlar (2026-12-24, 30 yıl, tohum 1–4, dikkatli bot): Londra 4/4, Venedik 3/4 görevde; biten 32 çağın 25'inde hedef tuttu. Venedik 1. tohum 1629'da itibarla azledildi: hazine 1625'te, büyük liman eserinden (111.000 akçe) sonra boşaldı. Çağsız 40 yıllık oyunda aynı tohum görevde kalıyordu, yani çağlar dar bütçeyi zorluyor. İzmir hâlâ fazla zengin (1640'ta 375.000–550.000 akçe). 40 yılda beş yılda bir görülen yeni kart 8'den 9–17'ye çıktı.
 

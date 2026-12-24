@@ -28,15 +28,15 @@ public static class Statecraft
     private static bool Leak(SimState s) => s.Intel.Pending(s);
 
     // Weeks of work a crew does in a week.
-    public static double WorkPace(SimState s) => !On(s) ? 1 : By(Kind(s, "muhtesib"), MeritWork, LoyalWork) * s.Ministries.Works(s) * s.Ages.Factor("work") * (Refugees(s, "usta") ? MasterWork : 1) * (Sabotage(s) ? SabotageWork : 1);
-    public static double WorkPrice(SimState s) => !On(s) ? 1 : By(Kind(s, "emin"), 1, LoyalPrice) * s.Ministries.Price * s.Ages.Factor("price") * (s.Charters.Has(Constitution.Charter) ? CharterPrice : 1) * (Leak(s) ? LeakPrice : 1) * (1 + Coffers.Glut(s));
+    public static double WorkPace(SimState s) => !On(s) ? 1 : By(Kind(s, "muhtesib"), MeritWork, LoyalWork) * s.Ministries.Works(s) * s.Ages.Factor("work") * s.Masters.Factor("work") * (Refugees(s, "usta") ? MasterWork : 1) * (Sabotage(s) ? SabotageWork : 1);
+    public static double WorkPrice(SimState s) => !On(s) ? 1 : By(Kind(s, "emin"), 1, LoyalPrice) * s.Ministries.Price * s.Ages.Factor("price") * s.Masters.Factor("price") * (s.Charters.Has(Constitution.Charter) ? CharterPrice : 1) * (Leak(s) ? LeakPrice : 1) * (1 + Coffers.Glut(s));
     public static int Room(SimState s) => !On(s) ? 0 : (Kind(s, "emin") == Offices.Merit ? 1 : 0) + (s.League.Kind == "ticaret" ? 1 : 0) + (s.Charters.Has(Constitution.Charter) ? 1 : 0) + (Refugees(s, "tuccar") ? 1 : 0) + s.Loans.Room;
-    public static double LawPace(SimState s) => !On(s) ? 1 : By(Kind(s, "naib"), MeritLaw, LoyalLaw) * s.Ministries.Laws(s) * s.Ages.Factor("laws") * s.Loans.Laws * (s.Charters.Has(Constitution.Assembly) ? AssemblyLaw : 1)
+    public static double LawPace(SimState s) => !On(s) ? 1 : By(Kind(s, "naib"), MeritLaw, LoyalLaw) * s.Ministries.Laws(s) * s.Ages.Factor("laws") * s.Masters.Factor("laws") * s.Loans.Laws * (s.Charters.Has(Constitution.Assembly) ? AssemblyLaw : 1)
         * (OwnCourt(s) ? CourtLaw : 1) * (Intrigue(s) ? IntrigueLaw : 1) * (Told(s, "rusvet") ? GossipLaw : 1);
     public static double Thought(SimState s) => !On(s) ? 0 : SchoolThought * s.Schools.Schools + QuarterThought * s.Quarters.Grants.Count;
 
     // The part of a danger's harm that politics lets through.
-    public static double Danger(SimState s, string id) => !On(s) ? 1 : s.Ages.Factor(id) * id switch
+    public static double Danger(SimState s, string id) => !On(s) ? 1 : s.Ages.Factor(id) * s.Masters.Factor(id) * id switch
     {
         "raid" => s.Ministries.Danger(s, id) * (s.League.Kind == "savunma" ? LeagueRaid : 1) * (s.Charters.Has(Constitution.Representation) ? SeatRaid : 1),
         "plague" => (s.Quarters.Grants.Any(g => g.Privilege == ForeignQuarters.Court) ? ConsulPlague : 1) * (Told(s, "veba") ? RumourPlague : 1) * (s.Coffers.Has("hospital") ? Coffers.HospitalPlague : 1),
