@@ -63,6 +63,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Loans.Step(s);
         s.Ministries.Step(s);
         s.Ages.Step(s);
+        s.Masters.Step(s);
         s.Straits.Step(s);
         s.Aftermath.Step(s);
         s.Cases.Step(s);
