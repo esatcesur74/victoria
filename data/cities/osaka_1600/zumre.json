@@ -1,0 +1,83 @@
+[
+  {
+    "id": "daimyo",
+    "name": "Daimyo konakları",
+    "institutional_power": 1800,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.1
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "jiin",
+    "name": "Tapınaklar ve keşişler",
+    "institutional_power": 1300,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.06
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "senba",
+    "name": "Senba tüccarları",
+    "institutional_power": 1500,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "shokunin",
+    "name": "Ustalar ve zanaat sokakları",
+    "institutional_power": 1000,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "hatamoto",
+    "name": "Kale samurayları",
+    "institutional_power": 1000,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.2
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

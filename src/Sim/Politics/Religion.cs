@@ -35,6 +35,7 @@ public static class Religion
         new("anglikan", "İngiltere Kilisesi", "hristiyan"),
         new("sii", "On İki İmam Şiîliği", "islam"),
         new("uc_ogreti", "Üç öğreti (Konfüçyüs, Buda, Tao)", "cin"),
+        new("buda_kami", "Buda ve kamiler", "japon"),
     ];
 
     // Millet → faith. Frenk merchants are Catholic or Protestant; Catholic stands for both here.
@@ -61,12 +62,13 @@ public static class Religion
         ["mughal"] = new() { ["sunni"] = State },
         // Muslims commanded Ming armies and passed the examinations, so their faith bars nobody from office.
         ["chinese"] = new() { ["uc_ogreti"] = State, ["sunni"] = State },
+        ["japanese"] = new() { ["buda_kami"] = State },
     };
 
     // Outside the Ottoman lands the same millet stands for the people of that land.
     private static readonly Dictionary<(string Jurisdiction, string Millet), string> LocalFaith = new()
     {
-        [("dutch", "frenk")] = "reformist", [("english", "frenk")] = "anglikan", [("safavid", "muslim")] = "sii", [("chinese", "frenk")] = "uc_ogreti",
+        [("dutch", "frenk")] = "reformist", [("english", "frenk")] = "anglikan", [("safavid", "muslim")] = "sii", [("chinese", "frenk")] = "uc_ogreti", [("japanese", "frenk")] = "buda_kami",
     };
 
     public static string? FaithOf(SimState s, string millet) =>
@@ -101,6 +103,7 @@ public static class Religion
         new("anglikan", "İngiltere Kilisesi'nden", "anglikan", "anglikan", "Krallığın dini: ruhban +2.", Opinion: new() { ["ruhban"] = 2 }),
         new("sii", "On İki İmam Şiîsi", "sii", "sii", "Devletin dini: ulema +2.", Opinion: new() { ["sii_ulema"] = 2 }),
         new("uc_ogreti", "Üç öğreti", "uc_ogreti", "uc_ogreti", "Devletin töreni: bilginler +2.", Opinion: new() { ["hanlin"] = 2 }),
+        new("buda_kami", "Buda ve kamiler", "buda_kami", "buda_kami", "Ülkenin dini: tapınaklar +2.", Opinion: new() { ["jiin"] = 2 }),
     ];
 
     public static Faith Get(string id) => Faiths.FirstOrDefault(f => f.Id == id) ?? throw new InvalidOperationException("Böyle bir din yok.");

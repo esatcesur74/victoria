@@ -123,6 +123,19 @@ public static class PromptWords
             [("obey", "Carry out the order and pay out room by room"), ("time", "Ask for time until the winter is over"), ("carts", "Give carts and storerooms to those who move (500)"),
              ("lanes", "Find room in the outer city and move street by street")]),
 
+        ["osaka:levy"] = ("An order has come down from the castle: the city is to give silver and men for soldiers, stone and loads of rice.",
+            [.. Levy, ("spread", "Spread it over the streets and the merchants"), ("negotiate", "Bargain with the castle (half the levy)"),
+             ("crew", "Lend the rice ships to the army"), ("elders", "Share it fairly with the heads of the streets")]),
+        ["osaka:sekigahara"] = ("At Sekigahara they fought until noon, and the army of the west has broken. Mori Terumoto sits in the castle with thirty thousand men. Tokugawa Ieyasu is marching on the city.",
+            [("calm", "Open the shops and take armed men off the streets"), ("feed", "Feed the fleeing soldiers and take their weapons (400)"), ("letter", "Speak with Terumoto so that he leaves without a fight")]),
+        ["osaka:siege"] = ("Two hundred thousand of the Tokugawa's men have pitched their camps round the city. Masterless samurai have poured into the castle by the ten thousand. The guns fire day and night.",
+            [("gates", "Defend the city together with the castle"), ("boats", "Send the women and children up the river by boat"), ("rice", "Empty the storehouses and give out the rice (500)"), ("truce", "Send go-betweens to the peace table")]),
+        ["osaka:fall"] = ("The outer moats were filled in and the castle stood bare. On a summer's day the great keep burned. The people take up their bundles and run north, to the bridges.",
+            [("bridges", "Hold the bridges open and let everybody cross"), ("fire", "Pull down the streets in the path of the fire"), ("terms", "Go to the victors and have the plundering stopped")]),
+        ["osaka:fushimi"] = ("The shogun has made Osaka his own city and is emptying Fushimi. Its shopkeepers are to move here, street by street. The burnt quarters are waiting for new owners.",
+            [("lots", "Divide the burnt lots evenly, free of tax"), ("sell", "Sell the lots to whoever pays most"), ("timber", "Give timber and tiles to those who come (500)"),
+             ("streets", "Move every street together with its neighbours")]),
+
         ["surat:levy"] = ("The Mughal governor asks for the price of walls and soldiers.",
             [.. Levy, ("spread", "Spread it over quarters and merchants"), ("negotiate", "Bargain with the subahdar (half the levy)"),
              ("crew", "Post the port crews on the walls"), ("elders", "Share it fairly with the mahajan")]),
@@ -138,7 +151,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> WarNames = new()
     {
         ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
-        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm",
     };
 
     /// chain:stage → title, text and its options.
@@ -236,6 +249,18 @@ public static class PromptWords
             [("dig", "Dig in the ruins with the garrison (400)"), ("fires", "Stop the fires first and save the houses"), ("shut", "Shut the gates, let nobody in or out")]),
         ["barut:omen"] = ("The black cloud", "The scholars write that Heaven has given a warning, and they point at the eunuch Wei Zhongxian. The eunuchs want those writings collected.",
             [("letters", "Let the memorials reach the palace"), ("silence", "Collect the writings"), ("silver", "Stay out of it and give silver to the homeless (500)")]),
+        ["kilavuz:prison"] = ("The pilot from the other side of the world", "A Dutch ship drifted ashore in Bungo with some twenty sick men alive on board. On Ieyasu's order her English pilot has been brought to the castle. The Portuguese say that he is a pirate and ought to hang.",
+            [("hear", "Hear the pilot yourself and have him draw his chart"), ("fathers", "Take the word of the Jesuits"), ("care", "Send food and a doctor to the prison (200)")]),
+        ["kilavuz:ship"] = ("The pilot from the other side of the world", "The ship has been towed to Sakai. In her hold are nineteen bronze guns, five hundred muskets and woollen cloth. The castle wants the guns, the merchants want the cloth.",
+            [("guns", "Hand the guns over to the castle"), ("cloth", "Sell the cloth at auction in Senba"), ("crew", "Give the money to her crew")]),
+        ["iplik:ring"] = ("White thread", "From now on one ring of merchants will buy all the raw silk of the Portuguese ship at one price. Sakai has a share, and Kyoto, and Nagasaki. Osaka is not on the list, and all Senba is on its feet.",
+            [("plead", "Send envoys to Fushimi to ask for a share (300)"), ("sakai", "Buy out of Sakai's share"), ("junks", "Buy from the Chinese junks and leave the ring alone")]),
+        ["iplik:looms"] = ("White thread", "The weavers have no thread left. The price goes up every week, and whoever has any hides it.",
+            [("open", "Open the hoarders' storehouses and sell at a fixed price"), ("cotton", "Turn the looms to the cotton of Kawachi"), ("lend", "Lend money to the weavers (400)")]),
+        ["senet:street"] = ("The market before Yodoya's door", "Every morning hundreds of men stand shouting before Yodoya's house. There is no rice, there is paper: the bills on the lords' storehouses change hands ten times a day. The price of rice has gone up.",
+            [("ban", "Forbid the bills to be sold on"), ("book", "Have every bill entered in a book"), ("leave", "Leave the market alone")]),
+        ["senet:empty"] = ("The market before Yodoya's door", "One lord's storehouse did not hold half the rice that is on the bills. Those who hold them are waiting at the gate.",
+            [("pay", "Give the rice out of the city's store (500)"), ("lord", "Seal the lord's mansion"), ("share", "Divide what rice there is among them all")]),
         ["khusrau:ride"] = ("The prince rides out", "Khusrau, the emperor's son, left the fort at dusk. He said he was going to his grandfather's tomb. He has three hundred and fifty horsemen with him, and they took the road to Lahore.",
             [("wake", "Send word to the fort at once"), ("sure", "Wait for the morning and make sure"), ("gates", "Close the roads and collect every horse")]),
         ["khusrau:lists"] = ("The prince rides out", "The prince is beaten. The fort asks for the names of everybody who helped him.",
@@ -295,7 +320,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Powers = new()
     {
         ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
-        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea",
+        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma",
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
         ["ceneviz"] = "The bankers of Genoa",
         ["hollanda"] = "The Dutch embassy", ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
@@ -307,7 +332,7 @@ public static class PromptWords
         ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
         ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
         ["jain"] = "The Jains and their monks", ["khatri"] = "The Khatri merchants", ["ermeni_agra"] = "The Armenian merchants", ["cizvit"] = "The Jesuits and their church",
-        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus",
+        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus", ["honganji"] = "The congregations of the Hongan-ji", ["koreli"] = "The Korean craftsmen and captives", ["cinli"] = "The Chinese merchants", ["kirishitan"] = "The Kirishitan",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

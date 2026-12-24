@@ -32,6 +32,7 @@ public sealed class WarFinance
         ["safavid"] = new("esnaf", "esnaf", "kervan"),
         ["mughal"] = new("dokumaci", "dokumaci", "tuccar"),
         ["chinese"] = new("puhang", "garnizon", "huiguan"),
+        ["japanese"] = new("shokunin", "hatamoto", "senba"),
         ["agra_1600"] = new("karhane", "zemindar", "mahajan"),
     };
 

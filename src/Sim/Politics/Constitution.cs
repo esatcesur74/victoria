@@ -32,6 +32,7 @@ public sealed class Constitution
         ["safavid"] = new() { [Charter] = new(1600, 50) },
         ["mughal"] = new() { [Charter] = new(1600, 50) },
         ["chinese"] = new() { [Charter] = new(1600, 50) },
+        ["japanese"] = new() { [Charter] = new(1600, 50) },
     };
 
     public sealed class Right

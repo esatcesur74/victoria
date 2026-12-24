@@ -16,6 +16,7 @@ public static class Lexicon
         ["parlement"] = "The Parlement", ["merciers"] = "The Six Corps of merchants", ["metiers"] = "Crafts and printers", ["sorbonne"] = "Sorbonne and churches", ["quartiers"] = "The sixteen quarters",
         ["mansabdar"] = "Mansabdars of the fort", ["mahajan"] = "Mahajans and bankers", ["karhane"] = "Workshops and master craftsmen", ["sadr"] = "The sadr and the schools", ["zemindar"] = "Zamindars and villages",
         ["hadim"] = "Eunuchs of the palace", ["hanlin"] = "Scholars and officials", ["huiguan"] = "Merchants of Shanxi and Huizhou", ["puhang"] = "Shops and craftsmen", ["garnizon"] = "Garrison of the capital",
+        ["daimyo"] = "Stewards of the lords", ["jiin"] = "Temples and monks", ["senba"] = "Merchants of Senba", ["shokunin"] = "Craftsmen's streets", ["hatamoto"] = "Samurai of the castle",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
@@ -32,6 +33,7 @@ public static class Lexicon
         ["parlement"] = "parlement", ["merciers"] = "merciers", ["metiers"] = "metiers", ["sorbonne"] = "sorbonne", ["quartiers"] = "quartiers",
         ["mansabdar"] = "mansabdar", ["mahajan"] = "mahajan", ["karhane"] = "karhane", ["sadr"] = "sadr", ["zemindar"] = "zemindar",
         ["hadim"] = "hadim", ["hanlin"] = "hanlin", ["huiguan"] = "huiguan", ["puhang"] = "puhang", ["garnizon"] = "garnizon",
+        ["daimyo"] = "daimyo", ["jiin"] = "jiin", ["senba"] = "senba", ["shokunin"] = "shokunin", ["hatamoto"] = "hatamoto",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
@@ -51,10 +53,12 @@ public static class Lexicon
     public static string Steward => Governed switch
     {
         "venice_1600" => "regentler", "amsterdam_1600" => "konsolos", "london_1600" => "regentler", "lisbon_1600" => "cargadores",
-        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", _ => "mutesellim",
+        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", "osaka_1600" => "yoriki", _ => "mutesellim",
     };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
+    /// Where the simulation's coffee is tea.
+    public static bool Tea => Governed is "beijing_1600" or "osaka_1600";
     /// The Christians of Cairo are Copts; the simulation counts them under the id of the Greeks.
     public static bool Coptic => Governed == "kahire_1600";
 
@@ -68,6 +72,7 @@ public static class Lexicon
         ("london_1600", "London", "Kingdom of England"), ("lisbon_1600", "Lisbon", "Kingdom of Portugal"), ("seville_1600", "Seville", "Crown of Castile"), ("paris_1600", "Paris", "Kingdom of France"),
         ("isfahan_1600", "Isfahan", "Safavid capital"), ("agra_1600", "Agra", "Seat of the Great Mughal"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
         ("beijing_1600", "Beijing", "Seat of the Son of Heaven"),
+        ("osaka_1600", "Osaka", "Castle town of the Toyotomi"),
     ];
 
     public static (string Name, string Region) City(string id) =>
@@ -102,6 +107,7 @@ public static class Lexicon
         ["anglikan"] = ("Church of England", "Faith of the realm: Clergy +2"),
         ["sii"] = ("Twelver Shia", "Faith of the state: Shia clergy +2"),
         ["uc_ogreti"] = ("The three teachings", "Rites of the state: Scholars +2"),
+        ["buda_kami"] = ("The Buddha and the kami", "Faith of the land: Temples +2"),
         ["alevi"] = ("Secret Kızılbaş", "Janissaries +4; may be exposed"),
     };
 
@@ -117,6 +123,7 @@ public static class Lexicon
         [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
         [("agra_1600", "enderun")] = "Raised in the emperor's household", [("agra_1600", "tuccar_ailesi")] = "House of Khatri bankers", [("agra_1600", "medrese")] = "Judge from the schools of Delhi", [("agra_1600", "sipahi")] = "Mansabdar of the Doab", [("agra_1600", "levent")] = "Captain of the river fleet",
         [("beijing_1600", "enderun")] = "Raised in a duke's household", [("beijing_1600", "tuccar_ailesi")] = "Salt merchants of Huizhou", [("beijing_1600", "medrese")] = "Third in the palace examination", [("beijing_1600", "sipahi")] = "Hereditary captain of the guards", [("beijing_1600", "levent")] = "Officer of the rice fleet",
+        [("osaka_1600", "enderun")] = "Page of the late Hideyoshi", [("osaka_1600", "tuccar_ailesi")] = "House of Sakai merchants", [("osaka_1600", "medrese")] = "Schooled by the Zen monks of Kyoto", [("osaka_1600", "sipahi")] = "Captain of the castle guard", [("osaka_1600", "levent")] = "Captain of the Inland Sea",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",

@@ -49,6 +49,7 @@ public sealed class Terms
         new("bursa_1600", 4, "Wood, water and wheat, but no harbour. The silk looms wait for the caravans from Persia."),
         new("amsterdam_1600", 4, "Cheese, wool and herring. No stone, no cotton, no wine, and the ground is wet."),
         new("beijing_1600", 4, "Coal in the hills and millet on the plain. The rice comes a thousand miles by canal, and the palace counts every sack."),
+        new("osaka_1600", 3, "Rice, timber, cotton and clay come down to the quays by themselves. No wine, no wool, and a castle that every army in the country wants."),
         new("venice_1600", 4, "Salt, fish and ships. No fields worth the name, dyes and cotton from abroad, and wages that never sleep."),
         new("london_1600", 5, "Wool, and rain. Timber, stone, cotton and wine all come over the water."),
         new("seville_1600", 5, "Oil, soap and silk. No timber, no stone and no yard of its own, while silver makes everything dear."),

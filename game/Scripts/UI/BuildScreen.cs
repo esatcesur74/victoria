@@ -79,7 +79,7 @@ public partial class BuildScreen : Control
     };
     public static string GoodIcon(string good)
     {
-        var icon = good is "coffee" or "coffeehouse" && Lexicon.Governed == "beijing_1600" ? "tea" : GoodIcons.GetValueOrDefault(good, good);
+        var icon = good is "coffee" or "coffeehouse" && Lexicon.Tea ? "tea" : good is "bread" or "bakery" && Lexicon.Governed == "osaka_1600" ? "rice" : GoodIcons.GetValueOrDefault(good, good);
         return ResourceLoader.Exists($"res://Art/UI/Icons/{icon}.png") ? icon : "question";
     }
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
@@ -96,8 +96,15 @@ public partial class BuildScreen : Control
 
     public static string WorkName(string def) => Looks.ContainsKey(def) ? Seen(def).Works : Names.Of(def);
     public static string WorkIcon(string def) => Looks.ContainsKey(def) ? Seen(def).Icon : "trowel";
-    /// Beijing serves tea in the houses where the other cities serve coffee.
-    private static Look Seen(string def) => def == "coffeehouse" && Lexicon.Governed == "beijing_1600" ? new("Open teahouses", "Teahouses", "Two rooms full of talk. The tea comes up the canal.", "tea") : Looks[def];
+    /// Beijing and Osaka serve tea in the houses where the other cities serve coffee, and Osaka boils its flour.
+    private static Look Seen(string def) => (Lexicon.Governed, def) switch
+    {
+        ("beijing_1600", "coffeehouse") => new("Open teahouses", "Teahouses", "Two rooms full of talk. The tea comes up the canal.", "tea"),
+        ("osaka_1600", "coffeehouse") => new("Open teahouses", "Teahouses", "Two rooms and a small garden. The tea comes down the river from Uji.", "tea"),
+        ("osaka_1600", "bakery") => new("Open noodle kitchens", "Noodle kitchens", "Four new kettles near the building sites.", "rice"),
+        ("osaka_1600", "caravanserai") => new("Build a packhorse inn", "Packhorse inns", "Rooms and stables. The roads carry more.", "camel"),
+        _ => Looks[def],
+    };
     private string GoodName(string good) => Names.Of(State.Defs.Goods[good].Name);
     private CityWorks Works => State.Works;
 

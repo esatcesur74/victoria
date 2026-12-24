@@ -31,6 +31,7 @@ public sealed class Dynasty
         ["french"] = [new("lorraine", "Lorraine dük ailesi", ""), new("floransa", "Floransalı banker hanesi", "")],
         ["safavid"] = [new("gurcu", "Gürcü prens ailesi", ""), new("babur_emir", "Babür emiri ailesi", "")],
         ["chinese"] = [new("dingguo", "Dingguo dükü ailesi", ""), new("yangzhou", "Yangzhoulu tuz tüccarı hanesi", "")],
+        ["japanese"] = [new("yodoya", "Yodoya hanesi", ""), new("asano", "Hiroşima'nın Asano ailesi", "")],
         ["mughal"] = [new("racput", "Racput racası ailesi", ""), new("safevi_emir", "Safevî emiri ailesi", "")],
     };
 
@@ -46,6 +47,7 @@ public sealed class Dynasty
         ["safavid"] = new(60, "Şah"),
         ["mughal"] = new(55, "Padişah"),
         ["chinese"] = new(60, "İmparator"),
+        ["japanese"] = new(60, "Kale"),
     };
 
     public sealed class Pact

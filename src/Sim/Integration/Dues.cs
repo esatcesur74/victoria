@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -149,6 +149,14 @@ public sealed class Dues
                 new("gate_rate", "Take the rate that hangs on the board", "The gate takes the rate on the board"),
                 new("every_cart", "Search every cart and every bundle", "Every cart is searched at the gate", Year: .4, Fades: .75, Price: 1.02, Reputation: -3),
                 new("palace_men", "Let the palace's eunuchs collect it", "The palace's eunuchs hold the gate", Now: .64, Year: -.28, Reputation: -1),
+            ]),
+        new("osaka_1600", "The licences of the Yodo boats", "anchor", "The boats at the Hachikenya landing",
+            "Everything between the sea and Kyoto goes up the Yodo: rice, salt, fish, oil and travellers asleep on their bundles. Every boat carries a burnt stamp and pays for it once a year. The boatmen's elders kneel in the hall and ask for their orders for the next three years.",
+            "Towed up by day and drifting down by night, the boats never stop.", "The elders of the Yodo boats ask for their orders.",
+            [
+                new("boat_stamp", "Take the price of the stamp", "The boats pay for their stamp"),
+                new("every_koku", "Charge for every sack on board", "The boats pay for every sack", Year: .4, Fades: .75, Price: 1.02, Reputation: -3),
+                new("one_house", "Sell the river to one house", "One house holds the river", Now: .64, Year: -.28, Reputation: -1),
             ]),
     ];
 

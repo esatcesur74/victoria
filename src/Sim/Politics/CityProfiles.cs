@@ -12,13 +12,13 @@ namespace Sim.Politics;
 public static partial class CityProfiles
 {
     public const string Venice = "venice_1600", Amsterdam = "amsterdam_1600", Isfahan = "isfahan_1600", Surat = "surat_1600";
-    public static readonly string[] Cities = [Venice, Amsterdam, London, Lisbon, Seville, Paris, Isfahan, Agra, Surat, Beijing];
+    public static readonly string[] Cities = [Venice, Amsterdam, London, Lisbon, Seville, Paris, Isfahan, Agra, Surat, Beijing, Osaka];
 
     // Most tables speak of a country. Where one ruler has two cities here, the city has the first word.
     public static T? Local<T>(Dictionary<string, T> table, CityDef city) where T : class =>
         table.GetValueOrDefault(city.Id) ?? table.GetValueOrDefault(city.Jurisdiction);
     // The estate that speaks for the faith; a city has one of these at most.
-    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban", "igreja", "iglesia", "sorbonne", "sadr", "hanlin"];
+    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban", "igreja", "iglesia", "sorbonne", "sadr", "hanlin", "jiin"];
     public static string? Clergy(Core.SimState s) => Clergies.FirstOrDefault(s.Estates.ContainsKey);
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] terms) =>
@@ -53,6 +53,7 @@ public static partial class CityProfiles
         [Paris] = ParisEstates(),
         [Agra] = AgraEstates(),
         [Beijing] = BeijingEstates(),
+        [Osaka] = OsakaEstates(),
         [Isfahan] =
         [
             E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], ("order", .15)),
@@ -93,6 +94,9 @@ public static partial class CityProfiles
         ["kanal"] = ("Kanalın sonundaki şehir", "Güneyin pirinci ve ipeği her yaz Pekin'e çıktı.", "Teknelerin adamı", "Pirinç filosu onun döneminde gecikmedi."),
         ["carsi"] = ("Yüz yirmi zanaat", "Pekin'in mine ve lakesi bütün Asya'da arandı.", "Ustaların hamisi", "Ocaklar onun döneminde sönmedi."),
         ["yasak"] = ("Göğün altındaki şehir", "Tören günü bütün kapılar bir anda açıldı.", "Sarayın adamı", "Yasak Şehir onu kendinden saydı."),
+        ["yodo"] = ("Ülkenin mutfağı", "Altmış eyaletin pirinci Osaka'nın iskelelerinde fiyat buldu.", "Teknelerin adamı", "Yodo tekneleri onun döneminde boş dönmedi."),
+        ["tezgah"] = ("Her sokağın bir zanaatı", "Osaka'nın pamuğu, bakırı ve kiremidi bütün ülkeye gitti.", "Ustaların hamisi", "Ocaklar onun döneminde sönmedi."),
+        ["sehir"] = ("Üç mahalle, tek şehir", "Yanan şehir sokak sokak, kendi büyükleriyle yeniden kuruldu.", "Şehrin adamı", "Sokak başları onu kendinden saydı."),
         ["yamuna"] = ("Bütün yolların kavşağı", "Kâbil'den Bengal'e her yük Agra'dan geçti.", "Kervanların adamı", "Yollar onun döneminde güvenliydi."),
         ["karhane"] = ("İmparatorun atölyeleri", "Agra halısı ve çividi iki okyanusta arandı.", "Ustaların hamisi", "Tezgâhlar onun döneminde durmadı."),
         ["darbar"] = ("Hindistan'ın tahtı", "Dünyanın elçileri Agra'nın kapısında sıra bekledi.", "Sarayın adamı", "Kale onu kendinden saydı."),
@@ -380,6 +384,7 @@ public static partial class CityProfiles
         [Paris] = ParisWars(),
         [Agra] = AgraWars(),
         [Beijing] = BeijingWars(),
+        [Osaka] = OsakaWars(),
         [Isfahan] = ("Osmanlı-Safevi savaşı",
         [
             new("levy", "Şah sefer için asker ve erzak bedeli istiyor.",
@@ -484,6 +489,7 @@ public static partial class CityProfiles
         [Paris] = ParisRival(),
         [Agra] = AgraRival(),
         [Beijing] = BeijingRival(),
+        [Osaka] = OsakaRival(),
         [Bursa] = BursaRival(), [Salonica] = SalonicaRival(), [Cairo] = CairoRival(),
         [Isfahan] = new("basra", "Basra", ["india", "china"], new()
         {
@@ -574,6 +580,7 @@ public static partial class CityProfiles
         [Paris] = ParisChains(),
         [Agra] = AgraChains(),
         [Beijing] = BeijingChains(),
+        [Osaka] = OsakaChains(),
         [Isfahan] =
         [
             new("culfa", "Culfa Ermenileri", 1604, 1606, NextWeeks: 26, OutcomeWeeks: 52, Stages:
@@ -651,6 +658,7 @@ public static partial class CityProfiles
         [Paris] = ("quartiers", "metiers"),
         [Agra] = ("sadr", "karhane"),
         [Beijing] = ("garnizon", "puhang"),
+        [Osaka] = ("jiin", "shokunin"),
         [Isfahan] = ("sii_ulema", "esnaf"),
         [Surat] = ("liman", "dokumaci"),
     };
@@ -665,6 +673,7 @@ public static partial class CityProfiles
         [Paris] = ParisTree(),
         [Agra] = AgraTree(),
         [Beijing] = BeijingTree(),
+        [Osaka] = OsakaTree(),
         [Isfahan] = IsfahanTree,
         [Surat] = SuratTree,
     };

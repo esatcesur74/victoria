@@ -47,6 +47,8 @@ public sealed class Accession
         ["french"] = [new(1589, "IV. Henri"), new(1610, "XIII. Louis"), new(1643, "XIV. Louis")],
         // The Taichang emperor reigned for a month in 1620; the Shunzhi emperor was the first of the Qing to rule from Beijing.
         ["chinese"] = [new(1572, "Wanli"), new(1620, "Tianqi"), new(1627, "Chongzhen"), new(1644, "Shunzhi"), new(1661, "Kangxi")],
+        // Hideyori was a child in the castle; Ieyasu took the title of shogun in 1603.
+        ["japanese"] = [new(1598, "Hideyori"), new(1603, "Ieyasu"), new(1605, "Hidetada"), new(1623, "Iemitsu"), new(1651, "Ietsuna"), new(1680, "Tsunayoshi")],
         // The kings of Spain wore the crown of Portugal until the first of December 1640.
         ["portuguese"] =
         [
@@ -58,13 +60,13 @@ public sealed class Accession
 
     public static string Title(string jurisdiction) => jurisdiction switch
     {
-        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", "portuguese" => "Portekiz kralı", "castilian" => "İspanya kralı", "french" => "Fransa kralı", "chinese" => "Göğün Oğlu", _ => "Hükümdar",
+        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", "portuguese" => "Portekiz kralı", "castilian" => "İspanya kralı", "french" => "Fransa kralı", "chinese" => "Göğün Oğlu", "japanese" => "Şogun", _ => "Hükümdar",
     };
 
     // The estate that cares about who rules: a new ruler unsettles it for a year.
     public static readonly Dictionary<string, string> Court = new()
     {
-        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["chinese"] = "hadim", ["agra_1600"] = "mansabdar",
+        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["chinese"] = "hadim", ["japanese"] = "daimyo", ["agra_1600"] = "mansabdar",
     };
 
     public sealed class Grant

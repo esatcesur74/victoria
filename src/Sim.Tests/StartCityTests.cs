@@ -12,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -78,6 +78,20 @@ public class StartCityTests
         Assert.All(city.Routes.Where(r => r.Id != "sub_saharan"), r => Assert.Contains("broadcloth", r.ExportGoods));
         Assert.Equal((1601, 1618), (Of("india").OpensYear, Of("sub_saharan").OpensYear));
         CityIdentity.Validate(city, "middlesex", []);
+    }
+
+    [Fact]
+    public void OsakaFeedsOnTheInlandSea()
+    {
+        var city = Load("osaka_1600").City;
+        Assert.Equal(["setouchi", "kinai", "hokuriku", "kyushu", "ryukyu", "siam", "edo"], city.Routes.Select(r => r.Id));
+        Assert.Contains("rice", city.Routes.Single(r => r.Id == "setouchi").ImportGoods);
+        Assert.Contains("raw_silk", city.Routes.Single(r => r.Id == "kyushu").ImportGoods);
+        // The first freighters for Edo were hired in 1619; no Japanese ship sailed abroad after 1635.
+        Assert.Equal(1619, city.Routes.Single(r => r.Id == "edo").OpensYear);
+        var siam = city.Routes.Single(r => r.Id == "siam");
+        Assert.Equal((1636, 1700), (siam.ClosedFrom, siam.ClosedThrough));
+        CityIdentity.Validate(city, "settsu", []);
     }
 
     [Fact]

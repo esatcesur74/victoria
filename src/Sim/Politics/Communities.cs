@@ -94,6 +94,13 @@ public sealed class Communities
             new("cizvit_pekin", "Batı denizinden gelen Cizvitler", Foreign),
             new("beyaz_nilufer", "Beyaz Nilüfer tarikatı", Restricted),
         ],
+        ["japanese"] =
+        [
+            new("honganji", "Hongan-ji cemaatleri", Recognised),
+            new("koreli", "Koreli ustalar ve esirler", Tolerated),
+            new("cinli", "Çinli tüccarlar", Foreign),
+            new("kirishitan", "Kirishitanlar", Restricted),
+        ],
         ["agra_1600"] =
         [
             new("jain", "Caynalar ve keşişleri", Recognised),
@@ -115,6 +122,7 @@ public sealed class Communities
         ["safavid"] = new("sii_ulema", "kervan", "esnaf"),
         ["mughal"] = new(null, "tuccar", "dokumaci"),
         ["chinese"] = new("hanlin", "huiguan", "puhang"),
+        ["japanese"] = new("jiin", "senba", "shokunin"),
         ["agra_1600"] = new("sadr", "mahajan", "karhane"),
     };
 
@@ -136,6 +144,7 @@ public sealed class Communities
             ("castilian", Representation, Restricted, "grant") => "Kan temizliği tüzükleri vaftizli Yahudi ve Müslümanların torunlarına makam kapatır: ancak sınırlı temsil.",
             ("french", Representation, Restricted, "grant") => "Nantes Fermanı başkentte Protestan ibadetine izin vermez: tapınak ancak şehrin dışında olur (sınırlı).",
             ("chinese", Representation, Restricted, "grant") => "Ming yasası gizli tarikatları yasaklar: bu cemaate temsil ancak sınırlı olur.",
+            ("japanese", Representation, Restricted, "grant") => "Hideyoshi'nin 1587 fermanı papazları kovar: Kirishitanlara ancak göz yumulur (sınırlı).",
             ("chinese", Representation, Foreign, "grant") => "Yabancılar ancak Törenler Bakanlığı'nın izniyle kalır: yalnız sınırlı izin.",
             ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",
             ("portuguese", Representation, Foreign, "grant") => "Protestan ibadetine izin yok: tüccarları ancak konsolosları temsil eder (sınırlı).",

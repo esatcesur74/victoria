@@ -283,6 +283,15 @@ public class HouseholdTests
         Assert.Equal(0, s.Household.Joint);
     }
 
+    // One heir takes the house; the others live on what he gives them.
+    [Fact]
+    public void InOsakaOneSonTakesTheHouse()
+    {
+        var (_, a, b, girl, wife) = Estate("osaka_1600");
+        Assert.True(Math.Max(a.Wealth, b.Wealth) > 0);
+        Assert.Equal(0, Math.Min(a.Wealth, b.Wealth) + girl.Wealth + wife.Wealth);
+    }
+
     // Equal parts for the sons and nothing in writing for the others: their share was the dowry, or the sons' roof.
     [Fact]
     public void InBeijingTheSonsDivideTheHouse()

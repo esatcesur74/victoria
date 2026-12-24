@@ -109,7 +109,8 @@ public sealed class Echo
             "written" => [("tuccarlar", 1), ("ulema", -1)], "lids" => [("koyluler", 2), ("yeniceri", 1), ("tuccarlar", -6)], "genoese" => [("tuccarlar", 2), ("yeniceri", -2), ("koyluler", -2)],
             "gauge" => [("koyluler", 1), ("tuccarlar", -1)], "arrears" => [("tuccarlar", -4), ("yeniceri", -3), ("koyluler", 2)], "farmed" => [("tuccarlar", 3), ("yeniceri", -3), ("ulema", -1)],
             "custom_rate" => [("tuccarlar", 1), ("ulema", -1)], "bales" => [("tuccarlar", -5), ("loncalar", -1), ("yeniceri", 2)], "ferrymen" => [("tuccarlar", 2), ("koyluler", -3), ("ulema", -1)],
-            "gate_rate" => [("tuccarlar", 1), ("koyluler", -1)], "every_cart" => [("tuccarlar", -5), ("loncalar", -2), ("yeniceri", 2)], "palace_men" => [("koyluler", 5), ("ulema", -4), ("tuccarlar", -2)], _ => [],
+            "gate_rate" => [("tuccarlar", 1), ("koyluler", -1)], "every_cart" => [("tuccarlar", -5), ("loncalar", -2), ("yeniceri", 2)], "palace_men" => [("koyluler", 5), ("ulema", -4), ("tuccarlar", -2)],
+            "boat_stamp" => [("tuccarlar", 1), ("ulema", -1)], "every_koku" => [("tuccarlar", -5), ("koyluler", -2), ("yeniceri", 2)], "one_house" => [("tuccarlar", 4), ("loncalar", -3), ("koyluler", -2)], _ => [],
         },
         "ground" => c.Choice switch
         {

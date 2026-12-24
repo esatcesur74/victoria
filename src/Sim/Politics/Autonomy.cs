@@ -33,6 +33,7 @@ public sealed class Autonomy
         ["safavid"] = [(1629, 1632), (1694, 1700)],
         ["mughal"] = [(1657, 1659), (1664, 1664), (1670, 1670)],
         ["chinese"] = [(1620, 1621), (1627, 1628), (1643, 1645), (1661, 1669), (1673, 1674)],   // two short reigns, the fall of the Ming, the regents of Kangxi, the three feudatories
+        ["japanese"] = [(1600, 1602), (1614, 1615), (1651, 1652), (1680, 1681)],   // Sekigahara, the sieges of Osaka, a shogun of ten, the next one a brother nobody expected
         ["agra_1600"] = [(1600, 1601), (1605, 1606), (1657, 1659), (1669, 1670), (1685, 1691)],   // Salim, Khusrau, the war of the brothers, the Jats
     };
 

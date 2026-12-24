@@ -102,6 +102,7 @@ public static partial class CityProfiles
         [
             new("gates", "Şehri kaleyle birlikte savun", Reputation: -1, Opinion: [("hatamoto", 6, 52), ("senba", -4, 52)], Modifier: ("trade", .93, 26)),
             new("boats", "Kadınları ve çocukları teknelerle yukarı yolla", Reputation: 2, Opinion: [("shokunin", 4, 52), ("jiin", 2, 52), ("hatamoto", -3, 52)]),
+            new("truce", "Barış masasına aracı yolla", Reputation: 3, Opinion: [("daimyo", 4, 52), ("senba", 3, 52), ("hatamoto", -4, 52)], Requires: ["diplomat"]),
             new("rice", "Ambarları boşaltıp pirinci halka dağıt (500)", Cost: 500, Reputation: 3, Opinion: [("shokunin", 4, 52), ("daimyo", -3, 52)]),
         ]),
         new("fall", "Dış hendekler dolduruldu, kale çıplak kaldı. Bir yaz günü büyük kule yandı. Halk eşyasını sırtlayıp kuzeye, köprülere kaçıyor.",
@@ -121,7 +122,7 @@ public static partial class CityProfiles
         ]),
     ]);
 
-    private static Rival OsakaRival() => new("sakai", "Sakai", ["kyushu", "luzon"], new()
+    private static Rival OsakaRival() => new("sakai", "Sakai", ["kyushu", "siam"], new()
     {
         ["yodo_tekne"] = -2, ["yodo_ambar"] = -3, ["yodo_mutfak"] = -6, ["rakip_sakai"] = -10, ["tezgah_demir"] = -4,
         ["sehir_tapinak"] = 3, ["sehir_uc"] = -5,
@@ -136,7 +137,7 @@ public static partial class CityProfiles
                 [new("hear", "Kılavuzu sen de dinle, haritasını çizdir", Reputation: 1, Moods: [("hatamoto", 3, 52), ("jiin", 1, 52)]),
                  new("fathers", "Cizvitlerin sözünü dinle", Moods: [("senba", 3, 52), ("hatamoto", -3, 52)]),
                  new("care", "Zindana yemek ve hekim yolla (200)", Cost: 200, Reputation: 2, Moods: [("shokunin", 2, 52)])], "hear"),
-            new("ship", "Gemi Sakai'ye çekildi. Ambarında yirmi üç top, beş yüz tüfek ve yünlü kumaş var. Kale topları istiyor, tüccarlar kumaşı.",
+            new("ship", "Gemi Sakai'ye çekildi. Ambarında on dokuz tunç top, beş yüz tüfek ve yünlü kumaş var. Kale topları istiyor, tüccarlar kumaşı.",
                 [new("guns", "Topları kaleye teslim et", Moods: [("hatamoto", 5, 52), ("senba", -2, 52)]),
                  new("cloth", "Kumaşı Senba'da açık artırmayla sat", Moods: [("senba", 4, 52), ("hatamoto", -2, 52)]),
                  new("crew", "Parasını gemicilere ver", Reputation: 3, Moods: [("senba", -2, 52)])], "guns"),

@@ -123,6 +123,11 @@ public sealed partial class ForeignMarkets
         new("mongols", "The Mongols", "the khans beyond the wall", "Asia", 45, 3, [("wool", 260), ("raw_hides", 210), ("sheep", 70), ("tallow", 120), ("cheese", 60)], ["Muscovy", "The Oirats", "Tibet"]),
         new("korea", "Korea", "the court at Seoul", "Asia", 55, 7, [("paper", 90), ("raw_hides", 80), ("fish", 220), ("honey", 50), ("gold", 3), ("iron", 150)], ["Japan", "The Jurchens"]),
         new("macao", "Canton and Macau", "the merchants of Canton and the Portuguese", "Asia", 40, 14, [("iron", 160), ("spices", 40), ("glass", 8), ("ivory", 9), ("broadcloth", 20), ("sugar", 70)], ["Japan", "Spain", "Holland"]),
+        // Whom Osaka deals with: the black ship of Macau and the Chinese junks at Nagasaki, the island kingdom that the men of
+        // Satsuma conquered in 1609, and the court of Siam, whose deer hides came in the shogun's licensed ships until 1635.
+        new("kyushu", "Nagasaki", "the captains at Nagasaki", "Asia", 50, 4, [("raw_silk", 70), ("sugar", 60), ("raw_hides", 80), ("spices", 25), ("broadcloth", 15), ("copperware", 9), ("glass", 6)], ["Holland", "China"]),
+        new("ryukyu", "The Ryukyus", "the court at Shuri", "Asia", 50, 6, [("sugar", 90), ("porcelain", 6), ("dye", 30), ("paper", 30), ("spices", 15)], ["China", "Holland"]),
+        new("siam", "Siam", "the court at Ayutthaya", "Asia", 40, 20, [("raw_hides", 260), ("dye", 60), ("timber", 160), ("spices", 25), ("ivory", 7), ("sugar", 40)], ["Holland", "Portugal", "China"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -138,7 +143,7 @@ public sealed partial class ForeignMarkets
     private static readonly Dictionary<string, string> Homes = new()
     {
         ["France"] = "marseille", ["England"] = "london", ["Holland"] = "amsterdam", ["Venice"] = "venice", ["Persia"] = "persia",
-        ["India"] = "india", ["The Ottomans"] = "istanbul", ["China"] = "china",
+        ["India"] = "india", ["The Ottomans"] = "istanbul", ["China"] = "china", ["Japan"] = "osaka",
         ["Spain"] = "seville", ["Portugal"] = "lisbon",
     };
 
@@ -161,6 +166,8 @@ public sealed partial class ForeignMarkets
     public List<string> Log { get; set; } = [];
 
     public static Country Get(string id) => Countries.First(c => c.Id == id);
+    /// A coast that this city has to look for. Nobody in Osaka needs an expedition to find Nagasaki.
+    public static bool Unknown(SimState s, Country c) => c.Port && !(c.Id == "nagasaki" && s.CityId == "osaka_1600");
     public Partner? Of(string id) => Partners.FirstOrDefault(p => p.Id == id);
     public static int Standing(SimState s, string id) => s.Diplomacy.InfluenceWith(id);
 
@@ -323,7 +330,7 @@ public sealed partial class ForeignMarkets
         if (kind == "answer") return Answers(s).FirstOrDefault(a => a.Id == what) is not { } a ? "Nobody is waiting for this answer." : a.Blocker;
         if (Countries.All(c => c.Id != id)) return "Unknown country.";
         if (kind == "sail")
-            return !Get(id).Port ? "The way there is known." : Of(id) is not null ? "This port is already open."
+            return !Unknown(s, Get(id)) ? "The way there is known." : Of(id) is not null ? "This port is already open."
                 : Voyage is not null ? "The city can send out one expedition at a time."
                 : what is not ("small" or "strong") ? "Unknown choice."
                 : s.Treasury < Outfit(id, what) ? FormattableString.Invariant($"The treasury needs {Outfit(id, what):N0} akçe.") : null;
