@@ -1,0 +1,495 @@
+{
+  "id": "osaka_1600",
+  "name": "Osaka",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 340000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 1440,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 855,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "frenk",
+      "size": 450,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "frenk",
+      "size": 342,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "frenk",
+      "size": 324,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 32,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 22,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Osaka şehir hazinesi",
+      "type": "state",
+      "millet": "frenk",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Senba tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Sakai tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Tapınaklar ve mabetler",
+      "type": "vakif",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Kyoto tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Irmak gümrüğü kiracısı",
+      "type": "tax_farmer",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Hakata ve Nagasaki tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "weaver_1",
+      "def_id": "weaver",
+      "level": 6,
+      "slot_id": "expansion_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "setouchi",
+      "name": "İç Deniz (Setouchi)",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 90,
+      "freight": 0.05,
+      "corsair_risk": 0.02,
+      "prices": {
+        "cloth": 370,
+        "tools": 24,
+        "footwear": 22,
+        "copperware": 30,
+        "rice": 6.6,
+        "salt": 2.6,
+        "timber": 7.6,
+        "iron": 12,
+        "cotton": 7.7,
+        "charcoal": 3.8,
+        "paper": 11.5
+      },
+      "indirect": false,
+      "export_goods": [
+        "cloth",
+        "tools",
+        "footwear",
+        "copperware"
+      ],
+      "import_goods": [
+        "rice",
+        "salt",
+        "timber",
+        "iron",
+        "cotton",
+        "charcoal",
+        "paper"
+      ],
+      "delay_weeks": 2,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "kinai",
+      "name": "Yodo ırmağı ve Kyoto",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": false,
+      "capacity": 70,
+      "freight": 0.05,
+      "corsair_risk": 0.01,
+      "prices": {
+        "cotton": 12.5,
+        "raw_silk": 38,
+        "leather": 20,
+        "salt": 5,
+        "fish": 15,
+        "silk_cloth": 32,
+        "coffee": 16,
+        "copperware": 19.5,
+        "wheat": 5.1,
+        "sesame": 7
+      },
+      "indirect": false,
+      "export_goods": [
+        "cotton",
+        "raw_silk",
+        "leather",
+        "salt",
+        "fish"
+      ],
+      "import_goods": [
+        "silk_cloth",
+        "coffee",
+        "copperware",
+        "wheat",
+        "sesame"
+      ],
+      "delay_weeks": 1,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "hokuriku",
+      "name": "Kuzey kıyısı, Tsuruga ve Biwa Gölü",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "capacity": 45,
+      "freight": 0.05,
+      "corsair_risk": 0.02,
+      "prices": {
+        "cloth": 380,
+        "salt": 5.2,
+        "sugar": 31,
+        "tools": 25,
+        "rice": 6.5,
+        "fish": 9,
+        "timber": 7.8,
+        "hemp": 6.4
+      },
+      "indirect": false,
+      "export_goods": [
+        "cloth",
+        "salt",
+        "sugar",
+        "tools"
+      ],
+      "import_goods": [
+        "rice",
+        "fish",
+        "timber",
+        "hemp"
+      ],
+      "delay_weeks": 5,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "kyushu",
+      "name": "Nagasaki ve Hakata",
+      "owner_id": "armenian",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 45,
+      "freight": 0.05,
+      "corsair_risk": 0.03,
+      "prices": {
+        "copperware": 31,
+        "tools": 25,
+        "wheat": 7.2,
+        "cloth": 378,
+        "raw_silk": 23,
+        "sugar": 18,
+        "raw_hides": 6.8,
+        "spices": 22.5,
+        "broadcloth": 31,
+        "glass": 27
+      },
+      "indirect": false,
+      "export_goods": [
+        "copperware",
+        "tools",
+        "wheat",
+        "cloth"
+      ],
+      "import_goods": [
+        "raw_silk",
+        "sugar",
+        "raw_hides",
+        "spices",
+        "broadcloth",
+        "glass"
+      ],
+      "delay_weeks": 4,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "ryukyu",
+      "name": "Satsuma ve Ryukyu adaları",
+      "owner_id": "armenian",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 25,
+      "freight": 0.05,
+      "corsair_risk": 0.04,
+      "prices": {
+        "tools": 25.5,
+        "cloth": 380,
+        "paper": 19,
+        "sugar": 17,
+        "porcelain": 44,
+        "dye": 14.5
+      },
+      "indirect": false,
+      "export_goods": [
+        "tools",
+        "cloth",
+        "paper"
+      ],
+      "import_goods": [
+        "sugar",
+        "porcelain",
+        "dye"
+      ],
+      "delay_weeks": 6,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "siam",
+      "name": "Siyam'a mühürlü gemiler",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 20,
+      "freight": 0.05,
+      "corsair_risk": 0.1,
+      "prices": {
+        "copperware": 32,
+        "tools": 26,
+        "paper": 20,
+        "raw_hides": 6.2,
+        "dye": 13,
+        "timber": 7.8,
+        "spices": 21,
+        "ivory": 42
+      },
+      "indirect": false,
+      "export_goods": [
+        "copperware",
+        "tools",
+        "paper"
+      ],
+      "import_goods": [
+        "raw_hides",
+        "dye",
+        "timber",
+        "spices",
+        "ivory"
+      ],
+      "delay_weeks": 24,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600,
+      "closed_from": 1636,
+      "closed_through": 1700
+    },
+    {
+      "id": "edo",
+      "name": "Edo'ya higaki gemileri",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 70,
+      "freight": 0.05,
+      "corsair_risk": 0.04,
+      "prices": {
+        "olive_oil": 19,
+        "cloth": 385,
+        "cotton": 13,
+        "wine": 18,
+        "paper": 19,
+        "soap": 23,
+        "gold": 80,
+        "raw_hides": 7,
+        "fish": 9.5
+      },
+      "indirect": false,
+      "export_goods": [
+        "olive_oil",
+        "cloth",
+        "cotton",
+        "wine",
+        "paper",
+        "soap"
+      ],
+      "import_goods": [
+        "gold",
+        "raw_hides",
+        "fish"
+      ],
+      "delay_weeks": 3,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1619
+    }
+  ],
+  "ships": [],
+  "events": [
+    "plague",
+    "bad_harvest"
+  ],
+  "jurisdiction": "japanese",
+  "annual_inflation": 0.015,
+  "market": "japan",
+  "guild": "shokunin"
+}

@@ -17,14 +17,14 @@ public sealed class Asylum
     public const double ArriveChance = .15, DemandChance = .3;
     public const int Standing = 5, SkillOpinion = 2, ReturnReputation = 1, HandOverReputation = 2;
 
-    public sealed record Group(string Id, string Name, string Origin, string Partner, string Kind, int People, int From, int To);
+    public sealed record Group(string Id, string Name, string Origin, string Partner, string Kind, int People, int From, int To, string Realm);
 
     public static readonly Group[] Groups =
     [
-        new("morisko", "İspanya'dan sürülen Moriskolar", "İspanya", "", "usta", 60, 1609, 1614),
-        new("converso", "Portekizli yeni Hristiyan tüccarlar", "Portekiz", "", "tuccar", 25, 1600, 1640),
-        new("bandito", "Venedik'ten sürgün soylular", "Venedik", "venice", "tuccar", 15, 1600, 1700),
-        new("huguenot", "Fransa'dan kaçan Huguenotlar", "Fransa", "marseille", "usta", 40, 1685, 1700),
+        new("morisko", "İspanya'dan sürülen Moriskolar", "İspanya", "", "usta", 60, 1609, 1614, "castilian"),
+        new("converso", "Portekizli yeni Hristiyan tüccarlar", "Portekiz", "", "tuccar", 25, 1600, 1640, "portuguese"),
+        new("bandito", "Venedik'ten sürgün soylular", "Venedik", "venice", "tuccar", 15, 1600, 1700, "venetian"),
+        new("huguenot", "Fransa'dan kaçan Huguenotlar", "Fransa", "marseille", "usta", 40, 1685, 1700, "french"),
     ];
 
     public sealed class Refuge
@@ -85,7 +85,7 @@ public sealed class Asylum
             s.Notify($"{Get(r.Group).Origin} sığınanların iadesini istiyor.");
         }
         if (Pending != "" || (s.Week + 1) % CheckWeeks != 0) return;
-        var open = Groups.Where(g => s.Year >= g.From && s.Year <= g.To && !Arrived.Contains(g.Id)).ToList();
+        var open = Groups.Where(g => s.Year >= g.From && s.Year <= g.To && !Arrived.Contains(g.Id) && g.Realm != s.Defs.City.Jurisdiction).ToList();   // nobody flees to the realm that drove them out
         if (open.Count == 0 || Dice.NextDouble() >= ArriveChance) return;
         var group = open[(int)(Dice.NextDouble() * open.Count)];
         Arrived.Add(group.Id);

@@ -40,9 +40,21 @@ internal sealed partial class Port
     private static Role[] CastOf(Culture ways)=>ways switch
     {
         Culture.Venetian=>[..Northern,new("senator",Dress.Gown,13,Manner.Either),new("procurator",Dress.Gown,7,Manner.Stands),new("notary",Dress.Gown,7,Manner.Stands)],
-        Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
+        Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
             new("skipper",Dress.Burgher,9,Manner.Stands),new("schoolmaster",Dress.Burgher,4,Manner.Walks)],
         Culture.Persian or Culture.Cairene=>Eastern,
+        Culture.Japanese=>[
+            new("samurai",Dress.Gown,8,Manner.Either),new("steward",Dress.Gown,4,Manner.Stands),new("ronin",Dress.Robe,4,Manner.Walks),new("retainer",Dress.Robe,7,Manner.Either),
+            new("merchant",Dress.Robe,11,Manner.Stands),new("clerk",Dress.Robe,9,Manner.Either),new("elder",Dress.Robe,4,Manner.Walks),new("hand",Dress.Toil,14,Manner.Either),new("idler",Dress.Toil,9,Manner.Stands),
+            new("porter",Dress.Toil,10,Manner.Walks),new("carter",Dress.Toil,5,Manner.Walks),new("monk",Dress.Burgher,3,Manner.Stands),new("pilgrim",Dress.Burgher,3,Manner.Walks),
+            new("sitter",Dress.Toil,6,Manner.Sits),new("wife",Dress.Skirt,10,Manner.Either),new("lady",Dress.Skirt,6,Manner.Stands),new("matron",Dress.Skirt,7,Manner.Stands),
+            new("market",Dress.Skirt,8,Manner.Either),new("widow",Dress.Skirt,3,Manner.Walks),new("lad",Dress.Child,6,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
+        Culture.Chinese=>[
+            new("official",Dress.Gown,6,Manner.Either),new("minister",Dress.Gown,3,Manner.Stands),new("scholar",Dress.Robe,9,Manner.Stands),new("gentleman",Dress.Robe,11,Manner.Either),
+            new("merchant",Dress.Robe,10,Manner.Stands),new("elder",Dress.Robe,5,Manner.Walks),new("hand",Dress.Toil,14,Manner.Either),new("idler",Dress.Toil,10,Manner.Stands),
+            new("porter",Dress.Toil,10,Manner.Walks),new("carter",Dress.Toil,6,Manner.Walks),new("guard",Dress.Burgher,4,Manner.Stands),new("monk",Dress.Toil,2,Manner.Stands),
+            new("sitter",Dress.Toil,6,Manner.Sits),new("wife",Dress.Skirt,9,Manner.Either),new("lady",Dress.Skirt,6,Manner.Stands),new("matron",Dress.Skirt,7,Manner.Stands),
+            new("market",Dress.Skirt,8,Manner.Either),new("widow",Dress.Skirt,3,Manner.Walks),new("lad",Dress.Child,6,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
         Culture.Gujarati=>[
             new("gentleman",Dress.Cotton,13,Manner.Either),new("merchant",Dress.Cotton,9,Manner.Stands),new("clerk",Dress.Cotton,8,Manner.Stands),
             new("hand",Dress.Cotton,14,Manner.Either),new("idler",Dress.Cotton,10,Manner.Stands),new("elder",Dress.Cotton,5,Manner.Walks),
@@ -62,7 +74,25 @@ internal sealed partial class Port
     }
     private Color Dye(Dress dress)
     {
-        Color[] set=dress switch
+        // Blue cotton for working people, pale and dark robes for the learned, red, blue and green gowns by rank for officials.
+        // In Osaka indigo is everywhere; browns, greys and tea greens for men, bolder dyes for women in this last year of Momoyama.
+        Color[] set=Ways==Culture.Japanese?dress switch
+        {
+            Dress.Gown=>[new("33424f"),new("4a3a30"),new("3d4a3c"),new("5a4a5a"),new("2a3548")],
+            Dress.Robe=>[new("2c4059"),new("4a5a4a"),new("6a553f"),new("6d6a62"),new("39506a"),new("7c6a4c"),new("4d3f3a")],
+            Dress.Burgher=>[new("2a2624"),new("d2cbb8"),new("6b4a2c")],
+            Dress.Skirt=>[new("9a3a34"),new("38557a"),new("c07a4a"),new("5f7a58"),new("7a4a6c"),new("c2a05a"),new("8f9aa6"),new("b85a5a")],
+            Dress.Child=>[new("a83e30"),new("3f6a94"),new("c09a4a"),new("6a8a52")],
+            _=>[new("33506e"),new("2a3f58"),new("4f6d8c"),new("7d7362"),new("5c4c3c"),new("8f8876")]
+        }:Ways==Culture.Chinese?dress switch
+        {
+            Dress.Gown=>[new("8a2a26"),new("7e2422"),new("2c4668"),new("2f4f74"),new("36583f")],
+            Dress.Robe=>[new("4b6278"),new("2f4256"),new("8f98a0"),new("cfc7b4"),new("5a5a62"),new("6b5a48"),new("3f5550"),new("a79f8c")],
+            Dress.Burgher=>[new("7a2c26"),new("6a2a26")],
+            Dress.Skirt=>[new("5d7a8c"),new("8a4a4a"),new("4f6a5a"),new("a88a5c"),new("6d5a78"),new("36506a"),new("b08078")],
+            Dress.Child=>[new("8a3a30"),new("4a6a84"),new("a88a5a"),new("5c7a5a")],
+            _=>[new("3f5a78"),new("4d6a88"),new("6f7a80"),new("8a7f6c"),new("5a4c3e"),new("35495e"),new("9a9080")]
+        }:dress switch
         {
             Dress.Gown=>[new("37303a"),new("7a2628"),new("493640"),new("8a3529"),new("2d3240")],
             Dress.Burgher=>[new("34302d"),new("3d383b"),new("55463a"),new("3d4a5a"),new("634c39"),new("4a3a44")],
@@ -126,7 +156,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",_=>"izmir"}}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));

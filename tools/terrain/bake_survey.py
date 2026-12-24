@@ -24,8 +24,18 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # metres: per unit. relief: units of height per metre. widen: units taken off every bank, so ships find room in narrow waters.
 # base: metres above the sea of the lowest ground, for inland cities. rivers: waters too small for the tiles, as
 # (width, points) in units of the finished map; a third number narrows the low valley floor on both sides from 32 units.
+# wander: how far the drawn rivers stray from their line (1 is usual).
 # ponds: still waters as (x, z, half width, half depth).
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
+def moat(*corners, step=6):
+    """A ditch dug to a line: points close together, so that its corners stay corners."""
+    out = []
+    for (a, b), (c, d) in zip(corners, corners[1:]):
+        n = max(1, round(math.hypot(c - a, d - b) / step))
+        out += [(a + (c - a) * i / n, b + (d - b) * i / n) for i in range(n)]
+    return out + [corners[-1]]
+
+
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
@@ -52,6 +62,47 @@ CITIES = {
     'Seville': dict(centre=(37.3888, -5.9950), bearing=78, metres=32, relief=.150, widen=0, ragged=70, base=6, land=[], sea=[],
                     rivers=[(9.0, [(-420, -170), (-300, -150), (-215, -128), (-162, -91), (-125, -60), (-100, -34), (-76, -3), (-56, 12), (-40, 17), (-24, 18.4), (-8, 18.8), (7, 17.8), (20, 15.2), (31, 11.4), (43, 7.4), (58, 5), (74, 8), (92, 20), (103, 40), (102, 62), (92, 82), (98, 108), (130, 134), (180, 150), (260, 170), (420, 190)], 26),
                             (1.5, [(-40, -96), (-22, -62), (-4, -41), (9, -32), (20.5, -25), (29, -15), (30.4, -5), (28.4, 3), (26.4, 9)], 4)]),
+    # The Seine with its islands, a little wider than it was: two arms round the Cité and the two empty islets behind it (one
+    # island since 1614), then the Bièvre and the wet ditch of the Bastille.
+    'Paris': dict(centre=(48.8575, 2.3490), bearing=25, metres=33, relief=.130, widen=0, ragged=70, base=28, wander=.12, land=[], sea=[],
+                  rivers=[(7.0, [(420, 120), (300, 110), (214, 112), (169, 70), (130, 50), (90, 40), (68, 33.5), (55, 26.5), (47, 20)], 14),
+                          (3.9, [(50, 22.5), (44, 15.5), (38, 9.4), (30, 6.2), (20, 5.4), (10, 4.7), (0, 4.4), (-8, 4.5), (-14, 5.3), (-20, 7.4), (-27, 8.6)], 8),
+                          (3.0, [(50, 22), (43, 18), (35, 16.4), (26, 16.2), (18, 16.7), (9, 17.2), (2, 17.2), (-5, 16.4), (-12, 14.2), (-18, 11.8), (-26, 9.2)], 7),
+                          (1.7, [(17.6, 4), (17.2, 10), (17.4, 17)], 3), (.9, [(27.4, 5), (27.0, 11), (27.4, 17)], 3),
+                          (6.4, [(-23, 9), (-34, 8.8), (-46, 8.2), (-56, 8.6), (-70, 12), (-88, 17), (-106, 27), (-117, 58), (-130, 102), (-160, 168), (-193, 208), (-226, 176), (-254, 90), (-236, 6), (-200, -90), (-140, -204), (-200, -290), (-420, -350)], 14),
+                          (1.0, [(60, 110), (48, 80), (37, 56), (34, 44), (38, 34), (46, 27), (52, 25)], 4),
+                          (1.5, [(45, 14), (48.6, 5), (50.2, -4), (48, -11), (42.6, -18.6)], 3)]),
+    # The Yamuna in its bed of today with the water of the cold months, moved up to the foot of the fort where it ran in 1600.
+    'Agra': dict(centre=(27.1815, 78.0205), bearing=248, metres=42, relief=.115, widen=0, ragged=70, base=149, wander=.5, land=[], sea=[],
+                 rivers=[(9.0, [(440, 30), (360, -8), (300, -26), (250, -52), (200, -74), (162, -58), (146, -26), (168, 2), (206, -14), (236, 0), (234, 34), (200, 72), (150, 86), (110, 78), (84, 70), (68, 65), (56, 58), (46, 48.5), (36, 38), (27, 28.6), (18, 20.6), (9, 15.6),
+                                (0, 13.4), (-10, 13.6), (-19, 17.6), (-25.4, 26), (-28.4, 38), (-27.6, 50), (-24, 64), (-18, 80), (-12, 100), (-7, 128), (-10, 156), (-32, 176), (-78, 194), (-104, 246), (-130, 310), (-190, 420)], 10)]),
+    # The plain below 64 metres is laid flat, so that the roofs of today leave no mark. Moats, lakes and the canal to Tongzhou follow the city of 1600.
+    'Beijing': dict(centre=(39.9073, 116.3912), bearing=358, metres=56, relief=.085, widen=0, ragged=70, base=64, wander=0, land=[], sea=[],
+                    rivers=[(1.7, moat((-65.4, 18.4), (-65.4, -76), (-60, -85), (61.8, -85), (61.8, 18.4), (-65.4, 18.4)), 3),
+                            (1.5, moat((-65.4, 20), (-75.8, 20.6), (-76.2, 73.6), (77.6, 76.2), (77.6, 19.4), (61.8, 19.4)), 3),
+                            (.8, [(-6, -53), (4, -51.6), (12, -49), (14, -44), (14, -30), (14, -14), (13.4, -2), (13, 8), (13, 18)], 2),
+                            (.7, [(-28, -73), (-21, -70), (-16, -66), (-9, -58), (-9.6, -48), (-12.6, -42), (-15, -30), (-18, -22), (-19, -13)], 2),
+                            (1.9, [(61, 19), (76, 17.6), (96, 14.6), (130, 13), (180, 10), (250, 12), (320, 7), (405, 5)], 4),
+                            (5.0, [(470, -420), (430, -260), (412, -120), (404, 0), (414, 90), (446, 210), (500, 380)], 14),
+                            (1.2, [(-64, -76), (-80, -88), (-104, -104), (-132, -132), (-164, -160)], 4),
+                            (5.5, [(-520, -120), (-441, -80), (-380, -10), (-326, 50), (-276, 104), (-226, 176), (-180, 270), (-130, 420)], 16)],
+                    ponds=[(-20, -8.4, 4.0, 3.1), (-18.4, -18.4, 2.5, 5.6), (-13.8, -37.4, 5.2, 6.0), (-8.6, -56, 3.0, 3.6), (-15.6, -66, 4.6, 3.4), (-29.4, -76.4, 5.6, 3.9), (-181, -170, 15, 9)]),
+    # The Yodo and the Yamato as they met below the castle before the cuttings of 1704 and 1910, the moats of Hideyoshi's castle, drawn a
+    # little larger than they were, and the canals of the merchants' town. The sea stood closer; the rest of today's low ground was marsh.
+    'Osaka': dict(centre=(34.6862, 135.5118), bearing=90, metres=40, relief=.100, widen=0, ragged=60, base=2, wander=.35,
+                  land=[[(135.2, 34.4), (135.2, 34.95), (135.8, 34.95), (135.8, 34.4)]],
+                  sea=[[(135.2, 34.4), (135.2, 34.95), (135.330, 34.72), (135.400, 34.707), (135.440, 34.700), (135.462, 34.690), (135.466, 34.670), (135.472, 34.645), (135.478, 34.610), (135.468, 34.575), (135.440, 34.540), (135.400, 34.4)]],
+                  rivers=[(8.0, [(-470, -400), (-427, -362), (-358, -305), (-274, -248), (-205, -179), (-155, -110), (-122, -53), (-94, -24), (-62, -20.5), (-42, -17.5), (-30, -14.5), (-22.5, -8), (-20.4, 1), (-20.6, 8)], 22),
+                          (4.6, [(-20.6, 5), (-23.6, 14), (-27, 26), (-27.4, 36), (-24, 46), (-20.6, 56), (-21, 74), (-27, 96), (-26, 130), (-26, 170)], 12),
+                          (4.2, [(-20.6, 5), (-18.4, 14), (-17.6, 26), (-17.4, 38), (-17.6, 48), (-20, 58)], 6),
+                          (5.4, [(-19, 53), (-8, 62), (12, 68), (50, 78), (100, 84), (156, 97)], 14),
+                          (4.8, [(-24, -10), (-22.4, -20), (-22.6, -34), (-24, -50), (-24, -70), (-18, -92), (4, -146), (58, -203), (156, -238), (290, -262)], 10),
+                          (1.7, [(-23, -58.5), (-8, -59.5), (10, -59.5), (31, -58), (50, -54), (74, -49), (100, -44)], 5),
+                          (1.7, [(-17, 7.8), (-6, 8), (8, 8.2), (22, 8.4), (33.6, 8.6)], 3), (1.4, [(-17, 31), (4, 31.6), (22, 32.2), (40, 32.8)], 3),
+                          (1.3, [(-22, 5.4), (-34, 6), (-47, 7.6)], 3), (1.2, [(4.6, 31.6), (4.8, 48), (6, 66)], 3),
+                          (2.1, moat((-15.6, -17.6), (18.6, -17.6), (18.6, -53.4), (-16.6, -53.4), (-16.6, -17.6), step=5), 2.2),
+                          (1.7, moat((9.4, -33), (9.4, -25.4), (-10.4, -25.4), (-10.4, -45.4), (9.4, -45.4), (9.4, -38), step=5), 1.8)],
+                  ponds=[(52, -118, 26, 15), (6, -170, 20, 13)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
@@ -111,7 +162,7 @@ def survey(city, folder):
         p = np.array(points, float)
         t = np.linspace(0, len(p) - 1, 60 * len(p))
         line = np.stack([ndimage.gaussian_filter1d(np.interp(t, np.arange(len(p)), p[:, k]), 18, mode='nearest') for k in (0, 1)], 1)
-        line[:, 1] += 1.1 * np.sin(line[:, 0] * .21) + .5 * np.sin(line[:, 0] * .53)
+        line[:, 1] += (1.1 * np.sin(line[:, 0] * .21) + .5 * np.sin(line[:, 0] * .53)) * city.get('wander', 1)
         near, _ = cKDTree(line).query(np.stack([x.ravel(), z.ravel()], 1))
         near = near.reshape(x.shape) - width / 2
         # The valley floor on both sides lies low.

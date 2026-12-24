@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30, London, Lisbon and Seville: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), those of London, Lisbon and Seville with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing and Osaka: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing and Osaka with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -26,6 +26,10 @@ public sealed class CityVentures
         new("stock", "london_1600", "Doğu Hindistan seferine hisse", 500, 5000, ["insured", "open"], 52),
         new("fleet", "lisbon_1600", "Filoya ortaklık", 500, 5000, ["india", "brazil"], 52),
         new("silver", "seville_1600", "Filoya yük", 500, 5000, ["new_spain", "tierra_firme"], 52),
+        new("advance", "paris_1600", "Krala avans", 500, 5000, ["farm", "office"], 52),
+        new("vat", "agra_1600", "Çivit avansı", 500, 5000, ["bayana", "koil"], 40),
+        new("boats", "beijing_1600", "Pirinç filosuna yük", 500, 5000, ["porcelain", "silk"], 44),
+        new("rice", "osaka_1600", "Pirinç karşılığı borç", 500, 5000, ["higo", "kaga"], 40),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -41,6 +45,19 @@ public sealed class CityVentures
     // The fleets of the Indies sailed under escort and were seldom lost, but the crown took the merchants' silver
     // in a bad year and paid with bonds that were worth far less.
     public const double VeracruzReturn = 1.45, VeracruzLossChance = .08, PortobeloReturn = 1.75, PortobeloLossChance = .14, SeizureChance = .12, SeizurePaid = .6;
+    // The king was always a year behind his expenses. Whoever advanced him the money took a tax to collect or a
+    // sheet of new offices to sell. Every few years a court of justice asked the lenders to give some of it back.
+    public const double FarmReturn = 1.28, FarmLossChance = .1, OfficeReturn = 1.6, OfficeLossChance = .2, AdvanceKept = .5;
+    // Money lent to the indigo growers in June came back in autumn as cakes of dye. Bayana made the best in the world, and
+    // everybody wanted it; the plainer sort of Koil and Khurja sold for less, but the rains spoilt it less often.
+    public const double BayanaReturn = 1.55, BayanaLossChance = .18, KoilReturn = 1.28, KoilLossChance = .09, VatSalvage = .35;
+    // The soldiers who brought the tribute rice were allowed to carry goods of their own, and the merchants of the south
+    // rode along with them past the customs houses. Porcelain paid best and broke first.
+    public const double PorcelainReturn = 1.5, PorcelainLossChance = .17, SilkReturn = 1.26, SilkLossChance = .08, BoatSalvage = .3;
+    // The lords were paid in rice and spent silver. They borrowed in spring against the harvest that would lie in their
+    // storehouses in Osaka in autumn. The rice of Higo came early and was the standard of the market; that of Kaga had
+    // the whole length of the coast before it and paid better, when it came.
+    public const double HigoReturn = 1.25, HigoLossChance = .07, KagaReturn = 1.52, KagaLossChance = .17, RiceSalvage = .35;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -69,7 +86,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" or "fleet" or "silver" => size,
+        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -88,7 +105,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage" or "fleet" or "silver":
+            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -135,6 +152,26 @@ public sealed class CityVentures
                 var pepper = v.Choice == "india";
                 var sunk = Fate.NextDouble() < (pepper ? PepperLossChance : SugarLossChance);
                 Book(s, (long)Math.Round(v.Size * (sunk ? FleetSalvage : pepper ? PepperReturn : SugarReturn)), v.Kind, v.Size);
+                break;
+            case "advance":
+                var tax = v.Choice == "farm";
+                var called = Fate.NextDouble() < (tax ? FarmLossChance : OfficeLossChance);
+                Book(s, (long)Math.Round(v.Size * (called ? AdvanceKept : tax ? FarmReturn : OfficeReturn)), v.Kind, v.Size);
+                break;
+            case "vat":
+                var best = v.Choice == "bayana";
+                var washed = Fate.NextDouble() < (best ? BayanaLossChance : KoilLossChance);
+                Book(s, (long)Math.Round(v.Size * (washed ? VatSalvage : best ? BayanaReturn : KoilReturn)), v.Kind, v.Size);
+                break;
+            case "boats":
+                var fragile = v.Choice == "porcelain";
+                var stranded = Fate.NextDouble() < (fragile ? PorcelainLossChance : SilkLossChance);
+                Book(s, (long)Math.Round(v.Size * (stranded ? BoatSalvage : fragile ? PorcelainReturn : SilkReturn)), v.Kind, v.Size);
+                break;
+            case "rice":
+                var far = v.Choice == "kaga";
+                var short_ = Fate.NextDouble() < (far ? KagaLossChance : HigoLossChance);
+                Book(s, (long)Math.Round(v.Size * (short_ ? RiceSalvage : far ? KagaReturn : HigoReturn)), v.Kind, v.Size);
                 break;
             case "silver":
                 var galleons = v.Choice == "tierra_firme";

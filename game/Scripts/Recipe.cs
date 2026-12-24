@@ -2,7 +2,7 @@ using Godot;
 namespace Victoria;
 
 /// Whose way of building, dressing and planting a city follows. Several cities share one.
-internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati, Cairene, English, Lusitan, Castilian }
+internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati, Cairene, English, Lusitan, Castilian, Parisian, Chinese, Japanese }
 
 internal readonly record struct Soils(string Street,string Meadow,string Straw,string Soil,string? Cliff=null,float Paved=0,float Dry=.3f,float Strata=0);
 internal readonly record struct Waters(string Deep,string Shelf,string Bed,float Clarity,float Swell,float Surge=1);
@@ -68,6 +68,22 @@ internal sealed record Recipe(CitySite Site,string Name,string City,Culture Cult
         new(CitySite.Seville,"Seville","seville_1600",Culture.Castilian,new(new(4,3,3),88,.40f,-.20f))
         {
             Soils=new("b8a27c","74793f","b5a263","a07d54","b8a47c",.50f,.44f,.25f),Waters=new("2a3a2e","55603f","86754f",.55f,.36f,.12f),Surveyed=true,Strand=.42f,Lanterns=640
+        },
+        new(CitySite.Paris,"Paris","paris_1600",Culture.Parisian,new(new(1,3,3),94,.40f,-.18f))
+        {
+            Soils=new("a1957f","66803f","9a9a55","7d6b50","b3a88f",.62f,.12f),Waters=new("24342c","4c5b46","776c50",.55f,.32f,.10f),Surveyed=true,Strand=.36f,Lanterns=600
+        },
+        new(CitySite.Agra,"Agra","agra_1600",Culture.Gujarati,new(new(3,3,5),98,.42f,-.16f))
+        {
+            Soils=new("b09a76","6f7a40","a89a5e","a3835a","a08560",.10f,.30f,.35f),Waters=new("2a3b34","56654c","8d7c5a",.50f,.34f,.10f),Surveyed=true,Strand=.60f,Lanterns=600,Gulls=30
+        },
+        new(CitySite.Beijing,"Beijing","beijing_1600",Culture.Chinese,new(new(0,2,10),100,.40f,.26f))
+        {
+            Soils=new("ab9f8a","77793f","a99a5c","9c8159","989184",.18f,.30f,.15f),Waters=new("24382f","4d6350","7a7255",.55f,.26f,.08f),Surveyed=true,Strand=.35f,Lanterns=660,Gulls=16
+        },
+        new(CitySite.Osaka,"Osaka","osaka_1600",Culture.Japanese,new(new(0,2,-4),92,.40f,.22f))
+        {
+            Soils=new("b0a288","6f8544","a39c5c","8d7652","748060",.20f,.10f,.10f),Waters=new("1f3a38","46685c","7d7758",.62f,.24f,.07f),Surveyed=true,Strand=.34f,Lanterns=660,Gulls=40
         }
     ];
     public static Recipe Of(CitySite site)=>All[(int)site];

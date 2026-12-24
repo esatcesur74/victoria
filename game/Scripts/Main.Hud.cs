@@ -221,7 +221,7 @@ public partial class Main
         row.AddThemeConstantOverride("separation", 0);
         var tips = new[]
         {
-            "Treasury in akçe · weekly change", "Population · change since last week", "Price of bread · weekly change",
+            "Treasury in akçe · weekly change", "Population · change since last week", $"Price of {Names.Of("Ekmek").ToLowerInvariant()} · weekly change",
             "Standing with the Porte", "Value of the akçe",
         };
         var icons = new[] { "coins", "people", "bread", "laurel", "scales" };
@@ -310,7 +310,7 @@ public partial class Main
     /// A named governor is a pasha; one the simulation numbers goes by the office.
     private string Titled(string name) => FamilyWords.Called(name) is var called && called != name ? FamilyWords.Cap(called) : state.CityId switch
     {
-        "venice_1600" => "Ser " + name, "amsterdam_1600" => "Heer " + name, "london_1600" => "Sir " + name, "lisbon_1600" => "Dom " + name, "seville_1600" => "Don " + name, "isfahan_1600" or "surat_1600" => name + " Khan", _ => name + " Pasha",
+        "venice_1600" => "Ser " + name, "amsterdam_1600" => "Heer " + name, "london_1600" => "Sir " + name, "lisbon_1600" => "Dom " + name, "seville_1600" => "Don " + name, "paris_1600" => "Monsieur " + name, "beijing_1600" => "Prefect " + name, "osaka_1600" => "Lord " + name, "isfahan_1600" or "surat_1600" or "agra_1600" => name + " Khan", _ => name + " Pasha",
     };
 
     /// The governor as the player made them, above the affairs of state.

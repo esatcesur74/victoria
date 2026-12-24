@@ -160,7 +160,7 @@ public class GreatWorksTests
     }
 
     [Theory]
-    [InlineData("izmir_1600"), InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600"), InlineData("bursa_1600"), InlineData("selanik_1600"), InlineData("kahire_1600"), InlineData("istanbul_1600"), InlineData("london_1600"), InlineData("lisbon_1600"), InlineData("seville_1600")]
+    [InlineData("izmir_1600"), InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600"), InlineData("bursa_1600"), InlineData("selanik_1600"), InlineData("kahire_1600"), InlineData("istanbul_1600"), InlineData("london_1600"), InlineData("lisbon_1600"), InlineData("seville_1600"), InlineData("paris_1600"), InlineData("agra_1600"), InlineData("beijing_1600"), InlineData("osaka_1600")]
     public void EveryCityCanBuildThemAndTheEstatesHearIt(string city)
     {
         var s = Made(city);
@@ -170,7 +170,7 @@ public class GreatWorksTests
             Assert.NotEmpty(Echo.Preview(s, [new PlayerCommand("great", w.Id, Choice: "begin:own")])!);
             foreach (var good in new[] { "iron", s.Works.RareOf(s, w) }) Assert.True(s.Abroad.SellersOf(good).Any(), $"{city}: nobody sells {good}");
         }
-        Assert.Equal(city is "isfahan_1600" or "bursa_1600", s.Works.GreatTitle(CityWorks.GreatOf("harbour")).Contains("road"));
+        Assert.Equal(city is "isfahan_1600" or "bursa_1600" or "agra_1600" or "beijing_1600", s.Works.GreatTitle(CityWorks.GreatOf("harbour")).Contains("road"));
         if (city == "amsterdam_1600") Assert.NotEmpty(s.Abroad.SellersOf("stone"));
     }
 

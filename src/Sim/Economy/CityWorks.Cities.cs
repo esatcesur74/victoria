@@ -42,6 +42,11 @@ public sealed partial class CityWorks
             [("the Porte", "the king"), ("Istanbul", "the king"), ("vakıf", "cathedral"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "council"), ("Peasants", "Council"), ("janissaries", "men of the quarters"), ("Janissaries", "Men of the quarters"),
                 ("the empire", "Castile"), ("the Aegean", "the Guadalquivir"), ("kadı", "judge"), ("Izmir", "Seville")],
             Lacks: ["lumberyard", "quarry", "shipyard", "cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "molasses_press"], Rich: ["olive_grove_press", "soapworks", "silk_workshop"]),
+        // The stone, the plaster and the wine are at the gates, the bread and the wood come by river, and the king looks out of the Louvre.
+        ["paris_1600"] = new(new() { ["loncalar"] = "metiers", ["tuccarlar"] = "merciers", ["ulema"] = "sorbonne", ["koyluler"] = "parlement", ["yeniceri"] = "quartiers" },
+            [("Istanbul's", "the king's"), ("the Porte", "the king"), ("Istanbul", "the king"), ("vakıf", "parish"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "men of the Parlement"), ("Peasants", "Men of the Parlement"), ("janissaries", "city militia"), ("Janissaries", "City militia"),
+                ("the empire", "the kingdom"), ("the Aegean", "the Seine"), ("kadı", "judge"), ("sultan", "king"), ("Izmir", "Paris")],
+            Lacks: ["lumberyard", "shipyard", "sailmaker", "saltworks", "cotton_farm", "madder_farm", "valonia_grove", "tobacco_farm", "fig_orchard", "fig_dryer", "olive_grove_press", "raisin_dryer", "molasses_press"], Rich: ["quarry", "tannery", "vineyard"], Capital: true),
         // The largest city of all. The court eats first, the ships bring the rest.
         ["istanbul_1600"] = new(Own.ToDictionary(e => e), [("Istanbul's", "the palace's"), ("Istanbul", "the palace"), ("the Porte", "the palace"), ("the Aegean", "the empire"), ("Izmir", "Istanbul")],
             Lacks: ["cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "lumberyard"], Rich: ["fishing_boat", "tannery", "shipyard"], Call: 3, Capital: true),
@@ -58,6 +63,23 @@ public sealed partial class CityWorks
         ["isfahan_1600"] = new(new() { ["loncalar"] = "esnaf", ["tuccarlar"] = "kervan", ["ulema"] = "sii_ulema", ["koyluler"] = "saray", ["yeniceri"] = "kizilbas" },
             [("Boats from", "Caravans from"), ("on your quay", "in your market"), ("on the quay", "in the market"), ("Farmers and fishermen", "Farmers and gardeners"), ("the Porte", "the Shah"), ("Istanbul", "the Shah"), ("vakıf", "shrine foundation"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "court"), ("Peasants", "Court"), ("janissaries", "Qizilbash"), ("the empire", "the Safavids"), ("privileged fleet", "privileged company"),
                 ("The first harbour of the Aegean", "The first bazaar of the East"), ("Ships go", "Caravans go"), ("A harbour for", "A bazaar for"), ("Captains quarrel over berths", "Caravans quarrel over rooms"), ("harbour", "bazaar"), ("Izmir", "Isfahan")], "Isfahan has no sea.", ["shipyard", "sailmaker", "valonia_grove", "hemp_farm", "lumberyard"], ["madder_farm", "carpet_weaver", "silk_workshop"]),
+        // Red stone from the ridge of Fatehpur, indigo at the gates, and the emperor's own workshops inside the fort.
+        ["agra_1600"] = new(new() { ["loncalar"] = "karhane", ["tuccarlar"] = "mahajan", ["ulema"] = "sadr", ["koyluler"] = "zemindar", ["yeniceri"] = "mansabdar" },
+            [("Istanbul's", "the emperor's"), ("the Porte", "the emperor"), ("Istanbul", "the emperor"), ("vakıf", "endowment"), ("ulema", "scholars"), ("Ulema", "Scholars"), ("guild levy", "workshop levy"), ("guilds", "workshops"), ("Guilds", "Workshops"), ("peasants", "zamindars"), ("Peasants", "Zamindars"),
+                ("janissaries", "mansabdars"), ("Janissaries", "Mansabdars"), ("the empire", "Hindustan"), ("the Aegean", "the Yamuna"), ("sultan", "emperor"), ("Izmir", "Agra")],
+            "Agra has no sea.", ["shipyard", "sailmaker", "saltworks", "vineyard", "winery", "raisin_dryer", "fig_orchard", "fig_dryer", "olive_grove_press", "valonia_grove", "madder_farm", "hemp_farm", "lumberyard", "molasses_press"], ["quarry", "carpet_weaver", "wheat_farm"], Capital: true),
+        // Marble and coal in the hills, clay at the gates, and rice from a thousand miles away. The emperor lives in the middle of it.
+        ["beijing_1600"] = new(new() { ["loncalar"] = "puhang", ["tuccarlar"] = "huiguan", ["ulema"] = "hanlin", ["koyluler"] = "hadim", ["yeniceri"] = "garnizon" },
+            [("Istanbul's", "the emperor's"), ("the Porte", "the emperor"), ("Istanbul", "the emperor"), ("vakıf", "charity house"), ("ulema", "scholars"), ("Ulema", "Scholars"), ("guild levy", "craft levy"), ("guilds", "shops"), ("Guilds", "Shops"), ("peasants", "palace eunuchs"), ("Peasants", "Palace eunuchs"),
+                ("janissaries", "garrison"), ("Janissaries", "Garrison"), ("coffeehouse", "teahouse"), ("Coffeehouse", "Teahouse"), ("coffee", "tea"), ("Coffee", "Tea"), ("the empire", "the realm"), ("the Aegean", "the Grand Canal"), ("sultan rode through the city", "emperor sent his eunuchs through the city"), ("sultan", "emperor"), ("Izmir", "Beijing")],
+            "Beijing has no sea.", ["shipyard", "sailmaker", "saltworks", "lumberyard", "vineyard", "winery", "raisin_dryer", "fig_orchard", "fig_dryer", "olive_grove_press", "valonia_grove", "madder_farm", "molasses_press"], ["quarry", "brickworks", "charcoal_burner"], Capital: true),
+        // Rice and timber down two rivers and an inland sea, roof tiles from the clay of the ridge, copper and iron from the west, and a castle that wants to be fed.
+        ["osaka_1600"] = new(new() { ["loncalar"] = "shokunin", ["tuccarlar"] = "senba", ["ulema"] = "jiin", ["koyluler"] = "daimyo", ["yeniceri"] = "hatamoto" },
+            [("Istanbul's", "the castle's"), ("the Porte", "the castle"), ("Istanbul", "the castle"), ("vakıf", "temple"), ("ulema", "monks"), ("Ulema", "Monks"), ("guild levy", "craft levy"), ("guilds", "craftsmen"), ("Guilds", "Craftsmen"), ("peasants", "lords' stewards"), ("Peasants", "Lords' stewards"),
+                ("janissaries", "samurai of the castle"), ("Janissaries", "Samurai of the castle"), ("coffeehouse", "teahouse"), ("Coffeehouse", "Teahouse"), ("coffee", "tea"), ("Coffee", "Tea"), ("the empire", "the realm"), ("the Aegean", "the Inland Sea"), ("kadı", "magistrate"),
+                ("sultan rode through the city in plain clothes and found the ovens cold. There is bread for", "lord of the castle sent a man through the streets, and he found the kettles cold. There are noodles for"), ("sultan rode through the city in plain clothes. The bread was", "lord of the castle sent a man through the streets. The noodles were"),
+                ("sultan", "lord of the castle"), ("Bakers cannot bake more bread", "Cooks cannot make more noodles"), ("bread", "noodles"), ("Bread", "Noodles"), ("ovens", "kettles"), ("Izmir", "Osaka")],
+            Lacks: ["vineyard", "winery", "raisin_dryer", "fig_orchard", "fig_dryer", "olive_grove_press", "valonia_grove", "molasses_press", "shepherd", "cheesemaker", "aba_weaver", "quarry"], Rich: ["brickworks", "cotton_farm", "fishing_boat"]),
         ["surat_1600"] = new(new() { ["loncalar"] = "dokumaci", ["tuccarlar"] = "tuccar", ["ulema"] = "sarraf", ["koyluler"] = "liman", ["yeniceri"] = "fabrikalar" },
             [("the Porte", "the Emperor"), ("Istanbul", "the Emperor"), ("vakıf", "bankers' house"), ("ulema", "bankers"), ("Ulema", "Bankers'"), ("guild levy", "craft levy"), ("guilds", "weavers"), ("Guilds", "Weavers"), ("peasants", "port officials"), ("Peasants", "Port officials"),
                 ("janissaries", "European factories"), ("the empire", "the Mughals"), ("the Aegean", "the Indian Ocean"), ("Izmir", "Surat")], Lacks: ["vineyard", "fig_orchard", "valonia_grove", "hemp_farm", "winery", "molasses_press", "raisin_dryer", "fig_dryer"], Rich: ["cotton_farm", "cotton_spinner", "tobacco_farm"]),
@@ -117,13 +139,13 @@ public sealed partial class CityWorks
         {
             s.Reputation = Math.Max(0, s.Reputation - OvenHarm);
             Felt("yeniceri", -4); Felt("koyluler", -2);
-            s.Notify(FormattableString.Invariant($"The sultan rode through the city in plain clothes and found the ovens cold. There is bread for {bread * 100:0} of a hundred (reputation −{OvenHarm:0})."));
+            s.Notify(Say(FormattableString.Invariant($"The sultan rode through the city in plain clothes and found the ovens cold. There is bread for {bread * 100:0} of a hundred (reputation −{OvenHarm:0}).")));
         }
         else if (bread >= OvenGood)
         {
             s.Reputation = Math.Min(100, s.Reputation + OvenPraise);
             Felt("yeniceri", 2);
-            s.Notify(FormattableString.Invariant($"The sultan rode through the city in plain clothes. The bread was white and cheap (reputation +{OvenPraise:0})."));
+            s.Notify(Say(FormattableString.Invariant($"The sultan rode through the city in plain clothes. The bread was white and cheap (reputation +{OvenPraise:0}).")));
         }
     }
 

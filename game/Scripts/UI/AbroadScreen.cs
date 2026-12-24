@@ -104,7 +104,7 @@ public partial class AbroadScreen : Control
         }
         list.Add(new Control { CustomMinimumSize = new(0, 14), MouseFilter = MouseFilterEnum.Ignore });
         list.Add(BuildScreen.Caps("Shores nobody has reached"));
-        foreach (var c in ForeignMarkets.Countries.Where(c => c.Port && Abroad.Of(c.Id) is null).OrderBy(c => c.Outfit))
+        foreach (var c in ForeignMarkets.Countries.Where(c => ForeignMarkets.Unknown(State, c) && Abroad.Of(c.Id) is null).OrderBy(c => c.Outfit))
         {
             var sails = Abroad.Voyage?.Port == c.Id;
             var row = list.Add(new GlowRow { CustomMinimumSize = new(306, 40), Chosen = land == c.Id, Strength = .1f });
@@ -350,7 +350,7 @@ public partial class AbroadScreen : Control
         // Three columns joined by threads: where it comes from, the good itself, where it goes.
         var makers = CityWorks.MadeBy(State, good).ToArray();
         var sellers = Abroad.SellersOf(good).ToArray();
-        var shores = ForeignMarkets.Countries.Where(c => c.Port && Abroad.Of(c.Id) is null && c.Goods.Any(x => x.Good == good)).ToArray();
+        var shores = ForeignMarkets.Countries.Where(c => ForeignMarkets.Unknown(State, c) && Abroad.Of(c.Id) is null && c.Goods.Any(x => x.Good == good)).ToArray();
         var needs = CityWorks.NeededBy(State, good).ToArray();
         var helps = CityWorks.Helpers.Where(h => h.Good == good).ToArray();
         var uses = CityWorks.Uses.Where(u => u.Good == good).ToArray();

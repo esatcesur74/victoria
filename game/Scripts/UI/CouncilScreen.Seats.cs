@@ -65,7 +65,7 @@ public partial class CouncilScreen
             var name = part == "own" ? "A man of your own" : Lexicon.Estate(estate, s.Defs);
             var pick = card.Add(new Control { MouseFilter = MouseFilterEnum.Stop, MouseDefaultCursorShape = CursorShape.PointingHand, TooltipText = $"{name}: {Ministries.Effect(s, seat.Id, part)}" }).At(x, 12, 56, 78);
             if (sits || chosen == part) pick.Add(Ui.Fill(Ui.Gold.A(sits ? .16f : .3f))).At(-1, -4, 58, 80);
-            pick.Add(new Medallion { Picture = Ui.Tex($"Portraits/{(part == "own" ? "mutesellim" : Lexicon.Portrait(estate))}.png"), Ring = sits ? Ui.GoldLight : Ui.Gold.A(.5f), Modulate = new(1, 1, 1, sits || chosen == part ? 1 : .62f) }.At(4, 0, 48, 48));
+            pick.Add(new Medallion { Picture = Ui.Tex($"Portraits/{(part == "own" ? Lexicon.Steward : Lexicon.Portrait(estate))}.png"), Ring = sits ? Ui.GoldLight : Ui.Gold.A(.5f), Modulate = new(1, 1, 1, sits || chosen == part ? 1 : .62f) }.At(4, 0, 48, 48));
             // One mark for every step of skill: green ones are good, red ones are not.
             pick.Add(new Ornament { Paint = o =>
             {

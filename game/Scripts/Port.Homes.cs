@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -530,6 +530,38 @@ internal sealed partial class Port
                 bool court=w>1.65f&&d>1.65f;
                 form=Form(x,z,court?.15f:1.0f,court?1.0f+.3f*rich:0,court?.15f:.60f,w>2.1f&&d>2.0f?.15f+.95f*rich:0,court?0:.22f+Max(0,-wealth),!court&&w>1.2f?.08f+.70f*rich:0,court?.35f+Max(0,-wealth):0);
                 SevilleHome(form,w,d,rich);break;
+            case Style.Parisian:
+                glazing=0;
+                if(wealth<=-1){ParisHome(8,w,d,0);break;}
+                if(wealth<-.85f){ParisHome(7,w,d,0);break;}
+                if(wealth>=2){ParisHome(6,w,d,1);break;}
+                form=Form(x,z,w<1.35f?1.1f:.15f,w<1.2f?.55f+.5f*rich:0,.85f,w<1.7f?.35f+.4f*rich:.2f,w>1.2f?1.1f:0,w>1.0f?.05f+.45f*rich:0,0,.05f+Max(0,-wealth)*1.6f);
+                ParisHome(form,w,d,rich);break;
+            case Style.Hindustani:
+                glazing=1;
+                if(wealth>=3){AgraHome(7,w,d,0);break;}
+                if(wealth>=2){AgraHome(6,w,d,1);break;}
+                if(wealth<=-1){AgraHome(8,w,d,0);break;}
+                if(wealth<-.85f){AgraHome(3,w,d,0);break;}
+                form=Form(x,z,1.0f,w<1.9f?.40f+.5f*rich:.1f,.70f,.10f+Max(0,-wealth)*2.4f,w>1.7f&&d>1.7f?.55f+.8f*rich:0,.60f-.3f*rich);
+                AgraHome(form,w,d,rich);break;
+            case Style.Ming:
+                glazing=1;
+                if(wealth>=3){BeijingHome(7,w,d,0);break;}
+                if(wealth>=2){BeijingHome(6,w,d,wealth);break;}
+                if(wealth<=-1){BeijingHome(8,w,d,0);break;}
+                if(wealth<-.85f){BeijingHome(3,w,d,0);break;}
+                bool shallow=d<2.25f;
+                form=Form(x,z,!shallow&&w>1.95f?1.2f:0,d>3.7f&&w>2.05f?2.0f:0,shallow?.35f+1.3f*rich:0,d>1.4f&&d<3.4f?.45f+Max(0,-wealth)*1.6f:0,shallow&&w>1.7f&&d>1.5f?.06f+.40f*rich:0,d>1.6f&&d<3.2f?.22f:0);
+                BeijingHome(form,w,d,rich);break;
+            case Style.Naniwa:
+                glazing=1;
+                if(wealth>=3){OsakaHome(7,w,d,0);break;}
+                if(wealth>=2){OsakaHome(6,w,d,wealth);break;}
+                if(wealth<=-1){OsakaHome(8,w,d,0);break;}
+                if(wealth<-.85f){OsakaHome(5,w,d,0);break;}
+                form=Form(x,z,.85f-.3f*rich,w>1.15f?.35f+1.0f*rich:0,w>1.1f?.70f:.2f,d>1.7f&&w>1.3f?.25f+.5f*rich:0,w>1.9f&&d>1.9f?.2f+.9f*rich:0,w>1.6f?.10f+Max(0,-wealth)*1.4f:0,0,0,Max(0,-wealth)*.5f,w>1.4f?.05f+.30f*rich:0,.28f);
+                OsakaHome(form,w,d,rich);break;
             default:
                 glazing=1;
                 form=Form(x,z,1.0f,w>1.3f?.20f+.7f*rich:0,.55f+.3f*rich,w>1.4f?.70f:.2f,roomy?.8f:0,area>1.6f?.30f:0,.14f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0,w>1.25f?.45f+.6f*rich:0,w>1.8f?.9f:0,w>1.5f&&d>1.5f?.15f+.45f*rich:0);

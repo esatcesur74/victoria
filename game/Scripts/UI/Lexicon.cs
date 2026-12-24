@@ -13,6 +13,10 @@ public static class Lexicon
         ["aldermenler"] = "Aldermen", ["ruhban"] = "Bishop and clergy", ["ciraklar"] = "Apprentices",
         ["camara"] = "City Council", ["contratadores"] = "Contract merchants", ["mesteres"] = "House of Twenty-Four", ["igreja"] = "Church and Holy Office", ["ribeira"] = "Shipwrights and seamen",
         ["veinticuatros"] = "The Twenty-Four", ["cargadores"] = "Merchants of the Indies", ["gremios"] = "Silk weavers and guilds", ["iglesia"] = "Cathedral and Holy Office", ["collaciones"] = "Parishes of Feria and Triana",
+        ["parlement"] = "The Parlement", ["merciers"] = "The Six Corps of merchants", ["metiers"] = "Crafts and printers", ["sorbonne"] = "Sorbonne and churches", ["quartiers"] = "The sixteen quarters",
+        ["mansabdar"] = "Mansabdars of the fort", ["mahajan"] = "Mahajans and bankers", ["karhane"] = "Workshops and master craftsmen", ["sadr"] = "The sadr and the schools", ["zemindar"] = "Zamindars and villages",
+        ["hadim"] = "Eunuchs of the palace", ["hanlin"] = "Scholars and officials", ["huiguan"] = "Merchants of Shanxi and Huizhou", ["puhang"] = "Shops and craftsmen", ["garnizon"] = "Garrison of the capital",
+        ["daimyo"] = "Stewards of the lords", ["jiin"] = "Temples and monks", ["senba"] = "Merchants of Senba", ["shokunin"] = "Craftsmen's streets", ["hatamoto"] = "Samurai of the castle",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
@@ -26,6 +30,10 @@ public static class Lexicon
         ["aldermenler"] = "alderman", ["ruhban"] = "anglikan", ["ciraklar"] = "cirak",
         ["camara"] = "camara", ["contratadores"] = "contratadores", ["mesteres"] = "mesteres", ["igreja"] = "igreja", ["ribeira"] = "ribeira",
         ["veinticuatros"] = "veinticuatros", ["cargadores"] = "cargadores", ["gremios"] = "gremios", ["iglesia"] = "iglesia", ["collaciones"] = "collaciones",
+        ["parlement"] = "parlement", ["merciers"] = "merciers", ["metiers"] = "metiers", ["sorbonne"] = "sorbonne", ["quartiers"] = "quartiers",
+        ["mansabdar"] = "mansabdar", ["mahajan"] = "mahajan", ["karhane"] = "karhane", ["sadr"] = "sadr", ["zemindar"] = "zemindar",
+        ["hadim"] = "hadim", ["hanlin"] = "hanlin", ["huiguan"] = "huiguan", ["puhang"] = "puhang", ["garnizon"] = "garnizon",
+        ["daimyo"] = "daimyo", ["jiin"] = "jiin", ["senba"] = "senba", ["shokunin"] = "shokunin", ["hatamoto"] = "hatamoto",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
@@ -42,8 +50,16 @@ public static class Lexicon
         ("london_1600", "tuccarlar") => "kumpanya", ("london_1600", "loncalar") => "livery",
         _ => Portraits.GetValueOrDefault(id, "kethuda"),
     };
+    /// The governor's own man, dressed as people of the city dress; never the face of one of its estates.
+    public static string Steward => Governed switch
+    {
+        "venice_1600" => "regentler", "amsterdam_1600" => "konsolos", "london_1600" => "regentler", "lisbon_1600" => "cargadores",
+        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", "osaka_1600" => "yoriki", _ => "mutesellim",
+    };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
+    /// Where the simulation's coffee is tea.
+    public static bool Tea => Governed is "beijing_1600" or "osaka_1600";
     /// The Christians of Cairo are Copts; the simulation counts them under the id of the Greeks.
     public static bool Coptic => Governed == "kahire_1600";
 
@@ -54,8 +70,10 @@ public static class Lexicon
         ("bursa_1600", "Bursa", "Sanjak of Hüdavendigâr"), ("selanik_1600", "Salonica", "Sanjak of Selanik"),
         ("kahire_1600", "Cairo", "Province of Egypt"),
         ("venice_1600", "Venice", "Most Serene Republic"), ("amsterdam_1600", "Amsterdam", "Province of Holland"),
-        ("london_1600", "London", "Kingdom of England"), ("lisbon_1600", "Lisbon", "Kingdom of Portugal"), ("seville_1600", "Seville", "Crown of Castile"),
-        ("isfahan_1600", "Isfahan", "Safavid capital"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
+        ("london_1600", "London", "Kingdom of England"), ("lisbon_1600", "Lisbon", "Kingdom of Portugal"), ("seville_1600", "Seville", "Crown of Castile"), ("paris_1600", "Paris", "Kingdom of France"),
+        ("isfahan_1600", "Isfahan", "Safavid capital"), ("agra_1600", "Agra", "Seat of the Great Mughal"), ("surat_1600", "Surat", "Mughal port of Gujarat"),
+        ("beijing_1600", "Beijing", "Seat of the Son of Heaven"),
+        ("osaka_1600", "Osaka", "Castle town of the Toyotomi"),
     ];
 
     public static (string Name, string Region) City(string id) =>
@@ -89,6 +107,8 @@ public static class Lexicon
         ["reformist"] = ("Reformed", "Faith of the Republic: Preachers +2"),
         ["anglikan"] = ("Church of England", "Faith of the realm: Clergy +2"),
         ["sii"] = ("Twelver Shia", "Faith of the state: Shia clergy +2"),
+        ["uc_ogreti"] = ("The three teachings", "Rites of the state: Scholars +2"),
+        ["buda_kami"] = ("The Buddha and the kami", "Faith of the land: Temples +2"),
         ["alevi"] = ("Secret Kızılbaş", "Janissaries +4; may be exposed"),
     };
 
@@ -100,7 +120,11 @@ public static class Lexicon
         [("london_1600", "enderun")] = "Raised at the Queen's court", [("london_1600", "medrese")] = "Lawyer of the Inns of Court", [("london_1600", "sipahi")] = "Squire of the shires",
         [("lisbon_1600", "enderun")] = "Raised at the viceroy's court", [("lisbon_1600", "medrese")] = "Doctor of law from Coimbra", [("lisbon_1600", "sipahi")] = "Fidalgo of the Alentejo", [("lisbon_1600", "levent")] = "Captain of the India run",
         [("seville_1600", "enderun")] = "Raised at the court in Madrid", [("seville_1600", "medrese")] = "Doctor of law from Salamanca", [("seville_1600", "sipahi")] = "Hidalgo of the Aljarafe", [("seville_1600", "levent")] = "Captain of the silver fleet",
+        [("paris_1600", "enderun")] = "Raised at the court in the Louvre", [("paris_1600", "medrese")] = "Lawyer of the Parlement", [("paris_1600", "sipahi")] = "Squire of the Beauce", [("paris_1600", "levent")] = "Captain of a Dieppe ship",
         [("isfahan_1600", "enderun")] = "Raised in the royal household", [("isfahan_1600", "sipahi")] = "Cavalryman of the provinces", [("isfahan_1600", "levent")] = "Officer of the Gulf coast",
+        [("agra_1600", "enderun")] = "Raised in the emperor's household", [("agra_1600", "tuccar_ailesi")] = "House of Khatri bankers", [("agra_1600", "medrese")] = "Judge from the schools of Delhi", [("agra_1600", "sipahi")] = "Mansabdar of the Doab", [("agra_1600", "levent")] = "Captain of the river fleet",
+        [("beijing_1600", "enderun")] = "Raised in a duke's household", [("beijing_1600", "tuccar_ailesi")] = "Salt merchants of Huizhou", [("beijing_1600", "medrese")] = "Third in the palace examination", [("beijing_1600", "sipahi")] = "Hereditary captain of the guards", [("beijing_1600", "levent")] = "Officer of the rice fleet",
+        [("osaka_1600", "enderun")] = "Page of the late Hideyoshi", [("osaka_1600", "tuccar_ailesi")] = "House of Sakai merchants", [("osaka_1600", "medrese")] = "Schooled by the Zen monks of Kyoto", [("osaka_1600", "sipahi")] = "Captain of the castle guard", [("osaka_1600", "levent")] = "Captain of the Inland Sea",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",
@@ -115,7 +139,7 @@ public static class Lexicon
         var (name, effect) = (Careers.GetValueOrDefault((city, id), g.Name), g.Effect);
         if (!Sim.Economy.CityWorks.Styles.TryGetValue(city, out var style) || style.Parts.ContainsKey("frenk_konsolosluklari")) return (name, effect);
         // The consuls of Izmir have no counterpart, and the faith of the state is nobody's favour there.
-        effect = id == "sunni" ? "Faith of the state" : string.Join(", ", effect.Split(", ").Where(e => !e.StartsWith("consuls")));
+        effect = id == "sunni" ? city == "beijing_1600" ? "The Hui of Ox Street" : "Faith of the state" : string.Join(", ", effect.Split(", ").Where(e => !e.StartsWith("consuls")));
         foreach (var (word, part) in Parts) effect = effect.Replace(word, $"<{part}>");
         foreach (var (_, part) in Parts) effect = effect.Replace($"<{part}>", Estates.GetValueOrDefault(style.Parts.GetValueOrDefault(part, ""), part));
         return (name, effect);

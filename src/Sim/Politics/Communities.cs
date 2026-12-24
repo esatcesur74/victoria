@@ -59,6 +59,13 @@ public sealed class Communities
             new("melekler", "Melekler Meryemi'nin siyah kardeşliği", Tolerated),
             new("alman", "Flaman ve Alman tüccarlar", Tolerated),
         ],
+        ["french"] =
+        [
+            new("huguenot", "Huguenotlar", Restricted),
+            new("flaman", "Flaman halı dokumacıları", Tolerated),
+            new("italyan", "İtalyan bankerler ve ustalar", Tolerated),
+            new("irlandali", "İrlandalı öğrenciler ve rahipler", Tolerated),
+        ],
         ["portuguese"] =
         [
             new("yeni_hristiyan", "Yeni Hristiyanlar", Restricted),
@@ -80,6 +87,27 @@ public sealed class Communities
             new("bohra", "Bohra cemaati", Recognised),
             new("avrupali", "Avrupa fabrikaları", Foreign),
         ],
+        ["chinese"] =
+        [
+            new("hui", "Niujie'nin Hui Müslümanları", Recognised),
+            new("lama", "Tibetli ve Moğol rahipler", Tolerated),
+            new("cizvit_pekin", "Batı denizinden gelen Cizvitler", Foreign),
+            new("beyaz_nilufer", "Beyaz Nilüfer tarikatı", Restricted),
+        ],
+        ["japanese"] =
+        [
+            new("honganji", "Hongan-ji cemaatleri", Recognised),
+            new("koreli", "Koreli ustalar ve esirler", Tolerated),
+            new("cinli", "Çinli tüccarlar", Foreign),
+            new("kirishitan", "Kirishitanlar", Restricted),
+        ],
+        ["agra_1600"] =
+        [
+            new("jain", "Caynalar ve keşişleri", Recognised),
+            new("khatri", "Khatri tüccarlar", Recognised),
+            new("ermeni_agra", "Ermeni tüccarlar", Tolerated),
+            new("cizvit", "Cizvitler ve kiliseleri", Foreign),
+        ],
     };
 
     public static readonly Dictionary<string, Roles> RolesBy = new()
@@ -89,14 +117,18 @@ public sealed class Communities
         ["dutch"] = new("predikanten", "tuccarlar", "loncalar"),
         ["english"] = new("ruhban", "tuccarlar", "loncalar"),
         ["castilian"] = new("iglesia", "cargadores", "gremios"),
+        ["french"] = new("sorbonne", "merciers", "metiers"),
         ["portuguese"] = new("igreja", "contratadores", "mesteres"),
         ["safavid"] = new("sii_ulema", "kervan", "esnaf"),
         ["mughal"] = new(null, "tuccar", "dokumaci"),
+        ["chinese"] = new("hanlin", "huiguan", "puhang"),
+        ["japanese"] = new("jiin", "senba", "shokunin"),
+        ["agra_1600"] = new("sadr", "mahajan", "karhane"),
     };
 
     public static string Jurisdiction(SimState s) => s.Defs.City.Jurisdiction;
-    public static Community[] Of(SimState s) => Table.GetValueOrDefault(Jurisdiction(s)) ?? Table["ottoman"];
-    public static Roles RolesOf(SimState s) => RolesBy.GetValueOrDefault(Jurisdiction(s)) ?? RolesBy["ottoman"];
+    public static Community[] Of(SimState s) => CityProfiles.Local(Table, s.Defs.City) ?? Table["ottoman"];
+    public static Roles RolesOf(SimState s) => CityProfiles.Local(RolesBy, s.Defs.City) ?? RolesBy["ottoman"];
 
     // The law: why "grant" (or even "limited") is not open to this community here, or null.
     public static string? Law(string jurisdiction, Community c, string kind, string answer)
@@ -110,6 +142,10 @@ public sealed class Communities
             ("dutch", Representation, Restricted, "grant") => "Açık ibadet yalnız Reform kilisesinin: Katolikler ancak gizli kilisede toplanır (sınırlı).",
             ("english", Representation, Restricted, "grant") => "Yasa yalnız İngiltere Kilisesi'nin ibadetini tanır: ancak göz yumulur (sınırlı).",
             ("castilian", Representation, Restricted, "grant") => "Kan temizliği tüzükleri vaftizli Yahudi ve Müslümanların torunlarına makam kapatır: ancak sınırlı temsil.",
+            ("french", Representation, Restricted, "grant") => "Nantes Fermanı başkentte Protestan ibadetine izin vermez: tapınak ancak şehrin dışında olur (sınırlı).",
+            ("chinese", Representation, Restricted, "grant") => "Ming yasası gizli tarikatları yasaklar: bu cemaate temsil ancak sınırlı olur.",
+            ("japanese", Representation, Restricted, "grant") => "Hideyoshi'nin 1587 fermanı papazları kovar: Kirishitanlara ancak göz yumulur (sınırlı).",
+            ("chinese", Representation, Foreign, "grant") => "Yabancılar ancak Törenler Bakanlığı'nın izniyle kalır: yalnız sınırlı izin.",
             ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",
             ("portuguese", Representation, Foreign, "grant") => "Protestan ibadetine izin yok: tüccarları ancak konsolosları temsil eder (sınırlı).",
             ("safavid", Representation, Restricted, "grant") => "Şah yalnız Culfa'nın kalantarını tanır: bu cemaate ancak sınırlı temsil.",

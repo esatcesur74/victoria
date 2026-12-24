@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -125,6 +125,38 @@ public sealed class Dues
                 new("written", "Let the registers speak, and the carts pass", "The carts pass and the registers speak"),
                 new("lids", "Open every chest and fine what is not written", "Every chest is opened at the gate", Year: .4, Fades: .7, Countries: -4, Reputation: 2),
                 new("genoese", "Pledge the city's share of three fleets to the Genoese", "The city's share is pledged to the Genoese", Now: .65, Year: -.28),
+            ]),
+        new("paris_1600", "The wine at the Grève", "grapes", "Six hundred boats of wine",
+            "The new wine has come down the Yonne and the Marne, and the boats lie so close at the Grève that boys run across the river on them. Every cask pays at the landing before it may be rolled up to a cellar. The gaugers of the Hôtel de Ville ask how it shall be done in the next three years.",
+            "A Parisian will talk about the price of bread and riot over the price of wine.", "The gaugers at the Grève ask about the wine.",
+            [
+                new("gauge", "Gauge every cask and take the old rate", "The casks pay the old rate"),
+                new("arrears", "Raise the rate and search the cellars", "The rate on wine is up and the cellars are searched", Year: .35, Fades: .8, Price: 1.02, Reputation: -3),
+                new("farmed", "Farm the wine duty out for three years", "The wine duty is farmed out", Now: .6, Year: -.25),
+            ]),
+        new("agra_1600", "The customs house across the river", "scales", "The bales of Sikandra",
+            "Everything that comes from Bengal, Patna and Bhutan is unloaded at Sikandra on the far bank: silk, musk, rice, butter and spikenard. There it waits until the duty is paid, and only then do the ferrymen bring it over. The clerk of the customs house asks for his orders for the next three years.",
+            "Whoever holds the far bank holds half the trade of Hindustan.", "The clerk of Sikandra asks for his orders.",
+            [
+                new("custom_rate", "Take the emperor's rate and let them cross", "The bales cross at the old rate"),
+                new("bales", "Open every bale", "Every bale is opened at Sikandra", Year: .38, Fades: .75, Countries: -3, Reputation: -2),
+                new("ferrymen", "Lease the crossing for three years", "The crossing is leased out", Now: .62, Year: -.26),
+            ]),
+        new("beijing_1600", "The toll at the Chongwen Gate", "scales", "The carts before the Chongwen Gate",
+            "Of the nine gates only one takes money. Whatever comes up from the canal has to pass under the Chongwen Gate: cloth, tea, wine, pigs, even the bundle on an old woman's back. The queue of carts reaches to the bridge. The clerks ask for their orders for the next three years.",
+            "Nine gates, eight carts and one purse, people say in Beijing.", "The clerks of the Chongwen Gate ask for their orders.",
+            [
+                new("gate_rate", "Take the rate that hangs on the board", "The gate takes the rate on the board"),
+                new("every_cart", "Search every cart and every bundle", "Every cart is searched at the gate", Year: .4, Fades: .75, Price: 1.02, Reputation: -3),
+                new("palace_men", "Let the palace's eunuchs collect it", "The palace's eunuchs hold the gate", Now: .64, Year: -.28, Reputation: -1),
+            ]),
+        new("osaka_1600", "The licences of the Yodo boats", "anchor", "The boats at the Hachikenya landing",
+            "Everything between the sea and Kyoto goes up the Yodo: rice, salt, fish, oil and travellers asleep on their bundles. Every boat carries a burnt stamp and pays for it once a year. The boatmen's elders kneel in the hall and ask for their orders for the next three years.",
+            "Towed up by day and drifting down by night, the boats never stop.", "The elders of the Yodo boats ask for their orders.",
+            [
+                new("boat_stamp", "Take the price of the stamp", "The boats pay for their stamp"),
+                new("every_koku", "Charge for every sack on board", "The boats pay for every sack", Year: .4, Fades: .75, Price: 1.02, Reputation: -3),
+                new("one_house", "Sell the river to one house", "One house holds the river", Now: .64, Year: -.28, Reputation: -1),
             ]),
     ];
 

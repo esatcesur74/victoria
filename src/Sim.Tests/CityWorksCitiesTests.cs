@@ -10,7 +10,7 @@ namespace Sim.Tests;
 // own words, own soil, and a sovereign who asks for more each year.
 public class CityWorksCitiesTests
 {
-    public static readonly TheoryData<string> Abroad = ["venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600", "london_1600", "lisbon_1600", "seville_1600"];
+    public static readonly TheoryData<string> Abroad = ["venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "agra_1600", "beijing_1600", "osaka_1600"];
 
     private static SimState Started(string city, ulong seed = 1)
     {

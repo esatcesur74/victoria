@@ -6,10 +6,12 @@ import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 args = sys.argv[sys.argv.index('--') + 1:]
 SKINS, OUT, CITY, ONLY = args[0], args[1], args[2], args[3:]
-bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb')
-from bl_ext.user_default.mpfb.services.humanservice import HumanService
+if not os.environ.get('MAKEHUMAN'):     # with the plain MakeHuman files at hand the add-on is not needed
+    bpy.ops.preferences.addon_enable(module='bl_ext.user_default.mpfb')
+    from bl_ext.user_default.mpfb.services.humanservice import HumanService
 
 UNIT = .25          # four metres to a unit
 rng = np.random.default_rng(1600)
@@ -18,6 +20,7 @@ def tone(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (0.,)
 OWN, SHADE = (1., 1., 1., 1.), (.66, .66, .66, 1.)     # alpha 1 takes the colour of the wearer
 LINEN, LEATHER, HAIR = tone('d9cfb8'), tone('3a271b'), tone('241a14')
+COTTON_CORD = tone('e6dfd0')
 
 # ---- the body -----------------------------------------------------------------------------------------------------
 
@@ -34,11 +37,15 @@ ATTITUDES = {
     'head': dict(arms=[((0, -1, .17), (.16, -1, .04)), ((.10, .62, .78), (.05, .93, -.45))]),
     'stick': dict(arms=[((-.05, -1, .14), (.35, -.9, -.1)), ((.40, -.85, .20), (.88, -.30, .10))], lean=.24),
     'hold': dict(arms=[((.10, -1, .20), (.86, -.05, -.42))] * 2),
+    'yoke': dict(arms=[((0, -1, .17), (.16, -1, .04)), ((.42, -.80, .30), (.42, .78, -.42))]),
     'floor': dict(arms=[((.30, -.90, .28), (.80, -.42, -.05))] * 2, legs=((.72, -.10, .68), (-.30, -.16, -.94)), lean=.10),
     'bench': dict(arms=[((.28, -.92, .16), (.86, -.42, -.12))] * 2, legs=((.97, -.08, .22), (.10, -1, .02)), lean=.10),
 }
 
 def make_body(sex, age, weight, muscle, height, race, attitude):
+    if os.environ.get('MAKEHUMAN'):
+        import body_mh
+        return body_mh.make_body(ATTITUDES, sex, age, weight, muscle, height, race, attitude)
     bpy.ops.wm.read_homefile(use_empty=True)
     folk = dict(asian=0., caucasian=1., african=0.)
     if race == 'south': folk = dict(asian=.25, caucasian=.55, african=.20)
@@ -232,7 +239,7 @@ def skin_colours(name, uv, target, head):
 
 def dress(spec):
     s = dict(sex=1, age=.5, weight=.5, muscle=.55, height=.5, race='', pose='ease', walk=False, skin='b58560', torso=OWN, sleeve=OWN, sleeves=1., loose=.004,
-             hose=None, hose_loose=.003, shoe=LEATHER, gown=None, belt=None, front=None, beard=None, hair=None, hat=None, veil=None, load=None, collar=None, apron=None, cloak=None)
+             hose=None, hose_loose=.003, shoe=LEATHER, gown=None, belt=None, front=None, beard=None, hair=None, hat=None, veil=None, load=None, collar=None, apron=None, cloak=None, lapel=None, badge=None, shaved=False, wings=None, swords=None)
     s.update(spec)
     b = make_body(s['sex'], s['age'], s['weight'], s['muscle'], s['height'], s['race'], s['pose'])
     p, where, uv = b['p'], b['where'], b['uv']; n = 13380
@@ -246,7 +253,7 @@ def dress(spec):
     F.pivot = {0: 0, 1: hip, 2: hip, 3: shoulder, 4: shoulder}
     leg = (1, 2) if free else (0, 0); arm = (3, 4) if free and s['pose'] == 'ease' else (0, 4 if s['pose'] == 'talk' else 0)
     if free and s['pose'] == 'head': arm = (3, 0)
-    if free and s['pose'] == 'stick': arm = (3, 0)
+    if free and s['pose'] in ('stick', 'yoke'): arm = (3, 0)
     region = np.array([np.bincount(part[list(f)]).argmax() for f in body])
     def of(*ids): return [f for f, r in zip(body, region) if r in ids]
 
@@ -278,6 +285,7 @@ def dress(spec):
         heads[chin] += np.outer(w[chin] * d * length, (.30, -.85, 0))
     if s['hair']:
         scalp = head & (y > mouth[1] - (.2 if s['sex'] > .5 else .9) * d) & ((y > eye[1] + 1.02 * d) | (x < eye[0] - 1.02 * d))
+        if s['shaved']: scalp &= ~((z < .86 * d) & (x > eye[0] - 2.35 * d))      # the pate of a grown man in Japan
         colour[scalp] = tone(s['hair']); heads[scalp] += nor[scalp] * d * .22
     F.add(heads, of(0), colour, 0, 560 if not s['veil'] else 420)
     for first, side in ((14598, 'l'), (14670, 'r')):
@@ -335,6 +343,40 @@ def dress(spec):
     if s['front']:      # the under-robe shows at the chest
         g = drape(q[part == 1], [shoulder + .004, shoulder - .015, shoulder - .035, shoulder - .055, waist], .0085, hang=0, band=.008)
         F.add(g[0], [f for j, f in enumerate(g[1]) if j % 28 in (0, 27)], s['front'], 0, 24)
+    chest = q[part == 1]
+    def skin_of(y, z, out=.0095):      # how far forward the chest reaches there
+        near = chest[(np.abs(chest[:, 1] - y) < .010) & (np.abs(chest[:, 2] - eye[2] - z) < .012)]
+        return np.array(((near[:, 0].max() if len(near) else float(chest[:, 0].max())) + out, y, eye[2] + z))
+    if s['lapel']:      # the edges of a robe crossed over the breast, left over right
+        base = float(at['neck_01'][1])
+        for side, foot in ((1, waist + .004), (-1, waist + .034)):
+            run = [skin_of(base + .004, side * girth * .62, .002)] + [skin_of(base + .002 + (foot - base) * k, side * (girth * .62 + (-.020 - girth * .62) * k), .0075 if side < 0 else .0082) for k in (.22, .45, .7, 1.)]
+            F.add(*tube(run, [.0026, .0032, .0034, .0034, .0030], 5), s['lapel'], 0, 36)
+        F.add(*lathe((at['neck_01'][0] - .002, base, eye[2]), [(girth * .86, -.004), (girth * .80, .010), (girth * .72, .011)], 12), s['lapel'], 0, 40)
+    if s['badge']:      # square of rank on the breast
+        c = skin_of(shoulder - .052, 0, .006); F.add(*box((c[0] - .010, c[1] - .021, c[2] - .021), (c[0] + .0025, c[1] + .021, c[2] + .021)), s['badge'], 0, 12)
+        F.add(*box((c[0], c[1] - .011, c[2] - .011), (c[0] + .0040, c[1] + .011, c[2] + .011)), SHADE, 0, 12)
+    if s['wings']:      # stiff shoulders of a kataginu, narrowing to the belt in front and behind
+        deep = (float(np.percentile(chest[:, 0], 98)) - float(np.percentile(chest[:, 0], 2))) / 2 + .010; mid = float(np.percentile(chest[:, 0], [2, 98]).mean())
+        tip = float(np.abs(at['upperarm_l'][2] - eye[2])) + .026; rise = shoulder + .013 - waist; n_, m_ = 17, 4
+        for side in (-1, 1):
+            pts, fs = [], []
+            for i in range(n_):
+                v = i / (n_ - 1) * 2 - 1; a_ = v * math.pi / 2; near_ = girth * .70 * (1 - abs(v)) ** .6 + .002; far = tip + (.026 - tip) * abs(v) ** 1.7
+                for j in range(m_):
+                    w_ = j / (m_ - 1); pts.append((mid - deep * math.sin(a_), waist + rise * math.cos(a_) ** .55 - .004 * w_ * math.cos(a_), eye[2] + side * (near_ + (far - near_) * w_)))
+            for i in range(n_ - 1):
+                for j in range(m_ - 1):
+                    f_ = (i * m_ + j, i * m_ + j + 1, i * m_ + m_ + j + 1, i * m_ + m_ + j); fs.append(f_ if side > 0 else f_[::-1])
+            up_ = len(pts); pts += [(x_, y_ - .0022, z_) for x_, y_, z_ in pts]; fs += [tuple(k_ + up_ for k_ in f_[::-1]) for f_ in fs]
+            F.add(pts, fs, s['wings'], 0, 110)
+    if s['swords']:     # a long and a short sword pushed through the belt at the left hip, edge upwards
+        x0, z0 = float(at['pelvis'][0]), eye[2] - float(np.abs(chest[np.abs(chest[:, 1] - waist) < .02][:, 2] - eye[2]).max()) - .011
+        for k_, (long_, lift_, out_) in enumerate(((1., 0., 0.), (.66, .014, .012))[:s['swords']]):
+            line = lambda u_: (x0 + .066 - .200 * u_ * long_, waist + .018 + lift_ - .060 * u_ * long_ - .018 * (u_ * long_) ** 2, z0 + out_ * (1 - u_) - .006 * u_)
+            F.add(*tube([line(0), line(.13), line(.27)], [.0034, .0032, .0034], 6), tone('3a4a58' if k_ else '2a2a30'), 0, 24)
+            F.add(*tube([line(.265), line(.29)], [.0085, .0085], 8), tone('6d5a34'), 0, 20)
+            F.add(*tube([line(.29), line(.5), line(.75), line(1.)], [.0040, .0040, .0038, .0032], 6), tone('1c1517' if not k_ else '5a1f1a'), 0, 36)
     if s['collar']:
         base = float(at['neck_01'][1]); wide, c = s['collar']
         F.add(*lathe((at['neck_01'][0] + .004, base, eye[2]), [(girth * wide, -.006), (girth * wide * .98, -.001), (girth * .72, .010), (girth * .66, .013)], 16), c, 0, 90)
@@ -377,6 +419,47 @@ def dress(spec):
             put([(g * 1.08, -.08 * d), (g * 1.14, .20 * d), (g * 1.10, .60 * d), (g * .78, up + .22 * d), (.0005, up + .34 * d)], tones[0], 14, 130)
         elif kind == 'flat':
             put([(g * 1.04, -.02 * d), (g * 1.10, .26 * d), (g * 1.42, .50 * d), (g * 1.36, .78 * d), (g * .8, .98 * d), (.0005, 1.02 * d)], tones[0], 14, 140)
+        elif kind == 'cone':        # plaited straw or bamboo, tied under the chin
+            put([(g * 1.0, .30 * d), (g * 2.45, -.12 * d), (g * 2.50, -.04 * d), (g * 1.30, .72 * d), (g * .30, 1.42 * d), (.0005, 1.52 * d)], tones[0], 18, 190)
+        elif kind == 'square':      # the scholar's cap, four flat sides that widen upwards
+            put([(g * 1.06, -.02 * d), (g * 1.12, .16 * d)], tones[0], 14, 40)
+            for k, (hp, hf) in enumerate([lathe(c, [(g * 1.36, .02 * d), (g * 1.62, 1.34 * d), (g * 1.30, 1.36 * d), (g * 1.20, 1.16 * d), (.0005, 1.14 * d)], 4)]):
+                a = math.pi / 4; x_, z_ = hp[:, 0] - c[0], hp[:, 2] - c[2]
+                hp[:, 0], hp[:, 2] = c[0] + (x_ / 1.08 * math.cos(a) - z_ * math.sin(a)) * long, c[2] + x_ / 1.08 * math.sin(a) + z_ * math.cos(a); F.add(hp, hf, tones[0], 0, 40)
+        elif kind == 'gauze':       # an official's black gauze: a low front, a high back and two stiff wings
+            put([(g * 1.06, -.04 * d), (g * 1.12, .24 * d), (g * 1.06, .62 * d), (g * .72, .92 * d), (.0005, 1.0 * d)], tones[0], 14, 110)
+            F.add(*lathe((c[0] - g * .42, c[1], c[2]), [(g * .74, .2 * d), (g * .78, 1.10 * d), (g * .62, 1.42 * d), (.0005, 1.5 * d)], 12), tones[0], 0, 80)
+            for q_ in (-1, 1): F.add(*box((c[0] - g * .92, c[1] + .16 * d, c[2] + (q_ * g * 1.0 if q_ > 0 else -g * 2.35)), (c[0] - g * .82, c[1] + .52 * d, c[2] + (g * 2.35 if q_ > 0 else -g * 1.0))), tones[0], 0, 12)
+        elif kind == 'melon':       # a close cap of six panels with a button
+            put([(g * 1.06, -.06 * d), (g * 1.12, .22 * d), (g * 1.06, .62 * d), (g * .68, up + .22 * d), (.0005, up + .32 * d)], tones[0], 12, 110)
+            F.add(*lathe((c[0], top, c[2]), [(.0005, .000), (.0052, .007), (.0005, .013)], 6), tones[1], 0, 20)
+        elif kind == 'helm':
+            put([(g * 1.24, -.75 * d), (g * 1.16, .04 * d)], tones[1], 14, 60)
+            put([(g * 1.50, .00 * d), (g * 1.20, .14 * d), (g * 1.17, .40 * d), (g * 1.05, .62 * d), (g * .62, up + .26 * d), (g * .12, up + .48 * d), (.0005, up + .9 * d)], tones[0], 14, 130)
+            F.add(*lathe((c[0], top + .006, c[2]), [(.001, .000), (.011, .006), (.006, .024), (.0005, .028)], 7), tones[2], 0, 30)
+        elif kind == 'bun':         # hair pinned up, with or without a band of cloth
+            big = tones[2] if len(tones) > 2 else 1.
+            F.add(*lathe((c[0] - g * .35, top - .004, c[2]), [(g * .30, -.004), (g * .52 * big, .10 * d + .002), (g * .56 * big, .42 * d * big), (g * .34 * big, .74 * d * big), (.0005, .82 * d * big)], 10), tones[0], 0, 80)
+            if len(tones) > 1 and tones[1]: F.add(*tube([(c[0] - g * .35, top + .30 * d, c[2] - g * .80 * big), (c[0] - g * .35, top + .36 * d, c[2] + g * .80 * big)], [.0016, .0022], 5), tones[1], 0, 14)
+        elif kind == 'knot':        # a queue doubled forward over the shaved crown, or a tuft that stands like a tea whisk
+            back = (c[0] - g * .95, top - .55 * d, c[2])
+            if len(tones) > 1 and tones[1]: run = [back, (c[0] - g * .72, top + .02 * d, c[2]), (c[0] - g * .62, top + .50 * d, c[2]), (c[0] - g * .52, top + .85 * d, c[2])]; wide = [.0036, .0044, .0036, .0074]
+            else: run = [back, (c[0] - g * .92, top + .04 * d, c[2]), (c[0] - g * .62, top + .30 * d, c[2]), (c[0] - g * .12, top + .20 * d, c[2]), (c[0] + g * .10, top + .12 * d, c[2])]; wide = [.0040, .0056, .0060, .0056, .0030]
+            F.add(*tube(run, wide, 7), tones[0], 0, 60)
+            F.add(*tube([run[1], tuple(np.array(run[1]) * .6 + np.array(run[2]) * .4)], [.0066, .0066], 7), COTTON_CORD, 0, 14)
+        elif kind == 'kasa':        # a wide shallow hat of sedge
+            put([(g * 1.0, .42 * d), (g * 2.35, .16 * d), (g * 2.40, .24 * d), (g * 1.55, .74 * d), (g * .70, 1.02 * d), (.0005, 1.10 * d)], tones[0], 20, 190)
+        elif kind == 'fall':        # hair combed back and tied low, hanging down the back
+            nape = (float(np.percentile(chest[:, 0], 2)) - .004, shoulder - .01, c[2])
+            F.add(*tube([(c[0] - g * .75, top - .5 * d, c[2]), (c[0] - g * 1.02, eye[1], c[2]), (min(c[0] - g * .92, nape[0]), mouth[1] - 1.2 * d, c[2]), nape, (nape[0] - .003, shoulder - .055, c[2]), (nape[0] + .001, waist - .01, c[2])], [.012, .0135, .0095, .0085, .0080, .0030], 8), tones[0], 0, 90)
+            F.add(*tube([(nape[0] + .000, nape[1] - .004, c[2]), (nape[0] - .001, nape[1] - .014, c[2])], [.0098, .0098], 8), tones[1], 0, 20)
+        elif kind == 'band':        # a twisted towel round the brow
+            put([(g * 1.10, .12 * d), (g * 1.22, .24 * d), (g * 1.18, .42 * d), (g * 1.08, .48 * d)], tones[0], 16, 70, wind=.03)
+            F.add(*tube([(c[0] - g * .35, top - .1 * d, c[2]), (c[0] - g * .40, top + .55 * d, c[2])], [.0052, .0066], 7), tone(s['hair'] or '1b1715'), 0, 24)
+        elif kind == 'hood':        # the cowl of a mendicant or an old nun
+            put([(g * 1.12, .30 * d), (g * 1.20, .55 * d), (g * .95, up + .22 * d), (.0005, up + .34 * d)], tones[0], 14, 90)
+        elif kind == 'cloth':       # a kerchief knotted round the topknot
+            put([(g * 1.07, .16 * d), (g * 1.13, .40 * d), (g * 1.08, .62 * d), (g * .80, up + .16 * d), (g * .40, up + .24 * d), (g * .42, up + .60 * d), (.0005, up + .70 * d)], tones[0], 12, 110)
         elif kind in ('coif', 'scarf'):
             near = q[head]; hs = [top + .0015, top - .25 * d, eye[1] + .95 * d, eye[1] + .3 * d, mouth[1], mouth[1] - .6 * d]
             if kind == 'scarf': hs += [mouth[1] - 1.5 * d, shoulder - .01]; near = q[np.isin(part, (0, 1))]
@@ -406,6 +489,17 @@ def dress(spec):
         c = hands + np.array((.020, -.004, 0))
         F.add(*lathe(c, [(.001, -.024), (.030, -.024), (.042, .010), (.037, .010), (.001, .002)], 14), tone('94703e'), 0, 140)
         for i in range(5): F.add(*lathe((c[0] + .018 * math.cos(i * 1.3), c[1] + .008, c[2] + .018 * math.sin(i * 1.3)), [(.001, -.008), (.012, 0), (.008, .010), (.001, .012)], 7), tone('c9b58a' if i % 2 else '7e8f3c'), 0, 24)
+    elif load == 'yoke':        # a springing pole over the shoulder with a basket at either end
+        h = at['upperarm_r'] + np.array((0, .016, -.012)); long_ = .30
+        F.add(*tube([(h[0] - long_, h[1] - .022, h[2]), (h[0] - long_ / 2, h[1] - .004, h[2]), h, (h[0] + long_ / 2, h[1] - .004, h[2]), (h[0] + long_, h[1] - .022, h[2])], [.0034, .0046, .0052, .0046, .0034], 5), tone('8a6a3e'), 0, 40)
+        for q_ in (-1, 1):
+            e_ = np.array((h[0] + q_ * long_ * .97, h[1] - .022, h[2])); b_ = (e_[0], .070, e_[2])
+            for w_ in (0, 2.1, 4.2): F.add(*tube([e_, (e_[0] + .043 * math.cos(w_), .108, e_[2] + .043 * math.sin(w_))], [.0011, .0011], 3), tone('6d5a3a'), 0, 6)
+            F.add(*lathe(b_, [(.001, 0), (.036, .001), (.050, .038), (.044, .037), (.001, .028)], 12), tone('9a7a44'), 0, 90)
+            for i in range(6): F.add(*lathe((b_[0] + .024 * math.cos(i * 1.05), b_[1] + .036, b_[2] + .024 * math.sin(i * 1.05)), [(.001, -.010), (.015, 0), (.009, .012), (.001, .014)], 6), tone('7e8f3c' if q_ > 0 else 'c98a34'), 0, 20)
+    elif load == 'spear':
+        h = at['hand_r'] + np.array((.012, -.008, 0)); F.add(*tube([(h[0], 0, h[2]), h, (h[0], .56, h[2])], [.0036, .0040, .0034], 5), tone('6a2f22'), 0, 24)
+        F.add(*lathe((h[0], .555, h[2]), [(.004, 0), (.009, .012), (.005, .040), (.0004, .062)], 4, squash=.4), tone('b8bcc0'), 0, 20); F.add(*lathe((h[0], .535, h[2]), [(.003, .020), (.011, .004), (.007, -.018), (.002, -.016)], 7), tone('b03224'), 0, 26)
     elif load == 'staff':
         h = at['hand_r'] + np.array((.012, -.008, 0)); F.add(*tube([(h[0] + .014, 0, h[2] + .004), h, (h[0] - .008, h[1] + .055, h[2] - .002)], [.0034, .0040, .0044], 5), tone('5b3f26'), 0, 30)
     if s['pose'] == 'bench':
@@ -453,7 +547,6 @@ def build(name, F, share):
     me.normals_split_custom_set_from_vertices([(m[0], -m[2], m[1]) for m in nn])
     return me, len(tris)
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cast import CAST
 
 made = []

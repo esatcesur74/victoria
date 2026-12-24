@@ -45,12 +45,36 @@ ESTATES = {
         E("gremios", "İpekçiler ve öteki loncalar", 900, ["guild_protection"], ["guild_competition"], {}),
         E("iglesia", "Katedral meclisi ve Engizisyon", 1300, ["low_bread_price"], ["free_exports"], {"order": .05}),
         E("collaciones", "Feria ve Triana mahalleleri", 700, ["low_bread_price"], ["coin_debasement"], {"corsair_defense": .2})],
+    "paris_1600": [
+        E("parlement", "Parlement ve cübbeli memurlar", 1900, ["low_bread_price"], ["high_tithe"], {"order": .15}),
+        E("merciers", "Altı Lonca'nın tüccarları", 1500, ["free_exports"], ["coin_debasement"], {}),
+        E("metiers", "Zanaat loncaları ve matbaacılar", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("sorbonne", "Sorbonne ve kiliseler", 1200, ["low_bread_price"], ["free_exports"], {"order": .05}),
+        E("quartiers", "On altı mahalle ve milisleri", 900, ["low_bread_price"], ["coin_debasement"], {"order": .05})],
     "isfahan_1600": [
         E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], {"order": .15}),
         E("kizilbas", "Kızılbaş emirleri", 1400, ["wages_paid_on_time"], ["coin_debasement"], {"order": .1}),
         E("sii_ulema", "Şii ulema", 1200, ["low_bread_price"], ["free_exports"], {"order": .05}),
         E("esnaf", "Esnaf", 700, ["guild_protection"], ["high_tithe"], {}),
         E("kervan", "Culfa ve kervan tüccarları", 1000, ["free_exports"], ["coin_debasement"], {})],
+    "agra_1600": [
+        E("mansabdar", "Mansabdarlar ve kale", 1900, ["wages_paid_on_time"], ["high_tithe"], {"order": .13}),
+        E("mahajan", "Mahajanlar ve sarraflar", 1400, ["free_exports"], ["coin_debasement"], {}),
+        E("karhane", "Karhaneler ve ustalar", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("sadr", "Sadr ve medreseler", 900, ["low_bread_price"], ["free_exports"], {"order": .04}),
+        E("zemindar", "Zemindarlar ve köyler", 800, ["free_exports"], ["high_tithe"], {"order": .05})],
+    "beijing_1600": [
+        E("hadim", "Saray hadımları", 1900, ["wages_paid_on_time"], ["coin_debasement"], {"order": .10}),
+        E("hanlin", "Hanlin bilginleri ve memurlar", 1600, ["low_bread_price"], ["free_exports"], {"order": .10}),
+        E("huiguan", "Shanxi ve Huizhou tüccarları", 1300, ["free_exports"], ["high_tithe"], {}),
+        E("puhang", "Dükkânlar ve ustalar", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("garnizon", "Başkent garnizonu", 900, ["low_bread_price"], ["high_tithe"], {"corsair_defense": .2})],
+    "osaka_1600": [
+        E("daimyo", "Daimyo konakları", 1800, ["wages_paid_on_time"], ["coin_debasement"], {"order": .10}),
+        E("jiin", "Tapınaklar ve keşişler", 1300, ["low_bread_price"], ["free_exports"], {"order": .06}),
+        E("senba", "Senba tüccarları", 1500, ["free_exports"], ["high_tithe"], {}),
+        E("shokunin", "Ustalar ve zanaat sokakları", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("hatamoto", "Kale samurayları", 1000, ["low_bread_price"], ["high_tithe"], {"corsair_defense": .2})],
     "surat_1600": [
         E("liman", "Mütesellim ve liman görevlileri", 1800, ["wages_paid_on_time"], ["high_tithe"], {"order": .12}),
         E("tuccar", "Banya ve Bohra tüccarları", 1400, ["free_exports"], ["coin_debasement"], {}),
@@ -85,8 +109,25 @@ SPECS = {
     "seville_1600": ("Sevilla", "castilian", "seville", "gremios", 310000, 1.5, True, {"muslim": "frenk", "rum": "frenk", "ermeni": "frenk"}, ("silk_workshop", "urban", "merchant", 6),
                      ["plague", "corsairs", "bad_harvest"], {"state": "Cabildo sandığı", "merchant": "Sevilla tüccarları", "frenk": "Flaman ve Fransız tüccarlar", "rum_merchant": "Consulado de cargadores", "armenian": "Cenevizli bankerler",
                                                              "vakif": "Katedral ve hastaneler", "tax_farmer": "Almojarifazgo kiracısı"}),
+    # A river port far from the sea: the barges and the landing places stay, the corsairs do not come.
+    "paris_1600": ("Paris", "french", "marseille", "metiers", 320000, 2.0, True, {"muslim": "frenk", "rum": "frenk", "ermeni": "frenk"}, ("carpet_weaver", "urban", "merchant", 4),
+                   ["plague", "bad_harvest"], {"state": "Hôtel de Ville sandığı", "merchant": "Paris tüccarları", "frenk": "Flaman ve Alman tüccarlar", "rum_merchant": "Altı Lonca", "armenian": "İtalyan bankerler",
+                                               "vakif": "Hôtel-Dieu ve manastırlar", "tax_farmer": "Beş büyük çiftlik kiracısı"}),
     "isfahan_1600": ("İsfahan", "safavid", "persia", "esnaf", 280000, 1.5, False, {"rum": "ermeni"}, ("carpet_weaver", "urban", "merchant", 6),
                      ["plague", "bad_harvest"], {"state": "Hassa hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
+    # A river city a month's march from the sea: the boats and the landing places stay, the corsairs do not come.
+    "agra_1600": ("Agra", "mughal", "india", "karhane", 340000, 2.1, True, {"rum": "ermeni"}, ("carpet_weaver", "urban", "state", 4),
+                  ["plague", "bad_harvest"], {"state": "Şehir hazinesi", "merchant": "Agra mahajanları", "rum_merchant": "Khatri tüccarlar", "frenk": "Avrupalı tüccarlar", "armenian": "Ermeni ve İranlı tüccarlar",
+                                              "vakif": "Sadr'ın vakıfları", "tax_farmer": "İltizam sahibi"}),
+    # The end of the Grand Canal. "frenk" stands for the Chinese here and "muslim" for the Hui of Ox Street (Religion.cs).
+    "beijing_1600": ("Pekin", "chinese", "china", "puhang", 360000, 2.3, True, {"muslim": "frenk", "ermeni": "frenk", "yahudi": "frenk", "rum": "muslim"}, ("silk_workshop", "urban", "state", 4),
+                     ["plague", "bad_harvest"], {"state": "Shuntian yamen hazinesi", "merchant": "Pekin tüccarları", "frenk": "Huizhou tüccarları", "rum_merchant": "Shanxi bankerleri", "armenian": "Kanton ve Fujian tüccarları",
+                                                 "vakif": "Tapınaklar ve hayır evleri", "tax_farmer": "Vergi hadımları"}),
+    # The castle town at the mouth of the Yodo. "frenk" stands for the Japanese here (Religion.cs). The pirates of the
+    # Inland Sea were put down in 1588, so there are no corsairs.
+    "osaka_1600": ("Osaka", "japanese", "japan", "shokunin", 340000, 1.8, True, {"muslim": "frenk", "ermeni": "frenk", "yahudi": "frenk", "rum": "frenk"}, ("weaver", "urban", "merchant", 6),
+                   ["plague", "bad_harvest"], {"state": "Osaka şehir hazinesi", "merchant": "Senba tüccarları", "frenk": "Kyoto tüccarları", "rum_merchant": "Sakai tüccarları", "armenian": "Hakata ve Nagasaki tüccarları",
+                                               "vakif": "Tapınaklar ve mabetler", "tax_farmer": "Irmak gümrüğü kiracısı"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
@@ -242,6 +283,150 @@ def seville_routes(inherited):
         keep["venice"].pop(key, None)
     return [mexico, main, *(keep[i] for i in ("amsterdam", "london", "marseille", "venice", "north_africa", "china"))]
 
+def paris_routes(inherited):
+    """Paris eats what the rivers bring: grain from Beauce, Brie and the Soissonnais, wine from Burgundy, wood from the
+    Morvan. It pays with finished work: cloth, books, fine leather, tools. Abroad its goods go down to Rouen for the
+    Low Countries, England and Spain, over the Alps by Lyon to Milan and Venice, and down the Rhône to the ships of Marseille. The
+    furs of Canada come from 1608. The peace of Vervins (1598) had opened Spain and Flanders again. Prices are
+    scenario assumptions."""
+    keep = {r["id"]: r for r in inherited}
+    seine = caravan("seine", "Seine, Marne ve Yonne tekneleri", "merchant", "frenk", 90, 1,
+                    {"cloth": 370, "tools": 24, "footwear": 22, "candles": 12.5, "wheat": 5.1, "wine": 10, "timber": 7.6, "charcoal": 3.8, "cheese": 9, "raw_hides": 7},
+                    ["cloth", "tools", "footwear", "candles"], ["wheat", "wine", "timber", "charcoal", "cheese", "raw_hides"])
+    keep["amsterdam"].update(name="Anvers ve Amsterdam", capacity=45, opens_year=1600, delay_weeks=2, corsair_risk=0.03,
+        prices={"wine": 17.5, "leather": 20, "silk_cloth": 49, "cloth": 372, "spices": 27, "broadcloth": 34, "fish": 9.5, "dye": 15, "copperware": 21},
+        export_goods=["wine", "leather", "silk_cloth", "cloth"], import_goods=["spices", "broadcloth", "fish", "dye", "copperware"])
+    keep["london"].update(name="Londra", capacity=30, delay_weeks=2, corsair_risk=0.04,
+        prices={"wine": 17.5, "silk_cloth": 49, "carpet": 56, "broadcloth": 32, "iron": 14, "wool": 8.5},
+        export_goods=["wine", "silk_cloth", "carpet"], import_goods=["broadcloth", "iron", "wool"])
+    keep["venice"].update(name="Lyon, Milano ve Venedik", sea=False, capacity=30, delay_weeks=5, corsair_risk=0.02,
+        prices={"cloth": 375, "leather": 20, "tools": 25, "raw_silk": 24, "silk_cloth": 34, "glass": 28, "rice": 8},
+        export_goods=["cloth", "leather", "tools"], import_goods=["raw_silk", "silk_cloth", "glass", "rice"])
+    spain = copy.deepcopy(keep["amsterdam"])
+    spain.update(id="seville", name="Rouen üzerinden İspanya", capacity=35, delay_weeks=5, corsair_risk=0.07,
+        prices={"cloth": 385, "tools": 26, "footwear": 23, "carpet": 57, "wool": 8, "olive_oil": 11.5, "indigo": 16, "soap": 14},
+        export_goods=["cloth", "tools", "footwear", "carpet"], import_goods=["wool", "olive_oil", "indigo", "soap"])
+    keep["istanbul"].update(name="Marsilya ve Levant", owner_id="frenk", sea=False, capacity=25, delay_weeks=8, corsair_risk=0.04,
+        prices={"cloth": 380, "tools": 26, "raw_silk": 23.5, "cotton": 7.8, "carpet": 35, "spices": 26},
+        export_goods=["cloth", "tools"], import_goods=["raw_silk", "cotton", "carpet", "spices"])
+    canada = copy.deepcopy(keep["amsterdam"])
+    canada.update(id="new_france", name="Québec ve Saint-Laurent", owner_id="rum_merchant", capacity=20, opens_year=1608, delay_weeks=14, corsair_risk=0.07,
+        prices={"copperware": 32, "tools": 27, "cloth": 385, "raw_hides": 5.8, "fish": 8},
+        export_goods=["copperware", "tools", "cloth"], import_goods=["raw_hides", "fish"])
+    for key in ("closed_from", "closed_through"):   # the war over Crete closed Venice to the Ottomans, not to Paris
+        keep["venice"].pop(key, None)
+    return [seine, keep["amsterdam"], keep["london"], keep["venice"], spain, keep["istanbul"], canada]
+
+def agra_routes(inherited):
+    """Agra lies where the roads of Hindustan cross. The Yamuna and the ox carts of the Doab bring wheat, rice, sugar and
+    cotton, the caravans of Ajmer the salt of Sambhar and the copper and wool of Rajputana. Its own indigo, carpets and
+    sugar go six weeks overland to the ships of Surat, which send back broadcloth, spices and porcelain. Burhanpur opens
+    the Deccan, Lahore the roads to Kandahar and Persia and over Kabul to Bukhara. Pelsaert (1626) names the goods; the
+    prices are scenario assumptions."""
+    persia = next(r for r in inherited if r["id"] == "persia")
+    def road(id, name, owner, millet, capacity, delay, prices, exports, risk):
+        r = copy.deepcopy(persia)
+        r.update(id=id, name=name, owner_id=owner, millet=millet, sea=False, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        return r
+    return [
+        road("yamuna", "Yamuna kayıkları ve Doab arabaları", "merchant", "muslim", 90, 2,
+             {"cloth": 370, "tools": 24, "footwear": 22, "copperware": 30, "wheat": 5.0, "rice": 6.5, "sugar": 16, "cotton": 7.6, "raw_silk": 23, "timber": 7.8, "charcoal": 3.8},
+             ["cloth", "tools", "footwear", "copperware"], .02),
+        road("ajmer", "Ajmer ve Sambhar kervanı", "merchant", "muslim", 45, 3,
+             {"wheat": 7.1, "rice": 12.4, "sugar": 30, "hint_cloth": 34, "salt": 2.6, "wool": 7.4, "raw_hides": 6.8, "opium": 14, "tools": 25},
+             ["wheat", "rice", "sugar", "hint_cloth", "tools"], .03),
+        road("surat", "Surat yolu", "rum_merchant", "muslim", 45, 6,
+             {"indigo": 28, "carpet": 58, "sugar": 31, "hint_cloth": 35, "dye": 25, "broadcloth": 31, "spices": 22, "coffee": 16.5, "ivory": 42, "glass": 27, "porcelain": 44, "copperware": 19},
+             ["indigo", "carpet", "sugar", "hint_cloth", "dye"], .04),
+        road("deccan", "Burhanpur ve Dekken yolu", "rum_merchant", "muslim", 35, 5,
+             {"carpet": 57, "wheat": 7.3, "indigo": 27, "leather": 20, "spices": 21.5, "iron": 11.5, "cotton_yarn": 12, "gold": 79},
+             ["carpet", "wheat", "indigo", "leather"], .05),
+        road("persia", "Lahor, Kandehar ve İran", "armenian", "ermeni", 30, 10,
+             {"hint_cloth": 36, "indigo": 29, "sugar": 32, "cloth": 380, "raw_silk": 23, "madder": 8.6, "raisins": 13, "wine": 10.5},
+             ["hint_cloth", "indigo", "sugar", "cloth"], .04),
+        road("bukhara", "Kâbil ve Buhara", "armenian", "ermeni", 25, 12,
+             {"hint_cloth": 36, "spices": 38, "indigo": 29, "copperware": 31, "paper": 10.8, "raw_hides": 6.6, "honey": 10, "beeswax": 10.5},
+             ["hint_cloth", "spices", "indigo", "copperware"], .05),
+    ]
+
+def beijing_routes(inherited):
+    """Beijing grows little of what it eats. Every year the tribute boats bring four million shi of rice up the Grand
+    Canal, and between the sacks lie the silk, cotton cloth, porcelain and tea of the south. Linqing and Shandong send
+    wheat, cotton and bricks, Shanxi its iron and salt. At Zhangjiakou the Mongols sell hides, wool and
+    sheep for cloth and tea, as they may since the peace of 1571. Furs and paper come from Liaodong and Korea until the
+    Manchus take Liaodong in 1621; the road opens again with the new dynasty. The foreign wares of Macau come last and
+    from furthest away. "coffee" is tea here (Names.cs). Prices are scenario assumptions."""
+    pattern = next(r for r in inherited if not r["sea"])
+    def road(id, name, owner, capacity, delay, prices, exports, risk, millet="frenk"):
+        r = copy.deepcopy(pattern)
+        for key in ("closed_from", "closed_through"):
+            r.pop(key, None)
+        r.update(id=id, name=name, owner_id=owner, millet=millet, sea=False, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        return r
+    korea = road("korea", "Shanhai geçidi, Liaodong ve Kore", "merchant", 30, 6,
+                 {"silk_cloth": 51, "porcelain": 76, "cloth": 380, "paper": 11, "raw_hides": 6.6, "honey": 10.5, "timber": 7.8, "gold": 79},
+                 ["silk_cloth", "porcelain", "cloth"], .05)
+    korea["closed_from"], korea["closed_through"] = 1621, 1643
+    return [
+        road("jiangnan", "Büyük Kanal ve Jiangnan", "frenk", 90, 8,
+             {"cotton": 13, "leather": 20.5, "aba": 34, "raw_hides": 11.6, "rice": 6.6, "silk_cloth": 31, "raw_silk": 23, "porcelain": 42, "sugar": 19, "coffee": 16, "paper": 11, "timber": 7.8, "dye": 15},
+             ["cotton", "leather", "aba", "raw_hides"], .02),
+        road("linqing", "Linqing ve Shandong", "merchant", 60, 3,
+             {"tools": 25, "copperware": 31, "footwear": 23, "wheat": 5.0, "millet": 3.2, "cotton": 7.7, "sesame": 7, "bricks": 6.2},
+             ["tools", "copperware", "footwear"], .02),
+        road("shanxi", "Shanxi demir ve tuz yolu", "rum_merchant", 45, 4,
+             {"cloth": 374, "sugar": 31, "paper": 19, "iron": 12.2, "salt": 3, "charcoal": 3.8, "wool": 7.8},
+             ["cloth", "sugar", "paper"], .02),
+        road("mongols", "Zhangjiakou at pazarı", "rum_merchant", 40, 2,
+             {"cloth": 384, "silk_cloth": 52, "tools": 26, "coffee": 28, "wool": 7.3, "raw_hides": 6.5, "sheep": 16.5, "tallow": 7.6},
+             ["cloth", "silk_cloth", "tools", "coffee"], .04, "muslim"),
+        korea,
+        road("macao", "Kanton ve Macau", "armenian", 25, 14,
+             {"raw_silk": 39, "copperware": 32, "carpet": 58, "spices": 22.5, "glass": 26.5, "ivory": 42, "broadcloth": 31},
+             ["raw_silk", "copperware", "carpet"], .04),
+    ]
+
+def osaka_routes(inherited):
+    """Everything in western Japan runs down to Osaka. The Inland Sea brings rice, salt, timber and the iron of Chugoku,
+    the Yodo ties the town to Kyoto, and the rice of the northern coast comes over Tsuruga and Lake Biwa. At Nagasaki lie
+    the Portuguese ship from Macau and the Chinese junks with raw silk, sugar and hides; the Ryukyus send sugar. The
+    licensed ships to Siam sailed until the ban of 1635. The first freighters for Edo were hired in 1619; they carry
+    cloth, lamp oil and sake east. "olive_oil" is lamp oil and "coffee" tea here (Names.cs). Prices are scenario
+    assumptions."""
+    pattern = next(r for r in inherited if r["sea"] and "closed_from" not in r)
+    def way(id, name, owner, sea, capacity, delay, prices, exports, risk, opens=1600):
+        r = copy.deepcopy(pattern)
+        r.update(id=id, name=name, owner_id=owner, millet="frenk", sea=sea, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=opens)
+        return r
+    siam = way("siam", "Siyam'a mühürlü gemiler", "rum_merchant", True, 20, 24,
+               {"copperware": 32, "tools": 26, "paper": 20, "raw_hides": 6.2, "dye": 13, "timber": 7.8, "spices": 21, "ivory": 42},
+               ["copperware", "tools", "paper"], .1)
+    siam["closed_from"], siam["closed_through"] = 1636, 1700
+    return [
+        way("setouchi", "İç Deniz (Setouchi)", "merchant", True, 90, 2,
+            {"cloth": 370, "tools": 24, "footwear": 22, "copperware": 30, "rice": 6.6, "salt": 2.6, "timber": 7.6, "iron": 12, "cotton": 7.7, "charcoal": 3.8, "paper": 11.5},
+            ["cloth", "tools", "footwear", "copperware"], .02),
+        way("kinai", "Yodo ırmağı ve Kyoto", "frenk", False, 70, 1,
+            {"cotton": 12.5, "raw_silk": 38, "leather": 20, "salt": 5, "fish": 15, "silk_cloth": 32, "coffee": 16, "copperware": 19.5, "wheat": 5.1, "sesame": 7},
+            ["cotton", "raw_silk", "leather", "salt", "fish"], .01),
+        way("hokuriku", "Kuzey kıyısı, Tsuruga ve Biwa Gölü", "merchant", False, 45, 5,
+            {"cloth": 380, "salt": 5.2, "sugar": 31, "tools": 25, "rice": 6.5, "fish": 9, "timber": 7.8, "hemp": 6.4},
+            ["cloth", "salt", "sugar", "tools"], .02),
+        way("kyushu", "Nagasaki ve Hakata", "armenian", True, 45, 4,
+            {"copperware": 31, "tools": 25, "wheat": 7.2, "cloth": 378, "raw_silk": 23, "sugar": 18, "raw_hides": 6.8, "spices": 22.5, "broadcloth": 31, "glass": 27},
+            ["copperware", "tools", "wheat", "cloth"], .03),
+        way("ryukyu", "Satsuma ve Ryukyu adaları", "armenian", True, 25, 6,
+            {"tools": 25.5, "cloth": 380, "paper": 19, "sugar": 17, "porcelain": 44, "dye": 14.5},
+            ["tools", "cloth", "paper"], .04),
+        siam,
+        way("edo", "Edo'ya higaki gemileri", "merchant", True, 70, 3,
+            {"olive_oil": 19, "cloth": 385, "cotton": 13, "wine": 18, "paper": 19, "soap": 23, "gold": 80, "raw_hides": 7, "fish": 9.5},
+            ["olive_oil", "cloth", "cotton", "wine", "paper", "soap"], .04, 1619),
+    ]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -269,6 +454,14 @@ def build(cid, spec):
         routes = lisbon_routes(routes)
     if cid == "seville_1600":
         routes = seville_routes(routes)
+    if cid == "paris_1600":
+        routes = paris_routes(routes)
+    if cid == "agra_1600":
+        routes = agra_routes(routes)
+    if cid == "beijing_1600":
+        routes = beijing_routes(routes)
+    if cid == "osaka_1600":
+        routes = osaka_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

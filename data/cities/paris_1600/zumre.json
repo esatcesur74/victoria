@@ -1,0 +1,83 @@
+[
+  {
+    "id": "parlement",
+    "name": "Parlement ve cübbeli memurlar",
+    "institutional_power": 1900,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.15
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "merciers",
+    "name": "Altı Lonca'nın tüccarları",
+    "institutional_power": 1500,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "metiers",
+    "name": "Zanaat loncaları ve matbaacılar",
+    "institutional_power": 1000,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "sorbonne",
+    "name": "Sorbonne ve kiliseler",
+    "institutional_power": 1200,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "quartiers",
+    "name": "On altı mahalle ve milisleri",
+    "institutional_power": 900,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

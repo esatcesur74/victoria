@@ -1,0 +1,496 @@
+{
+  "id": "paris_1600",
+  "name": "Paris",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 320000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 1600,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 950,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "frenk",
+      "size": 500,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "frenk",
+      "size": 380,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "frenk",
+      "size": 360,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 36,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 24,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Hôtel de Ville sandığı",
+      "type": "state",
+      "millet": "frenk",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Paris tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Altı Lonca",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Hôtel-Dieu ve manastırlar",
+      "type": "vakif",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Flaman ve Alman tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Beş büyük çiftlik kiracısı",
+      "type": "tax_farmer",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "İtalyan bankerler",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "carpet_weaver_1",
+      "def_id": "carpet_weaver",
+      "level": 4,
+      "slot_id": "expansion_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "seine",
+      "name": "Seine, Marne ve Yonne tekneleri",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 90,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "cloth": 370,
+        "tools": 24,
+        "footwear": 22,
+        "candles": 12.5,
+        "wheat": 5.1,
+        "wine": 10,
+        "timber": 7.6,
+        "charcoal": 3.8,
+        "cheese": 9,
+        "raw_hides": 7
+      },
+      "export_goods": [
+        "cloth",
+        "tools",
+        "footwear",
+        "candles"
+      ],
+      "import_goods": [
+        "wheat",
+        "wine",
+        "timber",
+        "charcoal",
+        "cheese",
+        "raw_hides"
+      ],
+      "delay_weeks": 1,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "amsterdam",
+      "name": "Anvers ve Amsterdam",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 45,
+      "freight": 0.08,
+      "corsair_risk": 0.03,
+      "prices": {
+        "wine": 17.5,
+        "leather": 20,
+        "silk_cloth": 49,
+        "cloth": 372,
+        "spices": 27,
+        "broadcloth": 34,
+        "fish": 9.5,
+        "dye": 15,
+        "copperware": 21
+      },
+      "export_goods": [
+        "wine",
+        "leather",
+        "silk_cloth",
+        "cloth"
+      ],
+      "import_goods": [
+        "spices",
+        "broadcloth",
+        "fish",
+        "dye",
+        "copperware"
+      ],
+      "delay_weeks": 2,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "london",
+      "name": "Londra",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.04,
+      "prices": {
+        "wine": 17.5,
+        "silk_cloth": 49,
+        "carpet": 56,
+        "broadcloth": 32,
+        "iron": 14,
+        "wool": 8.5
+      },
+      "export_goods": [
+        "wine",
+        "silk_cloth",
+        "carpet"
+      ],
+      "import_goods": [
+        "broadcloth",
+        "iron",
+        "wool"
+      ],
+      "delay_weeks": 2,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "venice",
+      "name": "Lyon, Milano ve Venedik",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": false,
+      "capacity": 30,
+      "freight": 0.1,
+      "corsair_risk": 0.02,
+      "prices": {
+        "cloth": 375,
+        "leather": 20,
+        "tools": 25,
+        "raw_silk": 24,
+        "silk_cloth": 34,
+        "glass": 28,
+        "rice": 8
+      },
+      "indirect": false,
+      "export_goods": [
+        "cloth",
+        "leather",
+        "tools"
+      ],
+      "import_goods": [
+        "raw_silk",
+        "silk_cloth",
+        "glass",
+        "rice"
+      ],
+      "delay_weeks": 5,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "seville",
+      "name": "Rouen üzerinden İspanya",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 35,
+      "freight": 0.08,
+      "corsair_risk": 0.07,
+      "prices": {
+        "cloth": 385,
+        "tools": 26,
+        "footwear": 23,
+        "carpet": 57,
+        "wool": 8,
+        "olive_oil": 11.5,
+        "indigo": 16,
+        "soap": 14
+      },
+      "export_goods": [
+        "cloth",
+        "tools",
+        "footwear",
+        "carpet"
+      ],
+      "import_goods": [
+        "wool",
+        "olive_oil",
+        "indigo",
+        "soap"
+      ],
+      "delay_weeks": 5,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "istanbul",
+      "name": "Marsilya ve Levant",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": false,
+      "capacity": 25,
+      "freight": 0.05,
+      "corsair_risk": 0.04,
+      "prices": {
+        "cloth": 380,
+        "tools": 26,
+        "raw_silk": 23.5,
+        "cotton": 7.8,
+        "carpet": 35,
+        "spices": 26
+      },
+      "indirect": false,
+      "export_goods": [
+        "cloth",
+        "tools"
+      ],
+      "import_goods": [
+        "raw_silk",
+        "cotton",
+        "carpet",
+        "spices"
+      ],
+      "delay_weeks": 8,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1600
+    },
+    {
+      "id": "new_france",
+      "name": "Québec ve Saint-Laurent",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": true,
+      "indirect": false,
+      "capacity": 20,
+      "freight": 0.08,
+      "corsair_risk": 0.07,
+      "prices": {
+        "copperware": 32,
+        "tools": 27,
+        "cloth": 385,
+        "raw_hides": 5.8,
+        "fish": 8
+      },
+      "export_goods": [
+        "copperware",
+        "tools",
+        "cloth"
+      ],
+      "import_goods": [
+        "raw_hides",
+        "fish"
+      ],
+      "delay_weeks": 14,
+      "intermediaries": [],
+      "markup": 0,
+      "opens_year": 1608
+    }
+  ],
+  "ships": [
+    {
+      "id": "ship_1",
+      "owner_id": "merchant",
+      "route_id": "istanbul",
+      "capacity": 1
+    },
+    {
+      "id": "ship_2",
+      "owner_id": "frenk",
+      "route_id": "venice",
+      "capacity": 1
+    },
+    {
+      "id": "ship_london",
+      "owner_id": "frenk",
+      "route_id": "london",
+      "capacity": 1
+    },
+    {
+      "id": "ship_amsterdam",
+      "owner_id": "frenk",
+      "route_id": "amsterdam",
+      "capacity": 1
+    }
+  ],
+  "events": [
+    "plague",
+    "bad_harvest"
+  ],
+  "jurisdiction": "french",
+  "annual_inflation": 0.015,
+  "market": "marseille",
+  "guild": "metiers"
+}

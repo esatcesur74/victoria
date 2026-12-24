@@ -61,8 +61,12 @@ public partial class CharacterScreen : Control
         "amsterdam_1600" => [("Hollander", 8, 22, 4), ("Zeelander", 0, 24, 3), ("Frisian", 3, 20, 4), ("Brabanter", 4, 28, 2), ("Fleming", 8, 26, 3), ("Huguenot", 1, 32, 1)],
         "london_1600" => [("Londoner", 8, 24, 3), ("Yorkshireman", 0, 22, 2), ("Devon man", 3, 26, 4), ("Welshman", 4, 26, 1), ("Scot", 8, 20, 3), ("Huguenot", 1, 32, 1)],
         "lisbon_1600" => [("Lisboner", 1, 40, 2), ("Man of the Minho", 3, 34, 2), ("Alentejano", 5, 48, 1), ("Algarvian", 0, 50, 1), ("Azorean", 4, 38, 3), ("Castilian", 8, 40, 0)],
+        "paris_1600" => [("Parisian", 8, 30, 1), ("Norman", 0, 24, 3), ("Burgundian", 3, 32, 1), ("Gascon", 1, 40, 1), ("Lyonnais", 5, 36, 2), ("Florentine", 1, 42, 2)],
         "seville_1600" => [("Sevillian", 1, 42, 1), ("Castilian", 8, 38, 0), ("Granadan", 5, 50, 1), ("Basque", 3, 30, 2), ("Genoese", 0, 38, 2), ("Fleming", 8, 26, 3)],
         "isfahan_1600" => [("Persian", 1, 52, 1), ("Qizilbash Turkmen", 3, 48, 2), ("Georgian", 4, 34, 1), ("Circassian", 4, 26, 2), ("Kurd", 0, 50, 1), ("Lur", 5, 58, 1)],
+        "agra_1600" => [("Hindustani", 1, 66, 1), ("Turani", 4, 48, 1), ("Iranian", 3, 50, 1), ("Rajput", 8, 64, 2), ("Kashmiri", 0, 44, 1), ("Afghan", 5, 56, 2)],
+        "beijing_1600" => [("Man of Beijing", 1, 34, 1), ("Zhejiang scholar", 7, 30, 1), ("Shanxi man", 3, 36, 1), ("Shandong man", 0, 38, 1), ("Man of Huizhou", 4, 32, 1), ("Hui of Ox Street", 5, 44, 1)],
+        "osaka_1600" => [("Man of Osaka", 1, 34, 2), ("Man of Omi", 3, 32, 1), ("Man of Owari", 0, 36, 1), ("Courtier of Kyoto", 7, 28, 1), ("Man of Satsuma", 5, 44, 2), ("Man of the north", 4, 30, 2)],
         "surat_1600" => [("Gujarati", 5, 74, 1), ("Hindustani", 1, 70, 1), ("Iranian", 3, 52, 1), ("Turani", 4, 50, 1), ("Afghan", 0, 56, 2), ("Deccani", 5, 80, 1)],
         _ => [("Anatolian Turk", 1, 50, 0), ("Rumelian", 3, 40, 2), ("Bosnian", 8, 28, 4), ("Albanian", 0, 38, 3), ("Circassian", 4, 26, 1), ("Arab", 5, 74, 1)],
     };
@@ -298,7 +302,8 @@ public partial class CharacterScreen : Control
             case "city":
                 var cities = Lexicon.Cities;
                 var next = cities[(Array.FindIndex(cities, c => c.Id == Governor.City) + by + cities.Length) % cities.Length].Id;
-                Open(next, G.Background, G.Faith, [.. G.Picks]);
+                // The two faiths that may govern Beijing are both on offer there, but the first is the usual one.
+                Open(next, G.Background, next == Sim.Politics.CityProfiles.Beijing ? "uc_ogreti" : next == Sim.Politics.CityProfiles.Osaka ? "buda_kami" : G.Faith, [.. G.Picks]);
                 return;
             case "background":
                 var all = Sim.Politics.Governor.Backgrounds;

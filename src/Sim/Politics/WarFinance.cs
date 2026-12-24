@@ -27,12 +27,16 @@ public sealed class WarFinance
         ["dutch"] = new("loncalar", "oranjistler", "tuccarlar"),
         ["english"] = new("loncalar", "ciraklar", "tuccarlar"),
         ["castilian"] = new("gremios", "collaciones", "cargadores"),
+        ["french"] = new("metiers", "quartiers", "merciers"),
         ["portuguese"] = new("mesteres", "ribeira", "contratadores"),
         ["safavid"] = new("esnaf", "esnaf", "kervan"),
         ["mughal"] = new("dokumaci", "dokumaci", "tuccar"),
+        ["chinese"] = new("puhang", "garnizon", "huiguan"),
+        ["japanese"] = new("shokunin", "hatamoto", "senba"),
+        ["agra_1600"] = new("karhane", "zemindar", "mahajan"),
     };
 
-    public static Roles RolesOf(SimState s) => RolesBy.GetValueOrDefault(s.Defs.City.Jurisdiction) ?? RolesBy["ottoman"];
+    public static Roles RolesOf(SimState s) => CityProfiles.Local(RolesBy, s.Defs.City) ?? RolesBy["ottoman"];
 
     public sealed class Term
     {

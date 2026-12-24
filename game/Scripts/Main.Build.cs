@@ -300,7 +300,7 @@ public partial class Main
         if (works.AtCourt && works.Supply(state, "bread") is < CityWorks.OvenLow and var bread)
         {
             var weeks = CityWorks.OvensIn(state);
-            yield return ("The sultan asks about the bread", $"Only {bread * 100:0}% of the city eats its fill", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", true, -1, () => ShowBuild(true));
+            yield return (works.Say("The sultan asks about the bread"), $"Only {bread * 100:0}% of the city eats its fill", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", true, -1, () => ShowBuild(true));
         }
         if (works.Debate is { } debate)
             yield return ("The council debates", works.Say(CityWorks.LawOf(debate.Law).Title), $"{Math.Max(0, debate.Progress):0}% WON", false, Math.Clamp(debate.Progress / 100, 0, 1), () => ShowCouncil(true, "law", debate.Law));

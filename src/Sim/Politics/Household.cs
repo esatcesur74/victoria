@@ -194,19 +194,25 @@ public sealed class Household
     // - London: the custom of the City — a third to the widow, a third to the children, the last third
     //   by the will of the dead; the game leaves that to the children too.
     // - Seville: the same halves by the law of Castile (gananciales); the fifth and the third a father could move are left out.
+    // - Paris: the custom of Paris left half of the common goods to the widow and shared the rest equally among the children of
+    //   commoners; the eldest son's larger part of noble land (préciput) and her dower are left out.
     // - Lisbon: community property as in Amsterdam — half stays with the widow (meação), the rest goes to the
     //   children in equal shares; the third the dead might leave by will (terça) is left to them too.
-    // - Surat: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
+    // - Surat and Agra: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
+    // - Beijing: the sons divide the house in equal parts (fenjia) and keep their mother; a daughter has had her share as dowry.
+    // - Osaka: one heir takes the house with its name and its debts (katoku), and the others live on what he gives them.
     // The legal forms are historical; the Venetian dowry eighth and the Surat quarter are game assumptions.
-    public const string Feraiz = "feraiz", Fraterna = "fraterna", Equal = "esit", Thirds = "ucte_bir", Zabt = "zabt";
+    public const string Feraiz = "feraiz", Fraterna = "fraterna", Equal = "esit", Thirds = "ucte_bir", Zabt = "zabt", Brothers = "ogullar", Single = "tek_varis";
     public const double DowryShare = .125, ZabtReturn = .25;
 
     public static string Law(string city) => city switch
     {
         "venice_1600" => Fraterna,
-        "amsterdam_1600" or "lisbon_1600" or "seville_1600" => Equal,
+        "amsterdam_1600" or "lisbon_1600" or "seville_1600" or "paris_1600" => Equal,
         "london_1600" => Thirds,
-        "surat_1600" => Zabt,
+        "surat_1600" or "agra_1600" => Zabt,
+        "beijing_1600" => Brothers,
+        "osaka_1600" => Single,
         _ => Feraiz,
     };
 
@@ -237,6 +243,12 @@ public sealed class Household
             case Thirds:
                 if (widow != null) { var third = estate / 3; Give(widow, third); left -= third; }
                 Split(children, left, 1, 1, Give, ref left);
+                break;
+            case Brothers:
+                Split(sons.Count > 0 ? sons : children, left, 1, 1, Give, ref left);
+                break;
+            case Single:
+                Split((sons.Count > 0 ? sons : children).Take(1).ToList(), left, 1, 1, Give, ref left);
                 break;
             case Zabt:
                 left = (long)(estate * ZabtReturn);
@@ -278,6 +290,8 @@ public sealed class Household
         Equal => "ortak mal ve eşit pay",
         Thirds => "şehir töresi",
         Zabt => "padişaha dönüş",
+        Brothers => "oğullara eşit pay",
+        Single => "tek vâris",
         _ => "feraiz",
     };
 
@@ -585,13 +599,21 @@ public static class Names
     private static readonly string[] PortugueseMen = ["João", "Manuel", "António", "Francisco", "Pedro", "Diogo", "Luís", "Cristóvão", "Duarte"];
     private static readonly string[] CastilianMen = ["Juan", "Diego", "Fernando", "Alonso", "Gonzalo", "Rodrigo", "Luis", "Gaspar", "Melchor"];
     private static readonly string[] CastilianWomen = ["María", "Isabel", "Juana", "Catalina", "Leonor", "Inés", "Teresa"];
+    private static readonly string[] FrenchMen = ["Jean", "Pierre", "Jacques", "François", "Nicolas", "Claude", "Louis", "Étienne", "Guillaume"];
+    private static readonly string[] FrenchWomen = ["Marie", "Jeanne", "Marguerite", "Catherine", "Anne", "Madeleine", "Geneviève"];
     private static readonly string[] PortugueseWomen = ["Maria", "Isabel", "Catarina", "Ana", "Beatriz", "Leonor", "Inês"];
+    private static readonly string[] ChineseMen = ["Wenbin", "Tinghe", "Yuanhao", "Bangyan", "Jisheng", "Zhaolin", "Shixian", "Guangqi", "Yunlong"];
+    private static readonly string[] ChineseWomen = ["Yulan", "Shuzhen", "Miaoyin", "Wanru", "Suzhen", "Ruilan", "Huiniang"];
+    private static readonly string[] JapaneseMen = ["Naotaka", "Shigemasa", "Yoshinari", "Munekatsu", "Tadaoki", "Masanobu", "Nagayasu", "Toshimasa", "Kagetsuna"];
+    private static readonly string[] JapaneseWomen = ["Matsu", "Kiku", "Sen", "Haru", "Chiyo", "Tama", "Ume"];
+    private static readonly string[] HindustaniMen = ["Abdul", "Kasim", "Rustam", "Yusuf", "Daud", "Sadiq", "Asaf", "Mirza", "Bakir", "Shamsher"];
+    private static readonly string[] HindustaniWomen = ["Arjumand", "Jahanara", "Salima", "Gulbadan", "Nur", "Ladli", "Hira"];
     private static readonly string[] GujaratiMen = ["Karim", "Yakub", "Rahim", "Habib", "Latif", "Daud", "İbrahim", "Salim"];
     private static readonly string[] GujaratiWomen = ["Zeynep", "Amina", "Halima", "Mumtaz", "Sakina", "Nur"];
 
     public static string[] Men(string city) => city switch
     {
-        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" => PortugueseMen, "seville_1600" => CastilianMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
+        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" => PortugueseMen, "seville_1600" => CastilianMen, "paris_1600" => FrenchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, "agra_1600" => HindustaniMen, "beijing_1600" => ChineseMen, "osaka_1600" => JapaneseMen, _ => OttomanMen,
     };
 
     public static string Pick(string city, string sex, SimRandom fate)
@@ -599,8 +621,8 @@ public static class Names
         var list = (city, sex) switch
         {
             (_, "m") => Men(city),
-            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen, ("lisbon_1600", _) => PortugueseWomen, ("seville_1600", _) => CastilianWomen,
-            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, _ => OttomanWomen,
+            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen, ("lisbon_1600", _) => PortugueseWomen, ("seville_1600", _) => CastilianWomen, ("paris_1600", _) => FrenchWomen,
+            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, ("agra_1600", _) => HindustaniWomen, ("beijing_1600", _) => ChineseWomen, ("osaka_1600", _) => JapaneseWomen, _ => OttomanWomen,
         };
         return list[(int)(fate.NextDouble() * list.Length)];
     }

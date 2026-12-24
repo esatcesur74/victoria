@@ -21,6 +21,10 @@ public sealed class Embargo
     public static readonly Dictionary<string, string[]> Domestic = new()
     {
         ["ottoman"] = ["istanbul", "alexandria", "north_africa", "nile"],
+        ["french"] = ["seine"],
+        ["mughal"] = ["yamuna", "ajmer"],
+        ["chinese"] = ["jiangnan", "linqing", "shanxi"],
+        ["japanese"] = ["setouchi", "kinai", "hokuriku", "edo"],
     };
 
     public sealed class Ban

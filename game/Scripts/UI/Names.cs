@@ -34,6 +34,22 @@ public static class Names
         ["Levant Kumpanyası"] = "Levant Company", ["Valon ve Fransız tüccarlar"] = "Walloon and French merchants", ["Hastaneler ve kiliseler"] = "Hospitals and parishes", ["Gümrük kiracısı"] = "Farmer of the customs",
         ["Middelburg ve Amsterdam"] = "Middelburg and Amsterdam", ["Bordeaux ve La Rochelle"] = "Bordeaux and La Rochelle", ["Livorno ve Venedik"] = "Livorno and Venice", ["Doğu Hindistan Kumpanyası"] = "East India Company",
         ["Berberi kıyısı ve Fas"] = "Barbary and Morocco", ["Gine kıyısı"] = "The Guinea coast",
+        ["Agra mahajanları"] = "Mahajans of Agra", ["Khatri tüccarlar"] = "Khatri merchants", ["Avrupalı tüccarlar"] = "European merchants", ["Ermeni ve İranlı tüccarlar"] = "Armenian and Persian merchants",
+        ["Sadr'ın vakıfları"] = "Endowments of the sadr", ["İltizam sahibi"] = "Holder of the revenue farm",
+        ["Yamuna kayıkları ve Doab arabaları"] = "Boats of the Yamuna and carts of the Doab", ["Ajmer ve Sambhar kervanı"] = "Caravans of Ajmer and Sambhar", ["Surat yolu"] = "The road to Surat", ["Burhanpur ve Dekken yolu"] = "Burhanpur and the Deccan",
+        ["Lahor, Kandehar ve İran"] = "Lahore, Kandahar and Persia", ["Kâbil ve Buhara"] = "Kabul and Bukhara",
+        ["Pekin"] = "Beijing", ["Shuntian yamen hazinesi"] = "Treasury of the Shuntian yamen", ["Pekin tüccarları"] = "Merchants of Beijing", ["Huizhou tüccarları"] = "Merchants of Huizhou", ["Shanxi bankerleri"] = "Bankers of Shanxi",
+        ["Kanton ve Fujian tüccarları"] = "Merchants of Canton and Fujian", ["Tapınaklar ve hayır evleri"] = "Temples and halls of charity", ["Vergi hadımları"] = "The tax eunuchs",
+        ["Büyük Kanal ve Jiangnan"] = "The Grand Canal and Jiangnan", ["Linqing ve Shandong"] = "Linqing and Shandong", ["Shanxi demir ve tuz yolu"] = "The iron and salt of Shanxi", ["Zhangjiakou at pazarı"] = "The horse fair of Zhangjiakou",
+        ["Shanhai geçidi, Liaodong ve Kore"] = "The Shanhai Pass, Liaodong and Korea", ["Kanton ve Macau"] = "Canton and Macau",
+        ["Osaka şehir hazinesi"] = "Treasury of the town magistrate", ["Senba tüccarları"] = "Merchants of Senba", ["Kyoto tüccarları"] = "Merchants of Kyoto", ["Sakai tüccarları"] = "Merchants of Sakai", ["Hakata ve Nagasaki tüccarları"] = "Merchants of Hakata and Nagasaki",
+        ["Tapınaklar ve mabetler"] = "Temples and shrines", ["Irmak gümrüğü kiracısı"] = "Farmer of the river tolls",
+        ["İç Deniz (Setouchi)"] = "The Inland Sea", ["Yodo ırmağı ve Kyoto"] = "The Yodo and Kyoto", ["Kuzey kıyısı, Tsuruga ve Biwa Gölü"] = "The north coast by Tsuruga and Lake Biwa", ["Nagasaki ve Hakata"] = "Nagasaki and Hakata",
+        ["Satsuma ve Ryukyu adaları"] = "Satsuma and the Ryukyus", ["Siyam'a mühürlü gemiler"] = "Red-seal ships to Siam", ["Edo'ya higaki gemileri"] = "Freighters to Edo",
+        ["Hôtel de Ville sandığı"] = "Chest of the Hôtel de Ville", ["Paris tüccarları"] = "Merchants of Paris", ["Flaman ve Alman tüccarlar"] = "Flemish and German merchants", ["Altı Lonca"] = "The Six Corps",
+        ["İtalyan bankerler"] = "Italian bankers", ["Hôtel-Dieu ve manastırlar"] = "The Hôtel-Dieu and the abbeys", ["Beş büyük çiftlik kiracısı"] = "Farmer of the five great farms",
+        ["Seine, Marne ve Yonne tekneleri"] = "Boats of the Seine, Marne and Yonne", ["Anvers ve Amsterdam"] = "Antwerp and Amsterdam", ["Lyon, Milano ve Venedik"] = "Lyon, Milan and Venice", ["Rouen üzerinden İspanya"] = "Spain by way of Rouen",
+        ["Marsilya ve Levant"] = "Marseille and the Levant", ["Québec ve Saint-Laurent"] = "Québec and the St Lawrence",
         ["Sevilla"] = "Seville", ["Cabildo sandığı"] = "Treasury of the Cabildo", ["Sevilla tüccarları"] = "Merchants of Seville", ["Flaman ve Fransız tüccarlar"] = "Flemish and French merchants",
         ["Consulado de cargadores"] = "Consulado of the Indies merchants", ["Cenevizli bankerler"] = "Genoese bankers", ["Katedral ve hastaneler"] = "Cathedral and hospitals", ["Almojarifazgo kiracısı"] = "Farmer of the almojarifazgo",
         ["Yeni İspanya filosu (Veracruz)"] = "Fleet of New Spain (Veracruz)", ["Tierra Firme kalyonları (Portobelo)"] = "Galleons of Tierra Firme (Portobelo)", ["Anvers ve Hamburg"] = "Antwerp and Hamburg", ["Rouen ve Saint-Malo"] = "Rouen and Saint-Malo",
@@ -68,5 +84,20 @@ public static class Names
         ["Öşür"] = "Tithe", ["Zahire kapanı"] = "Grain hall",
     };
 
-    public static string Of(string name) => name == "Rum" && Lexicon.Coptic ? "Coptic" : name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
+    /// Where no olives grow the oil is pressed from sesame, mustard, rape or walnuts.
+    private static bool Olives => !Sim.Economy.CityWorks.Styles.TryGetValue(Lexicon.Governed, out var style) || style.Lacks?.Contains("olive_grove_press") != true;
+    /// Beijing drinks tea where the others drink coffee, and the simulation counts the Chinese under the id of the Franks.
+    private static readonly Dictionary<string, string> Beijing = new()
+    {
+        ["Kahve"] = "Tea", ["Kahvehane"] = "Teahouse", ["Frenk"] = "Chinese", ["Frenk tüccar"] = "Great merchants", ["Müslüman"] = "Hui", ["Uşak halısı"] = "Carpets", ["Hamam"] = "Bathhouse", ["Bedesten"] = "Covered market",
+        ["Kervansaray"] = "Cart inn", ["Vakıf malı"] = "Temple property", ["Odun kömürü"] = "Coal", ["Kömürcü"] = "Coal pit", ["Hint pamuklu kumaşı"] = "Cotton of Songjiang",
+    };
+    /// Osaka drinks tea as well, burns seed oil, brews its wine from rice and boils its flour.
+    private static readonly Dictionary<string, string> Osaka = new()
+    {
+        ["Kahve"] = "Tea", ["Kahvehane"] = "Teahouse", ["Ekmek"] = "Noodles", ["Fırın"] = "Noodle kitchen", ["Zeytinyağı"] = "Lamp oil", ["Şarap"] = "Sake", ["Bulgur"] = "Barley groats", ["Pabuç"] = "Sandals", ["Çuha"] = "Broadcloth",
+        ["Frenk"] = "Japanese", ["Frenk tüccar"] = "Great merchants", ["Uşak halısı"] = "Carpets", ["Hamam"] = "Bathhouse", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Packhorse inn", ["Vakıf malı"] = "Temple property", ["Hint pamuklu kumaşı"] = "Indian cotton",
+    };
+    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, _ => null };
+    public static string Of(string name) => Local is { } own && own.TryGetValue(name, out var said) ? said : name == "Rum" && Lexicon.Coptic ? "Coptic" : name == "Zeytinlik ve yağhane" && !Olives ? "Oil press" : name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
 }

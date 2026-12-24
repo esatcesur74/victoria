@@ -79,7 +79,7 @@ public partial class BuildScreen : Control
     };
     public static string GoodIcon(string good)
     {
-        var icon = GoodIcons.GetValueOrDefault(good, good);
+        var icon = good is "coffee" or "coffeehouse" && Lexicon.Tea ? "tea" : good is "bread" or "bakery" && Lexicon.Governed == "osaka_1600" ? "rice" : GoodIcons.GetValueOrDefault(good, good);
         return ResourceLoader.Exists($"res://Art/UI/Icons/{icon}.png") ? icon : "question";
     }
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
@@ -94,8 +94,17 @@ public partial class BuildScreen : Control
     /// The middle shows how the trade works instead of who enlarges it.
     private bool ways;
 
-    public static string WorkName(string def) => Looks.TryGetValue(def, out var look) ? look.Works : Names.Of(def);
-    public static string WorkIcon(string def) => Looks.TryGetValue(def, out var look) ? look.Icon : "trowel";
+    public static string WorkName(string def) => Looks.ContainsKey(def) ? Seen(def).Works : Names.Of(def);
+    public static string WorkIcon(string def) => Looks.ContainsKey(def) ? Seen(def).Icon : "trowel";
+    /// Beijing and Osaka serve tea in the houses where the other cities serve coffee, and Osaka boils its flour.
+    private static Look Seen(string def) => (Lexicon.Governed, def) switch
+    {
+        ("beijing_1600", "coffeehouse") => new("Open teahouses", "Teahouses", "Two rooms full of talk. The tea comes up the canal.", "tea"),
+        ("osaka_1600", "coffeehouse") => new("Open teahouses", "Teahouses", "Two rooms and a small garden. The tea comes down the river from Uji.", "tea"),
+        ("osaka_1600", "bakery") => new("Open noodle kitchens", "Noodle kitchens", "Four new kettles near the building sites.", "rice"),
+        ("osaka_1600", "caravanserai") => new("Build a packhorse inn", "Packhorse inns", "Rooms and stables. The roads carry more.", "camel"),
+        _ => Looks[def],
+    };
     private string GoodName(string good) => Names.Of(State.Defs.Goods[good].Name);
     private CityWorks Works => State.Works;
 
@@ -284,7 +293,7 @@ public partial class BuildScreen : Control
 
     private void FillWork(List<Shortage> shortages)
     {
-        var look = Looks[selected];
+        var look = Seen(selected);
         var plan = CityWorks.Plan(selected)!;
         var active = Works.Active.FirstOrDefault(p => p.DefId == selected);
         main.Add(Disc(look.Icon, 60, false)).At(0, 2);
@@ -311,9 +320,9 @@ public partial class BuildScreen : Control
         }
         Arrow(720);
         var after = Box(new(746, 82, 334, 102), false, true);
-        after.Add(Disc(next == "" ? "laurel" : Looks[next].Icon, 44, false)).At(18, 29);
+        after.Add(Disc(next == "" ? "laurel" : Seen(next).Icon, 44, false)).At(18, 29);
         after.Add(Caps("Your likely next work")).At(76, 18, 250, 16);
-        after.Add(Ui.Text(next == "" ? "Your own wish" : Looks[next].Works, "AB", 21, Ui.Cream)).At(76, 36, 250, 28);
+        after.Add(Ui.Text(next == "" ? "Your own wish" : Seen(next).Works, "AB", 21, Ui.Cream)).At(76, 36, 250, 28);
         after.Add(Ui.Text(next == "" ? "nothing else is short" : $"{Works.CostAfter(CityWorks.Plan(next)!, active is null ? selected : ""):N0} akçe after this one", "FR", 13, Ui.Dim)).At(76, 68, 250, 18);
         if (next != "")
         {
@@ -439,7 +448,7 @@ public partial class BuildScreen : Control
         go.Pressed += () => { if (study is not null) Council?.Invoke("study", study.Id); else if (law) Council?.Invoke("law", way.Law); else Order?.Invoke(new("way", selected, Choice: way.Id)); };
     }
 
-    private string look => Looks[selected].Icon;
+    private string look => Seen(selected).Icon;
 
     /// The goods that make this trade work better, each a door to its own page.
     private void FillHelpers()
@@ -516,7 +525,7 @@ public partial class BuildScreen : Control
 
     private (string Name, string Purse, string Portrait, string Button) Who(string funder) => funder switch
     {
-        "city" => ("The city", "from your treasury", "mutesellim", "Build with city money"),
+        "city" => ("The city", "from your treasury", Lexicon.Steward, "Build with city money"),
         "merchants" => ("The merchants", "from their own purse", Lexicon.Portrait(Works.Local("tuccarlar")), "Let the merchants build"),
         "vakif" => (Works.Say("The vakıf"), "from its own chest", Lexicon.Portrait(Works.Local("ulema")), Works.Say("Let the vakıf build")),
         // An estate that took the workshop for a debt.
@@ -664,7 +673,7 @@ public partial class BuildScreen : Control
         foreach (var def in CityWorks.Groups.First(g => g.Id == group).Works)
         {
             var plan = CityWorks.Plan(def)!;
-            var look = Looks[def];
+            var look = Seen(def);
             var p = Works.Active.FirstOrDefault(a => a.DefId == def);
             var why = p is null ? CityWorks.Funders.Select(f => Works.Blocker(State, def, f)).ToArray() : [];
             var off = p is null && why.All(w => w is not null);

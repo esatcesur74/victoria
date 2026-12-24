@@ -64,6 +64,27 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.94f,.80f),winter).Lerp(new(1.0f,1.12f,.88f),spring*.8f);s.Dry=.05f*winter+.06f*summer-.05f*spring;
                 s.Crop=.80f*Max(During(w,29,33,44,49),0);s.CropTone=new(.62f,.53f,.31f);s.Haze=s.Haze.Lerp(new(.80f,.83f,.86f),winter).Lerp(new(.78f,.80f,.80f),autumn*.6f);s.Light=1-.09f*winter;
                 s.Falling=s.Snow>.3f&&chance<.34f?.8f:0;s.Rain=s.Falling==0&&s.Snow<.1f&&chance>.76f?.6f:0;break;
+            case CitySite.Paris:
+                // Corn ripens in July; frosts last from December to February and snow lies in many of those weeks.
+                s.Snow=chance<.62f?.80f*During(w,49.5f,1,6,9.5f):0;s.Line=Mathf.Lerp(200,16,During(w,46,50,9,14));
+                s.Bare=During(w,43,48,12,16);s.Autumn=During(w,38,43,47,50);
+                s.Turf=Vector3.One.Lerp(new(.93f,.94f,.80f),winter).Lerp(new(.98f,1.12f,.86f),spring*.8f);s.Dry=.05f*winter+.12f*summer-.06f*spring;
+                s.Crop=.84f*Max(During(w,26,30,42,47),0);s.CropTone=new(.66f,.55f,.31f);s.Haze=s.Haze.Lerp(new(.81f,.84f,.87f),winter).Lerp(new(.80f,.81f,.79f),autumn*.5f);s.Light=1-.08f*winter;
+                s.Falling=s.Snow>.3f&&chance<.30f?.8f:0;s.Rain=s.Falling==0&&s.Snow<.1f&&chance>.78f?.6f:0;break;
+            case CitySite.Osaka:
+                // Mild winters with a dusting of snow, plum rain in June and July, paddies green till September, red maples in November.
+                s.Snow=chance<.22f?.42f*During(w,1,3,6,8.5f):0;s.Line=Mathf.Lerp(200,14,During(w,48,51,8,12));
+                s.Bare=.6f*During(w,47,50,10,13);s.Autumn=During(w,41,45,48,51);
+                s.Turf=Vector3.One.Lerp(new(1.0f,.90f,.70f),winter).Lerp(new(.94f,1.10f,.84f),Max(spring*.6f,summer*.9f));s.Dry=.22f*winter+.04f*autumn-.14f*summer;
+                s.Crop=.84f*Max(During(w,36,39,43,46),.7f*During(w,18,20,22,24));s.CropTone=new(.70f,.57f,.29f);s.Haze=s.Haze.Lerp(new(.80f,.82f,.82f),During(w,22,24,28,30)*.8f);s.Light=1-.05f*winter;
+                s.Falling=s.Snow>.2f&&chance<.10f?.6f:0;s.Rain=s.Falling==0&&(w is >22 and <30&&chance>.45f||chance>.84f)?.7f:0;break;
+            case CitySite.Beijing:
+                // Dry, cold winters with a little snow, dust in April, rain in July and August, a long clear autumn.
+                s.Snow=chance<.55f?.62f*During(w,48.5f,51.5f,6,9.5f):0;s.Ice=During(w,48,51,7,10);s.Line=Mathf.Lerp(200,18,During(w,45,49,9,14));
+                s.Bare=During(w,43,47,12,16);s.Autumn=During(w,38,42,45,49);
+                s.Turf=Vector3.One.Lerp(new(.98f,.86f,.68f),winter).Lerp(new(.94f,1.10f,.82f),Max(spring*.4f,summer*.9f));s.Dry=.42f*winter+.20f*spring-.22f*summer+.10f*autumn;
+                s.Crop=.86f*Max(During(w,37,41,9,13),.7f*During(w,22,24,26,29));s.CropTone=new(.62f,.50f,.31f);s.Light=1-.05f*winter;s.Haze=s.Haze.Lerp(new(.80f,.79f,.74f),Max(winter*.6f,During(w,12,15,17,21)));
+                s.Falling=s.Snow>.3f&&chance<.16f?.7f:0;s.Rain=s.Falling==0&&summer>.5f&&chance>.60f?.7f:0;break;
             case CitySite.Seville:
                 // Never snow. Winter rain greens the plain, the grain is cut in June, and by August everything is straw and dust.
                 s.Bare=.40f*During(w,47,51,8,12);s.Autumn=.7f*During(w,43,47,50,52);

@@ -1,0 +1,452 @@
+{
+  "id": "beijing_1600",
+  "name": "Pekin",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 360000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 1840,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "muslim",
+      "size": 1092,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "muslim",
+      "size": 575,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "frenk",
+      "size": 437,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "frenk",
+      "size": 414,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 41,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "muslim",
+      "size": 28,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Shuntian yamen hazinesi",
+      "type": "state",
+      "millet": "frenk",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Pekin tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Shanxi bankerleri",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Tapınaklar ve hayır evleri",
+      "type": "vakif",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Huizhou tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Vergi hadımları",
+      "type": "tax_farmer",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Kanton ve Fujian tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "silk_workshop_1",
+      "def_id": "silk_workshop",
+      "level": 4,
+      "slot_id": "expansion_0",
+      "owner_id": "state",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "jiangnan",
+      "name": "Büyük Kanal ve Jiangnan",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 90,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "cotton": 13,
+        "leather": 20.5,
+        "aba": 34,
+        "raw_hides": 11.6,
+        "rice": 6.6,
+        "silk_cloth": 31,
+        "raw_silk": 23,
+        "porcelain": 42,
+        "sugar": 19,
+        "coffee": 16,
+        "paper": 11,
+        "timber": 7.8,
+        "dye": 15
+      },
+      "export_goods": [
+        "cotton",
+        "leather",
+        "aba",
+        "raw_hides"
+      ],
+      "import_goods": [
+        "rice",
+        "silk_cloth",
+        "raw_silk",
+        "porcelain",
+        "sugar",
+        "coffee",
+        "paper",
+        "timber",
+        "dye"
+      ],
+      "delay_weeks": 8,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "linqing",
+      "name": "Linqing ve Shandong",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 60,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "tools": 25,
+        "copperware": 31,
+        "footwear": 23,
+        "wheat": 5.0,
+        "millet": 3.2,
+        "cotton": 7.7,
+        "sesame": 7,
+        "bricks": 6.2
+      },
+      "export_goods": [
+        "tools",
+        "copperware",
+        "footwear"
+      ],
+      "import_goods": [
+        "wheat",
+        "millet",
+        "cotton",
+        "sesame",
+        "bricks"
+      ],
+      "delay_weeks": 3,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "shanxi",
+      "name": "Shanxi demir ve tuz yolu",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 45,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "cloth": 374,
+        "sugar": 31,
+        "paper": 19,
+        "iron": 12.2,
+        "salt": 3,
+        "charcoal": 3.8,
+        "wool": 7.8
+      },
+      "export_goods": [
+        "cloth",
+        "sugar",
+        "paper"
+      ],
+      "import_goods": [
+        "iron",
+        "salt",
+        "charcoal",
+        "wool"
+      ],
+      "delay_weeks": 4,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "mongols",
+      "name": "Zhangjiakou at pazarı",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": false,
+      "indirect": false,
+      "capacity": 40,
+      "freight": 0.08,
+      "corsair_risk": 0.04,
+      "prices": {
+        "cloth": 384,
+        "silk_cloth": 52,
+        "tools": 26,
+        "coffee": 28,
+        "wool": 7.3,
+        "raw_hides": 6.5,
+        "sheep": 16.5,
+        "tallow": 7.6
+      },
+      "export_goods": [
+        "cloth",
+        "silk_cloth",
+        "tools",
+        "coffee"
+      ],
+      "import_goods": [
+        "wool",
+        "raw_hides",
+        "sheep",
+        "tallow"
+      ],
+      "delay_weeks": 2,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "korea",
+      "name": "Shanhai geçidi, Liaodong ve Kore",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 30,
+      "freight": 0.08,
+      "corsair_risk": 0.05,
+      "prices": {
+        "silk_cloth": 51,
+        "porcelain": 76,
+        "cloth": 380,
+        "paper": 11,
+        "raw_hides": 6.6,
+        "honey": 10.5,
+        "timber": 7.8,
+        "gold": 79
+      },
+      "export_goods": [
+        "silk_cloth",
+        "porcelain",
+        "cloth"
+      ],
+      "import_goods": [
+        "paper",
+        "raw_hides",
+        "honey",
+        "timber",
+        "gold"
+      ],
+      "delay_weeks": 6,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600,
+      "closed_from": 1621,
+      "closed_through": 1643
+    },
+    {
+      "id": "macao",
+      "name": "Kanton ve Macau",
+      "owner_id": "armenian",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 25,
+      "freight": 0.08,
+      "corsair_risk": 0.04,
+      "prices": {
+        "raw_silk": 39,
+        "copperware": 32,
+        "carpet": 58,
+        "spices": 22.5,
+        "glass": 26.5,
+        "ivory": 42,
+        "broadcloth": 31
+      },
+      "export_goods": [
+        "raw_silk",
+        "copperware",
+        "carpet"
+      ],
+      "import_goods": [
+        "spices",
+        "glass",
+        "ivory",
+        "broadcloth"
+      ],
+      "delay_weeks": 14,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    }
+  ],
+  "ships": [],
+  "events": [
+    "plague",
+    "bad_harvest"
+  ],
+  "jurisdiction": "chinese",
+  "annual_inflation": 0.015,
+  "market": "china",
+  "guild": "puhang"
+}

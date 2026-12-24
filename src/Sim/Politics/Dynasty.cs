@@ -28,7 +28,10 @@ public sealed class Dynasty
         ["english"] = [new("iskoc", "İskoç kont ailesi", ""), new("naip", "Amsterdamlı naip hanesi", "amsterdam")],
         ["castilian"] = [new("ceneviz", "Cenevizli banker hanesi", ""), new("fidalgo", "Portekizli fidalgo ailesi", "")],
         ["portuguese"] = [new("kastilya", "Kastilyalı grande ailesi", ""), new("ceneviz", "Cenevizli banker hanesi", "")],
+        ["french"] = [new("lorraine", "Lorraine dük ailesi", ""), new("floransa", "Floransalı banker hanesi", "")],
         ["safavid"] = [new("gurcu", "Gürcü prens ailesi", ""), new("babur_emir", "Babür emiri ailesi", "")],
+        ["chinese"] = [new("dingguo", "Dingguo dükü ailesi", ""), new("yangzhou", "Yangzhoulu tuz tüccarı hanesi", "")],
+        ["japanese"] = [new("yodoya", "Yodoya hanesi", ""), new("asano", "Hiroşima'nın Asano ailesi", "")],
         ["mughal"] = [new("racput", "Racput racası ailesi", ""), new("safevi_emir", "Safevî emiri ailesi", "")],
     };
 
@@ -40,8 +43,11 @@ public sealed class Dynasty
         ["english"] = new(0, ""),
         ["portuguese"] = new(60, "Kral"),
         ["castilian"] = new(60, "Kral"),
+        ["french"] = new(60, "Kral"),
         ["safavid"] = new(60, "Şah"),
         ["mughal"] = new(55, "Padişah"),
+        ["chinese"] = new(60, "İmparator"),
+        ["japanese"] = new(60, "Kale"),
     };
 
     public sealed class Pact

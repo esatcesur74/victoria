@@ -257,7 +257,8 @@ public class HouseholdTests
     [InlineData("amsterdam_1600")]
     [InlineData("lisbon_1600")]
     [InlineData("seville_1600")]
-    public void AmsterdamLisbonAndSevilleLeaveTheWidowHalfAndShareTheRestEqually(string city)
+    [InlineData("paris_1600")]
+    public void AmsterdamLisbonSevilleAndParisLeaveTheWidowHalfAndShareTheRestEqually(string city)
     {
         var (_, a, b, girl, wife) = Estate(city);
         Assert.Equal(4000, wife.Wealth);
@@ -282,10 +283,30 @@ public class HouseholdTests
         Assert.Equal(0, s.Household.Joint);
     }
 
+    // One heir takes the house; the others live on what he gives them.
     [Fact]
-    public void SuratReturnsTheEstateToTheEmperorAndSonsRecoverAQuarter()
+    public void InOsakaOneSonTakesTheHouse()
     {
-        var (_, a, b, girl, wife) = Estate("surat_1600");
+        var (_, a, b, girl, wife) = Estate("osaka_1600");
+        Assert.True(Math.Max(a.Wealth, b.Wealth) > 0);
+        Assert.Equal(0, Math.Min(a.Wealth, b.Wealth) + girl.Wealth + wife.Wealth);
+    }
+
+    // Equal parts for the sons and nothing in writing for the others: their share was the dowry, or the sons' roof.
+    [Fact]
+    public void InBeijingTheSonsDivideTheHouse()
+    {
+        var (_, a, b, girl, wife) = Estate("beijing_1600");
+        Assert.Equal(a.Wealth, b.Wealth);
+        Assert.True(a.Wealth > 0);
+        Assert.Equal(0, girl.Wealth + wife.Wealth);
+    }
+
+    [Theory]
+    [InlineData("surat_1600"), InlineData("agra_1600")]
+    public void TheMughalCitiesReturnTheEstateToTheEmperorAndSonsRecoverAQuarter(string city)
+    {
+        var (_, a, b, girl, wife) = Estate(city);
         Assert.Equal(1000, a.Wealth);
         Assert.Equal(1000, b.Wealth);
         Assert.Equal(0, girl.Wealth + wife.Wealth);

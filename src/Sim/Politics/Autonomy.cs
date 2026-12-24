@@ -1,4 +1,5 @@
 using Sim.Core;
+using Sim.Data;
 
 namespace Sim.Politics;
 
@@ -27,11 +28,16 @@ public sealed class Autonomy
         ["dutch"] = [(1672, 1673)],
         ["english"] = [(1642, 1649), (1659, 1660), (1688, 1689)],
         ["castilian"] = [(1640, 1643), (1647, 1652)],
+        ["french"] = [(1614, 1617), (1648, 1653)],
         ["portuguese"] = [(1640, 1641), (1667, 1668)],
         ["safavid"] = [(1629, 1632), (1694, 1700)],
         ["mughal"] = [(1657, 1659), (1664, 1664), (1670, 1670)],
+        ["chinese"] = [(1620, 1621), (1627, 1628), (1643, 1645), (1661, 1669), (1673, 1674)],   // two short reigns, the fall of the Ming, the regents of Kangxi, the three feudatories
+        ["japanese"] = [(1600, 1602), (1614, 1615), (1651, 1652), (1680, 1681)],   // Sekigahara, the sieges of Osaka, a shogun of ten, the next one a brother nobody expected
+        ["agra_1600"] = [(1600, 1601), (1605, 1606), (1657, 1659), (1669, 1670), (1685, 1691)],   // Salim, Khusrau, the war of the brothers, the Jats
     };
 
+    public static bool Weak(CityDef city, int year) => CityProfiles.Local(WeakTimes, city)?.Any(w => year >= w.From && year <= w.To) ?? false;
     public static bool Weak(string jurisdiction, int year) =>
         WeakTimes.GetValueOrDefault(jurisdiction)?.Any(w => year >= w.From && year <= w.To) ?? false;
 
@@ -140,7 +146,7 @@ public sealed class Autonomy
             return;
         }
         var next = d.Level + 1;
-        if (next == 3 && !Weak(s.Defs.City.Jurisdiction, s.Year)) next = 4;   // no break-away outside times of weakness
+        if (next == 3 && !Weak(s.Defs.City, s.Year)) next = 4;   // no break-away outside times of weakness
         if (d.Level == 3)
         {
             if (!quiet) s.AddTreasury(-Suppression);

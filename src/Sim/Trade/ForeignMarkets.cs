@@ -110,6 +110,24 @@ public sealed partial class ForeignMarkets
         // The two fleets of the Indies: one ladder to Veracruz, one to Cartagena and Portobelo. One voyage a year.
         new("new_spain", "New Spain", "the merchants of Mexico", "America", 55, 22, [("dye", 70), ("indigo", 35), ("raw_hides", 130), ("sugar", 45), ("copperware", 15)], ["Holland", "England", "France"], "amsterdam"),
         new("tierra_firme", "Tierra Firme", "the merchants of Peru", "America", 50, 24, [("gold", 6), ("tobacco", 90), ("raw_hides", 110), ("wool", 90)], ["Holland", "France", "England"], "amsterdam"),
+        // Wool, oil and the silver that pays for everything: the linen of Rouen and the fancy goods of Paris go there.
+        new("seville", "Spain", "the merchants of Seville", "Europe", 45, 5, [("wool", 260), ("olive_oil", 170), ("raisins", 60), ("indigo", 22), ("raw_hides", 80)], ["England", "Holland", "Genoa"], "amsterdam"),
+        // The post under the cliff at Québec. The furs are hunted, cured and brought down by the Innu, the Algonquin and the Huron.
+        new("new_france", "New France", "the Innu and the men of Québec", "America", 45, 14, [("raw_hides", 170), ("fish", 260), ("timber", 180)], ["Holland", "England"], "london"),
+        // The three roads out of Agra: to the ships, to the kingdoms of the south, and over the snow of the Hindu Kush.
+        new("surat", "Surat", "the captains of Surat", "Asia", 55, 6, [("broadcloth", 25), ("spices", 35), ("coffee", 40), ("copperware", 25), ("ivory", 10), ("porcelain", 6)], ["Portugal", "Persia", "England"]),
+        new("deccan", "The Deccan", "the sultans of the Deccan", "Asia", 35, 5, [("spices", 30), ("iron", 160), ("cotton_yarn", 60), ("gold", 5), ("hint_cloth", 50)], ["Portugal", "Persia", "The Hejaz"]),
+        new("bukhara", "Bukhara", "the Uzbeks", "Asia", 40, 12, [("paper", 60), ("raw_hides", 120), ("raw_silk", 40), ("honey", 50), ("copperware", 12)], ["Muscovy", "Persia", "China"], "persia"),
+        // Whom Beijing deals with: the khans who swore peace in 1571, the kingdom that sends an embassy every year, and the only
+        // foreigners who may live on the coast. China is the city's own country and has no page.
+        new("mongols", "The Mongols", "the khans beyond the wall", "Asia", 45, 3, [("wool", 260), ("raw_hides", 210), ("sheep", 70), ("tallow", 120), ("cheese", 60)], ["Muscovy", "The Oirats", "Tibet"]),
+        new("korea", "Korea", "the court at Seoul", "Asia", 55, 7, [("paper", 90), ("raw_hides", 80), ("fish", 220), ("honey", 50), ("gold", 3), ("iron", 150)], ["Japan", "The Jurchens"]),
+        new("macao", "Canton and Macau", "the merchants of Canton and the Portuguese", "Asia", 40, 14, [("iron", 160), ("spices", 40), ("glass", 8), ("ivory", 9), ("broadcloth", 20), ("sugar", 70)], ["Japan", "Spain", "Holland"]),
+        // Whom Osaka deals with: the black ship of Macau and the Chinese junks at Nagasaki, the island kingdom that the men of
+        // Satsuma conquered in 1609, and the court of Siam, whose deer hides came in the shogun's licensed ships until 1635.
+        new("kyushu", "Nagasaki", "the captains at Nagasaki", "Asia", 50, 4, [("raw_silk", 70), ("sugar", 60), ("raw_hides", 80), ("spices", 25), ("broadcloth", 15), ("copperware", 9), ("glass", 6)], ["Holland", "China"]),
+        new("ryukyu", "The Ryukyus", "the court at Shuri", "Asia", 50, 6, [("sugar", 90), ("porcelain", 6), ("dye", 30), ("paper", 30), ("spices", 15)], ["China", "Holland"]),
+        new("siam", "Siam", "the court at Ayutthaya", "Asia", 40, 20, [("raw_hides", 260), ("dye", 60), ("timber", 160), ("spices", 25), ("ivory", 7), ("sugar", 40)], ["Holland", "Portugal", "China"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -125,7 +143,7 @@ public sealed partial class ForeignMarkets
     private static readonly Dictionary<string, string> Homes = new()
     {
         ["France"] = "marseille", ["England"] = "london", ["Holland"] = "amsterdam", ["Venice"] = "venice", ["Persia"] = "persia",
-        ["India"] = "india", ["The Ottomans"] = "istanbul", ["China"] = "china",
+        ["India"] = "india", ["The Ottomans"] = "istanbul", ["China"] = "china", ["Japan"] = "osaka",
         ["Spain"] = "seville", ["Portugal"] = "lisbon",
     };
 
@@ -148,6 +166,8 @@ public sealed partial class ForeignMarkets
     public List<string> Log { get; set; } = [];
 
     public static Country Get(string id) => Countries.First(c => c.Id == id);
+    /// A coast that this city has to look for. Nobody in Osaka needs an expedition to find Nagasaki.
+    public static bool Unknown(SimState s, Country c) => c.Port && !(c.Id == "nagasaki" && s.CityId == "osaka_1600");
     public Partner? Of(string id) => Partners.FirstOrDefault(p => p.Id == id);
     public static int Standing(SimState s, string id) => s.Diplomacy.InfluenceWith(id);
 
@@ -171,7 +191,7 @@ public sealed partial class ForeignMarkets
     {
         var p = new Partner { Id = c.Id, Found = s.Week, NextSale = s.Week + 6 + place * 3 % SaleWeeks };
         var own = s.CityId.Split('_')[0];
-        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
+        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra") && !(home == "china" && own == "beijing")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
         if (c.Port) foreach (var (good, _) in c.Goods) p.Riches[good] = .5 + 1.2 * Dice.NextDouble();
         Partners.Add(p);
         Stock(s, p);
@@ -310,7 +330,7 @@ public sealed partial class ForeignMarkets
         if (kind == "answer") return Answers(s).FirstOrDefault(a => a.Id == what) is not { } a ? "Nobody is waiting for this answer." : a.Blocker;
         if (Countries.All(c => c.Id != id)) return "Unknown country.";
         if (kind == "sail")
-            return !Get(id).Port ? "The way there is known." : Of(id) is not null ? "This port is already open."
+            return !Unknown(s, Get(id)) ? "The way there is known." : Of(id) is not null ? "This port is already open."
                 : Voyage is not null ? "The city can send out one expedition at a time."
                 : what is not ("small" or "strong") ? "Unknown choice."
                 : s.Treasury < Outfit(id, what) ? FormattableString.Invariant($"The treasury needs {Outfit(id, what):N0} akçe.") : null;

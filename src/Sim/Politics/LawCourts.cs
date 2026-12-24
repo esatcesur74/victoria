@@ -28,8 +28,11 @@ public sealed class LawCourts
         ["dutch"] = new("Schepenbank", "Hof van Holland"),
         ["english"] = new("Lord Mayor mahkemesi", "King's Bench"),
         ["castilian"] = new("Alcaldeler", "Real Audiencia"),
+        ["french"] = new("Châtelet yargıçları", "Paris Parlement'ı"),
         ["portuguese"] = new("Senado yargıçları", "Casa da Suplicação"),
         ["safavid"] = new("Şer'î mahkeme", "Divanbeyi"),
+        ["chinese"] = new("Shuntian yamen'i", "Üç Yargı Dairesi"),
+        ["japanese"] = new("Osaka şehir yargıcı", "Edo'daki Yüksek Mahkeme (Hyojosho)"),
         ["mughal"] = new("Kazı mahkemesi", "Padişah divanı"),
     };
 

@@ -32,7 +32,7 @@ public class TermsTests
     [Fact]
     public void EveryCityHasItsDifficultyAndTheFiveAreAllUsed()
     {
-        Assert.Equal(12, Terms.Cities.Select(c => c.City).Distinct().Count());
+        Assert.Equal(16, Terms.Cities.Select(c => c.City).Distinct().Count());
         Assert.All(Terms.Cities, c => Assert.NotEqual("", c.Why));
         Assert.Equal([1, 2, 3, 4, 5], Terms.Cities.Select(c => c.Level).Distinct().Order());
         Assert.Equal(5, Terms.Levels.Length);

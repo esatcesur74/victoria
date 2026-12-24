@@ -292,7 +292,7 @@ public partial class CityView
         try
         {
             var original=State.CityId;
-            foreach(var key in new[]{Key.F2,Key.F3,Key.F4,Key.F6,Key.F7,Key.F8,Key.Right,Key.Right,Key.Right,Key.Right,Key.Right,Key.Escape})
+            foreach(var key in (Key[])[Key.F2,Key.F3,Key.F4,Key.F6,Key.F7,Key.F8,..Enumerable.Repeat(Key.Right,Recipe.All.Length-7),Key.Escape])
             {
                 for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                 GetViewport().PushInput(new InputEventKey {Keycode=key,Pressed=true});

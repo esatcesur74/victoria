@@ -129,6 +129,7 @@ internal sealed partial class Port
                 Far((x,z)=>Arid(x,z)>.25f?0:Mathf.Clamp((Drift(x,z,22,3.4f)-.46f)*1.7f,0,.6f),(x,z)=>Plant(R()<.84f?Palm:R()<.6f?Spreading:Thicket,x,z,Size(x,z,1.6f,2.6f)));
                 Outcrops(1500,260,.60f,1.6f);
                 break;
+            case CitySite.Paris:
             case CitySite.London:
                 // Oak and hornbeam on the northern heights, elms in the hedges of the valley.
                 Far((x,z)=>
@@ -153,6 +154,28 @@ internal sealed partial class Port
                     return y<.6f?0:Mathf.Clamp((Drift(x,z,27,7.4f)-.50f+.28f*Terrain.Flow(x,z))*2.6f,0,.9f);
                 },(x,z)=>{float k=R();Plant(k<.40f?Olive:k<.66f?OakA:k<.86f?Pine:Thicket,x,z,Size(x,z,1.0f,1.9f));});
                 Outcrops(500,240,.42f,1.3f);
+                break;
+            case CitySite.Agra:
+                // A bare plain: mango groves round the villages, thorn on the ravines of the river.
+                Far((x,z)=>Surface(x,z).Y<.6f?0:Mathf.Clamp((Drift(x,z,21,4.7f)-.52f)*2.0f,0,.8f),(x,z)=>{float k=R();Plant(k<.42f?Mango:k<.66f?OakB:k<.74f?Palm:k<.84f?Spreading:Scrub,x,z,Size(x,z,1.2f,2.2f));});
+                break;
+            case CitySite.Osaka:
+                // Pine and evergreen oak on the Ikoma hills and the northern range, shrine groves on the plain.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,23,4.3f)-.60f)*1.8f+.95f*Rise(4,11,y)*(.5f+.8f*Terrain.Flow(x,z)),0,.95f);
+                },(x,z)=>{float k=R();bool hill=Surface(x,z).Y>5;Plant(hill?k<.44f?Pine:k<.70f?OakA:k<.84f?Thicket:k<.93f?Cypress:Beech:k<.55f?Pine:k<.75f?Elm:Thicket,x,z,Size(x,z,1.1f,2.1f));});
+                Outcrops(260,240,.55f,1.4f);
+                break;
+            case CitySite.Beijing:
+                // Groves round villages and graves on the plain; oak, pine and thorn on the shaded sides of the Western Hills.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,24,5.1f)-.56f)*1.8f+.55f*Rise(5,16,y)*(.4f+.9f*Terrain.Flow(x,z)),0,.85f);
+                },(x,z)=>{float k=R();bool hill=Surface(x,z).Y>6;Plant(hill?k<.34f?Pine:k<.70f?OakA:k<.80f?Beech:Thicket:k<.40f?Elm:k<.66f?Poplar:k<.82f?Willow:Scrub,x,z,Size(x,z,1.1f,2.1f));});
+                Outcrops(700,250,.55f,1.4f);
                 break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),

@@ -18,16 +18,19 @@ public static class Seaways
         ["provence"] = (6.2f, 42.6f), ["algiers"] = (3.4f, 37.2f), ["alboran"] = (-2f, 36.2f), ["gibraltar"] = (-5.6f, 35.92f),
         // The Atlantic and the Narrow Seas
         ["vincent"] = (-9.8f, 36.5f), ["lisbon"] = (-10.4f, 39f), ["finisterre"] = (-10.2f, 43.4f), ["ushant"] = (-6f, 48.6f), ["wight"] = (-1.4f, 50.15f), ["dover"] = (1.5f, 51.05f),
-        ["thames"] = (1.1f, 51.52f), ["texel"] = (4.4f, 52.9f), ["sanlucar"] = (-6.9f, 36.55f), ["antilles"] = (-19.8f, 27.4f), ["darien"] = (-20f, 18.6f), ["safi"] = (-10f, 32.8f), ["canaries"] = (-14.6f, 29.4f), ["blanco"] = (-18.4f, 22f), ["verde"] = (-18.6f, 14f), ["palmas"] = (-8f, 3.8f),
+        ["thames"] = (1.1f, 51.52f), ["texel"] = (4.4f, 52.9f), ["havre"] = (.05f, 49.52f), ["rouen"] = (1.1f, 49.44f), ["laurent"] = (-20f, 47.6f), ["sanlucar"] = (-6.9f, 36.55f), ["antilles"] = (-19.8f, 27.4f), ["darien"] = (-20f, 18.6f), ["safi"] = (-10f, 32.8f), ["canaries"] = (-14.6f, 29.4f), ["blanco"] = (-18.4f, 22f), ["verde"] = (-18.6f, 14f), ["palmas"] = (-8f, 3.8f),
         ["ascension"] = (-19f, 0f), ["bahia"] = (-26f, -6f), ["trindade"] = (-13f, -20f), ["cape"] = (17f, -36f), ["agulhas"] = (27f, -35.6f), ["natal"] = (36f, -26f), ["comoros"] = (42.4f, -11.5f), ["malindi"] = (48.5f, 0f),
         // The Red Sea and the Indian Ocean
         ["suez"] = (32.5f, 29.8f), ["qusayr"] = (35f, 26f), ["jeddah"] = (38.6f, 21f), ["mandeb"] = (43.2f, 12.65f), ["aden"] = (50f, 12.8f), ["arabia"] = (63f, 18f), ["hormuz"] = (57f, 25.6f), ["gujarat"] = (71.6f, 20.7f),
         ["comorin"] = (77f, 7f), ["galle"] = (80.6f, 5.2f), ["aceh"] = (94.4f, 6f), ["straits"] = (100.3f, 3.2f), ["johor"] = (104.1f, 1.2f), ["champa"] = (110.4f, 13f), ["pearl"] = (113.6f, 21.6f),
         // The caravan roads
         ["afyon"] = (30.5f, 38.7f), ["izmit"] = (30.4f, 40.6f), ["sivas"] = (36.8f, 39.7f), ["erzurum"] = (41.2f, 39.9f), ["tabriz"] = (46.3f, 38.1f), ["qazvin"] = (50f, 36.2f), ["konya"] = (32.5f, 37.9f), ["aleppo"] = (37.1f, 36.2f),
-        ["mosul"] = (43f, 36.3f), ["baghdad"] = (44.4f, 33.4f), ["hamadan"] = (48.5f, 34.8f), ["yazd"] = (54.4f, 31.9f), ["farah"] = (62f, 32.4f), ["kandahar"] = (65.7f, 31.6f), ["lahore"] = (74.3f, 31.5f), ["agra"] = (78f, 27.2f), ["ajmer"] = (74.7f, 26.4f),
-        ["mashhad"] = (59.6f, 36.3f), ["bukhara"] = (64.4f, 39.8f), ["kashgar"] = (76f, 39.5f), ["turfan"] = (89f, 42.8f), ["dunhuang"] = (95f, 40.2f), ["xian"] = (109f, 34.2f), ["hunan"] = (112.6f, 28f),
-        ["cairo"] = (31.25f, 30.05f), ["monastir"] = (21.3f, 41f), ["edirne"] = (26.5f, 41.6f), ["kavala"] = (24.4f, 41f),
+        ["mosul"] = (43f, 36.3f), ["baghdad"] = (44.4f, 33.4f), ["hamadan"] = (48.5f, 34.8f), ["yazd"] = (54.4f, 31.9f), ["farah"] = (62f, 32.4f), ["kandahar"] = (65.7f, 31.6f), ["lahore"] = (74.3f, 31.5f), ["agra"] = (78f, 27.2f), ["ajmer"] = (74.7f, 26.4f), ["burhanpur"] = (76.2f, 21.3f), ["kabul"] = (69.2f, 34.5f), ["balkh"] = (66.9f, 36.7f), ["etawah"] = (79f, 26.8f), ["allahabad"] = (81.85f, 25.45f), ["patna"] = (85.1f, 25.6f), ["golconda"] = (78.4f, 17.4f),
+        ["mashhad"] = (59.6f, 36.3f), ["bukhara"] = (64.4f, 39.8f), ["kashgar"] = (76f, 39.5f), ["turfan"] = (89f, 42.8f), ["dunhuang"] = (95f, 40.2f), ["xian"] = (109f, 34.2f), ["hunan"] = (112.6f, 28f), ["beijing"] = (116.4f, 39.9f), ["linqing"] = (115.7f, 36.85f), ["yangzhou"] = (119.4f, 32.4f), ["hangzhou"] = (120.2f, 30.3f), ["meiling"] = (114.6f, 25.4f),
+        ["taiyuan"] = (112.5f, 37.9f), ["zhangjiakou"] = (114.9f, 40.8f), ["shanhaiguan"] = (119.75f, 40f), ["shenyang"] = (123.4f, 41.8f), ["uiju"] = (124.5f, 40.2f), ["seoul"] = (127f, 37.55f), ["kyoto"] = (135.77f, 35.01f), ["biwa"] = (136.05f, 35.45f), ["tsuruga"] = (136.07f, 35.65f),
+        // The seas round Japan
+        ["naniwa"] = (135.3f, 34.6f), ["harima"] = (134.3f, 34.5f), ["bingo"] = (133.2f, 34.2f), ["suo"] = (131.6f, 33.9f), ["kanmon"] = (130.8f, 34f), ["hirado"] = (129.2f, 33.4f), ["kikai"] = (129.4f, 31.4f), ["amami"] = (128.6f, 28.4f), ["formosa"] = (122.6f, 24.4f), ["tsushima"] = (129.2f, 34.9f), ["kii"] = (135.4f, 33.2f), ["enshu"] = (138f, 34.3f), ["izu"] = (139.1f, 34.5f), ["siam"] = (101.2f, 9.5f), ["menam"] = (100.6f, 13.2f),
+        ["cairo"] = (31.25f, 30.05f), ["monastir"] = (21.3f, 41f), ["edirne"] = (26.5f, 41.6f), ["paris"] = (2.35f, 48.86f), ["dijon"] = (4.9f, 47.2f), ["lyon"] = (4.83f, 45.76f), ["avignon"] = (4.8f, 43.95f), ["cenis"] = (6.9f, 45.2f), ["milan"] = (9.2f, 45.46f), ["verona"] = (11f, 45.4f), ["kavala"] = (24.4f, 41f),
     };
 
     private static readonly string[] Sea =
@@ -35,13 +38,16 @@ public static class Seaways
         "smyrna lemnos dardanelles marmara bosphorus", "marmara mudanya bosphorus", "lemnos athos thermaic", "smyrna chios cythera zante corfu otranto adriatic lagoon", "athos chios rhodes cyprus rosetta",
         "lemnos chios", "smyrna rhodes", "rosetta crete cythera malta bon algiers alboran gibraltar", "zante malta", "bon sardinia provence", "algiers provence", "crete zante",
         "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre", "canaries lisbon", "verde bahia trindade",
-        "vincent sanlucar gibraltar", "sanlucar canaries antilles", "canaries darien",
+        "vincent sanlucar gibraltar", "sanlucar canaries antilles", "canaries darien", "rouen havre wight", "havre dover", "ushant laurent",
         "verde ascension trindade cape agulhas natal comoros malindi arabia gujarat", "suez qusayr jeddah mandeb aden arabia", "arabia hormuz", "gujarat hormuz", "gujarat comorin galle aceh straits johor champa pearl", "aden comorin",
+        "naniwa harima bingo suo kanmon hirado kikai amami formosa pearl", "naniwa kii enshu izu", "kanmon tsushima", "johor siam menam",
     ];
     private static readonly string[] Land =
     [
         "smyrna afyon sivas erzurum tabriz qazvin", "bosphorus izmit sivas", "mudanya izmit afyon konya aleppo mosul baghdad hamadan", "qazvin hamadan", "hamadan yazd farah kandahar lahore agra ajmer gujarat",
         "qazvin mashhad bukhara kashgar turfan dunhuang xian hunan pearl", "thermaic kavala edirne bosphorus", "yazd mashhad", "suez cairo rosetta",
+        "paris dijon lyon cenis milan verona", "lyon avignon", "lahore kabul balkh bukhara", "agra burhanpur gujarat", "burhanpur golconda", "agra etawah allahabad patna",
+        "beijing linqing yangzhou hangzhou meiling pearl", "beijing taiyuan xian", "beijing zhangjiakou", "beijing shanhaiguan shenyang uiju seoul", "hunan yangzhou", "naniwa kyoto biwa tsuruga",
     ];
 
     // The isthmus is short, but goods change ship there and pay for it: ships bound for the ocean sooner round the Cape.

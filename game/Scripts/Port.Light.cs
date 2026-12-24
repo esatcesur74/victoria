@@ -109,6 +109,14 @@ internal sealed partial class Port
     {
         var iron=new Color("3b3a3c");
         Vector2 V(float r,float y)=>new(r*k,y*k);
+        if(Ways==Culture.Japanese)
+        {
+            // Street light of Japan: a paper lamp in a cedar frame under a little roof of boards.
+            var cedar=new Color("4a382b");mesh.Box(p.X,p.Y-.1f,p.Z,.060f*k,.80f*k,.060f*k,cedar);if(footed)mesh.Box(p.X,p.Y-.1f,p.Z,.17f*k,.15f*k,.17f*k,new("9d958a"),CityMesh.Masonry);
+            mesh.Box(p.X,p.Y+.70f*k,p.Z,.15f*k,.03f*k,.15f*k,cedar);mesh.Box(p.X,p.Y+.73f*k,p.Z,.115f*k,.18f*k,.115f*k,new("e9dcb8"),CityMesh.Lamp);
+            foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(p+new Vector3(a*.062f,.72f,b*.062f)*k,p+new Vector3(a*.062f,.92f,b*.062f)*k,.018f*k,cedar);
+            mesh.Lathe(p+Vector3.Up*.91f*k,cedar,0,4,V(.175f,0),V(.16f,.02f),V(.012f,.11f));return;
+        }
         if(footed)mesh.Lathe(p,new("9d958a"),CityMesh.Masonry,8,V(.075f,-.2f),V(.070f,.07f),V(.045f,.10f),V(.01f,.105f));
         mesh.Lathe(p,iron,0,8,V(.026f,.08f),V(.020f,.70f),V(.040f,.74f),V(.050f,.775f),V(.01f,.78f));
         mesh.Box(p.X,p.Y+.78f*k,p.Z,.082f*k,.125f*k,.082f*k,Wood,CityMesh.Lamp);

@@ -1,5 +1,6 @@
 using Sim.Core;
 using Sim.Data;
+using Sim.Politics;
 using Sim.Save;
 using Sim.Events;
 using Xunit;
@@ -11,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "isfahan_1600", "surat_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -77,6 +78,76 @@ public class StartCityTests
         Assert.All(city.Routes.Where(r => r.Id != "sub_saharan"), r => Assert.Contains("broadcloth", r.ExportGoods));
         Assert.Equal((1601, 1618), (Of("india").OpensYear, Of("sub_saharan").OpensYear));
         CityIdentity.Validate(city, "middlesex", []);
+    }
+
+    [Fact]
+    public void OsakaFeedsOnTheInlandSea()
+    {
+        var city = Load("osaka_1600").City;
+        Assert.Equal(["setouchi", "kinai", "hokuriku", "kyushu", "ryukyu", "siam", "edo"], city.Routes.Select(r => r.Id));
+        Assert.Contains("rice", city.Routes.Single(r => r.Id == "setouchi").ImportGoods);
+        Assert.Contains("raw_silk", city.Routes.Single(r => r.Id == "kyushu").ImportGoods);
+        // The first freighters for Edo were hired in 1619; no Japanese ship sailed abroad after 1635.
+        Assert.Equal(1619, city.Routes.Single(r => r.Id == "edo").OpensYear);
+        var siam = city.Routes.Single(r => r.Id == "siam");
+        Assert.Equal((1636, 1700), (siam.ClosedFrom, siam.ClosedThrough));
+        CityIdentity.Validate(city, "settsu", []);
+    }
+
+    [Fact]
+    public void BeijingLivesAtTheEndOfTheCanal()
+    {
+        var city = Load("beijing_1600").City;
+        Assert.All(city.Routes, r => Assert.False(r.Sea));
+        Assert.Equal(["jiangnan", "linqing", "shanxi", "mongols", "korea", "macao"], city.Routes.Select(r => r.Id));
+        Assert.Contains("rice", city.Routes.Single(r => r.Id == "jiangnan").ImportGoods);
+        Assert.Contains("wool", city.Routes.Single(r => r.Id == "mongols").ImportGoods);
+        // The Manchus held Liaodong from 1621 until they held Beijing as well.
+        var korea = city.Routes.Single(r => r.Id == "korea");
+        Assert.Equal((1621, 1643), (korea.ClosedFrom, korea.ClosedThrough));
+        CityIdentity.Validate(city, "zhili", []);
+    }
+
+    [Fact]
+    public void AgraStandsWhereTheRoadsCross()
+    {
+        var city = Load("agra_1600").City;
+        Assert.All(city.Routes, r => Assert.False(r.Sea));
+        Assert.Equal(["yamuna", "ajmer", "surat", "deccan", "persia", "bukhara"], city.Routes.Select(r => r.Id));
+        Assert.Contains("indigo", city.Routes.Single(r => r.Id == "surat").ExportGoods);
+        Assert.Contains("salt", city.Routes.Single(r => r.Id == "ajmer").ImportGoods);
+        CityIdentity.Validate(city, "hindustan", []);
+    }
+
+    // Agra and Surat obey the same emperor and have not one estate in common.
+    [Fact]
+    public void TwoCitiesOfOneEmperorKeepTheirOwnPeople()
+    {
+        CityDef agra = Load("agra_1600").City, surat = Load("surat_1600").City;
+        Assert.Equal(agra.Jurisdiction, surat.Jurisdiction);
+        Assert.Equal("mansabdar", CityProfiles.Local(Accession.Court, agra));
+        Assert.Equal("liman", CityProfiles.Local(Accession.Court, surat));
+        Assert.Equal("mahajan", CityProfiles.Local(WarFinance.RolesBy, agra)!.Merchant);
+        Assert.Equal("tuccar", CityProfiles.Local(WarFinance.RolesBy, surat)!.Merchant);
+        Assert.Contains(CityProfiles.Local(Communities.Table, agra)!, c => c.Id == "cizvit");
+        Assert.True(Autonomy.Weak(agra, 1606));
+        Assert.False(Autonomy.Weak(surat, 1606));
+        Assert.True(Autonomy.Weak(surat, 1664));
+        Assert.False(Autonomy.Weak(agra, 1664));
+    }
+
+    [Fact]
+    public void ParisEatsWhatTheRiversBring()
+    {
+        var city = Load("paris_1600").City;
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        Assert.False(Of("seine").Sea);
+        Assert.Contains("wheat", Of("seine").ImportGoods);
+        Assert.Contains("wine", Of("seine").ImportGoods);
+        Assert.False(Of("venice").Sea);                // over the Alps by Lyon
+        Assert.Equal(1608, Of("new_france").OpensYear);   // the post at Québec
+        Assert.DoesNotContain(city.Routes, r => r.Id == "marseille");
+        CityIdentity.Validate(city, "ile_de_france", []);
     }
 
     [Fact]
