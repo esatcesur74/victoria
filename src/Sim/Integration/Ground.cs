@@ -8,7 +8,7 @@ namespace Sim.Integration;
 // Izmir at the end of a gulf that a river fills with mud. Mountain streams run through Bursa, the marshes of the
 // Vardar creep towards the harbour of Salonica, and Cairo lives by what the dams of the Nile let through. Istanbul drinks
 // from the aqueducts, the Lord Mayor of London is keeper of the Thames, Lisbon
-// lives on the springs under Alfama, Seville on a river that sand and wrecks are closing, Paris in its own mud, Agra drinks from wells, Beijing hangs on the last sluices of a canal a thousand miles long, and Osaka stands on the sand of its own river. Late every year, when the harvest is in, the
+// lives on the springs under Alfama, Seville on a river that sand and wrecks are closing, Paris in its own mud, Agra drinks from wells, Beijing hangs on the last sluices of a canal a thousand miles long, Osaka stands on the sand of its own river, and the suburbs of Malacca hide behind a fence that the ants eat. Late every year, when the harvest is in, the
 // governor decides how much of it goes back into the ground. What is not kept decays, slowly at first, and
 // it takes years to mend. Timber and stone for it come out of the builders' yard, and so mostly from abroad.
 // Only in games begun with the construction start. All numbers are game-balance assumptions.
@@ -41,6 +41,7 @@ public sealed class Ground
         new("agra_1600", "The wells and the channels", "The oxen walk in vain", "Agra stands high and dry above its river. Every field, garden and bath drinks from wells, and oxen walk down a ramp all day to draw the water up in leather bags. Each summer the wind from Rajputana fills them with sand, and each monsoon brings the walls down. The headmen ask who will dig this winter.", "wheat", "harvest", "Harvests", .22, .4),
         new("beijing_1600", "The sluices of the Tonghui canal", "The boats stop at Tongzhou", "The Grand Canal ends a day short of the city. The last stretch climbs through sluices to the eastern gates, and it lives on springs in the hills that give less water every year. When the sluices leak, the rice of a whole province lies in Tongzhou and has to come in on the backs of porters. The sluice keepers ask what will be mended this winter.", "anchor", "trade", "Trade and foreign deliveries", .12, .3),
         new("osaka_1600", "The mouths of the Yodo", "Sand in the river", "The hills upstream have been cut bare for castles and temples, and every rain brings them down the Yodo. New islands of sand rise in the mouths each year. The big ships already anchor outside and wait for lighters, and in the rainy season the river looks for a way through the streets. The boatmen ask how much will be dug out this winter.", "anchor", "trade", "Trade and foreign deliveries", .12, .3),
+        new("malacca_1600", "The palisade of Tranqueira", "The ants are in the palisade", "The fortress on the hill is stone. The town that feeds it lies outside, behind a wall of earth and tree trunks. White ants hollow out a trunk in three years, the rains wash the earth into the ditch, and every morning something is missing from the workshops. The headmen of the quarters ask how much will be renewed before the wind turns.", "stone", "production", "All workshops and fields", .12, .22),
     ];
 
     // From 0 (lost) to 1 (in good order).

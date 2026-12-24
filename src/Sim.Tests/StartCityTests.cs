@@ -12,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -92,6 +92,26 @@ public class StartCityTests
         var siam = city.Routes.Single(r => r.Id == "siam");
         Assert.Equal((1636, 1700), (siam.ClosedFrom, siam.ClosedThrough));
         CityIdentity.Validate(city, "settsu", []);
+    }
+
+    [Fact]
+    public void MalaccaSellsWhatTheMonsoonsBring()
+    {
+        var defs = Load("malacca_1600");
+        var city = defs.City;
+        Assert.Equal(["java", "johor", "coromandel", "moluccas", "china", "siam", "goa"], city.Routes.Select(r => r.Id));
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        foreach (var (good, from, to) in new[] { ("hint_cloth", "coromandel", "moluccas"), ("spices", "moluccas", "china"), ("porcelain", "china", "goa"), ("copperware", "china", "java") })
+        {
+            Assert.Contains(good, Of(from).ImportGoods);
+            Assert.Contains(good, Of(to).ExportGoods);
+            Assert.True(Of(from).Prices[good] < Of(to).Prices[good], good);
+        }
+        // Goa is the crown's own; the sultans of the islands are foreign.
+        var s = SimState.Create(defs, 7);
+        Assert.NotNull(s.Embargo.Blocker(s, "goa", "impose"));
+        Assert.Null(s.Embargo.Blocker(s, "java", "impose"));
+        CityIdentity.Validate(city, "estado_da_india", []);
     }
 
     [Fact]

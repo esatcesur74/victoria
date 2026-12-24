@@ -32,6 +32,7 @@ public sealed class Dynasty
         ["safavid"] = [new("gurcu", "Gürcü prens ailesi", ""), new("babur_emir", "Babür emiri ailesi", "")],
         ["chinese"] = [new("dingguo", "Dingguo dükü ailesi", ""), new("yangzhou", "Yangzhoulu tuz tüccarı hanesi", "")],
         ["japanese"] = [new("yodoya", "Yodoya hanesi", ""), new("asano", "Hiroşima'nın Asano ailesi", "")],
+        ["malacca_1600"] = [new("eredia", "Erédia ailesi", ""), new("goa_fidalgo", "Goa'lı fidalgo ailesi", "")],
         ["mughal"] = [new("racput", "Racput racası ailesi", ""), new("safevi_emir", "Safevî emiri ailesi", "")],
     };
 
@@ -65,7 +66,7 @@ public sealed class Dynasty
     public int GiftYear { get; set; }
 
     public static string Jurisdiction(SimState s) => s.Defs.City.Jurisdiction;
-    public static House[] Of(SimState s) => Houses.GetValueOrDefault(Jurisdiction(s)) ?? Houses["ottoman"];
+    public static House[] Of(SimState s) => CityProfiles.Local(Houses, s.Defs.City) ?? Houses["ottoman"];
     public static Leave LeaveOf(SimState s) => Leaves.GetValueOrDefault(Jurisdiction(s)) ?? Leaves["ottoman"];
     public IEnumerable<Pact> Live => Pacts.Where(p => !p.Over);
 

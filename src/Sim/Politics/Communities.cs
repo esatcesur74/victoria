@@ -108,6 +108,13 @@ public sealed class Communities
             new("ermeni_agra", "Ermeni tüccarlar", Tolerated),
             new("cizvit", "Cizvitler ve kiliseleri", Foreign),
         ],
+        ["malacca_1600"] =
+        [
+            new("keling", "Bendahara'nın Keling cemaati", Recognised),
+            new("malay", "Temenggong'un Malayları", Tolerated),
+            new("cinli", "Çinli tüccarlar", Tolerated),
+            new("cava", "Upeh'in Cavalıları", Restricted),
+        ],
     };
 
     public static readonly Dictionary<string, Roles> RolesBy = new()
@@ -124,6 +131,7 @@ public sealed class Communities
         ["chinese"] = new("hanlin", "huiguan", "puhang"),
         ["japanese"] = new("jiin", "senba", "shokunin"),
         ["agra_1600"] = new("sadr", "mahajan", "karhane"),
+        ["malacca_1600"] = new("padroado", "quelins", "jaus"),
     };
 
     public static string Jurisdiction(SimState s) => s.Defs.City.Jurisdiction;
@@ -146,6 +154,7 @@ public sealed class Communities
             ("chinese", Representation, Restricted, "grant") => "Ming yasası gizli tarikatları yasaklar: bu cemaate temsil ancak sınırlı olur.",
             ("japanese", Representation, Restricted, "grant") => "Hideyoshi'nin 1587 fermanı papazları kovar: Kirishitanlara ancak göz yumulur (sınırlı).",
             ("chinese", Representation, Foreign, "grant") => "Yabancılar ancak Törenler Bakanlığı'nın izniyle kalır: yalnız sınırlı izin.",
+            ("portuguese", Representation, Restricted, "grant") when c.Id == "cava" => "Goa'daki kilise meclisi cami açılmasına izin vermez: Cavalılar ancak kendi başlarıyla anılır (sınırlı).",
             ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",
             ("portuguese", Representation, Foreign, "grant") => "Protestan ibadetine izin yok: tüccarları ancak konsolosları temsil eder (sınırlı).",
             ("safavid", Representation, Restricted, "grant") => "Şah yalnız Culfa'nın kalantarını tanır: bu cemaate ancak sınırlı temsil.",

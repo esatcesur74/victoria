@@ -79,7 +79,12 @@ public partial class BuildScreen : Control
     };
     public static string GoodIcon(string good)
     {
-        var icon = good is "coffee" or "coffeehouse" && Lexicon.Tea ? "tea" : good is "bread" or "bakery" && Lexicon.Governed == "osaka_1600" ? "rice" : GoodIcons.GetValueOrDefault(good, good);
+        var icon = (Lexicon.Governed, good) switch
+        {
+            ("beijing_1600" or "osaka_1600", "coffee" or "coffeehouse") => "tea", ("osaka_1600", "bread" or "bakery") => "rice",
+            ("malacca_1600", "coffee" or "coffeehouse") => "betel", ("malacca_1600", "olives" or "olive_oil") => "coconut",
+            _ => GoodIcons.GetValueOrDefault(good, good),
+        };
         return ResourceLoader.Exists($"res://Art/UI/Icons/{icon}.png") ? icon : "question";
     }
     private static readonly Color Soft = new("d9ccb0"), Rose = new("e58a80"), Leaf = new("b9d19c");
@@ -102,6 +107,10 @@ public partial class BuildScreen : Control
         ("beijing_1600", "coffeehouse") => new("Open teahouses", "Teahouses", "Two rooms full of talk. The tea comes up the canal.", "tea"),
         ("osaka_1600", "coffeehouse") => new("Open teahouses", "Teahouses", "Two rooms and a small garden. The tea comes down the river from Uji.", "tea"),
         ("osaka_1600", "bakery") => new("Open noodle kitchens", "Noodle kitchens", "Four new kettles near the building sites.", "rice"),
+        ("malacca_1600", "coffeehouse") => new("Open betel houses", "Betel houses", "Areca nut, lime and a leaf, and the whole quarter's gossip.", "betel"),
+        ("malacca_1600", "olive_grove_press") => new("Plant a coconut grove", "Coconut groves", "Palms along the beach and an ox at the press.", "coconut"),
+        ("malacca_1600", "wheat_farm") => new("Plant sago groves", "Sago groves", "Swamp up the river. One trunk feeds a man for a year.", "wheat"),
+        ("malacca_1600", "caravanserai") => new("Build a merchants' lodge", "Merchants' lodges", "Rooms and strong doors. The merchants wait here for the wind.", "camel"),
         ("osaka_1600", "caravanserai") => new("Build a packhorse inn", "Packhorse inns", "Rooms and stables. The roads carry more.", "camel"),
         _ => Looks[def],
     };

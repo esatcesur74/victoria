@@ -170,6 +170,7 @@ public class StatecraftTests
     [InlineData("agra_1600")]
     [InlineData("beijing_1600")]
     [InlineData("osaka_1600")]
+    [InlineData("malacca_1600")]
     [InlineData("istanbul_1600")]
     public void TheHallTellsEveryTieWithOrdersThatWork(string city)
     {

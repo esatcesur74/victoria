@@ -123,6 +123,19 @@ public static class PromptWords
             [("obey", "Carry out the order and pay out room by room"), ("time", "Ask for time until the winter is over"), ("carts", "Give carts and storerooms to those who move (500)"),
              ("lanes", "Find room in the outer city and move street by street")]),
 
+        ["malacca:levy"] = ("An order has come from Goa: the city is to give ships, powder and silver for the fleet.",
+            [.. Levy, ("spread", "Spread it over the quarters and the merchants"), ("negotiate", "Bargain with the viceroy (half the levy)"),
+             ("crew", "Lend the junks to the fleet"), ("elders", "Share it fairly with the headmen of the quarters")]),
+        ["malacca:catarina"] = ("The Santa Catarina, on her way from Macau, has been taken by the Dutch in the mouth of the Johor river. Twelve hundred bales of raw silk are gone, and all the porcelain. Seven hundred people from her decks stand on the shore and wait for boats from Malacca.",
+            [("people", "Send boats and bread for the people (400)"), ("johor", "Burn the villages on the coast of Johor"), ("convoy", "From now on, meet the ship of Macau with a warship"), ("letter", "Write to the Dutch admiral and ask for the prisoners")]),
+        ["malacca:siege"] = ("Matelief's eleven ships have dropped anchor, and the boats of Johor hold the river. The suburbs are burning. Inside the walls there are a hundred and eighty people who can hold a weapon, some of them Japanese.",
+            [("open", "Open the gates and let the people of the quarters in"), ("shut", "Shut the gates and keep the rice for the soldiers"), ("free", "Promise freedom to every slave who takes up arms"), ("sortie", "Storm their guns by night")]),
+        ["malacca:relief"] = ("The great fleet of Goa has come up over the horizon, and the Dutch have raised the siege. They fought at sea for two days. Now three thousand hungry men lie on the quay, half of them wounded.",
+            [("feed", "Feed the men and open the hospitals (500)"), ("houses", "Quarter them in the houses"), ("away", "Send the fleet back to Goa as soon as you can"), ("guards", "Ask the viceroy to leave two galleys here")]),
+        ["malacca:aceh"] = ("The fleet of the Sultan of Aceh fills the strait: more than two hundred sails, and guns the size of elephants. Twenty thousand men are digging trenches on Bukit China. The Franciscan convent is in their hands.",
+            [("river", "Trap their fleet in the mouth of the river"), ("burn", "Burn the suburbs so that they find no cover"), ("rice", "Open the store and give the quarters rice (400)"), ("johor", "Ask Johor and Pahang for help")]),
+        ["malacca:voc"] = ("Twelve ships of the Dutch Company have closed the harbour, and forty boats of Johor have joined them. The bastion of São Domingos is being shot to pieces. There is hunger in the city, and fever and plague come behind it.",
+            [("ration", "Count the rice and give everybody the same share"), ("boats", "Send the women and children to Makassar (500)"), ("walls", "Stay on the wall to the last man"), ("terms", "Sit down with the Company and talk about a ransom")]),
         ["osaka:levy"] = ("An order has come down from the castle: the city is to give silver and men for soldiers, stone and loads of rice.",
             [.. Levy, ("spread", "Spread it over the streets and the merchants"), ("negotiate", "Bargain with the castle (half the levy)"),
              ("crew", "Lend the rice ships to the army"), ("elders", "Share it fairly with the heads of the streets")]),
@@ -151,7 +164,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> WarNames = new()
     {
         ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
-        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm", ["malacca"] = "The wars for the strait",
     };
 
     /// chain:stage → title, text and its options.
@@ -249,6 +262,18 @@ public static class PromptWords
             [("dig", "Dig in the ruins with the garrison (400)"), ("fires", "Stop the fires first and save the houses"), ("shut", "Shut the gates, let nobody in or out")]),
         ["barut:omen"] = ("The black cloud", "The scholars write that Heaven has given a warning, and they point at the eunuch Wei Zhongxian. The eunuchs want those writings collected.",
             [("letters", "Let the memorials reach the palace"), ("silence", "Collect the writings"), ("silver", "Stay out of it and give silver to the homeless (500)")]),
+        ["altin:map"] = ("The island of gold", "Manuel de Erédia was born in Malacca; his mother was a princess from Celebes. He has come back from Goa with the title of Discoverer and says that he will find an island of gold in the south. He asks for a ship, for food and for seventy men.",
+            [("ship", "Give him a small ship (400)"), ("rivers", "Let him map the rivers of the country first"), ("laugh", "Tell him that it is a sailor's tale, and send him away")]),
+        ["altin:sails"] = ("The island of gold", "The boats of Johor are prowling along the coast, and the captain wants every vessel and every man. Erédia's people are waiting on the quay.",
+            [("fleet", "Put his ship into the coast fleet, with him in command"), ("sail", "Let him go before he misses the wind"), ("book", "Let him write: the plants, the mines and the people of the country")]),
+        ["kalyon:guests"] = ("The galleons of Manila", "Juan de Silva, the governor of Manila, has come with ten galleons. He was to join the fleet of Goa against the Dutch, but that fleet has burned long since. Two thousand hungry men are on the quay, and the king is the same king.",
+            [("welcome", "Open the gates and give them rice (400)"), ("sell", "Sell them the rice for silver"), ("aboard", "Keep the men on board")]),
+        ["kalyon:fever"] = ("The galleons of Manila", "The governor lay eleven days with fever and died. His officers want to take the body home to Manila. The captain of the fortress wants two of the galleons to stay.",
+            [("keep", "Persuade two galleons to stay (300)"), ("mass", "Have a great mass said in the cathedral"), ("go", "See them all off with full holds")]),
+        ["ingiliz:anchor"] = ("Four English ships", "Captain Weddell's four ships are on their way to China and ask for water. They show a letter of the truce that was signed in Goa. Nobody in the fortress likes to see an Englishman count the guns from so near.",
+            [("water", "Give them water and fruit, and let them stay a week"), ("toll", "Let them into the market if they pay the customs"), ("away", "Let them anchor far out, and nobody comes ashore")]),
+        ["ingiliz:freight"] = ("Four English ships", "They are on their way back. The merchants of Macau have put their goods into the English holds to get them past the Dutch blockade. Goa had forbidden it.",
+            [("blind", "See nothing and land the goods"), ("fine", "Land the goods and take the fine"), ("report", "Write to Goa")]),
         ["kilavuz:prison"] = ("The pilot from the other side of the world", "A Dutch ship drifted ashore in Bungo with some twenty sick men alive on board. On Ieyasu's order her English pilot has been brought to the castle. The Portuguese say that he is a pirate and ought to hang.",
             [("hear", "Hear the pilot yourself and have him draw his chart"), ("fathers", "Take the word of the Jesuits"), ("care", "Send food and a doctor to the prison (200)")]),
         ["kilavuz:ship"] = ("The pilot from the other side of the world", "The ship has been towed to Sakai. In her hold are nineteen bronze guns, five hundred muskets and woollen cloth. The castle wants the guns, the merchants want the cloth.",
@@ -320,7 +345,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Powers = new()
     {
         ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
-        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma",
+        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma", ["voc_batavya"] = "The Dutch East India Company", ["johor"] = "The Sultan of Johor",
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
         ["ceneviz"] = "The bankers of Genoa",
         ["hollanda"] = "The Dutch embassy", ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
@@ -332,7 +357,7 @@ public static class PromptWords
         ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
         ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
         ["jain"] = "The Jains and their monks", ["khatri"] = "The Khatri merchants", ["ermeni_agra"] = "The Armenian merchants", ["cizvit"] = "The Jesuits and their church",
-        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus", ["honganji"] = "The congregations of the Hongan-ji", ["koreli"] = "The Korean craftsmen and captives", ["cinli"] = "The Chinese merchants", ["kirishitan"] = "The Kirishitan",
+        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus", ["honganji"] = "The congregations of the Hongan-ji", ["koreli"] = "The Korean craftsmen and captives", ["cinli"] = "The Chinese merchants", ["keling"] = "The Tamils under the Bendahara", ["malay"] = "The Malays under the Temenggong", ["cava"] = "The Javanese of Upeh", ["kirishitan"] = "The Kirishitan",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

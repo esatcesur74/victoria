@@ -8,7 +8,7 @@ namespace Sim.Tests;
 public class CityDepthTests
 {
     private static readonly string[] Ottoman = ["ulema", "yeniceri", "koyluler", "frenk_konsolosluklari"];
-    private static readonly string[] Routes = ["istanbul", "venice", "marseille", "london", "amsterdam", "alexandria", "persia", "india", "china", "north_africa", "sub_saharan", "brazil", "new_spain", "tierra_firme", "seine", "seville", "new_france", "yamuna", "ajmer", "surat", "deccan", "bukhara", "jiangnan", "linqing", "shanxi", "mongols", "korea", "macao", "setouchi", "kinai", "hokuriku", "kyushu", "ryukyu", "siam", "edo"];
+    private static readonly string[] Routes = ["istanbul", "venice", "marseille", "london", "amsterdam", "alexandria", "persia", "india", "china", "north_africa", "sub_saharan", "brazil", "new_spain", "tierra_firme", "seine", "seville", "new_france", "yamuna", "ajmer", "surat", "deccan", "bukhara", "jiangnan", "linqing", "shanxi", "mongols", "korea", "macao", "setouchi", "kinai", "hokuriku", "kyushu", "ryukyu", "siam", "edo", "java", "johor", "coromandel", "moluccas", "goa"];
 
     public static TheoryData<string> Cities() => [.. CityProfiles.Cities];
 

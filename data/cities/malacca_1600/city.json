@@ -1,0 +1,498 @@
+{
+  "id": "malacca_1600",
+  "name": "Malakka",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 270000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "muslim",
+      "size": 720,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 428,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "frenk",
+      "size": 225,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "muslim",
+      "size": 171,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "muslim",
+      "size": 162,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "muslim",
+      "size": 16,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 11,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Kale kasası (feitoria)",
+      "type": "state",
+      "millet": "muslim",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Malakka casadoları",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Keling tüccarlar",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Misericórdia ve tarikatlar",
+      "type": "vakif",
+      "millet": "muslim",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Kaptanın ortakları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Gümrük kiracısı",
+      "type": "tax_farmer",
+      "millet": "muslim",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Çinli tüccarlar",
+      "type": "merchant",
+      "millet": "muslim",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "shipyard_1",
+      "def_id": "shipyard",
+      "level": 3,
+      "slot_id": "expansion_0",
+      "owner_id": "state",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "java",
+      "name": "Cava'nın kuzey limanları",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": true,
+      "capacity": 90,
+      "freight": 0.05,
+      "corsair_risk": 0.05,
+      "prices": {
+        "hint_cloth": 35,
+        "cloth": 374,
+        "copperware": 31,
+        "tools": 25,
+        "rice": 6.4,
+        "salt": 2.6,
+        "timber": 7.8,
+        "sugar": 18,
+        "spices": 23
+      },
+      "indirect": false,
+      "export_goods": [
+        "hint_cloth",
+        "cloth",
+        "copperware",
+        "tools"
+      ],
+      "import_goods": [
+        "rice",
+        "salt",
+        "timber",
+        "sugar",
+        "spices"
+      ],
+      "delay_weeks": 4,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "johor",
+      "name": "Johor, Siak ve Perak ırmakları",
+      "owner_id": "merchant",
+      "millet": "muslim",
+      "sea": true,
+      "capacity": 70,
+      "freight": 0.05,
+      "corsair_risk": 0.05,
+      "prices": {
+        "cloth": 372,
+        "hint_cloth": 34,
+        "tools": 24.5,
+        "salt": 5.2,
+        "wheat": 5.0,
+        "timber": 7.4,
+        "fish": 8.8,
+        "charcoal": 3.8,
+        "beeswax": 10.4,
+        "gold": 79
+      },
+      "indirect": false,
+      "export_goods": [
+        "cloth",
+        "hint_cloth",
+        "tools",
+        "salt"
+      ],
+      "import_goods": [
+        "wheat",
+        "timber",
+        "fish",
+        "charcoal",
+        "beeswax",
+        "gold"
+      ],
+      "delay_weeks": 1,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "coromandel",
+      "name": "Koromandel kıyısı",
+      "owner_id": "rum_merchant",
+      "millet": "muslim",
+      "sea": true,
+      "capacity": 55,
+      "freight": 0.05,
+      "corsair_risk": 0.05,
+      "prices": {
+        "spices": 37,
+        "copperware": 32,
+        "porcelain": 75,
+        "beeswax": 18,
+        "hint_cloth": 19.5,
+        "cotton": 7.6,
+        "rice": 7.2,
+        "iron": 12.2,
+        "indigo": 15.5
+      },
+      "indirect": false,
+      "export_goods": [
+        "spices",
+        "copperware",
+        "porcelain",
+        "beeswax"
+      ],
+      "import_goods": [
+        "hint_cloth",
+        "cotton",
+        "rice",
+        "iron",
+        "indigo"
+      ],
+      "delay_weeks": 10,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "moluccas",
+      "name": "Moluk, Banda ve Timor",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 30,
+      "freight": 0.05,
+      "corsair_risk": 0.1,
+      "prices": {
+        "hint_cloth": 37,
+        "cloth": 385,
+        "rice": 13,
+        "tools": 26.5,
+        "spices": 19.5,
+        "honey": 10,
+        "beeswax": 10.2
+      },
+      "indirect": false,
+      "export_goods": [
+        "hint_cloth",
+        "cloth",
+        "rice",
+        "tools"
+      ],
+      "import_goods": [
+        "spices",
+        "honey",
+        "beeswax"
+      ],
+      "delay_weeks": 20,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "china",
+      "name": "Makao gemisi",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 40,
+      "freight": 0.05,
+      "corsair_risk": 0.07,
+      "prices": {
+        "spices": 38,
+        "olive_oil": 19,
+        "cotton": 13,
+        "leather": 20.5,
+        "porcelain": 42,
+        "raw_silk": 22.5,
+        "silk_cloth": 31,
+        "copperware": 18.5,
+        "paper": 11
+      },
+      "indirect": false,
+      "export_goods": [
+        "spices",
+        "olive_oil",
+        "cotton",
+        "leather"
+      ],
+      "import_goods": [
+        "porcelain",
+        "raw_silk",
+        "silk_cloth",
+        "copperware",
+        "paper"
+      ],
+      "delay_weeks": 14,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "siam",
+      "name": "Siyam ve Patani",
+      "owner_id": "armenian",
+      "millet": "muslim",
+      "sea": true,
+      "capacity": 35,
+      "freight": 0.05,
+      "corsair_risk": 0.04,
+      "prices": {
+        "hint_cloth": 35.5,
+        "copperware": 30,
+        "paper": 19,
+        "rice": 6.6,
+        "raw_hides": 6.3,
+        "dye": 13.5,
+        "timber": 7.8,
+        "ivory": 42
+      },
+      "indirect": false,
+      "export_goods": [
+        "hint_cloth",
+        "copperware",
+        "paper"
+      ],
+      "import_goods": [
+        "rice",
+        "raw_hides",
+        "dye",
+        "timber",
+        "ivory"
+      ],
+      "delay_weeks": 10,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "goa",
+      "name": "Goa ve Gucerat",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 45,
+      "freight": 0.05,
+      "corsair_risk": 0.07,
+      "prices": {
+        "spices": 38,
+        "porcelain": 76,
+        "raw_silk": 39,
+        "silk_cloth": 51,
+        "sugar": 31,
+        "hint_cloth": 20,
+        "broadcloth": 31,
+        "wine": 10.5,
+        "iron": 12.4,
+        "gunpowder": 23,
+        "glass": 26.5,
+        "opium": 14
+      },
+      "indirect": false,
+      "export_goods": [
+        "spices",
+        "porcelain",
+        "raw_silk",
+        "silk_cloth",
+        "sugar"
+      ],
+      "import_goods": [
+        "hint_cloth",
+        "broadcloth",
+        "wine",
+        "iron",
+        "gunpowder",
+        "glass",
+        "opium"
+      ],
+      "delay_weeks": 12,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    }
+  ],
+  "ships": [],
+  "events": [
+    "plague",
+    "corsairs",
+    "bad_harvest"
+  ],
+  "jurisdiction": "portuguese",
+  "annual_inflation": 0.015,
+  "market": "malacca",
+  "guild": "jaus"
+}

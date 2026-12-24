@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing and Osaka: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing and Osaka with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka and Malacca: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing, Osaka and Malacca with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -30,6 +30,7 @@ public sealed class CityVentures
         new("vat", "agra_1600", "Çivit avansı", 500, 5000, ["bayana", "koil"], 40),
         new("boats", "beijing_1600", "Pirinç filosuna yük", 500, 5000, ["porcelain", "silk"], 44),
         new("rice", "osaka_1600", "Pirinç karşılığı borç", 500, 5000, ["higo", "kaga"], 40),
+        new("viagem", "malacca_1600", "İmtiyaz seferi", 500, 5000, ["macau", "sunda"], 44),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -58,6 +59,9 @@ public sealed class CityVentures
     // storehouses in Osaka in autumn. The rice of Higo came early and was the standard of the market; that of Kaga had
     // the whole length of the coast before it and paid better, when it came.
     public const double HigoReturn = 1.25, HigoLossChance = .07, KagaReturn = 1.52, KagaLossChance = .17, RiceSalvage = .35;
+    // The king paid his captains with voyages: the sole right to send one ship a year to one port. They sold it on. A voyage to
+    // Macau was reckoned at 5,500 cruzados of outlay and 10,000 of gain; Sunda was near, and the pepper paid less but surely.
+    public const double MacauReturn = 1.55, MacauLossChance = .17, SundaReturn = 1.26, SundaLossChance = .07, HullSalvage = .3;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -86,7 +90,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" => size,
+        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -105,7 +109,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice":
+            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -172,6 +176,11 @@ public sealed class CityVentures
                 var far = v.Choice == "kaga";
                 var short_ = Fate.NextDouble() < (far ? KagaLossChance : HigoLossChance);
                 Book(s, (long)Math.Round(v.Size * (short_ ? RiceSalvage : far ? KagaReturn : HigoReturn)), v.Kind, v.Size);
+                break;
+            case "viagem":
+                var great = v.Choice == "macau";
+                var taken = Fate.NextDouble() < (great ? MacauLossChance : SundaLossChance);
+                Book(s, (long)Math.Round(v.Size * (taken ? HullSalvage : great ? MacauReturn : SundaReturn)), v.Kind, v.Size);
                 break;
             case "silver":
                 var galleons = v.Choice == "tierra_firme";
