@@ -26,7 +26,7 @@ public sealed class TermWish
 public sealed class Terms
 {
     public const int Length = 156, Half = 78, AnswerWeeks = 8, WarnWeeks = 26, RowBack = 3;
-    public const int MissReputation = 5, MetReputation = 3, BoldReputation = 7;
+    public const int MissReputation = 5, NearReputation = 2, MetReputation = 3, BoldReputation = 7;
     public const long CoinSum = 6_000;
     public static readonly string[] Levels = ["Very easy", "Easy", "Medium", "Hard", "Very hard"];
     // By level: how much is asked, and how often the governor may fail.
@@ -125,6 +125,16 @@ public sealed class Terms
         "learning" => Known(s) - Learnt,
         _ => Stages(s) - Raised,
     };
+    // As good as kept: it costs the row and a little of the name, and no patience.
+    public const double Near = .97;
+    public bool Nearly(SimState s) => Now is { } w && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
+    {
+        // Nine tenths of the growth, not of the people. Of many works one may be missing; of a few, none.
+        "people" => People + (w.Need - People) * .9,
+        "works" when w.Need >= 8 => w.Need - 1,
+        "purse" or "food" or "order" or "name" => w.Need * Near,
+        _ => w.Need,
+    };
     public bool Fulfilled(SimState s) => Now is { } w && Reached(s, w.Id) >= w.Need;
 
     // What would be asked today; null when it cannot be asked of this city.
@@ -195,7 +205,7 @@ public sealed class Terms
     private string Left(SimState s) => Patience(s) switch { 1 => "Their patience is at its end: the next failure is the last.", var n => $"They will forgive {n - 1} more {(n == 2 ? "failure" : "failures")}." };
     public string Text(SimState s) => Asking == "half"
         ? $"The inspector has unpacked his ink. He was told to look for one thing: {Wants(Now!.Id, Now.Need)}. So far it is {Told(s)}. {Left(s)}"
-        : $"Istanbul leaves you in office and wants something for it. Choose what you will answer for in three years. A bold promise, or three kept in a row, gives lost patience back. {Left(s)}";
+        : $"Istanbul leaves you in office and wants something for it. Choose what you will answer for in three years. A bold promise, or three kept in a row, gives lost patience back. A promise missed by a hair costs a little of your name and no patience. {Left(s)}";
 
     public CoffersAnswer[] Answers(SimState s)
     {
@@ -268,11 +278,11 @@ public sealed class Terms
         if (!s.Works.Enabled) return true;
         if (Now is { } wish)
         {
-            var met = Fulfilled(s);
+            var (met, near) = (Fulfilled(s), Nearly(s));
             if (wish.Id == "purse")
             {
                 // They take what was promised, or half of what there is.
-                var sent = Math.Min(Math.Max(0, s.Treasury), (long)(met ? wish.Need : Math.Max(0, s.Treasury) / 2));
+                var sent = Math.Min(Math.Max(0, s.Treasury), (long)(met ? wish.Need : near ? s.Treasury : Math.Max(0, s.Treasury) / 2));
                 s.AddTreasury(-sent);
                 s.Council.Credit("izmir", sent);
             }
@@ -284,6 +294,12 @@ public sealed class Terms
                 s.Reputation = Math.Min(100, s.Reputation + (wish.Bold ? BoldReputation : MetReputation));
                 if (back) Lost--;
                 s.Notify(s.Works.Say($"Istanbul is satisfied: {Wants(wish.Id, wish.Need)}. {(back ? "Some of the lost patience has come back." : "")}").TrimEnd());
+            }
+            else if (near)
+            {
+                Row = 0;
+                s.Reputation = Math.Max(0, s.Reputation - NearReputation);
+                s.Notify(s.Works.Say($"Istanbul asked for {Wants(wish.Id, wish.Need)}, and only a little was missing. They grumble (reputation −{NearReputation}) and let it pass."));
             }
             else
             {
