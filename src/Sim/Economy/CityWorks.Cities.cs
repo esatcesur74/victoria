@@ -75,7 +75,9 @@ public sealed partial class CityWorks
     public const double ChestShare = .2;
     public const double CallReputation = 12, FadeFrom = 60, FadeShare = .15;
     private bool Abroad => !Style.Quota;
-    public long SovereignCall(SimState s) => Enabled && Abroad ? (long)((CallBase + CallRise * Math.Max(0, s.Week / 52)) * Style.Call * s.Straits.Call) + (long)(Math.Max(0, s.Treasury - FullChest) * ChestShare) : 0;
+    // After twenty years the demand grows half as fast: the city does not grow for ever either.
+    private static double CallYears(int years) => Math.Max(0, Math.Min(years, 20) + Math.Max(0, years - 20) / 2.0);
+    public long SovereignCall(SimState s) => Enabled && Abroad ? (long)((CallBase + CallRise * CallYears(s.Week / 52)) * Style.Call * s.Straits.Call) + (long)(Math.Max(0, s.Treasury - FullChest) * ChestShare) : 0;
 
     public void StepSovereign(SimState s)
     {

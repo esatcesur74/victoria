@@ -118,9 +118,14 @@ public static class FiscalObligations
         }
         else
         {
-            s.DeferredRemittance = checked(s.DeferredRemittance + due);
-            s.MissedRemittances++; s.Flags.Add("remittance_unpaid");
-            s.Reputation = Math.Max(0, s.Reputation - 15);
+            // In the building game the centre takes what is in the chest, and the name suffers by what is missing.
+            // A treasury one akçe short is not a treasury that sent nothing.
+            var sent = s.Works.Enabled ? Math.Max(0, s.Treasury) : 0;
+            if (sent > 0) { s.AddTreasury(-sent); s.Council.Credit("izmir", sent); }
+            s.DeferredRemittance = checked(s.DeferredRemittance + due - sent);
+            if (sent * 2 < due) s.MissedRemittances++;
+            s.Flags.Add("remittance_unpaid");
+            s.Reputation = Math.Max(0, s.Reputation - 15.0 * (due - sent) / due);
         }
         s.TaxableRevenueYear = 0; s.RemittanceRelief = 0; s.PostponeRemittance = false;
     }
