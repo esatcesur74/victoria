@@ -109,7 +109,9 @@ public class CityWorksCitiesTests
                     { CommandHandler.Execute(busy, new("build", x.DefId, Choice: funder)); break; }
             Run(busy, 1);
         }
-        Assert.False(busy.GameOver, busy.EndReason);
+        // Building alone keeps the office for sixteen years, except in the hardest cities: there it only buys time.
+        if (Sim.Integration.Terms.Of(city).Level < 5) Assert.False(busy.GameOver, busy.EndReason);
+        Assert.True(busy.Year >= idle.Year + 3, $"{city} idle {idle.Year}, builder {busy.Year} {busy.EndReason}");
         Assert.True(busy.Population > idle.Population);
     }
 

@@ -64,6 +64,7 @@ public sealed class GovernanceSystem : ISimSystem
         s.Ministries.Step(s);
         s.Ages.Step(s);
         s.Masters.Step(s);
+        s.Terms.Step(s);
         s.Straits.Step(s);
         s.Aftermath.Step(s);
         s.Cases.Step(s);
@@ -103,6 +104,7 @@ public sealed class GovernanceSystem : ISimSystem
             // Provisional arrears sanction; unpaid wages still block recovery.
             if (s.PublicArrears >= 1) s.Reputation = Math.Max(0, s.Reputation - Math.Min(10, 2 + s.PublicArrears / 2000));
             if(s.Reputation<30){Dismiss(s,"Üç yıllık değerlendirme: itibar 30'un altında; azledildiniz.");return;}
+            if(!s.Terms.Review(s)){Dismiss(s,s.Works.Say("Istanbul has run out of patience. Too many of your promises were not kept, and another governor is on the way."));return;}
             s.LastReviewWeek=s.Week+1;s.Notify("Üç yıllık değerlendirme: göreviniz yenilendi.");
         }
     }

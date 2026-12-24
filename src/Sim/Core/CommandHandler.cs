@@ -128,6 +128,7 @@ public static class CommandHandler
             case "straits": s.Straits.Answer(s, c.Choice); break;
             case "lender": s.Loans.Act(s, c.Target, c.Choice); break;
             case "age": s.Ages.Answer(s, c.Choice); break;
+            case "term": s.Terms.Answer(s, c.Choice); break;
             case "mastery": s.Masters.Act(s, c.Target, c.Choice); break;
             case "ministry": s.Ministries.Act(s, c.Target, c.Choice); break;
             case "dues": s.Dues.Answer(s, c.Choice); break;

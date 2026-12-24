@@ -85,6 +85,7 @@ public sealed class Echo
         },
         // A stance is felt for as long as the age lasts, and by its own rules; the rest is noticed like any other money.
         "age" => c.Choice switch { "hold" => [("ulema", 1), ("tuccarlar", -1)], "ease" => [("koyluler", 2), ("loncalar", 1), ("yeniceri", -1)], _ => [("ulema", -1)] },
+        "term" => Integration.Terms.Heard(c.Choice),
         "mastery" => Integration.Masteries.Heard(c.Target, c.Choice),
         "ministry" when c.Target == "cabinet" => c.Choice switch
         {

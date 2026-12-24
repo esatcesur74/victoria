@@ -125,7 +125,7 @@ public static class FiscalObligations
             s.DeferredRemittance = checked(s.DeferredRemittance + due - sent);
             if (sent * 2 < due) s.MissedRemittances++;
             s.Flags.Add("remittance_unpaid");
-            s.Reputation = Math.Max(0, s.Reputation - 15.0 * (due - sent) / due);
+            s.Reputation = Math.Max(0, s.Reputation - Integration.Terms.DebtReputation(s) * (due - sent) / due);
         }
         s.TaxableRevenueYear = 0; s.RemittanceRelief = 0; s.PostponeRemittance = false;
     }

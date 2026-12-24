@@ -393,7 +393,30 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Sekiz hikâye (`offer`, `pupils`, `secret`, `heresy`, `quarrel`, `proof`, `war`, `statue`): 70–130 haftada bir, kendi zarıyla. Cevapsız kalırsa para istemeyen son seçenek uygulanır.
 - `FiscalObligations.CloseYear`: inşaat oyununda yıllık pay için hazinede ne varsa gönderilir, itibar cezası (en çok 15) eksik kalan paya göredir. Önceden bir akçe eksik olsa hiçbir şey ödenmiyordu. `CallYears`: saraydan gelen yıllık istek yirmi yıldan sonra yarı hızla artar.
 
+## Görev süreleri ve şehir zorluğu
+
+- `Terms.cs` (`s.Terms`), komut `term --choice <istek|hold|coin|press>`. İlk üç yıl kimse bir şey istemez. Sonraki her üç yıllık değerlendirmede kart gelir: üç istekten biri seçilir, üçüncüsü iddialıdır (%20 fazla). 8 hafta cevapsız kalırsa ilki geçerlidir.
+- On istek: `purse` para (sözü tutulsa da tutulmasa da gider: tutulursa istenen, tutulmazsa hazinenin yarısı), `works` bina, `people` nüfus, `friends` dost ülke, `order` en küskün zümre, `food` ortalama ihtiyaç, `guard` tehlike hazırlığı, `name` itibar, `learning` araştırma ya da okul, `great` büyük eser aşaması. Miktar şehrin o günkü hâline, geçen döneme ve kaçıncı dönem olduğuna göre hesaplanır; yapılamayacak ya da zaten yapılmış istek sunulmaz.
+- Tutulmayan söz itibar −5 ve bir sabır götürür; sabır bitince görev biter. Tutulan söz itibar +3, iddialı olan +7. İddialı söz ya da arka arkaya üç söz bir sabır geri verir.
+- Dönemin yarısında müfettiş gelir: bekle, rüşvet ver (`coin`, istek %20 küçülür, itibar −3), şehri zorla (`press`, istek %13 küçülür, dönem sonuna dek her zümre −6). Bitime 26 hafta kala geride kalan söz için haber düşer. Defterde söz, ilerleme, kalan hafta ve sabır yazar.
+- `Terms.Cities`: her şehrin zorluğu (1 çok kolay, 5 çok zor) ve nedeni. Zorluk `CityStyle` kaynak listelerinden ve ölçümden elle verildi; istek çarpanı `Asked`, sabır `Trust`. İkisi de oyun varsayımıdır.
+- Yıllık payın ödenmeyen kısmının itibar cezası inşaat oyununda zorluğa göre 6, 10, 13, 13, 15 (`Terms.Debt`); öteki kipte hâlâ 15.
+- Şehir seçimi: `StartMap.cs` (dünya haritası, `PaintedSheet` üstünde) ve `CharacterScreen.Cities.cs` (sağdaki sayfa). Yeni oyunun ilk sayfasıdır. Haritadaki şehre basınca zorluk, neden, yerli ham mallar, ünlü mallar ve dışarıdan alınması gerekenler açılır; liste `CityWorks.Styles` içindeki `Rich` ve `Lacks` alanlarından hesaplanır. Şehirler zorluğun renginde noktalardır, ad üstüne gelince çıkar. Basınca harita oraya uçar (`PaintedSheet.Fly`) ve sayfa sağdan kayar; ×, Esc ya da boş yere basmak haritayı bütüne geri uzaklaştırır.
+- Yeni başlangıç şehri dört yere eklenir: `Lexicon.Cities`, `RouteMap.Homes` (enlem ve boylam), `Terms.Cities` (zorluk ve neden, yoksa orta sayılır), `game/Art/UI/Cities/<kimlik>.jpg` (688x216, yoksa resimsiz açılır). Resimler oyunun kendi şehir sahnelerinden kesildi.
+
 ## Ölçüm
+
+Zorluk (2026-12-24, 40 yıl). Dikkatli bot, 16 tohum: ayar 1–8 ile yapıldı, 101–108 doğrulama için ayrıldı. Hiçbiri insan değil; oran insan için farklı olabilir.
+
+| Zorluk | Şehirler | Ayar tohumları | Yeni tohumlar | Toplam |
+|---|---|---|---|---|
+| Çok kolay | İzmir, Surat | 15/16 | 15/16 | %94 |
+| Kolay | Selanik, İsfahan | 14/16 | 15/16 | %91 |
+| Orta | İstanbul, Kahire, Lizbon | 18/24 | 19/24 | %77 |
+| Zor | Bursa, Venedik, Amsterdam | 10/24 | 8/24 | %38 |
+| Çok zor | Londra, Sevilla | 4/16 | 2/16 | %19 |
+
+Kararlarının yarısını düşünmeden veren bot (tohum 1–8): 11/16, 5/16, 10/24, 5/24, 3/16. Hep ilk seçeneği alan ve hiç hazırlanmayan bot: 96 oyunun 4'ü. 100 yılın tamamı ölçülmedi.
 
 Okullar (2026-12-24, 30 yıl, tohum 1–8, dikkatli bot): Londra 8/8, Venedik 6/8 görevde. Aynı kurallarla okul kurmayan bot Venedik'te 8/8 kaldı, yani okullar dar bütçeli şehirde hâlâ yük; kesin sebep bulunamadı, ne tek başına çarpanlar (8/8) ne tek başına zümre izi (7/8) aynı kaybı veriyor. Bot dört okulu da körlemesine kuruyor ve hiç küçültmüyor. İzmir'in 1640 hazinesi okullarla 536.000 akçeden 290.000–307.000 akçeye indi (tek tohum, son ayardan önce). 14 yıl, 4 tohum: İzmir 4/4, Venedik 4/4, Lizbon 4/4, Sevilla 3/4 (bilinen 2. tohum lonca komplosu).
 

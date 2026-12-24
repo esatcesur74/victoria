@@ -54,6 +54,36 @@ public abstract partial class PaintedSheet : Control
         Apply();
     }
 
+    private (Vector2 Point, Vector2 Place, float Zoom) from, to;
+    private float flight = 1, journey = 1;
+    /// 1 while the sheet stands still, below it while it flies.
+    protected float Flown => flight;
+
+    /// Flies until a point of the sheet stands at a place of the window: slowly away, quickly across, slowly in.
+    /// From one far place to another it rises on the way.
+    protected void Fly(Vector2 point, Vector2 place, float zoom, float seconds)
+    {
+        to = (point, place, Mathf.Clamp(zoom, Least, MaxZoom));
+        from = ((place - offset) / Zoom, place, Zoom);
+        journey = Math.Max(.01f, seconds);
+        flight = Motion.On && seconds > 0 ? 0 : 1;
+        if (flight == 1) Soar();
+    }
+
+    private void Soar()
+    {
+        var t = flight < .5f ? 4 * flight * flight * flight : 1 - Mathf.Pow(-2 * flight + 2, 3) / 2;
+        var across = from.Point.DistanceTo(to.Point) * Math.Min(from.Zoom, to.Zoom) / Paper.X;
+        var level = Mathf.Abs(Mathf.Log(to.Zoom / from.Zoom));
+        var rise = Mathf.Clamp(across - level, 0, .8f);
+        Zoom = Math.Max(Least, Mathf.Exp(Mathf.Lerp(Mathf.Log(from.Zoom), Mathf.Log(to.Zoom), t)) * Mathf.Exp(-rise * Mathf.Sin(Mathf.Pi * t)));
+        // While the scale changes, the way across is measured on the screen, or the end would rush by.
+        var way = level > .2f && rise == 0 ? Mathf.Clamp((1 / from.Zoom - 1 / Zoom) / (1 / from.Zoom - 1 / to.Zoom), 0, 1) : t;
+        offset = Fit(to.Place - from.Point.Lerp(to.Point, way) * Zoom, Zoom);
+        (aim, aimOffset) = (Zoom, offset);
+        Apply();
+    }
+
     private void Refit()
     {
         // A sheet that filled the window goes on filling it.
@@ -76,6 +106,7 @@ public abstract partial class PaintedSheet : Control
     {
         mouse = at;
         if (!dragging) return;
+        flight = 1;
         offset = aimOffset = Fit(offset + moved, Zoom);
         aim = Zoom;
         Apply();
@@ -87,6 +118,7 @@ public abstract partial class PaintedSheet : Control
     public bool Wheel(Vector2 at, bool inward)
     {
         if (inward && aim >= MaxZoom - .01f) return false;
+        flight = 1;
         var before = (at - aimOffset) / aim;
         aim = Mathf.Clamp(aim * (inward ? 1.28f : 1 / 1.28f), Least, MaxZoom);
         aimOffset = Fit(at - before * aim, aim);
@@ -97,7 +129,12 @@ public abstract partial class PaintedSheet : Control
     public override void _Process(double delta)
     {
         clock += (float)delta;
-        if (Zoom != aim || offset != aimOffset)
+        if (flight < 1)
+        {
+            flight = Math.Min(1, flight + Math.Min((float)delta, .05f) / journey);
+            Soar();
+        }
+        else if (Zoom != aim || offset != aimOffset)
         {
             var t = 1 - Mathf.Exp(-7 * (float)delta);
             Zoom = Mathf.Lerp(Zoom, aim, t);
