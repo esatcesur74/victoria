@@ -4,67 +4,161 @@ using System.Text.Json;
 
 namespace Victoria.UI;
 
-/// The world map of a new game: every city that can be governed is a point of light in the colour of its difficulty.
-/// Pressing one flies there; leaving it draws back until all of them are in sight again.
+/// The map of a new game. First the world, where every country with a city to govern is coloured; pressing one brings it
+/// close, dims the rest and writes the names of its cities on the land.
+/// Countries come from the cities: the number under a city on start_realms.png is its country. A new city needs no work here.
 public partial class StartMap : PaintedSheet
 {
-    /// The city whose page is open; empty while the whole map is in sight.
-    public string Chosen { get; private set; } = "";
-    /// Called with the pressed city, or with nothing when the map is pressed beside the cities.
-    public Action<string>? Picked;
-    public override float MaxZoom => 4.2f;
+    public record Town(string Id, string Name, int Level, Vector2 At);
+    public record Country(int Number, string Name, Color Color, Town[] Towns, Vector2 At, float Size, float Bend, float Angle, float Length);
+
+    /// The country that lies open; null while the whole world is in sight.
+    public Country? Open { get; private set; }
+    /// Called with the pressed country, or with null when the map is pressed beside the open one.
+    public Action<Country?>? Picked;
+    public Action<string>? CityPicked;
+    /// The city under the hand, here or on the row of cards.
+    public Action<string>? CityHovered;
+    public string Lit { get => lit; set { if (lit == value) return; lit = value; ink.QueueRedraw(); } }
+    public IReadOnlyList<Country> Countries => countries;
+    public override float MaxZoom => 5.6f;
     protected override Vector2 Center => new(480, 300);
 
-    /// The part of the window that the page on the right covers.
-    private const float Page = 440, Close = 3.3f;
-    private readonly List<(string Text, Vector2 At, float Size, float Bend, float Angle, float Length)> names = [];
-    private readonly List<(string Id, string Name, int Level, Vector2 At)> cities = [];
-    private readonly Dictionary<string, float> glow = [];
+    private const float Row = 270;
+    /// Colours as on the maps of the time where there is a custom, otherwise one drawn from the number.
+    private static readonly Dictionary<int, Color> Flags = new()
+    {
+        [3] = new("2952b3"), [7] = new("d99a1f"), [8] = new("b3291f"), [16] = new("0d8085"), [17] = new("5c8529"), [20] = new("edb324"), [46] = new("1f7a52"),
+        [67] = new("bd2e3d"), [72] = new("8a2f6e"), [110] = new("a83866"), [111] = new("f28019"),
+    };
+    private static readonly Dictionary<int, string> Titles = new() { [7] = "Ming China", [103] = "Philippines", [110] = "Venice", [111] = "Netherlands" };
+    /// Small lands carry their name beside them, and one great land has a better place for it than its middle.
+    private static readonly Dictionary<int, (float Longitude, float Latitude, float Size, float Length)> Places = new()
+    {
+        [8] = (34.5f, 38.2f, 21, 205), [16] = (54.5f, 32.6f, 16, 86), [46] = (-11.6f, 36.2f, 8, 0), [67] = (-1.4f, 53f, 10, 40), [110] = (12.2f, 47.6f, 9, 0), [111] = (6.2f, 54.3f, 9, 0),
+        [20] = (-3.6f, 40.2f, 13, 42), [3] = (2.4f, 47f, 13, 48), [72] = (138.5f, 36.5f, 12, 0), [103] = (124.5f, 11.5f, 10, 0), [65] = (102.2f, 4.6f, 10, 0),
+    };
+    private static readonly (string Name, float Longitude, float Latitude, float Size, float Bend)[] Seas =
+    [
+        ("Mediterranean Sea", 18.5f, 34.6f, 9, -.002f), ("Black Sea", 34.6f, 43.4f, 8.5f, -.003f), ("Atlantic Ocean", -17, 45.5f, 11, -.001f), ("Arabian Sea", 64, 14.5f, 14, -.001f), ("Bay of Bengal", 88.5f, 13.5f, 13, -.001f),
+        ("Gulf of Guinea", 2, 2.2f, 11, .001f), ("North Sea", 3.4f, 56.4f, 7, 0), ("South China Sea", 113.5f, 14.5f, 12, 0), ("Indian Ocean", 78, -14, 20, -.0006f),
+    ];
+    private readonly List<Country> countries = [];
     private Image realms = null!;
     private Vector2 pressed;
-    private string over = "";
+    private string lit = "";
+    private int over;
+    private float open;
     private bool wide = true;
 
     public override void _Ready()
     {
-        var map = Ui.Tex("Maps/world_realms.png");
+        var map = Ui.Tex("Maps/start_realms.png");
         realms = map.GetImage();
         if (realms.IsCompressed()) realms.Decompress();
-        foreach (var e in JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://Art/UI/Maps/world_names.json")).RootElement.EnumerateArray())
+        var known = JsonDocument.Parse(Godot.FileAccess.GetFileAsString("res://Art/UI/Maps/world_names.json")).RootElement;
+        var towns = Lexicon.Cities.Where(c => RouteMap.Homes.ContainsKey(c.Id)).Select(c => new Town(c.Id, c.Name, Terms.Of(c.Id).Level, WorldSheet.Place(RouteMap.Homes[c.Id][0], RouteMap.Homes[c.Id][1])));
+        foreach (var land in towns.GroupBy(t => Number(t.At)))
         {
+            var e = land.Key <= known.GetArrayLength() ? known[land.Key - 1] : default;
             float N(string key) => e.GetProperty(key).GetSingle();
-            names.Add((e.GetProperty("name").GetString()!, new(N("x"), N("y")), N("size"), N("bend"), N("angle"), N("length")));
+            var name = Titles.GetValueOrDefault(land.Key) ?? string.Join(" ", e.GetProperty("name").GetString()!.ToLowerInvariant().Split(' ').Select(w => char.ToUpperInvariant(w[0]) + w[1..]));
+            var color = Flags.GetValueOrDefault(land.Key, Color.FromHsv(land.Key * .618f % 1, .72f, .66f));
+            Town[] all = [.. land.OrderBy(t => t.Level).ThenBy(t => t.Name)];
+            countries.Add(Places.TryGetValue(land.Key, out var p)
+                ? new(land.Key, name, color, all, WorldSheet.Place(p.Longitude, p.Latitude), p.Size, p.Length > 60 ? .0011f : 0, 0, p.Length)
+                : new(land.Key, name, color, all, new(N("x"), N("y")), Math.Min(N("size"), 18), N("bend"), N("angle"), Math.Min(N("length"), 130)));
         }
-        foreach (var c in Lexicon.Cities)
-            if (RouteMap.Homes.TryGetValue(c.Id, out var at)) cities.Add((c.Id, c.Name, Terms.Of(c.Id).Level, WorldSheet.Place(at[0], at[1])));
-        Lay("world.jpg", map, DrawInk, DrawCities);
+        var palette = Image.CreateEmpty(256, 1, false, Image.Format.Rgba8);
+        foreach (var c in countries) palette.SetPixel(c.Number, 0, c.Color);
+        Lay("start.jpg", map, DrawInk, DrawNames);
+        paint.Shader = GD.Load<Shader>("res://Art/UI/Maps/start.gdshader");
+        paint.SetShaderParameter("ids", map);
+        paint.SetShaderParameter("data", map);
+        paint.SetShaderParameter("palette", ImageTexture.CreateFromImage(palette));
         MouseFilter = MouseFilterEnum.Stop;
-        paint.SetShaderParameter("home", 0f);
-        Rise(1.6f);
-        Resized += () => { if (wide) Rise(0); };
+        Rise(0);
+        Resized += () => { if (Open is { } c) Visit(c, 0); else if (wide) Rise(0); };
     }
 
-    /// All cities at once, as close as they allow.
-    public void Rise(float seconds = 1.05f)
+    /// The country at a point of the sheet, on its land or on the water before it.
+    private int Number(Vector2 at)
     {
-        (Chosen, wide) = ("", true);
-        var (from, to) = (cities[0].At, cities[0].At);
-        foreach (var c in cities) (from, to) = (from.Min(c.At), to.Max(c.At));
+        var p = at * realms.GetWidth() / Paper.X;
+        return Mathf.RoundToInt(realms.GetPixel((int)Mathf.Clamp(p.X, 0, realms.GetWidth() - 1), (int)Mathf.Clamp(p.Y, 0, realms.GetHeight() - 1)).R * 255);
+    }
+
+    private bool Water(Vector2 at)
+    {
+        var p = at * realms.GetWidth() / Paper.X;
+        return realms.GetPixel((int)Mathf.Clamp(p.X, 0, realms.GetWidth() - 1), (int)Mathf.Clamp(p.Y, 0, realms.GetHeight() - 1)).B8 > 136;
+    }
+
+    /// The whole world, or as much of it as holds a city.
+    public void Rise(float seconds = 1.1f)
+    {
+        (Open, Lit, wide) = (null, "", true);
+        var towns = countries.SelectMany(c => c.Towns).ToArray();
+        var (from, to) = (towns[0].At, towns[0].At);
+        foreach (var t in towns) (from, to) = (from.Min(t.At), to.Max(t.At));
         var room = to - from;
-        Fly((from + to) / 2, Size * new Vector2(.5f, .5f), Math.Min((Size.X - 260) / room.X, (Size.Y - 380) / room.Y), seconds);
+        Fly((from + to) / 2 + new Vector2(0, 18), Size / 2, Math.Min(Size.X * .84f / room.X, Size.Y * .62f / room.Y), seconds);
         ink.QueueRedraw();
     }
 
-    public void Visit(string id)
+    public void Visit(Country c, float seconds = 1.25f)
     {
-        (Chosen, wide) = (id, false);
-        var at = cities.First(c => c.Id == id).At;
-        var crowded = cities.Any(c => c.Id != id && c.At.DistanceTo(at) < 12);
-        Fly(at, new((Size.X - Page) / 2, Size.Y * .52f), crowded ? MaxZoom : Close, 1.25f);
+        (Open, wide, over) = (c, false, 0);
+        paint.SetShaderParameter("opened", (float)c.Number);
+        paint.SetShaderParameter("stain", Stain(c.Number));
+        var (from, to) = (c.Towns[0].At, c.Towns[0].At);
+        foreach (var t in c.Towns) (from, to) = (from.Min(t.At), to.Max(t.At));
+        var room = (to - from).Max(new Vector2(1, 1));
+        var close = c.Towns.Length == 1 ? 4.4f : Math.Min(5.2f, Math.Min((Size.X - 500) / room.X, (Size.Y - Row - 260) / room.Y));
+        Fly((from + to) / 2, new(Size.X / 2, (Size.Y - Row + 110) / 2), close, seconds);
         ink.QueueRedraw();
     }
 
-    public Vector2 DotOf(string id) => Screen(cities.First(c => c.Id == id).At);
+    /// The land of a country as a soft patch: what lies near it catches some of its light.
+    private ImageTexture Stain(int number)
+    {
+        const int step = 8;
+        var (data, stride) = (realms.GetData(), realms.GetFormat() == Image.Format.Rgba8 ? 4 : 3);
+        var (w, h) = (realms.GetWidth() / step, realms.GetHeight() / step);
+        var patch = new float[w * h];
+        for (var y = 0; y < h; y++)
+            for (var x = 0; x < w; x++)
+            {
+                var i = (y * step * realms.GetWidth() + x * step) * stride;
+                patch[y * w + x] = data[i] == number && data[i + 2] < 132 ? 1 : 0;
+            }
+        // Three box blurs each way are as good as a round one.
+        const int r = 2;
+        for (var pass = 0; pass < 6; pass++)
+        {
+            var next = new float[patch.Length];
+            var (dx, dy) = pass % 2 == 0 ? (1, 0) : (0, 1);
+            for (var y = 0; y < h; y++)
+                for (var x = 0; x < w; x++)
+                {
+                    float sum = 0;
+                    for (var k = -r; k <= r; k++) sum += patch[Math.Clamp(y + dy * k, 0, h - 1) * w + Math.Clamp(x + dx * k, 0, w - 1)];
+                    next[y * w + x] = sum / (2 * r + 1);
+                }
+            patch = next;
+        }
+        return ImageTexture.CreateFromImage(Image.CreateFromData(w, h, false, Image.Format.L8, [.. patch.Select(v => (byte)(v * 255))]));
+    }
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+        var aim = Open == null ? 0 : 1;
+        if (open == aim) return;
+        open = Motion.On ? Mathf.MoveToward(open, aim, (float)delta * 1.6f) : aim;
+        paint.SetShaderParameter("open", Mathf.SmoothStep(0, 1, open));
+        ink.QueueRedraw();
+    }
 
     public override void _GuiInput(InputEvent e)
     {
@@ -78,8 +172,10 @@ public partial class StartMap : PaintedSheet
             Drag(b.Pressed);
             if (b.Pressed) { pressed = b.Position; return; }
             // A hand that moved the sheet has not chosen anything.
-            if (b.Position.DistanceTo(pressed) >= 6) wide = false;
-            else if (over != Chosen || over == "") Picked?.Invoke(over);
+            if (b.Position.DistanceTo(pressed) >= 6) { wide = false; return; }
+            Point(b.Position, Vector2.Zero);
+            if (Open != null && lit != "") CityPicked?.Invoke(lit);
+            else if (over != 0 || Open != null) Picked?.Invoke(countries.FirstOrDefault(c => c.Number == over));
         }
         else if (e is InputEventMouseMotion m) Point(m.Position, m.Relative);
     }
@@ -87,74 +183,87 @@ public partial class StartMap : PaintedSheet
     public override void Point(Vector2 at, Vector2 moved)
     {
         Follow(at, moved);
-        var (id, near) = ("", 22f);
-        foreach (var c in cities) if (Screen(c.At).DistanceTo(at) is var far && far < near) (id, near) = (c.Id, far);
-        if (id == over) return;
-        over = id;
-        MouseDefaultCursorShape = over == "" ? CursorShape.Arrow : CursorShape.PointingHand;
+        if (Open != null)
+        {
+            var city = Open.Towns.FirstOrDefault(t => Label(t).Grow(6).HasPoint(at))?.Id ?? "";
+            if (city != lit) CityHovered?.Invoke(Lit = city);
+        }
+        var sheet = (at - offset) / Zoom;
+        // A name may be pressed as well as the land it belongs to.
+        var under = countries.FirstOrDefault(c => Open == null && Banner(c).HasPoint(at))?.Number ?? (Water(sheet) ? 0 : Number(sheet));
+        if (countries.All(c => c.Number != under) || under == Open?.Number) under = 0;
+        MouseDefaultCursorShape = under != 0 || Open != null && lit != "" ? CursorShape.PointingHand : CursorShape.Arrow;
+        if (under == over) { if (over != 0) traffic.QueueRedraw(); return; }
+        over = under;
+        paint.SetShaderParameter("hovered", (float)over);
         ink.QueueRedraw();
     }
 
-    /// The land the city belongs to lights up with it.
-    private float Land(string id)
+    private int Letter(Country c) => (int)Mathf.Clamp(c.Size * Zoom, 17, 52);
+
+    private Rect2 Banner(Country c)
     {
-        if (id == "") return 0;
-        var p = cities.First(c => c.Id == id).At * realms.GetWidth() / Paper.X;
-        return Mathf.Round(realms.GetPixel((int)Mathf.Clamp(p.X, 0, realms.GetWidth() - 1), (int)Mathf.Clamp(p.Y, 0, realms.GetHeight() - 1)).R * 255);
+        var size = Letter(c);
+        var wide = Math.Max(c.Length * Zoom, Ui.Font("AB").GetStringSize(c.Name.ToUpperInvariant(), fontSize: size).X);
+        return new Rect2(Screen(c.At) - new Vector2(wide, size) / 2, new(wide, size)).Grow(4);
     }
 
     private void DrawInk(CanvasItem g)
     {
-        paint.SetShaderParameter("hovered", over == Chosen ? 0 : Land(over));
-        paint.SetShaderParameter("home", Land(Chosen));
-        foreach (var n in names)
+        foreach (var s in Seas)
         {
-            var size = Mathf.Clamp(n.Size * Zoom, 0, 60);
-            if (size >= 10) Letters(g, Ui.Font("AB"), n.Text, Screen(n.At), n.Angle, n.Bend / Zoom, n.Length * Zoom, (int)size, new Color("1b0f07", .42f), new Color("f3e4bd", .12f));
+            var size = (int)Mathf.Clamp(s.Size * Zoom, 0, 34);
+            if (size >= 13) Letters(g, Ui.Font("AI"), s.Name, Screen(WorldSheet.Place(s.Longitude, s.Latitude)), 0, s.Bend / Zoom, size * s.Name.Length * .74f, size, new Color("d6eef2", .62f), new Color("05202c", .25f));
+        }
+        var rose = Screen(WorldSheet.Place(62, 4));
+        if (open < 1) DrawCompass(g, rose, Mathf.Clamp(26 * Zoom, 30, 64));
+        var fade = 1 - open;
+        if (fade <= 0) return;
+        foreach (var c in countries)
+        {
+            var hot = c.Number == over;
+            Letters(g, Ui.Font("AB"), c.Name.ToUpperInvariant(), Screen(c.At), c.Angle, c.Bend / Zoom, c.Length * Zoom, Letter(c), (hot ? new Color("ffe39a") : new Color("fff4d8")).A(fade), new Color("2a140a", .72f * fade));
         }
     }
 
-    /// Points of light. Only the pointed and the chosen city say their name; close by, all of them do.
-    private void DrawCities(CanvasItem g)
+    /// The middle of the name of a country in the window.
+    public Vector2 Spot(Country c) => Screen(c.At);
+
+    private int LetterOf(Town t) => t.Id == lit ? 40 : 28;
+
+    /// Where the name of a city stands: over the place, or beside it where a neighbour is close.
+    private Rect2 Label(Town t)
     {
-        var step = Motion.On ? .14f : 1;
-        foreach (var c in cities)
+        var size = Ui.Font("AB").GetStringSize(t.Name, fontSize: LetterOf(t));
+        var at = Screen(t.At);
+        var near = Open!.Towns.Where(o => o != t && Screen(o.At).DistanceTo(at) < 110).MinBy(o => Screen(o.At).DistanceTo(at));
+        var shift = near == null ? new Vector2(0, -6) : Screen(near.At).Y > at.Y ? new(-size.X * .1f, -30) : new(size.X * .4f, 24);
+        return new(at + shift - size / 2, size);
+    }
+
+    /// The names of the cities, and what waits in the country under the hand.
+    private void DrawNames(CanvasItem g)
+    {
+        if (Open != null && open > .3f)
         {
-            var (at, open, color) = (Screen(c.At), c.Id == Chosen, CharacterScreen.Hard[c.Level - 1]);
-            var warm = glow[c.Id] = Mathf.Lerp(glow.GetValueOrDefault(c.Id), open || c.Id == over ? 1 : 0, step);
-            var beat = Motion.On ? .5f + .5f * Mathf.Sin(clock * 2.1f + c.At.X * .07f) : .5f;
-            for (var k = 5; k > 0; k--) g.DrawCircle(at, 6 + k * (3f + 1.5f * warm + 1.1f * beat), color.Lightened(.2f).A(.12f + .04f * warm), true, -1, true);
-            var r = 5.4f + 2.6f * warm;
-            g.DrawCircle(at, r + 3.6f, new Color("120a05", .92f), true, -1, true);
-            g.DrawCircle(at, r + 1.9f, new Color("f6e6bd"), true, -1, true);
-            g.DrawCircle(at, r, Color.FromHsv(color.H, Math.Min(1, color.S * 1.3f), Math.Min(1, color.V * 1.12f)), true, -1, true);
-            g.DrawCircle(at - new Vector2(r, r) * .28f, r * .36f, new Color(1, 1, 1, .55f), true, -1, true);
-            if (warm > .02f) g.DrawArc(at, r + 6, 0, Mathf.Tau, 64, Ui.GoldLight.A(warm), 2f, true);
-            if (!open) continue;
-            // Two rings run outwards from the city whose page is open.
-            for (var k = 0; k < 2 && Motion.On; k++)
+            var shown = Mathf.SmoothStep(.3f, 1, open);
+            foreach (var t in Open.Towns.OrderBy(t => t.Id == lit))
             {
-                var wave = (clock * .45f + k * .5f) % 1;
-                g.DrawArc(at, r + 8 + wave * 38, 0, Mathf.Tau, 72, Ui.GoldLight.A((1 - wave) * .85f * warm), 2.2f, true);
+                var (box, size) = (Label(t), LetterOf(t));
+                var pen = box.Position + new Vector2(0, Ui.Font("AB").GetAscent(size));
+                g.DrawStringOutline(Ui.Font("AB"), pen, t.Name, HorizontalAlignment.Left, -1, size, 11, new Color("120a05", .55f * shown));
+                g.DrawStringOutline(Ui.Font("AB"), pen, t.Name, HorizontalAlignment.Left, -1, size, 6, new Color("2a140a", .9f * shown));
+                g.DrawString(Ui.Font("AB"), pen, t.Name, HorizontalAlignment.Left, -1, size, (t.Id == lit ? new Color("ffe08f") : new Color("fffaf0")).A(shown));
             }
         }
-        // Names last, so that no point covers one.
-        foreach (var c in cities.OrderBy(c => glow[c.Id]))
-        {
-            var shown = Math.Max(glow[c.Id], Mathf.SmoothStep(2.1f, 2.9f, Zoom) * .85f);
-            if (shown < .03f) continue;
-            var lit = glow[c.Id];
-            var size = (int)Mathf.Lerp(17, 23, lit);
-            // Under a close neighbour in the north the name goes below the point.
-            var below = cities.Any(o => o.At.Y < c.At.Y && Screen(o.At).DistanceTo(Screen(c.At)) < 46);
-            var pen = Screen(c.At) + new Vector2(-150, below ? 28 + 8 * lit : -19 - 5 * lit);
-            g.DrawStringOutline(Ui.Font("AB"), pen, c.Name, HorizontalAlignment.Center, 300, size, 7, new Color("120a05", .85f * shown));
-            g.DrawString(Ui.Font("AB"), pen, c.Name, HorizontalAlignment.Center, 300, size, Ui.Cream.A(shown));
-            if (lit < .3f || c.Id == Chosen) continue;
-            var word = Terms.Levels[c.Level - 1];
-            pen = Screen(c.At) + new Vector2(-150, below ? 54 : 32);
-            g.DrawStringOutline(Ui.Font("AI"), pen, word, HorizontalAlignment.Center, 300, 16, 6, new Color("120a05", .85f * lit));
-            g.DrawString(Ui.Font("AI"), pen, word, HorizontalAlignment.Center, 300, 16, CharacterScreen.Hard[c.Level - 1].Lightened(.25f).A(lit));
-        }
+        if (countries.FirstOrDefault(c => c.Number == over) is not { } land || Open != null) return;
+        var text = land.Towns.Length == 1 ? land.Towns[0].Name : $"{land.Towns.Length} cities to govern";
+        var wide = Math.Max(Ui.Font("AB").GetStringSize(land.Name, fontSize: 25).X, Ui.Font("AR").GetStringSize(text, fontSize: 18).X) + 40;
+        var at = (mouse + new Vector2(24, 22)).Clamp(new(24, 24), Size - new Vector2(wide + 24, 104));
+        g.DrawStyleBox(Plate, new Rect2(at, new(wide, 78)));
+        g.DrawString(Ui.Font("AB"), at + new Vector2(20, 34), land.Name, HorizontalAlignment.Left, -1, 25, Ui.Cream);
+        g.DrawString(Ui.Font("AR"), at + new Vector2(20, 60), text, HorizontalAlignment.Left, -1, 18, new Color("dccba4"));
     }
+
+    private static readonly StyleBoxFlat Plate = CharacterScreen.Sheet(new Color("120d0a", .95f), 5);
 }
