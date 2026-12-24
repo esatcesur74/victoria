@@ -97,7 +97,7 @@ internal sealed partial class Port
         {
             case 0:case 1: // Narrow front of three or four storeys, one floor behind lattice balconies.
             {
-                int floors=form==0?2:3;var s=new Shell(0,0,w,d);float h=low+floors*each;mesh.Box(0,-1.4f,0,w,1.4f+h,d,wall,Plaster);Foot(s,low,R()<.60f);
+                int floors=(form==0?2:3)-(Ways==Culture.Malaccan?1:0);var s=new Shell(0,0,w,d);float h=low+floors*each;mesh.Box(0,-1.4f,0,w,1.4f+h,d,wall,Plaster);Foot(s,low,R()<.60f);
                 int main=R()<.75f?1:floors;bool closed=R()<.55f;
                 for(int f=1;f<=floors;f++)
                 {
@@ -146,7 +146,7 @@ internal sealed partial class Port
             }
             case 5: // Rua Nova: five floors of merchants over a colonnade of shops.
             {
-                int floors=rich>.5f?4:3;float h=low+floors*each;var up=new Shell(0,0,w,d);float walk=.34f;mesh.Box(0,-1.4f,-walk/2,w,1.4f+low,d-walk,wall.Darkened(.14f),Plaster);mesh.Box(0,low,0,w,h-low,d,wall,Plaster);mesh.Box(0,low-.06f,0,w+.04f,.09f,d+.04f,Lioz,Masonry);
+                int floors=Ways==Culture.Malaccan?2:rich>.5f?4:3;float h=low+floors*each;var up=new Shell(0,0,w,d);float walk=.34f;mesh.Box(0,-1.4f,-walk/2,w,1.4f+low,d-walk,wall.Darkened(.14f),Plaster);mesh.Box(0,low,0,w,h-low,d,wall,Plaster);mesh.Box(0,low-.06f,0,w+.04f,.09f,d+.04f,Lioz,Masonry);
                 int cols=Math.Max(2,(int)(w/.46f));for(int i=0;i<=cols;i++){float x=(i/(float)cols-.5f)*(w-.10f);mesh.Box(x,-1.2f,d/2-.07f,.13f,1.28f,.13f,Lioz,Masonry);mesh.Lathe(new(x,.08f,d/2-.07f),Lioz,Masonry,8,new(.050f,0),new(.040f,low-.24f),new(.070f,low-.17f),new(.070f,low-.13f));}
                 var shop=new Shell(0,-walk/2,w,d-walk);for(int i=0;i<cols;i++){float u=((i+.5f)/cols-.5f)*w;Arch(shop,0,u,-.04f,.32f,low*.80f,new("2a2622"),.02f,LiozOld);if(R()<.7f)mesh.Box(u,.0f,d/2-walk+.10f,.28f,.20f,.14f,Pick([new("b9452f"),new("2f5a7a"),new("d9b25a"),new("6a2f4a"),new("e6dcc4"),new("3f6a4a"),new("c9793a")]),CityMesh.Cloth);}
                 for(int f=1;f<=floors;f++){float y=low+(f-1)*each;Front(up,0,y,each,bays,f==1?1:0);if(f==1)LisbonBalcony(up,0,0,y+.02f,w*.92f,each*.8f,false,wood);else if(f==3&&R()<.5f)LisbonBalcony(up,0,0,y+.02f,w*.7f,each*.86f,true,wood);if(R()<.7f)Course(up,y+each-.03f,.035f,.025f,frame);Front(up,1,y,each,bays-1,0);Front(up,2,y,each,1,0);Front(up,3,y,each,1,0);}

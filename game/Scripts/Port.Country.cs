@@ -159,6 +159,14 @@ internal sealed partial class Port
                 // A bare plain: mango groves round the villages, thorn on the ravines of the river.
                 Far((x,z)=>Surface(x,z).Y<.6f?0:Mathf.Clamp((Drift(x,z,21,4.7f)-.52f)*2.0f,0,.8f),(x,z)=>{float k=R();Plant(k<.42f?Mango:k<.66f?OakB:k<.74f?Palm:k<.84f?Spreading:Scrub,x,z,Size(x,z,1.2f,2.2f));});
                 break;
+            case CitySite.Malacca:
+                // Unbroken forest up to the foot of Mount Ophir, palms by the water.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp(.55f+(Drift(x,z,26,3.8f)-.40f)*1.6f+.4f*Rise(3,9,y),0,1);
+                },(x,z)=>{float k=R();Plant(k<.30f?Mango:k<.50f?Thicket:k<.68f?Banyan:k<.84f?Spreading:Palm,x,z,Size(x,z,k is >=.50f and <.68f?1.1f:1.5f,2.9f));});
+                break;
             case CitySite.Osaka:
                 // Pine and evergreen oak on the Ikoma hills and the northern range, shrine groves on the plain.
                 Far((x,z)=>

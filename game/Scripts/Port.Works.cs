@@ -12,7 +12,7 @@ internal sealed partial class Port
     private readonly record struct Holding(Vector2 At,float Yaw,float Size,bool Rural=false);
     private readonly Dictionary<string,Holding> holdings=[];
     private IReadOnlyList<SlotDef>? wanted;
-    private Style Local=>Ways switch{Culture.Venetian=>Style.Venetian,Culture.Dutch=>Style.Dutch,Culture.Persian=>Style.Persian,Culture.Gujarati=>site==CitySite.Agra?Style.Hindustani:Style.Gujarati,Culture.Cairene=>Style.Cairene,Culture.English=>Style.Tudor,Culture.Lusitan=>Style.Lusitan,Culture.Castilian=>Style.Andalusian,Culture.Parisian=>Style.Parisian,Culture.Chinese=>Style.Ming,Culture.Japanese=>Style.Naniwa,_=>site==CitySite.Izmir?Style.Aegean:Style.Bosphorus};
+    private Style Local=>Ways switch{Culture.Malaccan=>Style.Malay,Culture.Venetian=>Style.Venetian,Culture.Dutch=>Style.Dutch,Culture.Persian=>Style.Persian,Culture.Gujarati=>site==CitySite.Agra?Style.Hindustani:Style.Gujarati,Culture.Cairene=>Style.Cairene,Culture.English=>Style.Tudor,Culture.Lusitan=>Style.Lusitan,Culture.Castilian=>Style.Andalusian,Culture.Parisian=>Style.Parisian,Culture.Chinese=>Style.Ming,Culture.Japanese=>Style.Naniwa,_=>site==CitySite.Izmir?Style.Aegean:Style.Bosphorus};
     private bool OfBrick=>Ways is Culture.Dutch or Culture.English or Culture.Chinese;
     private bool NorthSea=>Ways is Culture.Venetian or Culture.Dutch or Culture.English;
 
