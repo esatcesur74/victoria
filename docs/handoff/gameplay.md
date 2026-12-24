@@ -1,6 +1,6 @@
 # Oynanış devri
 
-Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7 ve `feature/ui-screens` 548ae2d). Ortak dala birleştirilmedi; kullanıcının onayı gerekir. Panoda satırı yok.
+Dal: `feature/gameplay` (taban `balance/fixes-v1` df79fc7, içinde `feature/ui-screens` 5015924). Ortak dala birleştirilmedi; kullanıcının onayı gerekir. Panoda satırı yok.
 
 ## Kullanıcı kararları (2026-12-22)
 
@@ -401,12 +401,26 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Dönemin yarısında müfettiş gelir: bekle, rüşvet ver (`coin`, istek %20 küçülür, itibar −3), şehri zorla (`press`, istek %13 küçülür, dönem sonuna dek her zümre −6). Bitime 26 hafta kala geride kalan söz için haber düşer. Defterde söz, ilerleme, kalan hafta ve sabır yazar.
 - `Terms.Cities`: her şehrin zorluğu (1 çok kolay, 5 çok zor) ve nedeni. Zorluk `CityStyle` kaynak listelerinden ve ölçümden elle verildi; istek çarpanı `Asked`, sabır `Trust`. İkisi de oyun varsayımıdır.
 - Yıllık payın ödenmeyen kısmının itibar cezası inşaat oyununda zorluğa göre 6, 10, 13, 13, 15 (`Terms.Debt`); öteki kipte hâlâ 15.
-- Şehir seçimi: `StartMap.cs` (dünya haritası, `PaintedSheet` üstünde) ve `CharacterScreen.Cities.cs` (sağdaki sayfa). Yeni oyunun ilk sayfasıdır. Haritadaki şehre basınca zorluk, neden, yerli ham mallar, ünlü mallar ve dışarıdan alınması gerekenler açılır; liste `CityWorks.Styles` içindeki `Rich` ve `Lacks` alanlarından hesaplanır. Şehirler zorluğun renginde noktalardır, ad üstüne gelince çıkar. Basınca harita oraya uçar (`PaintedSheet.Fly`) ve sayfa sağdan kayar; ×, Esc ya da boş yere basmak haritayı bütüne geri uzaklaştırır.
-- Yeni başlangıç şehri dört yere eklenir: `Lexicon.Cities`, `RouteMap.Homes` (enlem ve boylam), `Terms.Cities` (zorluk ve neden, yoksa orta sayılır), `game/Art/UI/Cities/<kimlik>.jpg` (688x216, yoksa resimsiz açılır). Resimler oyunun kendi şehir sahnelerinden kesildi.
+- Şehir seçimi (2026-12-24, kullanıcının onayladığı tasarım): önce ülke, sonra şehri, sonra bilgi kartı; haritada işaret yok. `StartMap.cs` ülkeyi çizer ve yakınlaşır, `CharacterScreen.Cities.cs` alttaki şehir kartlarını (`CityCard`) ve büyük kartı (`ShowCity`) kurar. Kartta zorluk, neden, nüfus, hazine, topluluklar, zümrelerin gücü ve havası (`EstateBalance.Opening`), ünlü mallar ve dışarıdan alınması gerekenler (`CityWorks.Styles` içindeki `Rich` ve `Lacks`) vardır. ×, Esc ya da boş yer önce kartı, sonra ülkeyi kapatır. Hızlı resim: `--ui-tour=<klasör> --cities-only`.
+- Harita: `tools/maps/bake_start.py` `start.jpg` (siyasetsiz doğal yüzey) ve `start_realms.png` (ülke numarası, sınıra ve kıyıya uzaklık) dosyalarını pişirir; renk, sınır ve parlama `start.gdshader` içindedir. Ülke, şehrin koordinatının altındaki numaradan bulunur, elle liste yoktur. Harita 29° batıdan 167° doğuya uzanır; Meksika için batıya genişletilmesi gerekir.
+- `EstateBalance.cs`: her şehirde zümrelerin açılış gücü (yüzde) ve havası (puan). Güç dağılımı kalıcıdır, hava 208 haftada söner. Önceden bütün Osmanlı şehirleri neredeyse aynıydı. Sayılar oyun varsayımıdır. Yalnız siyaset açıkken çalışır.
+- Yeni başlangıç şehri altı yere eklenir: `Lexicon.Cities`, `RouteMap.Homes` (enlem ve boylam), `Terms.Cities` (zorluk ve neden, yoksa orta sayılır), `EstateBalance` (güçlerin toplamı 100), `game/Art/UI/Cities/<kimlik>.jpg` (688x216) ve `game/Art/UI/Cities/Large/<kimlik>.jpg` (1600x908, `.import` dosyasında mipmap açık, yoksa dar resim kullanılır). Resimler oyunun kendi şehir sahnelerindendir.
 
 ## Ölçüm
 
-Zorluk (2026-12-24, 40 yıl). Dikkatli bot, 16 tohum: ayar 1–8 ile yapıldı, 101–108 doğrulama için ayrıldı. Hiçbiri insan değil; oran insan için farklı olabilir.
+Zorluk, zümre dengesi değiştikten sonra (2026-12-24, 40 yıl, dikkatli bot, tohum 1–8; bu tabloda Paris ve Osaka orta, Agra kolay ayarla oynandı; ölçümden sonra ilk ikisi zora, Agra ortaya alındı):
+
+| Zorluk | Şehirler (8 oyundan görevde kalan) | Toplam |
+|---|---|---|
+| Çok kolay | İzmir 7, Surat 7 | 14/16 |
+| Kolay | Selanik 7, İsfahan 7 | 14/16 |
+| Orta | Kahire 6, Lizbon 6, Agra 6, İstanbul 5 | 23/32 |
+| Zor | Amsterdam 5, Pekin 4, Paris 3, Osaka 2, Venedik 1, Bursa 1 | 16/48 |
+| Çok zor | Londra 1, Sevilla 0 | 1/16 |
+
+Yeni tohumlar (101–108): Paris 4/8 ve Osaka 2/8 (zor ayarda), Pekin 1/8, Agra 4/8 (hâlâ kolay ayarda). İki ölçümün toplamı Agra 10/16, Paris 7/16, Pekin 5/16, Osaka 4/16. Agra orta ayarda yeniden oynandı: 1–8 ile 5/8, 101–108 ile 2/8. Hindistan şehirlerinde %62 Müslüman, %38 Hindu oranı oyun verisindendir, tarihî oran değildir.
+
+Önceki ölçüm (zümre güçleri her şehirde neredeyse aynıyken, 16 tohum: ayar 1–8, doğrulama 101–108) dikkatli botla: Hiçbiri insan değil; oran insan için farklı olabilir.
 
 | Zorluk | Şehirler | Ayar tohumları | Yeni tohumlar | Toplam |
 |---|---|---|---|---|

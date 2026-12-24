@@ -428,7 +428,7 @@ public partial class CharacterScreen : Control
             dynamic.Add(body.At(1198, y + 27, 322, 44));
             if (i > 0) continue;
             var level = Sim.Integration.Terms.Of(Governor.City).Level;
-            dynamic.Add(new Ornament { Paint = o => Level(o, new(1366, y + 14), level, 8) }).FullRect();
+            dynamic.Add(new Ornament { Paint = o => Level(o, new(1330, y + 12), level, 14, 5) }).FullRect();
             dynamic.Add(Ui.Text(Sim.Integration.Terms.Levels[level - 1], "AB", 15, Hard[level - 1], 1, HorizontalAlignment.Right)).At(1430, y + 3, 90, 22);
         }
 

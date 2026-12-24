@@ -45,7 +45,8 @@ public static class Lexicon
         [.. EstateOrder.Where(s.Estates.ContainsKey), .. s.Estates.Keys.Where(k => !EstateOrder.Contains(k)).Order(StringComparer.Ordinal)];
 
     /// The merchants and guilds of Amsterdam and London share their names with those of Izmir, but not their faces.
-    public static string Portrait(string id) => (Governed, id) switch
+    public static string Portrait(string id) => Portrait(id, Governed);
+    public static string Portrait(string id, string city) => (city, id) switch
     {
         ("amsterdam_1600", "tuccarlar") => "voc", ("amsterdam_1600", "loncalar") => "gilden",
         ("london_1600", "tuccarlar") => "kumpanya", ("london_1600", "loncalar") => "livery",

@@ -177,6 +177,15 @@ public partial class Main
         }
         try
         {
+            // --cities-only: the choice of a new game.
+            if (OS.GetCmdlineUserArgs().Contains("--cities-only"))
+            {
+                ShowCharacter();
+                await Shot("3-cities");
+                await front!.GetChildren().OfType<CharacterScreen>().First().Tour(Shot);
+                GetTree().Quit();
+                return;
+            }
             // --works-only: just the construction game, for a quick look at its pages.
             if (OS.GetCmdlineUserArgs().Contains("--works-only"))
             {
@@ -190,7 +199,8 @@ public partial class Main
             await Shot("2-settings");
             ShowCharacter();
             await Shot("3-cities");
-            foreach (var c in new[] { "london_1600", "izmir_1600", "bursa_1600" }) { front!.GetChildren().OfType<CharacterScreen>().First().ShowCity(c); await Shot("3-cities-" + c[..^5]); }
+            var chooser = front!.GetChildren().OfType<CharacterScreen>().First();
+            await chooser.Tour(Shot);
             for (var k = 1; k < 6; k++) { front!.GetChildren().OfType<CharacterScreen>().First().Preview(k, k % 5, k % 3); await Shot("3-character-" + k); }
             front!.GetChildren().OfType<CharacterScreen>().First().Approach();
             await Shot("3-character-near");
