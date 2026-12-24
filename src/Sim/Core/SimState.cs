@@ -211,6 +211,7 @@ public sealed class SimState
         };
         foreach (var g in defs.Goods.Values) s.Market[g.Id] = new() { Price = g.BasePrice, FreePrice = g.BasePrice };
         foreach (var e in defs.Estates.Keys) s.Estates[e] = new() { Id = e };
+        if (s.Features.Politics) foreach (var e in s.Estates.Values) e.Satisfaction += Politics.EstateBalance.Mood(s, e.Id);
         foreach (var rule in defs.Rules.Keys) s.Enforcement[rule] = "normal";
         foreach (var route in s.Routes) route.CurrentPrices = new(route.Prices);
         foreach (var b in s.Buildings)

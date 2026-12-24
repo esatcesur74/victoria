@@ -9,7 +9,7 @@ public sealed class EstateSystem : ISimSystem
         foreach (var (id, estate) in s.Estates)
         {
             var d = s.Defs.Estates[id];
-            estate.Power = d.InstitutionalPower + s.Pops.Sum(p => p.Size * p.Wealth * s.Defs.Professions[p.Profession].ZumreWeights.GetValueOrDefault(id));
+            estate.Power = EstateBalance.Power(s, id);
             estate.Power += s.Relief.Influence(s.Week, id);
             foreach (var share in s.Compact.Shares) estate.Power += share.Influence(s.Week, id);
             estate.Power += s.Works.Influence(id) + s.Houses.Influence(id) + s.Loans.Influence(s, id) + s.Ministries.Influence(s, id);
@@ -30,7 +30,7 @@ public sealed class EstateSystem : ISimSystem
     public static double Target(SimState s, string id)
     {
         var (estate, d) = (s.Estates[id], s.Defs.Estates[id]);
-        var target = 60 + estate.EventOpinion + s.Charter.Opinion(s.Week, id);
+        var target = 60 + EstateBalance.Mood(s, id) + estate.EventOpinion + s.Charter.Opinion(s.Week, id);
         target += s.Steward.Opinion(id) + s.Steward.Trust(s.Week, id) + s.Fiscal.Opinion(s.Week, id) + s.Labour.Opinion(s.Week, id) + s.War.Opinion(s.Week, id) + s.Governor.Opinion(s, id) + s.Household.Opinion(s, id) + s.Bribes.Opinion(s.Week, id) + s.Plots.Opinion(s.Week, id) + s.Meddling.Opinion(s.Week, id) + s.Communities.Opinion(s.Week, id) + s.Accession.Opinion(s.Week, id) + s.Autonomy.Opinion(s.Week, id) + s.Embargo.Opinion(s, id) + s.WarFinance.Opinion(s.Week, id) + s.Rumours.Opinion(s.Week, id) + s.Offices.Opinion(s.Week, id) + s.Society.Opinion(s.Week, id) + s.Law.Opinion(s.Week, id) + s.Schools.Opinion(s, id) + s.Quarters.Opinion(s.Week, s, id) + s.Asylum.Opinion(s.Week, id) + s.Vacuum.Opinion(s, id) + s.Charters.Opinion(s, s.Week, id);
         target += Integration.HouseInfluence.Opinion(s, id) + s.WarDebt.Opinion(s.Week, id);
         target += s.Works.Opinion(s.Week, id) + s.Abroad.Opinion(s.Week, id) + s.Abroad.PactOpinion(s, id) + s.Houses.Opinion(s.Week, id) + s.Echo.Opinion(s.Week, id) + s.Dangers.Opinion(s, id) + s.Coffers.Opinion(s, id) + s.Loans.Opinion(s, id) + s.Ministries.Opinion(s, id) + s.Masters.Felt(s, id);
