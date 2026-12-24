@@ -186,6 +186,14 @@ public partial class Main
                 GetTree().Quit();
                 return;
             }
+            // --holdings-only: what a rich city owns abroad.
+            if (OS.GetCmdlineUserArgs().Contains("--holdings-only"))
+            {
+                CloseFront();
+                await HoldingShots(Shot);
+                GetTree().Quit();
+                return;
+            }
             // --works-only: just the construction game, for a quick look at its pages.
             if (OS.GetCmdlineUserArgs().Contains("--works-only"))
             {

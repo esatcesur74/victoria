@@ -87,6 +87,33 @@ public partial class Main
     }
 
     /// Pictures of the construction game: the first page, a work under way, and the yearly cards.
+    private async Task HoldingShots(Func<string, int, Task> shot)
+    {
+        CommandHandler.Execute(state, new("construction_start"));
+        (state.Week, state.Treasury) = (Sim.Trade.ForeignMarkets.HoldingWeek + 40, 240_000);
+        foreach (var p in state.Abroad.Partners) { state.Diplomacy.Influence[p.Id] = 72; p.NextSale = state.Week + 9; }
+        Adopt(state);
+        ShowAbroad(true, "venice:share");
+        await shot("h1-offers", 8);
+        CommandHandler.Execute(state, new("abroad", "venice", Choice: "hold:iron"));
+        ShowAbroad(true, "venice:share");
+        await shot("h2-owned", 8);
+        ShowAbroad(false);
+        state.Abroad.Tale = new() { Id = "vein", Land = "venice", Deadline = state.Week + 8 };
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("holding:")));
+        await shot("h3-letter", 4);
+        ClosePrompt();
+        state.Abroad.Tale = null;
+        state.Diplomacy.Influence["venice"] = 28;
+        state.Abroad.Holdings[0].TakenAt = state.Week + 24;
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("holding-threat")));
+        await shot("h4-threat", 4);
+        ClosePrompt();
+        ShowAbroad(true, "venice:share");
+        await shot("h5-threatened", 8);
+        ShowAbroad(false);
+    }
+
     private async Task WorksShots(Func<string, int, Task> shot)
     {
         var before = state;
