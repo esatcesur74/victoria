@@ -33,10 +33,11 @@ public sealed class LawCourts
         ["safavid"] = new("Şer'î mahkeme", "Divanbeyi"),
         ["chinese"] = new("Shuntian yamen'i", "Üç Yargı Dairesi"),
         ["japanese"] = new("Osaka şehir yargıcı", "Edo'daki Yüksek Mahkeme (Hyojosho)"),
+        ["malacca_1600"] = new("Malakka ouvidoru", "Goa'daki Yüksek Mahkeme (Relação)"),
         ["mughal"] = new("Kazı mahkemesi", "Padişah divanı"),
     };
 
-    public static Bench Of(SimState s) => Benches.GetValueOrDefault(s.Defs.City.Jurisdiction) ?? Benches["ottoman"];
+    public static Bench Of(SimState s) => CityProfiles.Local(Benches, s.Defs.City) ?? Benches["ottoman"];
 
     public sealed class Case
     {
@@ -155,8 +156,9 @@ public sealed class LawCourts
             if (ReformAt > 0) return "Tapu kaydı reformu zaten yapıldı.";
             return s.Treasury < ReformCost ? $"Reform için {ReformCost} akçe gerekir." : null;
         }
+        // The deadline may pass while the city has no governor; the case still goes to the court.
+        if (Open != null && answer == "court") return null;
         if (!Pending(s)) return "Bekleyen dava yok.";
-        if (answer == "court") return null;
         var c = Open!;
         if (answer.StartsWith("divan:") && answer[6..] is var side && (side == c.Plaintiff || side == c.Defendant)) return null;
         return "Geçersiz seçim.";
