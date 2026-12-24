@@ -87,6 +87,13 @@ public sealed class Communities
             new("bohra", "Bohra cemaati", Recognised),
             new("avrupali", "Avrupa fabrikaları", Foreign),
         ],
+        ["chinese"] =
+        [
+            new("hui", "Niujie'nin Hui Müslümanları", Recognised),
+            new("lama", "Tibetli ve Moğol rahipler", Tolerated),
+            new("cizvit_pekin", "Batı denizinden gelen Cizvitler", Foreign),
+            new("beyaz_nilufer", "Beyaz Nilüfer tarikatı", Restricted),
+        ],
         ["agra_1600"] =
         [
             new("jain", "Caynalar ve keşişleri", Recognised),
@@ -107,6 +114,7 @@ public sealed class Communities
         ["portuguese"] = new("igreja", "contratadores", "mesteres"),
         ["safavid"] = new("sii_ulema", "kervan", "esnaf"),
         ["mughal"] = new(null, "tuccar", "dokumaci"),
+        ["chinese"] = new("hanlin", "huiguan", "puhang"),
         ["agra_1600"] = new("sadr", "mahajan", "karhane"),
     };
 
@@ -127,6 +135,8 @@ public sealed class Communities
             ("english", Representation, Restricted, "grant") => "Yasa yalnız İngiltere Kilisesi'nin ibadetini tanır: ancak göz yumulur (sınırlı).",
             ("castilian", Representation, Restricted, "grant") => "Kan temizliği tüzükleri vaftizli Yahudi ve Müslümanların torunlarına makam kapatır: ancak sınırlı temsil.",
             ("french", Representation, Restricted, "grant") => "Nantes Fermanı başkentte Protestan ibadetine izin vermez: tapınak ancak şehrin dışında olur (sınırlı).",
+            ("chinese", Representation, Restricted, "grant") => "Ming yasası gizli tarikatları yasaklar: bu cemaate temsil ancak sınırlı olur.",
+            ("chinese", Representation, Foreign, "grant") => "Yabancılar ancak Törenler Bakanlığı'nın izniyle kalır: yalnız sınırlı izin.",
             ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",
             ("portuguese", Representation, Foreign, "grant") => "Protestan ibadetine izin yok: tüccarları ancak konsolosları temsil eder (sınırlı).",
             ("safavid", Representation, Restricted, "grant") => "Şah yalnız Culfa'nın kalantarını tanır: bu cemaate ancak sınırlı temsil.",

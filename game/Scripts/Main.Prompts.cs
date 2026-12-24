@@ -202,6 +202,7 @@ public partial class Main
         ["silver"] = "Lade goods for the Indies",
         ["advance"] = "Advance the king money",
         ["vat"] = "Lend to the indigo growers",
+        ["boats"] = "Load the returning rice boats",
         ["silk"] = "Order a silk caravan", ["weaving"] = "Advance money to the weavers",
     };
     private static readonly Dictionary<string, string> VentureTexts = new()
@@ -213,6 +214,7 @@ public partial class Main
         ["silver"] = "Goods sold at Veracruz bring a fair gain, at Portobelo a better one with more danger. In a bad year the king takes the silver and pays in bonds. The same ships carry licences for enslaved Africans; the city takes no share in that trade.",
         ["advance"] = "The king spends today what he collects next year. Take the right to gather a tax and the gain is small and fairly safe. Take a sheet of new offices to sell and it is larger, unless a chamber of justice asks for it back.",
         ["vat"] = "Money lent to the villages in June comes back in autumn as dry cakes of indigo. That of Bayana is the best there is, and late rain can wash a whole crop out of the vats. The dye of Koil is plainer and safer.",
+        ["boats"] = "Every boat of the rice fleet may carry a few dozen loads of its own. Buy in Jiangnan and the goods come up with the grain, free of toll at every gate but one. Silk brings the better price, and the clerks of the Chongwen Gate look for it first. Porcelain earns less and gets through.",
         ["silk"] = "Buy silk at home or from Gilan, weave it and send it west. The caravan sells after eight weeks; drought and broken roads raise the cost.",
         ["weaving"] = "European factors pay a quarter in advance for cloth. Ships do not sail in the monsoon; a cancelled order returns the advance.",
     };
@@ -220,7 +222,7 @@ public partial class Main
     {
         var c = o.Commands[0];
         var unit = kind switch { "silk" or "weaving" => " bolts", _ => " akçe" };
-        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", "india" => " with the India carracks", "brazil" => " with the Brazil caravels", "new_spain" => " for Veracruz", "tierra_firme" => " for Portobelo", "bayana" => " at Bayana", "koil" => " at Koil", "farm" => " against a tax", "office" => " against new offices", _ => "" };
+        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", "india" => " with the India carracks", "brazil" => " with the Brazil caravels", "new_spain" => " for Veracruz", "tierra_firme" => " for Portobelo", "porcelain" => " on porcelain", "bayana" => " at Bayana", "koil" => " at Koil", "farm" => " against a tax", "office" => " against new offices", _ => "" };
         return $"{c.Value:N0}{unit}{how}";
     }
 

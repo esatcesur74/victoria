@@ -182,7 +182,7 @@ public sealed class Governor
         Locked = true;
         LastYearlyWeek = s.Week;
         if (Name == "") Name = Generation == 0 ? $"{s.Defs.City.Name} Valisi" : $"{s.Defs.City.Name} Valisi ({Generation + 1}.)";
-        if (Faith == "") Faith = "sunni";
+        if (Faith == "") Faith = s.CityId == CityProfiles.Beijing ? "uc_ogreti" : "sunni";
         if (Generation == 0) Fate = new(s.Random.State ^ 0x5eed_9071UL);   // seeded once, never draws from s.Random
         if (Succession == "pending") Succession = "atama";
         Age = Succession switch

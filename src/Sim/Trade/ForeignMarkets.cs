@@ -118,6 +118,11 @@ public sealed partial class ForeignMarkets
         new("surat", "Surat", "the captains of Surat", "Asia", 55, 6, [("broadcloth", 25), ("spices", 35), ("coffee", 40), ("copperware", 25), ("ivory", 10), ("porcelain", 6)], ["Portugal", "Persia", "England"]),
         new("deccan", "The Deccan", "the sultans of the Deccan", "Asia", 35, 5, [("spices", 30), ("iron", 160), ("cotton_yarn", 60), ("gold", 5), ("hint_cloth", 50)], ["Portugal", "Persia", "The Hejaz"]),
         new("bukhara", "Bukhara", "the Uzbeks", "Asia", 40, 12, [("paper", 60), ("raw_hides", 120), ("raw_silk", 40), ("honey", 50), ("copperware", 12)], ["Muscovy", "Persia", "China"], "persia"),
+        // Whom Beijing deals with: the khans who swore peace in 1571, the kingdom that sends an embassy every year, and the only
+        // foreigners who may live on the coast. China is the city's own country and has no page.
+        new("mongols", "The Mongols", "the khans beyond the wall", "Asia", 45, 3, [("wool", 260), ("raw_hides", 210), ("sheep", 70), ("tallow", 120), ("cheese", 60)], ["Muscovy", "The Oirats", "Tibet"]),
+        new("korea", "Korea", "the court at Seoul", "Asia", 55, 7, [("paper", 90), ("raw_hides", 80), ("fish", 220), ("honey", 50), ("gold", 3), ("iron", 150)], ["Japan", "The Jurchens"]),
+        new("macao", "Canton and Macau", "the merchants of Canton and the Portuguese", "Asia", 40, 14, [("iron", 160), ("spices", 40), ("glass", 8), ("ivory", 9), ("broadcloth", 20), ("sugar", 70)], ["Japan", "Spain", "Holland"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -179,7 +184,7 @@ public sealed partial class ForeignMarkets
     {
         var p = new Partner { Id = c.Id, Found = s.Week, NextSale = s.Week + 6 + place * 3 % SaleWeeks };
         var own = s.CityId.Split('_')[0];
-        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
+        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra") && !(home == "china" && own == "beijing")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
         if (c.Port) foreach (var (good, _) in c.Goods) p.Riches[good] = .5 + 1.2 * Dice.NextDouble();
         Partners.Add(p);
         Stock(s, p);

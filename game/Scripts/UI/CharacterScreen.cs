@@ -65,6 +65,7 @@ public partial class CharacterScreen : Control
         "seville_1600" => [("Sevillian", 1, 42, 1), ("Castilian", 8, 38, 0), ("Granadan", 5, 50, 1), ("Basque", 3, 30, 2), ("Genoese", 0, 38, 2), ("Fleming", 8, 26, 3)],
         "isfahan_1600" => [("Persian", 1, 52, 1), ("Qizilbash Turkmen", 3, 48, 2), ("Georgian", 4, 34, 1), ("Circassian", 4, 26, 2), ("Kurd", 0, 50, 1), ("Lur", 5, 58, 1)],
         "agra_1600" => [("Hindustani", 1, 66, 1), ("Turani", 4, 48, 1), ("Iranian", 3, 50, 1), ("Rajput", 8, 64, 2), ("Kashmiri", 0, 44, 1), ("Afghan", 5, 56, 2)],
+        "beijing_1600" => [("Man of Beijing", 1, 34, 1), ("Zhejiang scholar", 7, 30, 1), ("Shanxi man", 3, 36, 1), ("Shandong man", 0, 38, 1), ("Man of Huizhou", 4, 32, 1), ("Hui of Ox Street", 5, 44, 1)],
         "surat_1600" => [("Gujarati", 5, 74, 1), ("Hindustani", 1, 70, 1), ("Iranian", 3, 52, 1), ("Turani", 4, 50, 1), ("Afghan", 0, 56, 2), ("Deccani", 5, 80, 1)],
         _ => [("Anatolian Turk", 1, 50, 0), ("Rumelian", 3, 40, 2), ("Bosnian", 8, 28, 4), ("Albanian", 0, 38, 3), ("Circassian", 4, 26, 1), ("Arab", 5, 74, 1)],
     };
@@ -300,7 +301,8 @@ public partial class CharacterScreen : Control
             case "city":
                 var cities = Lexicon.Cities;
                 var next = cities[(Array.FindIndex(cities, c => c.Id == Governor.City) + by + cities.Length) % cities.Length].Id;
-                Open(next, G.Background, G.Faith, [.. G.Picks]);
+                // The two faiths that may govern Beijing are both on offer there, but the first is the usual one.
+                Open(next, G.Background, next == Sim.Politics.CityProfiles.Beijing ? "uc_ogreti" : G.Faith, [.. G.Picks]);
                 return;
             case "background":
                 var all = Sim.Politics.Governor.Backgrounds;

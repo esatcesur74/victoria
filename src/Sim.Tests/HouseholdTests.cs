@@ -283,6 +283,16 @@ public class HouseholdTests
         Assert.Equal(0, s.Household.Joint);
     }
 
+    // Equal parts for the sons and nothing in writing for the others: their share was the dowry, or the sons' roof.
+    [Fact]
+    public void InBeijingTheSonsDivideTheHouse()
+    {
+        var (_, a, b, girl, wife) = Estate("beijing_1600");
+        Assert.Equal(a.Wealth, b.Wealth);
+        Assert.True(a.Wealth > 0);
+        Assert.Equal(0, girl.Wealth + wife.Wealth);
+    }
+
     [Theory]
     [InlineData("surat_1600"), InlineData("agra_1600")]
     public void TheMughalCitiesReturnTheEstateToTheEmperorAndSonsRecoverAQuarter(string city)

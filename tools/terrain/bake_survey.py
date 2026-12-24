@@ -27,6 +27,15 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # wander: how far the drawn rivers stray from their line (1 is usual).
 # ponds: still waters as (x, z, half width, half depth).
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
+def moat(*corners, step=6):
+    """A ditch dug to a line: points close together, so that its corners stay corners."""
+    out = []
+    for (a, b), (c, d) in zip(corners, corners[1:]):
+        n = max(1, round(math.hypot(c - a, d - b) / step))
+        out += [(a + (c - a) * i / n, b + (d - b) * i / n) for i in range(n)]
+    return out + [corners[-1]]
+
+
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
@@ -67,6 +76,17 @@ CITIES = {
     'Agra': dict(centre=(27.1815, 78.0205), bearing=248, metres=42, relief=.115, widen=0, ragged=70, base=149, wander=.5, land=[], sea=[],
                  rivers=[(9.0, [(440, 30), (360, -8), (300, -26), (250, -52), (200, -74), (162, -58), (146, -26), (168, 2), (206, -14), (236, 0), (234, 34), (200, 72), (150, 86), (110, 78), (84, 70), (68, 65), (56, 58), (46, 48.5), (36, 38), (27, 28.6), (18, 20.6), (9, 15.6),
                                 (0, 13.4), (-10, 13.6), (-19, 17.6), (-25.4, 26), (-28.4, 38), (-27.6, 50), (-24, 64), (-18, 80), (-12, 100), (-7, 128), (-10, 156), (-32, 176), (-78, 194), (-104, 246), (-130, 310), (-190, 420)], 10)]),
+    # The plain below 64 metres is laid flat, so that the roofs of today leave no mark. Moats, lakes and the canal to Tongzhou follow the city of 1600.
+    'Beijing': dict(centre=(39.9073, 116.3912), bearing=358, metres=56, relief=.085, widen=0, ragged=70, base=64, wander=0, land=[], sea=[],
+                    rivers=[(1.7, moat((-65.4, 18.4), (-65.4, -76), (-60, -85), (61.8, -85), (61.8, 18.4), (-65.4, 18.4)), 3),
+                            (1.5, moat((-65.4, 20), (-75.8, 20.6), (-76.2, 73.6), (77.6, 76.2), (77.6, 19.4), (61.8, 19.4)), 3),
+                            (.8, [(-6, -53), (4, -51.6), (12, -49), (14, -44), (14, -30), (14, -14), (13.4, -2), (13, 8), (13, 18)], 2),
+                            (.7, [(-28, -73), (-21, -70), (-16, -66), (-9, -58), (-9.6, -48), (-12.6, -42), (-15, -30), (-18, -22), (-19, -13)], 2),
+                            (1.9, [(61, 19), (76, 17.6), (96, 14.6), (130, 13), (180, 10), (250, 12), (320, 7), (405, 5)], 4),
+                            (5.0, [(470, -420), (430, -260), (412, -120), (404, 0), (414, 90), (446, 210), (500, 380)], 14),
+                            (1.2, [(-64, -76), (-80, -88), (-104, -104), (-132, -132), (-164, -160)], 4),
+                            (5.5, [(-520, -120), (-441, -80), (-380, -10), (-326, 50), (-276, 104), (-226, 176), (-180, 270), (-130, 420)], 16)],
+                    ponds=[(-20, -8.4, 4.0, 3.1), (-18.4, -18.4, 2.5, 5.6), (-13.8, -37.4, 5.2, 6.0), (-8.6, -56, 3.0, 3.6), (-15.6, -66, 4.6, 3.4), (-29.4, -76.4, 5.6, 3.9), (-181, -170, 15, 9)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }

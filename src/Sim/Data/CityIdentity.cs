@@ -18,14 +18,16 @@ public sealed record CityIdentity(string City, string Country, string Region, st
         new("paris", "french", "ile_de_france", "marseille"),
         new("isfahan", "safavid", "central_iran", "persia"),
         new("agra", "mughal", "hindustan", "india"),
-        new("surat", "mughal", "gujarat", "india")
+        new("surat", "mughal", "gujarat", "india"),
+        new("beijing", "chinese", "zhili", "china")
     ]);
 
     private static readonly HashSet<string> Markets =
     [
         "izmir", "istanbul", "venice", "marseille", "london", "amsterdam", "alexandria",
         "persia", "india", "china", "north_africa", "sub_saharan", "nile", "brazil", "new_spain", "tierra_firme", "seine", "seville", "new_france",
-        "yamuna", "ajmer", "surat", "deccan", "bukhara"
+        "yamuna", "ajmer", "surat", "deccan", "bukhara",
+        "jiangnan", "linqing", "shanxi", "mongols", "korea", "macao"
     ];
 
     public static CityIdentity Resolve(string id) =>

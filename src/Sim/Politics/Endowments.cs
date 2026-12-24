@@ -28,6 +28,7 @@ public sealed class Endowments
         ["portuguese"] = "Cizvit koleji",
         ["french"] = "üniversite koleji",
         ["safavid"] = "vakf medresesi",
+        ["chinese"] = "hayır okulu (yixue)",
         ["mughal"] = "mektep (madad-i maaş)",
     };
 

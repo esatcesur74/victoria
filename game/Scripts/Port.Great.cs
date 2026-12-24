@@ -13,7 +13,7 @@ internal sealed partial class Port
     private const float BroadW=7.8f,BroadD=6.4f,GateLong=16.5f,WaterLong=18.6f;
     private Grounds? grounds;
     private static Grounds? izmirGrounds;
-    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian);
+    private bool Domed=>Ways is not (Culture.Venetian or Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian or Culture.Chinese);
 
     private void LayGreat()
     {
@@ -46,6 +46,8 @@ internal sealed partial class Port
                 craft=(new(54,-22),.1f);name=(new(-48,-17),.1f);gate=(new(28,-44),PI/2-.4f);water=(new(-26,-46),.2f);mole=(new(54,VilleBank(54)-.6f),-.5f);break;
             case CitySite.Agra:
                 craft=(new(56,-16),.1f);name=(new(-28,4),.1f);gate=(new(47,-38),PI/2-.4f);water=(new(-16,-28),.2f);mole=(new(-28,Yamuna(-28)-.6f),.08f);break;
+            case CitySite.Beijing:
+                craft=(new(42,56),.05f);name=(new(-32,56),.05f);gate=(new(54,48),PI/2-.2f);water=(new(-58,56),PI/2-.1f);mole=(new(0,0),0);break;
             case CitySite.Surat:
                 craft=(new(47,-6),0);name=(new(-49,-9),0);gate=(new(50,-24),-.9f);water=(new(-3,-37),.05f);mole=(new(-49,2),.0f);break;
             default:
@@ -113,7 +115,7 @@ internal sealed partial class Port
         }
         if(ways.Count==0)ways.Add(0);
         var w=Long(water,WaterLong,1.2f,true);
-        grounds=new(Broad(craft),Broad(name),g,w,site is CitySite.Isfahan or CitySite.Bursa?null:new(mole.At,mole.Yaw,1),afloat,[..ways]);
+        grounds=new(Broad(craft),Broad(name),g,w,site is CitySite.Isfahan or CitySite.Bursa or CitySite.Beijing?null:new(mole.At,mole.Yaw,1),afloat,[..ways]);
         if(site==CitySite.Izmir)izmirGrounds=grounds;
     }
 
@@ -150,6 +152,7 @@ internal sealed partial class Port
         Culture.English=>new(new("9a5641"),Brick,Caen,new("62696c"),Slate,WeatheredLead,Lead),
         Culture.Castilian=>new(new("cbb68c"),Masonry,Sandstone,new("a9694a"),Tile,new("4f7f94"),Faience),
         Culture.Parisian=>new(new("cbc0a8"),Masonry,Lutetian,new("5c656c"),Slate,new("7f898d"),Lead),
+        Culture.Chinese=>new(new("8f8c86"),Brick,WhiteStone,new("73797b"),TubeTile,Jade,TubeTile),
         Culture.Lusitan=>new(new("d6caaf"),Masonry,Lioz,new("a85f42"),Tile,LisbonLead,Lead),
         Culture.Persian=>new(new("cbb088"),Clay,new("e2d3ae"),new("c6a57a"),Clay,new("4a989f"),Faience),
         Culture.Cairene=>new(new("cbb58c"),Masonry,new("ddceae"),new("c3ad86"),Clay,new("d6c6a2"),Masonry),
@@ -241,9 +244,10 @@ internal sealed partial class Port
         {
             Rising(s,tall*rise+.15f,f.Wall,f.Layer,6);
             if(rise>.3f){Scaffolding(s,tall*rise);foreach(int side in new[]{0,1})for(int i=0;i<7;i++)if(i!=3)Arch(s,side,((i+.5f)/7-.5f)*w*.96f,0,.52f,Min(.86f,tall*rise*.95f),Dark,.03f,f.Trim);}
-            if(rise>.9f)foreach(int i in new[]{-2,-1})foreach(int j in new[]{-1,1})Crown(i*1.12f,tall+.05f,-.15f+j*1.55f,.46f,true);
+            if(rise>.9f&&Ways!=Culture.Chinese)foreach(int i in new[]{-2,-1})foreach(int j in new[]{-1,1})Crown(i*1.12f,tall+.05f,-.15f+j*1.55f,.46f,true);
             Yard(1.9f,2.7f);return;
         }
+        if(Ways==Culture.Chinese){MingMarket();return;}
         mesh.Box(0,-.1f,s.Z,w,tall+.1f,d,f.Wall,f.Layer);mesh.Box(0,tall,s.Z,w+.14f,.09f,d+.14f,f.Trim,Masonry);
         for(int side=0;side<4;side++)
         {
@@ -397,9 +401,10 @@ internal sealed partial class Port
             Rising(hall,tall*rise,f.Wall,f.Layer,3);
             for(int i=0;i<6;i++)Column((i-2.5f)*.86f,0,1.16f,1.45f*rise*(rise<1&&i%2==1?.6f:1),.11f,f.Trim);
             if(rise>.3f)Scaffolding(hall,tall*rise);
-            if(rise>.9f)mesh.Lathe(new(0,tall-.1f,hall.Z),f.Wall,f.Layer,20,new(1.42f,0),new(1.42f,.55f));
+            if(rise>.9f&&Ways!=Culture.Chinese)mesh.Lathe(new(0,tall-.1f,hall.Z),f.Wall,f.Layer,20,new(1.42f,0),new(1.42f,.55f));
             mesh.Frame=keep;Yard(-1.6f,2.45f);return;
         }
+        if(Ways==Culture.Chinese){MingLibrary(hall);mesh.Frame=keep;return;}
         mesh.Box(0,0,hall.Z,hall.W,tall,hall.D,f.Wall,f.Layer);mesh.Box(0,tall,hall.Z,hall.W+.18f,.11f,hall.D+.18f,f.Trim,Masonry);
         foreach(int side in new[]{1,2,3})for(int i=0;i<(side==1?6:4);i++){float u=((i+.5f)/(side==1?6:4)-.5f)*(side==1?hall.W:hall.D)*.92f;Arch(hall,side,u,.42f,.34f,.92f,new("3a3f42"),.03f,f.Trim);}
         foreach(int q in new[]{-1,1})for(int i=0;i<2;i++)Arch(hall,0,q*(.95f+i*.85f),.30f,.36f,.92f,new("3a3f42"),.03f,f.Trim);
@@ -524,7 +529,7 @@ internal sealed partial class Port
     // Curtain walls, round towers with guns, and a gatehouse on every road they cross.
     private void GreatWalls(Holding h,float rise,bool done)
     {
-        var f=Fine;var stone=Ways switch{Culture.Dutch or Culture.English=>f.Wall,Culture.Persian or Culture.Gujarati=>f.Wall.Darkened(.05f),_=>new Color("bcae90")};int layer=Ways is Culture.Dutch or Culture.English or Culture.Persian or Culture.Gujarati?f.Layer:Rubble;
+        var f=Fine;var stone=Ways switch{Culture.Dutch or Culture.English=>f.Wall,Culture.Persian or Culture.Gujarati=>f.Wall.Darkened(.05f),Culture.Chinese=>MingRampart,_=>new Color("bcae90")};int layer=Ways is Culture.Dutch or Culture.English or Culture.Persian or Culture.Gujarati or Culture.Chinese?f.Layer:Rubble;
         const float half=GateLong/2,wide=.86f,tall=2.0f;const int steps=14;
         mesh.At(new(h.At.X,0,h.At.Y),h.Yaw);
         float Low(float t)=>Max(Min(Along(h,t,.6f),Along(h,t,-.6f)),-1.4f);
@@ -548,6 +553,7 @@ internal sealed partial class Port
         {
             if(grounds!.Ways.Any(way=>Abs(way-t)<1.7f))continue;
             float g=Top(t),low=Low(t)-1.4f,up=tall+.75f,y=g+up*rise;const float r=1.02f;
+            if(Ways==Culture.Chinese){MingBastion(t,low,g,tall*rise,done);continue;}
             mesh.Lathe(new(t,0,0),stone.Lightened(.02f),layer,20,new(r+.26f,low),new(r+.06f,g+.7f*Min(1,rise*2)),new(r,y));
             mesh.Lathe(new(t,0,0),stone.Darkened(.1f),Paving,20,new(r,y),new(.01f,y+.01f));
             if(!done)continue;
@@ -559,6 +565,7 @@ internal sealed partial class Port
         foreach(float t in grounds!.Ways)
         {
             float g=Top(t),low=Low(t)-1.2f,up=g+(tall+1.05f)*rise;var s=new Shell(t,0,2.3f,1.7f);
+            if(Ways==Culture.Chinese&&done){MingPassage(t,low,g,tall);continue;}
             if(!done){mesh.Box(t-.8f,low,0,.7f,up-low,1.7f,stone,layer);mesh.Box(t+.8f,low,0,.7f,up-low,1.7f,stone,layer);if(rise>.3f){Scaffolding(s,0);}continue;}
             mesh.Box(t,low,0,2.3f,up-low,1.7f,stone.Lightened(.05f),Masonry);mesh.Box(t,up,0,2.46f,.10f,1.86f,f.Trim,Masonry);
             foreach(int side in new[]{0,1})

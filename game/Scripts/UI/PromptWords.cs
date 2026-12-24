@@ -112,6 +112,17 @@ public static class PromptWords
         ["agra:sikandra"] = ("Rajaram's Jats came down on Sikandra in the night. They are plundering Akbar's tomb, and the guards are too few.",
             [("walls", "Hold the city and stay in the fort"), ("ride", "Ride after them with the horsemen at hand"), ("talk", "Call the headmen of the villages to talks")]),
 
+        ["beijing:levy"] = ("The Ministry of War is sending an army to the frontier. It asks the city for silver, carts and grain.",
+            [.. Levy, ("spread", "Spread it over the shops and the merchants' halls"), ("negotiate", "Bargain with the ministry (half the levy)"),
+             ("crew", "Lend the canal boats to the army"), ("elders", "Share it fairly with the heads of the wards")]),
+        ["beijing:raid"] = ("Manchu horsemen have broken through the Great Wall. Hong Taiji stands before the city. Yuan Chonghuan made the march in two nights, and his men are fighting outside the Guangqu Gate.",
+            [("walls", "Shut the gates and man the walls"), ("refuge", "Let the villagers in first (400)"), ("bread", "Send bread and arrows to the men outside")]),
+        ["beijing:fall"] = ("Li Zicheng stands before the walls with hundreds of thousands. The soldiers have had no pay for months. Word has come that one of the gates will be opened from inside.",
+            [("hold", "Hold the wall as long as there are men"), ("granary", "Open the granaries and guard the markets"), ("keys", "Give up the keys for a promise not to plunder")]),
+        ["beijing:move"] = ("The new dynasty has set the inner city aside for its own soldiers. Every Chinese household must move to the outer city in the south. Four taels will be paid for each room.",
+            [("obey", "Carry out the order and pay out room by room"), ("time", "Ask for time until the winter is over"), ("carts", "Give carts and storerooms to those who move (500)"),
+             ("lanes", "Find room in the outer city and move street by street")]),
+
         ["surat:levy"] = ("The Mughal governor asks for the price of walls and soldiers.",
             [.. Levy, ("spread", "Spread it over quarters and merchants"), ("negotiate", "Bargain with the subahdar (half the levy)"),
              ("crew", "Post the port crews on the walls"), ("elders", "Share it fairly with the mahajan")]),
@@ -127,7 +138,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> WarNames = new()
     {
         ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
-        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier",
     };
 
     /// chain:stage → title, text and its options.
@@ -213,6 +224,18 @@ public static class PromptWords
             [("royal", "Build thirty ovens in the city's courtyards"), ("search", "Search the barns and have hidden grain sold"), ("gates", "Shut the gates to the poor from outside")]),
         ["kitlik:saint"] = ("The hungry winter", "The people want to carry the shrine of Saint Geneviève through the streets. This time they will not pray for rain but for bread.",
             [("walk", "Walk at the head of the procession"), ("alms", "Collect from door to door instead")]),
+        ["saat:gate"] = ("The clock that strikes by itself", "A man from the far west has come up the canal. In his chest he has a clock that strikes by itself. The eunuch Ma Tang held him at Tianjin for months, and now the palace asks for the clock and not for the man.",
+            [("send", "Send him to the palace with his clock"), ("rites", "Follow the rule: hand him to the Ministry of Rites"), ("look", "Let the craftsmen look at it first (200)")]),
+        ["saat:house"] = ("The clock that strikes by itself", "The emperor will not be parted from the clock, and only this man can wind it. He wants to rent a house beside the Xuanwu Gate.",
+            [("rent", "Let him rent the house"), ("hostel", "Keep him in the hostel for envoys"), ("south", "Send him back to the south")]),
+        ["komur:march"] = ("The march of the coal men", "Men with coal-black faces fill the street before the palace. They are the miners and carriers of the Western Hills. They say that the tax eunuch Wang Chao has taken the bread out of their mouths.",
+            [("hear", "Carry their petition to the palace yourself"), ("clear", "Have the garrison clear the street"), ("feed", "Feed them, promise and send them home (300)")]),
+        ["komur:cold"] = ("The march of the coal men", "The pits are shut and there is no coal left in the city. It is snowing, and a basket costs twice what it did.",
+            [("recall", "Ask for the recall of Wang Chao"), ("price", "Fix the price of coal"), ("stock", "Sell cheaply from the state store (400)")]),
+        ["barut:ash"] = ("The black cloud", "The morning sky was clear. Then the ground shook, a black cloud like a mushroom rose in the south-west, and the streets round the Wanggongchang powder works were gone.",
+            [("dig", "Dig in the ruins with the garrison (400)"), ("fires", "Stop the fires first and save the houses"), ("shut", "Shut the gates, let nobody in or out")]),
+        ["barut:omen"] = ("The black cloud", "The scholars write that Heaven has given a warning, and they point at the eunuch Wei Zhongxian. The eunuchs want those writings collected.",
+            [("letters", "Let the memorials reach the palace"), ("silence", "Collect the writings"), ("silver", "Stay out of it and give silver to the homeless (500)")]),
         ["khusrau:ride"] = ("The prince rides out", "Khusrau, the emperor's son, left the fort at dusk. He said he was going to his grandfather's tomb. He has three hundred and fifty horsemen with him, and they took the road to Lahore.",
             [("wake", "Send word to the fort at once"), ("sure", "Wait for the morning and make sure"), ("gates", "Close the roads and collect every horse")]),
         ["khusrau:lists"] = ("The prince rides out", "The prince is beaten. The fort asks for the names of everybody who helped him.",
@@ -272,6 +295,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Powers = new()
     {
         ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
+        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea",
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
         ["ceneviz"] = "The bankers of Genoa",
         ["hollanda"] = "The Dutch embassy", ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
@@ -283,6 +307,7 @@ public static class PromptWords
         ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
         ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
         ["jain"] = "The Jains and their monks", ["khatri"] = "The Khatri merchants", ["ermeni_agra"] = "The Armenian merchants", ["cizvit"] = "The Jesuits and their church",
+        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "hadim",
+    "name": "Saray hadımları",
+    "institutional_power": 1900,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.1
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "hanlin",
+    "name": "Hanlin bilginleri ve memurlar",
+    "institutional_power": 1600,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.1
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "huiguan",
+    "name": "Shanxi ve Huizhou tüccarları",
+    "institutional_power": 1300,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "puhang",
+    "name": "Dükkânlar ve ustalar",
+    "institutional_power": 1000,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "garnizon",
+    "name": "Başkent garnizonu",
+    "institutional_power": 900,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.2
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

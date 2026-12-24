@@ -31,6 +31,7 @@ public sealed class WarFinance
         ["portuguese"] = new("mesteres", "ribeira", "contratadores"),
         ["safavid"] = new("esnaf", "esnaf", "kervan"),
         ["mughal"] = new("dokumaci", "dokumaci", "tuccar"),
+        ["chinese"] = new("puhang", "garnizon", "huiguan"),
         ["agra_1600"] = new("karhane", "zemindar", "mahajan"),
     };
 

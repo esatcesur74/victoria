@@ -63,6 +63,12 @@ ESTATES = {
         E("karhane", "Karhaneler ve ustalar", 1000, ["guild_protection"], ["guild_competition"], {}),
         E("sadr", "Sadr ve medreseler", 900, ["low_bread_price"], ["free_exports"], {"order": .04}),
         E("zemindar", "Zemindarlar ve köyler", 800, ["free_exports"], ["high_tithe"], {"order": .05})],
+    "beijing_1600": [
+        E("hadim", "Saray hadımları", 1900, ["wages_paid_on_time"], ["coin_debasement"], {"order": .10}),
+        E("hanlin", "Hanlin bilginleri ve memurlar", 1600, ["low_bread_price"], ["free_exports"], {"order": .10}),
+        E("huiguan", "Shanxi ve Huizhou tüccarları", 1300, ["free_exports"], ["high_tithe"], {}),
+        E("puhang", "Dükkânlar ve ustalar", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("garnizon", "Başkent garnizonu", 900, ["low_bread_price"], ["high_tithe"], {"corsair_defense": .2})],
     "surat_1600": [
         E("liman", "Mütesellim ve liman görevlileri", 1800, ["wages_paid_on_time"], ["high_tithe"], {"order": .12}),
         E("tuccar", "Banya ve Bohra tüccarları", 1400, ["free_exports"], ["coin_debasement"], {}),
@@ -107,6 +113,10 @@ SPECS = {
     "agra_1600": ("Agra", "mughal", "india", "karhane", 340000, 2.1, True, {"rum": "ermeni"}, ("carpet_weaver", "urban", "state", 4),
                   ["plague", "bad_harvest"], {"state": "Şehir hazinesi", "merchant": "Agra mahajanları", "rum_merchant": "Khatri tüccarlar", "frenk": "Avrupalı tüccarlar", "armenian": "Ermeni ve İranlı tüccarlar",
                                               "vakif": "Sadr'ın vakıfları", "tax_farmer": "İltizam sahibi"}),
+    # The end of the Grand Canal. "frenk" stands for the Chinese here and "muslim" for the Hui of Ox Street (Religion.cs).
+    "beijing_1600": ("Pekin", "chinese", "china", "puhang", 360000, 2.3, True, {"muslim": "frenk", "ermeni": "frenk", "yahudi": "frenk", "rum": "muslim"}, ("silk_workshop", "urban", "state", 4),
+                     ["plague", "bad_harvest"], {"state": "Shuntian yamen hazinesi", "merchant": "Pekin tüccarları", "frenk": "Huizhou tüccarları", "rum_merchant": "Shanxi bankerleri", "armenian": "Kanton ve Fujian tüccarları",
+                                                 "vakif": "Tapınaklar ve hayır evleri", "tax_farmer": "Vergi hadımları"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
@@ -329,6 +339,44 @@ def agra_routes(inherited):
              ["hint_cloth", "spices", "indigo", "copperware"], .05),
     ]
 
+def beijing_routes(inherited):
+    """Beijing grows little of what it eats. Every year the tribute boats bring four million shi of rice up the Grand
+    Canal, and between the sacks lie the silk, cotton cloth, porcelain and tea of the south. Linqing and Shandong send
+    wheat, cotton and bricks, Shanxi its iron and salt. At Zhangjiakou the Mongols sell hides, wool and
+    sheep for cloth and tea, as they may since the peace of 1571. Furs and paper come from Liaodong and Korea until the
+    Manchus take Liaodong in 1621; the road opens again with the new dynasty. The foreign wares of Macau come last and
+    from furthest away. "coffee" is tea here (Names.cs). Prices are scenario assumptions."""
+    pattern = next(r for r in inherited if not r["sea"])
+    def road(id, name, owner, capacity, delay, prices, exports, risk, millet="frenk"):
+        r = copy.deepcopy(pattern)
+        for key in ("closed_from", "closed_through"):
+            r.pop(key, None)
+        r.update(id=id, name=name, owner_id=owner, millet=millet, sea=False, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        return r
+    korea = road("korea", "Shanhai geçidi, Liaodong ve Kore", "merchant", 30, 6,
+                 {"silk_cloth": 51, "porcelain": 76, "cloth": 380, "paper": 11, "raw_hides": 6.6, "honey": 10.5, "timber": 7.8, "gold": 79},
+                 ["silk_cloth", "porcelain", "cloth"], .05)
+    korea["closed_from"], korea["closed_through"] = 1621, 1643
+    return [
+        road("jiangnan", "Büyük Kanal ve Jiangnan", "frenk", 90, 8,
+             {"cotton": 13, "leather": 20.5, "aba": 34, "raw_hides": 11.6, "rice": 6.6, "silk_cloth": 31, "raw_silk": 23, "porcelain": 42, "sugar": 19, "coffee": 16, "paper": 11, "timber": 7.8, "dye": 15},
+             ["cotton", "leather", "aba", "raw_hides"], .02),
+        road("linqing", "Linqing ve Shandong", "merchant", 60, 3,
+             {"tools": 25, "copperware": 31, "footwear": 23, "wheat": 5.0, "millet": 3.2, "cotton": 7.7, "sesame": 7, "bricks": 6.2},
+             ["tools", "copperware", "footwear"], .02),
+        road("shanxi", "Shanxi demir ve tuz yolu", "rum_merchant", 45, 4,
+             {"cloth": 374, "sugar": 31, "paper": 19, "iron": 12.2, "salt": 3, "charcoal": 3.8, "wool": 7.8},
+             ["cloth", "sugar", "paper"], .02),
+        road("mongols", "Zhangjiakou at pazarı", "rum_merchant", 40, 2,
+             {"cloth": 384, "silk_cloth": 52, "tools": 26, "coffee": 28, "wool": 7.3, "raw_hides": 6.5, "sheep": 16.5, "tallow": 7.6},
+             ["cloth", "silk_cloth", "tools", "coffee"], .04, "muslim"),
+        korea,
+        road("macao", "Kanton ve Macau", "armenian", 25, 14,
+             {"raw_silk": 39, "copperware": 32, "carpet": 58, "spices": 22.5, "glass": 26.5, "ivory": 42, "broadcloth": 31},
+             ["raw_silk", "copperware", "carpet"], .04),
+    ]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -360,6 +408,8 @@ def build(cid, spec):
         routes = paris_routes(routes)
     if cid == "agra_1600":
         routes = agra_routes(routes)
+    if cid == "beijing_1600":
+        routes = beijing_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

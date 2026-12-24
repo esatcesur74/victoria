@@ -31,6 +31,7 @@ public sealed class LawCourts
         ["french"] = new("Châtelet yargıçları", "Paris Parlement'ı"),
         ["portuguese"] = new("Senado yargıçları", "Casa da Suplicação"),
         ["safavid"] = new("Şer'î mahkeme", "Divanbeyi"),
+        ["chinese"] = new("Shuntian yamen'i", "Üç Yargı Dairesi"),
         ["mughal"] = new("Kazı mahkemesi", "Padişah divanı"),
     };
 

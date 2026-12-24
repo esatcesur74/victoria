@@ -92,4 +92,31 @@ amsterdam.update(
     skipper=man(**dict(breeches, collar=(1.3, WHITE)), pose='hips', beard=BROWN, age=.62, muscle=.8, height=.62),
     schoolmaster=man(**dict(breeches, hair=GREY), pose='stick', walk=True, beard=GREY, age=.95, weight=.3, load='staff', cloak=(.120, OWN)))
 
-CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam)
+# Ming dress: robes crossed to the right, short coats over trousers, jackets over pleated skirts; hair is long and pinned up.
+INK = '1b1715'; GAUZE = tone('1e1c1d'); COTTON = tone('d8d0bd')
+robe = dict(race='east', skin='cfa078', gown=dict(hem=.018, flare=.24, folds=.05), loose=.017, lapel=COTTON, hose=COTTON, shoe=GAUZE, hair=INK, belt=tone('3a2e28'))
+coat = dict(race='east', skin='bd8a62', gown=dict(hem=.118, flare=.10, folds=.05), loose=.005, lapel=tone('8a8272'), belt=tone('5a4a38'), hose=tone('8f8672'), hose_loose=.004, shoe=tone('3d342c'), hair=INK, sleeves=.86)
+skirted = dict(race='east', skin='d8ad88', gown=dict(hem=.010, flare=.34, folds=.10, count=13, colour=tone('cdbd9d')), loose=.012, lapel=COTTON, shoe=tone('8a3a34'), hair=INK, hat=('bun', tone(INK), tone('c79a4a'), 1.15))
+beijing = dict(
+    official=man(**dict(robe, belt=tone('b98a3e'), loose=.024), badge=tone('c89a48'), pose='ease', walk=True, beard=INK, age=.62, weight=.6, hat=('gauze', GAUZE)),
+    minister=man(**dict(robe, belt=tone('b98a3e'), loose=.024), badge=tone('c89a48'), pose='talk', beard=GREY, age=.93, weight=.55, hat=('gauze', GAUZE)),
+    scholar=man(**robe, pose='fold', beard=INK, short=True, age=.55, weight=.35, height=.6, hat=('square', GAUZE)),
+    gentleman=man(**robe, pose='ease', walk=True, beard=INK, short=True, age=.5, hat=('square', GAUZE)),
+    merchant=man(**robe, pose='talk', beard=INK, short=True, age=.66, weight=.9, height=.45, hat=('melon', GAUZE, tone('a8342a'))),
+    elder=man(**robe, pose='stick', walk=True, beard=GREY, age=.97, weight=.4, height=.4, load='staff', hat=('melon', tone('4a3f36'), tone('4a3f36'))),
+    hand=man(**coat, pose='ease', walk=True, age=.42, weight=.35, muscle=.7, hat=('cone', tone('c0a064'))),
+    idler=man(**coat, pose='hips', age=.5, weight=.5, muscle=.75, beard=INK, short=True, hat=('cloth', tone('4d5560'))),
+    porter=man(**coat, pose='yoke', walk=True, age=.52, weight=.35, muscle=.9, load='yoke', hat=('cone', tone('b8965a'))),
+    carter=man(**coat, pose='back', walk=True, age=.6, weight=.5, muscle=.9, load='sack', hat=('bun', tone(INK), None, .8)),
+    guard=man(**dict(robe, gown=dict(hem=.088, flare=.16, folds=.02, colour=OWN), loose=.004, belt=tone('2a2422'), lapel=tone('c79a4a'), hose=tone('2f2a2a'), hair=None), pose='stick', age=.5, muscle=.85, height=.62, load='spear', hat=('helm', tone('9a9c9e'), tone('6e2a24'), tone('c0322a'))),
+    monk=man(race='east', skin='c4946c', torso=tone('8a6f4a'), sleeve=tone('8a6f4a'), gown=dict(hem=.022, flare=.20, folds=.05, colour=tone('8a6f4a')), loose=.020, lapel=tone('5d4a34'), belt=None, hose=COTTON, shoe=tone('5a4a3a'), pose='fold', age=.7, weight=.5),
+    sitter=man(**dict(coat, gown=dict(hem=.002, flare=.05)), pose='bench', beard=GREY, age=.93, weight=.45, hat=('cloth', tone('6a5a48'))),
+    wife=woman(**skirted, pose='ease', walk=True, age=.44),
+    lady=woman(**skirted, pose='fold', age=.4, weight=.4, height=.55),
+    matron=woman(**dict(skirted, gown=dict(hem=.010, flare=.30, folds=.10, count=13, colour=tone('5a5566'))), pose='talk', age=.68, weight=.85, height=.42),
+    market=woman(**dict(skirted, gown=dict(hem=.026, flare=.26, folds=.09, count=11, colour=tone('6e7480')), hat=('scarf', tone('5a6672'))), pose='hold', walk=True, age=.55, weight=.55, load='pannier'),
+    widow=woman(**dict(skirted, gown=dict(hem=.012, flare=.24, folds=.08, colour=tone('4a4640')), hat=('bun', tone('a9a298'), tone('6a5a48'), 1.)), pose='stick', walk=True, age=.97, weight=.4, height=.35, load='staff'),
+    lad=boy(race='east', skin='cfa078', gown=dict(hem=.105, flare=.12), lapel=COTTON, belt=tone('7a2f28'), hose=tone('b9ad94'), hose_loose=.005, shoe=GAUZE, hair=INK, hat=('bun', tone(INK), tone('a8342a'), .8), pose='ease', walk=True),
+    lass=girl(race='east', skin='d8ad88', gown=dict(hem=.030, flare=.30, folds=.09, colour=tone('d9c6a6')), lapel=COTTON, shoe=tone('8a3a34'), hair=INK, hat=('bun', tone(INK), tone('c0322a'), .9), pose='fold'))
+
+CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing)

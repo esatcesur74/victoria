@@ -84,7 +84,7 @@ public static partial class CityProfiles
             [1600, 1606, 1613, 1616, 1622, 1626, 1630, 1635, 1639, 1646, 1649, 1652, 1657, 1661, 1665, 1672, 1682, 1686, 1690, 1695], 10, "spread",
         [
             new("pay", "Hazineden öde", Reputation: 2),
-            new("spread", "Mahallelere ve mahajanlara sal", Reputation: 1, Opinion: [("karhane", -4, 52), ("mahajan", -4, 52)]),
+            new("spread", "Mahallelere ve mahajanlara sal", Reputation: 1, Opinion: [("karhane", -4, 52), ("mahajan", -2, 52)]),
             new("delay", "Ertele (sonraki bedel artar)", Reputation: -3, Delays: true),
             new("negotiate", "Divanla pazarlık et (yarı bedel)", Reputation: 1, Requires: ["diplomat"]),
             new("crew", "Irmak kayıklarını ordunun köprüsüne ver", Reputation: 2,
@@ -102,7 +102,7 @@ public static partial class CityProfiles
         new("jizya", "Padişah Müslüman olmayanlardan yeniden cizye istiyor. Kalabalık kalenin önünde toplanıyor.",
             [1679], 16, "accept",
         [
-            new("accept", "Defterleri aç, cizyeyi topla", Reputation: 2, Opinion: [("sadr", 5, 52), ("mahajan", -6, 52), ("zemindar", -5, 52)]),
+            new("accept", "Defterleri aç, cizyeyi topla", Reputation: 2, Opinion: [("sadr", 5, 52), ("mahajan", -5, 52), ("zemindar", -5, 52)]),
             new("lump", "Mahajanlar toptan ödesin", Reputation: 1, Opinion: [("mahajan", -3, 52), ("sadr", 2, 52)]),
             new("blind", "Yoksulların adını deftere yazma", Reputation: -3, Opinion: [("zemindar", 4, 52), ("mahajan", 2, 52), ("sadr", -4, 52)], Requires: ["halk_adami", "tuccar_dostu"]),
         ]),

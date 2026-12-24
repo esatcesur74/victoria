@@ -12,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -78,6 +78,20 @@ public class StartCityTests
         Assert.All(city.Routes.Where(r => r.Id != "sub_saharan"), r => Assert.Contains("broadcloth", r.ExportGoods));
         Assert.Equal((1601, 1618), (Of("india").OpensYear, Of("sub_saharan").OpensYear));
         CityIdentity.Validate(city, "middlesex", []);
+    }
+
+    [Fact]
+    public void BeijingLivesAtTheEndOfTheCanal()
+    {
+        var city = Load("beijing_1600").City;
+        Assert.All(city.Routes, r => Assert.False(r.Sea));
+        Assert.Equal(["jiangnan", "linqing", "shanxi", "mongols", "korea", "macao"], city.Routes.Select(r => r.Id));
+        Assert.Contains("rice", city.Routes.Single(r => r.Id == "jiangnan").ImportGoods);
+        Assert.Contains("wool", city.Routes.Single(r => r.Id == "mongols").ImportGoods);
+        // The Manchus held Liaodong from 1621 until they held Beijing as well.
+        var korea = city.Routes.Single(r => r.Id == "korea");
+        Assert.Equal((1621, 1643), (korea.ClosedFrom, korea.ClosedThrough));
+        CityIdentity.Validate(city, "zhili", []);
     }
 
     [Fact]

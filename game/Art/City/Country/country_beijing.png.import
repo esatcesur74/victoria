@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b8f0qc6r4copq"
+path="res://.godot/imported/country_beijing.png-d78cfc7d5b7dfbbbd596a1a21c5e534f.image"
+
+[deps]
+
+source_file="res://Art/City/Country/country_beijing.png"
+dest_files=["res://.godot/imported/country_beijing.png-d78cfc7d5b7dfbbbd596a1a21c5e534f.image"]
+
+[params]
+

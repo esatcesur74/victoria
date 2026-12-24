@@ -283,6 +283,24 @@ void fragment(){
         tint=tint*vec3(.34,.46,.48)*(.88+.3*fractal(world.xz*1.7));
         EMISSION=mix(vec3(.30,.42,.52),vec3(.10,.14,.24),twilight)*(glance+.10*twilight)*.75;
         rough=.05;spec=.7;
+    } else if(layer==21){
+        // Chinese roof: half-round tiles in close rows down the slope with a trough between them, laid in courses.
+        float round_x=atan(facing.x,facing.z);
+        bool cone=min(fwidth(round_x),abs(fwidth(round_x)-6.2832))>1e-5;
+        vec2 run=normalize(vec2(-up.z,up.x)+vec2(1e-4,0.));
+        uv=cone?vec2(round_x*1.9,world.y*1.6):vec2(dot(world.xz,run),dot(world.xz,vec2(run.y,-run.x)));
+        float across=fract(uv.x*7.4)-.5,wide_=fwidth(uv.x)*7.4,down=fwidth(uv.y)*5.2;
+        float ridge=clamp(1.-abs(across)/.31,0.,1.),clear=1.-smoothstep(.22,.75,wide_),step_=(1.-smoothstep(.2,.7,down));
+        float barrel=sqrt(1.-(1.-ridge)*(1.-ridge));
+        float lip=smoothstep(.86-min(down,.3),.97,fract(uv.y*5.2+.02*sin(uv.x*40.)));
+        float glaze=smoothstep(.10,.26,max(tint.r,max(tint.g,tint.b))-min(tint.r,min(tint.g,tint.b)));
+        float own=coast_hash(floor(uv*vec2(7.4,5.2))+11.);
+        // Fired colour varies from tile to tile; soot and dust gather in the troughs, moss on old grey roofs.
+        tint*=mix(.84,.50+.62*barrel,clear)*mix(1.,.86+.28*own,clear*step_)*mix(1.,1.-.34*lip,clear*step_)*(.80+.38*stain);
+        tint=mix(tint,tint*vec3(.86,.95,.70)+vec3(.012,.016,.004),(1.-glaze)*.7*smoothstep(.52,.74,fractal(world.xz*1.3+9.)));
+        tint=mix(tint,vec3(.34,.30,.24),.16*smoothstep(.45,.75,fractal(world.xz*.7+3.))*(1.-.5*glaze));
+        b=vec4(.5+sign(across)*(1.-barrel)*step(abs(across),.31)*clear*.62,.5,1.,mix(1.,.62+.38*barrel,clear));
+        rough=mix(.88,.30,glaze*(.6+.4*own));spec=mix(.25,.55,glaze);
     } else if(layer==16){
         // Glazed tile: eight-pointed stars, their straps and a rosette, cut from small pieces that never quite match.
         vec2 q=fract(uv*6.8)-.5,w_=abs(q);

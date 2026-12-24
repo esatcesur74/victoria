@@ -73,6 +73,7 @@ public class CityIdentityTests
     [InlineData("seville_1600","castilian","andalusia","seville")]
     [InlineData("paris_1600","french","ile_de_france","marseille")]
     [InlineData("agra_1600","mughal","hindustan","india")]
+    [InlineData("beijing_1600","chinese","zhili","china")]
     [InlineData("isfahan_1600","safavid","central_iran","persia")]
     [InlineData("surat_1600","mughal","gujarat","india")]
     public void ForeignStartsRejectOwnMarketAndWrongJurisdiction(string id,string country,string region,string market)

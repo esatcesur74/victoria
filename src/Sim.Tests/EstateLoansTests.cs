@@ -11,7 +11,7 @@ namespace Sim.Tests;
 // Money from the estates: what it costs, and what they take when it does not come back.
 public class EstateLoansTests
 {
-    public static TheoryData<string> Cities => ["izmir_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "agra_1600"];
+    public static TheoryData<string> Cities => ["izmir_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "agra_1600", "beijing_1600"];
 
     internal static SimState Started(string city = "izmir_1600", ulong seed = 1)
     {

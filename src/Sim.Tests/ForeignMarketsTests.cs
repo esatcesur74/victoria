@@ -11,7 +11,7 @@ namespace Sim.Tests;
 // the goods every city lacks, and the ports an expedition can open.
 public class ForeignMarketsTests
 {
-    public static readonly TheoryData<string> Cities = ["izmir_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600", "bursa_1600", "selanik_1600", "kahire_1600", "istanbul_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "agra_1600"];
+    public static readonly TheoryData<string> Cities = ["izmir_1600", "venice_1600", "amsterdam_1600", "isfahan_1600", "surat_1600", "bursa_1600", "selanik_1600", "kahire_1600", "istanbul_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "agra_1600", "beijing_1600"];
 
     private static SimState Made(string city = "izmir_1600", ulong seed = 1)
     {

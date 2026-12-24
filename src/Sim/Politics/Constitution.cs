@@ -31,6 +31,7 @@ public sealed class Constitution
         ["castilian"] = new() { [Assembly] = new(1600, 0), [Representation] = new(1600, 0), [Charter] = new(1600, 50) },
         ["safavid"] = new() { [Charter] = new(1600, 50) },
         ["mughal"] = new() { [Charter] = new(1600, 50) },
+        ["chinese"] = new() { [Charter] = new(1600, 50) },
     };
 
     public sealed class Right

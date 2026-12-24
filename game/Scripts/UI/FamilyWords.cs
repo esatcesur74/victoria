@@ -47,13 +47,14 @@ public static class FamilyWords
     public static string LawTitle(string city) => Household.Law(city) switch
     {
         Household.Fraterna => "Inheritance by joint purse", Household.Equal => "Inheritance by equal shares", Household.Thirds => "Inheritance by the custom of London",
-        Household.Zabt => "The estate returns to the emperor", _ => "Inheritance by Islamic shares",
+        Household.Zabt => "The estate returns to the emperor", Household.Brothers => "The sons divide the house", _ => "Inheritance by Islamic shares",
     };
     public static string LawText(string city) => $"Law of {Lexicon.City(city).Name}: " + Household.Law(city) switch
     {
         Household.Fraterna => "the brothers keep one joint purse; the widow takes back an eighth as her dowry.",
         Household.Equal => "the widow keeps half; the children share the rest equally.",
         Household.Thirds => "a third to the widow, a third to the children; the last third, left by will, goes to the children too.",
+        Household.Brothers => "the sons divide the house in equal parts and keep their mother; a daughter has had her share as dowry.",
         Household.Zabt => "an officer's estate returns to the emperor; the sons recover a quarter.",
         _ => "the widow takes an eighth; a son takes two shares to a daughter's one.",
     };

@@ -159,6 +159,15 @@ internal sealed partial class Port
                 // A bare plain: mango groves round the villages, thorn on the ravines of the river.
                 Far((x,z)=>Surface(x,z).Y<.6f?0:Mathf.Clamp((Drift(x,z,21,4.7f)-.52f)*2.0f,0,.8f),(x,z)=>{float k=R();Plant(k<.42f?Mango:k<.66f?OakB:k<.74f?Palm:k<.84f?Spreading:Scrub,x,z,Size(x,z,1.2f,2.2f));});
                 break;
+            case CitySite.Beijing:
+                // Groves round villages and graves on the plain; oak, pine and thorn on the shaded sides of the Western Hills.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,24,5.1f)-.56f)*1.8f+.55f*Rise(5,16,y)*(.4f+.9f*Terrain.Flow(x,z)),0,.85f);
+                },(x,z)=>{float k=R();bool hill=Surface(x,z).Y>6;Plant(hill?k<.34f?Pine:k<.70f?OakA:k<.80f?Beech:Thicket:k<.40f?Elm:k<.66f?Poplar:k<.82f?Willow:Scrub,x,z,Size(x,z,1.1f,2.1f));});
+                Outcrops(700,250,.55f,1.4f);
+                break;
             case CitySite.Surat:
                 Far((x,z)=>Mathf.Clamp((Drift(x,z,34,5.3f)-.22f+.4f*Terrain.Flow(x,z))*2.4f+.35f*Rise(8,24,Surface(x,z).Y),0,1),
                     (x,z)=>{float k=R();Plant(k<.30f?Mango:k<.55f?Oak:k<.72f?Spreading:k<.80f?Palm:Thicket,x,z,Size(x,z,1.3f,2.4f));});

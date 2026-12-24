@@ -14,7 +14,7 @@ public partial class WorldSheet : PaintedSheet
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
     private record Port(string Id, string Name, float Longitude, float Latitude, Vector2 Shift);
 
-    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), "agra_1600" => Own(Hindustan), _ => Harbours };
+    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), "agra_1600" => Own(Hindustan), "beijing_1600" => Own(Cathay), _ => Harbours };
     /// The city's own ends of its lanes, then the common harbours it has no other name for.
     private static Port[] Own(Port[] ends) => [.. ends, .. Harbours.Where(h => ends.All(e => e.Id != h.Id))];
     /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
@@ -43,6 +43,12 @@ public partial class WorldSheet : PaintedSheet
         new("yamuna", "Patna", 85.1f, 25.6f, new(9, 8)), new("ajmer", "Ajmer", 74.64f, 26.45f, new(-9, 2)), new("surat", "Surat", 72.83f, 21.17f, new(-9, 8)), new("deccan", "Golconda", 78.4f, 17.4f, new(9, 8)),
         new("persia", "Kandahar", 65.7f, 31.6f, new(-9, 8)), new("bukhara", "Bukhara", 64.4f, 39.77f, new(9, -4)),
     ];
+    /// The ends of the canal and the roads of Beijing.
+    private static readonly Port[] Cathay =
+    [
+        new("jiangnan", "Hangzhou", 120.2f, 30.3f, new(9, 8)), new("linqing", "Linqing", 115.7f, 36.85f, new(9, 2)), new("shanxi", "Taiyuan", 112.5f, 37.9f, new(-9, 8)), new("mongols", "Zhangjiakou", 114.9f, 40.8f, new(-9, -4)),
+        new("korea", "Seoul", 127f, 37.55f, new(9, 8)), new("macao", "Canton", 113.26f, 23.13f, new(9, 8)), new("bukhara", "Bukhara", 64.4f, 39.77f, new(9, -4)),
+    ];
     private static readonly Port[] Harbours =
     [
         new("istanbul", "Istanbul", 28.98f, 41.01f, new(9, -4)), new("venice", "Venice", 12.34f, 45.44f, new(-9, -6)),
@@ -59,14 +65,14 @@ public partial class WorldSheet : PaintedSheet
     private (float X, float Y) Seat => State.CityId switch
     {
         "istanbul_1600" => (28.97f, 41.01f), "bursa_1600" => (29.06f, 40.18f), "selanik_1600" => (22.94f, 40.64f), "kahire_1600" => (31.25f, 30.05f),
-        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f), "agra_1600" => (78.02f, 27.18f),
+        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f), "agra_1600" => (78.02f, 27.18f), "beijing_1600" => (116.39f, 39.91f),
         "isfahan_1600" => (51.67f, 32.65f), "surat_1600" => (72.83f, 21.17f), _ => (27.14f, 38.42f),
     };
     private Vector2 Home => Place(Seat.X, Seat.Y);
     /// The realm of the governed city on the painted sheet; the small republics have no name there.
     private string Sovereign => State.CityId switch
     {
-        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" or "agra_1600" => "MUGHAL EMPIRE", _ => "OTTOMAN EMPIRE",
+        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" or "agra_1600" => "MUGHAL EMPIRE", "beijing_1600" => "MING", _ => "OTTOMAN EMPIRE",
     };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];
@@ -225,7 +231,7 @@ public partial class WorldSheet : PaintedSheet
         var rows = new List<(string, string, Color)>
         {
             ("Route", open ? "Open" : State.Year < route.OpensYear ? $"Opens in {route.OpensYear}" : "Closed", open ? Ui.Green : Ui.Red),
-            ("Travels by", route.Id is "nile" or "seine" or "yamuna" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
+            ("Travels by", route.Id is "jiangnan" or "linqing" ? "Canal" : route.Id is "nile" or "seine" or "yamuna" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
             ("Capacity", $"{route.Capacity * route.CapacityMultiplier:0}", Ui.Cream),
             ("Freight", $"{route.Freight:P0}", Ui.Cream),
         };

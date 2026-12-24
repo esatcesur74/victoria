@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30, London, Lisbon, Seville, Paris and Agra: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris and Agra with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London, Lisbon, Seville, Paris, Agra and Beijing: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra and Beijing with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -28,6 +28,7 @@ public sealed class CityVentures
         new("silver", "seville_1600", "Filoya yük", 500, 5000, ["new_spain", "tierra_firme"], 52),
         new("advance", "paris_1600", "Krala avans", 500, 5000, ["farm", "office"], 52),
         new("vat", "agra_1600", "Çivit avansı", 500, 5000, ["bayana", "koil"], 40),
+        new("boats", "beijing_1600", "Pirinç filosuna yük", 500, 5000, ["porcelain", "silk"], 44),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -49,6 +50,9 @@ public sealed class CityVentures
     // Money lent to the indigo growers in June came back in autumn as cakes of dye. Bayana made the best in the world, and
     // everybody wanted it; the plainer sort of Koil and Khurja sold for less, but the rains spoilt it less often.
     public const double BayanaReturn = 1.55, BayanaLossChance = .18, KoilReturn = 1.28, KoilLossChance = .09, VatSalvage = .35;
+    // The soldiers who brought the tribute rice were allowed to carry goods of their own, and the merchants of the south
+    // rode along with them past the customs houses. Porcelain paid best and broke first.
+    public const double PorcelainReturn = 1.5, PorcelainLossChance = .17, SilkReturn = 1.26, SilkLossChance = .08, BoatSalvage = .3;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -77,7 +81,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" or "fleet" or "silver" or "advance" or "vat" => size,
+        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -96,7 +100,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage" or "fleet" or "silver" or "advance" or "vat":
+            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -153,6 +157,11 @@ public sealed class CityVentures
                 var best = v.Choice == "bayana";
                 var washed = Fate.NextDouble() < (best ? BayanaLossChance : KoilLossChance);
                 Book(s, (long)Math.Round(v.Size * (washed ? VatSalvage : best ? BayanaReturn : KoilReturn)), v.Kind, v.Size);
+                break;
+            case "boats":
+                var fragile = v.Choice == "porcelain";
+                var stranded = Fate.NextDouble() < (fragile ? PorcelainLossChance : SilkLossChance);
+                Book(s, (long)Math.Round(v.Size * (stranded ? BoatSalvage : fragile ? PorcelainReturn : SilkReturn)), v.Kind, v.Size);
                 break;
             case "silver":
                 var galleons = v.Choice == "tierra_firme";

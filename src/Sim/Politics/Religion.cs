@@ -34,6 +34,7 @@ public static class Religion
         new("reformist", "Reformcu Protestan", "hristiyan"),
         new("anglikan", "İngiltere Kilisesi", "hristiyan"),
         new("sii", "On İki İmam Şiîliği", "islam"),
+        new("uc_ogreti", "Üç öğreti (Konfüçyüs, Buda, Tao)", "cin"),
     ];
 
     // Millet → faith. Frenk merchants are Catholic or Protestant; Catholic stands for both here.
@@ -58,12 +59,14 @@ public static class Religion
         ["french"] = new() { ["katolik"] = State },
         ["safavid"] = new() { ["sii"] = State },
         ["mughal"] = new() { ["sunni"] = State },
+        // Muslims commanded Ming armies and passed the examinations, so their faith bars nobody from office.
+        ["chinese"] = new() { ["uc_ogreti"] = State, ["sunni"] = State },
     };
 
     // Outside the Ottoman lands the same millet stands for the people of that land.
     private static readonly Dictionary<(string Jurisdiction, string Millet), string> LocalFaith = new()
     {
-        [("dutch", "frenk")] = "reformist", [("english", "frenk")] = "anglikan", [("safavid", "muslim")] = "sii",
+        [("dutch", "frenk")] = "reformist", [("english", "frenk")] = "anglikan", [("safavid", "muslim")] = "sii", [("chinese", "frenk")] = "uc_ogreti",
     };
 
     public static string? FaithOf(SimState s, string millet) =>
@@ -97,6 +100,7 @@ public static class Religion
         new("reformist", "Reformcu Protestan", "reformist", "reformist", "Cumhuriyetin dini: vaizler +2.", Opinion: new() { ["predikanten"] = 2 }),
         new("anglikan", "İngiltere Kilisesi'nden", "anglikan", "anglikan", "Krallığın dini: ruhban +2.", Opinion: new() { ["ruhban"] = 2 }),
         new("sii", "On İki İmam Şiîsi", "sii", "sii", "Devletin dini: ulema +2.", Opinion: new() { ["sii_ulema"] = 2 }),
+        new("uc_ogreti", "Üç öğreti", "uc_ogreti", "uc_ogreti", "Devletin töreni: bilginler +2.", Opinion: new() { ["hanlin"] = 2 }),
     ];
 
     public static Faith Get(string id) => Faiths.FirstOrDefault(f => f.Id == id) ?? throw new InvalidOperationException("Böyle bir din yok.");

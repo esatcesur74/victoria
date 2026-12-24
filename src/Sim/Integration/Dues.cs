@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -141,6 +141,14 @@ public sealed class Dues
                 new("custom_rate", "Take the emperor's rate and let them cross", "The bales cross at the old rate"),
                 new("bales", "Open every bale", "Every bale is opened at Sikandra", Year: .38, Fades: .75, Countries: -3, Reputation: -2),
                 new("ferrymen", "Lease the crossing for three years", "The crossing is leased out", Now: .62, Year: -.26),
+            ]),
+        new("beijing_1600", "The toll at the Chongwen Gate", "scales", "The carts before the Chongwen Gate",
+            "Of the nine gates only one takes money. Whatever comes up from the canal has to pass under the Chongwen Gate: cloth, tea, wine, pigs, even the bundle on an old woman's back. The queue of carts reaches to the bridge. The clerks ask for their orders for the next three years.",
+            "Nine gates, eight carts and one purse, people say in Beijing.", "The clerks of the Chongwen Gate ask for their orders.",
+            [
+                new("gate_rate", "Take the rate that hangs on the board", "The gate takes the rate on the board"),
+                new("every_cart", "Search every cart and every bundle", "Every cart is searched at the gate", Year: .4, Fades: .75, Price: 1.02, Reputation: -3),
+                new("palace_men", "Let the palace's eunuchs collect it", "The palace's eunuchs hold the gate", Now: .64, Year: -.28, Reputation: -1),
             ]),
     ];
 
