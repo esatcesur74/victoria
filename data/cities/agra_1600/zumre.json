@@ -1,0 +1,83 @@
+[
+  {
+    "id": "mansabdar",
+    "name": "Mansabdarlar ve kale",
+    "institutional_power": 1900,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.13
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "mahajan",
+    "name": "Mahajanlar ve sarraflar",
+    "institutional_power": 1400,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "karhane",
+    "name": "Karhaneler ve ustalar",
+    "institutional_power": 1000,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "sadr",
+    "name": "Sadr ve medreseler",
+    "institutional_power": 900,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.04
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "zemindar",
+    "name": "Zemindarlar ve köyler",
+    "institutional_power": 800,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

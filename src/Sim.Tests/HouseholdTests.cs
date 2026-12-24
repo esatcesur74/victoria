@@ -283,10 +283,11 @@ public class HouseholdTests
         Assert.Equal(0, s.Household.Joint);
     }
 
-    [Fact]
-    public void SuratReturnsTheEstateToTheEmperorAndSonsRecoverAQuarter()
+    [Theory]
+    [InlineData("surat_1600"), InlineData("agra_1600")]
+    public void TheMughalCitiesReturnTheEstateToTheEmperorAndSonsRecoverAQuarter(string city)
     {
-        var (_, a, b, girl, wife) = Estate("surat_1600");
+        var (_, a, b, girl, wife) = Estate(city);
         Assert.Equal(1000, a.Wealth);
         Assert.Equal(1000, b.Wealth);
         Assert.Equal(0, girl.Wealth + wife.Wealth);

@@ -198,7 +198,7 @@ public sealed class Household
     //   commoners; the eldest son's larger part of noble land (préciput) and her dower are left out.
     // - Lisbon: community property as in Amsterdam — half stays with the widow (meação), the rest goes to the
     //   children in equal shares; the third the dead might leave by will (terça) is left to them too.
-    // - Surat: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
+    // - Surat and Agra: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
     // The legal forms are historical; the Venetian dowry eighth and the Surat quarter are game assumptions.
     public const string Feraiz = "feraiz", Fraterna = "fraterna", Equal = "esit", Thirds = "ucte_bir", Zabt = "zabt";
     public const double DowryShare = .125, ZabtReturn = .25;
@@ -208,7 +208,7 @@ public sealed class Household
         "venice_1600" => Fraterna,
         "amsterdam_1600" or "lisbon_1600" or "seville_1600" or "paris_1600" => Equal,
         "london_1600" => Thirds,
-        "surat_1600" => Zabt,
+        "surat_1600" or "agra_1600" => Zabt,
         _ => Feraiz,
     };
 
@@ -590,12 +590,14 @@ public static class Names
     private static readonly string[] FrenchMen = ["Jean", "Pierre", "Jacques", "François", "Nicolas", "Claude", "Louis", "Étienne", "Guillaume"];
     private static readonly string[] FrenchWomen = ["Marie", "Jeanne", "Marguerite", "Catherine", "Anne", "Madeleine", "Geneviève"];
     private static readonly string[] PortugueseWomen = ["Maria", "Isabel", "Catarina", "Ana", "Beatriz", "Leonor", "Inês"];
+    private static readonly string[] HindustaniMen = ["Abdul", "Kasim", "Rustam", "Yusuf", "Daud", "Sadiq", "Asaf", "Mirza", "Bakir", "Shamsher"];
+    private static readonly string[] HindustaniWomen = ["Arjumand", "Jahanara", "Salima", "Gulbadan", "Nur", "Ladli", "Hira"];
     private static readonly string[] GujaratiMen = ["Karim", "Yakub", "Rahim", "Habib", "Latif", "Daud", "İbrahim", "Salim"];
     private static readonly string[] GujaratiWomen = ["Zeynep", "Amina", "Halima", "Mumtaz", "Sakina", "Nur"];
 
     public static string[] Men(string city) => city switch
     {
-        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" => PortugueseMen, "seville_1600" => CastilianMen, "paris_1600" => FrenchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
+        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" => PortugueseMen, "seville_1600" => CastilianMen, "paris_1600" => FrenchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, "agra_1600" => HindustaniMen, _ => OttomanMen,
     };
 
     public static string Pick(string city, string sex, SimRandom fate)
@@ -604,7 +606,7 @@ public static class Names
         {
             (_, "m") => Men(city),
             ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen, ("lisbon_1600", _) => PortugueseWomen, ("seville_1600", _) => CastilianWomen, ("paris_1600", _) => FrenchWomen,
-            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, _ => OttomanWomen,
+            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, ("agra_1600", _) => HindustaniWomen, _ => OttomanWomen,
         };
         return list[(int)(fate.NextDouble() * list.Length)];
     }

@@ -62,7 +62,7 @@ public sealed class Accession
     // The estate that cares about who rules: a new ruler unsettles it for a year.
     public static readonly Dictionary<string, string> Court = new()
     {
-        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement",
+        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["agra_1600"] = "mansabdar",
     };
 
     public sealed class Grant
@@ -112,7 +112,7 @@ public sealed class Accession
         if (ReviewUntil > 0) Close(s);
         Ruler = reign.Name;
         Accessions++;
-        if (Court.TryGetValue(j, out var court) && s.Estates.ContainsKey(court)) Moods.Add(new() { Estate = court, Amount = -2, Until = s.Week + EstateWeeks });
+        if (CityProfiles.Local(Court, s.Defs.City) is { } court && s.Estates.ContainsKey(court)) Moods.Add(new() { Estate = court, Amount = -2, Until = s.Week + EstateWeeks });
         if (!Renews.Contains(j))
         {
             s.Notify($"Yeni {Title(j)}: {reign.Name}. Şehrin imtiyazları devletindir, yürürlükte kalır.");

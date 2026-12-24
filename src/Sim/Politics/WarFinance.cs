@@ -31,9 +31,10 @@ public sealed class WarFinance
         ["portuguese"] = new("mesteres", "ribeira", "contratadores"),
         ["safavid"] = new("esnaf", "esnaf", "kervan"),
         ["mughal"] = new("dokumaci", "dokumaci", "tuccar"),
+        ["agra_1600"] = new("karhane", "zemindar", "mahajan"),
     };
 
-    public static Roles RolesOf(SimState s) => RolesBy.GetValueOrDefault(s.Defs.City.Jurisdiction) ?? RolesBy["ottoman"];
+    public static Roles RolesOf(SimState s) => CityProfiles.Local(RolesBy, s.Defs.City) ?? RolesBy["ottoman"];
 
     public sealed class Term
     {

@@ -57,6 +57,12 @@ ESTATES = {
         E("sii_ulema", "Şii ulema", 1200, ["low_bread_price"], ["free_exports"], {"order": .05}),
         E("esnaf", "Esnaf", 700, ["guild_protection"], ["high_tithe"], {}),
         E("kervan", "Culfa ve kervan tüccarları", 1000, ["free_exports"], ["coin_debasement"], {})],
+    "agra_1600": [
+        E("mansabdar", "Mansabdarlar ve kale", 1900, ["wages_paid_on_time"], ["high_tithe"], {"order": .13}),
+        E("mahajan", "Mahajanlar ve sarraflar", 1400, ["free_exports"], ["coin_debasement"], {}),
+        E("karhane", "Karhaneler ve ustalar", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("sadr", "Sadr ve medreseler", 900, ["low_bread_price"], ["free_exports"], {"order": .04}),
+        E("zemindar", "Zemindarlar ve köyler", 800, ["free_exports"], ["high_tithe"], {"order": .05})],
     "surat_1600": [
         E("liman", "Mütesellim ve liman görevlileri", 1800, ["wages_paid_on_time"], ["high_tithe"], {"order": .12}),
         E("tuccar", "Banya ve Bohra tüccarları", 1400, ["free_exports"], ["coin_debasement"], {}),
@@ -97,6 +103,10 @@ SPECS = {
                                                "vakif": "Hôtel-Dieu ve manastırlar", "tax_farmer": "Beş büyük çiftlik kiracısı"}),
     "isfahan_1600": ("İsfahan", "safavid", "persia", "esnaf", 280000, 1.5, False, {"rum": "ermeni"}, ("carpet_weaver", "urban", "merchant", 6),
                      ["plague", "bad_harvest"], {"state": "Hassa hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
+    # A river city a month's march from the sea: the boats and the landing places stay, the corsairs do not come.
+    "agra_1600": ("Agra", "mughal", "india", "karhane", 340000, 2.1, True, {"rum": "ermeni"}, ("carpet_weaver", "urban", "state", 4),
+                  ["plague", "bad_harvest"], {"state": "Şehir hazinesi", "merchant": "Agra mahajanları", "rum_merchant": "Khatri tüccarlar", "frenk": "Avrupalı tüccarlar", "armenian": "Ermeni ve İranlı tüccarlar",
+                                              "vakif": "Sadr'ın vakıfları", "tax_farmer": "İltizam sahibi"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
@@ -286,6 +296,39 @@ def paris_routes(inherited):
         keep["venice"].pop(key, None)
     return [seine, keep["amsterdam"], keep["london"], keep["venice"], spain, keep["istanbul"], canada]
 
+def agra_routes(inherited):
+    """Agra lies where the roads of Hindustan cross. The Yamuna and the ox carts of the Doab bring wheat, rice, sugar and
+    cotton, the caravans of Ajmer the salt of Sambhar and the copper and wool of Rajputana. Its own indigo, carpets and
+    sugar go six weeks overland to the ships of Surat, which send back broadcloth, spices and porcelain. Burhanpur opens
+    the Deccan, Lahore the roads to Kandahar and Persia and over Kabul to Bukhara. Pelsaert (1626) names the goods; the
+    prices are scenario assumptions."""
+    persia = next(r for r in inherited if r["id"] == "persia")
+    def road(id, name, owner, millet, capacity, delay, prices, exports, risk):
+        r = copy.deepcopy(persia)
+        r.update(id=id, name=name, owner_id=owner, millet=millet, sea=False, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        return r
+    return [
+        road("yamuna", "Yamuna kayıkları ve Doab arabaları", "merchant", "muslim", 90, 2,
+             {"cloth": 370, "tools": 24, "footwear": 22, "copperware": 30, "wheat": 5.0, "rice": 6.5, "sugar": 16, "cotton": 7.6, "raw_silk": 23, "timber": 7.8, "charcoal": 3.8},
+             ["cloth", "tools", "footwear", "copperware"], .02),
+        road("ajmer", "Ajmer ve Sambhar kervanı", "merchant", "muslim", 45, 3,
+             {"wheat": 7.1, "rice": 12.4, "sugar": 30, "hint_cloth": 34, "salt": 2.6, "wool": 7.4, "raw_hides": 6.8, "opium": 14, "tools": 25},
+             ["wheat", "rice", "sugar", "hint_cloth", "tools"], .03),
+        road("surat", "Surat yolu", "rum_merchant", "muslim", 45, 6,
+             {"indigo": 28, "carpet": 58, "sugar": 31, "hint_cloth": 35, "dye": 25, "broadcloth": 31, "spices": 22, "coffee": 16.5, "ivory": 42, "glass": 27, "porcelain": 44, "copperware": 19},
+             ["indigo", "carpet", "sugar", "hint_cloth", "dye"], .04),
+        road("deccan", "Burhanpur ve Dekken yolu", "rum_merchant", "muslim", 35, 5,
+             {"carpet": 57, "wheat": 7.3, "indigo": 27, "leather": 20, "spices": 21.5, "iron": 11.5, "cotton_yarn": 12, "gold": 79},
+             ["carpet", "wheat", "indigo", "leather"], .05),
+        road("persia", "Lahor, Kandehar ve İran", "armenian", "ermeni", 30, 10,
+             {"hint_cloth": 36, "indigo": 29, "sugar": 32, "cloth": 380, "raw_silk": 23, "madder": 8.6, "raisins": 13, "wine": 10.5},
+             ["hint_cloth", "indigo", "sugar", "cloth"], .04),
+        road("bukhara", "Kâbil ve Buhara", "armenian", "ermeni", 25, 12,
+             {"hint_cloth": 36, "spices": 38, "indigo": 29, "copperware": 31, "paper": 10.8, "raw_hides": 6.6, "honey": 10, "beeswax": 10.5},
+             ["hint_cloth", "spices", "indigo", "copperware"], .05),
+    ]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -315,6 +358,8 @@ def build(cid, spec):
         routes = seville_routes(routes)
     if cid == "paris_1600":
         routes = paris_routes(routes)
+    if cid == "agra_1600":
+        routes = agra_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

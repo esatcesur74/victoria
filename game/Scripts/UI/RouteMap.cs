@@ -13,7 +13,7 @@ public partial class RouteMap : Control
     private const float Sheet = 2.5f; // pixels of the picture for one unit of the sheet
     private static readonly Dictionary<string, float[]> Homes = new()
     {
-        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["lisbon_1600"] = [-9.14f, 38.71f], ["istanbul_1600"] = [28.97f, 41.01f], ["seville_1600"] = [-5.99f, 37.39f], ["paris_1600"] = [2.35f, 48.86f],
+        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["lisbon_1600"] = [-9.14f, 38.71f], ["istanbul_1600"] = [28.97f, 41.01f], ["seville_1600"] = [-5.99f, 37.39f], ["paris_1600"] = [2.35f, 48.86f], ["agra_1600"] = [78.02f, 27.18f],
     };
     private static readonly Dictionary<string, float[]> Shores = new()
     {
@@ -29,7 +29,7 @@ public partial class RouteMap : Control
         ["aleppo"] = [37.16f, 36.2f], ["scala_nova"] = [27.26f, 37.86f], ["sidon"] = [35.37f, 33.56f], ["ragusa"] = [18.1f, 42.65f], ["ancona"] = [13.5f, 43.6f], ["trieste"] = [13.77f, 45.65f],
         ["antwerp"] = [4.4f, 51.22f], ["hamburg"] = [10f, 53.55f], ["middelburg"] = [3.61f, 51.5f], ["tabriz"] = [46.3f, 38.07f], ["baghdad"] = [44.37f, 33.31f], ["kashan"] = [51.44f, 33.98f],
         ["cambay"] = [72.62f, 22.31f], ["diu"] = [70.98f, 20.71f], ["goa"] = [73.9f, 15.5f],
-        ["chios"] = [26.14f, 38.37f], ["tokat"] = [36.55f, 40.31f], ["rodosto"] = [27.51f, 40.98f], ["negroponte"] = [23.6f, 38.46f], ["bristol"] = [-2.59f, 51.45f], ["trebizond"] = [39.72f, 41f], ["jeddah"] = [39.17f, 21.5f], ["tripoli"] = [13.18f, 32.89f], ["seville"] = [-5.99f, 37.39f], ["setubal"] = [-8.89f, 38.52f], ["porto"] = [-8.61f, 41.15f], ["cadiz"] = [-6.29f, 36.53f], ["lisbon"] = [-9.14f, 38.71f], ["malaga"] = [-4.42f, 36.72f], ["rouen"] = [1.1f, 49.44f], ["lyon"] = [4.83f, 45.76f], ["la_rochelle"] = [-1.15f, 46.16f],
+        ["chios"] = [26.14f, 38.37f], ["tokat"] = [36.55f, 40.31f], ["rodosto"] = [27.51f, 40.98f], ["negroponte"] = [23.6f, 38.46f], ["bristol"] = [-2.59f, 51.45f], ["trebizond"] = [39.72f, 41f], ["jeddah"] = [39.17f, 21.5f], ["tripoli"] = [13.18f, 32.89f], ["seville"] = [-5.99f, 37.39f], ["setubal"] = [-8.89f, 38.52f], ["porto"] = [-8.61f, 41.15f], ["cadiz"] = [-6.29f, 36.53f], ["lisbon"] = [-9.14f, 38.71f], ["malaga"] = [-4.42f, 36.72f], ["rouen"] = [1.1f, 49.44f], ["lyon"] = [4.83f, 45.76f], ["la_rochelle"] = [-1.15f, 46.16f], ["lahore"] = [74.34f, 31.55f], ["ahmedabad"] = [72.58f, 23.03f], ["multan"] = [71.47f, 30.2f],
     };
     private bool Town => Towns.ContainsKey(Port);
 
@@ -67,7 +67,9 @@ public partial class RouteMap : Control
         };
         // To the mouth of the Gulf of Aden, from where the Indian Ocean opens.
         float[] open = med.Length > 0 ? [.. med, .. Red, .. Aden] : north ? [.. channel, .. West, -20f, 0f, -12f, -20f, .. Back(Cape), .. Aden]
-            : City == "isfahan_1600" ? [56.4f, 27f, 58f, 25f, 61f, 20f] : [71f, 19.5f];
+            : City == "isfahan_1600" ? [56.4f, 27f, 58f, 25f, 61f, 20f] : City == "agra_1600" ? [75.6f, 24.2f, 72.83f, 21.17f, 71f, 19.5f] : [71f, 19.5f];
+        // From Agra the ships of Surat; to Bengal down the rivers.
+        float[] india = City switch { "surat_1600" => [71.5f, 17f, 75f, 9f, 77.5f, 6.5f, 81.5f, 5.2f], "agra_1600" => [75.6f, 24.2f, 72.83f, 21.17f, 71.5f, 17f, 75f, 9f, 77.5f, 6.5f, 81.5f, 5.2f], _ => [] };
         float[] south = [65f, 9f, 76f, 7f, 81f, 5.3f];
         return Port switch
         {
@@ -76,10 +78,10 @@ public partial class RouteMap : Control
             "mombasa" => north ? [.. open[..^8], 43f, -8f] : [.. open, 52.5f, 10f, 47.5f, 0f],
             "guinea" => med.Length > 0 ? [.. strait, 18f, 35.6f, 11.3f, 37.7f, 4f, 37.4f, -5.6f, 35.9f, .. West, -13f, 7f, -7.5f, 3.8f]
                 : north ? [.. channel, .. West, -13f, 7f, -7.5f, 3.8f] : [.. open, .. Cape, 8f, -20f, 3f, 0f],
-            "golconda" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.6f, 81.5f, 5.3f, 83f, 10f] : [.. open, .. south, 83f, 10f],
-            "bengal" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.6f, 81.5f, 5.3f, 86f, 12f, 90f, 20f] : [.. open, .. south, 86f, 12f, 90f, 20f],
-            "aceh" => City == "surat_1600" ? [71.5f, 17f, 75f, 9f, 77.5f, 6.4f, 81.5f, 5f, 92f, 6f] : [.. open, .. south, 92f, 6f],
-            _ => [.. City == "surat_1600" ? new[] { 71.5f, 17f, 75f, 9f, 77.5f, 6.4f, 81.5f, 5f } : [.. open, .. south], 92f, 6.4f, 97.8f, 6f, 100.6f, 3f, 104.2f, 1.2f, 106.5f, 6f, 112f, 14f, 119.6f, 22f, 126f, 30f],
+            "golconda" => india.Length > 0 ? [.. india, 83f, 10f] : [.. open, .. south, 83f, 10f],
+            "bengal" => City == "agra_1600" ? [79.6f, 26.2f, 81.9f, 25.4f, 85.1f, 25.6f, 88f, 24.6f] : india.Length > 0 ? [.. india, 86f, 12f, 90f, 20f] : [.. open, .. south, 86f, 12f, 90f, 20f],
+            "aceh" => india.Length > 0 ? [.. india, 92f, 6f] : [.. open, .. south, 92f, 6f],
+            _ => [.. india.Length > 0 ? india : [.. open, .. south], 92f, 6.4f, 97.8f, 6f, 100.6f, 3f, 104.2f, 1.2f, 106.5f, 6f, 112f, 14f, 119.6f, 22f, 126f, 30f],
         };
     }
 

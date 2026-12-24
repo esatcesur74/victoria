@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -537,6 +537,14 @@ internal sealed partial class Port
                 if(wealth>=2){ParisHome(6,w,d,1);break;}
                 form=Form(x,z,w<1.35f?1.1f:.15f,w<1.2f?.55f+.5f*rich:0,.85f,w<1.7f?.35f+.4f*rich:.2f,w>1.2f?1.1f:0,w>1.0f?.05f+.45f*rich:0,0,.05f+Max(0,-wealth)*1.6f);
                 ParisHome(form,w,d,rich);break;
+            case Style.Hindustani:
+                glazing=1;
+                if(wealth>=3){AgraHome(7,w,d,0);break;}
+                if(wealth>=2){AgraHome(6,w,d,1);break;}
+                if(wealth<=-1){AgraHome(8,w,d,0);break;}
+                if(wealth<-.85f){AgraHome(3,w,d,0);break;}
+                form=Form(x,z,1.0f,w<1.9f?.40f+.5f*rich:.1f,.70f,.10f+Max(0,-wealth)*2.4f,w>1.7f&&d>1.7f?.55f+.8f*rich:0,.60f-.3f*rich);
+                AgraHome(form,w,d,rich);break;
             default:
                 glazing=1;
                 form=Form(x,z,1.0f,w>1.3f?.20f+.7f*rich:0,.55f+.3f*rich,w>1.4f?.70f:.2f,roomy?.8f:0,area>1.6f?.30f:0,.14f+Max(0,-wealth)*1.1f,w>1.3f?.16f:0,w>1.25f?.45f+.6f*rich:0,w>1.8f?.9f:0,w>1.5f&&d>1.5f?.15f+.45f*rich:0);

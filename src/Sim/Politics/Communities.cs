@@ -87,6 +87,13 @@ public sealed class Communities
             new("bohra", "Bohra cemaati", Recognised),
             new("avrupali", "Avrupa fabrikaları", Foreign),
         ],
+        ["agra_1600"] =
+        [
+            new("jain", "Caynalar ve keşişleri", Recognised),
+            new("khatri", "Khatri tüccarlar", Recognised),
+            new("ermeni_agra", "Ermeni tüccarlar", Tolerated),
+            new("cizvit", "Cizvitler ve kiliseleri", Foreign),
+        ],
     };
 
     public static readonly Dictionary<string, Roles> RolesBy = new()
@@ -100,11 +107,12 @@ public sealed class Communities
         ["portuguese"] = new("igreja", "contratadores", "mesteres"),
         ["safavid"] = new("sii_ulema", "kervan", "esnaf"),
         ["mughal"] = new(null, "tuccar", "dokumaci"),
+        ["agra_1600"] = new("sadr", "mahajan", "karhane"),
     };
 
     public static string Jurisdiction(SimState s) => s.Defs.City.Jurisdiction;
-    public static Community[] Of(SimState s) => Table.GetValueOrDefault(Jurisdiction(s)) ?? Table["ottoman"];
-    public static Roles RolesOf(SimState s) => RolesBy.GetValueOrDefault(Jurisdiction(s)) ?? RolesBy["ottoman"];
+    public static Community[] Of(SimState s) => CityProfiles.Local(Table, s.Defs.City) ?? Table["ottoman"];
+    public static Roles RolesOf(SimState s) => CityProfiles.Local(RolesBy, s.Defs.City) ?? RolesBy["ottoman"];
 
     // The law: why "grant" (or even "limited") is not open to this community here, or null.
     public static string? Law(string jurisdiction, Community c, string kind, string answer)

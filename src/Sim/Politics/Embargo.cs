@@ -22,6 +22,7 @@ public sealed class Embargo
     {
         ["ottoman"] = ["istanbul", "alexandria", "north_africa", "nile"],
         ["french"] = ["seine"],
+        ["mughal"] = ["yamuna", "ajmer"],
     };
 
     public sealed class Ban

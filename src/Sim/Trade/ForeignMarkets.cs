@@ -114,6 +114,10 @@ public sealed partial class ForeignMarkets
         new("seville", "Spain", "the merchants of Seville", "Europe", 45, 5, [("wool", 260), ("olive_oil", 170), ("raisins", 60), ("indigo", 22), ("raw_hides", 80)], ["England", "Holland", "Genoa"], "amsterdam"),
         // The post under the cliff at Québec. The furs are hunted, cured and brought down by the Innu, the Algonquin and the Huron.
         new("new_france", "New France", "the Innu and the men of Québec", "America", 45, 14, [("raw_hides", 170), ("fish", 260), ("timber", 180)], ["Holland", "England"], "london"),
+        // The three roads out of Agra: to the ships, to the kingdoms of the south, and over the snow of the Hindu Kush.
+        new("surat", "Surat", "the captains of Surat", "Asia", 55, 6, [("broadcloth", 25), ("spices", 35), ("coffee", 40), ("copperware", 25), ("ivory", 10), ("porcelain", 6)], ["Portugal", "Persia", "England"]),
+        new("deccan", "The Deccan", "the sultans of the Deccan", "Asia", 35, 5, [("spices", 30), ("iron", 160), ("cotton_yarn", 60), ("gold", 5), ("hint_cloth", 50)], ["Portugal", "Persia", "The Hejaz"]),
+        new("bukhara", "Bukhara", "the Uzbeks", "Asia", 40, 12, [("paper", 60), ("raw_hides", 120), ("raw_silk", 40), ("honey", 50), ("copperware", 12)], ["Muscovy", "Persia", "China"], "persia"),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -175,7 +179,7 @@ public sealed partial class ForeignMarkets
     {
         var p = new Partner { Id = c.Id, Found = s.Week, NextSale = s.Week + 6 + place * 3 % SaleWeeks };
         var own = s.CityId.Split('_')[0];
-        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
+        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
         if (c.Port) foreach (var (good, _) in c.Goods) p.Riches[good] = .5 + 1.2 * Dice.NextDouble();
         Partners.Add(p);
         Stock(s, p);

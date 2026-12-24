@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -133,6 +133,14 @@ public sealed class Dues
                 new("gauge", "Gauge every cask and take the old rate", "The casks pay the old rate"),
                 new("arrears", "Raise the rate and search the cellars", "The rate on wine is up and the cellars are searched", Year: .35, Fades: .8, Price: 1.02, Reputation: -3),
                 new("farmed", "Farm the wine duty out for three years", "The wine duty is farmed out", Now: .6, Year: -.25),
+            ]),
+        new("agra_1600", "The customs house across the river", "scales", "The bales of Sikandra",
+            "Everything that comes from Bengal, Patna and Bhutan is unloaded at Sikandra on the far bank: silk, musk, rice, butter and spikenard. There it waits until the duty is paid, and only then do the ferrymen bring it over. The clerk of the customs house asks for his orders for the next three years.",
+            "Whoever holds the far bank holds half the trade of Hindustan.", "The clerk of Sikandra asks for his orders.",
+            [
+                new("custom_rate", "Take the emperor's rate and let them cross", "The bales cross at the old rate"),
+                new("bales", "Open every bale", "Every bale is opened at Sikandra", Year: .38, Fades: .75, Countries: -3, Reputation: -2),
+                new("ferrymen", "Lease the crossing for three years", "The crossing is leased out", Now: .62, Year: -.26),
             ]),
     ];
 

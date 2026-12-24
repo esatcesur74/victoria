@@ -101,6 +101,17 @@ public static class People
             { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("6a4a2c"), Wrap = new("b98a4a"), Fur = new("4a6a6a"), Skin = .25f }, new("7a6a48"), 110, 250),
         ("kervan", new(3, "cap_kalpak", new("3a2c4a"), new("a8843c"), new("8f2430"))
             { RobeWeave = "plain", KaftanWeave = "ogival", Cap = new("2c4a4a"), Fur = new("3a2c22"), Beard = new("1c1714"), Build = 1.06f }, new("8a6a3c"), 72, 286),
+        // Agra: a mansabdar in gold cloth, a banker in white with a red turban, a master of the workshops, a scholar in green, a headman of the Doab.
+        ("mansabdar", new(3, "cap_shawl", new("d9b455"), new("a8322c"), new("2f6a5c"))
+            { RobeWeave = "ogival", KaftanWeave = "sprigs", Cap = new("a8322c"), Wrap = new("e8dcc0"), Fur = new("8a5a34"), Beard = new("1c1714"), Skin = .35f, Build = 1.06f }, new("3f5a6e"), 106, 254),
+        ("mahajan", new(6, "cap_maghribi", new("f0eadc"), new("f0eadc"), new("8c2a2c"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Wrap = new("b5342c"), Fur = new("f0eadc"), Beard = new("3a3430"), Grey = .55f, Skin = .5f, Build = 1.1f }, new("6a7a4e"), 110, 252),
+        ("karhane", new(7, "cap_yemeni", new("c98a3a"), new("e6dcc6"), new("2f4c78"))
+            { RobeWeave = "plain", KaftanWeave = "sprigs", Cap = new("e6dcc6"), Wrap = new("2f6a6e"), Fur = new("c98a3a"), Beard = new("1c1714"), Grey = .15f, Skin = .6f }, new("7a4a34"), 110, 250),
+        ("sadr", new(2, "hat_3", new("3f5e46"), new("e6dcc6"), new("8a6a34"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Wrap = new("f0eadc"), Fur = new("d8c9a4"), Grey = .85f, Skin = .3f }, new("5a4a34"), 92, 266),
+        ("zemindar", new(5, "cap_shawl", new("efe6d2"), new("d8a63a"), new("7a2430"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("d8a63a"), Wrap = new("d9772c"), Fur = new("efe6d2"), Beard = new("1a1512"), Skin = .75f, Build = 1.08f }, new("5e6e48"), 106, 254),
         // Surat: white muslin, bright shawls and sun-browned faces.
         ("liman", new(4, "cap_shawl", new("e6dcc6"), new("2f6a5c"), new("b8353a"))
             { RobeWeave = "sprigs", KaftanWeave = "sprigs", Cap = new("d8a63a"), Wrap = new("33544c"), Fur = new("d8c08a"), Beard = new("1c1714"), Skin = .45f }, new("8a5a34"), 106, 254),

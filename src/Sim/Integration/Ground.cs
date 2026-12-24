@@ -8,7 +8,7 @@ namespace Sim.Integration;
 // Izmir at the end of a gulf that a river fills with mud. Mountain streams run through Bursa, the marshes of the
 // Vardar creep towards the harbour of Salonica, and Cairo lives by what the dams of the Nile let through. Istanbul drinks
 // from the aqueducts, the Lord Mayor of London is keeper of the Thames, Lisbon
-// lives on the springs under Alfama, Seville on a river that sand and wrecks are closing, and Paris in its own mud. Late every year, when the harvest is in, the
+// lives on the springs under Alfama, Seville on a river that sand and wrecks are closing, Paris in its own mud, and Agra drinks from wells. Late every year, when the harvest is in, the
 // governor decides how much of it goes back into the ground. What is not kept decays, slowly at first, and
 // it takes years to mend. Timber and stone for it come out of the builders' yard, and so mostly from abroad.
 // Only in games begun with the construction start. All numbers are game-balance assumptions.
@@ -38,6 +38,7 @@ public sealed class Ground
         new("lisbon_1600", "The springs of Alfama", "They fight at the fountain", "Lisbon lies beside a river of salt water and drinks from a few old springs under the castle hill. In summer people wait half the night at the king's fountain, and somebody always draws a knife. The council has the pipes and basins in its care.", "mill", "production", "All workshops and fields", .1, .2),
         new("seville_1600", "The shoals of the Guadalquivir", "The river is closing", "The sea is two days away and every ship has to come up the river. Wrecks and sandbanks lie in the channel, the brickmakers of Triana dig away the banks, and the big galleons already stop far below the bridge. The pilots ask what will be cleared this winter.", "anchor", "trade", "Trade and foreign deliveries", .12, .3),
         new("paris_1600", "The gutters and the mud", "The mud is ankle deep", "Three hundred thousand people and their horses throw everything into the street, and one open gutter runs down the middle of it. The mud of Paris is black, it burns holes in cloth, and the carts sink into it on the way up from the quays. The scavengers ask who will pay for carts and paving this winter.", "stone", "production", "All workshops and fields", .1, .2),
+        new("agra_1600", "The wells and the channels", "The oxen walk in vain", "Agra stands high and dry above its river. Every field, garden and bath drinks from wells, and oxen walk down a ramp all day to draw the water up in leather bags. Each summer the wind from Rajputana fills them with sand, and each monsoon brings the walls down. The headmen ask who will dig this winter.", "wheat", "harvest", "Harvests", .22, .4),
     ];
 
     // From 0 (lost) to 1 (in good order).

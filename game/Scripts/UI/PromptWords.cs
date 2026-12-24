@@ -102,6 +102,16 @@ public static class PromptWords
         ["isfahan:zuhab"] = ("Peace at Zuhab: the border and the caravans are on the table.",
             [("accept", "Accept the peace as it stands"), ("resist", "Urge the Shah to hold out for Baghdad"), ("treaty", "Ask for safe passage for caravans")]),
 
+        ["agra:levy"] = ("The emperor's army is taking the field. The camp asks the city for money, oxen and provisions.",
+            [.. Levy, ("spread", "Spread it over the quarters and the mahajans"), ("negotiate", "Bargain with the diwan (half the levy)"),
+             ("crew", "Lend the river boats for the army's bridge"), ("elders", "Share it fairly with the headmen of the quarters")]),
+        ["agra:siege"] = ("Aurangzeb has won at Samugarh and entered the city. The old emperor has shut the gates of the fort. The river gate is taken, and there is no water left to drink inside.",
+            [("count", "Guard the bazaars and take no side"), ("water", "Send water into the fort by night"), ("keys", "Bring Aurangzeb the keys of the city")]),
+        ["agra:jizya"] = ("The emperor asks a poll tax again from all who are not Muslims. A crowd is gathering before the fort.",
+            [("accept", "Open the registers and collect the tax"), ("lump", "Let the mahajans pay one sum"), ("blind", "Leave the poor off the registers")]),
+        ["agra:sikandra"] = ("Rajaram's Jats came down on Sikandra in the night. They are plundering Akbar's tomb, and the guards are too few.",
+            [("walls", "Hold the city and stay in the fort"), ("ride", "Ride after them with the horsemen at hand"), ("talk", "Call the headmen of the villages to talks")]),
+
         ["surat:levy"] = ("The Mughal governor asks for the price of walls and soldiers.",
             [.. Levy, ("spread", "Spread it over quarters and merchants"), ("negotiate", "Bargain with the subahdar (half the levy)"),
              ("crew", "Post the port crews on the walls"), ("elders", "Share it fairly with the mahajan")]),
@@ -117,7 +127,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> WarNames = new()
     {
         ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
-        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals",
     };
 
     /// chain:stage → title, text and its options.
@@ -203,6 +213,18 @@ public static class PromptWords
             [("royal", "Build thirty ovens in the city's courtyards"), ("search", "Search the barns and have hidden grain sold"), ("gates", "Shut the gates to the poor from outside")]),
         ["kitlik:saint"] = ("The hungry winter", "The people want to carry the shrine of Saint Geneviève through the streets. This time they will not pray for rain but for bread.",
             [("walk", "Walk at the head of the procession"), ("alms", "Collect from door to door instead")]),
+        ["khusrau:ride"] = ("The prince rides out", "Khusrau, the emperor's son, left the fort at dusk. He said he was going to his grandfather's tomb. He has three hundred and fifty horsemen with him, and they took the road to Lahore.",
+            [("wake", "Send word to the fort at once"), ("sure", "Wait for the morning and make sure"), ("gates", "Close the roads and collect every horse")]),
+        ["khusrau:lists"] = ("The prince rides out", "The prince is beaten. The fort asks for the names of everybody who helped him.",
+            [("names", "Write down every name you know"), ("few", "Name only those who have fled"), ("silent", "Send the list back empty")]),
+        ["civit:farm"] = ("The indigo monopoly", "The diwan has given the sale of all indigo to one man, Manohar Das. The merchants must buy from him and the villages must sell to him.",
+            [("serve", "Enforce it and seal the warehouses"), ("plead", "Write to the diwan together with the mahajans"), ("share", "Buy the city a part of the monopoly")]),
+        ["civit:strike"] = ("The indigo monopoly", "The English and the Dutch have sworn to buy together or not at all. At Bayana the indigo lies in the stores, and some villages are ploughing up the crop.",
+            [("buy", "Let the city buy this year's crop"), ("wait", "Wait, the foreigners will give in"), ("night", "Do not see the caravans that leave by night")]),
+        ["cat:revenue"] = ("The villages rise", "The Jat villages round Mathura pay no revenue. Gokula leads them, and people say that he has twenty thousand men. The road to Agra is not safe.",
+            [("army", "Ask the fort for soldiers and open the road"), ("remit", "Forgive this year's revenue"), ("escort", "Give the caravans an escort")]),
+        ["cat:captive"] = ("The villages rise", "Gokula is beaten and has been brought to Agra in chains. The order is to put him to death in the open square.",
+            [("obey", "Carry out the order"), ("quiet", "Keep the crowd away and do it at dawn"), ("mercy", "Ask for his life")]),
         ["feria:bread"] = ("The rising of the Feria", "The copper money has lost its worth and nobody can buy bread. The weavers of the Feria market have taken up arms and hold the gates.",
             [("granary", "Open the hoarded grain and bring the price down"), ("nobles", "Gather the nobles and the horse")]),
         ["feria:pardon"] = ("The rising of the Feria", "The square is quiet again. The leaders are in prison and the parish waits for a pardon.",
@@ -260,6 +282,7 @@ public static class PromptWords
         ["rum"] = "The Greek community", ["ermeni"] = "The Armenian community", ["yahudi"] = "The Jewish community", ["frenk"] = "The Frankish merchants",
         ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
         ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
+        ["jain"] = "The Jains and their monks", ["khatri"] = "The Khatri merchants", ["ermeni_agra"] = "The Armenian merchants", ["cizvit"] = "The Jesuits and their church",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

@@ -1,4 +1,5 @@
 using Sim.Core;
+using Sim.Data;
 
 namespace Sim.Politics;
 
@@ -31,8 +32,10 @@ public sealed class Autonomy
         ["portuguese"] = [(1640, 1641), (1667, 1668)],
         ["safavid"] = [(1629, 1632), (1694, 1700)],
         ["mughal"] = [(1657, 1659), (1664, 1664), (1670, 1670)],
+        ["agra_1600"] = [(1600, 1601), (1605, 1606), (1657, 1659), (1669, 1670), (1685, 1691)],   // Salim, Khusrau, the war of the brothers, the Jats
     };
 
+    public static bool Weak(CityDef city, int year) => CityProfiles.Local(WeakTimes, city)?.Any(w => year >= w.From && year <= w.To) ?? false;
     public static bool Weak(string jurisdiction, int year) =>
         WeakTimes.GetValueOrDefault(jurisdiction)?.Any(w => year >= w.From && year <= w.To) ?? false;
 
@@ -141,7 +144,7 @@ public sealed class Autonomy
             return;
         }
         var next = d.Level + 1;
-        if (next == 3 && !Weak(s.Defs.City.Jurisdiction, s.Year)) next = 4;   // no break-away outside times of weakness
+        if (next == 3 && !Weak(s.Defs.City, s.Year)) next = 4;   // no break-away outside times of weakness
         if (d.Level == 3)
         {
             if (!quiet) s.AddTreasury(-Suppression);

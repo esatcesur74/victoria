@@ -105,7 +105,8 @@ public sealed class Echo
             "bushel" => [("tuccarlar", 1), ("koyluler", -1)], "heap" => [("koyluler", 3), ("yeniceri", -4), ("tuccarlar", -3)], "office" => [("koyluler", 2), ("loncalar", -3), ("yeniceri", -1)],
             "stamp" => [("koyluler", 1), ("tuccarlar", -1)], "heavy" => [("yeniceri", 3), ("koyluler", 1), ("tuccarlar", -4)], "contract" => [("tuccarlar", 3), ("koyluler", -2), ("ulema", -1)],
             "written" => [("tuccarlar", 1), ("ulema", -1)], "lids" => [("koyluler", 2), ("yeniceri", 1), ("tuccarlar", -6)], "genoese" => [("tuccarlar", 2), ("yeniceri", -2), ("koyluler", -2)],
-            "gauge" => [("koyluler", 1), ("tuccarlar", -1)], "arrears" => [("tuccarlar", -4), ("yeniceri", -3), ("koyluler", 2)], "farmed" => [("tuccarlar", 3), ("yeniceri", -3), ("ulema", -1)], _ => [],
+            "gauge" => [("koyluler", 1), ("tuccarlar", -1)], "arrears" => [("tuccarlar", -4), ("yeniceri", -3), ("koyluler", 2)], "farmed" => [("tuccarlar", 3), ("yeniceri", -3), ("ulema", -1)],
+            "custom_rate" => [("tuccarlar", 1), ("ulema", -1)], "bales" => [("tuccarlar", -5), ("loncalar", -1), ("yeniceri", 2)], "ferrymen" => [("tuccarlar", 2), ("koyluler", -3), ("ulema", -1)], _ => [],
         },
         "ground" => c.Choice switch
         {

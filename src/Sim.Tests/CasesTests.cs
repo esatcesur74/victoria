@@ -52,7 +52,7 @@ public class CasesTests
     }
 
     [Theory]
-    [InlineData("izmir_1600"), InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600"), InlineData("bursa_1600"), InlineData("selanik_1600"), InlineData("kahire_1600"), InlineData("istanbul_1600"), InlineData("london_1600"), InlineData("lisbon_1600"), InlineData("seville_1600"), InlineData("paris_1600")]
+    [InlineData("izmir_1600"), InlineData("venice_1600"), InlineData("amsterdam_1600"), InlineData("isfahan_1600"), InlineData("surat_1600"), InlineData("bursa_1600"), InlineData("selanik_1600"), InlineData("kahire_1600"), InlineData("istanbul_1600"), InlineData("london_1600"), InlineData("lisbon_1600"), InlineData("seville_1600"), InlineData("paris_1600"), InlineData("agra_1600")]
     public void EveryStoryCanBeAnsweredInItsOwnWayInEveryCity(string city)
     {
         foreach (var c in Cases.All)
@@ -135,7 +135,7 @@ public class CasesTests
 
     // Cities whose line to Holland carries no cotton can hold the berth treaty as well.
     [Theory]
-    [InlineData("london_1600"), InlineData("lisbon_1600"), InlineData("seville_1600"), InlineData("paris_1600"), InlineData("izmir_1600")]
+    [InlineData("london_1600"), InlineData("lisbon_1600"), InlineData("seville_1600"), InlineData("paris_1600"), InlineData("agra_1600"), InlineData("izmir_1600")]
     public void TheDutchBerthStandsWithoutCotton(string city)
     {
         var s = Started(city);

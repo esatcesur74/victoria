@@ -79,7 +79,7 @@ public static class Religion
 
     public static readonly FaithChoice[] Choices =
     [
-        new("sunni", "Sünni Müslüman", "sunni", "sunni", "Devletin dini: ulema +2.", Opinion: new() { ["ulema"] = 2 }),
+        new("sunni", "Sünni Müslüman", "sunni", "sunni", "Devletin dini: ulema +2.", Opinion: new() { ["ulema"] = 2, ["sadr"] = 2 }),
         new("muhtedi_rum", "Mühtedi (Rum asıllı)", "sunni", "ortodoks",
             "Sonradan Müslüman olmuş Rum: ulema −2, Venedik yolu ×1.03, Rum cemaati şehirde güçlüyse tüccar +2 ve Rum cizyesi ×1.10.",
             Opinion: new() { ["ulema"] = -2 }, Modifiers: [("route:venice", 1.03)]),
