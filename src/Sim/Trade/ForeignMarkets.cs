@@ -209,6 +209,7 @@ public sealed partial class ForeignMarkets
             var lot = p.Lots.FirstOrDefault(l => l.Good == good);
             if (lot is null) p.Lots.Add(lot = new() { Good = good });
             lot.Stock = Math.Round(Math.Max(1, stock * size * p.Riches.GetValueOrDefault(good, 1) * (.6 + .8 * Dice.NextDouble())));
+            if (HoldingIn(p.Id) is { } held && held.Good == good) Fill(held, p);
             lot.Wants = p.Rivals.Keys.ToDictionary(r => r, r => Math.Round(lot.Stock * (.35 + .4 * Dice.NextDouble()) * (TownNamed(r) is { } town ? s.Week < town.TruceUntil ? .25 : .5 : 1)));
         }
     }
@@ -271,6 +272,7 @@ public sealed partial class ForeignMarkets
         var c = Get(p.Id);
         p.NextSale = Thaw(c, s.Week + 1 + SaleWeeks);
         var spent = p.Bought;
+        Deliver(s, p);
         if (IsOpen(s, p.Id))
         {
             var bought = new List<string>();
@@ -337,6 +339,9 @@ public sealed partial class ForeignMarkets
         if (Of(id) is not { } p) return "Nobody has sailed there yet.";
         return kind switch
         {
+            "hold" => HoldBlocker(s, id, what),
+            "bring" or "vend" or "calm" or "brave" or "quit" => TenureBlocker(s, kind, id),
+            "tale" => TaleBlocker(s, what),
             "pact" => PactBlocker(s, id, what),
             "unpact" => PactWith(id) is null ? "There is no treaty to end." : null,
             "gift" => s.Week < p.GiftAfter ? $"They have just had a gift. Wait {p.GiftAfter - s.Week} weeks." : s.Treasury < Gift(s) ? FormattableString.Invariant($"The treasury needs {Gift(s):N0} akçe.") : null,
@@ -356,6 +361,9 @@ public sealed partial class ForeignMarkets
         {
             case "answer": Settle(s, what); break;
             case "call": AnswerCall(s, what); break;
+            case "hold": Hold(s, id, what); break;
+            case "bring" or "vend" or "calm" or "brave" or "quit": Tenure(s, action.Split(':')[0], id); break;
+            case "tale": Tell(s, what.Split(':')[1]); break;
             case "pact": Sign(s, id, what); break;
             case "unpact": Break(s, PactWith(id)!); break;
             case "sail": Sail(s, id, what); break;
@@ -597,6 +605,7 @@ public sealed partial class ForeignMarkets
             }
         StepPacts(s, next);
         StepTowns(s, next);
+        StepHoldings(s, next);
         Doors(s);
     }
 
