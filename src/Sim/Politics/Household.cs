@@ -194,6 +194,8 @@ public sealed class Household
     // - London: the custom of the City — a third to the widow, a third to the children, the last third
     //   by the will of the dead; the game leaves that to the children too.
     // - Seville: the same halves by the law of Castile (gananciales); the fifth and the third a father could move are left out.
+    // - Paris: the custom of Paris left half of the common goods to the widow and shared the rest equally among the children of
+    //   commoners; the eldest son's larger part of noble land (préciput) and her dower are left out.
     // - Lisbon: community property as in Amsterdam — half stays with the widow (meação), the rest goes to the
     //   children in equal shares; the third the dead might leave by will (terça) is left to them too.
     // - Surat: an officer's estate returns to the emperor (zabt); the sons recover a quarter.
@@ -204,7 +206,7 @@ public sealed class Household
     public static string Law(string city) => city switch
     {
         "venice_1600" => Fraterna,
-        "amsterdam_1600" or "lisbon_1600" or "seville_1600" => Equal,
+        "amsterdam_1600" or "lisbon_1600" or "seville_1600" or "paris_1600" => Equal,
         "london_1600" => Thirds,
         "surat_1600" => Zabt,
         _ => Feraiz,
@@ -585,13 +587,15 @@ public static class Names
     private static readonly string[] PortugueseMen = ["João", "Manuel", "António", "Francisco", "Pedro", "Diogo", "Luís", "Cristóvão", "Duarte"];
     private static readonly string[] CastilianMen = ["Juan", "Diego", "Fernando", "Alonso", "Gonzalo", "Rodrigo", "Luis", "Gaspar", "Melchor"];
     private static readonly string[] CastilianWomen = ["María", "Isabel", "Juana", "Catalina", "Leonor", "Inés", "Teresa"];
+    private static readonly string[] FrenchMen = ["Jean", "Pierre", "Jacques", "François", "Nicolas", "Claude", "Louis", "Étienne", "Guillaume"];
+    private static readonly string[] FrenchWomen = ["Marie", "Jeanne", "Marguerite", "Catherine", "Anne", "Madeleine", "Geneviève"];
     private static readonly string[] PortugueseWomen = ["Maria", "Isabel", "Catarina", "Ana", "Beatriz", "Leonor", "Inês"];
     private static readonly string[] GujaratiMen = ["Karim", "Yakub", "Rahim", "Habib", "Latif", "Daud", "İbrahim", "Salim"];
     private static readonly string[] GujaratiWomen = ["Zeynep", "Amina", "Halima", "Mumtaz", "Sakina", "Nur"];
 
     public static string[] Men(string city) => city switch
     {
-        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" => PortugueseMen, "seville_1600" => CastilianMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
+        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" => PortugueseMen, "seville_1600" => CastilianMen, "paris_1600" => FrenchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, _ => OttomanMen,
     };
 
     public static string Pick(string city, string sex, SimRandom fate)
@@ -599,7 +603,7 @@ public static class Names
         var list = (city, sex) switch
         {
             (_, "m") => Men(city),
-            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen, ("lisbon_1600", _) => PortugueseWomen, ("seville_1600", _) => CastilianWomen,
+            ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen, ("lisbon_1600", _) => PortugueseWomen, ("seville_1600", _) => CastilianWomen, ("paris_1600", _) => FrenchWomen,
             ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, _ => OttomanWomen,
         };
         return list[(int)(fate.NextDouble() * list.Length)];

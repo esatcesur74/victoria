@@ -27,6 +27,7 @@ public sealed class Constitution
         ["dutch"] = new() { [Assembly] = new(1600, 0), [Representation] = new(1600, 0), [Charter] = new(1600, 0) },
         ["english"] = new() { [Assembly] = new(1600, 0), [Representation] = new(1600, 0), [Charter] = new(1600, 50) },
         ["portuguese"] = new() { [Assembly] = new(1600, 0), [Representation] = new(1600, 0), [Charter] = new(1600, 50) },
+        ["french"] = new() { [Assembly] = new(1600, 0), [Representation] = new(1600, 0), [Charter] = new(1600, 50) },
         ["castilian"] = new() { [Assembly] = new(1600, 0), [Representation] = new(1600, 0), [Charter] = new(1600, 50) },
         ["safavid"] = new() { [Charter] = new(1600, 50) },
         ["mughal"] = new() { [Charter] = new(1600, 50) },

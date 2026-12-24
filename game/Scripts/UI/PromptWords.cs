@@ -81,6 +81,16 @@ public static class PromptWords
         ["seville:stayner"] = ("The English have burned the galleons of Tierra Firme off Cádiz. Blake holds the mouth of the river.",
             [("hold", "Keep the ships inside the bar of Sanlúcar"), ("neutral", "Send the goods under the flag of Hamburg"), ("treaty", "Talk quietly with the merchants of London")]),
 
+        ["paris:levy"] = ("The king asks the city to pay for his army.",
+            [.. Levy, ("spread", "Spread it over the quarters and the merchants"), ("negotiate", "Remonstrate together with the Parlement (half the levy)"),
+             ("crew", "Send the boatmen to the army's supply barges"), ("elders", "Share it fairly with the captains of the quarters")]),
+        ["paris:corbie"] = ("The Spaniards are over the Somme and Corbie has fallen. The rich are loading their coaches, and the guilds ask the king for muskets.",
+            [("calm", "Hold the gates and let nobody leave"), ("arm", "Raise a regiment from the guilds"), ("horses", "Ask every coach for one horse")]),
+        ["paris:siege"] = ("The court fled to Saint-Germain in the night. Condé's soldiers have cut the bread roads, and the Seine is full of ice.",
+            [("hold", "Hold out with the Parlement"), ("bread", "Send guards by night to the bakers of Gonesse"), ("treaty", "Talk quietly with the court")]),
+        ["paris:capitation"] = ("The king wants a poll tax from everybody: twenty-two classes, from the Dauphin to the day labourer.",
+            [("accept", "Draw up the lists, quarter by quarter"), ("lump", "Let the guilds pay one sum"), ("blind", "Leave the poor off the lists")]),
+
         ["isfahan:levy"] = ("The Shah asks for men and provisions for the campaign.",
             [.. Levy, ("spread", "Spread it over quarters and guilds"), ("negotiate", "Bargain with the vizier (half the levy)"),
              ("crew", "Send the tribal horsemen"), ("elders", "Share it fairly with the kadkhudas")]),
@@ -106,7 +116,7 @@ public static class PromptWords
 
     private static readonly Dictionary<string, string> WarNames = new()
     {
-        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain",
+        ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
         ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war",
     };
 
@@ -181,6 +191,18 @@ public static class PromptWords
             [("obey", "Carry out the edict to the letter"), ("time", "Ask for time for the old, the children and the craftsmen")]),
         ["morisko:ships"] = ("The Moriscos are driven out", "The ships are waiting at the Arenal. The exiles are told to pay for their own passage.",
             [("pay", "Let the city pay for the poor"), ("charge", "Let everyone pay their own way")]),
+        ["rentes:review"] = ("The city's annuities", "Sully is going through the annuities that the king pays at the Hôtel de Ville, one by one. The old ones will be cut. Widows, clerks and shopkeepers are waiting at your door.",
+            [("speak", "Speak for them before the king"), ("books", "Have the city go through the books as well"), ("obey", "Carry out the list as it stands")]),
+        ["rentes:crowd"] = ("The city's annuities", "The quarters have gathered in front of the Hôtel de Ville to protect you. The king may take it for a rising.",
+            [("home", "Speak from the window and send them home"), ("stand", "Leave the militia at the door"), ("pay", "Let the city pay the missing interest this year")]),
+        ["fronde:broussel"] = ("The barricades", "The court has taken old Broussel of the Parlement from his house. Within an hour chains were across the streets, and there are more than twelve hundred barricades.",
+            [("release", "Go to the palace and ask for Broussel"), ("militia", "Send the militia to clear the barricades"), ("count", "Let the militia guard the shops and leave the barricades alone")]),
+        ["fronde:chains"] = ("The barricades", "Broussel is free. The chains still hang on the walls, and the quarters do not want to give them up.",
+            [("leave", "Leave the chains with the quarters"), ("collect", "Lock the chains up in the Hôtel de Ville")]),
+        ["kitlik:ovens"] = ("The hungry winter", "Two harvests in a row have rotted. People queue at the Halles before dawn, and every day hundreds more come in from the villages.",
+            [("royal", "Build thirty ovens in the city's courtyards"), ("search", "Search the barns and have hidden grain sold"), ("gates", "Shut the gates to the poor from outside")]),
+        ["kitlik:saint"] = ("The hungry winter", "The people want to carry the shrine of Saint Geneviève through the streets. This time they will not pray for rain but for bread.",
+            [("walk", "Walk at the head of the procession"), ("alms", "Collect from door to door instead")]),
         ["feria:bread"] = ("The rising of the Feria", "The copper money has lost its worth and nobody can buy bread. The weavers of the Feria market have taken up arms and hold the gates.",
             [("granary", "Open the hoarded grain and bring the price down"), ("nobles", "Gather the nobles and the horse")]),
         ["feria:pardon"] = ("The rising of the Feria", "The square is quiet again. The leaders are in prison and the parish waits for a pardon.",
@@ -237,7 +259,7 @@ public static class PromptWords
     {
         ["rum"] = "The Greek community", ["ermeni"] = "The Armenian community", ["yahudi"] = "The Jewish community", ["frenk"] = "The Frankish merchants",
         ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
-        ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["zerdust"] = "The Zoroastrians",
+        ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

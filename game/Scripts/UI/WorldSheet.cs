@@ -14,7 +14,7 @@ public partial class WorldSheet : PaintedSheet
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
     private record Port(string Id, string Name, float Longitude, float Latitude, Vector2 Shift);
 
-    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), _ => Harbours };
+    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), _ => Harbours };
     /// The city's own ends of its lanes, then the common harbours it has no other name for.
     private static Port[] Own(Port[] ends) => [.. ends, .. Harbours.Where(h => ends.All(e => e.Id != h.Id))];
     /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
@@ -30,6 +30,12 @@ public partial class WorldSheet : PaintedSheet
     [
         new("new_spain", "To Veracruz", -21.6f, 27.6f, new(9, -8)), new("china", "To Manila", -21.6f, 22.4f, new(9, -2)), new("tierra_firme", "To Portobelo", -21.6f, 17.2f, new(9, 8)), new("north_africa", "Larache", -6.15f, 35.19f, new(-9, 8)),
         new("amsterdam", "Antwerp", 4.4f, 51.22f, new(9, -4)), new("marseille", "Rouen", 1.1f, 49.44f, new(9, 6)), new("venice", "Genoa", 8.93f, 44.41f, new(9, -6)),
+    ];
+    /// The ends of the roads of Paris. Canada lies beyond the edge of the sheet; Spain and the Levant are reached from Rouen and Marseille.
+    private static readonly Port[] France =
+    [
+        new("new_france", "To Québec", -21.6f, 47.4f, new(9, -6)), new("seville", "Seville", -5.99f, 37.39f, new(-9, 6)), new("seine", "Auxerre", 3.57f, 47.8f, new(9, 12)), new("amsterdam", "Antwerp", 4.4f, 51.22f, new(9, -4)),
+        new("venice", "Venice", 12.34f, 45.44f, new(9, -4)), new("istanbul", "Marseille", 5.37f, 43.3f, new(9, 8)),
     ];
     private static readonly Port[] Harbours =
     [
@@ -47,14 +53,14 @@ public partial class WorldSheet : PaintedSheet
     private (float X, float Y) Seat => State.CityId switch
     {
         "istanbul_1600" => (28.97f, 41.01f), "bursa_1600" => (29.06f, 40.18f), "selanik_1600" => (22.94f, 40.64f), "kahire_1600" => (31.25f, 30.05f),
-        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f),
+        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f),
         "isfahan_1600" => (51.67f, 32.65f), "surat_1600" => (72.83f, 21.17f), _ => (27.14f, 38.42f),
     };
     private Vector2 Home => Place(Seat.X, Seat.Y);
     /// The realm of the governed city on the painted sheet; the small republics have no name there.
     private string Sovereign => State.CityId switch
     {
-        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" => "MUGHAL EMPIRE", _ => "OTTOMAN EMPIRE",
+        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" => "MUGHAL EMPIRE", _ => "OTTOMAN EMPIRE",
     };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];
@@ -213,7 +219,7 @@ public partial class WorldSheet : PaintedSheet
         var rows = new List<(string, string, Color)>
         {
             ("Route", open ? "Open" : State.Year < route.OpensYear ? $"Opens in {route.OpensYear}" : "Closed", open ? Ui.Green : Ui.Red),
-            ("Travels by", route.Id == "nile" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
+            ("Travels by", route.Id is "nile" or "seine" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
             ("Capacity", $"{route.Capacity * route.CapacityMultiplier:0}", Ui.Cream),
             ("Freight", $"{route.Freight:P0}", Ui.Cream),
         };

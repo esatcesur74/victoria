@@ -25,6 +25,7 @@ public class ForeignStartTests
         { "london_1600", "stock", 2000, "insured" },
         { "lisbon_1600", "fleet", 2000, "india" },
         { "seville_1600", "silver", 2000, "tierra_firme" },
+        { "paris_1600", "advance", 2000, "office" },
         { "isfahan_1600", "silk", 30, "order" },
         { "surat_1600", "weaving", 50, "contract" },
     };
@@ -112,6 +113,7 @@ public class ForeignStartTests
     [InlineData("london_1600")]
     [InlineData("lisbon_1600")]
     [InlineData("seville_1600")]
+    [InlineData("paris_1600")]
     [InlineData("isfahan_1600")]
     [InlineData("surat_1600")]
     public void AManagedCenturyReaches1700WithDecisions(string city)

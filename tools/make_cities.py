@@ -45,6 +45,12 @@ ESTATES = {
         E("gremios", "İpekçiler ve öteki loncalar", 900, ["guild_protection"], ["guild_competition"], {}),
         E("iglesia", "Katedral meclisi ve Engizisyon", 1300, ["low_bread_price"], ["free_exports"], {"order": .05}),
         E("collaciones", "Feria ve Triana mahalleleri", 700, ["low_bread_price"], ["coin_debasement"], {"corsair_defense": .2})],
+    "paris_1600": [
+        E("parlement", "Parlement ve cübbeli memurlar", 1900, ["low_bread_price"], ["high_tithe"], {"order": .15}),
+        E("merciers", "Altı Lonca'nın tüccarları", 1500, ["free_exports"], ["coin_debasement"], {}),
+        E("metiers", "Zanaat loncaları ve matbaacılar", 1000, ["guild_protection"], ["guild_competition"], {}),
+        E("sorbonne", "Sorbonne ve kiliseler", 1200, ["low_bread_price"], ["free_exports"], {"order": .05}),
+        E("quartiers", "On altı mahalle ve milisleri", 900, ["low_bread_price"], ["coin_debasement"], {"order": .05})],
     "isfahan_1600": [
         E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], {"order": .15}),
         E("kizilbas", "Kızılbaş emirleri", 1400, ["wages_paid_on_time"], ["coin_debasement"], {"order": .1}),
@@ -85,6 +91,10 @@ SPECS = {
     "seville_1600": ("Sevilla", "castilian", "seville", "gremios", 310000, 1.5, True, {"muslim": "frenk", "rum": "frenk", "ermeni": "frenk"}, ("silk_workshop", "urban", "merchant", 6),
                      ["plague", "corsairs", "bad_harvest"], {"state": "Cabildo sandığı", "merchant": "Sevilla tüccarları", "frenk": "Flaman ve Fransız tüccarlar", "rum_merchant": "Consulado de cargadores", "armenian": "Cenevizli bankerler",
                                                              "vakif": "Katedral ve hastaneler", "tax_farmer": "Almojarifazgo kiracısı"}),
+    # A river port far from the sea: the barges and the landing places stay, the corsairs do not come.
+    "paris_1600": ("Paris", "french", "marseille", "metiers", 320000, 2.0, True, {"muslim": "frenk", "rum": "frenk", "ermeni": "frenk"}, ("carpet_weaver", "urban", "merchant", 4),
+                   ["plague", "bad_harvest"], {"state": "Hôtel de Ville sandığı", "merchant": "Paris tüccarları", "frenk": "Flaman ve Alman tüccarlar", "rum_merchant": "Altı Lonca", "armenian": "İtalyan bankerler",
+                                               "vakif": "Hôtel-Dieu ve manastırlar", "tax_farmer": "Beş büyük çiftlik kiracısı"}),
     "isfahan_1600": ("İsfahan", "safavid", "persia", "esnaf", 280000, 1.5, False, {"rum": "ermeni"}, ("carpet_weaver", "urban", "merchant", 6),
                      ["plague", "bad_harvest"], {"state": "Hassa hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
@@ -242,6 +252,40 @@ def seville_routes(inherited):
         keep["venice"].pop(key, None)
     return [mexico, main, *(keep[i] for i in ("amsterdam", "london", "marseille", "venice", "north_africa", "china"))]
 
+def paris_routes(inherited):
+    """Paris eats what the rivers bring: grain from Beauce, Brie and the Soissonnais, wine from Burgundy, wood from the
+    Morvan. It pays with finished work: cloth, books, fine leather, tools. Abroad its goods go down to Rouen for the
+    Low Countries, England and Spain, over the Alps by Lyon to Milan and Venice, and down the Rhône to the ships of Marseille. The
+    furs of Canada come from 1608. The peace of Vervins (1598) had opened Spain and Flanders again. Prices are
+    scenario assumptions."""
+    keep = {r["id"]: r for r in inherited}
+    seine = caravan("seine", "Seine, Marne ve Yonne tekneleri", "merchant", "frenk", 90, 1,
+                    {"cloth": 370, "tools": 24, "footwear": 22, "candles": 12.5, "wheat": 5.1, "wine": 10, "timber": 7.6, "charcoal": 3.8, "cheese": 9, "raw_hides": 7},
+                    ["cloth", "tools", "footwear", "candles"], ["wheat", "wine", "timber", "charcoal", "cheese", "raw_hides"])
+    keep["amsterdam"].update(name="Anvers ve Amsterdam", capacity=45, opens_year=1600, delay_weeks=2, corsair_risk=0.03,
+        prices={"wine": 17.5, "leather": 20, "silk_cloth": 49, "cloth": 372, "spices": 27, "broadcloth": 34, "fish": 9.5, "dye": 15, "copperware": 21},
+        export_goods=["wine", "leather", "silk_cloth", "cloth"], import_goods=["spices", "broadcloth", "fish", "dye", "copperware"])
+    keep["london"].update(name="Londra", capacity=30, delay_weeks=2, corsair_risk=0.04,
+        prices={"wine": 17.5, "silk_cloth": 49, "carpet": 56, "broadcloth": 32, "iron": 14, "wool": 8.5},
+        export_goods=["wine", "silk_cloth", "carpet"], import_goods=["broadcloth", "iron", "wool"])
+    keep["venice"].update(name="Lyon, Milano ve Venedik", sea=False, capacity=30, delay_weeks=5, corsair_risk=0.02,
+        prices={"cloth": 375, "leather": 20, "tools": 25, "raw_silk": 24, "silk_cloth": 34, "glass": 28, "rice": 8},
+        export_goods=["cloth", "leather", "tools"], import_goods=["raw_silk", "silk_cloth", "glass", "rice"])
+    spain = copy.deepcopy(keep["amsterdam"])
+    spain.update(id="seville", name="Rouen üzerinden İspanya", capacity=35, delay_weeks=5, corsair_risk=0.07,
+        prices={"cloth": 385, "tools": 26, "footwear": 23, "carpet": 57, "wool": 8, "olive_oil": 11.5, "indigo": 16, "soap": 14},
+        export_goods=["cloth", "tools", "footwear", "carpet"], import_goods=["wool", "olive_oil", "indigo", "soap"])
+    keep["istanbul"].update(name="Marsilya ve Levant", owner_id="frenk", sea=False, capacity=25, delay_weeks=8, corsair_risk=0.04,
+        prices={"cloth": 380, "tools": 26, "raw_silk": 23.5, "cotton": 7.8, "carpet": 35, "spices": 26},
+        export_goods=["cloth", "tools"], import_goods=["raw_silk", "cotton", "carpet", "spices"])
+    canada = copy.deepcopy(keep["amsterdam"])
+    canada.update(id="new_france", name="Québec ve Saint-Laurent", owner_id="rum_merchant", capacity=20, opens_year=1608, delay_weeks=14, corsair_risk=0.07,
+        prices={"copperware": 32, "tools": 27, "cloth": 385, "raw_hides": 5.8, "fish": 8},
+        export_goods=["copperware", "tools", "cloth"], import_goods=["raw_hides", "fish"])
+    for key in ("closed_from", "closed_through"):   # the war over Crete closed Venice to the Ottomans, not to Paris
+        keep["venice"].pop(key, None)
+    return [seine, keep["amsterdam"], keep["london"], keep["venice"], spain, keep["istanbul"], canada]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -269,6 +313,8 @@ def build(cid, spec):
         routes = lisbon_routes(routes)
     if cid == "seville_1600":
         routes = seville_routes(routes)
+    if cid == "paris_1600":
+        routes = paris_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

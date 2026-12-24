@@ -42,6 +42,11 @@ public sealed partial class CityWorks
             [("the Porte", "the king"), ("Istanbul", "the king"), ("vakıf", "cathedral"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "council"), ("Peasants", "Council"), ("janissaries", "men of the quarters"), ("Janissaries", "Men of the quarters"),
                 ("the empire", "Castile"), ("the Aegean", "the Guadalquivir"), ("kadı", "judge"), ("Izmir", "Seville")],
             Lacks: ["lumberyard", "quarry", "shipyard", "cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "molasses_press"], Rich: ["olive_grove_press", "soapworks", "silk_workshop"]),
+        // The stone, the plaster and the wine are at the gates, the bread and the wood come by river, and the king looks out of the Louvre.
+        ["paris_1600"] = new(new() { ["loncalar"] = "metiers", ["tuccarlar"] = "merciers", ["ulema"] = "sorbonne", ["koyluler"] = "parlement", ["yeniceri"] = "quartiers" },
+            [("Istanbul's", "the king's"), ("the Porte", "the king"), ("Istanbul", "the king"), ("vakıf", "parish"), ("ulema", "clergy"), ("Ulema", "Clergy"), ("peasants", "men of the Parlement"), ("Peasants", "Men of the Parlement"), ("janissaries", "city militia"), ("Janissaries", "City militia"),
+                ("the empire", "the kingdom"), ("the Aegean", "the Seine"), ("kadı", "judge"), ("Izmir", "Paris")],
+            Lacks: ["lumberyard", "shipyard", "sailmaker", "saltworks", "cotton_farm", "madder_farm", "valonia_grove", "tobacco_farm", "fig_orchard", "fig_dryer", "olive_grove_press", "raisin_dryer", "molasses_press"], Rich: ["quarry", "tannery", "vineyard"], Capital: true),
         // The largest city of all. The court eats first, the ships bring the rest.
         ["istanbul_1600"] = new(Own.ToDictionary(e => e), [("Istanbul's", "the palace's"), ("Istanbul", "the palace"), ("the Porte", "the palace"), ("the Aegean", "the empire"), ("Izmir", "Istanbul")],
             Lacks: ["cotton_farm", "madder_farm", "valonia_grove", "hemp_farm", "tobacco_farm", "fig_orchard", "fig_dryer", "lumberyard"], Rich: ["fishing_boat", "tannery", "shipyard"], Call: 3, Capital: true),

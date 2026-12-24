@@ -12,9 +12,9 @@ namespace Sim.Politics;
 public static partial class CityProfiles
 {
     public const string Venice = "venice_1600", Amsterdam = "amsterdam_1600", Isfahan = "isfahan_1600", Surat = "surat_1600";
-    public static readonly string[] Cities = [Venice, Amsterdam, London, Lisbon, Seville, Isfahan, Surat];
+    public static readonly string[] Cities = [Venice, Amsterdam, London, Lisbon, Seville, Paris, Isfahan, Surat];
     // The estate that speaks for the faith; a city has one of these at most.
-    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban", "igreja", "iglesia"];
+    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban", "igreja", "iglesia", "sorbonne"];
     public static string? Clergy(Core.SimState s) => Clergies.FirstOrDefault(s.Estates.ContainsKey);
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] terms) =>
@@ -46,6 +46,7 @@ public static partial class CityProfiles
         [London] = LondonEstates(),
         [Lisbon] = LisbonEstates(),
         [Seville] = SevilleEstates(),
+        [Paris] = ParisEstates(),
         [Isfahan] =
         [
             E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], ("order", .15)),
@@ -80,6 +81,9 @@ public static partial class CityProfiles
         ["betis"] = ("Hint yolunun limanı", "Amerika'nın gümüşü Arenal'de karaya çıktı.", "Filoların emini", "Filolar onun döneminde vaktinde yola çıktı."),
         ["gremio"] = ("Loncaların ortak sandığı", "Tezgâhlar ve ocaklar yan yana durdu.", "Ustaların koruyucusu", "Atölyeler onun döneminde kapanmadı."),
         ["cabildo"] = ("Çok soylu, çok sadık şehir", "Sevilla kralın gözünde de halkın gözünde de yerini korudu.", "Cabildo'nun adamı", "Yirmi Dörtler onu kendinden saydı."),
+        ["seine"] = ("Krallığın pazarı", "Dört ırmağın malı Grève'de karaya çıktı.", "İskelelerin adamı", "Tekneler onun döneminde boş dönmedi."),
+        ["atelier"] = ("Yüz kırk bir lonca", "Paris işi denince dünya güzel iş anladı.", "Ustaların hamisi", "Atölyeler onun döneminde kapanmadı."),
+        ["ville"] = ("Krallığın başkenti", "Şehir, kral varken de yokken de kendi başkanıyla yönetildi.", "Hôtel de Ville'in adamı", "Parlement onu kendinden saydı."),
         ["bandeira"] = ("Yirmi Dörtler Meclisi", "Zanaat bayrakları şehrin meclisinde söz sahibi oldu.", "Ustaların dostu", "Atölyeler onun döneminde çalıştı."),
         ["senado"] = ("Başkentin hakları", "Lizbon, kral uzaktayken de başkent gibi yönetildi.", "Senado'nun adamı", "Yargıçlar onu kendinden saydı."),
         ["meydan"] = ("Dünyanın yarısı", "Nakş-ı Cihan çarşısı dünyanın yarısı diye anıldı.", "Çarşının hamisi", "Esnaf onun döneminde rahat etti."),
@@ -361,6 +365,7 @@ public static partial class CityProfiles
         [London] = LondonWars(),
         [Lisbon] = LisbonWars(),
         [Seville] = SevilleWars(),
+        [Paris] = ParisWars(),
         [Isfahan] = ("Osmanlı-Safevi savaşı",
         [
             new("levy", "Şah sefer için asker ve erzak bedeli istiyor.",
@@ -462,6 +467,7 @@ public static partial class CityProfiles
         [London] = LondonRival(),
         [Lisbon] = LisbonRival(),
         [Seville] = SevilleRival(),
+        [Paris] = ParisRival(),
         [Bursa] = BursaRival(), [Salonica] = SalonicaRival(), [Cairo] = CairoRival(),
         [Isfahan] = new("basra", "Basra", ["india", "china"], new()
         {
@@ -549,6 +555,7 @@ public static partial class CityProfiles
         [London] = LondonChains(),
         [Lisbon] = LisbonChains(),
         [Seville] = SevilleChains(),
+        [Paris] = ParisChains(),
         [Isfahan] =
         [
             new("culfa", "Culfa Ermenileri", 1604, 1606, NextWeeks: 26, OutcomeWeeks: 52, Stages:
@@ -623,6 +630,7 @@ public static partial class CityProfiles
         [London] = ("ciraklar", "loncalar"),
         [Lisbon] = ("ribeira", "mesteres"),
         [Seville] = ("collaciones", "gremios"),
+        [Paris] = ("quartiers", "metiers"),
         [Isfahan] = ("sii_ulema", "esnaf"),
         [Surat] = ("liman", "dokumaci"),
     };
@@ -634,6 +642,7 @@ public static partial class CityProfiles
         [London] = LondonTree(),
         [Lisbon] = LisbonTree(),
         [Seville] = SevilleTree(),
+        [Paris] = ParisTree(),
         [Isfahan] = IsfahanTree,
         [Surat] = SuratTree,
     };

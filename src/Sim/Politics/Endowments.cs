@@ -26,6 +26,7 @@ public sealed class Endowments
         ["english"] = "hibe okulu",
         ["castilian"] = "Cizvit koleji",
         ["portuguese"] = "Cizvit koleji",
+        ["french"] = "üniversite koleji",
         ["safavid"] = "vakf medresesi",
         ["mughal"] = "mektep (madad-i maaş)",
     };

@@ -257,7 +257,8 @@ public class HouseholdTests
     [InlineData("amsterdam_1600")]
     [InlineData("lisbon_1600")]
     [InlineData("seville_1600")]
-    public void AmsterdamLisbonAndSevilleLeaveTheWidowHalfAndShareTheRestEqually(string city)
+    [InlineData("paris_1600")]
+    public void AmsterdamLisbonSevilleAndParisLeaveTheWidowHalfAndShareTheRestEqually(string city)
     {
         var (_, a, b, girl, wife) = Estate(city);
         Assert.Equal(4000, wife.Wealth);

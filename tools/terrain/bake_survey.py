@@ -24,6 +24,7 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # metres: per unit. relief: units of height per metre. widen: units taken off every bank, so ships find room in narrow waters.
 # base: metres above the sea of the lowest ground, for inland cities. rivers: waters too small for the tiles, as
 # (width, points) in units of the finished map; a third number narrows the low valley floor on both sides from 32 units.
+# wander: how far the drawn rivers stray from their line (1 is usual).
 # ponds: still waters as (x, z, half width, half depth).
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
 CITIES = {
@@ -52,6 +53,16 @@ CITIES = {
     'Seville': dict(centre=(37.3888, -5.9950), bearing=78, metres=32, relief=.150, widen=0, ragged=70, base=6, land=[], sea=[],
                     rivers=[(9.0, [(-420, -170), (-300, -150), (-215, -128), (-162, -91), (-125, -60), (-100, -34), (-76, -3), (-56, 12), (-40, 17), (-24, 18.4), (-8, 18.8), (7, 17.8), (20, 15.2), (31, 11.4), (43, 7.4), (58, 5), (74, 8), (92, 20), (103, 40), (102, 62), (92, 82), (98, 108), (130, 134), (180, 150), (260, 170), (420, 190)], 26),
                             (1.5, [(-40, -96), (-22, -62), (-4, -41), (9, -32), (20.5, -25), (29, -15), (30.4, -5), (28.4, 3), (26.4, 9)], 4)]),
+    # The Seine with its islands, a little wider than it was: two arms round the Cité and the two empty islets behind it (one
+    # island since 1614), then the Bièvre and the wet ditch of the Bastille.
+    'Paris': dict(centre=(48.8575, 2.3490), bearing=25, metres=33, relief=.130, widen=0, ragged=70, base=28, wander=.12, land=[], sea=[],
+                  rivers=[(7.0, [(420, 120), (300, 110), (214, 112), (169, 70), (130, 50), (90, 40), (68, 33.5), (55, 26.5), (47, 20)], 14),
+                          (3.9, [(50, 22.5), (44, 15.5), (38, 9.4), (30, 6.2), (20, 5.4), (10, 4.7), (0, 4.4), (-8, 4.5), (-14, 5.3), (-20, 7.4), (-27, 8.6)], 8),
+                          (3.0, [(50, 22), (43, 18), (35, 16.4), (26, 16.2), (18, 16.7), (9, 17.2), (2, 17.2), (-5, 16.4), (-12, 14.2), (-18, 11.8), (-26, 9.2)], 7),
+                          (1.7, [(17.6, 4), (17.2, 10), (17.4, 17)], 3), (.9, [(27.4, 5), (27.0, 11), (27.4, 17)], 3),
+                          (6.4, [(-23, 9), (-34, 8.8), (-46, 8.2), (-56, 8.6), (-70, 12), (-88, 17), (-106, 27), (-117, 58), (-130, 102), (-160, 168), (-193, 208), (-226, 176), (-254, 90), (-236, 6), (-200, -90), (-140, -204), (-200, -290), (-420, -350)], 14),
+                          (1.0, [(60, 110), (48, 80), (37, 56), (34, 44), (38, 34), (46, 27), (52, 25)], 4),
+                          (1.5, [(45, 14), (48.6, 5), (50.2, -4), (48, -11), (42.6, -18.6)], 3)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
@@ -111,7 +122,7 @@ def survey(city, folder):
         p = np.array(points, float)
         t = np.linspace(0, len(p) - 1, 60 * len(p))
         line = np.stack([ndimage.gaussian_filter1d(np.interp(t, np.arange(len(p)), p[:, k]), 18, mode='nearest') for k in (0, 1)], 1)
-        line[:, 1] += 1.1 * np.sin(line[:, 0] * .21) + .5 * np.sin(line[:, 0] * .53)
+        line[:, 1] += (1.1 * np.sin(line[:, 0] * .21) + .5 * np.sin(line[:, 0] * .53)) * city.get('wander', 1)
         near, _ = cKDTree(line).query(np.stack([x.ravel(), z.ravel()], 1))
         near = near.reshape(x.shape) - width / 2
         # The valley floor on both sides lies low.

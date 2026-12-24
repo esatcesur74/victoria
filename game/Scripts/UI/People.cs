@@ -79,6 +79,17 @@ public static class People
             { RobeWeave = "plain", KaftanWeave = "plain", Fur = new("e8e0d0"), Grey = .75f, Skin = -.25f }, new("5a4a34"), 92, 266),
         ("collaciones", new(1, "cap_felt", new("8a4a2a"), new("d8ccb0"), new("2f5a4a"))
             { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("4a3424"), Wrap = new("4a3424"), Fur = new("8a4a2a"), Beard = new("1c1410"), Skin = .4f, Build = 1.02f }, new("5f7056"), 112, 248),
+        // Paris: the scarlet and ermine of the Parlement, a mercer in blue velvet, a printer's apron, a doctor of the Sorbonne, a boatman of the Grève.
+        ("parlement", new(2, "cap_bonnet", new("9c1f24"), new("8a1c20"), new("17161a"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("17161a"), Wrap = new("17161a"), Fur = new("f2ecde"), Beard = new("8a8278"), Grey = .85f, Skin = -.6f, Build = 1.05f }, new("3f4a5e"), 92, 266),
+        ("merciers", new(3, "cap_capotain", new("24385e"), new("c8a24a"), new("2a1c18"))
+            { RobeWeave = "ogival", KaftanWeave = "sprigs", Fur = new("4a3222"), Beard = new("6b4224"), Skin = -.5f, Build = 1.06f }, new("7a5a38"), 92, 266),
+        ("metiers", new(7, "cap_barata", new("4a5548"), new("d8ccae"), new("5a3a22"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("23262c"), Fur = new("4a5548"), Beard = new("5a3a22"), Grey = .2f, Skin = -.45f }, new("8a6f45"), 104, 258),
+        ("sorbonne", new(6, "cap_bonnet", new("1b1a1e"), new("efe8d8"), new("1b1a1e"))
+            { RobeWeave = "plain", KaftanWeave = "plain", Cap = new("1b1a1e"), Wrap = new("1b1a1e"), Fur = new("d8cfbd"), Grey = .6f, Skin = -.7f }, new("5e4a5a"), 92, 266),
+        ("quartiers", new(4, "cap_felt", new("7a4630"), new("c9bfa2"), new("2c4258"))
+            { RobeWeave = "plain", KaftanWeave = "striped", Cap = new("3a3028"), Wrap = new("3a3028"), Fur = new("7a4630"), Beard = new("a0713a"), Skin = -.35f, Build = 1.08f }, new("56685c"), 112, 248),
         // Isfahan: silk of the court, the red cap of the Qizilbash, shawls of the bazaar.
         ("saray", new(1, "cap_shawl", new("b58a34"), new("7c2f4a"), new("e0c98a"))
             { RobeWeave = "ogival", KaftanWeave = "sprigs", Cap = new("8c2a2c"), Wrap = new("e4dccb"), Fur = new("2a201a"), Beard = new("1c1714") }, new("3f6a6e"), 106, 254),

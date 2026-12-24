@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -125,6 +125,14 @@ public sealed class Dues
                 new("written", "Let the registers speak, and the carts pass", "The carts pass and the registers speak"),
                 new("lids", "Open every chest and fine what is not written", "Every chest is opened at the gate", Year: .4, Fades: .7, Countries: -4, Reputation: 2),
                 new("genoese", "Pledge the city's share of three fleets to the Genoese", "The city's share is pledged to the Genoese", Now: .65, Year: -.28),
+            ]),
+        new("paris_1600", "The wine at the Grève", "grapes", "Six hundred boats of wine",
+            "The new wine has come down the Yonne and the Marne, and the boats lie so close at the Grève that boys run across the river on them. Every cask pays at the landing before it may be rolled up to a cellar. The gaugers of the Hôtel de Ville ask how it shall be done in the next three years.",
+            "A Parisian will talk about the price of bread and riot over the price of wine.", "The gaugers at the Grève ask about the wine.",
+            [
+                new("gauge", "Gauge every cask and take the old rate", "The casks pay the old rate"),
+                new("arrears", "Raise the rate and search the cellars", "The rate on wine is up and the cellars are searched", Year: .35, Fades: .8, Price: 1.02, Reputation: -3),
+                new("farmed", "Farm the wine duty out for three years", "The wine duty is farmed out", Now: .6, Year: -.25),
             ]),
     ];
 

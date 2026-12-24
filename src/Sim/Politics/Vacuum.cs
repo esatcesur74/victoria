@@ -33,6 +33,7 @@ public sealed class Vacuum
         if (j == "english") return s.Year == 1649;
         if (j == "portuguese") return s.Year == 1640;
         if (j == "castilian") return s.Year == 1665;   // a child of four on the throne
+        if (j == "french") return s.Year is 1610 or 1643;   // a boy of eight, then one of four
         return Accession.Renews.Contains(j) && Accession.Reigns.GetValueOrDefault(j)?.Any(r => r.Year == s.Year && r.Year > s.StartYear) == true;
     }
 

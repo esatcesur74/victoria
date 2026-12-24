@@ -11,7 +11,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "isfahan_1600", "surat_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "surat_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -77,6 +77,20 @@ public class StartCityTests
         Assert.All(city.Routes.Where(r => r.Id != "sub_saharan"), r => Assert.Contains("broadcloth", r.ExportGoods));
         Assert.Equal((1601, 1618), (Of("india").OpensYear, Of("sub_saharan").OpensYear));
         CityIdentity.Validate(city, "middlesex", []);
+    }
+
+    [Fact]
+    public void ParisEatsWhatTheRiversBring()
+    {
+        var city = Load("paris_1600").City;
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        Assert.False(Of("seine").Sea);
+        Assert.Contains("wheat", Of("seine").ImportGoods);
+        Assert.Contains("wine", Of("seine").ImportGoods);
+        Assert.False(Of("venice").Sea);                // over the Alps by Lyon
+        Assert.Equal(1608, Of("new_france").OpensYear);   // the post at Québec
+        Assert.DoesNotContain(city.Routes, r => r.Id == "marseille");
+        CityIdentity.Validate(city, "ile_de_france", []);
     }
 
     [Fact]
