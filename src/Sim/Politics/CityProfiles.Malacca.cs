@@ -160,14 +160,14 @@ public static partial class CityProfiles
             R("Kâşif artık Muar'da bir kale yapıyor. Akşamları hâlâ altın adadan söz ediyor.", [], reputation: 1),
         ]),
         // Juan de Silva, governor of Manila, brought ten galleons to the strait to join the fleet of Goa against the Dutch.
-        // The fleet of Goa was already lost. He died of fever in Malacca on 19 April 1616.
+        // The fleet of Goa was already lost. He died in Malacca on 19 April 1616, and fevers took so many of the five thousand that the ships came home without people.
         new("kalyon", "Manila'nın kalyonları", 1616, 1616, NextWeeks: 7, OutcomeWeeks: 26, Stages:
         [
-            new("guests", "Manila valisi Juan de Silva on kalyonla geldi. Felemenklere karşı Goa'nın donanmasıyla birleşecekti, ama o donanma çoktan yandı. İki bin aç adam iskelede ve kral aynı kral.",
+            new("guests", "Manila valisi Juan de Silva on kalyonla geldi. Felemenklere karşı Goa'nın donanmasıyla birleşecekti, ama o donanma çoktan yandı. Beş bin aç adam limanda ve iskelede ve kral aynı kral.",
                 [new("welcome", "Kapıları aç, pirinç ver (400)", Cost: 400, Reputation: 2, Moods: [("soldados", 4, 52), ("padroado", 2, 52)]),
                  new("sell", "Pirinci onlara gümüşle sat", Moods: [("quelins", 5, 52), ("soldados", -3, 52)]),
                  new("aboard", "Adamlar gemilerde kalsın", Reputation: -1, Moods: [("casados", 4, 52), ("soldados", -2, 52)])], "sell"),
-            new("fever", "Vali on bir gün sıtmayla yattı ve öldü. Subayları cenazeyi alıp Manila'ya dönmek istiyor. Kaptan ise iki kalyonun kalmasını.",
+            new("fever", "Vali karaya hasta çıktı ve nisanda öldü. Humma adamlarını da alıyor. Subayları cenazeyi alıp Manila'ya dönmek istiyor. Kaptan ise iki kalyonun kalmasını.",
                 [new("keep", "İki kalyonu kalmaya ikna et (300)", Cost: 300, Moods: [("soldados", 5, 52), ("casados", 1, 52)]),
                  new("mass", "Katedralde büyük bir ayin yaptır", Reputation: 2, Moods: [("padroado", 4, 52)]),
                  new("go", "Hepsini uğurla, erzak yükle", Moods: [("quelins", 2, 52), ("soldados", -3, 52)])], "mass"),

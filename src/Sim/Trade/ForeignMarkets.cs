@@ -132,7 +132,7 @@ public sealed partial class ForeignMarkets
         // Tamil coast, and the sultans of Johor, whose grandfathers ruled in Malacca. Goa is the crown's own and has no page.
         new("java", "Java", "the lords of Japara and Banten", "Asia", 50, 10, [("rice", 900), ("salt", 260), ("spices", 45), ("timber", 220), ("sugar", 40)], ["Holland", "China", "England"]),
         new("moluccas", "The Moluccas", "the sultans of Ternate and Tidore", "Asia", 40, 20, [("spices", 90), ("beeswax", 60), ("honey", 60), ("wheat", 500)], ["Holland", "Spain", "England"], "amsterdam"),
-        new("coromandel", "The Tamil coast", "the merchants of Nagapattinam", "Asia", 50, 12, [("hint_cloth", 60), ("rice", 500), ("cotton", 350), ("iron", 120), ("indigo", 20)], ["Holland", "England", "Persia"]),
+        new("coromandel", "The Tamil coast", "the merchants of Nagapattinam", "Asia", 50, 12, [("hint_cloth", 60), ("rice", 500), ("cotton", 350), ("iron", 60), ("indigo", 20)], ["Holland", "England", "Persia"]),
         new("johor", "Johor", "the sultan of Johor", "Asia", 35, 3, [("timber", 380), ("wheat", 600), ("fish", 260), ("beeswax", 50), ("gold", 3), ("spices", 25)], ["Holland", "Aceh"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),

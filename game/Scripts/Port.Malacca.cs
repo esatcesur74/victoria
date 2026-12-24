@@ -11,7 +11,23 @@ internal sealed partial class Port
     private static readonly Vector2[] MalaccaRing=[new(-8.6f,-1.6f),new(-9.6f,-8),new(-11.2f,-15.4f),new(-12.4f,-22),new(-11.0f,-30),new(-1,-32.6f),new(10,-34.6f),new(19.4f,-29.6f),new(27,-23),new(25.4f,-11),new(23.4f,.2f),new(12,2.6f),new(1.4f,3.2f)];
     // Waterline of the straits.
     private float Strait(float x){float z=44;for(int i=0;i<400&&Inland(x,z)<.05f;i++)z-=.2f;return z;}
-    private Vector2 RiverAt(float z){float x=-13;for(int k=0;k<5;k++){float a=x,b=x;while(Inland(a,z)<0&&a>x-6)a-=.2f;while(Inland(b,z)<0&&b<x+6)b+=.2f;x=(a+b)/2;}return new(x,z);}
+    // Middle of the river at a given depth inland, followed bend by bend from the mouth.
+    private float[]? course;
+    private Vector2 RiverAt(float z)
+    {
+        if(course==null)
+        {
+            course=new float[280];float x=-13;
+            for(int i=0;i<course.Length;i++)
+            {
+                float at=5-i*.5f;
+                for(int k=0;k<3;k++){float a=x,b=x;while(Inland(a,at)<0&&a>x-5)a-=.2f;while(Inland(b,at)<0&&b<x+5)b+=.2f;if(b-a>.3f)x=(a+b)/2;}
+                if(Inland(x,at)>=0)for(float o=.3f;o<4;o+=.3f){if(Inland(x-o,at)<0){x-=o;break;}if(Inland(x+o,at)<0){x+=o;break;}}
+                course[i]=x;
+            }
+        }
+        float f=Mathf.Clamp((5-z)*2,0,course.Length-1.01f);int n=(int)f;return new(Mathf.Lerp(course[n],course[n+1],f-n),z);
+    }
     private static float Malaccans(Vector2 p)
     {
         if(Geometry2D.IsPointInPolygon(p,MalaccaRing)){float hill=new Vector2((p.X-4.4f)/9.6f,(p.Y+12.8f)/8.4f).Length();return hill<1?.10f:1;}
@@ -49,7 +65,7 @@ internal sealed partial class Port
         void Friars(float x,float z,float yaw,float k,int towers,Color wall,int hand=1){float u=hand*1.55f*k;var c=new Vector2(x+u*Cos(yaw),z-u*Sin(yaw));Ground(c.X,c.Y,yaw,5.4f*k,4.4f*k,.08f,()=>Friary(x,z,yaw,k,towers,wall,false,false,hand));}
         void Parish(float x,float z,float yaw,float k,int towers){Ground(x,z,yaw,2.6f*k,4.4f*k,.05f,()=>LisbonChurch(x,z,yaw,k,towers,white,Pick(StraitsTile,.05f)));}
         // The hill of the Jesuits: church and college on the levelled top, where every ship sees them first.
-        float crest=4.7f+Measured(4,-13);terraces.Add(new(new(4.4f,-12.8f),0,8.2f,6.4f,crest,7.6f));Claim(4.4f,-12.6f,0,8.2f,6.6f);works.Add(()=>Friary(2.2f,-12.4f,0,1.42f,1,white));
+        float crest=4.7f+Measured(4,-13);terraces.Add(new(new(3.9f,-12.6f),0,9.6f,7.0f,crest,7.4f));Claim(4.4f,-12.6f,0,8.2f,6.6f);works.Add(()=>Friary(2.2f,-12.4f,0,1.42f,1,white));
         // A stair climbs to its door from the street by the sea.
         works.Add(()=>{for(int i=0;i<26;i++){float z=-7.6f+i*.22f,y=GroundAt(2.2f,z);mesh.At(new(2.2f,y,z));mesh.Box(0,-.5f,0,1.5f,.56f,.24f,Granite.Darkened(R(0,.06f)),Masonry);foreach(int q in new[]{-1,1})if(i%5==0){mesh.Box(q*.86f,-.4f,0,.20f,.86f,.20f,Chunam[0],Plaster);mesh.Dome(new(q*.86f,.46f,0),.12f,.12f,Chunam[0],Plaster,8,3);}}});Claim(2.2f,-5.0f,0,1.8f,6.0f,Way);
         // The castle by the river and the customs house outside the walls.
@@ -101,13 +117,13 @@ internal sealed partial class Port
             if(!Fits(x,z,a,b+(inside?.05f:.3f),d+(inside?.05f:.3f),inside?.9f:.45f))continue;Claim(x,z,a,b,d);bool shore=x>26&&z>Strait(x)-4.5f;Home(inside?Style.Lusitan:Style.Malay,x,z,a,b,d,shore?-.95f:R(-.7f,.35f));
         }
         // Pile houses of Sabak over both banks of the river.
-        for(int i=0;i<260;i++){float z=R(-74,-22);var c=RiverAt(z);int q=R()<.5f?-1:1;float x=c.X;while(Inland(x,z)<-.15f&&Abs(x-c.X)<7)x+=q*.15f;x-=q*R(.0f,.5f);if(z>-34&&q>0)continue;float yaw=q>0?-PI/2:PI/2;if(Cell(x,z,out int at)&&plan[at]!=Open)continue;if(afloat.Any(p=>p.DistanceTo(new(x,z))<1.75f))continue;afloat.Add(new(x,z));Claim(x,z,yaw,1.5f,1.8f);mesh.At(new(x,.25f,z),yaw+R(-.1f,.1f));var shared=random;random=new(HashCode(x,z));MalayHome(9,R(1.3f,1.6f),R(1.7f,2.0f),0);random=shared;}
+        for(int i=0;i<900;i++){float z=R(-86,-19);var c=RiverAt(z);int q=R()<.5f?-1:1;float x=c.X;while(Inland(x,z)<-.15f&&Abs(x-c.X)<7)x+=q*.15f;x-=q*R(.0f,.5f);if(z>-34&&q>0)continue;float yaw=q>0?-PI/2:PI/2;if(!Cell(x,z,out int at)||plan[at]==Built)continue;if(afloat.Any(p=>p.DistanceTo(new(x,z))<1.75f))continue;afloat.Add(new(x,z));Claim(x,z,yaw,1.5f,1.8f);mesh.At(new(x,.25f,z),yaw+R(-.1f,.1f));var shared=random;random=new(HashCode(x,z));MalayHome(9,R(1.3f,1.6f),R(1.7f,2.0f),0);random=shared;}
         afloat.Clear();
         // Orchards with a house in each, the dusuns that the townspeople kept up river and along the roads.
         foreach(var (cx,cz,n) in new[]{(-60f,-34f,8),(-76f,-40f,8),(-50f,-46f,7),(-66f,-58f,8),(-92f,-24f,8),(-104f,-8f,8),(-14f,-46f,7),(-30f,-66f,8),(-16f,-62f,7),(0f,-46f,8),(14f,-46f,8),(40f,-28f,8),(50f,-40f,8),(38f,-52f,7),(66f,-32f,9),(82f,-40f,8),(98f,-24f,8),(110f,-46f,8),(-6f,-78f,7),(-28f,-92f,8),(44f,-78f,8),(70f,-60f,8),(-84f,-76f,8),(-48f,-90f,7),(60f,-104f,8),(-110f,-34f,7),(0f,-106f,8),(94f,-66f,8)})
             for(int i=0;i<n*4;i++){var p=new Vector2(cx,cz)+Vector2.FromAngle(R(0,Tau))*6.5f*Sqrt(R());bool farm=i%4!=0;float a=R(-.6f,.6f),b=farm?R(2.0f,2.7f):R(1.2f,1.7f),d=farm?R(1.9f,2.4f):R(1.4f,1.9f);if(!Fits(p.X,p.Y,a,b,d,.6f))continue;Claim(p.X,p.Y,a,b+.2f,d+.2f);Home(Style.Malay,p.X,p.Y,a,b,d,farm?-1:-.6f);}
         // Fruit trees and brush over the slopes of the church hill.
-        foreach(var (x,z,r) in new[]{(5.4f,-6.4f,3.4f),(-1.4f,-13.6f,3.0f),(10.6f,-9.4f,3.4f),(10.8f,-15.6f,3.4f),(4.4f,-18.6f,3.6f),(-1.0f,-18.0f,2.8f),(-.4f,-9.4f,2.4f)})Woodland(new(x,z),r,1.1f,(k,y)=>k<.5f?Wild(R()):Bush,.9f,1.7f);
+        for(int i=0;i<900;i++){var p=new Vector2(4.4f,-12.4f)+Vector2.FromAngle(R(0,Tau))*new Vector2(11.5f,10.5f)*Sqrt(R());if(!Fits(p.X,p.Y,0,.5f,.5f,.05f))continue;Claim(p.X,p.Y,0,.62f,.62f);Plant(R()<.62f?Wild(R()):Bush,p.X,p.Y,R(.8f,1.7f));}
         LayEdge(new(-14,-14),new(34,24),1.6f);
         // Chinese graves on the slopes of their hill.
         for(int i=0;i<420;i++){float a=R(0,Tau),r=R(5.5f,17);float x=26+r*Cos(a)*.9f,z=-88+r*Sin(a);if(z<-90||!Fits(x,z,0,1.3f,1.3f,1.4f))continue;Claim(x,z,0,1.4f,1.4f);HorseshoeGrave(x,z,Atan2(GroundAt(x-.6f,z)-GroundAt(x+.6f,z),GroundAt(x,z-.6f)-GroundAt(x,z+.6f)),R(.8f,1.25f));}
@@ -126,13 +142,14 @@ internal sealed partial class Port
         void Shade(float x,float z){float k=R();Plant(k<.30f?Palm:k<.52f?Banana:k<.74f?Mango:k<.86f?Orchard:Thicket,x,z,k<.30f?R(1.9f,3.1f):R(.9f,1.7f));}TreeKind Wild(float k)=>k<.24f?Thicket:k<.46f?Mango:k<.60f?Banyan:k<.74f?Spreading:k<.88f?Palm:Banana;
         for(int i=0;i<3600;i++){float x=R(-124,124),z=Strait(x)-R(.6f,4.4f);bool wall=x is >-17 and <27;if(wall||R()>.34f||!Fits(x,z,0,.4f,.4f,.05f))continue;Plant(Palm,x,z,R(2.0f,3.4f));}
         Gardens(new(-48,-6),new(42,16),2600,Shade,.40f);Gardens(new(58,-12),new(40,13),2400,Shade,.42f);Gardens(new(6,-14),new(19,18),1700,(x,z)=>Plant(R()<.44f?Palm:R()<.5f?Orchard:R()<.5f?Mango:Banana,x,z,R(1.0f,1.9f)),.42f);Gardens(new(-28,-34),new(14,18),1200,Shade,.40f);Gardens(new(2,65),new(11,11),900,(x,z)=>Plant(R()<.62f?Palm:Wild(R()),x,z,R(1.6f,3.0f)),.42f);
-        for(int i=0;i<5200;i++){float x=R(-118,118),z=R(-120,10),e=Inland(x,z);bool river=z<-24||x>50;if(!river||e is <-.25f or >1.5f||R()>.42f||Cell(x,z,out int at)&&plan[at]!=Open)continue;Plant(R()<.72f?Thicket:Bush,x,z,R(.7f,1.4f));}
+        for(int i=0;i<5200;i++){float x=R(-118,118),z=R(-120,10),e=Inland(x,z);bool river=z<-24||x>50;if(e is <-.25f or >1.5f||R()>(river?.42f:.20f)||Cell(x,z,out int at)&&plan[at]!=Open)continue;Plant(river&&R()<.72f?Thicket:Bush,x,z,river?R(.7f,1.4f):R(.45f,.9f));}
         Color[] paddy=[new("7da04a"),new("8fae54"),new("6f9444"),new("9ab45e"),new("84a64c")];Farmland(new(62,-30),new(34,-4),new(4,14),8,4,paddy);Farmland(new(-76,-36),new(22,-8),new(-6,-16),5,4,paddy);Farmland(new(68,-52),new(30,-6),new(4,14),7,4,paddy);Farmland(new(-20,-58),new(18,-2),new(-2,-14),4,4,paddy);
         float Town(Vector2 p)=>Malaccans(p);
         foreach(var c in new Vector3[]{new(-110,-20,12),new(-100,-46,13),new(-76,-66,12),new(-56,-70,9),new(-80,-98,14),new(-112,-80,13),new(-38,-54,7),new(-14,-54,7),new(6,-58,10),new(-4,-92,11),new(-20,-108,12),new(36,-42,8),new(56,-52,10),new(84,-54,11),new(46,-92,12),new(76,-84,14),new(106,-70,14),new(110,-34,9),new(30,-112,12),new(20,-42,6),new(-60,-42,6),new(112,-102,14),new(-46,-112,11)})Woodland(new(c.X,c.Y),c.Z,1.2f,(k,y)=>Wild(k),1.7f,3.1f);
-        HighForest(p=>p.Y>-34&&p.X is >-92 and <104?0:.86f*(1-Mathf.Clamp(Town(p)*2,0,1)),(k,y)=>Wild(k),1.6f,3.2f,.52f);
-        Scatter(7000,new(-124,-124,248,138),.42f,(k,y)=>k<.22f?Bush:k<.36f?Bramble:Wild(R()),Town,1.0f,2.4f);
-        Avenues(2.0f,k=>k<.5f?Palm:k<.8f?Mango:Spreading,1.4f,2.6f,.55f);Kitchen(520,Town);Herds(5,Town,Cow,3,6);Traffic(8);Overgrow(.9f,.6f);Meadow(.12f,.30f,.34f,Town,1);
+        float Graves(Vector2 p)=>1-Mathf.SmoothStep(.75f,1.05f,new Vector2((p.X-25)/11.5f,(p.Y+79)/9.5f).Length());
+        HighForest(p=>p.Y>-34&&p.X is >-92 and <104||Graves(p)>.3f?0:.86f*(1-Mathf.Clamp(Town(p)*2,0,1)),(k,y)=>Wild(k),1.6f,3.2f,.52f);
+        Scatter(7000,new(-124,-124,248,138),.42f,(k,y)=>k<.22f?Bush:k<.36f?Bramble:Wild(R()),p=>Max(Town(p),Graves(p)),1.0f,2.4f);
+        Avenues(2.0f,k=>k<.5f?Palm:k<.8f?Mango:Spreading,1.4f,2.6f,.55f);Kitchen(520,Town);Herds(5,Town,Cow,3,6);Traffic(8);Overgrow(.9f,.6f);Meadow(.12f,.30f,.34f,Town,0);
         Crowd(1.10f);
         void Throng(int n,float x0,float x1,float z0,float z1){for(int i=0;i<n;i++){float x=R(x0,x1),z=R(z0,z1);if(Free(new(x,z),.14f,.05f))Person(x,z);}}
         for(int i=0;i<34;i++){float z=R(-15.6f,.6f),x=-19.6f+R(-.5f,.5f);if(!Free(new(x,z),.40f,.05f))continue;mesh.At(Surface(x,z),PI/2*(R()<.5f?1:-1));Stall(.7f,.45f,R(.40f,.46f),R(.48f,.55f),Bolts);}
