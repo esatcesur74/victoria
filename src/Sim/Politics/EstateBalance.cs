@@ -30,6 +30,7 @@ public static class EstateBalance
         ["beijing_1600"] = [("hadim", 30, -4), ("hanlin", 29, -8), ("huiguan", 16, 4), ("puhang", 13, -4), ("garnizon", 12, -6)],
         ["osaka_1600"] = [("senba", 29, 5), ("daimyo", 27, -6), ("shokunin", 18, 2), ("jiin", 14, 0), ("hatamoto", 12, -3)],
         ["manila_1600"] = [("vecinos", 29, 4), ("frailes", 26, 3), ("tercio", 19, -7), ("sangley", 16, -6), ("principales", 10, -4)],
+        ["timbuktu_1600"] = [("arma", 32, -7), ("tujjar", 23, 4), ("sankore", 21, -10), ("songhay", 14, -6), ("hayyat", 10, 2)],
         ["malacca_1600"] = [("quelins", 28, 5), ("casados", 25, 2), ("soldados", 19, -7), ("padroado", 18, 0), ("jaus", 10, -5)],
     };
 

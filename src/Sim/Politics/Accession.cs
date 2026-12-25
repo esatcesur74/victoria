@@ -49,6 +49,9 @@ public sealed class Accession
         ["chinese"] = [new(1572, "Wanli"), new(1620, "Tianqi"), new(1627, "Chongzhen"), new(1644, "Shunzhi"), new(1661, "Kangxi")],
         // Hideyori was a child in the castle; Ieyasu took the title of shogun in 1603.
         ["japanese"] = [new(1598, "Hideyori"), new(1603, "Ieyasu"), new(1605, "Hidetada"), new(1623, "Iemitsu"), new(1651, "Ietsuna"), new(1680, "Tsunayoshi")],
+        // Al-Mansur died of plague in August 1603 and his sons fought over the throne. From 1618 the sultan sent no more pashas, from 1660 his
+        // name was no longer read out in Timbuktu; the list goes on because letters from the north did too.
+        ["moroccan"] = [new(1578, "Ahmed el-Mansur"), new(1603, "Zidan"), new(1627, "Abdülmelik"), new(1631, "el-Velid"), new(1636, "Muhammed eş-Şeyh"), new(1655, "Ahmed el-Abbas"), new(1666, "Mevlay Reşid"), new(1672, "Mevlay İsmail")],
         // The kings of Spain wore the crown of Portugal until the first of December 1640.
         ["portuguese"] =
         [
@@ -60,13 +63,13 @@ public sealed class Accession
 
     public static string Title(string jurisdiction) => jurisdiction switch
     {
-        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", "portuguese" => "Portekiz kralı", "castilian" => "İspanya kralı", "french" => "Fransa kralı", "chinese" => "Göğün Oğlu", "japanese" => "Şogun", _ => "Hükümdar",
+        "ottoman" => "Padişah", "safavid" => "Şah", "mughal" => "Babür hükümdarı", "venetian" => "Doç", "dutch" => "Stathouder", "english" => "İngiltere hükümdarı", "portuguese" => "Portekiz kralı", "castilian" => "İspanya kralı", "french" => "Fransa kralı", "chinese" => "Göğün Oğlu", "japanese" => "Şogun", "moroccan" => "Fas sultanı", _ => "Hükümdar",
     };
 
     // The estate that cares about who rules: a new ruler unsettles it for a year.
     public static readonly Dictionary<string, string> Court = new()
     {
-        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["chinese"] = "hadim", ["japanese"] = "daimyo", ["agra_1600"] = "mansabdar", ["malacca_1600"] = "casados", ["manila_1600"] = "vecinos",
+        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["chinese"] = "hadim", ["japanese"] = "daimyo", ["agra_1600"] = "mansabdar", ["malacca_1600"] = "casados", ["manila_1600"] = "vecinos", ["moroccan"] = "arma",
     };
 
     public sealed class Grant

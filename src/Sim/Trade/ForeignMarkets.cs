@@ -138,6 +138,11 @@ public sealed partial class ForeignMarkets
         // until it shuts out the Spaniards in 1624; the sultan of Brunei sends mats, wax and the canes of the forest. New Spain is the crown's own.
         new("japan", "Japan", "the captains of Nagasaki", "Asia", 45, 8, [("wheat", 500), ("copperware", 30), ("tools", 70), ("iron", 110), ("silk_cloth", 12), ("paper", 40)], ["Portugal", "Holland", "China"]),
         new("borneo", "Borneo", "the sultan of Brunei", "Asia", 40, 6, [("beeswax", 80), ("timber", 320), ("spices", 20), ("rice", 300), ("gold", 2)], ["Holland", "Portugal"]),
+        // Whom Timbuktu deals with: the oasis that owns half the desert, the kingdom that sells the gold and lost a battle at Djenné in 1599, and
+        // the walled towns of the Hausa. Djenné, the salt road and the road to Tuat and Morocco are the pasha's or the sultan's own.
+        new("ghadames", "Ghadames", "the elders of Ghadames", "Africa", 50, 14, [("paper", 60), ("glass", 14), ("iron", 110), ("copperware", 18), ("gunpowder", 22), ("broadcloth", 15)], ["Venice", "The Ottomans", "Bornu"]),
+        new("mali", "Mali", "the mansa of Mali", "Africa", 35, 8, [("gold", 5), ("timber", 280), ("coffee", 60), ("honey", 80), ("beeswax", 50), ("ivory", 9), ("olive_oil", 90)], ["The Portuguese", "Songhay"]),
+        new("hausa", "Hausaland", "the kings of Katsina and Kano", "Africa", 45, 9, [("cotton", 380), ("indigo", 34), ("raw_hides", 130), ("dye", 45), ("tools", 60), ("hemp", 140), ("salt", 120)], ["Bornu", "Kebbi"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),

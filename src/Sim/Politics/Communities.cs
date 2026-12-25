@@ -115,6 +115,13 @@ public sealed class Communities
             new("japon", "Dilao'nun Japonları", Tolerated),
             new("borneo", "Borneolu denizciler", Foreign),
         ],
+        ["moroccan"] =
+        [
+            new("tuareg", "Tuareg obaları", Tolerated),
+            new("gadames", "Gadamesli tüccarlar", Foreign),
+            new("fulbe", "Masina'nın Fulbe çobanları", Recognised),
+            new("bagli", "Kraliyet çiftliklerinin bağlı aileleri", Restricted),
+        ],
         ["malacca_1600"] =
         [
             new("keling", "Bendahara'nın Keling cemaati", Recognised),
@@ -139,6 +146,7 @@ public sealed class Communities
         ["japanese"] = new("jiin", "senba", "shokunin"),
         ["agra_1600"] = new("sadr", "mahajan", "karhane"),
         ["manila_1600"] = new("frailes", "vecinos", "sangley"),
+        ["moroccan"] = new("sankore", "tujjar", "hayyat"),
         ["malacca_1600"] = new("padroado", "quelins", "jaus"),
     };
 
@@ -161,6 +169,7 @@ public sealed class Communities
             ("french", Representation, Restricted, "grant") => "Nantes Fermanı başkentte Protestan ibadetine izin vermez: tapınak ancak şehrin dışında olur (sınırlı).",
             ("chinese", Representation, Restricted, "grant") => "Ming yasası gizli tarikatları yasaklar: bu cemaate temsil ancak sınırlı olur.",
             ("japanese", Representation, Restricted, "grant") => "Hideyoshi'nin 1587 fermanı papazları kovar: Kirishitanlara ancak göz yumulur (sınırlı).",
+            ("moroccan", Representation, Restricted, "grant") => "Askiaların çiftliklerinde çalışan bağlı aileler Paşa'nın malı sayılır: azat edilmeden ancak kendi başlarıyla anılırlar (sınırlı).",
             ("chinese", Representation, Foreign, "grant") => "Yabancılar ancak Törenler Bakanlığı'nın izniyle kalır: yalnız sınırlı izin.",
             ("portuguese", Representation, Restricted, "grant") when c.Id == "cava" => "Goa'daki kilise meclisi cami açılmasına izin vermez: Cavalılar ancak kendi başlarıyla anılır (sınırlı).",
             ("portuguese", Representation, Restricted, "grant") => "Kan temizliği tüzükleri Yeni Hristiyanlara makam kapatır: ancak sınırlı temsil.",

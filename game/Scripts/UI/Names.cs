@@ -61,6 +61,9 @@ public static class Names
         ["Consulado de cargadores"] = "Consulado of the Indies merchants", ["Cenevizli bankerler"] = "Genoese bankers", ["Katedral ve hastaneler"] = "Cathedral and hospitals", ["Almojarifazgo kiracısı"] = "Farmer of the almojarifazgo",
         ["Yeni İspanya filosu (Veracruz)"] = "Fleet of New Spain (Veracruz)", ["Tierra Firme kalyonları (Portobelo)"] = "Galleons of Tierra Firme (Portobelo)", ["Anvers ve Hamburg"] = "Antwerp and Hamburg", ["Rouen ve Saint-Malo"] = "Rouen and Saint-Malo",
         ["Cenova ve Livorno"] = "Genoa and Livorno", ["Larache ve Fas"] = "Larache and Fez", ["Manila kalyonu"] = "The Manila galleon",
+        ["Paşa'nın hazinesi"] = "The Pasha's treasury", ["Timbuktu tüccarları"] = "Merchants of Timbuktu", ["Fas'ın kervan ortakları"] = "Caravan partners from Morocco", ["Gadamesli tüccarlar"] = "Merchants of Ghadames", ["Djenné'nin Wangara tüccarları"] = "Wangara merchants of Djenné",
+        ["Camiler ve vakıflar"] = "Mosques and waqfs", ["Kabara gümrükçüsü"] = "Customs farmer of Kabara", ["Djenné ve Nijer kayıkları"] = "Djenné and the Niger boats", ["Taudenni tuz kervanı"] = "The salt caravan of Taoudenni",
+        ["Tuat, Tafilalt ve Marakeş"] = "Tuat, Tafilalt and Marrakesh", ["Gadames, Trablus ve Kahire"] = "Ghadames, Tripoli and Cairo", ["Mali'nin altın yolu"] = "The gold road of Mali", ["Agades, Katsina ve Kano"] = "Agades, Katsina and Kano",
         ["Lizbon"] = "Lisbon", ["Senado kasası"] = "Treasury of the Council", ["Lizbon tüccarları"] = "Merchants of Lisbon", ["Alman ve Flaman tüccarlar"] = "German and Flemish merchants",
         ["Hindistan ve Brezilya sözleşmecileri"] = "Contractors of India and Brazil", ["Cenevizli ve Floransalı bankerler"] = "Genoese and Florentine bankers", ["Misericórdia ve hastaneler"] = "Misericórdia and hospitals", ["Alfândega kiracısı"] = "Farmer of the Alfândega",
         ["Bahia ve Pernambuco"] = "Bahia and Pernambuco", ["Hamburg ve Felemenk"] = "Hamburg and the Low Countries", ["Londra ve Bristol"] = "London and Bristol", ["Bretanya ve Rouen"] = "Brittany and Rouen", ["Cenova, Livorno ve Venedik"] = "Genoa, Livorno and Venice",
@@ -121,6 +124,14 @@ public static class Names
         ["Kenevir"] = "Abaca", ["Kenevir tarlası"] = "Abaca plantation", ["Kahve"] = "Betel", ["Kahvehane"] = "Betel house", ["Bulgur"] = "Pounded grain", ["Bulgur değirmeni"] = "Grain mortar",
         ["Müslüman"] = "Chinese", ["Frenk"] = "Christian", ["Frenk tüccar"] = "Great merchants", ["Uşak halısı"] = "Mats and carpets", ["Hamam"] = "Bathing place", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Merchants' lodge", ["Vakıf malı"] = "Church property",
     };
-    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, "malacca_1600" => Malacca, "manila_1600" => Manila, _ => null };
+    /// Timbuktu chews kola where others drink coffee, cooks with shea butter and eats dates from the oases. The river is half a day away,
+    /// so its millstones are turned by hand.
+    private static readonly Dictionary<string, string> Timbuktu = new()
+    {
+        ["Arpa"] = "Sorghum", ["Arpa tarlaları"] = "Sorghum fields", ["Zeytinyağı"] = "Shea butter", ["Zeytin"] = "Shea nuts", ["Zeytinlik ve yağhane"] = "Shea grove and press", ["İncir"] = "Dates", ["Kuru incir"] = "Dried dates",
+        ["Kahve"] = "Kola nuts", ["Kahvehane"] = "Kola stall", ["Kenevir"] = "Kenaf", ["Kenevir tarlası"] = "Kenaf field", ["Bulgur"] = "Couscous", ["Bulgur değirmeni"] = "Couscous kitchen", ["Su değirmeni"] = "Grain querns",
+        ["Şarap"] = "Millet beer", ["Uşak halısı"] = "Wool blankets", ["Hamam"] = "Washing court", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Caravan yard", ["Vakıf malı"] = "Waqf property", ["Pabuç"] = "Slippers",
+    };
+    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, "malacca_1600" => Malacca, "manila_1600" => Manila, "timbuktu_1600" => Timbuktu, _ => null };
     public static string Of(string name) => Local is { } own && own.TryGetValue(name, out var said) ? said : name == "Rum" && Lexicon.Coptic ? "Coptic" : name == "Zeytinlik ve yağhane" && !Olives ? "Oil press" : name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
 }

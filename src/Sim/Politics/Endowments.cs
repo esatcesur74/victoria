@@ -30,6 +30,7 @@ public sealed class Endowments
         ["safavid"] = "vakf medresesi",
         ["chinese"] = "hayır okulu (yixue)",
         ["japanese"] = "tapınak okulu (terakoya)",
+        ["moroccan"] = "Kur'an mektebi",
         ["mughal"] = "mektep (madad-i maaş)",
     };
 

@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka, the anchorage of Malacca, the junks of Manila. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka, the anchorage of Malacca, the junks of Manila, the salt of Timbuktu. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -173,6 +173,14 @@ public sealed class Dues
                 new("three_in_hundred", "Take three in the hundred, as before", "The junks pay three in the hundred"),
                 new("every_licence", "Six in the hundred, and a licence for every head", "The junks pay six, and every Chinese pays for a licence", Year: .42, Fades: .72, Countries: -4, Reputation: -3),
                 new("alcalde_lease", "Lease the Parián to its warden", "The warden holds the Parián", Now: .64, Year: -.28, Reputation: -1),
+            ]),
+        new("timbuktu_1600", "The salt at the north gate", "salt", "Bells in the dunes",
+            "You hear the caravan a day before you see it. Then a line of camels comes over the dunes, each with four white slabs, and children run beside them to lick the crumbs. Every load is counted at the north gate before it goes to market or down to the boats at Kabara. The keeper of the gate asks for his orders for the next three years.",
+            "Salt comes from the north, gold from the south, and the word of God from Timbuktu. The first two pay at the gate.", "The keeper of the north gate asks for his orders.",
+            [
+                new("one_slab", "Take one slab in twenty, as before", "The gate takes one slab in twenty"),
+                new("every_load", "Take a slab from every camel", "The gate takes a slab from every camel", Year: .42, Fades: .72, Price: 1.02, Countries: -2, Reputation: -3),
+                new("kasbah_lease", "Lease the gate to the Arma", "The Arma hold the north gate", Now: .64, Year: -.28, Reputation: -1),
             ]),
     ];
 

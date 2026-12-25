@@ -12,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600", "manila_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600", "manila_1600", "timbuktu_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -112,6 +112,29 @@ public class StartCityTests
         Assert.NotNull(s.Embargo.Blocker(s, "goa", "impose"));
         Assert.Null(s.Embargo.Blocker(s, "java", "impose"));
         CityIdentity.Validate(city, "estado_da_india", []);
+    }
+
+    // Salt goes south, gold goes north, and Timbuktu lives on the difference.
+    [Fact]
+    public void TimbuktuSellsTheSaltOfTheNorthForTheGoldOfTheSouth()
+    {
+        var defs = Load("timbuktu_1600");
+        var city = defs.City;
+        Assert.Equal(["jenne", "taudeni", "tuat", "ghadames", "mali", "hausa"], city.Routes.Select(r => r.Id));
+        Assert.All(city.Routes, r => Assert.False(r.Sea));
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        foreach (var (good, from, to) in new[] { ("salt", "taudeni", "jenne"), ("salt", "taudeni", "mali"), ("gold", "mali", "tuat"), ("gold", "mali", "ghadames"), ("paper", "ghadames", "hausa"), ("ivory", "mali", "ghadames"), ("copperware", "tuat", "jenne") })
+        {
+            Assert.Contains(good, Of(from).ImportGoods);
+            Assert.Contains(good, Of(to).ExportGoods);
+            Assert.True(Of(from).Prices[good] < Of(to).Prices[good], good);
+        }
+        // Djenné and the salt road belong to the pashalik and Tuat to the sultan; Ghadames belongs to nobody.
+        var s = SimState.Create(defs, 7);
+        Assert.NotNull(s.Embargo.Blocker(s, "jenne", "impose"));
+        Assert.NotNull(s.Embargo.Blocker(s, "tuat", "impose"));
+        Assert.Null(s.Embargo.Blocker(s, "ghadames", "impose"));
+        CityIdentity.Validate(city, "nijer", []);
     }
 
     // The silk comes in a junk and leaves in the galleon, and nothing else pays for the town.

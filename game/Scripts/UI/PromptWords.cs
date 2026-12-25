@@ -91,6 +91,24 @@ public static class PromptWords
         ["paris:capitation"] = ("The king wants a poll tax from everybody: twenty-two classes, from the Dauphin to the day labourer.",
             [("accept", "Draw up the lists, quarter by quarter"), ("lump", "Let the guilds pay one sum"), ("blind", "Leave the poor off the lists")]),
 
+        ["timbuktu:levy"] = ("An order has gone out for the forts along the river and for the campaign: the city is to give millet, boats and gold.",
+            [.. Levy, ("spread", "Spread it over the villages and the market"), ("negotiate", "Write to Djenné and ask for half of it there (half the levy)"),
+             ("crew", "Lend the boats of Kabara to the campaign"), ("elders", "Share it fairly with the village elders")]),
+        ["timbuktu:kervan"] = ("The year's caravan for Marrakesh is being loaded. The order says gold, ivory and captives. The captives are from the war with Mali. They sit in the courtyard, tied to one rope, and one of them is reciting the Quran aloud.",
+            [("gold", "Let them go and send gold instead (600)"), ("qadi", "The qadi hears them one by one, and whoever is free goes home"), ("send", "An order is an order. The caravan leaves"), ("letter", "Write to the sultan yourself: a debt is paid in gold, not in people")]),
+        ["timbuktu:mansur"] = ("The messenger from the desert spoke before he was off his horse: Sultan Ahmad al-Mansur is dead of the plague. Marrakesh has sworn allegiance to one son and Fez to another. Whose name will be read out on Friday? The soldiers are asking who will pay them.",
+            [("zidan", "Have Zidan's name read"), ("faris", "Have the name of Abu Faris in Marrakesh read"), ("nameless", "Let the imam say 'our sultan' and no name"), ("wages", "Pay the soldiers before the sermon (600)"), ("both", "Send both brothers the same letter and the same gift")]),
+        ["timbuktu:tilimsani"] = ("The soldiers have led Pasha Mahmud Longo down from the kasbah and put their own commander, Ali al-Tilimsani, in his place. Nobody asked the sultan. The new pasha has sent for you: are you with him or against him?",
+            [("oath", "Say that you are with him, and shake his hand"), ("work", "Say that you belong to the city, and go back to your work"), ("old", "Open your house to Mahmud Longo, and let nobody touch him"), ("terms", "Name your terms: no soldier in the market, and wages on the day they are due")]),
+        ["timbuktu:veda"] = ("Zidan's envoy has come. The sultan wants to know about this country: how many soldiers are left, and how many mithqals of gold come in? The envoy read the register, laughed and closed it. 'My master will send no more pashas,' he said. 'Govern yourselves.'",
+            [("gift", "See the envoy off with a gift and keep the name in the sermon (300)"), ("feast", "Have the drums beaten for three days"), ("officers", "Ask at least for officers and powder"), ("council", "Seat qadi, merchant, soldier and villager at one table")]),
+        ["timbuktu:gao"] = ("Pasha Abd al-Qadir wanted every fort in his own hand, and the soldiers at Gao have risen. They are coming up the river by boat. Two armies stand at the gate, and both of them are Arma.",
+            [("shut", "Shut the gates to both"), ("pasha", "Stand by the pasha"), ("gao_men", "Open the gate to the men of Gao"), ("between", "Walk out between the two armies with the qadi")]),
+        ["timbuktu:hutbe"] = ("The last Saadian sultan has been killed in Marrakesh. For seventy years the name of his house was read out here every Friday. The imam is standing before the pulpit and looking at you.",
+            [("pasha", "Let the pasha's name be read"), ("faithful", "Say 'the commander of the faithful' and let everybody think of whom they like"), ("silence", "Let no name be read this Friday"), ("poor", "Let the name of the city be read, and give out bread afterwards (400)"), ("prayer", "Climb the pulpit yourself and pray for rain and peace")]),
+        ["timbuktu:resid"] = ("The new sultan, Moulay al-Rashid, has chased an enemy with his soldiers to the edge of the desert. His commander wants an oath. The pasha has been in office for three months, and the one before him lasted two.",
+            [("words", "Swear the oath, but promise no tax"), ("water", "Give his horses water and his soldiers millet (400)"), ("wall", "Have the guns hauled up to the kasbah"), ("scholar", "Receive him with a scholar and let them talk until morning")]),
+
         ["isfahan:levy"] = ("The Shah asks for men and provisions for the campaign.",
             [.. Levy, ("spread", "Spread it over quarters and guilds"), ("negotiate", "Bargain with the vizier (half the levy)"),
              ("crew", "Send the tribal horsemen"), ("elders", "Share it fairly with the kadkhudas")]),
@@ -179,7 +197,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> WarNames = new()
     {
         ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
-        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm", ["malacca"] = "The wars for the strait", ["manila"] = "The wars of the islands",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm", ["malacca"] = "The wars for the strait", ["manila"] = "The wars of the islands", ["timbuktu"] = "The wars of the sand and the river",
     };
 
     /// chain:stage → title, text and its options.
@@ -301,6 +319,18 @@ public static class PromptWords
             [("water", "Give them water and fruit, and let them stay a week"), ("toll", "Let them into the market if they pay the customs"), ("away", "Let them anchor far out, and nobody comes ashore")]),
         ["ingiliz:freight"] = ("Four English ships", "They are on their way back. The merchants of Macau have put their goods into the English holds to get them past the Dutch blockade. Goa had forbidden it.",
             [("blind", "See nothing and land the goods"), ("fine", "Land the goods and take the fine"), ("report", "Write to Goa")]),
+        ["sandiklar:chest"] = ("The chests under the floor", "Masons have opened the floor of a ruined house behind Sankore and found a chest. It is full of books, each of them wrapped in leather. The owner is one of the men who were taken to Marrakesh in chains seven years ago. The soldiers want to carry the chest to the kasbah.",
+            [("family", "Give the chest to the owner's sister"), ("copy", "Have the books copied first, then give them back (300)"), ("kasbah", "Let it go to the kasbah")]),
+        ["sandiklar:knock"] = ("The chests under the floor", "The news went round in one night. Now there is a knock at your door when it gets dark: an old man, two sisters, a tailor. They all ask the same thing. 'We have a chest too. Should we dig it up?'",
+            [("seal", "Give them a paper with your seal: nobody touches a book"), ("room", "Build a locked room at Sankore (500)"), ("earth", "They had better stay in the earth")]),
+        ["ahmed_baba:gate"] = ("The return of Ahmad Baba", "After fourteen years Ahmad Baba is coming home. He is fifty-one and has one camel and two saddlebags. All of Sankore is lined up along the sand. The soldiers are watching from the kasbah gate, for it was they who took him away.",
+            [("ride", "Go out to meet him and carry his saddlebag"), ("house", "Have his house mended and water put at the door (300)"), ("watch", "Send the crowd home and let him go in quietly")]),
+        ["ahmed_baba:books"] = ("The return of Ahmad Baba", "He had one thousand six hundred books, and all of them were taken. 'My kinsmen had bigger libraries than mine,' he says. Now he teaches in an empty room, and the students write down what he knows by heart.",
+            [("scribes", "Give him copyists and paper from Ghadames (400)"), ("fetch", "Write to Marrakesh and ask for the books back"), ("guard", "Put a soldier at the door to listen to what he teaches")]),
+        ["tuat_sorusu:letter"] = ("The question from Tuat", "The merchants of Tuat have written to Ahmad Baba: of the people sold in the caravans, which are free? His answer is long and stern. Bornu, Kano, Katsina, Mali and Songhay are Muslim lands, and their people are free. If there is doubt, the merchant must prove his case. He does not speak against slavery itself, but if this rule were kept, most caravans would leave empty.",
+            [("read", "Have the answer read out in the market"), ("register", "Put a clerk at the gate, and let everybody give a name and a village (300)"), ("shelve", "Call it one scholar's opinion and file it")]),
+        ["tuat_sorusu:rope"] = ("The question from Tuat", "A caravan is waiting at the north gate, forty people on one rope. A woman says that she is from Katsina. She names her father, her street and her mosque. The merchant holds up his bill of sale. The leader of the caravan is looking at the sun.",
+            [("free", "Cut the rope and pay the merchant yourself (500)"), ("hear", "The caravan waits until the qadi has heard all forty"), ("pass", "A bill is a bill. Let them pass")]),
         ["kilavuz:prison"] = ("The pilot from the other side of the world", "A Dutch ship drifted ashore in Bungo with some twenty sick men alive on board. On Ieyasu's order her English pilot has been brought to the castle. The Portuguese say that he is a pirate and ought to hang.",
             [("hear", "Hear the pilot yourself and have him draw his chart"), ("fathers", "Take the word of the Jesuits"), ("care", "Send food and a doctor to the prison (200)")]),
         ["kilavuz:ship"] = ("The pilot from the other side of the world", "The ship has been towed to Sakai. In her hold are nineteen bronze guns, five hundred muskets and woollen cloth. The castle wants the guns, the merchants want the cloth.",
@@ -372,7 +402,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Powers = new()
     {
         ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
-        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma", ["voc_batavya"] = "The Dutch East India Company", ["johor"] = "The Sultan of Johor", ["fujian"] = "The sea lords of Fujian",
+        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma", ["voc_batavya"] = "The Dutch East India Company", ["marakes"] = "The sultan's secret men", ["askiya"] = "The envoys of the Askia in Dendi", ["johor"] = "The Sultan of Johor", ["fujian"] = "The sea lords of Fujian",
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
         ["ceneviz"] = "The bankers of Genoa",
         ["hollanda"] = "The Dutch embassy", ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
@@ -385,6 +415,7 @@ public static class PromptWords
         ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
         ["jain"] = "The Jains and their monks", ["khatri"] = "The Khatri merchants", ["ermeni_agra"] = "The Armenian merchants", ["cizvit"] = "The Jesuits and their church",
         ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus", ["honganji"] = "The congregations of the Hongan-ji", ["koreli"] = "The Korean craftsmen and captives", ["cinli"] = "The Chinese merchants", ["tagalog"] = "The Tagalogs of Tondo", ["japon"] = "The Japanese of Dilao", ["borneo"] = "The seamen of Borneo", ["keling"] = "The Tamils under the Bendahara", ["malay"] = "The Malays under the Temenggong", ["cava"] = "The Javanese of Upeh", ["kirishitan"] = "The Kirishitan",
+        ["tuareg"] = "The Tuareg camps", ["gadames"] = "The merchants of Ghadames", ["fulbe"] = "The Fulbe herdsmen of Masina", ["bagli"] = "The bound families of the royal farms",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()
@@ -397,6 +428,7 @@ public static class PromptWords
     };
     private static readonly Dictionary<string, string> Rulers = new()
     {
+        ["Ahmed el-Mansur"] = "Ahmad al-Mansur", ["Abdülmelik"] = "Abd al-Malik", ["el-Velid"] = "al-Walid", ["Muhammed eş-Şeyh"] = "Muhammad al-Shaykh", ["Ahmed el-Abbas"] = "Ahmad al-Abbas", ["Mevlay Reşid"] = "Moulay al-Rashid", ["Mevlay İsmail"] = "Moulay Ismail",
         ["Ekber"] = "Akbar", ["Cihangir"] = "Jahangir", ["Şah Cihan"] = "Shah Jahan", ["Evrengzib"] = "Aurangzeb", ["Süleyman"] = "Suleiman",
         ["İbrahim"] = "Ibrahim", ["Sultan Hüseyin"] = "Soltan Hoseyn", ["Statthaltersız dönem"] = "no stadtholder", ["Kralsız dönem"] = "the Commonwealth",
     };

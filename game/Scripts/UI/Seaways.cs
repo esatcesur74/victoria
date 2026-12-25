@@ -34,6 +34,9 @@ public static class Seaways
         ["malacca"] = (102.1f, 2.1f), ["bangka"] = (107.2f, -3f), ["japara"] = (110.6f, -6.2f), ["madura"] = (114.6f, -6.4f), ["makassar"] = (119f, -5.6f), ["buton"] = (123.4f, -6f), ["buru"] = (125.6f, -2.8f), ["ternate"] = (127f, .7f), ["nagapattinam"] = (80.3f, 10.8f),
         // The Philippines: out past Corregidor, or through the San Bernardino strait to the great ocean
         ["manila"] = (120.2f, 14.2f), ["bolinao"] = (119.5f, 17.4f), ["luzon"] = (120.9f, 21f), ["mindoro"] = (121.2f, 13.5f), ["bernardino"] = (124.3f, 12.7f), ["espiritu"] = (126.6f, 14.2f), ["ladrones"] = (145f, 17f), ["ocean"] = (166f, 22f), ["palawan"] = (117.6f, 9.4f), ["brunei"] = (115f, 5.4f), ["panay"] = (121.4f, 10.4f), ["zamboanga"] = (121.8f, 6.7f), ["sangihe"] = (125.2f, 3.4f),
+        // The roads of the Sahara and the Niger
+        ["timbuktu"] = (-3f, 16.8f), ["araouan"] = (-3.5f, 18.9f), ["taoudenni"] = (-3.98f, 22.68f), ["tuat"] = (-.3f, 27.2f), ["tafilalt"] = (-4.2f, 31.2f), ["marrakesh"] = (-8f, 31.6f), ["tidikelt"] = (2.5f, 27.2f), ["ghadames"] = (9.5f, 30.1f),
+        ["debo"] = (-4.1f, 15.3f), ["djenne"] = (-4.55f, 13.9f), ["segou"] = (-6.3f, 13.4f), ["kangaba"] = (-8.4f, 11.9f), ["gao"] = (0f, 16.3f), ["agades"] = (8f, 17f), ["katsina"] = (7.6f, 13f),
         ["cairo"] = (31.25f, 30.05f), ["monastir"] = (21.3f, 41f), ["edirne"] = (26.5f, 41.6f), ["paris"] = (2.35f, 48.86f), ["dijon"] = (4.9f, 47.2f), ["lyon"] = (4.83f, 45.76f), ["avignon"] = (4.8f, 43.95f), ["cenis"] = (6.9f, 45.2f), ["milan"] = (9.2f, 45.46f), ["verona"] = (11f, 45.4f), ["kavala"] = (24.4f, 41f),
     };
 
@@ -53,6 +56,7 @@ public static class Seaways
         "qazvin mashhad bukhara kashgar turfan dunhuang xian hunan pearl", "thermaic kavala edirne bosphorus", "yazd mashhad", "suez cairo rosetta",
         "paris dijon lyon cenis milan verona", "lyon avignon", "lahore kabul balkh bukhara", "agra burhanpur gujarat", "burhanpur golconda", "agra etawah allahabad patna",
         "beijing linqing yangzhou hangzhou meiling pearl", "beijing taiyuan xian", "beijing zhangjiakou", "beijing shanhaiguan shenyang uiju seoul", "hunan yangzhou", "naniwa kyoto biwa tsuruga",
+        "timbuktu araouan taoudenni tuat tafilalt marrakesh", "tuat tidikelt ghadames", "timbuktu debo djenne", "debo segou kangaba", "timbuktu gao agades katsina",
     ];
 
     // The isthmus is short, but goods change ship there and pay for it: ships bound for the ocean sooner round the Cape.
