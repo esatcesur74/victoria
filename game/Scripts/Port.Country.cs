@@ -159,6 +159,14 @@ internal sealed partial class Port
                 // A bare plain: mango groves round the villages, thorn on the ravines of the river.
                 Far((x,z)=>Surface(x,z).Y<.6f?0:Mathf.Clamp((Drift(x,z,21,4.7f)-.52f)*2.0f,0,.8f),(x,z)=>{float k=R();Plant(k<.42f?Mango:k<.66f?OakB:k<.74f?Palm:k<.84f?Spreading:Scrub,x,z,Size(x,z,1.2f,2.2f));});
                 break;
+            case CitySite.Manila:
+                // Rice plain with bamboo, mango and palm; forest closes in only on the foothills of the Sierra.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;
+                    return y<.6f?0:Mathf.Clamp((Drift(x,z,24,6.1f)-.42f)*2.4f+.95f*Rise(3.5f,10,y),0,1);
+                },(x,z)=>{float k=R();Plant(k<.26f?Mango:k<.46f?Thicket:k<.60f?Banyan:k<.78f?Spreading:Palm,x,z,Size(x,z,1.4f,2.8f));});
+                break;
             case CitySite.Malacca:
                 // Unbroken forest up to the foot of Mount Ophir, palms by the water.
                 Far((x,z)=>

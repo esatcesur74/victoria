@@ -10,6 +10,9 @@ internal sealed partial class Port
     private static readonly Color[] Laterite=[new("80614c"),new("866852"),new("7a5e4c"),new("93775f"),new("735a4a")];
     private static readonly Color Granite=new("a89c86");
 
+    // Stone of the ramparts in hand: laterite in the Straits, volcanic tuff at Manila.
+    private Color[] rampart=Laterite;
+
     // Scarped wall between two points: battered outside, a paved walk behind a parapet cut for guns. Outside lies to the left hand of
     // z pointing south: going east, the front looks south.
     private void Scarp(Vector2 a,Vector2 b,float ta,float tb,float thick,params Vector2[] gates)
@@ -18,7 +21,7 @@ internal sealed partial class Port
         for(int i=0;i<n;i++)
         {
             float u0=len*i/n,u1=len*(i+1)/n;var m=a+way*(u0+u1)/2;if(gates.Any(g=>g.DistanceTo(m)<1.05f))continue;
-            float top=Mathf.Lerp(ta,tb,(i+.5f)/n),low=Min(GroundAt(m.X+face.X*.8f,m.Y+face.Y*.8f),GroundAt(m.X,m.Y))-1.3f,l=len/n+.01f;var tone=Laterite[0].Darkened(R(-.02f,.03f));
+            float top=Mathf.Lerp(ta,tb,(i+.5f)/n),low=Min(GroundAt(m.X+face.X*.8f,m.Y+face.Y*.8f),GroundAt(m.X,m.Y))-1.3f,l=len/n+.01f;var tone=rampart[0].Darkened(R(-.02f,.03f));
             mesh.At(new(m.X,0,m.Y),yaw);float z0=thick/2+.34f,z1=thick/2;Vector3 P(int q,float y,float z)=>new(q*l/2,y,z);
             mesh.Face(P(-1,low,z0),P(1,low,z0),P(1,top-.42f,z1),P(-1,top-.42f,z1),tone,Rubble);mesh.Box(0,low,-.02f,l,top-.42f-low,thick-.02f,tone.Darkened(.05f),Rubble);
             mesh.Beam(new(-l/2,top-.42f,z1+.03f),new(l/2,top-.42f,z1+.03f),.09f,Granite);mesh.Box(0,top-.44f,-.06f,l,.05f,thick-.10f,new("b09a7e"),Paving);
@@ -37,13 +40,13 @@ internal sealed partial class Port
     // Sentry box of stone on the point of a bastion.
     private void Guerite(Vector3 p,float k=1)
     {
-        mesh.At(p);mesh.Lathe(new(0,-.62f*k,0),Laterite[1],Masonry,10,new(.02f,0),new(.25f*k,.42f*k),new(.29f*k,.46f*k),new(.25f*k,.50f*k),new(.25f*k,1.34f*k),new(.31f*k,1.38f*k),new(.31f*k,1.45f*k));mesh.Dome(new(0,.83f*k,0),.27f*k,.30f*k,Chunam[0],Plaster,12,5);mesh.Dome(new(0,1.12f*k,0),.06f*k,.09f*k,Granite,Masonry,6,3);
+        mesh.At(p);mesh.Lathe(new(0,-.62f*k,0),rampart[1],Masonry,10,new(.02f,0),new(.25f*k,.42f*k),new(.29f*k,.46f*k),new(.25f*k,.50f*k),new(.25f*k,1.34f*k),new(.31f*k,1.38f*k),new(.31f*k,1.45f*k));mesh.Dome(new(0,.83f*k,0),.27f*k,.30f*k,Chunam[0],Plaster,12,5);mesh.Dome(new(0,1.12f*k,0),.06f*k,.09f*k,Granite,Masonry,6,3);
         for(int i=0;i<5;i++){float a=Tau*i/5;var o=new Vector3(Cos(a),0,Sin(a));var s=new Vector3(-Sin(a),0,Cos(a))*.045f*k;var c=o*.262f*k+Vector3.Up*.20f*k;mesh.Face(c+s,c-s,c-s+Vector3.Up*.30f*k,c+s+Vector3.Up*.30f*k,Dark);}
     }
     // Solid bastion on any plan. The ring runs like the walls, outside on the south when going east.
     private void Baluarte(Vector2[] ring,float top,int guns,int point,bool flag,string cloth="f0ebe0")
     {
-        int n=ring.Length;var c=ring.Aggregate(Vector2.Zero,(s,p)=>s+p)/n;var tone=Laterite[1];float low=ring.Min(p=>GroundAt(p.X,p.Y))-1.4f;mesh.At(Vector3.Zero);
+        int n=ring.Length;var c=ring.Aggregate(Vector2.Zero,(s,p)=>s+p)/n;var tone=rampart[1];float low=ring.Min(p=>GroundAt(p.X,p.Y))-1.4f;mesh.At(Vector3.Zero);
         for(int i=0;i<n;i++)
         {
             Vector2 a=ring[i],b=ring[(i+1)%n],oa=(a-c).Normalized()*.42f,ob=(b-c).Normalized()*.42f;Vector3 V(Vector2 p,float y)=>new(p.X,y,p.Y);var t=(b-a).Normalized();var face=new Vector2(-t.Y,t.X);float len=a.DistanceTo(b);
@@ -59,23 +62,23 @@ internal sealed partial class Port
     // Drum of the oldest work, by the mouth of the river.
     private void DrumTower(Vector2 p,float r,float top,float low)
     {
-        mesh.At(new(p.X,0,p.Y));var tone=Laterite[2];mesh.Lathe(Vector3.Zero,tone,Rubble,24,new(r+.36f,low),new(r,top));mesh.Lathe(Vector3.Zero,Granite,Masonry,24,new(r,top-.06f),new(r+.08f,top-.03f),new(r+.08f,top+.04f),new(r,top+.05f));mesh.Lathe(Vector3.Zero,new("b09a7e"),Paving,24,new(r,top),new(.01f,top+.01f));
+        mesh.At(new(p.X,0,p.Y));var tone=rampart[2];mesh.Lathe(Vector3.Zero,tone,Rubble,24,new(r+.36f,low),new(r,top));mesh.Lathe(Vector3.Zero,Granite,Masonry,24,new(r,top-.06f),new(r+.08f,top-.03f),new(r+.08f,top+.04f),new(r,top+.05f));mesh.Lathe(Vector3.Zero,new("b09a7e"),Paving,24,new(r,top),new(.01f,top+.01f));
         for(int i=0;i<16;i++){float a=Tau*i/16;var keep=mesh.Frame;mesh.Frame=keep*new Transform3D(new Basis(Vector3.Up,PI/2-a),new((r-.17f)*Cos(a),top,(r-.17f)*Sin(a)));bool cut=i%2==1;mesh.Box(0,-.05f,0,Tau*r/16+.03f,cut?.20f:.48f,.34f,tone.Lightened(.05f),Rubble);if(cut)Gun(0,0,-.30f,0,.95f);mesh.Frame=keep;}
         Claim(p.X,p.Y,0,2*r,2*r);
     }
     // Gate of the fortress: rusticated piers, a round arch and over it the arms of the king between two ships in relief.
     private void SeaGate(Vector2 p,float yaw,float top,bool grand)
     {
-        float g=GroundAt(p.X,p.Y);mesh.At(new(p.X,g,p.Y),yaw);float w=grand?2.7f:2.2f,h=top-g+(grand?.55f:.25f),d=1.7f;var s=new Shell(0,0,w,d);mesh.Box(0,-1.2f,0,w,1.2f+h,d,Laterite[3],Masonry);Course(s,h-.10f,.12f,.12f,Granite,Masonry);
+        float g=GroundAt(p.X,p.Y);mesh.At(new(p.X,g,p.Y),yaw);float w=grand?2.7f:2.2f,h=top-g+(grand?.55f:.25f),d=1.7f;var s=new Shell(0,0,w,d);mesh.Box(0,-1.2f,0,w,1.2f+h,d,rampart[3],Masonry);Course(s,h-.10f,.12f,.12f,Granite,Masonry);
         foreach(int side in new[]{0,1}){Arch(s,side,0,-.02f,1.02f,1.42f,Dark,.03f,Granite);foreach(int q in new[]{-1,1}){Panel(s,side,q*(w/2-.17f),0,.24f,h-.10f,.08f,Granite,Masonry);for(float y=.1f;y<1.4f;y+=.32f)Panel(s,side,q*.66f,y,.16f,.17f,.055f,Granite.Darkened(.06f),Masonry);}Ledge(s,side,0,1.60f,w-.4f,.07f,.10f,Granite,Masonry);if(grand){Panel(s,side,0,1.74f,.52f,.50f,.05f,Lioz,Masonry);Panel(s,side,0,1.80f,.30f,.36f,.075f,new("8a2a26"));foreach(int q in new[]{-1,1})Panel(s,side,q*.58f,1.80f,.34f,.30f,.045f,Lioz.Darkened(.05f),Masonry);}}
-        Battlement(s,h,.20f,Laterite[3],Masonry);if(grand){Vector3 a=new(-.7f,h+.18f,d/2-.1f),b=new(.7f,h+.18f,d/2-.1f),c=new(0,h+.62f,d/2-.1f);mesh.Face(a,b,c,c,Granite,Masonry);mesh.Face(b,a,c,c,Granite,Masonry);mesh.Lathe(new(0,h+.58f,d/2-.1f),Lioz,Masonry,6,new(.07f,0),new(.02f,.14f),new(.10f,.20f),new(.01f,.32f));Banner(0,h,-.4f,1.9f,new("f0ebe0"));}
+        Battlement(s,h,.20f,rampart[3],Masonry);if(grand){Vector3 a=new(-.7f,h+.18f,d/2-.1f),b=new(.7f,h+.18f,d/2-.1f),c=new(0,h+.62f,d/2-.1f);mesh.Face(a,b,c,c,Granite,Masonry);mesh.Face(b,a,c,c,Granite,Masonry);mesh.Lathe(new(0,h+.58f,d/2-.1f),Lioz,Masonry,6,new(.07f,0),new(.02f,.14f),new(.10f,.20f),new(.01f,.32f));Banner(0,h,-.4f,1.9f,new("f0ebe0"));}
         foreach(int q in new[]{-1,1})Stand(mesh.World(new(q*.75f,0,d/2+.45f)),yaw);
     }
 
     // A Famosa, the castle that Albuquerque set by the river in 1511: a court with round corners and a tower of five floors.
     private void AFamosa(Vector2 c,float turn)
     {
-        const float w=5.6f,d=5.0f;var stone=Laterite[1];float g=GroundAt(c.X,c.Y);var seat=new Vector3(c.X,g,c.Y);mesh.At(seat,turn);var court=new Shell(0,0,w,d);mesh.Box(0,-1.2f,0,w,1.26f,d,new("a8957c"),Paving);const float h=1.75f;
+        const float w=5.6f,d=5.0f;var stone=rampart[1];float g=GroundAt(c.X,c.Y);var seat=new Vector3(c.X,g,c.Y);mesh.At(seat,turn);var court=new Shell(0,0,w,d);mesh.Box(0,-1.2f,0,w,1.26f,d,new("a8957c"),Paving);const float h=1.75f;
         foreach(var (x,z,l,t) in new[]{(0f,d/2-.22f,w,.44f),(0f,-d/2+.22f,w,.44f),(-w/2+.22f,0f,.44f,d),(w/2-.22f,0f,.44f,d)}){mesh.Box(x,-1.4f,z,l,1.4f+h,t,stone.Darkened(R(0,.05f)),Rubble);bool along=l>t;float run=along?l:t;int n=(int)(run/.36f);for(int i=0;i<n;i++){float u=((i+.5f)/n-.5f)*run;mesh.Box(along?x+u:x+Sign(x)*.12f,h,along?z+Sign(z)*.12f:z+u,along?.20f:.13f,.24f,along?.13f:.20f,stone.Lightened(.05f),Rubble);}}
         foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1}){mesh.Lathe(new(a*(w/2-.1f),0,b*(d/2-.1f)),stone.Darkened(.03f),Rubble,16,new(.80f,-1.4f),new(.62f,.3f),new(.60f,2.2f),new(.70f,2.32f),new(.70f,2.42f),new(.01f,2.43f));for(int k=0;k<8;k++){float t=Tau*k/8;mesh.Box(a*(w/2-.1f)+.58f*Cos(t),2.42f,b*(d/2-.1f)+.58f*Sin(t),.20f,.22f,.20f,stone.Lightened(.05f),Rubble);}}
         Arch(court,0,-1.35f,-.02f,.86f,1.20f,Dark,.03f,Granite);
@@ -95,7 +98,7 @@ internal sealed partial class Port
     // Stone bridge of the Customs Gate: low arches, a parapet and in the middle a sentry house with a tiled roof.
     private void StraitsBridge(Vector2 a,Vector2 b,float w)
     {
-        var way=(b-a).Normalized();float len=a.DistanceTo(b),yaw=Atan2(-way.Y,way.X);var m=(a+b)/2;float deck=1.22f;var stone=Laterite[3];mesh.At(new(m.X,0,m.Y),yaw);const int n=4;float bay=len/n;
+        var way=(b-a).Normalized();float len=a.DistanceTo(b),yaw=Atan2(-way.Y,way.X);var m=(a+b)/2;float deck=1.22f;var stone=rampart[3];mesh.At(new(m.X,0,m.Y),yaw);const int n=4;float bay=len/n;
         for(int i=0;i<=n;i++){float u=(i-n/2f)*bay;mesh.Box(u,-2.2f,0,.46f,2.2f+deck-.2f,w,stone.Darkened(.06f),Masonry);foreach(int q in new[]{-1,1})mesh.Lathe(new(u,-2.2f,q*w/2),stone.Darkened(.04f),Masonry,8,new(.23f,0),new(.23f,2.6f),new(.02f,2.9f));}
         for(int i=0;i<n;i++)Vault((i-n/2f)*bay+.22f,(i+1-n/2f)*bay-.22f,.25f,deck-.02f,w/2,stone,Masonry);
         mesh.Box(0,deck-.03f,0,len+.8f,.07f,w,new("b09a7e"),Paving);foreach(int q in new[]{-1,1}){mesh.Box(0,deck,q*(w/2-.07f),len+.8f,.30f,.14f,stone.Lightened(.05f),Masonry);mesh.Box(0,deck+.29f,q*(w/2-.07f),len+.84f,.05f,.19f,Granite,Masonry);}
@@ -113,7 +116,7 @@ internal sealed partial class Port
             foreach(int q in new[]{-1,1})mesh.Face(new(-q*len/2,-.5f,q*1.05f),new(q*len/2,-.5f,q*1.05f),new(q*len/2,h,q*.42f),new(-q*len/2,h,q*.42f),q>0?bank:new("768a48"),q>0?Clay:CityMesh.Grass);mesh.Box(0,h-.06f,0,len,.07f,.86f,new("a5764f"),Paving);
             int n=Math.Max(2,(int)Round(len/.13f));for(int k=0;k<n;k++){float u=((k+.5f)/n-.5f)*len,y=h+R(.50f,.62f);var wood=Pick(Merbau,.10f);mesh.Beam(new(u,h-.4f,.36f),new(u,y,.36f),.115f,wood);}mesh.Beam(new(-len/2,h+.36f,.30f),new(len/2,h+.36f,.30f),.05f,Merbau[2]);Claim(m.X,m.Y,yaw,len+.1f,2.1f);if(i%9==0)Stand(new(m.X,g0+h,m.Y),yaw);
         }
-        foreach(var g in gates){int at=0;for(int i=1;i<pts.Length;i++)if(pts[i].DistanceTo(g)<pts[at].DistanceTo(g))at=i;var t=(pts[Math.Min(at+1,pts.Length-1)]-pts[Math.Max(0,at-1)]).Normalized();mesh.At(Surface(g.X,g.Y),Atan2(-t.Y,t.X));foreach(int q in new[]{-1,1})mesh.Box(q*.86f,-.6f,0,.42f,2.4f,1.3f,Laterite[1],Rubble);mesh.Box(0,1.36f,0,1.34f,.50f,1.2f,Merbau[1]);HipRoof(new(0,0,2.2f,1.3f),1.84f,.62f,.16f,StraitsTile[2]);Claim(g.X,g.Y,0,1.0f,1.0f,Way);}
+        foreach(var g in gates){int at=0;for(int i=1;i<pts.Length;i++)if(pts[i].DistanceTo(g)<pts[at].DistanceTo(g))at=i;var t=(pts[Math.Min(at+1,pts.Length-1)]-pts[Math.Max(0,at-1)]).Normalized();mesh.At(Surface(g.X,g.Y),Atan2(-t.Y,t.X));foreach(int q in new[]{-1,1})mesh.Box(q*.86f,-.6f,0,.42f,2.4f,1.3f,rampart[1],Rubble);mesh.Box(0,1.36f,0,1.34f,.50f,1.2f,Merbau[1]);HipRoof(new(0,0,2.2f,1.3f),1.84f,.62f,.16f,StraitsTile[2]);Claim(g.X,g.Y,0,1.0f,1.0f,Way);}
     }
 
     // Grave of a Chinese family: a curved wall like the arms of a chair set in the slope.
@@ -123,7 +126,7 @@ internal sealed partial class Port
         mesh.Dome(new(0,-.05f,-.10f*k),.36f*k,.26f*k,new("6f8a42"),CityMesh.Grass,12,4);mesh.Box(0,-.1f,.30f*k,.20f*k,.10f+.34f*k,.06f*k,stone.Darkened(.12f),Masonry);mesh.Box(0,-.1f,.44f*k,.72f*k,.13f,.30f*k,stone,Paving);
     }
     // Well of the hill, never dry, inside a low round wall.
-    private void HillWell(float x,float z){mesh.At(Surface(x,z));mesh.Lathe(Vector3.Zero,Laterite[3],Masonry,20,new(1.15f,-.4f),new(1.15f,.62f),new(.98f,.66f),new(.98f,.05f));mesh.Lathe(new(0,.06f,0),new("a8957c"),Paving,20,new(.98f,0),new(.01f,.005f));mesh.Lathe(new(0,0,0),Granite,Masonry,14,new(.42f,0),new(.42f,.36f),new(.32f,.36f),new(.31f,.12f));mesh.Lathe(new(0,.13f,0),new("2f4a48"),Pool,14,new(.31f,0),new(.001f,.001f));Claim(x,z,0,2.4f,2.4f);for(int i=0;i<6;i++)Stand(mesh.World(new(R(-.8f,.8f),.07f,R(.5f,.8f))),R(0,Tau));}
+    private void HillWell(float x,float z){mesh.At(Surface(x,z));mesh.Lathe(Vector3.Zero,rampart[3],Masonry,20,new(1.15f,-.4f),new(1.15f,.62f),new(.98f,.66f),new(.98f,.05f));mesh.Lathe(new(0,.06f,0),new("a8957c"),Paving,20,new(.98f,0),new(.01f,.005f));mesh.Lathe(new(0,0,0),Granite,Masonry,14,new(.42f,0),new(.42f,.36f),new(.32f,.36f),new(.31f,.12f));mesh.Lathe(new(0,.13f,0),new("2f4a48"),Pool,14,new(.31f,0),new(.001f,.001f));Claim(x,z,0,2.4f,2.4f);for(int i=0;i<6;i++)Stand(mesh.World(new(R(-.8f,.8f),.07f,R(.5f,.8f))),R(0,Tau));}
 
     // Ships of Asia. 0: junk of Fujian with battened sails; 1: great jong of Java with three canted sails; 2: trading perahu; 3: fishing perahu.
     private void AsianShip(float x,float z,float yaw,int kind,bool sail,float k)

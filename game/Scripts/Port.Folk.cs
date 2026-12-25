@@ -43,6 +43,12 @@ internal sealed partial class Port
         Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>[..Northern,new("burgher",Dress.Burgher,17,Manner.Either),new("regent",Dress.Burgher,10,Manner.Stands),
             new("skipper",Dress.Burgher,9,Manner.Stands),new("schoolmaster",Dress.Burgher,4,Manner.Walks)],
         Culture.Persian or Culture.Cairene=>Eastern,
+        Culture.Philippine=>[
+            new("vecino",Dress.Burgher,6,Manner.Either),new("hidalgo",Dress.Burgher,3,Manner.Stands),new("oidor",Dress.Burgher,1,Manner.Stands),new("dominican",Dress.Burgher,3,Manner.Stands),new("austin",Dress.Burgher,3,Manner.Walks),new("soldier",Dress.Burgher,6,Manner.Stands),
+            new("trader",Dress.Robe,6,Manner.Stands),new("clerk",Dress.Robe,5,Manner.Walks),new("joiner",Dress.Robe,8,Manner.Stands),new("sangley",Dress.Robe,10,Manner.Either),new("porter",Dress.Robe,8,Manner.Walks),
+            new("chief",Dress.Toil,3,Manner.Stands),new("tagalog",Dress.Toil,12,Manner.Either),new("boatman",Dress.Toil,7,Manner.Stands),new("carrier",Dress.Toil,7,Manner.Walks),new("sitter",Dress.Toil,6,Manner.Sits),new("dilao",Dress.Burgher,2,Manner.Walks),
+            new("dalaga",Dress.Skirt,10,Manner.Either),new("market",Dress.Skirt,8,Manner.Walks),new("matron",Dress.Skirt,6,Manner.Stands),new("waterbearer",Dress.Skirt,5,Manner.Walks),new("dona",Dress.Burgher,2,Manner.Stands),
+            new("lad",Dress.Child,7,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
         Culture.Malaccan=>[
             new("casado",Dress.Burgher,7,Manner.Either),new("fidalgo",Dress.Burgher,3,Manner.Stands),new("friar",Dress.Burgher,2,Manner.Either),new("soldier",Dress.Burgher,5,Manner.Stands),
             new("chetti",Dress.Cotton,6,Manner.Stands),new("keling",Dress.Cotton,8,Manner.Either),new("babu",Dress.Robe,6,Manner.Stands),new("malay",Dress.Toil,12,Manner.Either),new("orangkaya",Dress.Toil,3,Manner.Stands),
@@ -83,7 +89,15 @@ internal sealed partial class Port
         // Blue cotton for working people, pale and dark robes for the learned, red, blue and green gowns by rank for officials.
         // In Osaka indigo is everywhere; browns, greys and tea greens for men, bolder dyes for women in this last year of Momoyama.
         // Malacca wears black where it is Portuguese, white where it is Tamil, and the red, brown and indigo cloths of Java and Coromandel.
-        Color[] set=Ways==Culture.Malaccan?dress switch
+        // Manila wears black in the walled town, blue cotton in the Parian, and across the river white, red and the stripes of Ilocos.
+        Color[] set=Ways==Culture.Philippine?dress switch
+        {
+            Dress.Burgher=>[new("1f1d20"),new("2b2628"),new("33282c"),new("26303a"),new("5a4a34")],
+            Dress.Robe=>[new("34506e"),new("2c3f58"),new("46627c"),new("6a5a48"),new("7f8a90"),new("2a3034")],
+            Dress.Skirt=>[new("8a2f34"),new("35506e"),new("a8663a"),new("5a3a52"),new("4d6a5a"),new("c2a26a")],
+            Dress.Child=>[new("a83e30"),new("c09a4a"),new("3f6a94"),new("6a8a52")],
+            _=>[new("d9ceb6"),new("c6b48c"),new("3a4658"),new("8a3a30"),new("6a5a3e"),new("a8895c")]
+        }:Ways==Culture.Malaccan?dress switch
         {
             Dress.Burgher=>[new("1f1d20"),new("2b2628"),new("3a2a26"),new("26303a"),new("4a3a2c")],
             Dress.Cotton=>[new("e6dfd0"),new("ddd4c0"),new("efe9dc"),new("d9c6a0")],
@@ -172,7 +186,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Malaccan=>"malacca",Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Malaccan=>"malacca",Culture.Philippine=>"manila",Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));

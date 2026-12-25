@@ -1,3 +1,13 @@
 [remap]
 
 importer="image"
+type="Image"
+uid="uid://bawq4nu5oee7n"
+path="res://.godot/imported/shore_manila.png-6c83d9aa02718e0e0eda43dfbda6da66.image"
+
+[deps]
+
+source_file="res://Art/City/Country/shore_manila.png"
+dest_files=["res://.godot/imported/shore_manila.png-6c83d9aa02718e0e0eda43dfbda6da66.image"]
+
+[params]
