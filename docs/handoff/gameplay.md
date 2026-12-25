@@ -586,6 +586,16 @@ Valisiz eski ölçümler:
 - Büyük eser yapan aynı bot, 14 yıl: İzmir 4/4, Venedik ve Amsterdam 3/3 görevde. İzmir hazinesi 57.000–96.000 akçe (eserler olmadan önceki turda 105.000–383.000), itibar 27–80. Zayıf itibarla üçüncü esere başlayan İzmir oyunu 1615'te görevden alındı.
 - Tehlikelerle, 14 yıl: hazırlanan bot İzmir 3/4, Venedik ve İsfahan 2/2; hazırlanmayan İzmir 3/4, Venedik 1. tohumda hazine 0 ve itibar 20, hazırlanan aynı tohumda 58.000 akçe ve itibar 89. İzmir 1. tohum iki durumda da 1612'de azledildi; bu tohum tehlikelerden önce de sınırdaydı (itibar 27). Boş vali 1604–1606 arasında azil.
 
+## Eksik gemiler, Timbuktu ve geç yüzyıl (2026-12-25)
+
+- **Gemiler:** Malakka ve Manila'nın hiç gemisi yoktu; Lizbon, Sevilla, Londra, Paris ve Osaka'nın da bazı deniz yolları boştu. Gemisiz yol mal taşımaz, gümrük de getirmez. `tools/make_cities.py` artık gemisi olmayan her kendi deniz yoluna bir tüccar gemisi koyar (`StartCityTests.EverySeaLaneHasAShip`). Eski kayıtlar için yedi parmak izi `SaveGame.BeforeEstateAnswers` içinde.
+- **Timbuktu:** şehir metni tahılın ırmaktan geldiğini söylüyor, oysa buğday tarlası kurulabiliyordu. Artık kurulamaz. Zorluk yazısı Hard yerine Medium.
+- **Zorluk yazıları:** Malakka Hard yerine Medium, Lizbon Medium yerine Easy.
+- **Geç yüzyıl:** `Integration/Century.cs`, 1640–1690 arasında yılına bağlı 24 kart; `Aftermath` sorar. Kar yağmayan şehirlere kış ve kurt kartı, Timbuktu'ya orman kartı, Paris'e 1685 dokumacıları gelmez. Olaylar ve sayılar oyun varsayımıdır; 1664 ve 1680 kuyrukluyıldızları ile 1685 göçü tarihîdir.
+
+Dikkatli bot, 40 yıl, görevde kalan (yazı değişmeden önce): Lizbon 14/16, Malakka 11/16, Manila 7/8, Timbuktu 6/8, Osaka 4/8, Londra 2/8, Sevilla 2/8, Paris 2/16. Paris eski gemi verisiyle aynı tohumlarda 7/16 idi; yıllık defterde gemiler gümrük ve hamaliyeyi artırıyor, belirgin bir zarar kalemi görünmüyor. Farkın ne kadarı şans, bilinmiyor.
+100 yıl, İzmir, kâtiple: 4/4 oyun 1700'e ulaştı, son kasa 21.000–179.000 akçe. 1645'ten sonra beş yılda 9–21 yeni kart (önce 8–14).
+
 ## Testler
 
 `CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
