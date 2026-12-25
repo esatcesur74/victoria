@@ -125,6 +125,26 @@ public class TermsTests
         }
     }
 
+    [Theory]
+    [InlineData("people", 5_000, 5_291, true), InlineData("people", 5_000, 5_270, true), InlineData("people", 5_000, 5_269, false)]
+    [InlineData("works", 0, 14, true), InlineData("works", 0, 13, false)]
+    public void AHairIsForgivenAndNoMore(string wish, int start, int have, bool forgiven)
+    {
+        var s = Asked();
+        s.Terms.Now = new() { Id = wish, Need = wish == "people" ? 5_300 : 15 };
+        (s.Terms.Asking, s.Terms.Row, s.Terms.People, s.Reputation) = ("", 2, start, 50);
+        if (wish == "people") s.Pops[0].Size += have - s.Population; else s.Terms.Built = s.Works.Projects.Count(p => p.Done) - have;
+        s.Week = s.Terms.Ends - 1;
+        Assert.Equal(forgiven, s.Terms.Nearly(s));
+        s.Terms.Review(s);
+        Assert.Equal((forgiven ? 0 : 1, 0), (s.Terms.Lost, s.Terms.Row));
+        var strict = Asked("london_1600");
+        strict.Terms.Now = new() { Id = "name", Need = 60 };
+        strict.Reputation = 59;
+        Assert.False(strict.Terms.Nearly(strict));
+        Assert.Equal(50 - (forgiven ? Terms.NearReputation : Terms.MissReputation), s.Reputation);
+    }
+
     [Fact]
     public void MoneyThatWasPromisedIsSent()
     {

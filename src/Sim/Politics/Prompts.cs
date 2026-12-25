@@ -41,6 +41,19 @@ public static class Prompts
         if (s.Abroad.Pending(s) is { } dispute)
             list.Add(new($"abroad-dispute:{dispute.Id}:{dispute.Deadline}", dispute.Title, dispute.Text, dispute.Deadline,
                 [.. s.Abroad.Answers(s).Select(a => One(a.Label, new("abroad", Choice: $"answer:{a.Id}"), a.Blocker))]));
+        foreach (var share in s.Abroad.Holdings.Where(x => x.TakenAt > 0 && !x.Warned))
+        {
+            var (ruler, work) = (Trade.ForeignMarkets.Get(share.Land).Name, Trade.ForeignMarkets.PlaceName(share.Good));
+            list.Add(new($"holding-threat:{share.Land}:{share.TakenAt}", $"{ruler} looks at your {work}", $"A foreign city that nobody there likes owns a part of the {work}. The court asks why. In {share.TakenAt - s.Week} weeks it takes your share and pays nothing, unless your standing there is {Trade.ForeignMarkets.TrustedAbove} by then. Today it is {Trade.ForeignMarkets.Standing(s, share.Land)}.", share.TakenAt,
+            [
+                One(FormattableString.Invariant($"Send presents to the court ({Trade.ForeignMarkets.Calming(share):N0} akçe, {ruler} +{Trade.ForeignMarkets.CalmingStanding})"), new("abroad", share.Land, Choice: "calm:share"), s.Abroad.Blocker(s, share.Land, "calm:share")),
+                One(FormattableString.Invariant($"Sell the share while you still can (brings {Trade.ForeignMarkets.SellsFor(share):N0} akçe)"), new("abroad", share.Land, Choice: "quit:share"), null),
+                One("Let them talk (you must win them back in time by yourself)", new("abroad", share.Land, Choice: "brave:share"), null),
+            ]));
+        }
+        if (s.Abroad.TalePending(s) is { } tale)
+            list.Add(new($"holding:{tale.Id}:{tale.Land}:{tale.Deadline}", s.Abroad.TaleTitle(), s.Abroad.TaleText(), tale.Deadline,
+                [.. s.Abroad.TaleAnswers(s).Select(a => One(a.Label, new("abroad", tale.Land, Choice: $"tale:{tale.Id}:{a.Id}"), a.Blocker))]));
         if (s.Abroad.CallPending(s) is { } call)
         {
             var friend = Trade.ForeignMarkets.Get(call.From).Name;
@@ -104,6 +117,12 @@ public static class Prompts
         if (s.Dues.Pending(s) && Integration.Dues.Of(s) is { } office)
             list.Add(new($"dues:{s.Dues.Deadline}", office.Title, office.Text, s.Dues.Deadline,
                 [.. s.Dues.Answers(s).Select(a => One(a.Label, new("dues", Choice: a.Id), a.Blocker))]));
+        if (s.Pains.Pending(s))
+        {
+            var pain = Integration.GrowingPains.Of(s.Pains.Asking);
+            list.Add(new($"pain:{pain.Id}", works.Say(pain.Title), works.Say(FormattableString.Invariant($"The city has {s.Population:N0} people. {pain.Text}")), s.Pains.Deadline,
+                [.. s.Pains.Offers(s).Select(a => One(works.Say(a.Label), new("pain", pain.Id, Choice: a.Id), a.Blocker))]));
+        }
         if (s.Aftermath.Pending(s) is { } sequel)
             list.Add(new($"aftermath:{sequel.Id}", works.Say(sequel.Title), works.Say(sequel.Text), s.Aftermath.Deadline,
                 [.. s.Aftermath.Answers(s).Select(a => One(works.Say(a.Label), new("aftermath", sequel.Id, Choice: a.Id), a.Blocker))]));

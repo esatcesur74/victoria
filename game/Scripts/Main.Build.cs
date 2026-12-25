@@ -87,6 +87,54 @@ public partial class Main
     }
 
     /// Pictures of the construction game: the first page, a work under way, and the yearly cards.
+    private async Task HoldingShots(Func<string, int, Task> shot)
+    {
+        CommandHandler.Execute(state, new("construction_start"));
+        (state.Week, state.Treasury) = (Sim.Trade.ForeignMarkets.HoldingWeek + 40, 240_000);
+        foreach (var p in state.Abroad.Partners) { state.Diplomacy.Influence[p.Id] = 72; p.NextSale = state.Week + 9; }
+        Adopt(state);
+        ShowAbroad(true, "venice:share");
+        await shot("h1-offers", 8);
+        CommandHandler.Execute(state, new("abroad", "venice", Choice: "hold:iron"));
+        ShowAbroad(true, "venice:share");
+        await shot("h2-owned", 8);
+        ShowAbroad(false);
+        state.Abroad.Tale = new() { Id = "vein", Land = "venice", Deadline = state.Week + 8 };
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("holding:")));
+        await shot("h3-letter", 4);
+        ClosePrompt();
+        state.Abroad.Tale = null;
+        state.Diplomacy.Influence["venice"] = 28;
+        state.Abroad.Holdings[0].TakenAt = state.Week + 24;
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("holding-threat")));
+        await shot("h4-threat", 4);
+        ClosePrompt();
+        ShowAbroad(true, "venice:share");
+        await shot("h5-threatened", 8);
+        ShowAbroad(false);
+    }
+
+    /// What a growing city outgrows: the card, and the burden on the Affairs page.
+    private async Task GrowthShots(Func<string, int, Task> shot)
+    {
+        CommandHandler.Execute(state, new("construction_start"));
+        (state.Week, state.Treasury) = (1_400, 240_000);
+        Adopt(state);
+        state.Pops[0].Size += 8_600 - state.Population;
+        state.Pains.Answers["streets"] = "leave";
+        state.Pains.Since["streets"] = state.Week - 200;
+        (state.Pains.Asking, state.Pains.Deadline) = ("suburb", state.Week + 10);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("pain:")));
+        await shot("h6-growing", 4);
+        ClosePrompt();
+        council.ToAffairs?.Invoke(Sim.Integration.Affairs.Province);
+        await shot("h7-burden", 8);
+        state.Pains.Asking = "";
+        state.Abroad.Dare = new() { Id = "insult", Town = "aleppo", Country = "venice", Deadline = state.Week + 6 };
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("rival-town")));
+        await shot("h8-late", 4);
+    }
+
     private async Task WorksShots(Func<string, int, Task> shot)
     {
         var before = state;

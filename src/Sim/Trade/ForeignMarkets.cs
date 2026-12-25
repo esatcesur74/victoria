@@ -219,6 +219,7 @@ public sealed partial class ForeignMarkets
             var lot = p.Lots.FirstOrDefault(l => l.Good == good);
             if (lot is null) p.Lots.Add(lot = new() { Good = good });
             lot.Stock = Math.Round(Math.Max(1, stock * size * p.Riches.GetValueOrDefault(good, 1) * (.6 + .8 * Dice.NextDouble())));
+            if (HoldingIn(p.Id) is { } held && held.Good == good) Fill(held, p);
             lot.Wants = p.Rivals.Keys.ToDictionary(r => r, r => Math.Round(lot.Stock * (.35 + .4 * Dice.NextDouble()) * (TownNamed(r) is { } town ? s.Week < town.TruceUntil ? .25 : .5 : 1)));
         }
     }
@@ -281,6 +282,7 @@ public sealed partial class ForeignMarkets
         var c = Get(p.Id);
         p.NextSale = Thaw(c, s.Week + 1 + SaleWeeks);
         var spent = p.Bought;
+        Deliver(s, p);
         if (IsOpen(s, p.Id))
         {
             var bought = new List<string>();
@@ -347,6 +349,9 @@ public sealed partial class ForeignMarkets
         if (Of(id) is not { } p) return "Nobody has sailed there yet.";
         return kind switch
         {
+            "hold" => HoldBlocker(s, id, what),
+            "bring" or "vend" or "calm" or "brave" or "quit" => TenureBlocker(s, kind, id),
+            "tale" => TaleBlocker(s, what),
             "pact" => PactBlocker(s, id, what),
             "unpact" => PactWith(id) is null ? "There is no treaty to end." : null,
             "gift" => s.Week < p.GiftAfter ? $"They have just had a gift. Wait {p.GiftAfter - s.Week} weeks." : s.Treasury < Gift(s) ? FormattableString.Invariant($"The treasury needs {Gift(s):N0} akçe.") : null,
@@ -366,6 +371,9 @@ public sealed partial class ForeignMarkets
         {
             case "answer": Settle(s, what); break;
             case "call": AnswerCall(s, what); break;
+            case "hold": Hold(s, id, what); break;
+            case "bring" or "vend" or "calm" or "brave" or "quit": Tenure(s, action.Split(':')[0], id); break;
+            case "tale": Tell(s, what.Split(':')[1]); break;
             case "pact": Sign(s, id, what); break;
             case "unpact": Break(s, PactWith(id)!); break;
             case "sail": Sail(s, id, what); break;
@@ -461,12 +469,9 @@ public sealed partial class ForeignMarkets
         var a = open[(int)(Dice.NextDouble() * open.Length)];
         var b = Get(a).Enemy is { Length: > 0 } enemy && open.Contains(enemy) ? enemy : open.Where(x => x != a).ElementAt((int)(Dice.NextDouble() * (open.Length - 1)));
         // The rarer quarrels begin after some years.
-        var known = Kinds.Take(s.Week < 52 * 5 ? FirstQuarrels : Kinds.Length).Where(k => !LastQuarrels.Contains(k)).ToArray();
-        var kind = known[(int)(Dice.NextDouble() * known.Length)];
-        LastQuarrels.Add(kind);
-        if (LastQuarrels.Count > (s.Week < 52 * 5 ? FirstQuarrels : Kinds.Length) - 2) LastQuarrels.RemoveAt(0);
+        var kind = Deal([.. Kinds.Take(s.Week < 52 * 5 ? FirstQuarrels : Kinds.Length), .. Ripe(s, LateQuarrels)], LastQuarrels, Dice.NextDouble());
         var (first, second) = (Get(a).People, Get(b).People);
-        var (title, text) = kind switch
+        var (title, text) = LateOf(LateQuarrels, kind) is { } late ? (late.Title, Fill(late.Text, first, second)) : kind switch
         {
             "berth" => ("Two traders, one storehouse", $"Traders of {first} and {second} claim the same storehouse. Both have papers, and both wait for your word."),
             "refuge" => ("A hunted captain asks for shelter", $"A captain of {first} has fled into the city. Armed men of {second} stand outside and demand him."),
@@ -486,7 +491,7 @@ public sealed partial class ForeignMarkets
         if (Pending(s) is not { } q) return [];
         var (a, b) = (Get(q.A).Name, Get(q.B).Name);
         var merchants = Who(s, "tuccarlar"); var judges = Who(s, "ulema"); var guards = Who(s, "yeniceri"); var farmers = Who(s, "koyluler");
-        DisputeAnswer[] all = q.Id switch
+        DisputeAnswer[] all = LateOf(LateQuarrels, q.Id) is { } late ? [.. late.Answers.Select(x => Offer(s, x, Get(q.A), Get(q.B), ""))] : q.Id switch
         {
             "berth" => [new("a", $"Give it to {a} ({a} +8, {b} −10)", null), new("b", $"Give it to {b} ({b} +8, {a} −10)", null), new("none", $"Let the judge decide (both −2, {judges} +3)", null)],
             "refuge" => [new("a", $"Protect him ({a} +10, {b} −12, {guards} +3)", null), new("b", $"Hand him over ({b} +8, {a} −14, {merchants} −4)", null), new("none", $"Let him slip away at night ({a} +2, {b} −4, reputation −2)", null)],
@@ -504,7 +509,9 @@ public sealed partial class ForeignMarkets
     // The peoples of the city in the words of the country's own estates.
     private static string Who(SimState s, string part) => s.Works.Say(part switch { "tuccarlar" => "merchants", "ulema" => "ulema", "yeniceri" => "janissaries", _ => "peasants" });
 
-    private static string Hurt(Dispute q, string answer) => answer == "b" ? q.A : answer == "a" && q.Id is ("berth" or "refuge" or "cargo" or "prize") ? q.B : "";
+    private static string Hurt(Dispute q, string answer) => LateOf(LateQuarrels, q.Id)?.Answers.First(x => x.Id == answer) is { } late
+        ? late.A <= -8 ? q.A : late.B <= -8 ? q.B : ""
+        : answer == "b" ? q.A : answer == "a" && q.Id is ("berth" or "refuge" or "cargo" or "prize") ? q.B : "";
 
     private static double Grain(SimState s) => s.Warehouses.Where(w => w.OwnerId == "state").Sum(w => w.Stock.GetValueOrDefault("wheat"));
 
@@ -514,6 +521,12 @@ public sealed partial class ForeignMarkets
         Quarrel = null;
         if (PactWith(Hurt(q, answer)) is { Kind: "brothers" } wronged) Break(s, wronged);
         void Move(int a, int b) { s.Diplomacy.Adjust(q.A, a); s.Diplomacy.Adjust(q.B, b); }
+        if (LateOf(LateQuarrels, q.Id)?.Answers.First(x => x.Id == answer) is { } late)
+        {
+            Move(late.A, late.B);
+            SettleLate(s, late, q.Id);
+            return;
+        }
         switch ((q.Id, answer))
         {
             case ("berth", "a"): Move(8, -10); Feel(s, "tuccarlar", 2); break;
@@ -607,6 +620,7 @@ public sealed partial class ForeignMarkets
             }
         StepPacts(s, next);
         StepTowns(s, next);
+        StepHoldings(s, next);
         Doors(s);
     }
 

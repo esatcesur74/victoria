@@ -226,7 +226,7 @@ public sealed partial class ForeignMarkets
         var roll = Fate.NextDouble() * ready.Sum(t => t.Strength + 5);
         var town = ready.First(t => (roll -= t.Strength + 5) < 0 || t == ready[^1]);
         var market = Markets(town).Where(p => IsOpen(s, p.Id)).Select(p => p.Id).ToArray();
-        var kind = Dares[(int)(Fate.NextDouble() * Dares.Length)];
+        var kind = Deal([.. Dares, .. Ripe(s, LateDares)], LastDares, Fate.NextDouble());
         if (kind == "court" && market.Length == 0) kind = "masters";
         Dare = new() { Id = kind, Town = town.Id, Deadline = next + ChallengeWeeks, Country = market.Length == 0 ? "" : market[(int)(Fate.NextDouble() * market.Length)] };
         s.Notify(DareTitle() + ".");
@@ -237,6 +237,7 @@ public sealed partial class ForeignMarkets
     public string DareTitle()
     {
         var name = DefOf(Dare!.Town).Name;
+        if (LateOf(LateDares, Dare.Id) is { } late) return Fill(late.Title, "", "", name);
         return Dare.Id switch
         {
             "masters" => $"{name} calls your masters",
@@ -249,6 +250,7 @@ public sealed partial class ForeignMarkets
     public string DareText()
     {
         var name = DefOf(Dare!.Town).Name;
+        if (LateOf(LateDares, Dare.Id) is { } late) return Fill(late.Text, "", "", name);
         return Dare.Id switch
         {
             "masters" => $"Agents of {name} go from shop to shop and promise double pay and a house. Some of your best hands are packing.",
@@ -262,6 +264,7 @@ public sealed partial class ForeignMarkets
     {
         if (DarePending(s) is not { } d) return [];
         var name = DefOf(d.Town).Name;
+        if (LateOf(LateDares, d.Id) is { } late) return [.. late.Answers.Select(x => Offer(s, x, null, null, name))];
         DisputeAnswer Paid(string id, long cost, string label) => new(id, label, s.Treasury < cost ? FormattableString.Invariant($"The treasury needs {cost:N0} akçe.") : null);
         return d.Id switch
         {
@@ -281,6 +284,12 @@ public sealed partial class ForeignMarkets
         {
             s.Modifiers.RemoveAll(m => m.Id == $"town_{d.Id}");
             s.Modifiers.Add(new() { Id = $"town_{d.Id}", Target = target, Multiplier = by, ExpiresWeek = s.Week + weeks });
+        }
+        if (LateOf(LateDares, d.Id)?.Answers.First(x => x.Id == answer) is { } late)
+        {
+            Weaken(t, -late.Town);
+            SettleLate(s, late, d.Id);
+            return;
         }
         switch ((d.Id, answer))
         {

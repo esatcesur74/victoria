@@ -398,6 +398,7 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - `Terms.cs` (`s.Terms`), komut `term --choice <istek|hold|coin|press>`. İlk üç yıl kimse bir şey istemez. Sonraki her üç yıllık değerlendirmede kart gelir: üç istekten biri seçilir, üçüncüsü iddialıdır (%20 fazla). 8 hafta cevapsız kalırsa ilki geçerlidir.
 - On istek: `purse` para (sözü tutulsa da tutulmasa da gider: tutulursa istenen, tutulmazsa hazinenin yarısı), `works` bina, `people` nüfus, `friends` dost ülke, `order` en küskün zümre, `food` ortalama ihtiyaç, `guard` tehlike hazırlığı, `name` itibar, `learning` araştırma ya da okul, `great` büyük eser aşaması. Miktar şehrin o günkü hâline, geçen döneme ve kaçıncı dönem olduğuna göre hesaplanır; yapılamayacak ya da zaten yapılmış istek sunulmaz.
 - Tutulmayan söz itibar −5 ve bir sabır götürür; sabır bitince görev biter. Tutulan söz itibar +3, iddialı olan +7. İddialı söz ya da arka arkaya üç söz bir sabır geri verir.
+- Çok kolay ve kolay şehirlerde kıl payı kaçan söz (`Terms.Nearly`) sabır götürmez: para, yemek, düzen ve itibarda %97, nüfusta istenen artışın onda dokuzu, sekiz ve daha çok binada bir eksik. Bedeli itibar −2 ve bozulan sıradır.
 - Dönemin yarısında müfettiş gelir: bekle, rüşvet ver (`coin`, istek %20 küçülür, itibar −3), şehri zorla (`press`, istek %13 küçülür, dönem sonuna dek her zümre −6). Bitime 26 hafta kala geride kalan söz için haber düşer. Defterde söz, ilerleme, kalan hafta ve sabır yazar.
 - `Terms.Cities`: her şehrin zorluğu (1 çok kolay, 5 çok zor) ve nedeni. Zorluk `CityStyle` kaynak listelerinden ve ölçümden elle verildi; istek çarpanı `Asked`, sabır `Trust`. İkisi de oyun varsayımıdır.
 - Yıllık payın ödenmeyen kısmının itibar cezası inşaat oyununda zorluğa göre 6, 10, 13, 13, 15 (`Terms.Debt`); öteki kipte hâlâ 15.
@@ -406,9 +407,64 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - `EstateBalance.cs`: her şehirde zümrelerin açılış gücü (yüzde) ve havası (puan). Güç dağılımı kalıcıdır, hava 208 haftada söner. Önceden bütün Osmanlı şehirleri neredeyse aynıydı. Sayılar oyun varsayımıdır. Yalnız siyaset açıkken çalışır.
 - Yeni başlangıç şehri altı yere eklenir: `Lexicon.Cities`, `RouteMap.Homes` (enlem ve boylam), `Terms.Cities` (zorluk ve neden, yoksa orta sayılır), `EstateBalance` (güçlerin toplamı 100), `game/Art/UI/Cities/<kimlik>.jpg` (688x216) ve `game/Art/UI/Cities/Large/<kimlik>.jpg` (1600x908, `.import` dosyasında mipmap açık, yoksa dar resim kullanılır). Resimler oyunun kendi şehir sahnelerindendir.
 
+## Yurt dışında ortaklık
+
+- `ForeignMarkets.Holdings.cs` (`s.Abroad.Holdings`). 10. yıldan sonra, ilişkisi en az 55 olan açık bir ülkede tek bir maden, tarla ya da atölyeden pay alınır; ülke başına bir, toplam en çok dört. Fiyat on yıllık getirisidir, her yeni pay %25 pahalıdır. Pay olağan stokun dörtte biridir; değersiz malda yarıya kadar çıkar, çok değerlide küçülür (yıllık getiri 5.000–16.000 akçe arasında tutulur).
+- Mal her satışta kuyruktan önce ayrılır. `bring` eve getirir, `vend` orada satar (taban fiyatın %60'ı). `quit` satar, paranın %60'ı döner. Komut `abroad <ülke> --choice hold:<mal> | bring:share | vend:share | quit:share | calm:share | brave:share | tale:<öykü>:<cevap>`.
+- Ülke yabancı sahibi sevmez: ilişki yılda 1 düşer. İlişki 35'in altına inerse 26 hafta sonra pay karşılıksız alınır; kart önceden sorar (hediye, satış, bekleme). Savaşta ve ambargoda yalnız mal gelmez.
+- 12 mektup (`Stories`): 30–60 haftada bir gelir, hepsi anlatılmadan biri tekrar etmez, 8 hafta cevapsız kalırsa bedelsiz olan son cevap geçerlidir. Bedel payın fiyatıyla büyür, getiri değişiklikleri kalıcıdır, her cevap zümrelere işler (`Echo` "tale").
+- Zümreler: tüccar her paydan hoşlanır; orada satılan mal köylüyü, şehrin de yaptığı mal loncayı küstürür, eksik hammadde ve gıda memnun eder.
+- Brezilya, Yeni İspanya ve Tierra Firme'de pay alınmaz: oradaki değirmen ve madenlerde köleleştirilmiş insanlar çalıştırılıyordu.
+- Ekran: Abroad, ülke sayfasında üçüncü sekme "Your share" (`AbroadScreen.Holdings.cs`). Resimleri `--ui-tour=/klasör --holdings-only` çeker. Koşullar, fiyatlar ve öyküler oyun varsayımıdır.
+
+## Büyüyen şehir
+
+`Integration/GrowingPains.cs` (`s.Pains`). 1640'tan sonra araştırmalar ve büyük eserler bitiyor, şehir 24.000 kişiye büyüyor ama hiçbir şey değişmiyordu. Artık on nüfus eşiğinde (7.000, 8.500, 10.000, 12.000, 14.000, 16.000, 18.000, 20.000, 22.000, 24.000) şehir bir şeye sığmaz: sokak, varoş, su, mezarlık, gece, ekmek, kimsesiz çocuk, mahkeme, odun, ikiye bölünme.
+
+| Kural | Değer |
+|---|---|
+| Komut | `pain <id> --choice <çözüm>\|leave\|mend` |
+| Bedel | Her sorunda iki çözüm; kişi başına bir kez ödenir, bazıları her hafta da ister. Seçim kalıcıdır. |
+| Bırakmak | Bedava, ama kalıcı zarar; on yıl sonra iki katına çıkar. Sonradan düzeltmek ilk çözümün 1,5 katıdır (Affairs, Province). |
+| Süre | İlk soru 4. yıldan sonra, cevap 10 hafta, iki soru arası en az 60 hafta |
+| Devamı | Her çözümün yıllar sonra tek seferlik bir sonucu var (`Later`, 20 kart, `Aftermath` sorar) |
+| Şehir hizmeti | 10.000 kişinin üstündeki her bin kişi haftada 150 akçe |
+
+`Aftermath.LargestCity` 1,6'dan 5'e çıktı: geç kartların parası nüfusla büyümeye devam eder. Eşikler, bedeller ve etkiler oyun varsayımıdır.
+
+`Trade/ForeignMarkets.Later.cs`: en çok tekrar eden iki desteye geç dönem kartları. 12 yabancı ülke tartışması (10. yıldan 35. yıla kadar açılır) ve 8 rakip şehir hamlesi (5. yıldan 20. yıla kadar). `Deal` son çıkanları deste eksi iki kadar tutar; bir kart ötekiler çıkmadan geri gelmez. Yeni kart yalnız tabloya bir satırdır.
+
 ## Ölçüm
 
-Zorluk, zümre dengesi değiştikten sonra (2026-12-24, 40 yıl, dikkatli bot, tohum 1–8; bu tabloda Paris ve Osaka orta, Agra kolay ayarla oynandı; ölçümden sonra ilk ikisi zora, Agra ortaya alındı):
+### Yüz yılın tamamı (2026-12-25)
+
+Dikkatli bot, 4 tohum, 1600–1700. Tohum az olduğu için 1700'e ulaşan sayısı kabadır.
+
+| Şehir | Önce: 1700'e ulaşan, son hazine | Büyüyen şehir ve geç kartlarla |
+|---|---|---|
+| İzmir | 3/4, 386.000–485.000 | 4/4, 204.000–326.000 |
+| Surat | ölçülmedi | 1/4, 247.000 (geç kartlar olmadan 3/4, 248.000–333.000) |
+| İsfahan | ölçülmedi | 0/4, 1669–1693 (geç kartlar olmadan 1/4) |
+| Kahire | ölçülmedi | geç kartlar olmadan 0/4, 1642–1675 |
+| İstanbul, Londra, Amsterdam | 0/4, en geç 1678 | yeniden ölçülmedi |
+
+1645'ten sonra beş yılda ilk kez görülen kart: Surat 10,5'ten 11,0'a, İsfahan 10,5'ten 11,7'ye. Yani geç dönem hâlâ büyük ölçüde tekrar; en çok gelen desteler ülke tartışması, pay mektupları, yıl hesabı, rakip şehir ve hazine. İzmir ve Surat'ta boşta para azaldı ama bitmedi.
+
+40 yıllık sonuç (8 tohum, geç kartlardan önce): İzmir 8, Lizbon 8, Kahire 7, İstanbul 5, Agra 5.
+
+Yurt dışı payı ve kıl payı kuralından sonra (2026-12-25, 40 yıl, dikkatli bot, boş parasıyla pay alır; tohum 1–8, orta zorlukta ayrıca 101–108):
+
+| Zorluk | Şehirler (görevde kalan) | Toplam |
+|---|---|---|
+| Çok kolay | İzmir 8, Surat 8 | 16/16 |
+| Kolay | İsfahan 8, Selanik 6 | 14/16 |
+| Orta | Kahire 7+6, Lizbon 7+6, Agra 5+6, İstanbul 7+2 | 46/64 |
+| Zor | Amsterdam 4, Venedik 4, Paris 3, Bursa 2, Osaka 1, Pekin 1 | 15/48 |
+| Çok zor | Londra 2, Sevilla 1 | 3/16 |
+
+Kıl payı kuralı bütün şehirlerde geçerliyken orta 29/32, çok zor 10/16 çıktı; bu yüzden yalnız kolay iki kademeye verildi. Zor ve çok zorda istek çarpanı 1,05 ve 1,08 oldu (önce 1,02 ve 1,05). 1640 hazinesi İzmir 0–278.000, Surat 77.000–306.000, İsfahan 49.000–190.000 akçe: pay almak zenginliği tek başına bitirmiyor, para yıl içinde dönüyor (İzmir'de yılda 230.000–625.000 akçe öşür, 220.000–290.000 akçe inşaat).
+
+Önceki ölçüm, zümre dengesi değiştikten sonra (2026-12-24, 40 yıl, dikkatli bot, tohum 1–8; bu tabloda Paris ve Osaka orta, Agra kolay ayarla oynandı; ölçümden sonra ilk ikisi zora, Agra ortaya alındı):
 
 | Zorluk | Şehirler (8 oyundan görevde kalan) | Toplam |
 |---|---|---|
@@ -482,7 +538,7 @@ Valisiz eski ölçümler:
 
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 

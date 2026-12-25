@@ -12,11 +12,11 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "term", "age", "mastery", "ground", "dues", "aftermath"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "holding", "holding-threat", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "term", "age", "mastery", "ground", "dues", "aftermath", "pain"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     /// These cannot wait for a quiet week, whatever came last.
-    private static readonly string[] Pressing = ["governor", "war", "crisis", "chain", "danger", "danger-stone", "fine", "straits", "term", "loan-due", "great-crack", "works-year", "works-path", "abroad-call"];
+    private static readonly string[] Pressing = ["governor", "war", "crisis", "chain", "danger", "danger-stone", "fine", "straits", "term", "loan-due", "great-crack", "works-year", "works-path", "abroad-call", "holding-threat"];
     private int lastCard = -99;
     /// Kinds of card this player has met, so that each is introduced once.
     private readonly HashSet<string> kindsSeen = [];

@@ -68,6 +68,7 @@ public sealed class Echo
             ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
             _ => [],
         },
+        "pain" => Integration.GrowingPains.Heard(c.Target, c.Choice),
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
         "straits" => c.Choice switch
         {
@@ -136,6 +137,11 @@ public sealed class Echo
         {
             "gift" => [("frenk_konsolosluklari", 1), ("tuccarlar", 1), ("ulema", -1), ("koyluler", -1)],
             "whisper" => [("frenk_konsolosluklari", -3), ("yeniceri", 1)],
+            "tale" => Trade.ForeignMarkets.Heard(c.Choice),
+            // Coins leave the city for a hill nobody here has seen. Food and raw material frighten farmers, finished goods the masters.
+            "hold" => CityWorks.IsFood(c.Choice[5..]) ? [("tuccarlar", 4), ("frenk_konsolosluklari", 2), ("koyluler", -4), ("ulema", -1)] : [("tuccarlar", 4), ("frenk_konsolosluklari", 2), ("loncalar", -3), ("koyluler", -2)],
+            "bring" => [("loncalar", 1), ("koyluler", 1), ("tuccarlar", -2)], "vend" => [("tuccarlar", 2), ("koyluler", -2), ("loncalar", -1)],
+            "calm" => [("tuccarlar", 2), ("koyluler", -2), ("yeniceri", -1)], "brave" => [("yeniceri", 2), ("tuccarlar", -2)], "quit" => [("koyluler", 2), ("tuccarlar", -3)],
             "sail" => [("tuccarlar", 3), ("ulema", -1), ("yeniceri", -1)],
             // Bread from abroad pleases the street; finished goods from abroad take the masters' customers.
             "order" when c.Value > 0 => CityWorks.IsFood(c.Choice[6..]) ? [("koyluler", -1), ("yeniceri", 1)] : CityWorks.YardGoods.Contains(c.Choice[6..]) || c.Choice[6..] == "seed" ? [("tuccarlar", 1)] : [("tuccarlar", 1), ("loncalar", -1)],

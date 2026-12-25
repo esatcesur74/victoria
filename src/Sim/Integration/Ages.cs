@@ -108,7 +108,7 @@ public sealed class Ages
     public Age? Current => Now == "" ? null : Of(Now);
     public int Ends => Began + Length;
     private Stance? Held => Current?.Stances.FirstOrDefault(x => x.Id == Stance);
-    private static double Size(SimState s) => Math.Clamp(s.Population / 4_000.0, .7, 1.6);
+    private static double Size(SimState s) => Math.Clamp(s.Population / 4_000.0, .7, Aftermath.LargestCity);
     private static long Ease(SimState s) => (long)Math.Round(EaseSum * Size(s) / 500) * 500;
 
     // ---- what the rest of the game reads -------------------------------------------------
