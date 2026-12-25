@@ -1088,5 +1088,725 @@
 "bend": 0.002948,
 "angle": -0.256,
 "length": 118.7
+},
+{
+"name": "",
+"x": 0,
+"y": 0,
+"area": 0,
+"size": 0,
+"bend": 0,
+"angle": 0,
+"length": 0
+},
+{
+"name": "",
+"x": 0,
+"y": 0,
+"area": 0,
+"size": 0,
+"bend": 0,
+"angle": 0,
+"length": 0
+},
+{
+"name": "",
+"x": 0,
+"y": 0,
+"area": 0,
+"size": 0,
+"bend": 0,
+"angle": 0,
+"length": 0
+},
+{
+"name": "",
+"x": 0,
+"y": 0,
+"area": 0,
+"size": 0,
+"bend": 0,
+"angle": 0,
+"length": 0
+},
+{
+"name": "NEW SPAIN",
+"x": -547.6,
+"y": 422.3,
+"area": 8668,
+"size": 25.5,
+"bend": -0.000989,
+"angle": 0.517,
+"length": 182.5
+},
+{
+"name": "TIERRA FIRME",
+"x": -333.0,
+"y": 486.3,
+"area": 1576,
+"size": 8.5,
+"bend": 0.003819,
+"angle": -0.108,
+"length": 85.0
+},
+{
+"name": "NEW GRANADA",
+"x": -380.3,
+"y": 525.8,
+"area": 1696,
+"size": 6.1,
+"bend": 0.007288,
+"angle": -0.62,
+"length": 48.0
+},
+{
+"name": "PERU",
+"x": -344,
+"y": 690,
+"area": 12012,
+"size": 15,
+"bend": 0.0012,
+"angle": 0.75,
+"length": 160
+},
+{
+"name": "BRAZIL",
+"x": -84,
+"y": 700,
+"area": 2628,
+"size": 10,
+"bend": -0.002,
+"angle": -0.72,
+"length": 118
+},
+{
+"name": "INUIT",
+"x": -112.3,
+"y": 10.8,
+"area": 39352,
+"size": 27.0,
+"bend": -0.001211,
+"angle": -0.039,
+"length": 289.0
+},
+{
+"name": "CREE",
+"x": -493.5,
+"y": 159.1,
+"area": 11020,
+"size": 21.2,
+"bend": 3.1e-05,
+"angle": 0.171,
+"length": 194.9
+},
+{
+"name": "DENE",
+"x": -681.3,
+"y": 108.4,
+"area": 20296,
+"size": 27.0,
+"bend": 0.000295,
+"angle": -0.097,
+"length": 192.4
+},
+{
+"name": "INNU",
+"x": -315.2,
+"y": 164.7,
+"area": 5620,
+"size": 18.9,
+"bend": -0.002254,
+"angle": 0.138,
+"length": 107.8
+},
+{
+"name": "BEOTHUK",
+"x": -221.5,
+"y": 195.8,
+"area": 660,
+"size": 6.0,
+"bend": 0.011551,
+"angle": 0.237,
+"length": 30.3
+},
+{
+"name": "MI’KMAQ",
+"x": -294.1,
+"y": 219.8,
+"area": 800,
+"size": 8.1,
+"bend": -0.008528,
+"angle": 0.62,
+"length": 41.0
+},
+{
+"name": "WABANAKI",
+"x": -334.2,
+"y": 217.9,
+"area": 1596,
+"size": 7.3,
+"bend": -8.8e-05,
+"angle": -0.62,
+"length": 42.0
+},
+{
+"name": "ALGONQUIN",
+"x": -373.6,
+"y": 208.6,
+"area": 2028,
+"size": 8.2,
+"bend": -0.003803,
+"angle": -0.346,
+"length": 53.2
+},
+{
+"name": "ANISHINAABE",
+"x": -457.8,
+"y": 204.5,
+"area": 4000,
+"size": 8.5,
+"bend": 0.002844,
+"angle": -0.213,
+"length": 67.5
+},
+{
+"name": "WENDAT",
+"x": -423.6,
+"y": 235.6,
+"area": 1576,
+"size": 10.2,
+"bend": -0.002754,
+"angle": 0.265,
+"length": 43.9
+},
+{
+"name": "HAUDENOSAUNEE",
+"x": -387.9,
+"y": 242.1,
+"area": 992,
+"size": 5.0,
+"bend": 0.007506,
+"angle": -0.62,
+"length": 46.6
+},
+{
+"name": "LENAPE",
+"x": -368.0,
+"y": 251.0,
+"area": 768,
+"size": 7.6,
+"bend": 0.005102,
+"angle": -0.419,
+"length": 40.3
+},
+{
+"name": "POWHATAN",
+"x": -398.5,
+"y": 284.3,
+"area": 956,
+"size": 5.1,
+"bend": 0.001688,
+"angle": -0.62,
+"length": 29.4
+},
+{
+"name": "SHAWNEE",
+"x": -442.9,
+"y": 260.5,
+"area": 2216,
+"size": 10.3,
+"bend": 0.003852,
+"angle": 0.245,
+"length": 52.1
+},
+{
+"name": "CHEROKEE",
+"x": -439.4,
+"y": 292.6,
+"area": 1784,
+"size": 8.9,
+"bend": 0.003532,
+"angle": 0.43,
+"length": 51.3
+},
+{
+"name": "MUSCOGEE",
+"x": -461.0,
+"y": 316.4,
+"area": 1816,
+"size": 8.3,
+"bend": -0.00729,
+"angle": 0.62,
+"length": 48.0
+},
+{
+"name": "NATCHEZ",
+"x": -498.2,
+"y": 318.7,
+"area": 1460,
+"size": 7.3,
+"bend": 0.000904,
+"angle": -0.62,
+"length": 36.6
+},
+{
+"name": "CADDO",
+"x": -541.7,
+"y": 321.3,
+"area": 2276,
+"size": 13.2,
+"bend": -3.2e-05,
+"angle": -0.306,
+"length": 47.7
+},
+{
+"name": "OSAGE",
+"x": -508.2,
+"y": 272.4,
+"area": 2812,
+"size": 14.1,
+"bend": 0.000574,
+"angle": -0.218,
+"length": 50.7
+},
+{
+"name": "DAKOTA",
+"x": -520.0,
+"y": 221.6,
+"area": 3844,
+"size": 15.9,
+"bend": 0.003389,
+"angle": 0.561,
+"length": 68.8
+},
+{
+"name": "PAWNEE",
+"x": -570.1,
+"y": 250.7,
+"area": 2404,
+"size": 13.9,
+"bend": 0.00521,
+"angle": -0.166,
+"length": 62.1
+},
+{
+"name": "WICHITA",
+"x": -564.7,
+"y": 288.1,
+"area": 2056,
+"size": 7.6,
+"bend": -0.002912,
+"angle": -0.165,
+"length": 38.3
+},
+{
+"name": "MANDAN",
+"x": -586.9,
+"y": 197.4,
+"area": 4332,
+"size": 15.5,
+"bend": -0.001259,
+"angle": -0.457,
+"length": 67.0
+},
+{
+"name": "BLACKFOOT",
+"x": -665.5,
+"y": 173.0,
+"area": 5044,
+"size": 11.5,
+"bend": -0.001856,
+"angle": 0.091,
+"length": 74.6
+},
+{
+"name": "SHOSHONE",
+"x": -639.7,
+"y": 231.9,
+"area": 3024,
+"size": 10.8,
+"bend": 0.004852,
+"angle": 0.275,
+"length": 62.4
+},
+{
+"name": "APACHE",
+"x": -606.1,
+"y": 316.3,
+"area": 2572,
+"size": 10.8,
+"bend": -0.005102,
+"angle": -0.62,
+"length": 46.8
+},
+{
+"name": "NAVAJO",
+"x": -666.0,
+"y": 295.8,
+"area": 1776,
+"size": 11.5,
+"bend": 0.001908,
+"angle": 0.513,
+"length": 49.7
+},
+{
+"name": "UTE",
+"x": -645.5,
+"y": 268.8,
+"area": 2080,
+"size": 13.5,
+"bend": 0.00019,
+"angle": 0.11,
+"length": 54.5
+},
+{
+"name": "PAIUTE",
+"x": -704.6,
+"y": 263.2,
+"area": 2008,
+"size": 11.2,
+"bend": -0.007209,
+"angle": -0.081,
+"length": 48.6
+},
+{
+"name": "O’ODHAM",
+"x": -680.9,
+"y": 320.7,
+"area": 1872,
+"size": 9.5,
+"bend": -0.001685,
+"angle": 0.611,
+"length": 47.9
+},
+{
+"name": "MIWOK",
+"x": -748.4,
+"y": 269.6,
+"area": 1748,
+"size": 13.4,
+"bend": -0.000386,
+"angle": 0.62,
+"length": 48.2
+},
+{
+"name": "CHUMASH",
+"x": -726.5,
+"y": 300.1,
+"area": 1032,
+"size": 7.4,
+"bend": -0.009353,
+"angle": 0.027,
+"length": 37.4
+},
+{
+"name": "CHINOOK",
+"x": -755.0,
+"y": 231.8,
+"area": 1268,
+"size": 6.7,
+"bend": 0.000521,
+"angle": 0.428,
+"length": 34.0
+},
+{
+"name": "NEZ PERCE",
+"x": -704.2,
+"y": 218.9,
+"area": 2920,
+"size": 8.3,
+"bend": -0.002904,
+"angle": -0.437,
+"length": 54.1
+},
+{
+"name": "SALISH",
+"x": -756.7,
+"y": 193.9,
+"area": 2420,
+"size": 15.4,
+"bend": -0.005275,
+"angle": 0.074,
+"length": 66.4
+},
+{
+"name": "COCHIMÍ",
+"x": -681.6,
+"y": 360.9,
+"area": 544,
+"size": 5.1,
+"bend": 0.001246,
+"angle": 0.62,
+"length": 52.1
+},
+{
+"name": "RARÁMURI",
+"x": -643.6,
+"y": 341.6,
+"area": 904,
+"size": 5.3,
+"bend": 0.011452,
+"angle": -0.281,
+"length": 30.6
+},
+{
+"name": "COAHUILTECAN",
+"x": -575.8,
+"y": 348.2,
+"area": 1564,
+"size": 4.6,
+"bend": 0.008878,
+"angle": 0.507,
+"length": 39.4
+},
+{
+"name": "CALUSA",
+"x": -430.7,
+"y": 353.2,
+"area": 480,
+"size": 6.2,
+"bend": -0.005602,
+"angle": 0.62,
+"length": 29.9
+},
+{
+"name": "MISKITO",
+"x": -451.5,
+"y": 455.7,
+"area": 352,
+"size": 3.8,
+"bend": 0.017942,
+"angle": 0.62,
+"length": 19.1
+},
+{
+"name": "ITZA MAYA",
+"x": -494.1,
+"y": 431.9,
+"area": 288,
+"size": 3.2,
+"bend": 0.003262,
+"angle": -0.075,
+"length": 17.1
+},
+{
+"name": "KALINAGO",
+"x": -306.7,
+"y": 497.5,
+"area": 580,
+"size": 4.6,
+"bend": -0.003342,
+"angle": -0.124,
+"length": 45.5
+},
+{
+"name": "ARAWAK",
+"x": -262.4,
+"y": 514.7,
+"area": 2508,
+"size": 13.4,
+"bend": 0.004946,
+"angle": 0.552,
+"length": 58.1
+},
+{
+"name": "WAYANA",
+"x": -209.0,
+"y": 549.0,
+"area": 2968,
+"size": 11.2,
+"bend": 0.001237,
+"angle": -0.168,
+"length": 48.2
+},
+{
+"name": "MANAO",
+"x": -300.1,
+"y": 550.0,
+"area": 6320,
+"size": 23.6,
+"bend": -0.002275,
+"angle": 0.62,
+"length": 84.9
+},
+{
+"name": "OMAGUA",
+"x": -343,
+"y": 583,
+"area": 4312,
+"size": 13,
+"bend": -0.002,
+"angle": 0.5,
+"length": 62
+},
+{
+"name": "SHUAR",
+"x": -390,
+"y": 590,
+"area": 2136,
+"size": 9,
+"bend": 0,
+"angle": 0.3,
+"length": 34
+},
+{
+"name": "ASHÁNINKA",
+"x": -352.0,
+"y": 632.0,
+"area": 2324,
+"size": 7.3,
+"bend": 0.002779,
+"angle": 0.47,
+"length": 47.5
+},
+{
+"name": "MOJO",
+"x": -291.9,
+"y": 653.9,
+"area": 4424,
+"size": 19.8,
+"bend": 0.004705,
+"angle": 0.186,
+"length": 57.0
+},
+{
+"name": "MUNDURUKU",
+"x": -240.4,
+"y": 608.3,
+"area": 4232,
+"size": 9.4,
+"bend": -0.001492,
+"angle": -0.62,
+"length": 60.9
+},
+{
+"name": "TUPINAMBÁ",
+"x": -160.2,
+"y": 589.2,
+"area": 2700,
+"size": 9.2,
+"bend": -0.004007,
+"angle": 0.266,
+"length": 59.8
+},
+{
+"name": "KAYAPÓ",
+"x": -187.5,
+"y": 616.2,
+"area": 2252,
+"size": 10.2,
+"bend": 0.00796,
+"angle": 0.019,
+"length": 44.0
+},
+{
+"name": "TAPUIA",
+"x": -107.0,
+"y": 627.2,
+"area": 6120,
+"size": 16.1,
+"bend": 0.001503,
+"angle": -0.62,
+"length": 69.7
+},
+{
+"name": "XAVANTE",
+"x": -154.7,
+"y": 678.0,
+"area": 4856,
+"size": 17.1,
+"bend": 0.000385,
+"angle": 0.62,
+"length": 86.0
+},
+{
+"name": "BORORO",
+"x": -219.8,
+"y": 682.8,
+"area": 4240,
+"size": 14.6,
+"bend": -0.000686,
+"angle": 0.62,
+"length": 63.1
+},
+{
+"name": "GUARANÍ",
+"x": -182.5,
+"y": 723.9,
+"area": 3252,
+"size": 14.5,
+"bend": 0.004365,
+"angle": -0.337,
+"length": 80.2
+},
+{
+"name": "KAINGANG",
+"x": -178.5,
+"y": 761.4,
+"area": 2348,
+"size": 9.9,
+"bend": -0.005275,
+"angle": -0.62,
+"length": 56.9
+},
+{
+"name": "GUAYCURU",
+"x": -261.7,
+"y": 735.2,
+"area": 3856,
+"size": 9.6,
+"bend": 0.003292,
+"angle": -0.62,
+"length": 55.1
+},
+{
+"name": "CHARRÚA",
+"x": -220.2,
+"y": 798.1,
+"area": 2208,
+"size": 8.6,
+"bend": -0.005356,
+"angle": 0.62,
+"length": 43.2
+},
+{
+"name": "QUERANDÍ",
+"x": -275.4,
+"y": 830.3,
+"area": 4228,
+"size": 11.8,
+"bend": 0.003029,
+"angle": 0.045,
+"length": 68.2
+},
+{
+"name": "MAPUCHE",
+"x": -336.1,
+"y": 856.5,
+"area": 2352,
+"size": 9.3,
+"bend": 0.000621,
+"angle": -0.532,
+"length": 47.1
+},
+{
+"name": "TEHUELCHE",
+"x": -330.8,
+"y": 906.6,
+"area": 4572,
+"size": 11.9,
+"bend": 0.000656,
+"angle": -0.62,
+"length": 76.9
+},
+{
+"name": "SELK’NAM",
+"x": -322.7,
+"y": 968.6,
+"area": 432,
+"size": 5.6,
+"bend": 0.010755,
+"angle": 0.254,
+"length": 32.5
 }
 ]

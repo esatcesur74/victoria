@@ -159,11 +159,11 @@ public partial class RouteMap : Control
         var aspect = Size.X / Size.Y;
         var wide = new Vector2(Math.Max(box.Size.X, box.Size.Y * aspect), Math.Max(box.Size.Y, box.Size.X / aspect));
         var from = box.GetCenter() - wide / 2;
-        from = new(Mathf.Clamp(from.X, 0, 1600 - wide.X), Mathf.Clamp(from.Y, 0, 960 - wide.Y));
+        from = new(Mathf.Clamp(from.X, WorldSheet.Earth.Position.X, WorldSheet.Earth.End.X - wide.X), Mathf.Clamp(from.Y, WorldSheet.Earth.Position.Y, WorldSheet.Earth.End.Y - wide.Y));
         var zoom = Size.X / wide.X;
         Vector2 On(Vector2 p) => (p - from) * zoom;
 
-        DrawTextureRectRegion(Ui.Tex("Maps/world.jpg"), new Rect2(Vector2.Zero, Size), new Rect2(from * Sheet, wide * Sheet), new Color(.86f, .8f, .72f));
+        DrawTextureRectRegion(Ui.Tex("Maps/world.jpg"), new Rect2(Vector2.Zero, Size), new Rect2((from - WorldSheet.Earth.Position) * Sheet, wide * Sheet), new Color(.86f, .8f, .72f));
         for (var i = 0; i < 26; i++) DrawRect(new Rect2(i, i, Size.X - i * 2, Size.Y - i * 2), new Color("120b07", .3f * (1 - i / 26f)), false, Ui.Hair);
         DrawRect(new Rect2(.5f, .5f, Size.X - 1, Size.Y - 1), new Color("a8833f"), false, Ui.Hair);
 

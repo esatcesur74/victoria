@@ -12,7 +12,8 @@
 ## Oyundaki dünya haritası
 
 - `game/Scripts/UI/WorldSheet.cs` haritayı, `world.gdshader` ülke vurgusunu, deniz parıltısını ve bulutları çizer.
-- `tools/maps/bake_world.py` Relief.jpg ile `tools/maps/political_1600.jpg` dosyasından üç çıktı üretir: `world.jpg` (4000 × 2400), `world_realms.png` (kırmızı kanal ülke numarası, yeşil kanal su) ve `world_names.json`.
+- `tools/maps/bake_world.py` Relief.jpg ile `tools/maps/political_1600.jpg` dosyasından üç çıktı üretir: `world.jpg` (6000 × 3120), `world_realms.png` (kırmızı kanal ülke numarası, yeşil kanal su) ve `world_names.json`.
+- Kâğıt `WorldSheet.Earth` dikdörtgenidir: eski 1600 × 960 birimlik çizimin 800 birim batısından ve 112 birim kuzeyinden başlar, 2400 × 1248 birimdir (127° B – 167° D). `Place` değişmedi, eski koordinatlar aynen geçerlidir. Eski politik kâğıt Amerika'yı içermez; oradaki halklar `bake_world.py` içindeki PEOPLES (merkez noktaları) ve CROWNS (İspanyol ve Portekiz yönetimindeki yerler) listelerinden boyanır. Halkların yeri bilinen yurtlarına göredir, aralarındaki çizgiler oyun varsayımıdır.
 - Çalıştırma: `blender --background --factory-startup --python tools/maps/bake_world.py -- tools/maps/political_1600.jpg game/Art/UI/Maps/labels.json <çıktı klasörü>`
 - Boylam ve enlemden arayüz konumuna: x = 236,863 + 8,15123 × boylam, y = 563,034 − 7,50625 × enlem.
 - İsveç, Sibirya, Kamçatka ve Babür sınırları elle düzeltildi. Ülke sınırları ve ticaret yolları oyun varsayımıdır, belgelenmiş 1600 sınırları değildir.

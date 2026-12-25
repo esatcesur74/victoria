@@ -93,7 +93,7 @@ public partial class AegeanSheet : PaintedSheet
     public override void Point(Vector2 at, Vector2 moved)
     {
         Follow(at, moved);
-        var p = (at - offset) / Zoom * areas.GetWidth() / Paper.X;
+        var p = (at - offset) / Zoom * areas.GetWidth() / Paper.Size.X;
         var under = p.X >= 0 && p.Y >= 0 && p.X < areas.GetWidth() && p.Y < areas.GetHeight()
             ? Mathf.RoundToInt(areas.GetPixel((int)p.X, (int)p.Y).R * 255) : 0;
         if (under != hovered) { hovered = under; paint.SetShaderParameter("hovered", (float)hovered); }

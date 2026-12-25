@@ -12,6 +12,8 @@ uniform float hovered = 0.0;
 uniform float opened = 0.0;
 uniform float open = 0.0;
 uniform float zoom = 1.0;
+// The size of the whole sheet in its own units.
+uniform vec2 paper = vec2(1600.0, 960.0);
 uniform vec2 corner;
 uniform vec2 window = vec2(1.0);
 
@@ -24,7 +26,7 @@ float value(vec2 p) {
 
 void fragment() {
 	vec3 c = texture(TEXTURE, UV).rgb;
-	vec2 sheet = UV * vec2(1600.0, 960.0);
+	vec2 sheet = UV * paper;
 	vec3 far = texture(data, UV).rgb;
 	float number = floor(texture(ids, UV).r * 255.0 + 0.5);
 	vec4 flag = texelFetch(palette, ivec2(int(number), 0), 0);

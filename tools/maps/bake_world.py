@@ -1,9 +1,10 @@
-"""Paints the Old World of 1600 for the zoomed-out map.
+"""Paints the world of 1600 for the zoomed-out map.
 
 blender --background --factory-startup --python tools/maps/bake_world.py -- tools/maps/political_1600.jpg game/Art/UI/Maps/labels.json <out dir>
 
 Terrain and sea floor come from game/Relief.jpg (Natural Earth II, public domain). The political map is the
 earlier 1600x960 sheet; only its territories are read, and their outlines are smoothed and cut along the real coast.
+The painted sheet reaches further than that one: 800 units to the west, where the Americas lie, and to both polar seas.
 Writes world.jpg (painted), world_realms.png (territory numbers) and world_names.json (names along each territory).
 """
 import bpy, json, os, sys
@@ -11,7 +12,8 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'game'))
 political, labels_file, out = (os.path.abspath(p) for p in sys.argv[sys.argv.index('--') + 1:][:3])
-W, H = 1600, 960          # sheet in interface units
+W, H = 1600, 960          # the political sheet in interface units
+WEST, NORTH, FULL_W, FULL_H = 800, 112, 2400, 1248   # the painted sheet begins this far before its zero
 S = 2.5                   # painted pixels per unit
 X0, KX, Y0, KY = 236.863, 8.15123, 563.034, 7.50625   # fitted: sheet units per degree
 rng = np.random.default_rng(1600)
@@ -184,9 +186,9 @@ none = land & (realm == 0)
 # --- natural relief on the sheet -------------------------------------------
 relief = load(os.path.join(ROOT, 'Relief.jpg'))
 rh, rw = relief.shape[:2]
-w, h = int(W * S), int(H * S)
-lon = ((np.arange(w) + .5) / S - X0) / KX
-lat = (Y0 - (np.arange(h) + .5) / S) / KY
+w, h = int(FULL_W * S), int(FULL_H * S)
+lon = ((np.arange(w) + .5) / S - WEST - X0) / KX
+lat = (Y0 + NORTH - (np.arange(h) + .5) / S) / KY
 u, v = (lon / 360 + .5) * rw - .5, (.5 - lat / 180) * rh - .5
 ground = sample(relief, u, v)
 del relief
@@ -198,7 +200,7 @@ dry = 1 - step(.35, .65, wet)
 best = np.full((h, w), -1., np.float32)
 second = np.full((h, w), -1., np.float32)
 number = np.zeros((h, w), np.int32)
-cu, cv = (np.arange(w) + .5) / S - .5, (np.arange(h) + .5) / S - .5
+cu, cv = (np.arange(w) + .5) / S - WEST - .5, (np.arange(h) + .5) / S - NORTH - .5
 for i in range(0, len(realms) + 1):
     m = (realm == i) if i else none
     rows, cols = np.nonzero(m.any(1))[0], np.nonzero(m.any(0))[0]
@@ -218,7 +220,7 @@ for i in range(0, len(realms) + 1):
     best[win] = np.where(better, part, b)
 number[best < 1e-4] = 0
 # The north of the sheet was cut off: carry the northernmost territories up to the frame.
-top, side = int(98 * S), int(1522 * S)
+top, side = int((98 + NORTH) * S), int((1522 + WEST) * S)
 sway = ((noise(w, top, 90) - .5) * 340).astype(int)
 for j in range(top):
     reach = np.clip(np.arange(w) + (sway[j] * step(0, 60, (top - j) / S)).astype(int), 0, w - 1)
@@ -229,7 +231,7 @@ row = number[:top]
 for _ in range(60):
     gap = row == 0
     row[gap] = np.maximum(np.roll(row, 4, 1), np.roll(row, -4, 1))[gap]
-number[:, :int(76 * S)] = 0
+number[:, :int((76 + WEST) * S)] = 0
 # Corrections the small sheet could not hold, in longitude and latitude.
 def inside(points):
     """Even-odd test for every painted pixel."""
@@ -256,6 +258,52 @@ number[(GX > 154) & (GY >= 60)] = numbered('SIBERIA')
 number[(number == numbered('TUAREG')) & (GX > 13 + 3 * (noise(w, h, 90, 3) - .5))] = 0
 # Gujarat, Sindh, Bengal and Orissa had come under Akbar by 1600.
 number[((number == 0) | (number == numbered('GOLKONDA'))) & inside([(66.5, 23), (67, 28), (71, 31), (78, 31), (88, 27.5), (92, 26), (92, 21), (86, 19), (82, 20.2), (77, 21), (72, 20.2)])] = numbered('MUGHAL EMPIRE')
+# The Americas: peoples around their own middles, then the lands the crowns of Spain and Portugal truly held by 1600.
+# Approximate, like the other peoples of this sheet. Their numbers begin after the four small states of bake_start.py.
+PEOPLES = {
+    'INUIT': [(-70, 61.5), (-95, 66.5), (-118, 69), (-62, 57.5), (-78, 70), (-108, 72), (-46, 70), (-40, 64), (-28, 73), (-75, 79), (-95, 76), (-50, 61)],
+    'CREE': [(-88, 54), (-78, 51.5), (-98, 56)], 'DENE': [(-112, 61), (-122, 63), (-122, 56.5), (-104, 60)], 'INNU': [(-65, 51.8), (-70, 53.5)], 'BEOTHUK': [(-56.3, 48.8)],
+    'MI’KMAQ': [(-64.3, 46)], 'WABANAKI': [(-69.3, 45.2)], 'ALGONQUIN': [(-75.5, 47)], 'ANISHINAABE': [(-86, 48), (-82.6, 46.8)], 'WENDAT': [(-80, 44.2)], 'HAUDENOSAUNEE': [(-76, 42.7)],
+    'LENAPE': [(-74.6, 40.4)], 'POWHATAN': [(-77.2, 37.6)], 'SHAWNEE': [(-83.5, 39)], 'CHEROKEE': [(-83.4, 35.4)], 'MUSCOGEE': [(-86, 32.6)], 'NATCHEZ': [(-91, 32.2)], 'CADDO': [(-94.8, 32.8)],
+    'OSAGE': [(-93, 38)], 'DAKOTA': [(-95, 45.6)], 'PAWNEE': [(-98.6, 41)], 'WICHITA': [(-98, 36.4)], 'MANDAN': [(-101.4, 47.4)], 'BLACKFOOT': [(-111, 51)], 'SHOSHONE': [(-109, 43.4)],
+    'APACHE': [(-102.4, 34.6), (-103.4, 31.6)], 'NAVAJO': [(-109, 35.8)], 'UTE': [(-109, 39.2)], 'PAIUTE': [(-116, 39.6)], 'O’ODHAM': [(-112, 31.6)], 'MIWOK': [(-121, 38)], 'CHUMASH': [(-119.4, 35)],
+    'CHINOOK': [(-122.6, 45.4)], 'NEZ PERCE': [(-116.6, 46)], 'SALISH': [(-121, 48.8)], 'COCHIMÍ': [(-113.4, 27.6)], 'RARÁMURI': [(-107.6, 28.6)], 'COAHUILTECAN': [(-99.6, 28.4)], 'CALUSA': [(-81.6, 27)],
+    'MISKITO': [(-84, 14)], 'ITZA MAYA': [(-90, 17.2)], 'KALINAGO': [(-61.4, 15)], 'ARAWAK': [(-59, 6)], 'WAYANA': [(-54, 3.4)], 'MANAO': [(-64, 0)], 'OMAGUA': [(-70.6, -3.4)], 'SHUAR': [(-77, -3.4)],
+    'ASHÁNINKA': [(-73, -9.6)], 'MOJO': [(-65, -13)], 'MUNDURUKU': [(-58, -6)], 'TUPINAMBÁ': [(-47.6, -2.6)], 'KAYAPÓ': [(-52, -8)], 'TAPUIA': [(-42.4, -8.6)], 'XAVANTE': [(-50.6, -14)], 'BORORO': [(-55.6, -16.4)],
+    'GUARANÍ': [(-53.6, -23.6)], 'KAINGANG': [(-51.4, -27.4)], 'GUAYCURU': [(-60.4, -22.4)], 'CHARRÚA': [(-56, -32)], 'QUERANDÍ': [(-62.6, -36)], 'MAPUCHE': [(-72.2, -39.6)], 'TEHUELCHE': [(-69, -44.6), (-70, -49)], 'SELK’NAM': [(-69, -54)],
+}
+CROWNS = {
+    'NEW SPAIN': [
+        [(-110.6, 27.2), (-107.6, 27.6), (-105.8, 28.2), (-103.4, 27.4), (-101.4, 27.2), (-100, 26.4), (-98.6, 25), (-96, 24.2), (-91, 22.6), (-86, 22), (-86, 20), (-87.4, 18), (-88.2, 18.4), (-89.1, 18.2), (-91, 18), (-91, 16.4),
+         (-89, 16.4), (-88, 16.6), (-85.6, 16.4), (-85.4, 14.4), (-84.8, 12.4), (-83.6, 11), (-82.4, 9.8), (-82.9, 7.6), (-86, 8.4), (-89, 11.6), (-94, 14), (-100, 15), (-106.4, 18), (-108, 22), (-110, 25.4)],
+        [(-107.5, 31.6), (-105.5, 31.6), (-105.1, 34), (-104.9, 36.8), (-106.9, 37), (-107.5, 34.5)], [(-85.6, 21), (-85.6, 23.8), (-80, 23.8), (-73.6, 20.8), (-74.4, 19.5), (-78, 19.3)],
+        [(-75, 17.2), (-73.6, 20.4), (-64.8, 19), (-64.8, 17.4)], [(-79, 17.3), (-79, 18.9), (-75.8, 18.9), (-75.8, 17.3)], [(-82.4, 30.8), (-80.4, 31.3), (-79.6, 28), (-81.2, 28.4), (-81.8, 29.8)]],
+    'TIERRA FIRME': [[(-82.9, 6.6), (-82.4, 9.9), (-79, 10.2), (-77.4, 9), (-76, 11.4), (-72, 13), (-68, 12.8), (-61.4, 11.2), (-62, 9.9), (-67, 9.2), (-70, 8.7), (-73, 8.3), (-75, 7.9), (-77.4, 7.7), (-78, 6.6), (-80.5, 6.4)]],
+    'NEW GRANADA': [[(-75, 7.9), (-73, 8.3), (-71.8, 7.5), (-72.8, 5), (-74, 3.2), (-76, 1.2), (-80, 1), (-79, 4), (-78, 7.6)]],
+    'PERU': [
+        [(-80, 1), (-76, 1.2), (-77.4, -1.5), (-78.2, -4.5), (-77, -7), (-75.2, -10.5), (-72.2, -12.8), (-69, -14.8), (-65, -17), (-62.8, -18.5), (-63.5, -21.5), (-64.5, -24), (-64, -27), (-63.2, -31.8), (-65.5, -33.2), (-69, -34),
+         (-70.4, -36.9), (-75, -37), (-73.4, -30), (-72.4, -22), (-78, -14.4), (-83, -6), (-82.4, -1)],
+        [(-58.6, -24.6), (-56.4, -24.8), (-56.2, -27), (-58.4, -28), (-59.4, -31), (-58.2, -33.8), (-56.9, -35), (-59, -35.6), (-61.4, -32.5), (-60.6, -28), (-58.8, -26.6)]],
+    'BRAZIL': [[(-36, -4.6), (-33.6, -5), (-33.6, -10), (-37, -14), (-37.6, -19), (-39.8, -23.4), (-44.5, -24.6), (-48, -26.6), (-49.2, -25.4), (-47.6, -23), (-44, -21.6), (-41.6, -19), (-40.8, -15), (-39.6, -12), (-37.8, -9.4), (-37, -6.4)]],
+}
+while len(realms) < 113:
+    realms.append('')
+first = len(realms)
+realms += [*CROWNS, *PEOPLES]
+near, people = np.full((h, w), 1e9, np.float32), np.zeros((h, w), np.int32)
+new = GX < -30.5 + 11 * step(66, 70, GY) + 9 * step(76, 80, GY)
+lx, ly = (g + 5 * (noise(w, h, 90, 4) - .5) for g in (GX, GY))
+for text, seeds in PEOPLES.items():
+    for a, b in seeds:
+        d = ((lx - a) * np.cos(np.radians(b))) ** 2 + (ly - b) ** 2
+        won = d < near
+        near[won], people[won] = d[won], numbered(text)
+for text, parts in CROWNS.items():
+    for part in parts:
+        people[inside(part)] = numbered(text)
+number = np.where(new, people, number)
+number[GY < -58] = 0      # the unknown land of the south
+del near, people, new, lx, ly
 number = np.where(dry > .5, number, 0)
 
 # Distance to the nearest other territory, in painted pixels, up to 40.
@@ -271,6 +319,7 @@ edge = blur(edge, 1)
 PALETTE = {
     'OTTOMAN EMPIRE': 'a8352c', 'SAFAVID PERSIA': '2f7d62', 'MUGHAL EMPIRE': 'c07a2c', 'MING': 'c9a03a', 'SPAIN': 'c8962f', 'PORTUGAL': '4b7d4a',
     'FRANCE': '3f5f94', 'ENGLAND': 'a5454a', 'SCOTLAND': '5d6c96', 'MUSCOVY': '5f7b41', 'POLAND–LITHUANIA': 'b56678', 'H.R.E.': '9a8658',
+    'NEW SPAIN': 'c8962f', 'TIERRA FIRME': 'b5743a', 'NEW GRANADA': 'c9a64a', 'PERU': 'b98632', 'BRAZIL': '4b7d4a',
     'JAPAN': 'b2524a', 'KAZAKH KHANATE': '8f9350', 'MONGOL KHANATES': '7f6d86', 'TIBET': '8a6f84', 'SIBERIA': '7b8790', 'SWEDEN': '4a6d8c', 'DENMARK–NORWAY': 'b0603c',
 }
 CYCLE = ['b5673f', '6d8a4f', '85698c', 'b98f45', '4f7f86', 'a5555a', '7f8a45', '5f6f9a', 'a8784f', '5a8a6a', '95607a', 'c0a050']
@@ -305,9 +354,9 @@ brine *= 1 + (1.5 * shade + .7 * fine)[..., None] + .22 * paper[..., None]
 for level, width, strength in ((.30, .035, .17), (.16, .022, .12), (.075, .013, .08)):
     brine += np.array([.8, .78, .62]) * (strength * np.exp(-((near[1 if level > .1 else 2] - level) / width) ** 2))[..., None]
 # Graticule and wind lines stay under the coast.
-ux, uy = np.meshgrid((np.arange(w) + .5) / S, (np.arange(h) + .5) / S)
+ux, uy = np.meshgrid((np.arange(w) + .5) / S - WEST, (np.arange(h) + .5) / S - NORTH)
 ink = np.zeros((h, w), np.float32)
-for x in (X0 + KX * q for q in range(-30, 181, 15)):
+for x in (X0 + KX * q for q in range(-120, 181, 15)):
     ink = np.maximum(ink, .5 * np.exp(-((ux - x) / .42) ** 2))
 for y in (Y0 - KY * q for q in range(-60, 91, 15)):
     ink = np.maximum(ink, .5 * np.exp(-((uy - y) / .42) ** 2))
@@ -330,8 +379,8 @@ small[..., 0] = number[1::2, 1::2] / 255
 small[..., 1] = 1 - dry[1::2, 1::2]
 store(os.path.join(out, 'world_realms.png'), small, 'PNG')
 entries = []
-sy, sx = np.mgrid[0:H:2, 0:W:2]
-coarse = number[(sy * S + 1).astype(int), (sx * S + 1).astype(int)]
+sy, sx = np.mgrid[-NORTH:FULL_H - NORTH:2, -WEST:FULL_W - WEST:2]
+coarse = number[((sy + NORTH) * S + 1).astype(int), ((sx + WEST) * S + 1).astype(int)]
 for i, text in enumerate(realms, 1):
     m = coarse == i
     if m.sum() < 6:
@@ -365,5 +414,12 @@ for i, text in enumerate(realms, 1):
 for entry in entries:
     if entry["name"] == "OTTOMAN EMPIRE":
         entry.update(x=553, y=283, size=12.5, bend=.0004, angle=.05, length=158)
+# Three names of the Andes would write over each other.
+for entry in entries:
+    entry.update({'SHUAR': dict(x=-390, y=590, size=9, bend=0, angle=.3, length=34), 'OMAGUA': dict(x=-343, y=583, size=13, bend=-.002, angle=.5, length=62),
+                  'PERU': dict(x=-344, y=690, size=15, bend=.0012, angle=.75, length=160), 'BRAZIL': dict(x=-84, y=700, size=10, bend=-.002, angle=-.72, length=118)}.get(entry["name"], {}))
+# Names set by hand on the older part of the sheet stay as they are.
+kept = json.load(open(os.path.join(ROOT, 'Art/UI/Maps/world_names.json'), encoding='utf-8'))[:first]
+entries[:len(kept)] = kept
 json.dump(entries, open(os.path.join(out, 'world_names.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print('DONE', len(realms))

@@ -3,10 +3,12 @@ using System.Text.Json;
 
 namespace Victoria.UI;
 
-/// The Old World in 1600: painted relief, realms that answer the pointer, and the trade lanes of Izmir.
-/// Sheet units are the 1600x960 of the interface; longitude and latitude fall on them as in tools/maps/bake_world.py.
+/// The world in 1600: painted relief, realms that answer the pointer, and the trade lanes of Izmir.
+/// Longitude and latitude fall on the sheet as in tools/maps/bake_world.py. Its zero stands off Greenland; the Americas lie before it.
 public partial class WorldSheet : PaintedSheet
 {
+    public static readonly Rect2 Earth = new(-800, -112, 2400, 1248);
+    protected override Rect2 Paper => Earth;
     public Sim.Core.SimState State = null!;
     public override float MaxZoom => 4.2f;
     public string Realm => hovered > 0 && hovered <= names.Count ? names[hovered - 1].Text : "";
@@ -19,22 +21,22 @@ public partial class WorldSheet : PaintedSheet
     private static Port[] Own(Port[] ends) => [.. ends, .. Harbours.Where(h => ends.All(e => e.Id != h.Id))];
     /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
     private static readonly Port[] Atlantic = [new("marseille", "Bordeaux", -.58f, 44.84f, new(9, 4)), new("venice", "Livorno", 10.3f, 43.55f, new(9, 8)), new("north_africa", "Safi", -9.24f, 32.3f, new(-9, 8)), new("sub_saharan", "The Gold Coast", -1.35f, 5.1f, new(9, 10))];
-    /// The ports of the Portuguese crown. Brazil lies beyond the edge of the sheet, so its mark stands where the ships leave it.
+    /// The ports of the Portuguese crown.
     private static readonly Port[] Conquests =
     [
-        new("brazil", "To Bahia", -27.2f, -9f, new(9, 8)), new("north_africa", "Tangier", -5.8f, 35.78f, new(-9, 8)), new("sub_saharan", "São Tomé", 6.7f, .3f, new(9, 10)),
+        new("brazil", "Salvador", -38.5f, -12.97f, new(-9, 8)), new("north_africa", "Tangier", -5.8f, 35.78f, new(-9, 8)), new("sub_saharan", "São Tomé", 6.7f, .3f, new(9, 10)),
         new("marseille", "Rouen", 1.1f, 49.44f, new(9, 6)), new("venice", "Genoa", 8.93f, 44.41f, new(9, -6)), new("india", "Goa", 73.9f, 15.5f, new(-9, 8)), new("china", "Macau", 113.55f, 22.2f, new(9, 10)),
     ];
-    /// The ports of Seville. The Indies lie far beyond the edge of the sheet, so their marks stand where the fleets leave it.
+    /// The ports of Seville. The silk and porcelain of Manila reach it over Acapulco.
     private static readonly Port[] Indies =
     [
-        new("new_spain", "To Veracruz", -21.6f, 27.6f, new(9, -8)), new("china", "To Manila", -21.6f, 22.4f, new(9, -2)), new("tierra_firme", "To Portobelo", -21.6f, 17.2f, new(9, 8)), new("north_africa", "Larache", -6.15f, 35.19f, new(-9, 8)),
+        new("new_spain", "Veracruz", -96.13f, 19.2f, new(9, -4)), new("china", "Acapulco", -99.9f, 16.85f, new(-9, 8)), new("tierra_firme", "Portobelo", -79.65f, 9.55f, new(9, 8)), new("north_africa", "Larache", -6.15f, 35.19f, new(-9, 8)),
         new("amsterdam", "Antwerp", 4.4f, 51.22f, new(9, -4)), new("marseille", "Rouen", 1.1f, 49.44f, new(9, 6)), new("venice", "Genoa", 8.93f, 44.41f, new(9, -6)),
     ];
-    /// The ends of the roads of Paris. Canada lies beyond the edge of the sheet; Spain and the Levant are reached from Rouen and Marseille.
+    /// The ends of the roads of Paris. Spain and the Levant are reached from Rouen and Marseille.
     private static readonly Port[] France =
     [
-        new("new_france", "To Québec", -21.6f, 47.4f, new(9, -6)), new("seville", "Seville", -5.99f, 37.39f, new(-9, 6)), new("seine", "Auxerre", 3.57f, 47.8f, new(9, 12)), new("amsterdam", "Antwerp", 4.4f, 51.22f, new(9, -4)),
+        new("new_france", "Québec", -71.2f, 46.8f, new(-9, -4)), new("seville", "Seville", -5.99f, 37.39f, new(-9, 6)), new("seine", "Auxerre", 3.57f, 47.8f, new(9, 12)), new("amsterdam", "Antwerp", 4.4f, 51.22f, new(9, -4)),
         new("venice", "Venice", 12.34f, 45.44f, new(9, -4)), new("istanbul", "Marseille", 5.37f, 43.3f, new(9, 8)),
     ];
     /// The ends of the roads of Agra.
@@ -127,17 +129,29 @@ public partial class WorldSheet : PaintedSheet
             points.Add(Place(end.Longitude, end.Latitude));
             curves[route.Id] = Smooth(points);
         }
+        lanes = curves.Values.SelectMany(c => c).Aggregate(new Rect2(Home, new(1, 1)), (box, p) => box.Expand(p));
         Apply();
     }
 
     protected override Vector2 Center => Home;
+    /// Every lane of the city is in sight when the sheet comes to rest, but it goes no further back than that by itself.
+    protected override float Rest => Mathf.Clamp(Math.Min(Size.X * .86f / lanes.Size.X, Size.Y * .7f / lanes.Size.Y), Least, Math.Max(Size.X / 1600, Size.Y / 900));
+    /// The city stands in the middle, unless a lane would then leave the window.
+    protected override Vector2 Middle
+    {
+        get
+        {
+            var room = Size / 2 / Rest - new Vector2(100, 60);
+            float Between(float home, float from, float to, float half) => to - half > from + half ? (from + to) / 2 : Mathf.Clamp(home, to - half, from + half);
+            return new(Between(Home.X, lanes.Position.X, lanes.End.X, room.X), Between(Home.Y, lanes.Position.Y, lanes.End.Y, room.Y));
+        }
+    }
+    private Rect2 lanes = new(0, 0, 1, 1);
 
     public override void Point(Vector2 at, Vector2 moved)
     {
         Follow(at, moved);
-        var p = (at - offset) / Zoom * realms.GetWidth() / Paper.X;
-        var under = at.Y is > 62 and < 842 && p.X >= 0 && p.Y >= 0 && p.X < realms.GetWidth() && p.Y < realms.GetHeight()
-            ? Mathf.RoundToInt(realms.GetPixel((int)p.X, (int)p.Y).R * 255) : 0;
+        var under = at.Y is > 62 and < 842 ? realms.GetPixelv(Pixel(realms, (at - offset) / Zoom)).R8 : 0;
         var close = Ports.Where(q => Shown(q)).MinBy(q => Screen(Place(q.Longitude, q.Latitude)).DistanceTo(at));
         port = close != null && Screen(Place(close.Longitude, close.Latitude)).DistanceTo(at) < 14 ? close : null;
         if (under != hovered) { hovered = under; paint.SetShaderParameter("hovered", (float)hovered); }
@@ -162,8 +176,14 @@ public partial class WorldSheet : PaintedSheet
         for (var i = 0; i < names.Count; i++) DrawName(g, names[i], i + 1 == hovered);
         DrawCompass(g, Screen(new(1068, 750)), 40 * Mathf.Lerp(1, 1.7f, Near));
         Sea(g, "INDIAN OCEAN", new(812, 640), 21, 0, 11);
-        Sea(g, "ATLANTIC OCEAN", new(118, 500), 17, -1.15f, 7);
+        Sea(g, "ATLANTIC OCEAN", new(-60, 395), 21, -.5f, 11);
+        Sea(g, "SOUTH ATLANTIC", new(110, 760), 15, 0, 8);
         Sea(g, "PACIFIC OCEAN", new(1465, 430), 17, 1.15f, 7);
+        Sea(g, "SOUTH SEA", new(-640, 640), 21, 0, 14);
+        Sea(g, "CARIBBEAN SEA", new(-368, 451), 7, 0, 2);
+        Sea(g, "GULF OF MEXICO", new(-500, 376), 6.5f, 0, 1.5f);
+        Sea(g, "HUDSON BAY", new(-460, 122), 7, 0, 1);
+        Sea(g, "TERRA AUSTRALIS INCOGNITA", new(800, 1108), 16, 0, 16);
         Sea(g, "ARABIAN SEA", new(752, 462), 10, -.2f, 4);
         Sea(g, "BAY OF BENGAL", new(957, 462), 8, -.35f, 2);
         Sea(g, "MEDITERRANEAN SEA", new(383, 301), 6.5f, .1f, 1.5f);

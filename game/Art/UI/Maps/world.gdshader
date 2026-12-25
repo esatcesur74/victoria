@@ -5,6 +5,8 @@ uniform sampler2D field : filter_linear;
 uniform float hovered = 0.0;
 uniform float home = 1.0;
 uniform float zoom = 1.0;
+// The size of the whole sheet in its own units.
+uniform vec2 paper = vec2(1600.0, 960.0);
 uniform vec2 corner;
 uniform vec2 window = vec2(1.0);
 
@@ -23,14 +25,14 @@ float id_at(vec2 uv) { return floor(texture(realms, uv).r * 255.0 + 0.5); }
 
 void fragment() {
 	vec3 c = texture(TEXTURE, UV).rgb;
-	vec2 sheet = UV * vec2(1600.0, 960.0);
+	vec2 sheet = UV * paper;
 	float sea = texture(field, UV).g;
 	// Glints drift slowly over the open water.
 	vec2 w = sheet * 0.55;
 	float a = value(w * vec2(1.0, 2.6) + vec2(TIME * 0.35, TIME * 0.12)), b = value(w * vec2(1.7, 3.4) - vec2(TIME * 0.28, 0.0));
 	c += sea * vec3(0.55, 0.62, 0.55) * smoothstep(0.62, 0.95, a * b * 1.9) * 0.10;
 	float id = id_at(UV);
-	vec2 px = vec2(1.6 / 1600.0, 1.6 / 960.0) / sqrt(zoom);
+	vec2 px = 1.6 / paper / sqrt(zoom);
 	if (hovered > 0.5 || id == home) {
 		float near = 0.0, own = 0.0;
 		for (int i = 0; i < 12; i++) {

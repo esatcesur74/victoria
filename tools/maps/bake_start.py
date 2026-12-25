@@ -1,12 +1,12 @@
 """Bakes the map of the new game: natural land without any flag on it, and the data the shader colours it by.
 
-Writes start.jpg (8000x4800) and start_realms.png (4000x2400: R realm id, G distance to the frontier, B distance to the coast)
-on the sheet of WorldSheet.Place. Realm ids are those of world_realms.png, plus two small republics, one fortress and one pashalik that have none there.
+Writes start.jpg (12000x6240) and start_realms.png (6000x3120: R realm id, G distance to the frontier, B distance to the coast)
+on the sheet of WorldSheet.Place, which begins 800 units west and 112 units north of its zero. Realm ids are those of world_realms.png, plus two small republics, one fortress and one pashalik that have none there.
 
 Needs beside it, in the folder given as the argument (none of them is kept in the repository):
   dem.npy, dem.txt                    terrarium tiles of zoom 6 joined to one height field (this script fetches them)
   earth-blue-marble.jpg               NASA Blue Marble, equirectangular
-  ne_10m_rivers_lake_centerlines.json, ne_10m_lakes.json   Natural Earth
+  ne_10m_rivers_lake_centerlines.json, ne_10m_lakes.json   Natural Earth 1:10m as GeoJSON
 """
 import io, json, math, os, sys, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -14,12 +14,13 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
-W, H = 8000, 4800
+W, H = 12000, 6240
+WEST, NORTH = 800, 112      # units of the sheet before its zero
 work, maps = sys.argv[1], os.path.join(os.path.dirname(__file__), '../../game/Art/UI/Maps')
 Image.MAX_IMAGE_PIXELS = None
-lon = (((np.arange(W) + .5) / 5) - 236.863) / 8.15123
-lat = (563.034 - (np.arange(H) + .5) / 5) / 7.50625
-at = lambda a, b: ((236.863 + 8.15123 * a) * 5, (563.034 - 7.50625 * b) * 5)
+lon = (((np.arange(W) + .5) / 5) - WEST - 236.863) / 8.15123
+lat = (563.034 + NORTH - (np.arange(H) + .5) / 5) / 7.50625
+at = lambda a, b: ((WEST + 236.863 + 8.15123 * a) * 5, (NORTH + 563.034 - 7.50625 * b) * 5)
 rng = np.random.default_rng(5)
 blur = lambda a, s: nd.gaussian_filter(a, s, truncate=3)
 
@@ -27,7 +28,7 @@ blur = lambda a, s: nd.gaussian_filter(a, s, truncate=3)
 def heights():
     z, n = 6, 64
     column = lambda a: int((a + 180) / 360 * n)
-    row = lambda a: int((1 - math.asinh(math.tan(math.radians(a))) / math.pi) / 2 * n)
+    row = lambda a: min(n - 1, max(0, int((1 - math.asinh(math.tan(math.radians(max(-85, min(85, a))))) / math.pi) / 2 * n)))
     x0, x1, y0, y1 = column(lon[0] - .3), column(lon[-1] + .3), row(lat[0] + .3), row(lat[-1] - .3)
 
     def tile(t):
@@ -65,8 +66,17 @@ box = lambda a, b, c, d: (LON > a) & (LON < b) & (LAT > c) & (LAT < d)
 caspian = box(45, 56, 35, 50.5)
 h = np.where(caspian, np.where(h < -27, -60, np.maximum(h, 3)), h)
 # Land that lies below the sea and is dry all the same.
-dry = box(3.3, 9.5, 50.8, 54) & (h > -7) | box(5, 10, 32.5, 35) | box(25, 30, 28, 30.6) | box(38, 40.9, 12, 14.6) | box(70, 100, 28, 60) | box(135, 142, -33, -26) | box(35, 36, 30.6, 33.2)
+dry = box(3.3, 9.5, 50.8, 54) & (h > -7) | box(5, 10, 32.5, 35) | box(25, 30, 28, 30.6) | box(38, 40.9, 12, 14.6) | box(70, 100, 28, 60) | box(135, 142, -33, -26) | box(35, 36, 30.6, 33.2) | box(-117, -115, 32.4, 34)
 h = np.where(dry & (h <= 0), 6, h)
+# The tiles know the rock under the ice of Greenland, which lies below the sea. Here the ice lies on it.
+ice = Image.new('L', (W, H))
+ImageDraw.Draw(ice).polygon([at(a, b) for a, b in [(-52, 67), (-50, 64), (-45, 61.4), (-42, 64), (-35.5, 67), (-28, 69.6), (-26, 72), (-23, 75.5), (-22, 79), (-26, 81), (-36, 82), (-50, 81), (-59, 80.6), (-62, 79), (-66, 78),
+                                               (-68, 77), (-60, 76.3), (-56, 74), (-53, 71.6), (-50.5, 70), (-50, 68.5)]], fill=255)
+sheet_ = nd.gaussian_filter(np.asarray(ice)[:1500, 2500:5000].astype(np.float32) / 255, 18)
+h[:1500, 2500:5000] = np.where(sheet_ > .3, np.maximum(h[:1500, 2500:5000], 2700 * sheet_), h[:1500, 2500:5000])
+del ice, sheet_
+# Nobody had seen the land of the far south: it stays water.
+h = np.where(LAT < -59, np.minimum(h, -3400), h)
 lab, _ = nd.label(h <= 0)
 big = np.bincount(lab.ravel()) > 700
 big[0] = False
@@ -117,9 +127,10 @@ wood = np.clip(wood * 1.5 - .55 + patch * 1.3, 0, 1)
 land = land * (1 - .3 * wood[..., None]) + (wood * crowns * 1.5)[..., None] * np.array([.75, 1, .45], np.float32)
 land = np.clip(land * shade[..., None] ** 1.05, 0, 1.2)
 del wood, crowns, shade
+ice = (np.clip(blur((box(-58, -10, 59.6, 84) & (h > 700)).astype(np.float32), 9) * 1.2, 0, 1))[..., None]   # Greenland stays white
 # The winter white of the northern plains becomes steppe; the bright deserts come down to ochre.
 grey = land.mean(-1, keepdims=True)
-white = np.clip((grey - .42) / .3, 0, 1) * np.clip(1 - (land.max(-1, keepdims=True) - land.min(-1, keepdims=True)) * 3.2, 0, 1) * np.clip((LAT[..., None] - 44) / 6, 0, 1) * .85
+white = np.clip((grey - .42) / .3, 0, 1) * np.clip(1 - (land.max(-1, keepdims=True) - land.min(-1, keepdims=True)) * 3.2, 0, 1) * np.clip((LAT[..., None] - 44) / 6, 0, 1) * .85 * (1 - ice)
 land = land * (1 - white) + white * np.array([.40, .41, .25], np.float32) * (.55 + .6 * grey)
 grey = land.mean(-1, keepdims=True)
 land = land / (1 + .75 * np.clip(grey - .18, 0, None)) * .98
@@ -135,7 +146,8 @@ for f in json.load(open(f'{work}/ne_10m_rivers_lake_centerlines.json'))['feature
     for l in g['coordinates'] if g['type'] == 'MultiLineString' else [g['coordinates']]:
         pen.line([at(p[0], p[1]) for p in l], fill=255 if rank < 4 else 190, width=max(2, int(4.6 - rank * .5)), joint='curve')
 pen = ImageDraw.Draw(lakes)
-made = ('Nasser', 'Volta', 'Kariba', 'Assad', 'Atat', 'Rybinsk', 'Kuybyshev', 'Volgograd', 'Tsimlyansk', 'Kakhovka', 'Kremenchuk', 'Reservoir', 'Cahora', 'Bratsk', 'Kainji')
+made = ('Nasser', 'Volta', 'Kariba', 'Assad', 'Atat', 'Rybinsk', 'Kuybyshev', 'Volgograd', 'Tsimlyansk', 'Kakhovka', 'Kremenchuk', 'Reservoir', 'Cahora', 'Bratsk', 'Kainji',
+        'Guri', 'Itaip', 'Sobradinho', 'Tucuru', 'Smallwood', 'Mead', 'Powell', 'Sakakawea', 'Oahe', 'Fort Peck', 'Salton', 'Williston', 'Manicouagan', 'Caniapiscau', 'Furnas', 'Balbina')
 for f in json.load(open(f'{work}/ne_10m_lakes.json'))['features']:
     p, g = f['properties'], f['geometry']
     if g is None or p.get('scalerank', 9) > 5 or 'Reserv' in str(p.get('featurecla')) or any(n in str(p.get('name')) for n in made): continue
