@@ -68,6 +68,7 @@ public sealed class Echo
             ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
             _ => [],
         },
+        "pain" => Integration.GrowingPains.Heard(c.Target, c.Choice),
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
         "straits" => c.Choice switch
         {

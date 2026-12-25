@@ -46,6 +46,7 @@ public static class Affairs
             CourtAffairs(s, list);
             EstateAffairs(s, list);
             DiplomacyAffairs(s, list);
+            Burdens(s, list);
         }
         if (s.Features.Trade) ProvinceAffairs(s, list);
         TradeAffairs(s, list);
@@ -53,6 +54,22 @@ public static class Affairs
         SocietyAffairs(s, list);
         if (s.Week == 0) SetupAffairs(s, list);
         return list;
+    }
+
+    // What the city has outgrown and nobody has mended.
+    private static void Burdens(SimState s, List<Affair> list)
+    {
+        if (s.Works.Enabled && s.Population >= GrowingPains.All[0].People - 1_000)
+            list.Add(new("pain:size", Province, "The size of the city", "A city that grows outgrows things: its streets, its water, its graveyard. Every time you choose what is done about it, and the price grows with the people.",
+                [FormattableString.Invariant($"People: {s.Population:N0}"), FormattableString.Invariant($"Servants of the city: {GrowingPains.Servants(s):0} akçe a week"), FormattableString.Invariant($"What you decided so far: {Math.Abs(s.Pains.Upkeep(s)):0} akçe a week {(s.Pains.Upkeep(s) < 0 ? "comes in" : "to pay")}"),
+                    s.Pains.Coming is { } next ? FormattableString.Invariant($"The next trouble is expected at {next.People:N0} people") : "Nothing more is expected"], []));
+        foreach (var p in s.Pains.Burdens)
+        {
+            var old = s.Pains.Old(s.Week, p.Id);
+            list.Add(new($"pain:{p.Id}", Province, p.Burden, p.Text,
+                [$"What it costs the city: {GrowingPains.Harm(p, old)}", old ? "It is ten years old, and the harm has doubled" : $"It doubles in {(GrowingPains.OldAfter - (s.Week - s.Pains.Since.GetValueOrDefault(p.Id)) + 51) / 52} years"],
+                [new(FormattableString.Invariant($"{p.Remedies[0].Label} · {GrowingPains.MendCost(s, p)}"), new("pain", p.Id, Choice: "mend"), s.Pains.Blocker(s, p.Id, "mend"))]));
+        }
     }
 
     // Decisions that wait for an answer and have no prompt card of their own.

@@ -117,6 +117,12 @@ public static class Prompts
         if (s.Dues.Pending(s) && Integration.Dues.Of(s) is { } office)
             list.Add(new($"dues:{s.Dues.Deadline}", office.Title, office.Text, s.Dues.Deadline,
                 [.. s.Dues.Answers(s).Select(a => One(a.Label, new("dues", Choice: a.Id), a.Blocker))]));
+        if (s.Pains.Pending(s))
+        {
+            var pain = Integration.GrowingPains.Of(s.Pains.Asking);
+            list.Add(new($"pain:{pain.Id}", works.Say(pain.Title), works.Say(FormattableString.Invariant($"The city has {s.Population:N0} people. {pain.Text}")), s.Pains.Deadline,
+                [.. s.Pains.Offers(s).Select(a => One(works.Say(a.Label), new("pain", pain.Id, Choice: a.Id), a.Blocker))]));
+        }
         if (s.Aftermath.Pending(s) is { } sequel)
             list.Add(new($"aftermath:{sequel.Id}", works.Say(sequel.Title), works.Say(sequel.Text), s.Aftermath.Deadline,
                 [.. s.Aftermath.Answers(s).Select(a => One(works.Say(a.Label), new("aftermath", sequel.Id, Choice: a.Id), a.Blocker))]));

@@ -16,6 +16,7 @@ public sealed record Sequel(string Id, Func<SimState, bool> When, string Title, 
 public sealed class Aftermath
 {
     public const int FirstWeek = 52 * 5, Ripe = 78, Gap = 40, GapSpread = 30, AnswerWeeks = 8;
+    public const double LargestCity = 5;
     public const int FameFrom = 52 * 6;
     public const double FameRests = 70, FameFades = .4;
 
@@ -131,6 +132,7 @@ public sealed class Aftermath
             [new("build", "Build it", -6_000, 0, Target: "production", Factor: 1.04, Felt: [("tuccarlar", 5), ("loncalar", -6), ("koyluler", -3)]),
              new("sell", "Sell the drawing abroad", 8_000, 0, 4, Felt: [("frenk_konsolosluklari", 4), ("loncalar", 2), ("ulema", -3)]),
              new("hide", "Put it in a drawer", 0, 0, Felt: [("loncalar", 5), ("tuccarlar", -3), ("ulema", -3)])]),
+        .. GrowingPains.Later,
     ];
 
     // The week a cause was first seen.
@@ -145,7 +147,7 @@ public sealed class Aftermath
     private static Sequel Of(string id) => Sequels.First(x => x.Id == id);
     public Sequel? Pending(SimState s) => s.Works.Enabled && !s.GameOver && Asking != "" ? Of(Asking) : null;
 
-    public static long Sum(SimState s, Outcome o) => (long)Math.Round(o.Money * Math.Clamp(s.Population / 4_000.0, .7, 1.6) / 500) * 500;
+    public static long Sum(SimState s, Outcome o) => (long)Math.Round(o.Money * Math.Clamp(s.Population / 4_000.0, .7, LargestCity) / 500) * 500;
 
     // What the answers so far have made of the city.
     public double Factor(string target) => Told.Select(t => Of(t.Key).Outcomes.First(o => o.Id == t.Value)).Where(o => o.Target == target).Aggregate(1.0, (v, o) => v * o.Factor);
