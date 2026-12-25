@@ -1,0 +1,83 @@
+[
+  {
+    "id": "vecinos",
+    "name": "Vecinolar ve Cabildo",
+    "institutional_power": 1700,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "frailes",
+    "name": "Başpiskopos ve tarikatlar",
+    "institutional_power": 1500,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.08
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "sangley",
+    "name": "Parián'ın Çinlileri",
+    "institutional_power": 1300,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {},
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "tercio",
+    "name": "Garnizon ve gemiciler",
+    "institutional_power": 1200,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "corsair_defense": 0.25
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "principales",
+    "name": "Tagalog beyleri (principalía)",
+    "institutional_power": 900,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

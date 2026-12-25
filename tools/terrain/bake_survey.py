@@ -26,6 +26,9 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # (width, points) in units of the finished map; a third number narrows the low valley floor on both sides from 32 units.
 # wander: how far the drawn rivers stray from their line (1 is usual).
 # ponds: still waters as (x, z, half width, half depth).
+# fold: (start, pull) beyond start metres the land is drawn nearer, d metres past the start stand for d + pull * d * d, and is as much lower.
+# plain: (inner, outer, share) keeps the given share of every height within inner units, where only roofs stand out of flat ground.
+# lakes: (west, south, east, north, level) floods the low ground of a rectangle up to a level in metres.
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
 def moat(*corners, step=6):
     """A ditch dug to a line: points close together, so that its corners stay corners."""
@@ -44,6 +47,8 @@ def ashore(centre, bearing, metres, points):
 
 # The beach of Malacca in 1600: the sea came to the walls and to the backs of the houses; all land in front of it is later.
 MALACCA = (2.1925, 102.2485), 40, 11
+# The beach of Manila before the harbours: it ran along the foot of the sea wall and just below the churches of Ermita and Malate.
+MANILA = (14.5905, 120.9738), 50, 20
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
@@ -119,6 +124,19 @@ CITIES = {
                                             (700, 700), (12, 700), (12, 74), (15, 66), (13, 57), (5, 52), (-6, 53), (-11, 60), (-10, 69), (-3, 76), (6, 78), (12, 74), (12, 700), (-700, 700)])],
                     rivers=[(5.6, [(-13, 12), (-13, 4), (-13.4, -6), (-15, -16), (-18.6, -27), (-25, -38), (-35, -50), (-44, -68), (-50, -88), (-55, -106), (-74, -126), (-104, -146), (-142, -177), (-168, -230), (-150, -300), (-190, -420)], 11),
                             (1.5, [(57, 4), (56, -6), (52, -18), (54, -32), (62, -46), (78, -62), (104, -82), (140, -120)], 6)]),
+    # The Pasig, a little wider than it was, with the creek of Binondo, the pond in the middle of the Parian and the ditch of the fort.
+    # The plain is flat for miles, so the country beyond 2400 metres is drawn nearer the further it lies: the hills of Antipolo and the
+    # Sierra Madre stand on the horizon in their true directions and proportions.
+    'Manila': dict(centre=MANILA[0], bearing=MANILA[1], metres=MANILA[2], relief=.26, widen=0, ragged=60, base=11, wander=.35, fold=(2400, .00145), plain=(130, 215, .10), lakes=[(121.0, 14.1, 121.5, 14.56, 3.2)],
+                   land=[ashore(*MANILA, [(-150, -45), (-120, -80), (110, -80), (130, 60), (80, 40), (-60, 30)])],
+                   sea=[ashore(*MANILA, [(-330, -146), (-262, -112), (-200, -76), (-140, -46), (-118, -37), (-100, -28), (-84, -17.5), (-70, -6.5), (-60, 1), (-53, 6), (-45, 8.4), (-38, 9), (-30, 10.4), (-16, 12.4), (0, 13.4), (14, 14), (26, 16), (36, 18.4),
+                                          (50, 20), (64, 20.4), (80, 21.6), (100, 27), (128, 37), (160, 52), (200, 78), (262, 118), (330, 172), (402, 250), (440, 340), (430, 420), (330, 520), (240, 600), (200, 900), (-900, 900), (-900, -200)])],
+                   rivers=[(6.2, [(-74, 24), (-60, 14.5), (-50, 7.6), (-42, -.6), (-33.6, -10.6), (-25.3, -19.4), (-14.4, -29.6), (-3.3, -39.4), (8, -49.6), (20, -57.6), (35, -61), (50, -62.4), (60.4, -72), (64, -92), (70, -112), (80, -126), (100, -137), (125, -148), (168, -148), (204, -126), (236, -98)], 16),
+                           (1.5, [(-31, -15), (-34.6, -24), (-35.4, -34), (-30, -45), (-21, -55), (-14, -68), (-16, -84), (-30, -100), (-44, -122)], 6),
+                           (1.1, [(-35, -27), (-48, -29), (-62, -36), (-76, -50), (-88, -72)], 5),
+                           (1.2, [(3.4, -45), (6.4, -39.4), (9.6, -34.6)], 4), (1.1, [(-34.6, -9.6), (-30.4, -4.4), (-27.8, 1.4), (-26.4, 8), (-26, 14)], 3),
+                           (1.3, [(33, -61), (40, -48), (52, -39), (68, -36), (88, -42), (112, -46)], 6)],
+                   ponds=[(11.4, -32.6, 3.3, 2.1)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
@@ -134,7 +152,12 @@ def tile(folder, x, y):
 
 def survey(city, folder):
     lat, lon = city['centre']
-    reach = SPAN / 2 * 1.42 * city['metres']
+    start, pull = city.get('fold', (0, 0))
+
+    def far(r):
+        d = np.maximum(r - start, 0)
+        return r + pull * d * d if pull else r
+    reach = float(far(SPAN / 2 * 1.42 * city['metres']))
     dlat, dlon = reach / 111132, reach / (111320 * math.cos(math.radians(lat)))
     n = 2 ** ZOOM * 256
 
@@ -145,6 +168,10 @@ def survey(city, folder):
     whole = np.vstack([np.hstack([tile(folder, x, y) for x in tx]) for y in ty])
     size = 2 * math.pi * 6378137 * math.cos(math.radians(lat)) / n
     wet = whole <= .5
+    for west, south, east, north, top in city.get('lakes', []):
+        (a, b), (c, d) = pixel(north, west), pixel(south, east)
+        part = slice(max(0, int(b) - ty[0] * 256), int(d) - ty[0] * 256), slice(max(0, int(a) - tx[0] * 256), int(c) - tx[0] * 256)
+        wet[part] |= whole[part] <= top
     for rings, value in ((city['land'], False), (city['sea'], True)):
         for ring in rings:
             image = Image.new('L', (whole.shape[1], whole.shape[0]))
@@ -169,10 +196,20 @@ def survey(city, folder):
     x, z = np.meshgrid(grid, grid)
     turn = math.radians(city['bearing'])
     ahead, right = -z * city['metres'], x * city['metres']
+    if pull:
+        near = np.maximum(np.hypot(ahead, right), 1)
+        stretch = far(near) / near
+        ahead, right = ahead * stretch, right * stretch
     east, north = ahead * math.sin(turn) + right * math.cos(turn), ahead * math.cos(turn) - right * math.sin(turn)
     px, py = pixel(lat + north / 111132, lon + east / (111320 * math.cos(math.radians(lat))))
     at = [py - ty[0] * 256 - .5, px - tx[0] * 256 - .5]
     level, bank = (ndimage.map_coordinates(a, at, order=1, mode='nearest') for a in (level, bank))
+    if pull:
+        level, bank = level / stretch, bank / stretch
+    if 'plain' in city:
+        inner, outer, share = city['plain']
+        t = np.clip((np.hypot(x, z) - inner) / (outer - inner), 0, 1)
+        level *= share + (1 - share) * t * t * (3 - 2 * t)
     for width, points, *reach in city.get('rivers', []):
         # A soft line through the points, wandering a little.
         p = np.array(points, float)

@@ -12,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600", "manila_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -112,6 +112,29 @@ public class StartCityTests
         Assert.NotNull(s.Embargo.Blocker(s, "goa", "impose"));
         Assert.Null(s.Embargo.Blocker(s, "java", "impose"));
         CityIdentity.Validate(city, "estado_da_india", []);
+    }
+
+    // The silk comes in a junk and leaves in the galleon, and nothing else pays for the town.
+    [Fact]
+    public void ManilaLivesOnOneShipAYear()
+    {
+        var defs = Load("manila_1600");
+        var city = defs.City;
+        Assert.Equal(["provinces", "china", "acapulco", "japan", "moluccas", "macao", "borneo"], city.Routes.Select(r => r.Id));
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        foreach (var (good, from, to) in new[] { ("silk_cloth", "china", "acapulco"), ("porcelain", "china", "acapulco"), ("spices", "moluccas", "acapulco"), ("raw_silk", "china", "japan"), ("beeswax", "provinces", "acapulco") })
+        {
+            Assert.Contains(good, Of(from).ImportGoods);
+            Assert.Contains(good, Of(to).ExportGoods);
+            Assert.True(Of(from).Prices[good] < Of(to).Prices[good], good);
+        }
+        // Japan broke with Spain in 1624. New Spain and the islands are the crown's own, the junks are not.
+        Assert.Equal(1624, Of("japan").ClosedFrom);
+        var s = SimState.Create(defs, 7);
+        Assert.NotNull(s.Embargo.Blocker(s, "acapulco", "impose"));
+        Assert.NotNull(s.Embargo.Blocker(s, "provinces", "impose"));
+        Assert.Null(s.Embargo.Blocker(s, "china", "impose"));
+        CityIdentity.Validate(city, "luzon", []);
     }
 
     [Fact]

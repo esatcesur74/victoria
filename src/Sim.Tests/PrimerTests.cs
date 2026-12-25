@@ -41,6 +41,7 @@ public class PrimerTests
     [InlineData("beijing_1600")]
     [InlineData("osaka_1600")]
     [InlineData("malacca_1600")]
+    [InlineData("manila_1600")]
     [InlineData("istanbul_1600")]
     public void NoLessonIsOpenOnTheFirstDayAndAllAreAfterTwoYears(string city)
     {

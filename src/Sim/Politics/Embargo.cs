@@ -25,6 +25,7 @@ public sealed class Embargo
         ["mughal"] = ["yamuna", "ajmer"],
         ["chinese"] = ["jiangnan", "linqing", "shanxi"],
         ["malacca_1600"] = ["goa"],
+        ["manila_1600"] = ["acapulco", "provinces"],
         ["japanese"] = ["setouchi", "kinai", "hokuriku", "edo"],
     };
 

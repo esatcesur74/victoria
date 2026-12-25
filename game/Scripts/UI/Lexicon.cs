@@ -18,6 +18,7 @@ public static class Lexicon
         ["hadim"] = "Eunuchs of the palace", ["hanlin"] = "Scholars and officials", ["huiguan"] = "Merchants of Shanxi and Huizhou", ["puhang"] = "Shops and craftsmen", ["garnizon"] = "Garrison of the capital",
         ["daimyo"] = "Stewards of the lords", ["jiin"] = "Temples and monks", ["senba"] = "Merchants of Senba", ["shokunin"] = "Craftsmen's streets", ["hatamoto"] = "Samurai of the castle",
         ["casados"] = "Settlers and the Câmara", ["quelins"] = "Tamil and Chinese merchants", ["padroado"] = "Bishop and the orders", ["jaus"] = "Javanese craftsmen and sailors", ["soldados"] = "Captain and garrison",
+        ["vecinos"] = "Citizens and the Cabildo", ["frailes"] = "Archbishop and the orders", ["sangley"] = "Chinese of the Parián", ["tercio"] = "Garrison and seamen", ["principales"] = "Tagalog chiefs",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
     };
@@ -35,7 +36,7 @@ public static class Lexicon
         ["mansabdar"] = "mansabdar", ["mahajan"] = "mahajan", ["karhane"] = "karhane", ["sadr"] = "sadr", ["zemindar"] = "zemindar",
         ["hadim"] = "hadim", ["hanlin"] = "hanlin", ["huiguan"] = "huiguan", ["puhang"] = "puhang", ["garnizon"] = "garnizon",
         ["daimyo"] = "daimyo", ["jiin"] = "jiin", ["senba"] = "senba", ["shokunin"] = "shokunin", ["hatamoto"] = "hatamoto",
-        ["casados"] = "casados", ["quelins"] = "quelins", ["padroado"] = "padroado", ["jaus"] = "jaus", ["soldados"] = "soldados",
+        ["casados"] = "casados", ["quelins"] = "quelins", ["padroado"] = "padroado", ["jaus"] = "jaus", ["soldados"] = "soldados", ["vecinos"] = "vecinos", ["frailes"] = "frailes", ["sangley"] = "sangley", ["tercio"] = "tercio", ["principales"] = "principales",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
     };
@@ -56,7 +57,7 @@ public static class Lexicon
     public static string Steward => Governed switch
     {
         "venice_1600" => "regentler", "amsterdam_1600" => "konsolos", "london_1600" => "regentler", "lisbon_1600" => "cargadores",
-        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", "osaka_1600" => "yoriki", "malacca_1600" => "ouvidor", _ => "mutesellim",
+        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", "osaka_1600" => "yoriki", "malacca_1600" => "ouvidor", "manila_1600" => "escribano", _ => "mutesellim",
     };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
@@ -75,6 +76,7 @@ public static class Lexicon
         ("beijing_1600", "Beijing", "Seat of the Son of Heaven"),
         ("osaka_1600", "Osaka", "Castle town of the Toyotomi"),
         ("malacca_1600", "Malacca", "Fortress of the Estado da Índia"),
+        ("manila_1600", "Manila", "Capital of the Philippines"),
     ];
 
     public static (string Name, string Region) City(string id) =>
@@ -127,6 +129,7 @@ public static class Lexicon
         [("beijing_1600", "enderun")] = "Raised in a duke's household", [("beijing_1600", "tuccar_ailesi")] = "Salt merchants of Huizhou", [("beijing_1600", "medrese")] = "Third in the palace examination", [("beijing_1600", "sipahi")] = "Hereditary captain of the guards", [("beijing_1600", "levent")] = "Officer of the rice fleet",
         [("osaka_1600", "enderun")] = "Page of the late Hideyoshi", [("osaka_1600", "tuccar_ailesi")] = "House of Sakai merchants", [("osaka_1600", "medrese")] = "Schooled by the Zen monks of Kyoto", [("osaka_1600", "sipahi")] = "Captain of the castle guard", [("osaka_1600", "levent")] = "Captain of the Inland Sea",
         [("malacca_1600", "enderun")] = "Raised at the viceroy's court in Goa", [("malacca_1600", "tuccar_ailesi")] = "House of married settlers", [("malacca_1600", "medrese")] = "Doctor of law from Coimbra", [("malacca_1600", "sipahi")] = "Veteran of Ceylon", [("malacca_1600", "levent")] = "Captain of the strait galleys",
+        [("manila_1600", "enderun")] = "Raised at the viceroy's court in Mexico", [("manila_1600", "tuccar_ailesi")] = "House of galleon merchants", [("manila_1600", "medrese")] = "Doctor of law from Salamanca", [("manila_1600", "sipahi")] = "Veteran of the Moluccas", [("manila_1600", "levent")] = "Officer of the galleons",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",

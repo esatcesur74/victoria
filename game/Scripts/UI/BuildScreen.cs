@@ -82,7 +82,7 @@ public partial class BuildScreen : Control
         var icon = (Lexicon.Governed, good) switch
         {
             ("beijing_1600" or "osaka_1600", "coffee" or "coffeehouse") => "tea", ("osaka_1600", "bread" or "bakery") => "rice",
-            ("malacca_1600", "coffee" or "coffeehouse") => "betel", ("malacca_1600", "olives" or "olive_oil") => "coconut",
+            ("malacca_1600" or "manila_1600", "coffee" or "coffeehouse") => "betel", ("malacca_1600" or "manila_1600", "olives" or "olive_oil") => "coconut",
             _ => GoodIcons.GetValueOrDefault(good, good),
         };
         return ResourceLoader.Exists($"res://Art/UI/Icons/{icon}.png") ? icon : "question";
@@ -111,6 +111,11 @@ public partial class BuildScreen : Control
         ("malacca_1600", "olive_grove_press") => new("Plant a coconut grove", "Coconut groves", "Palms along the beach and an ox at the press.", "coconut"),
         ("malacca_1600", "wheat_farm") => new("Plant sago groves", "Sago groves", "Swamp up the river. One trunk feeds a man for a year.", "wheat"),
         ("malacca_1600", "caravanserai") => new("Build a merchants' lodge", "Merchants' lodges", "Rooms and strong doors. The merchants wait here for the wind.", "camel"),
+        ("manila_1600", "coffeehouse") => new("Open betel houses", "Betel houses", "Buyo in a box of brass, and nobody talks business before the box has gone round.", "betel"),
+        ("manila_1600", "olive_grove_press") => new("Plant a coconut grove", "Coconut groves", "Palms along the bay and a carabao at the press.", "coconut"),
+        ("manila_1600", "wheat_farm") => new("Clear fields up the river", "Grain fields", "Two fields of dry rice and millet along the Pasig.", "wheat"),
+        ("manila_1600", "caravanserai") => new("Build a merchants' lodge", "Merchants' lodges", "Rooms and strong doors for the captains who miss the wind.", "camel"),
+        ("manila_1600", "ropewalk") => new("Lay a rope walk", "Rope walks", "One long shed where abaca turns into rigging. The best ropes in the world.", "rope"),
         ("osaka_1600", "caravanserai") => new("Build a packhorse inn", "Packhorse inns", "Rooms and stables. The roads carry more.", "camel"),
         _ => Looks[def],
     };

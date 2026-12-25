@@ -46,6 +46,9 @@ public static class Names
         ["Tapınaklar ve mabetler"] = "Temples and shrines", ["Irmak gümrüğü kiracısı"] = "Farmer of the river tolls",
         ["İç Deniz (Setouchi)"] = "The Inland Sea", ["Yodo ırmağı ve Kyoto"] = "The Yodo and Kyoto", ["Kuzey kıyısı, Tsuruga ve Biwa Gölü"] = "The north coast by Tsuruga and Lake Biwa", ["Nagasaki ve Hakata"] = "Nagasaki and Hakata",
         ["Satsuma ve Ryukyu adaları"] = "Satsuma and the Ryukyus", ["Siyam'a mühürlü gemiler"] = "Red-seal ships to Siam", ["Edo'ya higaki gemileri"] = "Freighters to Edo",
+        ["Kraliyet kasası (Real Hacienda)"] = "Royal treasury", ["Manila vecinoları"] = "Citizens of Manila", ["Meksikalı tüccarlar"] = "Merchants of Mexico", ["Fujianlı cunk kaptanları"] = "Junk captains of Fujian", ["Parián tüccarları"] = "Shopkeepers of the Parián",
+        ["Misericordia ve tarikatlar"] = "The Misericordia and the orders", ["Parián alcaydesi"] = "Warden of the Parián", ["Acapulco kalyonu"] = "The Acapulco galleon", ["Fujian cunkları"] = "The junks of Fujian", ["Nagasaki gemileri"] = "The ships of Nagasaki",
+        ["Pampanga, Ilocos ve Bisayalar"] = "Pampanga, Ilocos and the Visayas", ["Borneo ve Sulu"] = "Borneo and Sulu", ["Ternate ve Tidore"] = "Ternate and Tidore",
         ["Malakka"] = "Malacca", ["Kale kasası (feitoria)"] = "Treasury of the feitoria", ["Malakka casadoları"] = "Settlers of Malacca", ["Kaptanın ortakları"] = "Partners of the captain", ["Keling tüccarlar"] = "Tamil merchants", ["Çinli tüccarlar"] = "Chinese merchants",
         ["Misericórdia ve tarikatlar"] = "Misericórdia and the orders",
         ["Cava'nın kuzey limanları"] = "The north coast of Java", ["Johor, Siak ve Perak ırmakları"] = "The rivers of Johor, Siak and Perak", ["Koromandel kıyısı"] = "The Tamil coast", ["Moluk, Banda ve Timor"] = "The Moluccas, Banda and Timor",
@@ -110,6 +113,14 @@ public static class Names
         ["Zeytinlik ve yağhane"] = "Coconut grove and press", ["Kenevir"] = "Coir", ["Kenevir tarlası"] = "Coir pits", ["Kahve"] = "Betel", ["Kahvehane"] = "Betel house", ["Şarap"] = "Nipah wine", ["Üzüm"] = "Nipah sap", ["Bulgur"] = "Pounded grain",
         ["Müslüman"] = "Malay, Javanese and Tamil", ["Frenk"] = "Christian", ["Frenk tüccar"] = "Great merchants", ["Uşak halısı"] = "Mats and carpets", ["Hamam"] = "Bathing place", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Merchants' lodge", ["Vakıf malı"] = "Church property",
     };
-    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, "malacca_1600" => Malacca, _ => null };
+    /// Manila grows dry rice and millet beside the rice of the provinces, presses coconuts, chews buyo and twists its ropes from abaca.
+    /// Wine and olive oil come from Mexico and keep their names or share one with the oil of the coconut.
+    private static readonly Dictionary<string, string> Manila = new()
+    {
+        ["Buğday"] = "Grain", ["Buğday tarlaları"] = "Grain fields", ["Arpa"] = "Millet", ["Arpa tarlaları"] = "Millet fields", ["Zeytinyağı"] = "Oil", ["Zeytin"] = "Coconuts", ["Zeytinlik ve yağhane"] = "Coconut grove and press",
+        ["Kenevir"] = "Abaca", ["Kenevir tarlası"] = "Abaca plantation", ["Kahve"] = "Betel", ["Kahvehane"] = "Betel house", ["Bulgur"] = "Pounded grain", ["Bulgur değirmeni"] = "Grain mortar",
+        ["Müslüman"] = "Chinese", ["Frenk"] = "Christian", ["Frenk tüccar"] = "Great merchants", ["Uşak halısı"] = "Mats and carpets", ["Hamam"] = "Bathing place", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Merchants' lodge", ["Vakıf malı"] = "Church property",
+    };
+    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, "malacca_1600" => Malacca, "manila_1600" => Manila, _ => null };
     public static string Of(string name) => Local is { } own && own.TryGetValue(name, out var said) ? said : name == "Rum" && Lexicon.Coptic ? "Coptic" : name == "Zeytinlik ve yağhane" && !Olives ? "Oil press" : name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
 }

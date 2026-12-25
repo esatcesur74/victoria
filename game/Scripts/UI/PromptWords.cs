@@ -123,6 +123,21 @@ public static class PromptWords
             [("obey", "Carry out the order and pay out room by room"), ("time", "Ask for time until the winter is over"), ("carts", "Give carts and storerooms to those who move (500)"),
              ("lanes", "Find room in the outer city and move street by street")]),
 
+        ["manila:levy"] = ("An order has come for the forts of Ternate and for the fleet: the city is to give rice, rowers and silver.",
+            [.. Levy, ("spread", "Spread it over the villages and the Parián"), ("negotiate", "Write to Mexico and ask for half of it there (half the levy)"),
+             ("crew", "Lend the coasting boats to the fleet"), ("elders", "Share it fairly with the chiefs and the Chinese captain")]),
+        ["manila:noort"] = ("Two Dutch ships have anchored at the mouth of the bay and rob the junks as they come in. There is no warship in the harbour. The judge Antonio de Morga has had fourteen guns carried from the fort to the San Diego, a merchantman, and wants to put to sea.",
+            [("sail", "Sail today, before the Dutch are gone"), ("ballast", "Unload her first, take in ballast and try the guns (300)"), ("stay", "Nobody sails. Send word to the junks"), ("board", "Row out by night and board them")]),
+        ["manila:parian"] = ("For months everybody has said the same thing: the Chinese will rise. The Chinese have heard a thing too: the Spaniards will kill us all. Tonight fires are burning on the far side of the river, and in the Parián they are sharpening knives.",
+            [("word", "Go to the Parián alone and give them your word"), ("inside", "Open the gates and take in every Chinese who asks (400)"), ("guns", "Shut the gates and turn the guns on the Parián"), ("captain", "Send Juan Bautista de Vera, the captain of the Chinese")]),
+        ["manila:wittert"] = ("Admiral Wittert has lain at the mouth of the bay for five months. He has taken twenty-three merchant ships, and the silk of the junks is going into his own hold. At Cavite the galleons are being made ready, but they have too few guns.",
+            [("foundry", "Give the foundry copper and master founders (500)"), ("bells", "Ask the churches for their bells"), ("lights", "Light fires on the shore and turn the junks to another harbour"), ("dawn", "Fall on him at dawn, before he can weigh anchor")]),
+        ["manila:calamba"] = ("The Chinese who were forced to settle in the rice fields of Calamba have risen. Three hundred of them had died of fever this summer. The crowd is marching along the lake towards the city, and in the Parián every door is bolted.",
+            [("rents", "Cancel the rents and let whoever wants to go back to the Parián"), ("road", "Hold the road at San Pedro Makati and keep them from the city"), ("order", "Punish every Chinese in the city"), ("envoy", "Go to the lake with a Dominican and a Chinese merchant")]),
+        ["manila:naval"] = ("Eighteen Dutch ships are on their way. The whole fleet is two old galleons, the Encarnación and the Rosario. Their planks are rotten and their guns must come out of the fort. The city still lies in the rubble of last winter's earthquake.",
+            [("vow", "Make a vow to Our Lady of the Rosary together with the crews"), ("timber", "Give the galleons the beams of the houses (500)"), ("river", "Haul the galleons into the river and wait behind their guns"), ("strait", "Wait for them in the narrows of San Bernardino")]),
+        ["manila:kosinga"] = ("Koxinga has taken the Dutch fort on Formosa. An Italian friar in the robes of a mandarin, Vittorio Riccio, has brought his letter: tribute or war. The garrisons of Ternate and Zamboanga have been called home. A crowd is gathering in the Parián, and the gunners have lit their matches.",
+            [("priest", "Hold your fire and send the friar to the crowd"), ("ships", "Give ships and rice to the Chinese who want to leave (500)"), ("register", "Everybody is to register and then stay at home"), ("fire", "Let the gunners fire"), ("answer", "Write the answer yourself and send it back with the friar")]),
         ["malacca:levy"] = ("An order has come from Goa: the city is to give ships, powder and silver for the fleet.",
             [.. Levy, ("spread", "Spread it over the quarters and the merchants"), ("negotiate", "Bargain with the viceroy (half the levy)"),
              ("crew", "Lend the junks to the fleet"), ("elders", "Share it fairly with the headmen of the quarters")]),
@@ -164,7 +179,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> WarNames = new()
     {
         ["izmir"] = "The Cretan War", ["venice"] = "The wars of Candia and the Morea", ["amsterdam"] = "The English wars", ["london"] = "The wars of the realm", ["lisbon"] = "The wars of the crown and the sea", ["seville"] = "The wars of Spain", ["paris"] = "The wars of France",
-        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm", ["malacca"] = "The wars for the strait",
+        ["isfahan"] = "The Ottoman–Safavid war", ["surat"] = "Maratha raids and the Company's war", ["agra"] = "The wars of the Mughals", ["beijing"] = "The wars on the frontier", ["osaka"] = "The wars of the realm", ["malacca"] = "The wars for the strait", ["manila"] = "The wars of the islands",
     };
 
     /// chain:stage → title, text and its options.
@@ -262,6 +277,18 @@ public static class PromptWords
             [("dig", "Dig in the ruins with the garrison (400)"), ("fires", "Stop the fires first and save the houses"), ("shut", "Shut the gates, let nobody in or out")]),
         ["barut:omen"] = ("The black cloud", "The scholars write that Heaven has given a warning, and they point at the eunuch Wei Zhongxian. The eunuchs want those writings collected.",
             [("letters", "Let the memorials reach the palace"), ("silence", "Collect the writings"), ("silver", "Stay out of it and give silver to the homeless (500)")]),
+        ["deprem:night"] = ("The last night of the year", "On the last night of the year the ground shook. The stone cathedral fell, and tiles rained into the streets. People are waiting for morning in the square, on wet mats, and now and then the ground still moves.",
+            [("tents", "Send tents and rice to the square (300)"), ("walls", "See to the wall and the magazine first"), ("procession", "Walk through the streets with the archbishop")]),
+        ["deprem:build"] = ("The last night of the year", "The rubble is cleared. The archbishop wants his cathedral back as it was, of stone, and high. The Chinese builders shake their heads: 'Stone below, timber above. When the ground moves, a tree bends and a stone falls.'",
+            [("stone", "Build it of stone, and high (500)"), ("timber", "Listen to the Chinese builders"), ("houses", "Let the cathedral wait, houses come first")]),
+        ["altindag:mandarins"] = ("The mountain of gold", "Three mandarins have come from China. They passed through the streets in litters, with drums. There is said to be a mountain of gold at Cavite, and the emperor wishes to know. Nobody in the city believes it: 'They have come to count our guns.'",
+            [("show", "Take them to Cavite and let them look"), ("feast", "Feast them, give them presents and see them off (300)"), ("cane", "Silence their drums and let nobody be caned here")]),
+        ["altindag:fire"] = ("The mountain of gold", "On the last day of April a fire broke out: two hundred and sixty houses, the convent of the Dominicans, the hospital and the king's stores. The soldier at the gate would not let in the Chinese who came running to help. Now everybody says that they lit it.",
+            [("truth", "Have it cried in the market that the fire was an accident"), ("masons", "Hire the Chinese builders and pay for the masons (400)"), ("clear", "Pull down the Chinese houses near the wall")]),
+        ["surgun:quay"] = ("Exiles from Nagasaki", "Three hundred Japanese Christians are on the ships from Nagasaki. The shogun has turned them out of the country. An old lord walks in front: Takayama Ukon, who once held a castle. He has nothing in his hands but a rosary.",
+            [("salute", "Fire a salute from the wall and meet him at the gate"), ("land", "Give them land and timber at Dilao (400)"), ("quiet", "Bring them ashore quietly and spare the trade with Japan")]),
+        ["surgun:fever"] = ("Exiles from Nagasaki", "Ukon lies in bed with a fever. Some officers have another plan: to send him back to Japan with an army. He thanked them all and smiled.",
+            [("leave", "Leave him in peace and send a doctor"), ("plan", "Hear the officers out and unroll the charts"), ("pension", "Grant his family a pension (200)")]),
         ["altin:map"] = ("The island of gold", "Manuel de Erédia was born in Malacca; his mother was a princess from Celebes. He has come back from Goa with the title of Discoverer and says that he will find an island of gold in the south. He asks for a ship, for food and for seventy men.",
             [("ship", "Give him a small ship (400)"), ("rivers", "Let him map the rivers of the country first"), ("laugh", "Tell him that it is a sailor's tale, and send him away")]),
         ["altin:sails"] = ("The island of gold", "The boats of Johor are prowling along the coast, and the captain wants every vessel and every man. Erédia's people are waiting on the quay.",
@@ -345,7 +372,7 @@ public static class PromptWords
     private static readonly Dictionary<string, string> Powers = new()
     {
         ["levant"] = "The English Levant Company", ["felemenk"] = "The Dutch consulate", ["balyos"] = "The Venetian bailo", ["fransa"] = "The French consul",
-        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma", ["voc_batavya"] = "The Dutch East India Company", ["johor"] = "The Sultan of Johor",
+        ["mogol"] = "Envoys of the Mongol khans", ["kore"] = "The embassy of Korea", ["kapitan"] = "The Portuguese captain-major", ["satsuma"] = "The men of Satsuma", ["voc_batavya"] = "The Dutch East India Company", ["johor"] = "The Sultan of Johor", ["fujian"] = "The sea lords of Fujian",
         ["babiali"] = "The Sublime Porte", ["ispanya"] = "Habsburg Spain", ["ingiltere"] = "The English companies", ["portekiz"] = "The Portuguese",
         ["ceneviz"] = "The bankers of Genoa",
         ["hollanda"] = "The Dutch embassy", ["eic"] = "The English East India Company", ["voc"] = "The Dutch VOC",
@@ -357,7 +384,7 @@ public static class PromptWords
         ["osmanli"] = "The Ottoman merchants", ["katolik"] = "The Catholics", ["lutherci"] = "The Lutherans", ["fransiz"] = "The French and Walloon churches", ["hollandali"] = "The Dutch church of Austin Friars", ["puriten"] = "The Puritan congregations",
         ["yeni_hristiyan"] = "The New Christians", ["afrikali"] = "The Africans of Mocambo and their brotherhoods", ["alman"] = "The German and Flemish merchants", ["ingiliz"] = "The English merchants", ["morisko"] = "The Moriscos", ["melekler"] = "The Black brotherhood of Our Lady of the Angels", ["huguenot"] = "The Huguenots", ["flaman"] = "The tapestry weavers from Flanders", ["italyan"] = "The Italian bankers and craftsmen", ["irlandali"] = "The Irish students and priests", ["zerdust"] = "The Zoroastrians",
         ["jain"] = "The Jains and their monks", ["khatri"] = "The Khatri merchants", ["ermeni_agra"] = "The Armenian merchants", ["cizvit"] = "The Jesuits and their church",
-        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus", ["honganji"] = "The congregations of the Hongan-ji", ["koreli"] = "The Korean craftsmen and captives", ["cinli"] = "The Chinese merchants", ["keling"] = "The Tamils under the Bendahara", ["malay"] = "The Malays under the Temenggong", ["cava"] = "The Javanese of Upeh", ["kirishitan"] = "The Kirishitan",
+        ["hui"] = "The Hui of Ox Street", ["lama"] = "The monks from Tibet and Mongolia", ["cizvit_pekin"] = "The Jesuits from the western ocean", ["beyaz_nilufer"] = "The White Lotus", ["honganji"] = "The congregations of the Hongan-ji", ["koreli"] = "The Korean craftsmen and captives", ["cinli"] = "The Chinese merchants", ["tagalog"] = "The Tagalogs of Tondo", ["japon"] = "The Japanese of Dilao", ["borneo"] = "The seamen of Borneo", ["keling"] = "The Tamils under the Bendahara", ["malay"] = "The Malays under the Temenggong", ["cava"] = "The Javanese of Upeh", ["kirishitan"] = "The Kirishitan",
         ["banya"] = "The Bania mahajan", ["parsi"] = "The Parsis", ["bohra"] = "The Bohra community", ["avrupali"] = "The European factories",
     };
     private static readonly Dictionary<string, string> Tales = new()

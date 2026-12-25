@@ -134,6 +134,10 @@ public sealed partial class ForeignMarkets
         new("moluccas", "The Moluccas", "the sultans of Ternate and Tidore", "Asia", 40, 20, [("spices", 90), ("beeswax", 60), ("honey", 60), ("wheat", 500)], ["Holland", "Spain", "England"], "amsterdam"),
         new("coromandel", "The Tamil coast", "the merchants of Nagapattinam", "Asia", 50, 12, [("hint_cloth", 60), ("rice", 500), ("cotton", 350), ("iron", 60), ("indigo", 20)], ["Holland", "England", "Persia"]),
         new("johor", "Johor", "the sultan of Johor", "Asia", 35, 3, [("timber", 380), ("wheat", 600), ("fish", 260), ("beeswax", 50), ("gold", 3), ("spices", 25)], ["Holland", "Aceh"]),
+        // Whom Manila deals with: the junks of Fujian have China's page and the cloves have the Moluccas'. Japan sends flour, copper and blades
+        // until it shuts out the Spaniards in 1624; the sultan of Brunei sends mats, wax and the canes of the forest. New Spain is the crown's own.
+        new("japan", "Japan", "the captains of Nagasaki", "Asia", 45, 8, [("wheat", 500), ("copperware", 30), ("tools", 70), ("iron", 110), ("silk_cloth", 12), ("paper", 40)], ["Portugal", "Holland", "China"]),
+        new("borneo", "Borneo", "the sultan of Brunei", "Asia", 40, 6, [("beeswax", 80), ("timber", 320), ("spices", 20), ("rice", 300), ("gold", 2)], ["Holland", "Portugal"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -173,7 +177,7 @@ public sealed partial class ForeignMarkets
 
     public static Country Get(string id) => Countries.First(c => c.Id == id);
     /// A coast that this city has to look for. Nobody in Osaka needs an expedition to find Nagasaki, and the pilots of Malacca know every harbour from there to Golconda.
-    public static bool Unknown(SimState s, Country c) => c.Port && !(s.CityId == "osaka_1600" && c.Id is "nagasaki") && !(s.CityId == "malacca_1600" && c.Id is ("nagasaki" or "aceh" or "bengal" or "golconda"));
+    public static bool Unknown(SimState s, Country c) => c.Port && !(s.CityId == "osaka_1600" && c.Id is "nagasaki") && !(s.CityId == "malacca_1600" && c.Id is ("nagasaki" or "aceh" or "bengal" or "golconda")) && !(s.CityId == "manila_1600" && c.Id is "nagasaki");
     public Partner? Of(string id) => Partners.FirstOrDefault(p => p.Id == id);
     public static int Standing(SimState s, string id) => s.Diplomacy.InfluenceWith(id);
 
@@ -197,7 +201,7 @@ public sealed partial class ForeignMarkets
     {
         var p = new Partner { Id = c.Id, Found = s.Week, NextSale = s.Week + 6 + place * 3 % SaleWeeks };
         var own = s.CityId.Split('_')[0];
-        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra") && !(home == "china" && own == "beijing") && !(home == "lisbon" && own == "malacca")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
+        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra") && !(home == "china" && own == "beijing") && !(home == "lisbon" && own == "malacca") && !(home == "seville" && own == "manila")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
         if (c.Port) foreach (var (good, _) in c.Goods) p.Riches[good] = .5 + 1.2 * Dice.NextDouble();
         Partners.Add(p);
         Stock(s, p);

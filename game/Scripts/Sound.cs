@@ -178,7 +178,7 @@ public partial class Sound : Node
         if (!player.Playing && untilMusic > 1000) untilMusic = mood == "title" ? 6 : chance.RandfRange(25, 60);
         untilMusic -= delta;
         if (untilMusic > 0) return;
-        var pieces = mood switch { "title" => new[] { "music_title" }, "night" => ["music_night", "music_vigil"], "london" or "paris" => ["music_amsterdam"], "lisbon" or "seville" => ["music_venice"], "agra" or "beijing" or "osaka" or "malacca" => ["music_surat"], "venice" or "amsterdam" or "isfahan" or "surat" => ["music_" + mood], _ => ["music_harbour", "music_market", "music_roads", "music_caravan"] };
+        var pieces = mood switch { "title" => new[] { "music_title" }, "night" => ["music_night", "music_vigil"], "london" or "paris" => ["music_amsterdam"], "lisbon" or "seville" or "manila" => ["music_venice"], "agra" or "beijing" or "osaka" or "malacca" => ["music_surat"], "venice" or "amsterdam" or "isfahan" or "surat" => ["music_" + mood], _ => ["music_harbour", "music_market", "music_roads", "music_caravan"] };
         var others = pieces.Where(p => p != lastPiece).ToArray();
         var piece = others.Length > 0 ? others[chance.RandiRange(0, others.Length - 1)] : pieces[0];
         lastPiece = piece;

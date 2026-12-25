@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka and Malacca: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing, Osaka and Malacca with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca and Manila: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca and Manila with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -31,6 +31,7 @@ public sealed class CityVentures
         new("boats", "beijing_1600", "Pirinç filosuna yük", 500, 5000, ["porcelain", "silk"], 44),
         new("rice", "osaka_1600", "Pirinç karşılığı borç", 500, 5000, ["higo", "kaga"], 40),
         new("viagem", "malacca_1600", "İmtiyaz seferi", 500, 5000, ["macau", "sunda"], 44),
+        new("boleta", "manila_1600", "Kalyonda yer", 500, 5000, ["acapulco", "ternate"], 52),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -62,6 +63,9 @@ public sealed class CityVentures
     // The king paid his captains with voyages: the sole right to send one ship a year to one port. They sold it on. A voyage to
     // Macau was reckoned at 5,500 cruzados of outlay and 10,000 of gain; Sunda was near, and the pepper paid less but surely.
     public const double MacauReturn = 1.55, MacauLossChance = .17, SundaReturn = 1.26, SundaLossChance = .07, HullSalvage = .3;
+    // The hold of the galleon was cut into shares, and every citizen had one; widows sold theirs. Silk doubled its price on the way to
+    // Acapulco, and about one galleon in five was lost. Ternate was near: rice and cloth went down, cloves came back.
+    public const double AcapulcoReturn = 1.62, AcapulcoLossChance = .2, TernateReturn = 1.26, TernateLossChance = .07, GalleonSalvage = .25;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -90,7 +94,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" => size,
+        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" or "boleta" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -109,7 +113,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem":
+            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" or "boleta":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -176,6 +180,11 @@ public sealed class CityVentures
                 var far = v.Choice == "kaga";
                 var short_ = Fate.NextDouble() < (far ? KagaLossChance : HigoLossChance);
                 Book(s, (long)Math.Round(v.Size * (short_ ? RiceSalvage : far ? KagaReturn : HigoReturn)), v.Kind, v.Size);
+                break;
+            case "boleta":
+                var across = v.Choice == "acapulco";
+                var gone = Fate.NextDouble() < (across ? AcapulcoLossChance : TernateLossChance);
+                Book(s, (long)Math.Round(v.Size * (gone ? GalleonSalvage : across ? AcapulcoReturn : TernateReturn)), v.Kind, v.Size);
                 break;
             case "viagem":
                 var great = v.Choice == "macau";

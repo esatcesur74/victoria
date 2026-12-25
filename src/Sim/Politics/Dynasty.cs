@@ -32,6 +32,7 @@ public sealed class Dynasty
         ["safavid"] = [new("gurcu", "Gürcü prens ailesi", ""), new("babur_emir", "Babür emiri ailesi", "")],
         ["chinese"] = [new("dingguo", "Dingguo dükü ailesi", ""), new("yangzhou", "Yangzhoulu tuz tüccarı hanesi", "")],
         ["japanese"] = [new("yodoya", "Yodoya hanesi", ""), new("asano", "Hiroşima'nın Asano ailesi", "")],
+        ["manila_1600"] = [new("dasmarinas", "Dasmariñas ailesi", ""), new("meksika", "Meksikalı bir hidalgo ailesi", "")],
         ["malacca_1600"] = [new("eredia", "Erédia ailesi", ""), new("goa_fidalgo", "Goa'lı fidalgo ailesi", "")],
         ["mughal"] = [new("racput", "Racput racası ailesi", ""), new("safevi_emir", "Safevî emiri ailesi", "")],
     };

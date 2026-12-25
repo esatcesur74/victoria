@@ -111,7 +111,8 @@ public sealed class Echo
             "custom_rate" => [("tuccarlar", 1), ("ulema", -1)], "bales" => [("tuccarlar", -5), ("loncalar", -1), ("yeniceri", 2)], "ferrymen" => [("tuccarlar", 2), ("koyluler", -3), ("ulema", -1)],
             "gate_rate" => [("tuccarlar", 1), ("koyluler", -1)], "every_cart" => [("tuccarlar", -5), ("loncalar", -2), ("yeniceri", 2)], "palace_men" => [("koyluler", 5), ("ulema", -4), ("tuccarlar", -2)],
             "boat_stamp" => [("tuccarlar", 1), ("ulema", -1)], "every_koku" => [("tuccarlar", -5), ("koyluler", -2), ("yeniceri", 2)], "one_house" => [("tuccarlar", 4), ("loncalar", -3), ("koyluler", -2)],
-            "old_custom" => [("tuccarlar", 1), ("yeniceri", -1)], "every_sail" => [("yeniceri", 4), ("tuccarlar", -5), ("loncalar", -2)], "captains_lease" => [("yeniceri", 5), ("koyluler", -4), ("tuccarlar", -2)], _ => [],
+            "old_custom" => [("tuccarlar", 1), ("yeniceri", -1)], "every_sail" => [("yeniceri", 4), ("tuccarlar", -5), ("loncalar", -2)], "captains_lease" => [("yeniceri", 5), ("koyluler", -4), ("tuccarlar", -2)],
+            "three_in_hundred" => [("loncalar", 1), ("yeniceri", -1)], "every_licence" => [("yeniceri", 3), ("loncalar", -6), ("tuccarlar", -1)], "alcalde_lease" => [("tuccarlar", 4), ("loncalar", -4), ("ulema", -2)], _ => [],
         },
         "ground" => c.Choice switch
         {

@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka, the anchorage of Malacca. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka, the anchorage of Malacca, the junks of Manila. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -165,6 +165,14 @@ public sealed class Dues
                 new("old_custom", "Take the old custom, ten and six", "The customs house takes ten and six"),
                 new("every_sail", "Send the galleys out and bring in every sail", "Every sail in the strait is made to call", Year: .42, Fades: .7, Countries: -5, Reputation: -2),
                 new("captains_lease", "Lease the customs to the captain", "The captain holds the customs", Now: .64, Year: -.28, Reputation: -1),
+            ]),
+        new("manila_1600", "The junks of March", "scales", "Thirty sails off Mariveles",
+            "With the new moon of March the junks come in from Fujian, thirty or forty of them, and the bay smells of oranges and tar. They pay three in the hundred on everything they land, and every Chinese who stays behind after they leave needs a licence. The officers of the royal treasury ask for their orders for the next three years.",
+            "Nothing that the galleon carries was made in Manila. It all came up the river in a junk.", "The officers of the royal treasury ask for their orders.",
+            [
+                new("three_in_hundred", "Take three in the hundred, as before", "The junks pay three in the hundred"),
+                new("every_licence", "Six in the hundred, and a licence for every head", "The junks pay six, and every Chinese pays for a licence", Year: .42, Fades: .72, Countries: -4, Reputation: -3),
+                new("alcalde_lease", "Lease the Parián to its warden", "The warden holds the Parián", Now: .64, Year: -.28, Reputation: -1),
             ]),
     ];
 

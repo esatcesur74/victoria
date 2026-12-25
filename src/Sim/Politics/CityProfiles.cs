@@ -12,13 +12,13 @@ namespace Sim.Politics;
 public static partial class CityProfiles
 {
     public const string Venice = "venice_1600", Amsterdam = "amsterdam_1600", Isfahan = "isfahan_1600", Surat = "surat_1600";
-    public static readonly string[] Cities = [Venice, Amsterdam, London, Lisbon, Seville, Paris, Isfahan, Agra, Surat, Beijing, Osaka, Malacca];
+    public static readonly string[] Cities = [Venice, Amsterdam, London, Lisbon, Seville, Paris, Isfahan, Agra, Surat, Beijing, Osaka, Malacca, Manila];
 
     // Most tables speak of a country. Where one ruler has two cities here, the city has the first word.
     public static T? Local<T>(Dictionary<string, T> table, CityDef city) where T : class =>
         table.GetValueOrDefault(city.Id) ?? table.GetValueOrDefault(city.Jurisdiction);
     // The estate that speaks for the faith; a city has one of these at most.
-    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban", "igreja", "iglesia", "sorbonne", "sadr", "hanlin", "jiin", "padroado"];
+    private static readonly string[] Clergies = ["ulema", "sii_ulema", "chiesa", "predikanten", "ruhban", "igreja", "iglesia", "sorbonne", "sadr", "hanlin", "jiin", "padroado", "frailes"];
     public static string? Clergy(Core.SimState s) => Clergies.FirstOrDefault(s.Estates.ContainsKey);
 
     private static Dictionary<string, int> O(params (string Estate, int Amount)[] terms) =>
@@ -55,6 +55,7 @@ public static partial class CityProfiles
         [Beijing] = BeijingEstates(),
         [Osaka] = OsakaEstates(),
         [Malacca] = MalaccaEstates(),
+        [Manila] = ManilaEstates(),
         [Isfahan] =
         [
             E("saray", "Saray ve gulamlar", 2200, ["wages_paid_on_time"], ["high_tithe"], ("order", .15)),
@@ -101,6 +102,9 @@ public static partial class CityProfiles
         ["bogaz"] = ("İki okyanusun kapısı", "İki muson Malakka'nın önünde buluştu, mallar burada el değiştirdi.", "Boğazın adamı", "Gemiler onun döneminde demir attı."),
         ["dusun"] = ("Her kampongun bir zanaatı", "Irmak boyunun bahçeleri ve ocakları şehri doyurdu.", "Bahçelerin hamisi", "Ocaklar onun döneminde sönmedi."),
         ["kale"] = ("Bir tepe, dört mahalle, tek şehir", "Surun içi ile dışı aynı kapıyı kullandı.", "Kalenin adamı", "Dört mahalle onu kendinden saydı."),
+        ["nao"] = ("Yılda bir gemi", "İpek doğuya, gümüş batıya gitti ve ikisi de Manila'da bekledi.", "Kalyonun adamı", "Kalyon onun döneminde eve döndü."),
+        ["zanaat"] = ("Her zanaatın ustası", "Parián'ın ocakları ve Tondo'nun tezgâhları şehri giydirdi.", "Ustaların hamisi", "Ocaklar onun döneminde sönmedi."),
+        ["sur"] = ("Surun içi ve dışı", "Kapının iki yanında aynı yargıç oturdu.", "Kapının adamı", "Irmağın iki yakası onu kendinden saydı."),
         ["yamuna"] = ("Bütün yolların kavşağı", "Kâbil'den Bengal'e her yük Agra'dan geçti.", "Kervanların adamı", "Yollar onun döneminde güvenliydi."),
         ["karhane"] = ("İmparatorun atölyeleri", "Agra halısı ve çividi iki okyanusta arandı.", "Ustaların hamisi", "Tezgâhlar onun döneminde durmadı."),
         ["darbar"] = ("Hindistan'ın tahtı", "Dünyanın elçileri Agra'nın kapısında sıra bekledi.", "Sarayın adamı", "Kale onu kendinden saydı."),
@@ -390,6 +394,7 @@ public static partial class CityProfiles
         [Beijing] = BeijingWars(),
         [Osaka] = OsakaWars(),
         [Malacca] = MalaccaWars(),
+        [Manila] = ManilaWars(),
         [Isfahan] = ("Osmanlı-Safevi savaşı",
         [
             new("levy", "Şah sefer için asker ve erzak bedeli istiyor.",
@@ -496,6 +501,7 @@ public static partial class CityProfiles
         [Beijing] = BeijingRival(),
         [Osaka] = OsakaRival(),
         [Malacca] = MalaccaRival(),
+        [Manila] = ManilaRival(),
         [Bursa] = BursaRival(), [Salonica] = SalonicaRival(), [Cairo] = CairoRival(),
         [Isfahan] = new("basra", "Basra", ["india", "china"], new()
         {
@@ -588,6 +594,7 @@ public static partial class CityProfiles
         [Beijing] = BeijingChains(),
         [Osaka] = OsakaChains(),
         [Malacca] = MalaccaChains(),
+        [Manila] = ManilaChains(),
         [Isfahan] =
         [
             new("culfa", "Culfa Ermenileri", 1604, 1606, NextWeeks: 26, OutcomeWeeks: 52, Stages:
@@ -667,6 +674,7 @@ public static partial class CityProfiles
         [Beijing] = ("garnizon", "puhang"),
         [Osaka] = ("jiin", "shokunin"),
         [Malacca] = ("casados", "jaus"),
+        [Manila] = ("vecinos", "sangley"),
         [Isfahan] = ("sii_ulema", "esnaf"),
         [Surat] = ("liman", "dokumaci"),
     };
@@ -683,6 +691,7 @@ public static partial class CityProfiles
         [Beijing] = BeijingTree(),
         [Osaka] = OsakaTree(),
         [Malacca] = MalaccaTree(),
+        [Manila] = ManilaTree(),
         [Isfahan] = IsfahanTree,
         [Surat] = SuratTree,
     };

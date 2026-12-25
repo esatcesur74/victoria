@@ -14,7 +14,7 @@ public partial class WorldSheet : PaintedSheet
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
     private record Port(string Id, string Name, float Longitude, float Latitude, Vector2 Shift);
 
-    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), "agra_1600" => Own(Hindustan), "beijing_1600" => Own(Cathay), "osaka_1600" => Own(Nippon), "malacca_1600" => Own(Straits), _ => Harbours };
+    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), "agra_1600" => Own(Hindustan), "beijing_1600" => Own(Cathay), "osaka_1600" => Own(Nippon), "malacca_1600" => Own(Straits), "manila_1600" => Own(Islands), _ => Harbours };
     /// The city's own ends of its lanes, then the common harbours it has no other name for.
     private static Port[] Own(Port[] ends) => [.. ends, .. Harbours.Where(h => ends.All(e => e.Id != h.Id))];
     /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
@@ -61,6 +61,12 @@ public partial class WorldSheet : PaintedSheet
         new("java", "Japara", 110.65f, -6.59f, new(9, 8)), new("johor", "Johor Lama", 104f, 1.6f, new(9, 2)), new("coromandel", "Nagapattinam", 79.85f, 10.77f, new(9, -4)), new("moluccas", "Ternate", 127.38f, .79f, new(9, 4)),
         new("china", "Macau", 113.55f, 22.2f, new(9, 8)), new("siam", "Ayutthaya", 100.56f, 14.35f, new(9, -4)), new("goa", "Goa", 73.9f, 15.5f, new(-9, 8)),
     ];
+    /// Where the junks, the galleon and the cloves of Manila come from. Acapulco lies beyond the edge of the sheet.
+    private static readonly Port[] Islands =
+    [
+        new("acapulco", "To Acapulco", 164f, 21.6f, new(-9, -8)), new("china", "Haicheng", 117.83f, 24.4f, new(-9, -4)), new("japan", "Nagasaki", 129.87f, 32.75f, new(9, 6)), new("moluccas", "Ternate", 127.38f, .79f, new(9, 4)),
+        new("borneo", "Brunei", 114.94f, 4.89f, new(-9, 8)), new("provinces", "Cebu", 123.9f, 10.3f, new(9, 4)), new("macao", "Macau", 113.55f, 22.2f, new(-9, 6)),
+    ];
     private static readonly Port[] Harbours =
     [
         new("istanbul", "Istanbul", 28.98f, 41.01f, new(9, -4)), new("venice", "Venice", 12.34f, 45.44f, new(-9, -6)),
@@ -77,14 +83,14 @@ public partial class WorldSheet : PaintedSheet
     private (float X, float Y) Seat => State.CityId switch
     {
         "istanbul_1600" => (28.97f, 41.01f), "bursa_1600" => (29.06f, 40.18f), "selanik_1600" => (22.94f, 40.64f), "kahire_1600" => (31.25f, 30.05f),
-        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f), "agra_1600" => (78.02f, 27.18f), "beijing_1600" => (116.39f, 39.91f), "osaka_1600" => (135.5f, 34.69f), "malacca_1600" => (102.25f, 2.19f),
+        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f), "agra_1600" => (78.02f, 27.18f), "beijing_1600" => (116.39f, 39.91f), "osaka_1600" => (135.5f, 34.69f), "malacca_1600" => (102.25f, 2.19f), "manila_1600" => (120.98f, 14.59f),
         "isfahan_1600" => (51.67f, 32.65f), "surat_1600" => (72.83f, 21.17f), _ => (27.14f, 38.42f),
     };
     private Vector2 Home => Place(Seat.X, Seat.Y);
     /// The realm of the governed city on the painted sheet; the small republics have no name there.
     private string Sovereign => State.CityId switch
     {
-        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" or "agra_1600" => "MUGHAL EMPIRE", "beijing_1600" => "MING", "osaka_1600" => "JAPAN", "malacca_1600" => "", _ => "OTTOMAN EMPIRE",
+        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" or "agra_1600" => "MUGHAL EMPIRE", "beijing_1600" => "MING", "osaka_1600" => "JAPAN", "malacca_1600" => "", "manila_1600" => "PHILIPPINES", _ => "OTTOMAN EMPIRE",
     };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];
