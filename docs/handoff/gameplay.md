@@ -417,7 +417,40 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Brezilya, Yeni İspanya ve Tierra Firme'de pay alınmaz: oradaki değirmen ve madenlerde köleleştirilmiş insanlar çalıştırılıyordu.
 - Ekran: Abroad, ülke sayfasında üçüncü sekme "Your share" (`AbroadScreen.Holdings.cs`). Resimleri `--ui-tour=/klasör --holdings-only` çeker. Koşullar, fiyatlar ve öyküler oyun varsayımıdır.
 
+## Büyüyen şehir
+
+`Integration/GrowingPains.cs` (`s.Pains`). 1640'tan sonra araştırmalar ve büyük eserler bitiyor, şehir 24.000 kişiye büyüyor ama hiçbir şey değişmiyordu. Artık on nüfus eşiğinde (7.000, 8.500, 10.000, 12.000, 14.000, 16.000, 18.000, 20.000, 22.000, 24.000) şehir bir şeye sığmaz: sokak, varoş, su, mezarlık, gece, ekmek, kimsesiz çocuk, mahkeme, odun, ikiye bölünme.
+
+| Kural | Değer |
+|---|---|
+| Komut | `pain <id> --choice <çözüm>\|leave\|mend` |
+| Bedel | Her sorunda iki çözüm; kişi başına bir kez ödenir, bazıları her hafta da ister. Seçim kalıcıdır. |
+| Bırakmak | Bedava, ama kalıcı zarar; on yıl sonra iki katına çıkar. Sonradan düzeltmek ilk çözümün 1,5 katıdır (Affairs, Province). |
+| Süre | İlk soru 4. yıldan sonra, cevap 10 hafta, iki soru arası en az 60 hafta |
+| Devamı | Her çözümün yıllar sonra tek seferlik bir sonucu var (`Later`, 20 kart, `Aftermath` sorar) |
+| Şehir hizmeti | 10.000 kişinin üstündeki her bin kişi haftada 150 akçe |
+
+`Aftermath.LargestCity` 1,6'dan 5'e çıktı: geç kartların parası nüfusla büyümeye devam eder. Eşikler, bedeller ve etkiler oyun varsayımıdır.
+
+`Trade/ForeignMarkets.Later.cs`: en çok tekrar eden iki desteye geç dönem kartları. 12 yabancı ülke tartışması (10. yıldan 35. yıla kadar açılır) ve 8 rakip şehir hamlesi (5. yıldan 20. yıla kadar). `Deal` son çıkanları deste eksi iki kadar tutar; bir kart ötekiler çıkmadan geri gelmez. Yeni kart yalnız tabloya bir satırdır.
+
 ## Ölçüm
+
+### Yüz yılın tamamı (2026-12-25)
+
+Dikkatli bot, 4 tohum, 1600–1700. Tohum az olduğu için 1700'e ulaşan sayısı kabadır.
+
+| Şehir | Önce: 1700'e ulaşan, son hazine | Büyüyen şehir ve geç kartlarla |
+|---|---|---|
+| İzmir | 3/4, 386.000–485.000 | 4/4, 204.000–326.000 |
+| Surat | ölçülmedi | 1/4, 247.000 (geç kartlar olmadan 3/4, 248.000–333.000) |
+| İsfahan | ölçülmedi | 0/4, 1669–1693 (geç kartlar olmadan 1/4) |
+| Kahire | ölçülmedi | geç kartlar olmadan 0/4, 1642–1675 |
+| İstanbul, Londra, Amsterdam | 0/4, en geç 1678 | yeniden ölçülmedi |
+
+1645'ten sonra beş yılda ilk kez görülen kart: Surat 10,5'ten 11,0'a, İsfahan 10,5'ten 11,7'ye. Yani geç dönem hâlâ büyük ölçüde tekrar; en çok gelen desteler ülke tartışması, pay mektupları, yıl hesabı, rakip şehir ve hazine. İzmir ve Surat'ta boşta para azaldı ama bitmedi.
+
+40 yıllık sonuç (8 tohum, geç kartlardan önce): İzmir 8, Lizbon 8, Kahire 7, İstanbul 5, Agra 5.
 
 Yurt dışı payı ve kıl payı kuralından sonra (2026-12-25, 40 yıl, dikkatli bot, boş parasıyla pay alır; tohum 1–8, orta zorlukta ayrıca 101–108):
 
