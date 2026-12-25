@@ -199,7 +199,7 @@ public partial class Main
         if (letter is not null)
         {
             var alone = letter.Leave != "";
-            string Clerk() => alone ? $"{letter.Leave}, always  ›" : always ? "✓  The next answer is given every time" : "Always answer like this";
+            string Clerk() => alone ? $"{letter.Leave}, always  ›" : always ? FormattableString.Invariant($"✓  From now on, always ({Sim.Integration.Standing.Wage * Math.Clamp(state.Population / 4_000.0, 1, 4):0} akçe a week, every estate −1)") : "Always answer like this";
             var clerk = card.Add(new TextItem { Text = Clerk(), NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
                 NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(52, y + 6, 400, 22);
             clerk.TooltipText = InTown(FormattableString.Invariant($"A clerk answers these letters from now on. It costs {Sim.Integration.Standing.Wage:0} akçe a week or more, and every estate −1. You can take it back on the Affairs page."));
