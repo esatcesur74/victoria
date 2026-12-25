@@ -478,6 +478,18 @@
       "owner_id": "rum_merchant",
       "route_id": "north_africa",
       "capacity": 1
+    },
+    {
+      "id": "ship_india",
+      "owner_id": "merchant",
+      "route_id": "india",
+      "capacity": 1
+    },
+    {
+      "id": "ship_sub_saharan",
+      "owner_id": "merchant",
+      "route_id": "sub_saharan",
+      "capacity": 1
     }
   ],
   "events": [

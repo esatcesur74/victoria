@@ -483,7 +483,38 @@
       "opens_year": 1619
     }
   ],
-  "ships": [],
+  "ships": [
+    {
+      "id": "ship_setouchi",
+      "owner_id": "merchant",
+      "route_id": "setouchi",
+      "capacity": 1
+    },
+    {
+      "id": "ship_kyushu",
+      "owner_id": "merchant",
+      "route_id": "kyushu",
+      "capacity": 1
+    },
+    {
+      "id": "ship_ryukyu",
+      "owner_id": "merchant",
+      "route_id": "ryukyu",
+      "capacity": 1
+    },
+    {
+      "id": "ship_siam",
+      "owner_id": "merchant",
+      "route_id": "siam",
+      "capacity": 1
+    },
+    {
+      "id": "ship_edo",
+      "owner_id": "merchant",
+      "route_id": "edo",
+      "capacity": 1
+    }
+  ],
   "events": [
     "plague",
     "bad_harvest"

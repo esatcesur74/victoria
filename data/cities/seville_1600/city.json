@@ -523,6 +523,18 @@
       "owner_id": "rum_merchant",
       "route_id": "north_africa",
       "capacity": 1
+    },
+    {
+      "id": "ship_new_spain",
+      "owner_id": "merchant",
+      "route_id": "new_spain",
+      "capacity": 1
+    },
+    {
+      "id": "ship_tierra_firme",
+      "owner_id": "merchant",
+      "route_id": "tierra_firme",
+      "capacity": 1
     }
   ],
   "events": [

@@ -617,6 +617,11 @@ def build(cid, spec):
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]
+    # A sea lane without a hull carries nothing. Lanes that only this city has get one of the merchants' own.
+    served = {s["route_id"] for s in c["ships"]}
+    for r in routes:
+        if r["sea"] and not r["indirect"] and r["id"] not in served:
+            c["ships"].append({"id": f"ship_{r['id']}", "owner_id": "merchant", "route_id": r["id"], "capacity": 1})
     c["buildings"] = [b for b in c["buildings"] if coastal or b["def_id"] not in ("fishing_boat", "port")]
     used = {b["slot_id"] for b in c["buildings"]}
     free = next(s["id"] for s in slots if s["type"] == extra[1] and s["id"] not in used)

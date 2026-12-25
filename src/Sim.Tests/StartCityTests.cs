@@ -250,4 +250,13 @@ public class StartCityTests
         Assert.Equal(SimulationTests.Data().Fingerprint, Load("izmir_1600").Fingerprint);
         Assert.NotEqual(Load("izmir_1600").Fingerprint, Load("bursa_1600").Fingerprint);
     }
+
+    // A sea lane without a ship carries nothing, and no customs either.
+    [Theory]
+    [InlineData("lisbon_1600"), InlineData("london_1600"), InlineData("malacca_1600"), InlineData("manila_1600"), InlineData("osaka_1600"), InlineData("paris_1600"), InlineData("seville_1600")]
+    public void EverySeaLaneHasAShip(string city)
+    {
+        var s = SimState.Create(Load(city), 1);
+        Assert.All(s.Routes.Where(r => r.Sea && !r.Indirect), r => Assert.Contains(s.Ships, x => x.RouteId == r.Id));
+    }
 }
