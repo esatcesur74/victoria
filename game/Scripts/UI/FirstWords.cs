@@ -28,7 +28,7 @@ public static class FirstWords
         ["term"] = "Every three years you answer for one promise. Choose the one your city can keep. When their patience is gone, so is your office.",
         ["mastery"] = "When a field holds nothing new, the city can found a school of its own and become known for one thing. What it does not choose is gone for good.",
         ["cabinet"] = "Whoever sits in your cabinet governs with you. A shared table quarrels, one estate alone grows hungry, and a governor alone makes everybody nervous.",
-        ["aftermath"] = "What you decided years ago comes back. It is asked once, and the answer stays for good.",
+        ["aftermath"] = "Old decisions and new times bring questions like this. Each is asked once, and the answer stays for good.",
         ["dues"] = "Every city has money that no other city has. It comes every season or all at once, and somebody always pays for it.",
         ["ground"] = "Every city stands on something that must be kept up. The bill comes each autumn and grows with your harvest. What you neglect is quick to spoil and slow to mend.",
         ["danger"] = "A danger announces itself some weeks ahead. What you do now decides how hard it strikes.",
