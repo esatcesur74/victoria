@@ -194,6 +194,14 @@ public partial class Main
                 GetTree().Quit();
                 return;
             }
+            // --growth-only: what a growing city outgrows.
+            if (OS.GetCmdlineUserArgs().Contains("--growth-only"))
+            {
+                CloseFront();
+                await GrowthShots(Shot);
+                GetTree().Quit();
+                return;
+            }
             // --works-only: just the construction game, for a quick look at its pages.
             if (OS.GetCmdlineUserArgs().Contains("--works-only"))
             {

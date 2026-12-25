@@ -114,6 +114,27 @@ public partial class Main
         ShowAbroad(false);
     }
 
+    /// What a growing city outgrows: the card, and the burden on the Affairs page.
+    private async Task GrowthShots(Func<string, int, Task> shot)
+    {
+        CommandHandler.Execute(state, new("construction_start"));
+        (state.Week, state.Treasury) = (1_400, 240_000);
+        Adopt(state);
+        state.Pops[0].Size += 8_600 - state.Population;
+        state.Pains.Answers["streets"] = "leave";
+        state.Pains.Since["streets"] = state.Week - 200;
+        (state.Pains.Asking, state.Pains.Deadline) = ("suburb", state.Week + 10);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("pain:")));
+        await shot("h6-growing", 4);
+        ClosePrompt();
+        council.ToAffairs?.Invoke(Sim.Integration.Affairs.Province);
+        await shot("h7-burden", 8);
+        state.Pains.Asking = "";
+        state.Abroad.Dare = new() { Id = "insult", Town = "aleppo", Country = "venice", Deadline = state.Week + 6 };
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("rival-town")));
+        await shot("h8-late", 4);
+    }
+
     private async Task WorksShots(Func<string, int, Task> shot)
     {
         var before = state;
