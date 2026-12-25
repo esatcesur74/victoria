@@ -39,7 +39,7 @@ public sealed record HoldingStory(string Id, Func<SimState, Holding, bool> When,
 // common for merchants and cities of the period; the terms, prices and stories here are game assumptions.
 public sealed partial class ForeignMarkets
 {
-    public const int HoldingWeek = 520, MostHoldings = 4, HoldingStanding = 55, TrustedAbove = 35, TakeWeeks = 26, TaleGap = 30, TaleSpread = 30, HoldingFade = 1;
+    public const int HoldingWeek = 520, MostHoldings = 4, HoldingStanding = 55, TrustedAbove = 35, TakeWeeks = 26, TaleGap = 30, TaleSpread = 30, KnownTales = 8, HoldingFade = 1;
     public const double HoldingShare = .25, HoldingYears = 10, HoldingRise = .25, HoldingBack = .6, SoldThere = .6, MostWorth = 16_000, LeastWorth = 5_000, LargestShare = .5, MostShare = .75, LeastShare = .05;
 
     public List<Holding> Holdings { get; set; } = [];
@@ -240,7 +240,8 @@ public sealed partial class ForeignMarkets
 
     private void Write(SimState s, int next)
     {
-        NextTale = next + TaleGap + (int)(Fate.NextDouble() * TaleSpread);
+        // A steward who has had most of his answers writes half as often.
+        NextTale = next + TaleGap * (TalesTold.Count >= KnownTales ? 2 : 1) + (int)(Fate.NextDouble() * TaleSpread);
         var free = Holdings.Where(h => IsOpen(s, h.Land)).SelectMany(h => Stories.Where(t => t.When(s, h)).Select(t => (t.Id, h.Land))).ToList();
         if (free.Count == 0) return;
         // Each story once before any comes back, and then the one that was told longest ago.
