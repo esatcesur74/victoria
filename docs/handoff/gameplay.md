@@ -451,7 +451,7 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - `Integration/CrownShops.cs` (`s.Shops`, komut `shops <bina> --choice own|lease|fair|inspect|leave`): bir iş türü şehre bir yılda 60.000 akçeden fazla getirince eskiden o işle geçinenler kapıya gelir (atölyede loncalar, tarlada köylüler). Yılda en çok bir soru.
 - `lease` geri dönüşsüz: yarım yıllık kâr peşin, sonra her yüzde 35. `fair` geri dönüşsüz: yüzde 55, itibar +3, alıcılar memnun. `own`: hepsi şehrin, ama arka kapıdan kaçak her yıl %7 artar (en çok %60); `inspect` yıllık kârın %8'i karşılığında kaçağı sıfırlar. Sekiz yılda bir yeniden sorulur. Cevapsız kalan soru `own` sayılır.
 - Şehre ulaşmayan para oyundan çıkar, zümre kasasına yazılmaz.
-- Aynı soru zengin hasadın öşrü için de gelir (`tithe`, yılda 420.000'den fazlaysa; bir İzmir oyununda yalnız pamuk öşrü 700.000 akçeydi). İlk 300.000 her durumda şehrindir, yalnız üstü bölünür. Kiralayan tüccarlardır, alıcı yerinde köylüler durur.
+- Aynı soru zengin hasadın öşrü için de gelir (`tithe`, yılda olağan payın 1,4 katından fazlaysa; bir İzmir oyununda yalnız pamuk öşrü 700.000 akçeydi). Olağan pay (kişi başına 45 akçe, en az 300.000) her durumda şehrindir, yalnız üstü bölünür. Kiralayan tüccarlardır, alıcı yerinde köylüler durur.
 - Altı sonuç kartı: `CrownShops.Later`. İşler sayfasında "The city's own trades".
 
 ## Ölçüm
@@ -463,6 +463,12 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 40 yıl, dikkatli bot, 8 tohum: İzmir 8, Selanik 7, Lizbon 7, Kahire 6, İstanbul 6. Agra 16 tohumda 7 (önce 11). İzmir, Selanik, Lizbon, Kahire ve İstanbul fiyatın vergi payı eklenmeden önce ölçüldü.
 
 100 yıl, 4 tohum: İzmir 3/4 (son hazine 193.000, 293.000 ve 814.000), Surat 2/4 (262.000 ve 280.000). Para yığılması bitmedi; tek bir İzmir oyunu 1625'ten sonra 400.000'in altına az indi. İlk kez görülen kart sayısı da çok değişmedi (beş yılda 8-14), ama aynı kartın dönüşü seyrekleşti: hazine kapısında 4 yerine 16 kişi, yıllık planda 6 yerine 14 seçenek.
+
+### Şehrin kendi işleri ve öşür kararıyla (2026-12-25)
+
+- 40 yıl, dikkatli bot, 8 tohum: İzmir 8 (öşrün olağan payı nüfusla büyümeden önce ölçüldü; 1640'ta en zengin kasa 258.000, önce 428.000). Manila 7 ve Malakka 4, yeni karardan önce; Malakka yeni karar ve doyurma hedefiyle 2. Agra 16 tohumda 9 (doyurma hedefi düzeltilmeden 6).
+- 100 yıl, İzmir, 4 tohum, son haliyle: 3/4 oyun 1700'e ulaştı, son kasa 0, 31.000 ve 101.000. Beş yıllık bakışlarda en yüksek kasa 229.000. Olağan pay sabit 300.000 iken 1/4'tü: 15.000 kişilik şehir iflas ediyordu.
+- "Halkı doyur" sözü sabit %84-89 istiyordu, Agra 11 sözün hiçbirini tutamadı. Hedef artık en çok son üç yılın ortalaması + 2,5 puan.
 
 ### Yüz yılın tamamı (2026-12-25)
 

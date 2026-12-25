@@ -142,5 +142,16 @@ public class CrownShopsTests
     }
 
     [Fact]
-    public void ACommonHarvestAsksNothing() => Assert.False(Rich(CrownShops.Tithe, CrownShops.RichTithe - 5_000).Shops.Trades[CrownShops.Tithe].Rule != "" || Rich(CrownShops.Tithe, CrownShops.RichTithe - 5_000).Shops.Asking != "");
+    public void ALargerCityKeepsMoreOfItsHarvest()
+    {
+        var s = Rich();
+        s.Pops[0].Size += 20_000 - s.Population;
+        Assert.Equal(900_000, CrownShops.Common(s), 6);
+        s.Shops.Trades[CrownShops.Tithe] = new() { Rule = "lease" };
+        Assert.Equal(900_000, s.Shops.TakeTithe(s, 900_000), 6);
+        Assert.Equal(35_000, s.Shops.TakeTithe(s, 100_000), 6);
+    }
+
+    [Fact]
+    public void ACommonHarvestAsksNothing() => Assert.False(Rich(CrownShops.Tithe, CrownShops.RichTithe * CrownShops.CommonTithe - 5_000).Shops.Trades[CrownShops.Tithe].Rule != "" || Rich(CrownShops.Tithe, CrownShops.RichTithe * CrownShops.CommonTithe - 5_000).Shops.Asking != "");
 }

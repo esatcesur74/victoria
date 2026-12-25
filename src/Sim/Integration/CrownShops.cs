@@ -24,7 +24,9 @@ public sealed class CrownShops
     public const double Much = 60_000, LeasePart = .35, FairPart = .55, Advance = .5, FirstLeak = .05, YearlyLeak = .07, MostLeak = .6, InspectShare = .08;
     // The tithe of a rich harvest belongs to the same question. A common harvest is never touched.
     public const string Tithe = "tithe";
-    public const double CommonTithe = 300_000, RichTithe = 420_000;
+    public const double CommonTithe = 300_000, CommonPerHead = 45, RichTithe = 1.4;
+    // A larger city lives on a larger harvest.
+    public static double Common(SimState s) => Math.Max(CommonTithe, Math.Round(s.Population * CommonPerHead / 10_000.0) * 10_000);
     public const int AnswerWeeks = 8, Rest = 52, AgainWeeks = 8 * 52, InspectAfter = 104, FairReputation = 3;
 
     public Dictionary<string, CrownShop> Trades { get; set; } = [];
@@ -39,7 +41,7 @@ public sealed class CrownShops
 
     public static string Name(string def) => def == Tithe ? "the tithe" : CityWorks.Name(def);
     // What there is to divide: everything a shop earns, but only the riches of a harvest.
-    private static double Shared(string def, CrownShop x) => def == Tithe ? Math.Max(0, x.Year - CommonTithe) : x.Year;
+    private static double Shared(SimState s, string def, CrownShop x) => def == Tithe ? Math.Max(0, x.Year - Common(s)) : x.Year;
 
     public bool Pending(SimState s) => s.Works.Enabled && !s.GameOver && Asking != "";
     public static double Leak(SimState s, CrownShop x) => x.Rule == "own" ? Math.Min(MostLeak, FirstLeak + YearlyLeak * Math.Max(0, s.Week - x.Since) / 52.0) : 0;
@@ -57,7 +59,7 @@ public sealed class CrownShops
     {
         if (!s.Works.Enabled || amount <= 0) return amount;
         if (!Trades.TryGetValue(Tithe, out var x)) Trades[Tithe] = x = new();
-        var common = Math.Min(amount, Math.Max(0, CommonTithe - x.Year));
+        var common = Math.Min(amount, Math.Max(0, Common(s) - x.Year));
         x.Year += amount;
         return common + (amount - common) * Part(s, x);
     }
@@ -84,7 +86,7 @@ public sealed class CrownShops
         if (x.Rule == "own")
             return FormattableString.Invariant($"The books say that this trade earned {sum} akçe in a year. The treasury saw {Part(s, x) * 100:0} of every hundred. The {Folk(s, Asking)} would still like to have it, and they ask more politely than the last time.");
         if (Asking == Tithe)
-            return $"The fields brought {sum} akçe of tithe in a year, and the collectors have bought new shoes. The merchants offer to collect it for you. The peasants ask why a good harvest should cost more than a bad one. The first {CommonTithe / 1_000:0} thousand are yours in any case.";
+            return FormattableString.Invariant($"The fields brought {sum} akçe of tithe in a year, and the collectors have bought new shoes. The merchants offer to collect it for you. The peasants ask why a good harvest should cost more than a bad one. The first {Common(s):N0} are yours in any case.");
         return Asking switch
         {
             "weaver" => $"The city's looms earned {sum} akçe in a year. The old weavers now sit in front of their closed shops and greet you very loudly whenever you walk past.",
@@ -94,20 +96,20 @@ public sealed class CrownShops
         } + " Now they want to know whose trade it is.";
     }
 
-    public static long AdvanceOf(string def, CrownShop x) => (long)(Shared(def, x) * Advance / 1_000) * 1_000;
-    public static long InspectCost(string def, CrownShop x) => Math.Max(1_000, (long)(Shared(def, x) * InspectShare / 1_000) * 1_000);
+    public static long AdvanceOf(SimState s, string def, CrownShop x) => (long)(Shared(s, def, x) * Advance / 1_000) * 1_000;
+    public static long InspectCost(SimState s, string def, CrownShop x) => Math.Max(1_000, (long)(Shared(s, def, x) * InspectShare / 1_000) * 1_000);
 
     public CoffersAnswer[] Answers(SimState s)
     {
         if (!Pending(s)) return [];
         var (def, x) = (Asking, Trades[Asking]);
         var keep = x.Rule == "own"
-            ? new CoffersAnswer("inspect", FormattableString.Invariant($"Send the inspectors ({InspectCost(def, x):N0} akçe. Almost everything reaches the treasury again, for a while)"), InspectBlocker(s, Asking, false))
+            ? new CoffersAnswer("inspect", FormattableString.Invariant($"Send the inspectors ({InspectCost(s, def, x):N0} akçe. Almost everything reaches the treasury again, for a while)"), InspectBlocker(s, Asking, false))
             : new CoffersAnswer("own", FormattableString.Invariant($"It is the city's, and it stays the city's (every akçe is yours, but each year {YearlyLeak * 100:0} more of every hundred leave by the back door)"), null);
         return
         [
             keep,
-            new("lease", FormattableString.Invariant($"Let it to the {Folk(s, Asking)}, for good ({AdvanceOf(def, x):N0} akçe now, then {LeasePart * 100:0} of every hundred. This cannot be undone)"), null),
+            new("lease", FormattableString.Invariant($"Let it to the {Folk(s, Asking)}, for good ({AdvanceOf(s, def, x):N0} akçe now, then {LeasePart * 100:0} of every hundred. This cannot be undone)"), null),
             new("fair", FormattableString.Invariant($"{(def == Tithe ? "A lighter tithe in good years" : "Sell cheaply to the whole town")}, for good ({FairPart * 100:0} of every hundred reach you, reputation +{FairReputation}. This cannot be undone)"), null),
             .. x.Rule == "own" ? new[] { new CoffersAnswer("leave", "Let the back door be (nothing changes)", null) } : [],
         ];
@@ -116,7 +118,7 @@ public sealed class CrownShops
     private static string? InspectBlocker(SimState s, string def, bool wait) =>
         !s.Shops.Trades.TryGetValue(def, out var x) || x.Rule != "own" ? "The city does not run this trade for itself."
         : wait && s.Week - x.Since < InspectAfter ? "The inspectors have only just been there."
-        : s.Treasury < InspectCost(def, x) ? FormattableString.Invariant($"The treasury needs {InspectCost(def, x):N0} akçe.") : null;
+        : s.Treasury < InspectCost(s, def, x) ? FormattableString.Invariant($"The treasury needs {InspectCost(s, def, x):N0} akçe.") : null;
 
     public string? Blocker(SimState s, string def, string choice) =>
         choice == "inspect" && def != Asking ? InspectBlocker(s, def, true)
@@ -127,10 +129,10 @@ public sealed class CrownShops
     {
         if (Blocker(s, def, choice) is { } why) throw new InvalidOperationException(why);
         var x = Trades[def];
-        if (choice == "inspect") { s.AddTreasury(-InspectCost(def, x)); x.Since = s.Week; }
+        if (choice == "inspect") { s.AddTreasury(-InspectCost(s, def, x)); x.Since = s.Week; }
         else if (choice != "leave")
         {
-            if (choice == "lease") s.AddTreasury(AdvanceOf(def, x));
+            if (choice == "lease") s.AddTreasury(AdvanceOf(s, def, x));
             if (choice == "fair") s.Reputation = Math.Min(100, s.Reputation + FairReputation);
             (x.Rule, x.Since) = (choice, s.Week);
         }
@@ -148,7 +150,7 @@ public sealed class CrownShops
             return;
         }
         if (!s.Features.Events || s.Week < Next) return;
-        var next = Trades.Where(t => t.Value.Year >= (t.Key == Tithe ? RichTithe : Much) && (t.Value.Rule == "" || t.Value.Rule == "own" && s.Week - Math.Max(t.Value.Since, t.Value.AskedWeek) >= AgainWeeks))
+        var next = Trades.Where(t => t.Value.Year >= (t.Key == Tithe ? RichTithe * Common(s) : Much) && (t.Value.Rule == "" || t.Value.Rule == "own" && s.Week - Math.Max(t.Value.Since, t.Value.AskedWeek) >= AgainWeeks))
             .OrderByDescending(t => t.Value.Year).ThenBy(t => t.Key, StringComparer.Ordinal).Select(t => t.Key).FirstOrDefault();
         if (next is null) return;
         (Asking, Deadline) = (next, s.Week + 1 + AnswerWeeks);
