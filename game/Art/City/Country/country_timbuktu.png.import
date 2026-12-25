@@ -1,0 +1,13 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bkj4c2gptg77q"
+path="res://.godot/imported/country_timbuktu.png-df4faabdcccb06b0d6a1747606d55bcc.image"
+
+[deps]
+
+source_file="res://Art/City/Country/country_timbuktu.png"
+dest_files=["res://.godot/imported/country_timbuktu.png-df4faabdcccb06b0d6a1747606d55bcc.image"]
+
+[params]

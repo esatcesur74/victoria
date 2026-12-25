@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa, Malay, Manila }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa, Malay, Manila, Sahel }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -112,7 +112,7 @@ internal sealed partial class Port
     }
     private void Chimney(float x,float y,float z,Color tint,float h=.42f)
     {
-        if(Ways is Culture.Malaccan or Culture.Philippine)return;   // Nobody heats a room on the equator; cooking is done in the yard.
+        if(Ways is Culture.Malaccan or Culture.Philippine or Culture.Songhay)return;   // Nobody heats a room on the equator; cooking is done in the yard.
         mesh.Box(x,y-.25f,z,.15f,h+.25f,.17f,tint,Plaster);
         mesh.Box(x,y+h,z,.20f,.045f,.22f,tint.Darkened(.25f));
         mesh.Box(x,y+h+.04f,z,.13f,.06f,.15f,new("8a5a40"));
@@ -577,6 +577,14 @@ internal sealed partial class Port
                 else if(sangley)form=4;
                 else form=w>1.7f&&d>1.6f&&R()<.12f+.35f*rich?6:5;
                 ManilaHome(form,w,d,rich);break;
+            case Style.Sahel:
+                glazing=1;
+                if(wealth>=3){TimbuktuHome(7,w,d,0);break;}
+                if(wealth>=2){TimbuktuHome(broad?3:0,w,d,wealth);break;}
+                if(wealth<=-1){TimbuktuHome(8,w,d,0);break;}
+                if(wealth<-.85f){TimbuktuHome(5,w,d,0);break;}
+                form=Form(x,z,w>1.15f?.80f+.7f*rich:.2f,w>1.65f&&d>1.65f?.75f+.9f*rich:0,1.0f-.3f*rich,w>1.5f&&d>1.2f?.06f+.75f*rich:0,.42f+Max(0,-wealth)*1.6f,0,w>1.25f&&d>1.3f?.16f:0);
+                TimbuktuHome(form,w,d,rich);break;
             case Style.Naniwa:
                 glazing=1;
                 if(wealth>=3){OsakaHome(7,w,d,0);break;}

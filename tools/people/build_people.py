@@ -49,6 +49,7 @@ def make_body(sex, age, weight, muscle, height, race, attitude):
     bpy.ops.wm.read_homefile(use_empty=True)
     folk = dict(asian=0., caucasian=1., african=0.)
     if race == 'south': folk = dict(asian=.25, caucasian=.55, african=.20)
+    if race == 'african': folk = dict(asian=0., caucasian=0., african=1.)
     base = HumanService.create_human(mask_helpers=False, detailed_helpers=True, extra_vertex_groups=True, feet_on_ground=True, scale=.1,
         macro_detail_dict=dict(gender=sex, age=age, muscle=muscle, weight=weight, proportions=.6, height=height, cupsize=.45, firmness=.4, race=folk))
     rig = HumanService.add_builtin_rig(base, 'game_engine')
@@ -472,12 +473,14 @@ def dress(spec):
     if load == 'sack':
         m = at['spine_03'] + np.array((-.052, .040, 0))
         F.add(*tube([m + (-.03, -.10, 0), m + (-.035, -.085, 0), m + (-.02, -.03, 0), m + (.0, .035, 0), m + (.03, .072, 0), m + (.045, .080, 0)], [.012, .046, .062, .058, .030, .008], 12), tone('b09468'), 0, 200)
-    elif load in ('basket', 'pot', 'bale'):
+    elif load in ('basket', 'pot', 'bale', 'slab'):
         c = (crown[0], top + .004, crown[2])
         if load == 'basket':
             F.add(*lathe(c, [(.001, .002), (.034, .003), (.056, .020), (.063, .036), (.056, .034), (.001, .026)], 14), tone('9a7440'), 0, 170)
             for i in range(7):
                 t = i * .9; F.add(*lathe((c[0] + .032 * math.cos(t), c[1] + .032, c[2] + .032 * math.sin(t)), [(.001, -.012), (.015, 0), (.012, .013), (.001, .018)], 7), tone('c98a34' if i % 2 else '8f9a3a'), 0, 28)
+        elif load == 'slab':        # rock salt as it leaves the mine
+            F.add(*box(c + np.array((-.030, .001, -.092)), c + np.array((.030, .016, .092))), tone('d9d6cc'), 0, 60); F.add(*box(c + np.array((-.028, .017, -.088)), c + np.array((.032, .031, .094))), tone('cbc6b8'), 0, 60)
         elif load == 'pot':
             F.add(*lathe(c, [(.012, 0), (.040, .018), (.046, .040), (.030, .062), (.016, .070), (.022, .080), (.012, .078)], 14), tone('a4572f'), 0, 190)
         else:

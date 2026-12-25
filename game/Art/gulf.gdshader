@@ -76,7 +76,7 @@ void fragment(){
     float churn=exp(-wall*.62)*smoothstep(.32,.60,fractal(p*.30+vec2(t*.03,-t*.02))+.20*exp(-wall*2.2));
     vec2 broad=p*.55+slope*1.4+vec2(t*.05,-t*.03);
     float web=clamp(1.-abs(coastal_noise(broad)*.62+coastal_noise(broad*2.3+7.)*.38-.5)*8.5,0.,1.);
-    foam+=(churn*mix(web,lace,.30)*.95+exp(-abs(wall-.16-.10*beat)*7.)*(.35+.65*lace)*.75)*mix(.35,1.,sea)*smoothstep(.02,.4,depth);
+    foam+=(churn*mix(web,lace,.30)*.95+exp(-abs(wall-.16-.10*beat)*7.)*(.35+.65*lace)*.75)*mix(.35,1.,sea)*smoothstep(0.,.12,surge)*smoothstep(.02,.4,depth);
     // Patches where the wind has whipped the surface.
     float field=smoothstep(.50,.74,fractal(p*.055+vec2(-t*.010,t*.006)));
     foam+=field*web*web*(.4+.6*lace)*smoothstep(3.,9.,depth)*.24*swell;

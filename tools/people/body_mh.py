@@ -57,7 +57,7 @@ def _about(axis, t):
 def make_body(attitudes, sex, age, weight, muscle, height, race, attitude):
     """The same answer as make_body in build_people.py: points forward, up and to the right."""
     d = _load()
-    races = dict(asian=1.) if race == 'east' else dict(asian=.25, caucasian=.55, african=.20) if race == 'south' else dict(caucasian=1.)
+    races = dict(asian=1.) if race == 'east' else dict(asian=.25, caucasian=.55, african=.20) if race == 'south' else dict(african=1.) if race == 'african' else dict(caucasian=1.)
     p = _shape(d, sex, age, weight, muscle, height, races)
     bones, joints = d['bones'], d['joints']
     def end(b, e, limb=None):       # a limb is aimed from joint to joint, whatever bones lie between

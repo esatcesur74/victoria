@@ -13,7 +13,7 @@ internal sealed partial class Port
     private float H(float a,float b)=>a+(b-a)*house.NextSingle();
     private static readonly Color[] Timbers=[new("8a6a47"),new("7b5c3d"),new("9a7a54"),new("6d5138")];
     private static readonly Color[] Jute=[new("b09a72"),new("a48d66"),new("bda982"),new("97825e")];
-    private static readonly Color[] Fired=[new("a8643f"),new("b87850"),new("94573a"),new("bf8f66")];
+    private static readonly Color[] Fired=[new("a8643f"),new("b87850"),new("94573a"),new("bf8f66")],Smoked=[new("7d5c45"),new("8f6e52"),new("5f4a3c"),new("967a5c")];
     private Color Any(Color[] from)=>from[house.Next(from.Length)];
 
     private void Cask(float x,float z,float size=1,bool lying=false)
@@ -48,10 +48,10 @@ internal sealed partial class Port
         mesh.Lathe(new(x,y,z),tint,Cloth,9,new(.070f*size,0),new(.092f*size,.040f*size),new(.084f*size,.115f*size),new(.044f*size,.155f*size),new(.022f*size,.162f*size),new(.040f*size,.190f*size),new(.004f,.185f*size));
     }
     private void Jar(float x,float z,float size)=>
-        mesh.Lathe(new(x,0,z),Any(Fired),Clay,10,new(.040f*size,0),new(.092f*size,.10f*size),new(.098f*size,.16f*size),new(.060f*size,.235f*size),new(.044f*size,.255f*size),new(.058f*size,.275f*size),new(.040f*size,.270f*size),new(.004f,.20f*size));
+        mesh.Lathe(new(x,0,z),Any(Ways==Culture.Songhay?Smoked:Fired),Clay,10,new(.040f*size,0),new(.092f*size,.10f*size),new(.098f*size,.16f*size),new(.060f*size,.235f*size),new(.044f*size,.255f*size),new(.058f*size,.275f*size),new(.040f*size,.270f*size),new(.004f,.20f*size));
     private void Pot(float x,float z,float size,bool bloom)
     {
-        mesh.Lathe(new(x,0,z),Any(Fired),Clay,9,new(.042f*size,0),new(.062f*size,.085f*size),new(.068f*size,.10f*size),new(.054f*size,.098f*size));
+        mesh.Lathe(new(x,0,z),Any(Ways==Culture.Songhay?Smoked:Fired),Clay,9,new(.042f*size,0),new(.062f*size,.085f*size),new(.068f*size,.10f*size),new(.054f*size,.098f*size));
         var green=new Color("5f7040").Lerp(new Color("76803f"),H(0,1));
         for(int i=0;i<9;i++)
         {
@@ -123,6 +123,7 @@ internal sealed partial class Port
             var out_=-wall.Normalized();
             mesh.At(Surface(x,z),Atan2(out_.X,out_.Y));
             float kind=house.NextSingle();
+            if(Ways==Culture.Songhay)kind=kind<.58f?.1f:kind<.92f?.42f:.92f;   // Jars and sacks; boxes, barrows and flower pots belong elsewhere.
             if(kind<.20f)
             {
                 int n=1+house.Next(3);

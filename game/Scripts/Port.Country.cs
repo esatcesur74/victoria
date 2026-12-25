@@ -129,6 +129,10 @@ internal sealed partial class Port
                 Far((x,z)=>Arid(x,z)>.25f?0:Mathf.Clamp((Drift(x,z,22,3.4f)-.46f)*1.7f,0,.6f),(x,z)=>Plant(R()<.84f?Palm:R()<.6f?Spreading:Thicket,x,z,Size(x,z,1.6f,2.6f)));
                 Outcrops(1500,260,.60f,1.6f);
                 break;
+            case CitySite.Timbuktu:
+                // Open sand to the north with a thorn tree here and there; south of the river dry woodland of acacia and doum palm.
+                Far((x,z)=>Sahara(x,z)>.5f?Mathf.Clamp((Drift(x,z,26,4.4f)-.60f)*.8f,0,.10f):Mathf.Clamp((Drift(x,z,23,3.1f)-.47f)*1.6f,0,.55f),(x,z)=>Plant(R()<.52f?Spreading:R()<.6f?Scrub:R()<.6f?Palm:Thicket,x,z,Size(x,z,1.1f,2.0f)));
+                break;
             case CitySite.Paris:
             case CitySite.London:
                 // Oak and hornbeam on the northern heights, elms in the hedges of the valley.

@@ -127,6 +127,13 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.96f,.82f),winter).Lerp(new(.90f,1.13f,.80f),spring);s.Dry=-.10f*winter-.22f*spring+.08f*summer+.04f*autumn;
                 s.Crop=.7f*Max(During(w,26,30,42,46),0);s.CropTone=new(.62f,.53f,.31f);s.Light=1-.06f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
                 s.Falling=s.Snow>.3f&&chance<.36f?.8f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.74f?.6f:0;break;
+            case CitySite.Timbuktu:
+                // Three months of thin rain turn the steppe green, then the dust wind blows from November to March and April to June burn.
+                // The water comes late: it left the mountains of Guinea in summer and stands highest here in January.
+                float shower=During(w,25,29,39,45),harmattan=During(w,46,50,8,13),burning=During(w,13,17,23,27);
+                s.Turf=Vector3.One.Lerp(new(.86f,1.10f,.76f),shower).Lerp(new(1.05f,.97f,.80f),burning*.7f);s.Dry=.22f*burning-.16f*shower+.04f*harmattan;s.Autumn=.14f*(1-shower)+.16f*burning;
+                s.Crop=.82f*Max(During(w,41,45,3,8),0);s.CropTone=new(.68f,.56f,.30f);s.Haze=new Vector3(.82f,.80f,.75f).Lerp(new(.87f,.79f,.65f),Max(harmattan*.8f,burning*.6f));s.Sun=new Vector3(1,.905f,.76f).Lerp(new(1,.94f,.85f),harmattan*.6f);s.Light=.97f-.04f*harmattan;
+                s.Rain=shower>.6f&&chance<.10f?.45f:0;break;
             case CitySite.Cairo:
                 // No winter to speak of. The river rises in July, runs red in August and September and falls in November;
                 // the fields are green from December to April and lie bare in the heat before the flood.

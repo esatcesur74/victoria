@@ -117,6 +117,12 @@ internal sealed partial class Port
             foreach(int a in new[]{-1,1})foreach(int b in new[]{-1,1})mesh.Beam(p+new Vector3(a*.062f,.72f,b*.062f)*k,p+new Vector3(a*.062f,.92f,b*.062f)*k,.018f*k,cedar);
             mesh.Lathe(p+Vector3.Up*.91f*k,cedar,0,4,V(.175f,0),V(.16f,.02f),V(.012f,.11f));return;
         }
+        if(Ways==Culture.Songhay)
+        {
+            // A clay bowl of shea butter with a wick, set in the fork of an acacia post.
+            var post=new Color("6e5f49");mesh.Beam(p+Vector3.Down*.1f,p+new Vector3(.012f,.44f,0)*k,.046f*k,post);foreach(int q in new[]{-1,1})mesh.Beam(p+new Vector3(.012f,.42f,0)*k,p+new Vector3(q*.055f,.53f,q*.02f)*k,.030f*k,post);
+            mesh.Lathe(p+Vector3.Up*.50f*k,new("a5603c"),CityMesh.Clay,8,V(.02f,0),V(.062f,.025f),V(.068f,.055f),V(.05f,.045f));mesh.Box(p.X,p.Y+.54f*k,p.Z,.035f*k,.055f*k,.035f*k,new("e9c98a"),CityMesh.Lamp);return;
+        }
         if(footed)mesh.Lathe(p,new("9d958a"),CityMesh.Masonry,8,V(.075f,-.2f),V(.070f,.07f),V(.045f,.10f),V(.01f,.105f));
         mesh.Lathe(p,iron,0,8,V(.026f,.08f),V(.020f,.70f),V(.040f,.74f),V(.050f,.775f),V(.01f,.78f));
         mesh.Box(p.X,p.Y+.78f*k,p.Z,.082f*k,.125f*k,.082f*k,Wood,CityMesh.Lamp);

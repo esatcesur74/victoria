@@ -211,4 +211,39 @@ manila = dict(
     lad=boy(**dict(bare, gown=dict(hem=.100, flare=.05)), pose='ease', walk=True),
     lass=girl(**dict(baro), pose='fold'))
 
-CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka, Malacca=malacca, Manila=manila)
+# Timbuktu in the first years of Moroccan rule: Songhay townspeople in wide cotton gowns, scholars in white with large turbans, soldiers
+# from Marrakesh in short red coats, veiled Tuareg in indigo, traders from the oases in hooded cloaks, Fulani herders, river people.
+INDIGO_, COTTONS = tone('26324a'), tone('dcd2ba')
+boubou = dict(race='african', skin='5d3d2a', gown=dict(hem=.030, flare=.26, folds=.08, count=9), loose=.026, hose=COTTONS, shoe=tone('9a7a3a'), hair='17110e')
+short_gown = dict(race='african', skin='55382a', gown=dict(hem=.115, flare=.12, folds=.06), loose=.010, hose=tone('8f8468'), hose_loose=.007, shoe=BARE, hair='17110e', sleeves=.55)
+loin = dict(race='african', skin='4f3325', torso=BARE, sleeve=BARE, gown=dict(hem=.105, flare=.05, folds=.08), hose=BARE, shoe=BARE, hair='17110e')
+wrapper = dict(race='african', skin='583a29', torso=SHADE, sleeve=SHADE, sleeves=.42, gown=dict(hem=.022, flare=.09, folds=.06), hose=BARE, shoe=tone('8a6a3c'), hair='17110e')
+arma = dict(skin='a8764f', gown=dict(hem=.090, flare=.16, folds=.07), front=tone('d8c9a4'), belt=tone('3a271b'), hose=tone('cfc4aa'), hose_loose=.010, shoe=tone('7a3424'), loose=.007, hat=('turban', tone('e2d9c4'), tone('8a2c22'), .98))
+timbuktu = dict(
+    alim=man(**dict(boubou, torso=tone('e3dbc8'), sleeve=tone('e3dbc8'), gown=dict(hem=.026, flare=.26, folds=.08, count=9, colour=tone('e3dbc8'))), pose='talk', beard=GREY, short=True, age=.74, weight=.5, height=.58, hat=('turban', tone('e9e2d2'), tone('e9e2d2'), 1.16)),
+    jurist=man(**dict(boubou, cloak=(.120, tone('2c3550'))), pose='ease', walk=True, beard='2a211c', short=True, age=.58, weight=.45, hat=('turban', tone('e6decb'), tone('e6decb'), 1.08)),
+    student=man(**boubou, pose='fold', age=.40, weight=.30, height=.55, hat=('cap', tone('e4dbc6'))),
+    reader=man(**dict(boubou, gown=dict(hem=.002, flare=.06)), pose='floor', beard=GREY, short=True, age=.9, weight=.45, mat=tone('b39a62'), hat=('turban', tone('e6decb'), tone('e6decb'), 1.05)),
+    tujjar=man(**boubou, pose='hips', beard='201814', short=True, age=.62, weight=.82, height=.5, hat=('turban', INDIGO_, INDIGO_, 1.10)),
+    townsman=man(**boubou, pose='ease', walk=True, age=.50, weight=.5, hat=('cap', tone('7a3a2a'))),
+    tailor=man(**dict(boubou, gown=dict(hem=.002, flare=.06)), pose='floor', age=.5, weight=.55, mat=tone('8a3a2c'), hat=('cap', tone('e4dbc6'))),
+    arma=man(**arma, pose='stick', beard=DARK, short=True, age=.48, muscle=.8, height=.56, load='spear'),
+    officer=man(**dict(arma, gown=dict(hem=.045, flare=.20, folds=.07), cloak=(.110, tone('e0d6c0'))), pose='hips', beard=DARK, age=.64, weight=.65, swords=1),
+    maghribi=man(skin='a87650', torso=tone('d9ceb4'), sleeve=tone('d9ceb4'), gown=dict(hem=.030, flare=.20, folds=.08, colour=tone('d9ceb4')), cloak=(.060, OWN), loose=.020, hose=LINEN, shoe=tone('c09a4a'), beard=DARK, pose='ease', walk=True, age=.6, weight=.55, hat=('hood', OWN)),
+    tuareg=man(race='south', skin='8a5d42', gown=dict(hem=.030, flare=.22, folds=.09, count=9), loose=.028, hose=INDIGO_, hose_loose=.008, shoe=LEATHER, veil=(OWN, .270, OWN), pose='stick', walk=True, age=.52, weight=.30, height=.78, load='spear'),
+    camelman=man(race='south', skin='7a5038', gown=dict(hem=.085, flare=.14, folds=.07), loose=.012, hose=tone('8f8468'), hose_loose=.008, shoe=LEATHER, belt=LEATHER, beard=DARK, short=True, pose='ease', walk=True, age=.46, weight=.3, height=.6, hat=('turban', tone('cbbf9f'), tone('cbbf9f'), .95)),
+    herder=man(**dict(short_gown, skin='6e4833'), pose='stick', walk=True, age=.5, weight=.25, height=.68, load='staff', hat=('cone', tone('b39a62'))),
+    hand=man(**dict(short_gown, belt=LEATHER), pose='ease', walk=True, age=.42, weight=.35, muscle=.75),
+    porter=man(**loin, pose='head', walk=True, age=.48, weight=.35, muscle=.95, load='slab', hat=('band', tone('cbbf9f'))),
+    carrier=man(**loin, pose='back', walk=True, age=.52, weight=.4, muscle=.95, load='sack', hat=('cap', tone('8f8468'))),
+    boatman=man(**loin, pose='hips', age=.45, weight=.35, muscle=.85, hat=('cone', tone('b39a62'))),
+    elder=man(**boubou, pose='stick', walk=True, beard=GREY, short=True, age=.97, weight=.35, height=.42, load='staff', hat=('cap', tone('e4dbc6'))),
+    wife=woman(**wrapper, pose='ease', walk=True, age=.42, hat=('scarf', OWN)),
+    market=woman(**dict(wrapper, hat=('scarf', tone('26324a'))), pose='head', walk=True, age=.56, weight=.6, load='basket'),
+    waterbearer=woman(**dict(wrapper, torso=OWN, sleeves=.25, gown=dict(hem=.040, flare=.07, folds=.06)), pose='head', walk=True, age=.40, weight=.35, load='pot', belt=tone('b8862e')),
+    matron=woman(**dict(wrapper, gown=dict(hem=.018, flare=.18, folds=.08), loose=.020, hat=('scarf', tone('b8862e'))), pose='talk', age=.68, weight=.88, height=.44),
+    lady=woman(race='south', skin='a27252', gown=dict(hem=.020, flare=.12), veil=(OWN, .080, None), shoe=tone('9a7a3a'), hose=LINEN, pose='fold', hair=DARK, age=.46, weight=.45),
+    lad=boy(**dict(short_gown, gown=dict(hem=.085, flare=.12), hose=BARE), pose='ease', walk=True, hat=('cap', tone('e4dbc6'))),
+    lass=girl(**dict(wrapper, gown=dict(hem=.045, flare=.10)), pose='hold'))
+
+CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka, Malacca=malacca, Manila=manila, Timbuktu=timbuktu)
