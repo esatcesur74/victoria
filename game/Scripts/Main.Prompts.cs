@@ -12,7 +12,7 @@ public partial class Main
     private Control? promptCard;
     private readonly HashSet<string> promptsSeen = [];
 
-    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "holding", "holding-threat", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "term", "age", "mastery", "ground", "dues", "aftermath", "pain", "outskirts", "shops"];
+    private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "holding", "holding-threat", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "term", "age", "mastery", "ground", "dues", "aftermath", "pain", "outskirts", "shops", "standing"];
     /// Smaller matters come to the table too, but never two within three weeks.
     private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     /// These cannot wait for a quiet week, whatever came last.
@@ -144,12 +144,15 @@ public partial class Main
         else card.Add(body.At(56, 126, 608, tall));
         card.Add(Ui.Fill(Ui.RuleColor.A(.35f))).At(40, 138 + tall, 640, Ui.Thin);
 
+        // A letter that comes too often can be left to a clerk: the answer chosen now is then given every time.
+        var letter = Sim.Integration.Standing.Fits(p) && state.Standing.Open(state) ? Sim.Integration.Standing.Of(p.Key.Split(':')[0]) : null;
+        var always = false;
         var y = 150f + tall;
         // What each answer would do to the estates, worked out in a copy of the game.
         var moves = state.Works.Enabled ? Echo.Previews(state, p.Options.Select(o => (IEnumerable<Sim.Core.PlayerCommand>)(o.Blocker == null ? o.Commands : []))) : null;
         for (var i = 0; i < p.Options.Length; i++)
         {
-            var option = p.Options[i];
+            var (option, place) = (p.Options[i], i);
             var blocked = option.Blocker != null;
             var felt = blocked ? null : moves?[i] is { Length: > 0 } some ? some : null;
             // What an option costs or brings stands in brackets at its end: that goes on a line of its own.
@@ -178,7 +181,12 @@ public partial class Main
             row.Pressed += () =>
             {
                 var before = Sim.Integration.Reckoning.Before(state);
-                try { Prompts.Take(state, option); status.Text = ""; Tell(words, before, felt ?? []); }
+                try
+                {
+                    Prompts.Take(state, option);
+                    if (always) Sim.Core.CommandHandler.Execute(state, new("standing", letter!.Kind, Choice: place.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+                    status.Text = ""; Tell(words, before, felt ?? []);
+                }
                 catch (Exception e) { status.Text = Why(e.Message); }
                 ClosePrompt();
                 Refresh();
@@ -188,6 +196,22 @@ public partial class Main
         var later = card.Add(new TextItem { Text = "Decide later  ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(500, y + 6, 180, 22);
         later.Pressed += () => { ClosePrompt(); Refresh(); };
+        if (letter is not null)
+        {
+            var alone = letter.Leave != "";
+            string Clerk() => alone ? $"{letter.Leave}, always  ›" : always ? "✓  The next answer is given every time" : "Always answer like this";
+            var clerk = card.Add(new TextItem { Text = Clerk(), NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
+                NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(52, y + 6, 400, 22);
+            clerk.TooltipText = InTown(FormattableString.Invariant($"A clerk answers these letters from now on. It costs {Sim.Integration.Standing.Wage:0} akçe a week or more, and every estate −1. You can take it back on the Affairs page."));
+            clerk.Pressed += () =>
+            {
+                if (!alone) { always = !always; clerk.Text = Clerk(); return; }
+                try { Sim.Core.CommandHandler.Execute(state, new("standing", letter.Kind, Choice: "leave")); status.Text = ""; }
+                catch (Exception e) { status.Text = Why(e.Message); }
+                ClosePrompt();
+                Refresh();
+            };
+        }
 
         var height = y + 56;
         card.At(440, Math.Max(96, (Ui.H - height) / 2), 720, height);

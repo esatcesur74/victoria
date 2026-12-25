@@ -454,6 +454,16 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Aynı soru zengin hasadın öşrü için de gelir (`tithe`, yılda olağan payın 1,4 katından fazlaysa; bir İzmir oyununda yalnız pamuk öşrü 700.000 akçeydi). Olağan pay (kişi başına 45 akçe, en az 300.000) her durumda şehrindir, yalnız üstü bölünür. Kiralayan tüccarlardır, alıcı yerinde köylüler durur.
 - Altı sonuç kartı: `CrownShops.Later`. İşler sayfasında "The city's own trades".
 
+## Kâtibe bırakılan mektuplar
+
+100 yıllık bir oyunda aynı türden kart çok geliyor (bir İzmir oyununda 110 yabancı saray, 72 söylenti, 42 dava). `Integration/Standing.cs` (`s.Standing`, komut `standing <tür> --choice <cevabın sırası>|leave|back|tale:<cevap>`):
+
+- Göreve başladıktan beş yıl sonra sekiz tür (`Letters`) kartın altında "Always answer like this" çıkar; seçilen cevap bundan sonra her seferinde kâtip tarafından verilir. Saray kavgası yalnız "Take no side" olarak bırakılabilir ve bir daha masaya gelmez.
+- Bedel: her emir haftada 25 akçe × nüfus/4.000 (en çok 4 kat) ve her zümrede kalıcı −1. Üç ile beş yılda bir kâtibin bir işi ortaya çıkar: kov (emir biter), iyi öde (altı yıl dürüst), göz yum. Cevapsız kalırsa göz yumulmuş sayılır.
+- Emir Affairs sayfasından geri alınır. Kâtibin verdiği cevaplar `CommandLog`a yazılmaz, emirden türer.
+
+Sözler (`Terms.Need`): `great` artık 1 (cesur 2), `guard` 4 (cesur 5) basamak ister; `people` en çok son üç yılın büyümesi + 0,6 puan ister (en az %1,5); `name` 86 itibarı (cesur 90) geçince artış değil koruma ister; `learning` önceki dönemin dörtte üçünü ister.
+
 ## Ölçüm
 
 ### Yeni mahalleler ve yeni fiyatlarla (2026-12-25)
@@ -469,6 +479,12 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - 40 yıl, dikkatli bot, 8 tohum: İzmir 8 (öşrün olağan payı nüfusla büyümeden önce ölçüldü; 1640'ta en zengin kasa 258.000, önce 428.000). Manila 7 ve Malakka 4, yeni karardan önce; Malakka yeni karar ve doyurma hedefiyle 2. Agra 16 tohumda 9 (doyurma hedefi düzeltilmeden 6).
 - 100 yıl, İzmir, 4 tohum, son haliyle: 3/4 oyun 1700'e ulaştı, son kasa 0, 31.000 ve 101.000. Beş yıllık bakışlarda en yüksek kasa 229.000. Olağan pay sabit 300.000 iken 1/4'tü: 15.000 kişilik şehir iflas ediyordu.
 - "Halkı doyur" sözü sabit %84-89 istiyordu, Agra 11 sözün hiçbirini tutamadı. Hedef artık en çok son üç yılın ortalaması + 2,5 puan.
+
+### Sözler ve kâtip (2026-12-25)
+
+Dikkatli bot, 40 yıl, 16 tohum, son haliyle: Agra 13, İstanbul 7, Paris 7 görevde kaldı. Malakka 7 (sözler değişmeden önce). İzmir 8/8 ve 100 yılda 4/4 (kâtip dört tür mektubu üstlenmiş, son iki söz düzeltilmeden önce; son kasa 0-60.000).
+
+Botla kart sayısı azalmaz, çünkü kâtibin verdiği cevap da sayılır.
 
 ### Yüz yılın tamamı (2026-12-25)
 

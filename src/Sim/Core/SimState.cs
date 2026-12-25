@@ -174,6 +174,7 @@ public sealed class SimState
     public Integration.Aftermath Aftermath { get; set; } = new();
     public Integration.GrowingPains Pains { get; set; } = new();
     public Integration.Outskirts Outskirts { get; set; } = new();
+    public Integration.Standing Standing { get; set; } = new();
     public Integration.CrownShops Shops { get; set; } = new();
     public Integration.Cases Cases { get; set; } = new();
     // Off for older saves, other cities and the balance bots.
