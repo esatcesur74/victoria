@@ -82,7 +82,7 @@ public partial class BuildScreen : Control
         var icon = (Lexicon.Governed, good) switch
         {
             ("beijing_1600" or "osaka_1600", "coffee" or "coffeehouse") => "tea", ("osaka_1600", "bread" or "bakery") => "rice",
-            ("malacca_1600" or "manila_1600", "coffee" or "coffeehouse") => "betel", ("malacca_1600" or "manila_1600", "olives" or "olive_oil") => "coconut",
+            ("malacca_1600" or "manila_1600", "coffee" or "coffeehouse") => "betel", ("malacca_1600" or "manila_1600", "olives" or "olive_oil") => "coconut", ("timbuktu_1600", "olives" or "olive_oil") => "acorn", ("timbuktu_1600", "barley") => "wheat",
             _ => GoodIcons.GetValueOrDefault(good, good),
         };
         return ResourceLoader.Exists($"res://Art/UI/Icons/{icon}.png") ? icon : "question";
@@ -116,6 +116,16 @@ public partial class BuildScreen : Control
         ("manila_1600", "wheat_farm") => new("Clear fields up the river", "Grain fields", "Two fields of dry rice and millet along the Pasig.", "wheat"),
         ("manila_1600", "caravanserai") => new("Build a merchants' lodge", "Merchants' lodges", "Rooms and strong doors for the captains who miss the wind.", "camel"),
         ("manila_1600", "ropewalk") => new("Lay a rope walk", "Rope walks", "One long shed where abaca turns into rigging. The best ropes in the world.", "rope"),
+        ("timbuktu_1600", "coffeehouse") => new("Open kola stalls", "Kola stalls", "A mat, some shade and a basket of nuts in wet leaves. Whoever splits one with you will also tell you the news.", "beans"),
+        ("timbuktu_1600", "wheat_farm") => new("Sow where the flood was", "Flood fields", "The river goes down in spring and leaves black mud behind. Wheat stands on it before the heat comes.", "wheat"),
+        ("timbuktu_1600", "barley_farm") => new("Sow sorghum", "Sorghum fields", "Five fields on the drier ground behind the dunes. It lives on very little.", "wheat"),
+        ("timbuktu_1600", "fishing_boat") => new("Launch Sorko boats", "Sorko boats", "Five boats sewn from planks. The fishermen know every arm of the river by name.", "boat"),
+        ("timbuktu_1600", "bakery") => new("Build street ovens", "Street ovens", "Four round ovens of clay at the street corners. Every neighbourhood bakes in its own.", "bread"),
+        ("timbuktu_1600", "water_mill") => new("Set up querns", "Grain querns", "Three yards of millstones turned by hand. No water here will turn them.", "mill"),
+        ("timbuktu_1600", "brickworks") => new("Open brick yards", "Brick yards", "Two yards at the ponds. Mud, straw and ten days of sun.", "bricks"),
+        ("timbuktu_1600", "charcoal_burner") => new("Burn charcoal", "Charcoal burners", "Six kilns in the acacia scrub. Every year they stand a little further off.", "charcoal"),
+        ("timbuktu_1600", "quarry") => new("Dig banco pits", "Clay pits", "Grey clay from the pond beds, and a little white stone from the desert.", "stone"),
+        ("timbuktu_1600", "caravanserai") => new("Build caravan yards", "Caravan yards", "Walls, a well and room for two hundred camels at the north gate.", "camel"),
         ("osaka_1600", "caravanserai") => new("Build a packhorse inn", "Packhorse inns", "Rooms and stables. The roads carry more.", "camel"),
         _ => Looks[def],
     };

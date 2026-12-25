@@ -87,6 +87,12 @@ ESTATES = {
         E("sangley", "Parián'ın Çinlileri", 1300, ["guild_protection"], ["guild_competition"], {}),
         E("tercio", "Garnizon ve gemiciler", 1200, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .25}),
         E("principales", "Tagalog beyleri (principalía)", 900, ["low_bread_price"], ["high_tithe"], {"order": .05})],
+    "timbuktu_1600": [
+        E("arma", "Arma askerleri ve Paşa'nın divanı", 1700, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .25}),
+        E("tujjar", "Gadamesli ve Tuatlı tüccarlar", 1500, ["free_exports"], ["coin_debasement"], {"trade": .08}),
+        E("sankore", "Kadı ve Sankore âlimleri", 1400, ["low_bread_price"], ["high_tithe"], {"order": .08}),
+        E("songhay", "Songhay köyleri ve Sorko kayıkçıları", 1000, ["low_bread_price"], ["high_tithe"], {"order": .05}),
+        E("hayyat", "Terzi evleri ve duvarcılar", 900, ["guild_protection"], ["guild_competition"], {"production": .06})],
     "surat_1600": [
         E("liman", "Mütesellim ve liman görevlileri", 1800, ["wages_paid_on_time"], ["high_tithe"], {"order": .12}),
         E("tuccar", "Banya ve Bohra tüccarları", 1400, ["free_exports"], ["coin_debasement"], {}),
@@ -152,6 +158,12 @@ SPECS = {
     "manila_1600": ("Manila", "castilian", "manila", "sangley", 290000, 1.2, True, {"muslim": "frenk", "rum": "muslim", "ermeni": "muslim", "yahudi": "frenk"}, ("shipyard", "urban", "state", 4),
                     ["plague", "corsairs", "bad_harvest"], {"state": "Kraliyet kasası (Real Hacienda)", "merchant": "Manila vecinoları", "frenk": "Meksikalı tüccarlar", "rum_merchant": "Parián tüccarları", "armenian": "Fujianlı cunk kaptanları",
                                                             "vakif": "Misericordia ve tarikatlar", "tax_farmer": "Parián alcaydesi"}),
+    # Nine years under the sultan of Morocco. Nobody counted the town: Mauny puts it at some 25,000 people in the sixteenth century,
+    # Saad at up to 50,000; after the sack, the hunger and the deportations of 1594 the lower number is assumed. "muslim" stands for
+    # everybody here, and "frenk" for nobody. No corsairs: the raiders of the desert are the Tuareg of the event texts.
+    "timbuktu_1600": ("Timbuktu", "moroccan", "timbuktu", "hayyat", 270000, .85, True, {"rum": "muslim", "ermeni": "muslim", "yahudi": "muslim", "frenk": "muslim"}, ("weaver", "urban", "merchant", 6),
+                      ["plague", "bad_harvest"], {"state": "Paşa'nın hazinesi", "merchant": "Timbuktu tüccarları", "frenk": "Fas'ın kervan ortakları", "rum_merchant": "Gadamesli tüccarlar", "armenian": "Djenné'nin Wangara tüccarları",
+                                                  "vakif": "Camiler ve vakıflar", "tax_farmer": "Kabara gümrükçüsü"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
@@ -525,6 +537,42 @@ def manila_routes(inherited):
             ["cloth", "porcelain", "tools"], .09, "muslim"),
     ]
 
+def timbuktu_routes(inherited):
+    """Nothing that Timbuktu lives on grows or lies there. Salt comes from the mines of Taoudenni, three weeks to the north, four slabs
+    to a camel; millet, rice and fish, kola, honey and shea butter come down the river from Djenné and are unloaded at Kabara. The gold
+    of Bure and Bambuk comes through Mali. Tuat and Marrakesh send cloth, copper, dates and sugar, Ghadames paper, glass and iron out of
+    Tripoli and Cairo, and take gold, ivory, hides and books. Kano and Katsina weave and dye. A slab of salt doubled its price between
+    Timbuktu and Djenné. "coffee" is kola and "figs" are dates here (Names.cs). The caravans to the north also carried enslaved people,
+    every year; that is no good in these tables, and the event cards speak of it. Prices are scenario assumptions."""
+    pattern = next(r for r in inherited if not r["sea"])
+    def way(id, name, owner, capacity, delay, prices, exports, risk):
+        r = copy.deepcopy(pattern)
+        for key in ("closed_from", "closed_through"):
+            r.pop(key, None)
+        r.update(id=id, name=name, owner_id=owner, millet="muslim", sea=False, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        return r
+    return [
+        way("jenne", "Djenné ve Nijer kayıkları", "armenian", 90, 3,
+            {"salt": 8.4, "broadcloth": 52, "copperware": 32, "tools": 25, "rice": 6.2, "wheat": 4.9, "millet": 2.5, "cotton": 7.4, "fish": 8.6, "honey": 9.4, "timber": 7.4, "olive_oil": 11.2, "coffee": 15.5, "charcoal": 3.8, "hemp": 6.2},
+            ["salt", "broadcloth", "copperware", "tools"], .03),
+        way("taudeni", "Taudenni tuz kervanı", "merchant", 60, 6,
+            {"rice": 13.4, "millet": 6.4, "cloth": 384, "leather": 21, "salt": 2.1},
+            ["rice", "millet", "cloth", "leather"], .06),
+        way("tuat", "Tuat, Tafilalt ve Marakeş", "frenk", 45, 12,
+            {"gold": 131, "ivory": 72, "raw_hides": 12.2, "leather": 22.5, "cloth": 392, "copperware": 18, "sugar": 18.5, "figs": 4.6, "broadcloth": 31, "silk_cloth": 31, "wool": 7.6, "gunpowder": 23},
+            ["gold", "ivory", "raw_hides", "leather", "cloth"], .07),
+        way("ghadames", "Gadames, Trablus ve Kahire", "rum_merchant", 40, 14,
+            {"gold": 128, "ivory": 74, "beeswax": 18.5, "footwear": 24, "indigo": 28, "paper": 10.5, "glass": 26, "iron": 12, "spices": 23, "raw_silk": 23, "hint_cloth": 21, "copperware": 18.8},
+            ["gold", "ivory", "beeswax", "footwear", "indigo"], .06),
+        way("mali", "Mali'nin altın yolu", "armenian", 25, 8,
+            {"salt": 9.4, "cloth": 380, "glass": 44, "copperware": 33, "gold": 76, "ivory": 41, "coffee": 13.5, "beeswax": 10.2, "raw_hides": 6.4},
+            ["salt", "cloth", "glass", "copperware"], .08),
+        way("hausa", "Agades, Katsina ve Kano", "merchant", 35, 9,
+            {"salt": 9.0, "paper": 21, "raw_silk": 38, "broadcloth": 50, "leather": 11, "indigo": 15.5, "cotton_yarn": 11.4, "dye": 14, "tools": 15, "cotton": 7.6},
+            ["salt", "paper", "raw_silk", "broadcloth"], .06),
+    ]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -564,6 +612,8 @@ def build(cid, spec):
         routes = malacca_routes(routes)
     if cid == "manila_1600":
         routes = manila_routes(routes)
+    if cid == "timbuktu_1600":
+        routes = timbuktu_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

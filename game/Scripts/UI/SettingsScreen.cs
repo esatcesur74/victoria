@@ -37,7 +37,7 @@ public static class Preferences
             new("key_load", "Load the city", Kind.Info, ["F9"], "F9", "Reads the last saved ledger."),
             new("key_atlas", "Map", Kind.Info, ["M"], "M", "Opens the map of the sanjaks and the known world."),
             new("key_night", "Day or night", Kind.Info, ["N"], "N", "Lights the lamps and darkens the harbour, or brings the day back."),
-            new("key_regions", "Other cities", Kind.Info, ["F2 – F8"], "F2 – F8", "Visits Venice, Amsterdam, Isfahan, Surat, Istanbul and Bursa. The arrow keys go on to Salonica, Cairo, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca and Manila."),
+            new("key_regions", "Other cities", Kind.Info, ["F2 – F8"], "F2 – F8", "Visits Venice, Amsterdam, Isfahan, Surat, Istanbul and Bursa. The arrow keys go on to Salonica, Cairo, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila and Timbuktu."),
             new("key_back", "Close a screen", Kind.Info, ["Esc"], "Esc", "Closes the map, a panel or this screen."),
         ]),
         ("Language", [

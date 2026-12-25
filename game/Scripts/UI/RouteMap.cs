@@ -13,7 +13,7 @@ public partial class RouteMap : Control
     private const float Sheet = 2.5f; // pixels of the picture for one unit of the sheet
     public static readonly Dictionary<string, float[]> Homes = new()
     {
-        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["lisbon_1600"] = [-9.14f, 38.71f], ["istanbul_1600"] = [28.97f, 41.01f], ["seville_1600"] = [-5.99f, 37.39f], ["paris_1600"] = [2.35f, 48.86f], ["agra_1600"] = [78.02f, 27.18f], ["beijing_1600"] = [116.39f, 39.91f], ["osaka_1600"] = [135.5f, 34.69f], ["malacca_1600"] = [102.25f, 2.19f], ["manila_1600"] = [120.98f, 14.59f],
+        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["lisbon_1600"] = [-9.14f, 38.71f], ["istanbul_1600"] = [28.97f, 41.01f], ["seville_1600"] = [-5.99f, 37.39f], ["paris_1600"] = [2.35f, 48.86f], ["agra_1600"] = [78.02f, 27.18f], ["beijing_1600"] = [116.39f, 39.91f], ["osaka_1600"] = [135.5f, 34.69f], ["malacca_1600"] = [102.25f, 2.19f], ["manila_1600"] = [120.98f, 14.59f], ["timbuktu_1600"] = [-3f, 16.77f],
     };
     private static readonly Dictionary<string, float[]> Shores = new()
     {
@@ -29,7 +29,7 @@ public partial class RouteMap : Control
         ["aleppo"] = [37.16f, 36.2f], ["scala_nova"] = [27.26f, 37.86f], ["sidon"] = [35.37f, 33.56f], ["ragusa"] = [18.1f, 42.65f], ["ancona"] = [13.5f, 43.6f], ["trieste"] = [13.77f, 45.65f],
         ["antwerp"] = [4.4f, 51.22f], ["hamburg"] = [10f, 53.55f], ["middelburg"] = [3.61f, 51.5f], ["tabriz"] = [46.3f, 38.07f], ["baghdad"] = [44.37f, 33.31f], ["kashan"] = [51.44f, 33.98f],
         ["cambay"] = [72.62f, 22.31f], ["diu"] = [70.98f, 20.71f], ["goa"] = [73.9f, 15.5f],
-        ["haicheng"] = [117.83f, 24.4f], ["hirado"] = [129.55f, 33.37f], ["brunei"] = [114.94f, 4.89f],
+        ["haicheng"] = [117.83f, 24.4f], ["hirado"] = [129.55f, 33.37f], ["brunei"] = [114.94f, 4.89f], ["agadez"] = [7.99f, 16.97f], ["walata"] = [-7.02f, 17.3f], ["katsina"] = [7.6f, 12.99f],
         ["chios"] = [26.14f, 38.37f], ["tokat"] = [36.55f, 40.31f], ["rodosto"] = [27.51f, 40.98f], ["negroponte"] = [23.6f, 38.46f], ["bristol"] = [-2.59f, 51.45f], ["trebizond"] = [39.72f, 41f], ["jeddah"] = [39.17f, 21.5f], ["tripoli"] = [13.18f, 32.89f], ["seville"] = [-5.99f, 37.39f], ["setubal"] = [-8.89f, 38.52f], ["porto"] = [-8.61f, 41.15f], ["cadiz"] = [-6.29f, 36.53f], ["lisbon"] = [-9.14f, 38.71f], ["malaga"] = [-4.42f, 36.72f], ["rouen"] = [1.1f, 49.44f], ["lyon"] = [4.83f, 45.76f], ["la_rochelle"] = [-1.15f, 46.16f], ["lahore"] = [74.34f, 31.55f], ["ahmedabad"] = [72.58f, 23.03f], ["multan"] = [71.47f, 30.2f], ["nanjing"] = [118.8f, 32.06f], ["datong"] = [113.3f, 40.08f], ["dengzhou"] = [120.75f, 37.8f], ["sakai"] = [135.47f, 34.57f], ["kyoto"] = [135.77f, 35.01f], ["hakata"] = [130.4f, 33.6f], ["makassar"] = [119.4f, -5.13f], ["patani"] = [101.25f, 6.87f], ["banten"] = [106.15f, -6.03f],
     };
     private bool Town => Towns.ContainsKey(Port);
@@ -55,6 +55,8 @@ public partial class RouteMap : Control
             "bursa_1600" => [28.6f, 40.55f, 27.3f, 40.65f, 26.1f, 39.95f, 25.7f, 38.6f, 26.2f, 37.3f, 27.4f, 36f, 28.6f, 34.4f, 30f, 31.8f],
             "selanik_1600" => [22.8f, 40.2f, 23.6f, 39.4f, 24.9f, 38.2f, 26.2f, 36.9f, 27.6f, 35.6f, 30f, 31.8f],
             "kahire_1600" => [31.1f, 30.4f],
+            // With the salt road to Tuat and on with the pilgrims through Ghadames and Cairo to the Red Sea.
+            "timbuktu_1600" => [-3.5f, 18.9f, -3.9f, 22.7f, .2f, 27.2f, 9.5f, 30.1f, 20f, 30.4f, 31.2f, 30.1f],
             _ => [],
         };
         var north = City is "amsterdam_1600" or "london_1600" or "lisbon_1600" or "seville_1600" or "paris_1600";
@@ -124,7 +126,7 @@ public partial class RouteMap : Control
             "mocha" => med.Length > 0 ? [.. med, .. Red[..8]] : [.. open, .. (north ? Array.Empty<float>() : Aden), 43.6f, 12.4f],
             "massawa" => med.Length > 0 ? [.. med, .. Red[..6]] : [.. open, .. (north ? Array.Empty<float>() : Aden), 43.4f, 12.5f, 41.3f, 15f],
             "mombasa" => north ? [.. open[..^8], 43f, -8f] : [.. open, 52.5f, 10f, 47.5f, 0f],
-            "guinea" => med.Length > 0 ? [.. strait, 18f, 35.6f, 11.3f, 37.7f, 4f, 37.4f, -5.6f, 35.9f, .. West, -13f, 7f, -7.5f, 3.8f]
+            "guinea" => City == "timbuktu_1600" ? [-4.4f, 14f, -4.4f, 11.2f, -2.4f, 8f] : med.Length > 0 ? [.. strait, 18f, 35.6f, 11.3f, 37.7f, 4f, 37.4f, -5.6f, 35.9f, .. West, -13f, 7f, -7.5f, 3.8f]
                 : north ? [.. channel, .. West, -13f, 7f, -7.5f, 3.8f] : [.. open, .. Cape, 8f, -20f, 3f, 0f],
             "golconda" => india.Length > 0 ? [.. india, 83f, 10f] : [.. open, .. south, 83f, 10f],
             "bengal" => City == "agra_1600" ? [79.6f, 26.2f, 81.9f, 25.4f, 85.1f, 25.6f, 88f, 24.6f] : india.Length > 0 ? [.. india, 86f, 12f, 90f, 20f] : [.. open, .. south, 86f, 12f, 90f, 20f],

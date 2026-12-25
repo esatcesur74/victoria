@@ -612,9 +612,12 @@ public static class Names
     private static readonly string[] GujaratiMen = ["Karim", "Yakub", "Rahim", "Habib", "Latif", "Daud", "İbrahim", "Salim"];
     private static readonly string[] GujaratiWomen = ["Zeynep", "Amina", "Halima", "Mumtaz", "Sakina", "Nur"];
 
+    private static readonly string[] NigerMen = ["Mahmud", "Ammar", "Ali", "Süleyman", "Haddu", "Ahmed", "Muhammed", "Said", "Bilal", "Musa"];
+    private static readonly string[] NigerWomen = ["Nana", "Kasa", "Aişe", "Hadice", "Meryem", "Zeynep", "Safiye"];
+
     public static string[] Men(string city) => city switch
     {
-        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" or "malacca_1600" => PortugueseMen, "seville_1600" or "manila_1600" => CastilianMen, "paris_1600" => FrenchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, "agra_1600" => HindustaniMen, "beijing_1600" => ChineseMen, "osaka_1600" => JapaneseMen, _ => OttomanMen,
+        "venice_1600" => VenetianMen, "amsterdam_1600" => DutchMen, "london_1600" => EnglishMen, "lisbon_1600" or "malacca_1600" => PortugueseMen, "seville_1600" or "manila_1600" => CastilianMen, "paris_1600" => FrenchMen, "isfahan_1600" => PersianMen, "surat_1600" => GujaratiMen, "agra_1600" => HindustaniMen, "beijing_1600" => ChineseMen, "osaka_1600" => JapaneseMen, "timbuktu_1600" => NigerMen, _ => OttomanMen,
     };
 
     public static string Pick(string city, string sex, SimRandom fate)
@@ -623,7 +626,7 @@ public static class Names
         {
             (_, "m") => Men(city),
             ("venice_1600", _) => VenetianWomen, ("amsterdam_1600", _) => DutchWomen, ("london_1600", _) => EnglishWomen, ("lisbon_1600" or "malacca_1600", _) => PortugueseWomen, ("seville_1600" or "manila_1600", _) => CastilianWomen, ("paris_1600", _) => FrenchWomen,
-            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, ("agra_1600", _) => HindustaniWomen, ("beijing_1600", _) => ChineseWomen, ("osaka_1600", _) => JapaneseWomen, _ => OttomanWomen,
+            ("isfahan_1600", _) => PersianWomen, ("surat_1600", _) => GujaratiWomen, ("agra_1600", _) => HindustaniWomen, ("beijing_1600", _) => ChineseWomen, ("osaka_1600", _) => JapaneseWomen, ("timbuktu_1600", _) => NigerWomen, _ => OttomanWomen,
         };
         return list[(int)(fate.NextDouble() * list.Length)];
     }

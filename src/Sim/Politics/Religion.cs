@@ -63,6 +63,7 @@ public static class Religion
         // Muslims commanded Ming armies and passed the examinations, so their faith bars nobody from office.
         ["chinese"] = new() { ["uc_ogreti"] = State, ["sunni"] = State },
         ["japanese"] = new() { ["buda_kami"] = State },
+        ["moroccan"] = new() { ["sunni"] = State },
     };
 
     // Outside the Ottoman lands the same millet stands for the people of that land.
@@ -84,7 +85,7 @@ public static class Religion
 
     public static readonly FaithChoice[] Choices =
     [
-        new("sunni", "Sünni Müslüman", "sunni", "sunni", "Devletin dini: ulema +2.", Opinion: new() { ["ulema"] = 2, ["sadr"] = 2 }),
+        new("sunni", "Sünni Müslüman", "sunni", "sunni", "Devletin dini: ulema +2.", Opinion: new() { ["ulema"] = 2, ["sadr"] = 2, ["sankore"] = 2 }),
         new("muhtedi_rum", "Mühtedi (Rum asıllı)", "sunni", "ortodoks",
             "Sonradan Müslüman olmuş Rum: ulema −2, Venedik yolu ×1.03, Rum cemaati şehirde güçlüyse tüccar +2 ve Rum cizyesi ×1.10.",
             Opinion: new() { ["ulema"] = -2 }, Modifiers: [("route:venice", 1.03)]),

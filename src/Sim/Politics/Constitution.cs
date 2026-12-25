@@ -33,6 +33,7 @@ public sealed class Constitution
         ["mughal"] = new() { [Charter] = new(1600, 50) },
         ["chinese"] = new() { [Charter] = new(1600, 50) },
         ["japanese"] = new() { [Charter] = new(1600, 50) },
+        ["moroccan"] = new() { [Charter] = new(1600, 50) },
     };
 
     public sealed class Right

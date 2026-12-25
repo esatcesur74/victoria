@@ -35,6 +35,7 @@ public sealed class WarFinance
         ["japanese"] = new("shokunin", "hatamoto", "senba"),
         ["agra_1600"] = new("karhane", "zemindar", "mahajan"),
         ["manila_1600"] = new("sangley", "principales", "vecinos"),
+        ["moroccan"] = new("hayyat", "songhay", "tujjar"),
         ["malacca_1600"] = new("jaus", "casados", "quelins"),
     };
 

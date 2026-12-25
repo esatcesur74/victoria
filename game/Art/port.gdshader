@@ -29,6 +29,7 @@ varying vec3 facing;
 #include "season.gdshaderinc"
 uniform vec3 crop_tone : source_color=vec3(.45,.42,.28);   // what stands on the fields out of season
 uniform float crop_turn : hint_range(0,1);
+uniform float banco : hint_range(0,1);   // earth walls that are smeared anew every year and hide their bricks
 uniform vec3 under : source_color=vec3(.60,.53,.43);        // masonry behind the plaster
 uniform float under_layer=11.;
 uniform float autumn : hint_range(0,1);
@@ -356,8 +357,8 @@ void fragment(){
                 float run=fractal(vec2(at.x*8.,world.y*.6+4.));
                 tint*=1.-.24*smoothstep(.54,.76,run)*smoothstep(.1,.9,height)*wall;
                 float loss=fractal(at*1.3+57.)+.22*(fractal(at*6.)-.5)+.16*(1.-smoothstep(.05,.7,height));
-                float broken=smoothstep(.62,.65,loss)*wall;
-                tint=mix(tint,tint*dot(surface(10.,uv*2.6),vec3(.3,.6,.1))*vec3(.96,.84,.74),broken*.85);
+                float broken=smoothstep(.62+.10*banco,.65+.12*banco,loss)*wall*(1.-.45*banco);
+                tint=mix(tint,tint*dot(surface(10.,uv*2.6),vec3(.3,.6,.1))*mix(vec3(.96,.84,.74),vec3(.80,.72,.64),banco),broken*.85);
                 b=mix(b,bump(10.,uv*2.6),broken);
                 bumpy=mix(.7,1.,broken);
             }

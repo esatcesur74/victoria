@@ -2,7 +2,7 @@ using Godot;
 namespace Victoria;
 
 /// Whose way of building, dressing and planting a city follows. Several cities share one.
-internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati, Cairene, English, Lusitan, Castilian, Parisian, Chinese, Japanese, Malaccan, Philippine }
+internal enum Culture { Ottoman, Venetian, Dutch, Persian, Gujarati, Cairene, English, Lusitan, Castilian, Parisian, Chinese, Japanese, Malaccan, Philippine, Songhay }
 
 internal readonly record struct Soils(string Street,string Meadow,string Straw,string Soil,string? Cliff=null,float Paved=0,float Dry=.3f,float Strata=0);
 internal readonly record struct Waters(string Deep,string Shelf,string Bed,float Clarity,float Swell,float Surge=1);
@@ -92,6 +92,10 @@ internal sealed record Recipe(CitySite Site,string Name,string City,Culture Cult
         new(CitySite.Manila,"Manila","manila_1600",Culture.Philippine,new(new(2,2,-8),96,.22f,.92f))
         {
             Soils=new("b3a07c","6a8440","95a04e","96795a","5d7346",.16f,.04f,.05f),Waters=new("1c4146","46756b","8f8763",.58f,.34f,.12f),Surveyed=true,Strand=.60f,Lanterns=600,Gulls=44
+        },
+        new(CitySite.Timbuktu,"Timbuktu","timbuktu_1600",Culture.Songhay,new(new(-1,2,1),94,.34f,-.10f))
+        {
+            Soils=new("bba582","7d8648","ab9b62","b39c72","ad966e",.30f,.24f,.3f),Waters=new("38392a","6c6644","917b52",.40f,.10f,.02f),Surveyed=true,Strand=.40f,Gulls=30,Lanterns=420
         }
     ];
     public static Recipe Of(CitySite site)=>All[(int)site];

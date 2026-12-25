@@ -29,6 +29,7 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # fold: (start, pull) beyond start metres the land is drawn nearer, d metres past the start stand for d + pull * d * d, and is as much lower.
 # plain: (inner, outer, share) keeps the given share of every height within inner units, where only roofs stand out of flat ground.
 # lakes: (west, south, east, north, level) floods the low ground of a rectangle up to a level in metres.
+# dunes: (height, line, side) long ridges of sand, up to height units, beyond the wavy line z = line; side -1 for the far side of it.
 # sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
 def moat(*corners, step=6):
     """A ditch dug to a line: points close together, so that its corners stay corners."""
@@ -137,6 +138,15 @@ CITIES = {
                            (1.2, [(3.4, -45), (6.4, -39.4), (9.6, -34.6)], 4), (1.1, [(-34.6, -9.6), (-30.4, -4.4), (-27.8, 1.4), (-26.4, 8), (-26, 14)], 3),
                            (1.3, [(33, -61), (40, -48), (52, -39), (68, -36), (88, -42), (112, -46)], 6)],
                    ponds=[(11.4, -32.6, 3.3, 2.1)]),
+    # An arm of the Niger with its creeks as they stand at the height of the flood, in January. The river itself lies further off than it is
+    # drawn: Kabara is eight kilometres from the mosques. The sand north of the town is higher and steeper than the measured ground.
+    'Timbuktu': dict(centre=(16.7740, -3.0080), bearing=4, metres=30, relief=.085, widen=0, ragged=60, base=259, wander=.5, dunes=(5.2, -40, -1), land=[], sea=[],
+                     rivers=[(12.5, [(-470, 190), (-330, 150), (-220, 112), (-146, 78), (-98, 51), (-66, 35), (-38, 28.5), (-12, 28), (12, 30.4), (32, 35), (50, 46), (66, 64), (90, 84), (130, 98), (190, 108), (260, 100), (340, 118), (470, 110)], 15),
+                             (22, [(-500, 300), (-330, 262), (-180, 232), (-40, 222), (90, 214), (210, 226), (330, 262), (500, 280)], 26),
+                             (6.5, [(24, 34), (16, 52), (2, 72), (-6, 98), (4, 128), (-4, 168), (6, 216)], 12),
+                             (4.2, [(-98, 51), (-92, 76), (-72, 96), (-40, 104), (-8, 100)], 10),
+                             (2.4, [(-25, 29), (-27.4, 21), (-31.6, 14.6), (-33.4, 9.4)], 4)],
+                     ponds=[(-36, -9, 3.3, 2.2), (19.4, -31, 2.9, 1.9), (31.6, 9.6, 2.6, 1.8)]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
@@ -210,6 +220,17 @@ def survey(city, folder):
         inner, outer, share = city['plain']
         t = np.clip((np.hypot(x, z) - inner) / (outer - inner), 0, 1)
         level *= share + (1 - share) * t * t * (3 - 2 * t)
+    if 'dunes' in city:
+        top, line, side = city['dunes']
+        # Ridges lie across the wind and lean away from it: a long back, a sharp crest and a short steep face. They grow away from the line.
+        wave = 9 * np.sin(x * .031 + 1) + 5 * np.sin(x * .083)
+        grow = np.clip(((z - line - wave) * side) / 60, 0, 1)
+        phase = (z + .16 * x + 11 * np.sin(x * .024 + .7) + 4.5 * np.sin(x * .071 + z * .012)) / 34
+        cut = phase - np.floor(phase)
+        ridge = np.where(cut < .74, cut / .74, (1 - cut) / .26)
+        swell = .55 + .45 * np.sin(x * .029 + 2.4 * np.sin(np.floor(phase) * 2.1) + np.floor(phase) * 1.7)
+        small = np.abs(np.sin((z + .3 * x + 2.2 * np.sin(x * .19)) * .36)) * .28
+        level += ndimage.gaussian_filter(grow * (top * ridge ** 1.5 * swell + small), .8)
     for width, points, *reach in city.get('rivers', []):
         # A soft line through the points, wandering a little.
         p = np.array(points, float)

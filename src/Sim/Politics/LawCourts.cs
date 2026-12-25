@@ -33,6 +33,7 @@ public sealed class LawCourts
         ["safavid"] = new("Şer'î mahkeme", "Divanbeyi"),
         ["chinese"] = new("Shuntian yamen'i", "Üç Yargı Dairesi"),
         ["japanese"] = new("Osaka şehir yargıcı", "Edo'daki Yüksek Mahkeme (Hyojosho)"),
+        ["moroccan"] = new("Timbuktu kadısı", "Paşa'nın divanı"),
         ["manila_1600"] = new("Manila alcaldeleri", "Manila Real Audienciası"),
         ["malacca_1600"] = new("Malakka ouvidoru", "Goa'daki Yüksek Mahkeme (Relação)"),
         ["mughal"] = new("Kazı mahkemesi", "Padişah divanı"),

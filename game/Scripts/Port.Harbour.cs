@@ -28,6 +28,7 @@ internal sealed partial class Port
     private void PierLoad(float x,float z)
     {
         float kind=R();
+        if(Ways==Culture.Songhay){for(int i=0;i<5;i++)if(R()<.8f)mesh.Dome(new(x+(i%3-1)*.20f,-.02f+(i/3)*.10f,z+R(-.10f,.10f)),.125f,.17f,Pick([new("b9a57d"),new("a99470")],.08f),Cloth,7,3);return;}
         if(kind<.40f)for(int i=0;i<4;i++){if(R()<.85f)Cask(x+(i%2-.5f)*.235f,0,z+(i/2)*.235f,new Color("7a5a3c").Darkened(R(0,.2f)));}
         else if(kind<.72f)
         {
@@ -44,6 +45,7 @@ internal sealed partial class Port
     private void Consignment(Vector2 p,float yaw,int kind)
     {
         mesh.At(Surface(p.X,p.Y),yaw);
+        if(Ways==Culture.Songhay)kind=kind switch{0 or 1=>2,3=>R()<.5f?5:4,_=>kind};   // Nothing here travels in casks or boxes: sacks, bales and jars.
         switch(kind)
         {
             case 0:

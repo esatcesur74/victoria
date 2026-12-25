@@ -49,6 +49,13 @@ internal sealed partial class Port
             new("chief",Dress.Toil,3,Manner.Stands),new("tagalog",Dress.Toil,12,Manner.Either),new("boatman",Dress.Toil,7,Manner.Stands),new("carrier",Dress.Toil,7,Manner.Walks),new("sitter",Dress.Toil,6,Manner.Sits),new("dilao",Dress.Burgher,2,Manner.Walks),
             new("dalaga",Dress.Skirt,10,Manner.Either),new("market",Dress.Skirt,8,Manner.Walks),new("matron",Dress.Skirt,6,Manner.Stands),new("waterbearer",Dress.Skirt,5,Manner.Walks),new("dona",Dress.Burgher,2,Manner.Stands),
             new("lad",Dress.Child,7,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
+        Culture.Songhay=>[
+            new("alim",Dress.Gown,4,Manner.Stands),new("jurist",Dress.Gown,5,Manner.Walks),new("student",Dress.Cotton,8,Manner.Stands),new("reader",Dress.Gown,5,Manner.Sits),
+            new("tujjar",Dress.Robe,6,Manner.Stands),new("townsman",Dress.Cotton,14,Manner.Either),new("tailor",Dress.Cotton,5,Manner.Sits),new("elder",Dress.Cotton,4,Manner.Walks),
+            new("arma",Dress.Burgher,6,Manner.Stands),new("officer",Dress.Burgher,2,Manner.Stands),new("maghribi",Dress.Robe,7,Manner.Either),new("tuareg",Dress.Veiled,6,Manner.Walks),new("camelman",Dress.Toil,8,Manner.Either),
+            new("herder",Dress.Toil,4,Manner.Walks),new("hand",Dress.Toil,12,Manner.Either),new("porter",Dress.Toil,7,Manner.Walks),new("carrier",Dress.Toil,6,Manner.Walks),new("boatman",Dress.Toil,5,Manner.Stands),
+            new("wife",Dress.Skirt,11,Manner.Either),new("market",Dress.Skirt,9,Manner.Walks),new("waterbearer",Dress.Skirt,7,Manner.Walks),new("matron",Dress.Skirt,7,Manner.Stands),new("lady",Dress.Sari,3,Manner.Stands),
+            new("lad",Dress.Child,7,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
         Culture.Malaccan=>[
             new("casado",Dress.Burgher,7,Manner.Either),new("fidalgo",Dress.Burgher,3,Manner.Stands),new("friar",Dress.Burgher,2,Manner.Either),new("soldier",Dress.Burgher,5,Manner.Stands),
             new("chetti",Dress.Cotton,6,Manner.Stands),new("keling",Dress.Cotton,8,Manner.Either),new("babu",Dress.Robe,6,Manner.Stands),new("malay",Dress.Toil,12,Manner.Either),new("orangkaya",Dress.Toil,3,Manner.Stands),
@@ -90,7 +97,19 @@ internal sealed partial class Port
         // In Osaka indigo is everywhere; browns, greys and tea greens for men, bolder dyes for women in this last year of Momoyama.
         // Malacca wears black where it is Portuguese, white where it is Tamil, and the red, brown and indigo cloths of Java and Coromandel.
         // Manila wears black in the walled town, blue cotton in the Parian, and across the river white, red and the stripes of Ilocos.
-        Color[] set=Ways==Culture.Philippine?dress switch
+        // Timbuktu wears white and indigo cotton of its own looms, the garrison red and green cloth from Marrakesh, the desert men dark blue.
+        Color[] set=Ways==Culture.Songhay?dress switch
+        {
+            Dress.Gown=>[new("e2dac6"),new("d8cfb6"),new("cfd2cc"),new("c9bd9c")],
+            Dress.Cotton=>[new("ddd3bb"),new("cdc1a2"),new("3a4f74"),new("2b3a58"),new("6f86a0"),new("a8895c"),new("8a5a3a")],
+            Dress.Robe=>[new("26385a"),new("7a2f26"),new("cfc3a6"),new("5a4a34"),new("3a5648")],
+            Dress.Burgher=>[new("8a2a20"),new("7a241e"),new("2f5040"),new("9a5a2a")],
+            Dress.Veiled=>[new("1f2b46"),new("26304a"),new("1b2236"),new("33415e")],
+            Dress.Sari=>[new("d9ceb6"),new("2c3a58"),new("5a4650")],
+            Dress.Skirt=>[new("2b3f66"),new("3f5a84"),new("8a3a2a"),new("b0803a"),new("d2c4a2"),new("5a6a48"),new("6a3a4a")],
+            Dress.Child=>[new("d6cab0"),new("3a5278"),new("a86a34"),new("7a8a5a")],
+            _=>[new("cbbf9f"),new("b3a27a"),new("36496a"),new("7a6248"),new("8f8468"),new("5a4632")]
+        }:Ways==Culture.Philippine?dress switch
         {
             Dress.Burgher=>[new("1f1d20"),new("2b2628"),new("33282c"),new("26303a"),new("5a4a34")],
             Dress.Robe=>[new("34506e"),new("2c3f58"),new("46627c"),new("6a5a48"),new("7f8a90"),new("2a3034")],
@@ -186,7 +205,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Malaccan=>"malacca",Culture.Philippine=>"manila",Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Malaccan=>"malacca",Culture.Philippine=>"manila",Culture.Songhay=>"timbuktu",Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));

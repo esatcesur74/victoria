@@ -69,6 +69,7 @@ public partial class CharacterScreen : Control
         "osaka_1600" => [("Man of Osaka", 1, 34, 2), ("Man of Omi", 3, 32, 1), ("Man of Owari", 0, 36, 1), ("Courtier of Kyoto", 7, 28, 1), ("Man of Satsuma", 5, 44, 2), ("Man of the north", 4, 30, 2)],
         "malacca_1600" => [("Casado of Malacca", 4, 58, 1), ("Reinol from Lisbon", 1, 40, 2), ("Man of Goa", 5, 62, 1), ("Man of Macau", 0, 44, 1), ("Azorean", 3, 38, 3), ("Man of the Minho", 8, 34, 2)],
         "manila_1600" => [("Castilian", 8, 38, 0), ("Sevillian", 1, 42, 1), ("Creole of Mexico", 4, 46, 1), ("Basque", 3, 30, 2), ("Extremaduran", 0, 44, 1), ("Born in Manila", 5, 54, 1)],
+        "timbuktu_1600" => [("Man of Marrakesh", 1, 58, 1), ("Andalusian", 8, 42, 2), ("Man of Fez", 3, 46, 1), ("Man of the Dra", 5, 74, 1), ("Man of Tlemcen", 0, 50, 2), ("Songhay", 4, 94, 1)],
         "surat_1600" => [("Gujarati", 5, 74, 1), ("Hindustani", 1, 70, 1), ("Iranian", 3, 52, 1), ("Turani", 4, 50, 1), ("Afghan", 0, 56, 2), ("Deccani", 5, 80, 1)],
         _ => [("Anatolian Turk", 1, 50, 0), ("Rumelian", 3, 40, 2), ("Bosnian", 8, 28, 4), ("Albanian", 0, 38, 3), ("Circassian", 4, 26, 1), ("Arab", 5, 74, 1)],
     };

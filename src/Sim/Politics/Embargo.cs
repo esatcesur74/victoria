@@ -26,6 +26,7 @@ public sealed class Embargo
         ["chinese"] = ["jiangnan", "linqing", "shanxi"],
         ["malacca_1600"] = ["goa"],
         ["manila_1600"] = ["acapulco", "provinces"],
+        ["moroccan"] = ["jenne", "taudeni", "tuat"],
         ["japanese"] = ["setouchi", "kinai", "hokuriku", "edo"],
     };
 

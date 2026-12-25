@@ -39,7 +39,7 @@ internal sealed partial class Port
                 continue;
             }
             if(use==Way)continue;
-            if(site==CitySite.Cairo&&R()<Rise(.12f,.5f,Arid(px,pz))*.9993f)continue;
+            if(Rainless&&R()<Rise(.12f,.5f,Bare(px,pz))*(site==CitySite.Cairo?.9993f:.996f))continue;
             if(use==Built)
             {
                 // Weeds in corners of claimed ground outside the walls only.
