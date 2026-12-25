@@ -71,6 +71,15 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.93f,.94f,.80f),winter).Lerp(new(.98f,1.12f,.86f),spring*.8f);s.Dry=.05f*winter+.12f*summer-.06f*spring;
                 s.Crop=.84f*Max(During(w,26,30,42,47),0);s.CropTone=new(.66f,.55f,.31f);s.Haze=s.Haze.Lerp(new(.81f,.84f,.87f),winter).Lerp(new(.80f,.81f,.79f),autumn*.5f);s.Light=1-.08f*winter;
                 s.Falling=s.Snow>.3f&&chance<.30f?.8f:0;s.Rain=s.Falling==0&&s.Snow<.1f&&chance>.78f?.6f:0;break;
+            case CitySite.Manila:
+                // Dry and dusty from December to May, then the wind turns south-west: long rains till October, typhoons at their end.
+                s.Turf=Vector3.One.Lerp(new(.92f,1.10f,.84f),During(w,22,27,44,51));s.Dry=.20f*During(w,3,11,18,23)-.06f*During(w,24,28,44,49);
+                s.Crop=.82f*Max(During(w,43,46,50,2),0);s.CropTone=new(.70f,.58f,.28f);s.Haze=s.Haze.Lerp(new(.82f,.86f,.85f),.40f);s.Light=1.02f;
+                s.Rain=chance>(w is >23 and <42?.40f:w is >41 and <49?.70f:.93f)?.8f:0;break;
+            case CitySite.Malacca:
+                // No winter: green all year, storms out of Sumatra before dawn from May to September, the long rains from October to December.
+                s.Turf=Vector3.One.Lerp(new(.92f,1.08f,.86f),.6f);s.Dry=.08f*During(w,1,4,8,12)-.06f;s.Haze=s.Haze.Lerp(new(.82f,.86f,.84f),.45f);s.Light=1.02f;
+                s.Rain=chance>(w is >39 and <51?.42f:w is >17 and <37?.66f:.80f)?.75f:0;break;
             case CitySite.Osaka:
                 // Mild winters with a dusting of snow, plum rain in June and July, paddies green till September, red maples in November.
                 s.Snow=chance<.22f?.42f*During(w,1,3,6,8.5f):0;s.Line=Mathf.Lerp(200,14,During(w,48,51,8,12));

@@ -24,6 +24,8 @@ public sealed class Embargo
         ["french"] = ["seine"],
         ["mughal"] = ["yamuna", "ajmer"],
         ["chinese"] = ["jiangnan", "linqing", "shanxi"],
+        ["malacca_1600"] = ["goa"],
+        ["manila_1600"] = ["acapulco", "provinces"],
         ["japanese"] = ["setouchi", "kinai", "hokuriku", "edo"],
     };
 
@@ -56,7 +58,7 @@ public sealed class Embargo
         switch (action)
         {
             case "impose":
-                if (Domestic.GetValueOrDefault(s.Defs.City.Jurisdiction)?.Contains(route) == true) return "Devletin kendi hattına ambargo konamaz.";
+                if (CityProfiles.Local(Domestic, s.Defs.City)?.Contains(route) == true) return "Devletin kendi hattına ambargo konamaz.";
                 if (!TradeSystem.IsOpen(s, line)) return "Hat zaten kapalı.";
                 return b != null ? "Bu hatta zaten ambargo var." : null;
             case "exempt":

@@ -29,14 +29,14 @@ public partial class StartMap : PaintedSheet
     private static readonly Dictionary<int, Color> Flags = new()
     {
         [3] = new("2952b3"), [7] = new("d99a1f"), [8] = new("b3291f"), [16] = new("0d8085"), [17] = new("5c8529"), [20] = new("edb324"), [46] = new("1f7a52"),
-        [67] = new("bd2e3d"), [72] = new("8a2f6e"), [110] = new("a83866"), [111] = new("f28019"),
+        [67] = new("bd2e3d"), [72] = new("8a2f6e"), [110] = new("a83866"), [111] = new("f28019"), [112] = new("1f7a52"),
     };
-    private static readonly Dictionary<int, string> Titles = new() { [7] = "Ming China", [103] = "Philippines", [110] = "Venice", [111] = "Netherlands" };
+    private static readonly Dictionary<int, string> Titles = new() { [7] = "Ming China", [103] = "Philippines", [110] = "Venice", [111] = "Netherlands", [112] = "Portuguese Malacca" };
     /// Small lands carry their name beside them, and one great land has a better place for it than its middle.
     private static readonly Dictionary<int, (float Longitude, float Latitude, float Size, float Length)> Places = new()
     {
         [8] = (34.5f, 38.2f, 21, 205), [16] = (54.5f, 32.6f, 16, 86), [46] = (-11.6f, 36.2f, 8, 0), [67] = (-1.4f, 53f, 10, 40), [110] = (12.2f, 47.6f, 9, 0), [111] = (6.2f, 54.3f, 9, 0),
-        [20] = (-3.6f, 40.2f, 13, 42), [3] = (2.4f, 47f, 13, 48), [72] = (138.5f, 36.5f, 12, 0), [103] = (124.5f, 11.5f, 10, 0), [65] = (102.2f, 4.6f, 10, 0),
+        [20] = (-3.6f, 40.2f, 13, 42), [3] = (2.4f, 47f, 13, 48), [72] = (138.5f, 36.5f, 12, 0), [103] = (124.5f, 11.5f, 10, 0), [112] = (102.2f, 4.5f, 9, 0),
     };
     private static readonly (string Name, float Longitude, float Latitude, float Size, float Bend)[] Seas =
     [
@@ -237,7 +237,8 @@ public partial class StartMap : PaintedSheet
         var size = Ui.Font("AB").GetStringSize(t.Name, fontSize: LetterOf(t));
         var at = Screen(t.At);
         var near = Open!.Towns.Where(o => o != t && Screen(o.At).DistanceTo(at) < 110).MinBy(o => Screen(o.At).DistanceTo(at));
-        var shift = near == null ? new Vector2(0, -6) : Screen(near.At).Y > at.Y ? new(-size.X * .1f, -30) : new(size.X * .4f, 24);
+        // A fortress has less land than its name is wide.
+        var shift = near == null ? new Vector2(0, Open.Number == 112 ? -52 : -6) : Screen(near.At).Y > at.Y ? new(-size.X * .1f, -30) : new(size.X * .4f, 24);
         return new(at + shift - size / 2, size);
     }
 

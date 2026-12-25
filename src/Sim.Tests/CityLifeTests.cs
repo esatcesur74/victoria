@@ -243,6 +243,8 @@ public class CityLifeTests
     [InlineData("agra_1600")]
     [InlineData("beijing_1600")]
     [InlineData("osaka_1600")]
+    [InlineData("malacca_1600")]
+    [InlineData("manila_1600")]
     [InlineData("istanbul_1600")]
     public void APreviewTellsWhatThenHappens(string city)
     {
@@ -275,6 +277,8 @@ public class CityLifeTests
     [InlineData("agra_1600")]
     [InlineData("beijing_1600")]
     [InlineData("osaka_1600")]
+    [InlineData("malacca_1600")]
+    [InlineData("manila_1600")]
     [InlineData("istanbul_1600")]
     public void MattersComeToTheGovernorByThemselves(string city)
     {

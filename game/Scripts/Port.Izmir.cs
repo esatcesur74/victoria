@@ -420,7 +420,7 @@ internal sealed partial class Port
             {
                 // Olive or fruit grove on a grid.
                 float wide=c.DistanceTo(d),deep=a.DistanceTo(d);int nu=(int)(wide/1.05f),nv=(int)(deep/1.05f);
-                var species=R()<.7f&&Ways is not (Culture.Dutch or Culture.English or Culture.Parisian or Culture.Chinese or Culture.Japanese)?Olive:Orchard;
+                var species=R()<.7f&&Ways is not (Culture.Dutch or Culture.English or Culture.Parisian or Culture.Chinese or Culture.Japanese or Culture.Malaccan or Culture.Philippine)?Olive:Orchard;
                 for(int u=0;u<nu;u++)for(int v=0;v<nv;v++)
                 {
                     var p=Trace(a,b,c,d,(u+.5f)/nu,(v+.5f)/nv);

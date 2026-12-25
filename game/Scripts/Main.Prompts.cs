@@ -204,6 +204,8 @@ public partial class Main
         ["vat"] = "Lend to the indigo growers",
         ["boats"] = "Load the returning rice boats",
         ["rice"] = "Lend against the autumn rice",
+        ["viagem"] = "Buy a captain's voyage",
+        ["boleta"] = "Space in the galleon",
         ["silk"] = "Order a silk caravan", ["weaving"] = "Advance money to the weavers",
     };
     private static readonly Dictionary<string, string> VentureTexts = new()
@@ -217,6 +219,8 @@ public partial class Main
         ["vat"] = "Money lent to the villages in June comes back in autumn as dry cakes of indigo. That of Bayana is the best there is, and late rain can wash a whole crop out of the vats. The dye of Koil is plainer and safer.",
         ["boats"] = "Every boat of the rice fleet may carry a few dozen loads of its own. Buy in Jiangnan and the goods come up with the grain, free of toll at every gate but one. Silk brings the better price, and the clerks of the Chongwen Gate look for it first. Porcelain earns less and gets through.",
         ["rice"] = "The lords spend silver in spring and own rice in autumn. Lend to the stewards of Higo and you are paid from the first and best rice of the market. The boats of Kaga have the whole northern coast before them: they pay more, and some years they pay late or not at all.",
+        ["viagem"] = "The king pays his captains with voyages: the sole right to send one ship a year to one port. Most of them sell it. The ship to Macau comes back with silk and porcelain and doubles the money, if the Dutch do not see her first. Sunda is near and its pepper pays less, but it pays.",
+        ["boleta"] = "The hold of the galleon is cut into shares, and every citizen owns a few; widows and friars sell theirs. Silk doubles its price on the way to Acapulco, but one galleon in five never comes back. Ternate is near: rice and cloth go down, cloves come up.",
         ["silk"] = "Buy silk at home or from Gilan, weave it and send it west. The caravan sells after eight weeks; drought and broken roads raise the cost.",
         ["weaving"] = "European factors pay a quarter in advance for cloth. Ships do not sail in the monsoon; a cancelled order returns the advance.",
     };
@@ -224,7 +228,7 @@ public partial class Main
     {
         var c = o.Commands[0];
         var unit = kind switch { "silk" or "weaving" => " bolts", _ => " akçe" };
-        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", "india" => " with the India carracks", "brazil" => " with the Brazil caravels", "new_spain" => " for Veracruz", "tierra_firme" => " for Portobelo", "porcelain" => " on porcelain", "higo" => " to the lord of Higo", "kaga" => " to the lord of Kaga", "bayana" => " at Bayana", "koil" => " at Koil", "farm" => " against a tax", "office" => " against new offices", _ => "" };
+        var how = c.Choice switch { "partnership" => " with a partner", "credit" => " on credit", "bank" => " through the bank", "direct" => " directly", "insured" => ", insured", "open" => ", uninsured", "india" => " with the India carracks", "brazil" => " with the Brazil caravels", "new_spain" => " for Veracruz", "tierra_firme" => " for Portobelo", "porcelain" => " on porcelain", "higo" => " to the lord of Higo", "kaga" => " to the lord of Kaga", "macau" => " to Macau", "sunda" => " to Sunda", "acapulco" => " to Acapulco", "ternate" => " to Ternate", "bayana" => " at Bayana", "koil" => " at Koil", "farm" => " against a tax", "office" => " against new offices", _ => "" };
         return $"{c.Value:N0}{unit}{how}";
     }
 

@@ -154,7 +154,7 @@ public sealed class FocusTree
         ["selanik_1600"] = [.. Selanik, .. Iase, .. Lonca, .. Period],
         ["istanbul_1600"] = [.. Istanbul, .. Iase, .. Lonca, .. Period],
         ["kahire_1600"] = [.. Kahire, .. Iase, .. Lonca, .. Period],
-        // City depth: Venice, Amsterdam, London, Lisbon, Seville, Paris, Agra, İsfahan, Surat, Beijing and Osaka carry their own trees (CityProfiles).
+        // City depth: Venice, Amsterdam, London, Lisbon, Seville, Paris, Agra, İsfahan, Surat, Beijing, Osaka, Malacca and Manila carry their own trees (CityProfiles).
         [CityProfiles.Venice] = CityProfiles.Trees[CityProfiles.Venice],
         [CityProfiles.Amsterdam] = CityProfiles.Trees[CityProfiles.Amsterdam],
         [CityProfiles.London] = CityProfiles.Trees[CityProfiles.London],
@@ -164,6 +164,8 @@ public sealed class FocusTree
         [CityProfiles.Agra] = CityProfiles.Trees[CityProfiles.Agra],
         [CityProfiles.Beijing] = CityProfiles.Trees[CityProfiles.Beijing],
         [CityProfiles.Osaka] = CityProfiles.Trees[CityProfiles.Osaka],
+        [CityProfiles.Malacca] = CityProfiles.Trees[CityProfiles.Malacca],
+        [CityProfiles.Manila] = CityProfiles.Trees[CityProfiles.Manila],
         [CityProfiles.Isfahan] = CityProfiles.Trees[CityProfiles.Isfahan],
         [CityProfiles.Surat] = CityProfiles.Trees[CityProfiles.Surat],
     };

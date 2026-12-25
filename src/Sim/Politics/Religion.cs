@@ -98,7 +98,7 @@ public static class Religion
             "Bektaşi ocağına yakın: yeniçeri +4, köylü +2, ulema −1. Her yıl %5 ihtimalle ortaya çıkar: itibar −15, ulema kalıcı −10.",
             Opinion: new() { ["yeniceri"] = 4, ["koyluler"] = 2, ["ulema"] = -1 }),
         // The faith of the state in the cities outside the Ottoman lands.
-        new("katolik", "Katolik", "katolik", "katolik", "Devletin dini: kilise +2.", Opinion: new() { ["chiesa"] = 2, ["igreja"] = 2, ["iglesia"] = 2, ["sorbonne"] = 2 }),
+        new("katolik", "Katolik", "katolik", "katolik", "Devletin dini: kilise +2.", Opinion: new() { ["chiesa"] = 2, ["igreja"] = 2, ["iglesia"] = 2, ["sorbonne"] = 2, ["padroado"] = 2, ["frailes"] = 2 }),
         new("reformist", "Reformcu Protestan", "reformist", "reformist", "Cumhuriyetin dini: vaizler +2.", Opinion: new() { ["predikanten"] = 2 }),
         new("anglikan", "İngiltere Kilisesi'nden", "anglikan", "anglikan", "Krallığın dini: ruhban +2.", Opinion: new() { ["ruhban"] = 2 }),
         new("sii", "On İki İmam Şiîsi", "sii", "sii", "Devletin dini: ulema +2.", Opinion: new() { ["sii_ulema"] = 2 }),

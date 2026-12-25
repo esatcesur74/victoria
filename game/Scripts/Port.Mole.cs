@@ -20,6 +20,19 @@ internal sealed partial class Port
             var c=tint.Darkened(i%2*.09f);
             mesh.Face(P(u,0),P(w,n),P(w,1-n),P(u,1),c,Cloth);mesh.Face(P(w,n),P(u,0),P(u,1),P(w,1-n),c.Darkened(.08f),Cloth);
         }
+        // Spanish towns fly the ragged red cross of Burgundy on white.
+        if(site is not (CitySite.Manila or CitySite.Seville))return;
+        var red=new Color("a3231d");const float half=.055f;const int parts=6;
+        foreach(bool rising in new[]{true,false})for(int i=0;i<parts;i++)
+        {
+            float u0=Mathf.Lerp(.05f,.57f,i/(float)parts),u1=Mathf.Lerp(.05f,.57f,(i+1f)/parts),v0=Mathf.Lerp(.10f,.90f,i/(float)parts),v1=Mathf.Lerp(.10f,.90f,(i+1f)/parts),knot=half*(i%2==0?1.7f:1);
+            if(!rising)(v0,v1)=(1-v0,1-v1);
+            foreach(int q in new[]{-1,1})
+            {
+                var off=new Vector3(0,0,q*.012f);Vector3 l0=P(u0,v0-half)+off,r0=P(u1,v1-knot)+off,r1=P(u1,v1+half)+off,l1=P(u0,v0+knot)+off;
+                if(q>0)mesh.Face(l0,r0,r1,l1,red,Cloth);else mesh.Face(r0,l0,l1,r1,red.Darkened(.08f),Cloth);
+            }
+        }
     }
 
     // A block of masonry standing on the sea bed: battered courses, a darker tide line, a paved top and timber fenders.

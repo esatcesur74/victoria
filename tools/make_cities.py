@@ -75,6 +75,18 @@ ESTATES = {
         E("senba", "Senba tüccarları", 1500, ["free_exports"], ["high_tithe"], {}),
         E("shokunin", "Ustalar ve zanaat sokakları", 1000, ["guild_protection"], ["guild_competition"], {}),
         E("hatamoto", "Kale samurayları", 1000, ["low_bread_price"], ["high_tithe"], {"corsair_defense": .2})],
+    "malacca_1600": [
+        E("casados", "Casadolar ve Câmara", 1700, ["low_bread_price"], ["high_tithe"], {"order": .10}),
+        E("quelins", "Keling ve Çinli tüccarlar", 1500, ["free_exports"], ["coin_debasement"], {}),
+        E("padroado", "Piskopos ve tarikatlar", 1200, ["low_bread_price"], ["free_exports"], {"order": .06}),
+        E("jaus", "Cavalı ustalar ve gemiciler", 900, ["guild_protection"], ["guild_competition"], {}),
+        E("soldados", "Kale kaptanı ve askerler", 1200, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .25})],
+    "manila_1600": [
+        E("vecinos", "Vecinolar ve Cabildo", 1700, ["free_exports"], ["coin_debasement"], {}),
+        E("frailes", "Başpiskopos ve tarikatlar", 1500, ["low_bread_price"], ["free_exports"], {"order": .08}),
+        E("sangley", "Parián'ın Çinlileri", 1300, ["guild_protection"], ["guild_competition"], {}),
+        E("tercio", "Garnizon ve gemiciler", 1200, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .25}),
+        E("principales", "Tagalog beyleri (principalía)", 900, ["low_bread_price"], ["high_tithe"], {"order": .05})],
     "surat_1600": [
         E("liman", "Mütesellim ve liman görevlileri", 1800, ["wages_paid_on_time"], ["high_tithe"], {"order": .12}),
         E("tuccar", "Banya ve Bohra tüccarları", 1400, ["free_exports"], ["coin_debasement"], {}),
@@ -128,6 +140,18 @@ SPECS = {
     "osaka_1600": ("Osaka", "japanese", "japan", "shokunin", 340000, 1.8, True, {"muslim": "frenk", "ermeni": "frenk", "yahudi": "frenk", "rum": "frenk"}, ("weaver", "urban", "merchant", 6),
                    ["plague", "bad_harvest"], {"state": "Osaka şehir hazinesi", "merchant": "Senba tüccarları", "frenk": "Kyoto tüccarları", "rum_merchant": "Sakai tüccarları", "armenian": "Hakata ve Nagasaki tüccarları",
                                                "vakif": "Tapınaklar ve mabetler", "tax_farmer": "Irmak gümrüğü kiracısı"}),
+    # A fortress of the Estado da Índia with a far larger Asian town at its gates. "frenk" stands for the Christians, the
+    # settlers and the baptised, and "muslim" for everybody else: Malays, Javanese and, for want of an id, the Tamil Hindus.
+    # Some 7,400 Christians were counted about 1600 (Thomaz); no count of the whole town is known, so the share is an assumption.
+    "malacca_1600": ("Malakka", "portuguese", "malacca", "jaus", 270000, .9, True, {"rum": "frenk", "ermeni": "muslim", "yahudi": "frenk"}, ("shipyard", "urban", "state", 3),
+                     ["plague", "corsairs", "bad_harvest"], {"state": "Kale kasası (feitoria)", "merchant": "Malakka casadoları", "frenk": "Kaptanın ortakları", "rum_merchant": "Keling tüccarlar", "armenian": "Çinli tüccarlar",
+                                                             "vakif": "Misericórdia ve tarikatlar", "tax_farmer": "Gümrük kiracısı"}),
+    # Morga (1609): some six hundred houses inside the wall and more outside, thirty to forty junks from China a year, three in the
+    # hundred on what they land. "frenk" stands for the baptised, Tagalogs and Spaniards, and "muslim" for the Chinese who are not:
+    # over 20,000 people about 1600, more than all others in the town. Nobody counted the whole town, so size and shares are assumptions.
+    "manila_1600": ("Manila", "castilian", "manila", "sangley", 290000, 1.2, True, {"muslim": "frenk", "rum": "muslim", "ermeni": "muslim", "yahudi": "frenk"}, ("shipyard", "urban", "state", 4),
+                    ["plague", "corsairs", "bad_harvest"], {"state": "Kraliyet kasası (Real Hacienda)", "merchant": "Manila vecinoları", "frenk": "Meksikalı tüccarlar", "rum_merchant": "Parián tüccarları", "armenian": "Fujianlı cunk kaptanları",
+                                                            "vakif": "Misericordia ve tarikatlar", "tax_farmer": "Parián alcaydesi"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
@@ -427,6 +451,80 @@ def osaka_routes(inherited):
             ["olive_oil", "cloth", "cotton", "wine", "paper", "soap"], .04, 1619),
     ]
 
+def malacca_routes(inherited):
+    """Almost nothing that Malacca sells was made there. Java feeds the town with rice and salt; the rivers of Johor, Siak
+    and Perak send timber, sago and fish. The Tamil coast and, by way of Goa, Gujarat send the cotton cloth that buys cloves,
+    nutmeg and pepper in the islands; the ship of Macau brings silk, porcelain and copper, and half of it goes on to Goa.
+    After 1605 the cloves came more and more by way of Makassar. Dues were ten in the hundred for the Portuguese and six
+    for Hindu and Muslim merchants (Thomaz 1991). "wheat" is sago here (Names.cs). Prices are scenario assumptions."""
+    pattern = next(r for r in inherited if r["sea"] and "closed_from" not in r)
+    def way(id, name, owner, capacity, delay, prices, exports, risk, millet="frenk"):
+        r = copy.deepcopy(pattern)
+        r.update(id=id, name=name, owner_id=owner, millet=millet, sea=True, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        return r
+    return [
+        way("java", "Cava'nın kuzey limanları", "rum_merchant", 90, 4,
+            {"hint_cloth": 35, "cloth": 374, "copperware": 31, "tools": 25, "rice": 6.4, "salt": 2.6, "timber": 7.8, "sugar": 18, "spices": 23},
+            ["hint_cloth", "cloth", "copperware", "tools"], .05, "muslim"),
+        way("johor", "Johor, Siak ve Perak ırmakları", "merchant", 70, 1,
+            {"cloth": 372, "hint_cloth": 34, "tools": 24.5, "salt": 5.2, "wheat": 5.0, "timber": 7.4, "fish": 8.8, "charcoal": 3.8, "beeswax": 10.4, "gold": 79},
+            ["cloth", "hint_cloth", "tools", "salt"], .05, "muslim"),
+        way("coromandel", "Koromandel kıyısı", "rum_merchant", 55, 10,
+            {"spices": 37, "copperware": 32, "porcelain": 75, "beeswax": 18, "hint_cloth": 19.5, "cotton": 7.6, "rice": 7.2, "iron": 12.2, "indigo": 15.5},
+            ["spices", "copperware", "porcelain", "beeswax"], .05, "muslim"),
+        way("moluccas", "Moluk, Banda ve Timor", "frenk", 30, 20,
+            {"hint_cloth": 37, "cloth": 385, "rice": 13, "tools": 26.5, "spices": 19.5, "honey": 10, "beeswax": 10.2},
+            ["hint_cloth", "cloth", "rice", "tools"], .1),
+        way("china", "Makao gemisi", "frenk", 40, 14,
+            {"spices": 38, "olive_oil": 19, "cotton": 13, "leather": 20.5, "porcelain": 42, "raw_silk": 22.5, "silk_cloth": 31, "copperware": 18.5, "paper": 11},
+            ["spices", "olive_oil", "cotton", "leather"], .07),
+        way("siam", "Siyam ve Patani", "armenian", 35, 10,
+            {"hint_cloth": 35.5, "copperware": 30, "paper": 19, "rice": 6.6, "raw_hides": 6.3, "dye": 13.5, "timber": 7.8, "ivory": 42},
+            ["hint_cloth", "copperware", "paper"], .04, "muslim"),
+        way("goa", "Goa ve Gucerat", "merchant", 45, 12,
+            {"spices": 38, "porcelain": 76, "raw_silk": 39, "silk_cloth": 51, "sugar": 31, "hint_cloth": 20, "broadcloth": 31, "wine": 10.5, "iron": 12.4, "gunpowder": 23, "glass": 26.5, "opium": 14},
+            ["spices", "porcelain", "raw_silk", "silk_cloth", "sugar"], .07),
+    ]
+
+def manila_routes(inherited):
+    """The galleon takes silk, porcelain, cotton cloth, wax and cloves to Acapulco and brings back silver, and with it wine, oil,
+    cloth, leather and cochineal. Fujian sends silk, porcelain, iron, saltpetre, flour and everything else in thirty to forty
+    junks (Morga 1609). Japan sent flour, copper and weapons for raw silk, deer hides and dyewood until it broke with Spain in
+    1624. The Portuguese came from Macau with goods of India and China; the trade stopped after Portugal broke away in 1640.
+    Rice, cotton, abaca, gold and wax come from the islands. "wheat" is millet here (Names.cs), except in the holds of the junks.
+    The years 1644 and 1668 for Macau and all prices are scenario assumptions."""
+    pattern = next(r for r in inherited if r["sea"] and "closed_from" not in r)
+    def way(id, name, owner, capacity, delay, prices, exports, risk, millet="frenk", closed=None):
+        r = copy.deepcopy(pattern)
+        r.update(id=id, name=name, owner_id=owner, millet=millet, sea=True, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        if closed: r["closed_from"], r["closed_through"] = closed
+        return r
+    return [
+        way("provinces", "Pampanga, Ilocos ve Bisayalar", "merchant", 90, 2,
+            {"tools": 24.5, "porcelain": 74, "silk_cloth": 47, "salt": 5.0, "rice": 5.6, "cotton": 7.4, "timber": 7.0, "hemp": 8.2, "fish": 8.8, "honey": 9.6, "beeswax": 10.2, "gold": 78, "raw_hides": 6.4},
+            ["tools", "porcelain", "silk_cloth", "salt"], .05),
+        way("china", "Fujian cunkları", "armenian", 80, 7,
+            {"cotton": 12.6, "dye": 21, "raw_hides": 11.5, "ivory": 60, "raw_silk": 21, "silk_cloth": 29, "porcelain": 39, "iron": 11.6, "copperware": 18.5, "gunpowder": 21, "paper": 10.5, "wheat": 6.6, "sugar": 18},
+            ["cotton", "dye", "raw_hides", "ivory"], .05, "muslim"),
+        way("acapulco", "Acapulco kalyonu", "frenk", 45, 26,
+            {"silk_cloth": 58, "raw_silk": 43, "porcelain": 82, "spices": 40, "beeswax": 19.5, "cloth": 390, "wine": 11, "olive_oil": 11.5, "broadcloth": 31, "leather": 13, "soap": 10, "glass": 27},
+            ["silk_cloth", "raw_silk", "porcelain", "spices", "beeswax", "cloth"], .12),
+        way("japan", "Nagasaki gemileri", "frenk", 35, 8,
+            {"raw_silk": 38, "raw_hides": 12.5, "dye": 23, "beeswax": 18, "honey": 16, "copperware": 17.5, "iron": 12, "tools": 16.5, "wheat": 6.9, "paper": 11},
+            ["raw_silk", "raw_hides", "dye", "beeswax", "honey"], .05, closed=(1624, 1700)),
+        way("moluccas", "Ternate ve Tidore", "merchant", 30, 9,
+            {"rice": 12.4, "cloth": 384, "hint_cloth": 36, "tools": 26, "spices": 19.5, "beeswax": 10.8},
+            ["rice", "cloth", "hint_cloth", "tools"], .1),
+        way("macao", "Makao gemisi", "frenk", 30, 8,
+            {"gold": 104, "spices": 37, "beeswax": 17, "hint_cloth": 21, "raw_silk": 23, "indigo": 16.5, "ivory": 41, "carpet": 118, "opium": 14.5},
+            ["gold", "spices", "beeswax"], .06, closed=(1644, 1668)),
+        way("borneo", "Borneo ve Sulu", "rum_merchant", 35, 5,
+            {"cloth": 376, "porcelain": 73, "tools": 25, "timber": 7.6, "beeswax": 10, "spices": 22, "raw_hides": 6.8, "charcoal": 3.9},
+            ["cloth", "porcelain", "tools"], .09, "muslim"),
+    ]
+
 def build(cid, spec):
     name, jur, market, guild, treasury, scale, coastal, millets, extra, events, owners = spec
     c = copy.deepcopy(base)
@@ -462,6 +560,10 @@ def build(cid, spec):
         routes = beijing_routes(routes)
     if cid == "osaka_1600":
         routes = osaka_routes(routes)
+    if cid == "malacca_1600":
+        routes = malacca_routes(routes)
+    if cid == "manila_1600":
+        routes = manila_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]

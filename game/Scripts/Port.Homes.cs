@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa, Malay, Manila }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -112,6 +112,7 @@ internal sealed partial class Port
     }
     private void Chimney(float x,float y,float z,Color tint,float h=.42f)
     {
+        if(Ways is Culture.Malaccan or Culture.Philippine)return;   // Nobody heats a room on the equator; cooking is done in the yard.
         mesh.Box(x,y-.25f,z,.15f,h+.25f,.17f,tint,Plaster);
         mesh.Box(x,y+h,z,.20f,.045f,.22f,tint.Darkened(.25f));
         mesh.Box(x,y+h+.04f,z,.13f,.06f,.15f,new("8a5a40"));
@@ -554,6 +555,28 @@ internal sealed partial class Port
                 bool shallow=d<2.25f;
                 form=Form(x,z,!shallow&&w>1.95f?1.2f:0,d>3.7f&&w>2.05f?2.0f:0,shallow?.35f+1.3f*rich:0,d>1.4f&&d<3.4f?.45f+Max(0,-wealth)*1.6f:0,shallow&&w>1.7f&&d>1.5f?.06f+.40f*rich:0,d>1.6f&&d<3.2f?.22f:0);
                 BeijingHome(form,w,d,rich);break;
+            case Style.Malay:
+                glazing=1;
+                if(wealth>=3){MalayHome(7,w,d,0);break;}
+                if(wealth>=2){MalayHome(6,w,d,wealth);break;}
+                if(wealth<=-1){MalayHome(8,w,d,0);break;}
+                if(wealth<-.85f){MalayHome(5,w,d,0);break;}
+                // Merchants of Coromandel and China live by the bridge, everyone else under palm leaf.
+                bool deep=d>1.75f,mart=x is <-17 and >-60&&z>-20,china=mart&&z<-12;
+                form=Form(x,z,mart?.12f:1.3f,w>1.35f&&d>1.8f?(mart?.10f:.40f+.5f*rich):0,deep&&mart&&!china?1.3f:mart?.3f:.05f,deep&&w>1.3f&&mart?(china?.25f:.8f+.6f*rich):0,deep&&mart&&w<1.6f?(china?2.0f:.45f):0);
+                MalayHome(form,w,d,rich);break;
+            case Style.Manila:
+                glazing=1;
+                if(wealth>=3){ManilaHome(7,w,d,0);break;}
+                if(wealth>=2){ManilaHome(6,w,d,wealth);break;}
+                if(wealth<=-1){ManilaHome(8,w,d,0);break;}
+                if(wealth<-.85f){ManilaHome(9,w,d,0);break;}
+                // Stone and tile inside the walls, Chinese shops round the pond and on the creek, palm leaf everywhere else.
+                bool walled=Geometry2D.IsPointInPolygon(new(x,z),ManilaRing),sangley=!walled&&Sangleys(new(x,z))>.35f;
+                if(walled)form=Form(x,z,1.0f,w>1.7f&&d>1.9f?1.1f+rich:0,.75f,.30f+Max(0,-wealth));
+                else if(sangley)form=4;
+                else form=w>1.7f&&d>1.6f&&R()<.12f+.35f*rich?6:5;
+                ManilaHome(form,w,d,rich);break;
             case Style.Naniwa:
                 glazing=1;
                 if(wealth>=3){OsakaHome(7,w,d,0);break;}

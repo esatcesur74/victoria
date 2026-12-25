@@ -30,6 +30,10 @@ public static class Seaways
         ["taiyuan"] = (112.5f, 37.9f), ["zhangjiakou"] = (114.9f, 40.8f), ["shanhaiguan"] = (119.75f, 40f), ["shenyang"] = (123.4f, 41.8f), ["uiju"] = (124.5f, 40.2f), ["seoul"] = (127f, 37.55f), ["kyoto"] = (135.77f, 35.01f), ["biwa"] = (136.05f, 35.45f), ["tsuruga"] = (136.07f, 35.65f),
         // The seas round Japan
         ["naniwa"] = (135.3f, 34.6f), ["harima"] = (134.3f, 34.5f), ["bingo"] = (133.2f, 34.2f), ["suo"] = (131.6f, 33.9f), ["kanmon"] = (130.8f, 34f), ["hirado"] = (129.2f, 33.4f), ["kikai"] = (129.4f, 31.4f), ["amami"] = (128.6f, 28.4f), ["formosa"] = (122.6f, 24.4f), ["tsushima"] = (129.2f, 34.9f), ["kii"] = (135.4f, 33.2f), ["enshu"] = (138f, 34.3f), ["izu"] = (139.1f, 34.5f), ["siam"] = (101.2f, 9.5f), ["menam"] = (100.6f, 13.2f),
+        // The islands
+        ["malacca"] = (102.1f, 2.1f), ["bangka"] = (107.2f, -3f), ["japara"] = (110.6f, -6.2f), ["madura"] = (114.6f, -6.4f), ["makassar"] = (119f, -5.6f), ["buton"] = (123.4f, -6f), ["buru"] = (125.6f, -2.8f), ["ternate"] = (127f, .7f), ["nagapattinam"] = (80.3f, 10.8f),
+        // The Philippines: out past Corregidor, or through the San Bernardino strait to the great ocean
+        ["manila"] = (120.2f, 14.2f), ["bolinao"] = (119.5f, 17.4f), ["luzon"] = (120.9f, 21f), ["mindoro"] = (121.2f, 13.5f), ["bernardino"] = (124.3f, 12.7f), ["espiritu"] = (126.6f, 14.2f), ["ladrones"] = (145f, 17f), ["ocean"] = (166f, 22f), ["palawan"] = (117.6f, 9.4f), ["brunei"] = (115f, 5.4f), ["panay"] = (121.4f, 10.4f), ["zamboanga"] = (121.8f, 6.7f), ["sangihe"] = (125.2f, 3.4f),
         ["cairo"] = (31.25f, 30.05f), ["monastir"] = (21.3f, 41f), ["edirne"] = (26.5f, 41.6f), ["paris"] = (2.35f, 48.86f), ["dijon"] = (4.9f, 47.2f), ["lyon"] = (4.83f, 45.76f), ["avignon"] = (4.8f, 43.95f), ["cenis"] = (6.9f, 45.2f), ["milan"] = (9.2f, 45.46f), ["verona"] = (11f, 45.4f), ["kavala"] = (24.4f, 41f),
     };
 
@@ -39,8 +43,9 @@ public static class Seaways
         "lemnos chios", "smyrna rhodes", "rosetta crete cythera malta bon algiers alboran gibraltar", "zante malta", "bon sardinia provence", "algiers provence", "crete zante",
         "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre", "canaries lisbon", "verde bahia trindade",
         "vincent sanlucar gibraltar", "sanlucar canaries antilles", "canaries darien", "rouen havre wight", "havre dover", "ushant laurent",
-        "verde ascension trindade cape agulhas natal comoros malindi arabia gujarat", "suez qusayr jeddah mandeb aden arabia", "arabia hormuz", "gujarat hormuz", "gujarat comorin galle aceh straits johor champa pearl", "aden comorin",
+        "verde ascension trindade cape agulhas natal comoros malindi arabia gujarat", "suez qusayr jeddah mandeb aden arabia", "arabia hormuz", "gujarat hormuz", "gujarat comorin galle aceh straits malacca johor champa pearl", "aden comorin",
         "naniwa harima bingo suo kanmon hirado kikai amami formosa pearl", "naniwa kii enshu izu", "kanmon tsushima", "johor siam menam",
+        "johor bangka japara madura makassar buton buru ternate", "galle nagapattinam aceh", "manila mindoro bernardino espiritu ladrones ocean", "manila bolinao pearl", "bolinao luzon formosa", "luzon amami", "manila palawan brunei johor", "mindoro panay zamboanga sangihe ternate", "manila champa",
     ];
     private static readonly string[] Land =
     [
