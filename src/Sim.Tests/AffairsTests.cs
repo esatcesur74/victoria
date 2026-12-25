@@ -38,6 +38,7 @@ public class AffairsTests
     [InlineData("malacca_1600")]
     [InlineData("manila_1600")]
     [InlineData("timbuktu_1600")]
+    [InlineData("mexico_1600")]
     [InlineData("isfahan_1600")]
     [InlineData("surat_1600")]
     public void EveryActionRunsOrIsRefusedAtTheStartAndAfterTwoYears(string city)

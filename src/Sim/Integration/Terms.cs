@@ -52,6 +52,7 @@ public sealed class Terms
         new("osaka_1600", 4, "Rice, timber, cotton and clay come down to the quays by themselves. No wine, no wool, and a castle that every army in the country wants."),
         new("malacca_1600", 4, "Every ship between two oceans passes the door. The rice comes from Java, the cloth from India, and three enemies lie within a day's sail."),
         new("manila_1600", 3, "Rice, timber and the best harbour in Asia. But everything hangs on one ship a year, and the ground shakes."),
+        new("mexico_1600", 4, "Silver, silk and a thousand canoes of maize every morning. But the lake lies higher than the streets."),
         new("timbuktu_1600", 4, "Salt, gold and books meet here, and none of it grows here. The grain comes by river, and the soldiers are unpaid."),
         new("venice_1600", 4, "Salt, fish and ships. No fields worth the name, dyes and cotton from abroad, and wages that never sleep."),
         new("london_1600", 5, "Wool, and rain. Timber, stone, cotton and wine all come over the water."),

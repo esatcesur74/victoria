@@ -10,7 +10,7 @@ public sealed record DuesOffice(string City, string Name, string Icon, string Ti
 
 // The money that belongs to one city and no other. From the second year the governor decides every three years how
 // far it is squeezed: the passing ships of Amsterdam, the forbidden cargoes of Izmir, the salt of Venice, the silk of
-// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka, the anchorage of Malacca, the junks of Manila, the salt of Timbuktu. All of it follows the goodwill of the countries whose doors are open.
+// Isfahan, the pilgrim ships of Surat, the silk scales of Bursa, the janissary cloth of Salonica, the coffee of Cairo, the flour quay of Istanbul, the measures of London, the sugar chests of Lisbon, the silver of Seville, the wine boats of Paris, the ferry of Agra, the Chongwen Gate of Beijing, the river boats of Osaka, the anchorage of Malacca, the junks of Manila, the salt of Timbuktu, the canoes of Mexico City. All of it follows the goodwill of the countries whose doors are open.
 // Amsterdam has few and low fields and cannot pay its wages without it, so even its usual dues bring money. The
 // others live from their tithe: there the easy answer brings nothing, and every akçe has its price.
 // History: the convooien en licenten of the Dutch admiralties; the export ban that kept western Anatolia for the
@@ -173,6 +173,14 @@ public sealed class Dues
                 new("three_in_hundred", "Take three in the hundred, as before", "The junks pay three in the hundred"),
                 new("every_licence", "Six in the hundred, and a licence for every head", "The junks pay six, and every Chinese pays for a licence", Year: .42, Fades: .72, Countries: -4, Reputation: -3),
                 new("alcalde_lease", "Lease the Parián to its warden", "The warden holds the Parián", Now: .64, Year: -.28, Reputation: -1),
+            ]),
+        new("mexico_1600", "The canoes of the Acequia", "scales", "A thousand canoes before sunrise",
+            "They come out of the dark by torchlight, up the canal from Chalco and Xochimilco, so many that you could cross the water without wetting your feet. Maize, beams, lettuces, ducks, flowers for the altars. At the landing below the palace a clerk of the alcabala counts what is Spanish goods and what is not, for the Indians owe nothing on what they have grown. He asks for his orders for the next three years.",
+            "The silver of the city goes out by mule. Its breakfast comes in by canoe.", "The clerk of the alcabala asks for his orders.",
+            [
+                new("two_in_hundred", "Take two in the hundred, as before", "The alcabala is two in the hundred"),
+                new("every_basket", "Take a share of every basket, whoever grew it", "The clerk takes a share of every basket", Year: .42, Fades: .72, Price: 1.02, Countries: -2, Reputation: -3),
+                new("consulado_farm", "Lease the alcabala to the Consulado", "The Consulado holds the alcabala", Now: .64, Year: -.28, Reputation: -1),
             ]),
         new("timbuktu_1600", "The salt at the north gate", "salt", "Bells in the dunes",
             "You hear the caravan a day before you see it. Then a line of camels comes over the dunes, each with four white slabs, and children run beside them to lick the crumbs. Every load is counted at the north gate before it goes to market or down to the boats at Kabara. The keeper of the gate asks for his orders for the next three years.",

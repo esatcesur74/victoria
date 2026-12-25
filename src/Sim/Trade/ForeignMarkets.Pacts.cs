@@ -50,7 +50,7 @@ public sealed partial class ForeignMarkets
     {
         ["izmir_1600"] = [Baltic], ["venice_1600"] = [Baltic], ["amsterdam_1600"] = [Baltic],
         ["bursa_1600"] = ["venice", "marseille", "crimea"], ["selanik_1600"] = ["crimea"], ["kahire_1600"] = ["taurus", "sennar"],
-        ["istanbul_1600"] = ["danube", "crimea"], ["london_1600"] = [Baltic, "newcastle"], ["lisbon_1600"] = [Baltic], ["seville_1600"] = [Baltic], ["paris_1600"] = [Baltic], ["beijing_1600"] = ["bukhara"], ["osaka_1600"] = ["korea"], ["malacca_1600"] = ["india"], ["manila_1600"] = ["siam"], ["timbuktu_1600"] = ["alexandria"],
+        ["istanbul_1600"] = ["danube", "crimea"], ["london_1600"] = [Baltic, "newcastle"], ["lisbon_1600"] = [Baltic], ["seville_1600"] = [Baltic], ["paris_1600"] = [Baltic], ["beijing_1600"] = ["bukhara"], ["osaka_1600"] = ["korea"], ["malacca_1600"] = ["india"], ["manila_1600"] = ["siam"], ["timbuktu_1600"] = ["alexandria"], ["mexico_1600"] = ["itza", "japan"],
     };
 
     public List<Pact> Pacts { get; set; } = [];

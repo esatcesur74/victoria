@@ -1,0 +1,523 @@
+{
+  "id": "mexico_1600",
+  "name": "Meksiko",
+  "regional_sources": {},
+  "start_year": 1600,
+  "end_year": 1700,
+  "treasury": 310000,
+  "annual_remittance": 500,
+  "background": "",
+  "pops": [
+    {
+      "id": "pop_0",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 1200,
+      "wealth": 18,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_1",
+      "profession": "ciftci",
+      "millet": "frenk",
+      "size": 712,
+      "wealth": 20,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_2",
+      "profession": "balikci",
+      "millet": "frenk",
+      "size": 375,
+      "wealth": 22,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_3",
+      "profession": "hamal",
+      "millet": "frenk",
+      "size": 285,
+      "wealth": 12,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_4",
+      "profession": "kalfa_cirak",
+      "millet": "frenk",
+      "size": 270,
+      "wealth": 25,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_5",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 27,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    },
+    {
+      "id": "pop_6",
+      "profession": "esnaf_ustasi",
+      "millet": "frenk",
+      "size": 18,
+      "wealth": 45,
+      "worker_ratio": 0.4
+    }
+  ],
+  "owners": [
+    {
+      "id": "state",
+      "name": "Şehir sandığı (propios)",
+      "type": "state",
+      "millet": "frenk",
+      "cash": 0
+    },
+    {
+      "id": "merchant",
+      "name": "Meksiko tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "rum_merchant",
+      "name": "Gümüş tüccarları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    },
+    {
+      "id": "vakif",
+      "name": "Manastırlar ve hastaneler",
+      "type": "vakif",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "frenk",
+      "name": "Sevilla filosunun acenteleri",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 30000
+    },
+    {
+      "id": "tax_farmer",
+      "name": "Alcabala kiracısı",
+      "type": "tax_farmer",
+      "millet": "frenk",
+      "cash": 50000
+    },
+    {
+      "id": "armenian",
+      "name": "Manila kalyonunun ortakları",
+      "type": "merchant",
+      "millet": "frenk",
+      "cash": 40000
+    }
+  ],
+  "buildings": [
+    {
+      "id": "wheat_farm_1",
+      "def_id": "wheat_farm",
+      "level": 30,
+      "slot_id": "slot_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "barley_farm_1",
+      "def_id": "barley_farm",
+      "level": 16,
+      "slot_id": "slot_1",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "olive_grove_press_1",
+      "def_id": "olive_grove_press",
+      "level": 5,
+      "slot_id": "slot_2",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "water_mill_1",
+      "def_id": "water_mill",
+      "level": 6,
+      "slot_id": "slot_3",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "bakery_1",
+      "def_id": "bakery",
+      "level": 12,
+      "slot_id": "slot_4",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "fishing_boat_1",
+      "def_id": "fishing_boat",
+      "level": 20,
+      "slot_id": "slot_5",
+      "owner_id": "rum_merchant",
+      "wage": 24,
+      "cash": 20000
+    },
+    {
+      "id": "port_1",
+      "def_id": "port",
+      "level": 1,
+      "slot_id": "slot_6",
+      "owner_id": "state",
+      "wage": 20,
+      "cash": 20000
+    },
+    {
+      "id": "silk_workshop_1",
+      "def_id": "silk_workshop",
+      "level": 6,
+      "slot_id": "expansion_0",
+      "owner_id": "merchant",
+      "wage": 24,
+      "cash": 5000
+    }
+  ],
+  "warehouses": [
+    {
+      "id": "state_granary",
+      "owner_id": "state",
+      "capacity": 200000,
+      "stock": {
+        "wheat": 31200,
+        "barley": 20800,
+        "olive_oil": 5125
+      },
+      "sell_orders": {
+        "wheat": 1200,
+        "barley": 800,
+        "olive_oil": 125
+      },
+      "buy_orders": {}
+    }
+  ],
+  "routes": [
+    {
+      "id": "chalco",
+      "name": "Chalco ve Xochimilco kanoları",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 95,
+      "freight": 0.08,
+      "corsair_risk": 0.02,
+      "prices": {
+        "tools": 24.5,
+        "salt": 5.0,
+        "cloth": 372,
+        "candles": 12.5,
+        "barley": 2.6,
+        "wheat": 4.4,
+        "timber": 6.8,
+        "stone": 5.4,
+        "charcoal": 3.6,
+        "fish": 8.8,
+        "hemp": 5.8,
+        "figs": 4.6,
+        "honey": 9.8
+      },
+      "export_goods": [
+        "tools",
+        "salt",
+        "cloth",
+        "candles"
+      ],
+      "import_goods": [
+        "barley",
+        "wheat",
+        "timber",
+        "stone",
+        "charcoal",
+        "fish",
+        "hemp",
+        "figs",
+        "honey"
+      ],
+      "delay_weeks": 1,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "puebla",
+      "name": "Puebla ve Oaxaca",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 60,
+      "freight": 0.08,
+      "corsair_risk": 0.03,
+      "prices": {
+        "iron": 21,
+        "paper": 19.5,
+        "silk_cloth": 50,
+        "spices": 39,
+        "flour": 5.7,
+        "soap": 12.6,
+        "dye": 11,
+        "raw_silk": 21.5,
+        "wool": 7.2,
+        "raw_hides": 6.8
+      },
+      "export_goods": [
+        "iron",
+        "paper",
+        "silk_cloth",
+        "spices"
+      ],
+      "import_goods": [
+        "flour",
+        "soap",
+        "dye",
+        "raw_silk",
+        "wool",
+        "raw_hides"
+      ],
+      "delay_weeks": 3,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "zacatecas",
+      "name": "Zacatecas gümüş yolu",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 60,
+      "freight": 0.08,
+      "corsair_risk": 0.06,
+      "prices": {
+        "cloth": 390,
+        "broadcloth": 54,
+        "tools": 27,
+        "gunpowder": 40,
+        "wine": 20,
+        "footwear": 24.5,
+        "raw_hides": 5.6,
+        "wool": 6.6,
+        "tallow": 6.6,
+        "copperware": 17.5,
+        "sheep": 15.5,
+        "gold": 80
+      },
+      "export_goods": [
+        "cloth",
+        "broadcloth",
+        "tools",
+        "gunpowder",
+        "wine",
+        "footwear"
+      ],
+      "import_goods": [
+        "raw_hides",
+        "wool",
+        "tallow",
+        "copperware",
+        "sheep",
+        "gold"
+      ],
+      "delay_weeks": 6,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "guatemala",
+      "name": "Soconusco ve Guatemala",
+      "owner_id": "merchant",
+      "millet": "frenk",
+      "sea": false,
+      "indirect": false,
+      "capacity": 35,
+      "freight": 0.08,
+      "corsair_risk": 0.04,
+      "prices": {
+        "cloth": 384,
+        "paper": 20.5,
+        "broadcloth": 52,
+        "olive_oil": 21,
+        "coffee": 13,
+        "indigo": 13,
+        "cotton": 6.8,
+        "beeswax": 9.8
+      },
+      "export_goods": [
+        "cloth",
+        "paper",
+        "broadcloth",
+        "olive_oil"
+      ],
+      "import_goods": [
+        "coffee",
+        "indigo",
+        "cotton",
+        "beeswax"
+      ],
+      "delay_weeks": 9,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "veracruz",
+      "name": "Veracruz ve Sevilla filosu",
+      "owner_id": "frenk",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 50,
+      "freight": 0.05,
+      "corsair_risk": 0.06,
+      "prices": {
+        "dye": 27,
+        "indigo": 28.5,
+        "raw_hides": 12.4,
+        "gold": 128,
+        "sugar": 32,
+        "silk_cloth": 51,
+        "wine": 11,
+        "olive_oil": 11.5,
+        "broadcloth": 31,
+        "paper": 10.5,
+        "iron": 11.5,
+        "glass": 26,
+        "raisins": 13
+      },
+      "indirect": false,
+      "export_goods": [
+        "dye",
+        "indigo",
+        "raw_hides",
+        "gold",
+        "sugar",
+        "silk_cloth"
+      ],
+      "import_goods": [
+        "wine",
+        "olive_oil",
+        "broadcloth",
+        "paper",
+        "iron",
+        "glass",
+        "raisins"
+      ],
+      "delay_weeks": 22,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "galleon",
+      "name": "Acapulco ve Manila kalyonu",
+      "owner_id": "armenian",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 40,
+      "freight": 0.05,
+      "corsair_risk": 0.1,
+      "prices": {
+        "dye": 27.5,
+        "soap": 23.5,
+        "leather": 21.5,
+        "wine": 20.5,
+        "broadcloth": 53,
+        "silk_cloth": 27.5,
+        "raw_silk": 20,
+        "porcelain": 38,
+        "spices": 21.5,
+        "hint_cloth": 19.5,
+        "gunpowder": 22
+      },
+      "indirect": false,
+      "export_goods": [
+        "dye",
+        "soap",
+        "leather",
+        "wine",
+        "broadcloth"
+      ],
+      "import_goods": [
+        "silk_cloth",
+        "raw_silk",
+        "porcelain",
+        "spices",
+        "hint_cloth",
+        "gunpowder"
+      ],
+      "delay_weeks": 30,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600
+    },
+    {
+      "id": "peru",
+      "name": "Callao ve Guayaquil gemisi",
+      "owner_id": "rum_merchant",
+      "millet": "frenk",
+      "sea": true,
+      "capacity": 30,
+      "freight": 0.05,
+      "corsair_risk": 0.05,
+      "prices": {
+        "silk_cloth": 55,
+        "porcelain": 84,
+        "cloth": 388,
+        "sugar": 33,
+        "hint_cloth": 38,
+        "coffee": 12.5,
+        "wine": 10.8,
+        "gold": 77,
+        "wool": 7
+      },
+      "indirect": false,
+      "export_goods": [
+        "silk_cloth",
+        "porcelain",
+        "cloth",
+        "sugar",
+        "hint_cloth"
+      ],
+      "import_goods": [
+        "coffee",
+        "wine",
+        "gold",
+        "wool"
+      ],
+      "delay_weeks": 14,
+      "intermediaries": [],
+      "markup": 0.0,
+      "opens_year": 1600,
+      "closed_from": 1631,
+      "closed_through": 1700
+    }
+  ],
+  "ships": [],
+  "events": [
+    "plague",
+    "bad_harvest"
+  ],
+  "jurisdiction": "castilian",
+  "annual_inflation": 0.015,
+  "market": "mexico",
+  "guild": "agremiados"
+}

@@ -143,6 +143,11 @@ public sealed partial class ForeignMarkets
         new("ghadames", "Ghadames", "the elders of Ghadames", "Africa", 50, 14, [("paper", 60), ("glass", 14), ("iron", 110), ("copperware", 18), ("gunpowder", 22), ("broadcloth", 15)], ["Venice", "The Ottomans", "Bornu"]),
         new("mali", "Mali", "the mansa of Mali", "Africa", 35, 8, [("gold", 5), ("timber", 280), ("coffee", 60), ("honey", 80), ("beeswax", 50), ("ivory", 9), ("olive_oil", 90)], ["The Portuguese", "Songhay"]),
         new("hausa", "Hausaland", "the kings of Katsina and Kano", "Africa", 45, 9, [("cotton", 380), ("indigo", 34), ("raw_hides", 130), ("dye", 45), ("tools", 60), ("hemp", 140), ("salt", 120)], ["Bornu", "Kebbi"]),
+        // Whom Mexico deals with: the peoples of the north, who fought the silver road for forty years and have kept the peace since the 1590s for
+        // meat, cloth and maize; the kingdom of the Itza on its island in the forest, which bent to nobody until 1697; and the Japanese,
+        // who came to Acapulco in 1610 and 1614 to ask for a trade of their own. Everything else on its roads is the crown's own.
+        new("zacatecas", "The northern peoples", "the captains of the Zacatecos and Guachichiles", "America", 40, 5, [("raw_hides", 210), ("salt", 260), ("honey", 60), ("timber", 180), ("tallow", 110)], ["New Biscay", "The Pueblos"]),
+        new("itza", "The Itza", "the lords of the Itza", "America", 35, 10, [("coffee", 60), ("honey", 90), ("beeswax", 70), ("cotton", 320), ("dye", 30)], ["Yucatán", "England"]),
         // Ports somebody has to find first.
         new("mocha", "Mocha", "the men of Mocha", "Arabia", 40, 12, [("coffee", 90), ("spices", 20), ("copperware", 10)], ["Holland", "England"], Outfit: 4_000, Danger: .25, Claims: "istanbul"),
         new("massawa", "Massawa", "the Abyssinians", "Africa", 40, 14, [("ivory", 12), ("raw_hides", 90), ("cotton", 250), ("honey", 60)], ["Portugal", "India"], Outfit: 4_500, Danger: .3, Claims: "alexandria"),
@@ -206,7 +211,7 @@ public sealed partial class ForeignMarkets
     {
         var p = new Partner { Id = c.Id, Found = s.Week, NextSale = s.Week + 6 + place * 3 % SaleWeeks };
         var own = s.CityId.Split('_')[0];
-        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra") && !(home == "china" && own == "beijing") && !(home == "lisbon" && own == "malacca") && !(home == "seville" && own == "manila")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
+        foreach (var r in c.Rivals.Where(r => Homes.GetValueOrDefault(r) is not { } home || home != own && !(home == "istanbul" && own == "izmir") && !(home == "marseille" && own == "paris") && !(home == "india" && own == "agra") && !(home == "china" && own == "beijing") && !(home == "lisbon" && own == "malacca") && !(home == "seville" && own is "manila" or "mexico")).Take(c.Port ? 1 : 3)) p.Rivals[r] = Base(c, r);
         if (c.Port) foreach (var (good, _) in c.Goods) p.Riches[good] = .5 + 1.2 * Dice.NextDouble();
         Partners.Add(p);
         Stock(s, p);

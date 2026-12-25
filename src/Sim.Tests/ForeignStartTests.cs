@@ -32,6 +32,7 @@ public class ForeignStartTests
         { "malacca_1600", "viagem", 2000, "macau" },
         { "manila_1600", "boleta", 2000, "acapulco" },
         { "timbuktu_1600", "azalai", 2000, "djenne" },
+        { "mexico_1600", "recua", 2000, "zacatecas" },
         { "isfahan_1600", "silk", 30, "order" },
         { "surat_1600", "weaving", 50, "contract" },
     };
@@ -126,6 +127,7 @@ public class ForeignStartTests
     [InlineData("malacca_1600")]
     [InlineData("manila_1600")]
     [InlineData("timbuktu_1600")]
+    [InlineData("mexico_1600")]
     [InlineData("isfahan_1600")]
     [InlineData("surat_1600")]
     public void AManagedCenturyReaches1700WithDecisions(string city)

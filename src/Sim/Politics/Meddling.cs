@@ -48,6 +48,7 @@ public sealed class Meddling
         ["isfahan_1600"] = [new("babiali", "Babıâli", ""), new("portekiz", "Hürmüz Portekizlileri", ""), new("eic", "İngiliz Doğu Hindistan Kumpanyası", "")],
         ["beijing_1600"] = [new("mogol", "Moğol hanlarının elçileri", "mongols"), new("kore", "Kore elçiliği", "korea")],
         ["manila_1600"] = [new("voc_batavya", "Felemenk Doğu Hindistan Kumpanyası", ""), new("fujian", "Fujian'ın deniz beyleri", "china")],
+        ["mexico_1600"] = [new("sevilla_consulado", "Sevilla Consuladosu'nun adamları", ""), new("pichilingues", "Felemenk ve İngiliz korsanlarının casusları", "")],
         ["timbuktu_1600"] = [new("marakes", "Sultanın gizli adamları", ""), new("askiya", "Dendi'deki Askia'nın elçileri", "hausa")],
         ["malacca_1600"] = [new("voc_batavya", "Felemenk Doğu Hindistan Kumpanyası", ""), new("johor", "Johor sultanı", "johor")],
         ["osaka_1600"] = [new("kapitan", "Portekizli başkaptan", "kyushu"), new("satsuma", "Satsuma'nın adamları", "ryukyu")],

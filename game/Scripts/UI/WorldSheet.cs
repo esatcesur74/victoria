@@ -16,7 +16,7 @@ public partial class WorldSheet : PaintedSheet
     private record Territory(string Text, Vector2 At, float Size, float Bend, float Angle, float Length);
     private record Port(string Id, string Name, float Longitude, float Latitude, Vector2 Shift);
 
-    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), "agra_1600" => Own(Hindustan), "beijing_1600" => Own(Cathay), "osaka_1600" => Own(Nippon), "malacca_1600" => Own(Straits), "manila_1600" => Own(Islands), "timbuktu_1600" => Own(Sahel), _ => Harbours };
+    private Port[] Ports => State.CityId switch { "london_1600" => Own(Atlantic), "lisbon_1600" => Own(Conquests), "seville_1600" => Own(Indies), "paris_1600" => Own(France), "agra_1600" => Own(Hindustan), "beijing_1600" => Own(Cathay), "osaka_1600" => Own(Nippon), "malacca_1600" => Own(Straits), "manila_1600" => Own(Islands), "timbuktu_1600" => Own(Sahel), "mexico_1600" => Own(NewSpain), _ => Harbours };
     /// The city's own ends of its lanes, then the common harbours it has no other name for.
     private static Port[] Own(Port[] ends) => [.. ends, .. Harbours.Where(h => ends.All(e => e.Id != h.Id))];
     /// The Barbary and Guinea trades of London go by sea to one place; elsewhere they are whole coasts and deserts.
@@ -75,6 +75,12 @@ public partial class WorldSheet : PaintedSheet
         new("jenne", "Djenné", -4.55f, 13.9f, new(9, 4)), new("taudeni", "Taoudenni", -3.98f, 22.68f, new(9, 0)), new("tuat", "Marrakesh", -8f, 31.63f, new(-9, -4)), new("ghadames", "Ghadames", 9.5f, 30.13f, new(9, -2)),
         new("mali", "Kangaba", -8.42f, 11.93f, new(-9, 8)), new("hausa", "Katsina", 7.6f, 12.99f, new(9, 6)),
     ];
+    /// The ends of the canoes, the mule roads and the ships of Mexico City. The galleon comes in at Acapulco.
+    private static readonly Port[] NewSpain =
+    [
+        new("chalco", "Chalco", -98.9f, 19.26f, new(-9, 14)), new("puebla", "Oaxaca", -96.72f, 17.06f, new(9, 2)), new("zacatecas", "Zacatecas", -102.57f, 22.77f, new(-9, -4)), new("guatemala", "Guatemala", -90.73f, 14.56f, new(9, 2)),
+        new("veracruz", "Seville", -5.99f, 37.39f, new(9, 6)), new("galleon", "Acapulco", -99.9f, 16.85f, new(-9, 8)), new("peru", "Callao", -77.15f, -12.06f, new(9, 8)),
+    ];
     private static readonly Port[] Harbours =
     [
         new("istanbul", "Istanbul", 28.98f, 41.01f, new(9, -4)), new("venice", "Venice", 12.34f, 45.44f, new(-9, -6)),
@@ -91,14 +97,14 @@ public partial class WorldSheet : PaintedSheet
     private (float X, float Y) Seat => State.CityId switch
     {
         "istanbul_1600" => (28.97f, 41.01f), "bursa_1600" => (29.06f, 40.18f), "selanik_1600" => (22.94f, 40.64f), "kahire_1600" => (31.25f, 30.05f),
-        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f), "agra_1600" => (78.02f, 27.18f), "beijing_1600" => (116.39f, 39.91f), "osaka_1600" => (135.5f, 34.69f), "malacca_1600" => (102.25f, 2.19f), "manila_1600" => (120.98f, 14.59f), "timbuktu_1600" => (-3f, 16.77f),
+        "venice_1600" => (12.33f, 45.44f), "amsterdam_1600" => (4.9f, 52.37f), "london_1600" => (-.13f, 51.51f), "lisbon_1600" => (-9.14f, 38.71f), "seville_1600" => (-5.99f, 37.39f), "paris_1600" => (2.35f, 48.86f), "agra_1600" => (78.02f, 27.18f), "beijing_1600" => (116.39f, 39.91f), "osaka_1600" => (135.5f, 34.69f), "malacca_1600" => (102.25f, 2.19f), "manila_1600" => (120.98f, 14.59f), "timbuktu_1600" => (-3f, 16.77f), "mexico_1600" => (-99.13f, 19.43f),
         "isfahan_1600" => (51.67f, 32.65f), "surat_1600" => (72.83f, 21.17f), _ => (27.14f, 38.42f),
     };
     private Vector2 Home => Place(Seat.X, Seat.Y);
     /// The realm of the governed city on the painted sheet; the small republics have no name there.
     private string Sovereign => State.CityId switch
     {
-        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" or "agra_1600" => "MUGHAL EMPIRE", "beijing_1600" => "MING", "osaka_1600" => "JAPAN", "malacca_1600" or "timbuktu_1600" => "", "manila_1600" => "PHILIPPINES", _ => "OTTOMAN EMPIRE",
+        "venice_1600" or "amsterdam_1600" => "", "london_1600" => "ENGLAND", "lisbon_1600" => "PORTUGAL", "seville_1600" => "SPAIN", "paris_1600" => "FRANCE", "isfahan_1600" => "SAFAVID PERSIA", "surat_1600" or "agra_1600" => "MUGHAL EMPIRE", "beijing_1600" => "MING", "osaka_1600" => "JAPAN", "malacca_1600" or "timbuktu_1600" => "", "manila_1600" => "PHILIPPINES", "mexico_1600" => "NEW SPAIN", _ => "OTTOMAN EMPIRE",
     };
     private readonly List<Territory> names = [];
     private readonly Dictionary<string, Vector2[]> curves = [];
@@ -275,7 +281,7 @@ public partial class WorldSheet : PaintedSheet
         var rows = new List<(string, string, Color)>
         {
             ("Route", open ? "Open" : State.Year < route.OpensYear ? $"Opens in {route.OpensYear}" : "Closed", open ? Ui.Green : Ui.Red),
-            ("Travels by", route.Id is "jiangnan" or "linqing" ? "Canal" : route.Id is "nile" or "seine" or "yamuna" or "kinai" or "jenne" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
+            ("Travels by", route.Id is "chalco" ? "Canoe" : route.Id is "jiangnan" or "linqing" ? "Canal" : route.Id is "nile" or "seine" or "yamuna" or "kinai" or "jenne" ? "River" : Sails(route) ? "Sea" : "Caravan", Ui.Cream),
             ("Capacity", $"{route.Capacity * route.CapacityMultiplier:0}", Ui.Cream),
             ("Freight", $"{route.Freight:P0}", Ui.Cream),
         };

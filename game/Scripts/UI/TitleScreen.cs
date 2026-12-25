@@ -103,7 +103,7 @@ public partial class LoadingScreen : Control
         var page = this.Frame(.5f);
         page.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(798, 790), 220, 9, .6f, 18) }).At(0, 0, 1600, 960);
         page.Add(Ui.Text($"{Lexicon.City(City).Name}, {Year}", "AB", 30, new("efe0bc"), 1, HorizontalAlignment.Center)).At(300, 804, 1000, 41);
-        page.Add(Ui.Text(City is "venice_1600" or "amsterdam_1600" or "london_1600" or "lisbon_1600" or "seville_1600" or "paris_1600" or "agra_1600" or "beijing_1600" or "osaka_1600" or "malacca_1600" or "manila_1600" or "timbuktu_1600" or "isfahan_1600" or "surat_1600" ? Lexicon.City(City).Region : $"{Hijri(Year)} AH · Reign of {Sultan(Year)}", "FR", 13, new("b9a888"), 1, HorizontalAlignment.Center, 6)).At(300, 844, 1000, 16);
+        page.Add(Ui.Text(City is "venice_1600" or "amsterdam_1600" or "london_1600" or "lisbon_1600" or "seville_1600" or "paris_1600" or "agra_1600" or "beijing_1600" or "osaka_1600" or "malacca_1600" or "manila_1600" or "timbuktu_1600" or "mexico_1600" or "isfahan_1600" or "surat_1600" ? Lexicon.City(City).Region : $"{Hijri(Year)} AH · Reign of {Sultan(Year)}", "FR", 13, new("b9a888"), 1, HorizontalAlignment.Center, 6)).At(300, 844, 1000, 16);
         page.Add(Ui.Text(Tips[(int)(Time.GetTicksMsec() / 1000 % (ulong)Tips.Length)], "AI", 19, new("e4d6b6"), 1, HorizontalAlignment.Center)).At(260, 872, 1080, 26);
         this.Add(Ui.Fill(new("2a1f17"))).Across(948, 12);
         var gradient = new Gradient();

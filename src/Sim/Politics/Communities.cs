@@ -108,6 +108,13 @@ public sealed class Communities
             new("ermeni_agra", "Ermeni tüccarlar", Tolerated),
             new("cizvit", "Cizvitler ve kiliseleri", Foreign),
         ],
+        ["mexico_1600"] =
+        [
+            new("nahua", "San Juan Tenochtitlan ve Santiago Tlatelolco", Recognised),
+            new("siyah", "Siyah ve melez cemaatler", Restricted),
+            new("yeni_hristiyan", "Portekizli yeni Hristiyanlar", Tolerated),
+            new("manilali", "Manila gemisiyle gelen Asyalılar", Foreign),
+        ],
         ["manila_1600"] =
         [
             new("tagalog", "Tondo'nun Tagalogları", Recognised),
@@ -145,6 +152,7 @@ public sealed class Communities
         ["chinese"] = new("hanlin", "huiguan", "puhang"),
         ["japanese"] = new("jiin", "senba", "shokunin"),
         ["agra_1600"] = new("sadr", "mahajan", "karhane"),
+        ["mexico_1600"] = new("mitra", "consulado", "agremiados"),
         ["manila_1600"] = new("frailes", "vecinos", "sangley"),
         ["moroccan"] = new("sankore", "tujjar", "hayyat"),
         ["malacca_1600"] = new("padroado", "quelins", "jaus"),

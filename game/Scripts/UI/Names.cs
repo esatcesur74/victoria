@@ -64,6 +64,10 @@ public static class Names
         ["Paşa'nın hazinesi"] = "The Pasha's treasury", ["Timbuktu tüccarları"] = "Merchants of Timbuktu", ["Fas'ın kervan ortakları"] = "Caravan partners from Morocco", ["Gadamesli tüccarlar"] = "Merchants of Ghadames", ["Djenné'nin Wangara tüccarları"] = "Wangara merchants of Djenné",
         ["Camiler ve vakıflar"] = "Mosques and waqfs", ["Kabara gümrükçüsü"] = "Customs farmer of Kabara", ["Djenné ve Nijer kayıkları"] = "Djenné and the Niger boats", ["Taudenni tuz kervanı"] = "The salt caravan of Taoudenni",
         ["Tuat, Tafilalt ve Marakeş"] = "Tuat, Tafilalt and Marrakesh", ["Gadames, Trablus ve Kahire"] = "Ghadames, Tripoli and Cairo", ["Mali'nin altın yolu"] = "The gold road of Mali", ["Agades, Katsina ve Kano"] = "Agades, Katsina and Kano",
+        ["Meksiko"] = "Mexico City", ["Şehir sandığı (propios)"] = "City treasury (propios)", ["Meksiko tüccarları"] = "Merchants of Mexico City", ["Sevilla filosunun acenteleri"] = "Agents of the Seville fleet", ["Gümüş tüccarları"] = "Silver merchants",
+        ["Manila kalyonunun ortakları"] = "Partners in the Manila galleon", ["Manastırlar ve hastaneler"] = "Convents and hospitals", ["Alcabala kiracısı"] = "Farmer of the alcabala",
+        ["Chalco ve Xochimilco kanoları"] = "Canoes of Chalco and Xochimilco", ["Puebla ve Oaxaca"] = "Puebla and Oaxaca", ["Zacatecas gümüş yolu"] = "The silver road to Zacatecas", ["Soconusco ve Guatemala"] = "Soconusco and Guatemala",
+        ["Veracruz ve Sevilla filosu"] = "Veracruz and the fleet of Seville", ["Acapulco ve Manila kalyonu"] = "Acapulco and the Manila galleon", ["Callao ve Guayaquil gemisi"] = "The ship of Callao and Guayaquil",
         ["Lizbon"] = "Lisbon", ["Senado kasası"] = "Treasury of the Council", ["Lizbon tüccarları"] = "Merchants of Lisbon", ["Alman ve Flaman tüccarlar"] = "German and Flemish merchants",
         ["Hindistan ve Brezilya sözleşmecileri"] = "Contractors of India and Brazil", ["Cenevizli ve Floransalı bankerler"] = "Genoese and Florentine bankers", ["Misericórdia ve hastaneler"] = "Misericórdia and hospitals", ["Alfândega kiracısı"] = "Farmer of the Alfândega",
         ["Bahia ve Pernambuco"] = "Bahia and Pernambuco", ["Hamburg ve Felemenk"] = "Hamburg and the Low Countries", ["Londra ve Bristol"] = "London and Bristol", ["Bretanya ve Rouen"] = "Brittany and Rouen", ["Cenova, Livorno ve Venedik"] = "Genoa, Livorno and Venice",
@@ -132,6 +136,15 @@ public static class Names
         ["Kahve"] = "Kola nuts", ["Kahvehane"] = "Kola stall", ["Kenevir"] = "Kenaf", ["Kenevir tarlası"] = "Kenaf field", ["Bulgur"] = "Couscous", ["Bulgur değirmeni"] = "Couscous kitchen", ["Su değirmeni"] = "Grain querns",
         ["Şarap"] = "Millet beer", ["Uşak halısı"] = "Wool blankets", ["Hamam"] = "Washing court", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Caravan yard", ["Vakıf malı"] = "Waqf property", ["Pabuç"] = "Slippers",
     };
-    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, "malacca_1600" => Malacca, "manila_1600" => Manila, "timbuktu_1600" => Timbuktu, _ => null };
+    /// Mexico eats maize as tortillas, drinks chocolate, dyes with cochineal, tans with the pods of the cascalote and twists its ropes from
+    /// the maguey, whose sap it also drinks.
+    private static readonly Dictionary<string, string> Mexico = new()
+    {
+        ["Arpa"] = "Maize", ["Arpa tarlaları"] = "Chinampas", ["Bulgur"] = "Tortillas", ["Bulgur değirmeni"] = "Tortilla kitchen", ["Darı"] = "Amaranth", ["Kahve"] = "Cacao", ["Kahvehane"] = "Chocolate house",
+        ["İncir"] = "Prickly pears", ["Kuru incir"] = "Dried prickly pears", ["Palamut"] = "Cascalote", ["Kökboya"] = "Raw cochineal", ["Boya"] = "Cochineal", ["Pekmez"] = "Maguey syrup", ["Kenevir"] = "Maguey fibre", ["Kenevir tarlası"] = "Maguey field",
+        ["Uşak halısı"] = "Wool blankets", ["Hamam"] = "Steam bath", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Mule yard", ["Vakıf malı"] = "Church property", ["Frenk"] = "Christian", ["Frenk tüccar"] = "Great merchants",
+        ["Çiftçi"] = "Farmers of the chinampas", ["Hamal"] = "Tamemes and porters", ["Balıkçı"] = "Lake fishermen", ["Gemici"] = "Canoe men",
+    };
+    private static Dictionary<string, string>? Local => Lexicon.Governed switch { "beijing_1600" => Beijing, "osaka_1600" => Osaka, "malacca_1600" => Malacca, "manila_1600" => Manila, "timbuktu_1600" => Timbuktu, "mexico_1600" => Mexico, _ => null };
     public static string Of(string name) => Local is { } own && own.TryGetValue(name, out var said) ? said : name == "Rum" && Lexicon.Coptic ? "Coptic" : name == "Zeytinlik ve yağhane" && !Olives ? "Oil press" : name.StartsWith("İmar alanı ") ? "Building plot " + name[11..] : Words.GetValueOrDefault(name, name);
 }
