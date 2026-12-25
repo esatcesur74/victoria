@@ -1,7 +1,7 @@
 """Bakes the map of the new game: natural land without any flag on it, and the data the shader colours it by.
 
 Writes start.jpg (8000x4800) and start_realms.png (4000x2400: R realm id, G distance to the frontier, B distance to the coast)
-on the sheet of WorldSheet.Place. Realm ids are those of world_realms.png, plus the two small republics that have none there.
+on the sheet of WorldSheet.Place. Realm ids are those of world_realms.png, plus two small republics and one fortress that have none there.
 
 Needs beside it, in the folder given as the argument (none of them is kept in the repository):
   dem.npy, dem.txt                    terrarium tiles of zoom 6 joined to one height field (this script fetches them)
@@ -181,6 +181,8 @@ for i, part in enumerate(nd.find_objects(ids), 1):
 republics = {
     110: [[(9.7, 45.4), (10.3, 46.1), (11.2, 46.1), (12.2, 46.6), (13.5, 46.4), (13.4, 45.4), (12.2, 44.8), (10.8, 45.1)],
           [(14.2, 45.0), (15.6, 44.3), (17.0, 43.3), (16.6, 43.0), (14.0, 44.2)], [(23.3, 35.8), (26.5, 35.6), (26.5, 34.7), (23.3, 34.9)]],
+    # The fortress of the Portuguese and the country a day's walk around it. The sultans hold the rest.
+    112: [[(101.55, 2.5), (102.1, 2.95), (102.8, 2.75), (103.0, 2.1), (102.55, 1.6), (101.7, 1.85)]],
     111: [[(3.2, 51.35), (4.3, 51.45), (5.8, 51.6), (6.2, 52.0), (7.1, 52.4), (7.2, 53.6), (4.5, 53.7), (3.2, 51.9)]],
 }
 for i, parts in republics.items():

@@ -181,6 +181,9 @@ public partial class CharacterScreen
         Sound.Play("book", -14);
         Drop(ref page);
         var start = founded.TryGetValue(id, out var known) ? known : founded[id] = Draft(id);
+        // The page speaks of goods in the words of that city, whatever city is being governed.
+        var home = Lexicon.Governed;
+        Lexicon.Governed = id;
         var defs = start.Defs;
         var (_, name, region) = Lexicon.Cities.First(c => c.Id == id);
         var (hard, style) = (Terms.Of(id), CityWorks.Styles[id]);
@@ -260,6 +263,7 @@ public partial class CharacterScreen
         Rows("Known for", rich, Ui.Cream);
         Rows("Has to buy", lacks, new Color("e8dcc0"));
 
+        Lexicon.Governed = home;
         var go = card.Add(new RedButton { Text = $"Govern {name}" }).At(1344 - 300, 728, 300, 64);
         go.Pressed += () => { notice = ""; Open(id, G.Background, G.Faith, [.. G.Picks]); Melt(); };
         var shut = card.Add(new TextItem { Text = "×", NormalSize = 36, SelectedSize = 36, NormalColor = Colors.White, NormalAlpha = 1, SelectedFont = "AR", RuleOnHover = false, TooltipText = "Back to the map" }).At(1322, 10, 46, 46);
@@ -324,6 +328,7 @@ public partial class CharacterScreen
         {
             // The data has five communities only; far cities use the nearest one for their own people.
             ("muslim", "beijing_1600") => "Hui", ("frenk", "beijing_1600") => "Han Chinese", ("frenk", "osaka_1600") => "Buddhist and Shinto", ("ermeni", "surat_1600" or "agra_1600") => "Hindu",
+            ("muslim", "malacca_1600") => "Malay and Tamil", ("frenk", "malacca_1600") => "Christian",
             ("muslim", _) => "Muslim", ("rum", "kahire_1600") => "Coptic", ("rum", _) => "Greek", ("ermeni", _) => "Armenian", ("yahudi", _) => "Jewish",
             ("frenk", "london_1600" or "amsterdam_1600") => "Protestant", ("frenk", _) => "Catholic", _ => id,
         };
