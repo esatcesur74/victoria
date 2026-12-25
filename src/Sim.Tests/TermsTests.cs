@@ -184,4 +184,19 @@ public class TermsTests
         var back = System.Text.Json.JsonSerializer.Deserialize<SimState>(System.Text.Json.JsonSerializer.Serialize(s, Definitions.Json), Definitions.Json)!;
         Assert.Equal((s.Terms.Now!.Id, s.Terms.Now.Need, true), (back.Terms.Now!.Id, back.Terms.Now.Need, back.Terms.Now.Bold));
     }
+
+    [Fact]
+    public void AHungryCityIsAskedForAStepAndNotForTheMoon()
+    {
+        var s = SimState.Create(Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), "agra_1600"), 1);
+        CommandHandler.Execute(s, new("construction_start"));
+        var usual = s.Terms.Need(s, "food", false)!.Value;
+        s.Terms.FedBefore = 78;
+        Assert.Equal(80.5, s.Terms.Need(s, "food", false)!.Value, 6);
+        Assert.Equal(81, s.Terms.Need(s, "food", true)!.Value, 6);
+        s.Terms.FedBefore = 97;
+        Assert.Equal(usual, s.Terms.Need(s, "food", false)!.Value, 6);
+        s.Terms.FedBefore = 20;
+        Assert.Equal(Terms.LeastFed, s.Terms.Need(s, "food", false)!.Value, 6);
+    }
 }
