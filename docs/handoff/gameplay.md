@@ -444,6 +444,16 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 - Hazine kapısı: `Coffers.Callers`, 10. yıldan 40. yıla kadar açılan 12 yeni gelen. Sıra `Lately` ile döner.
 - Yurt dışı mektupları sekiz hikâyeden sonra yarı sıklıkta gelir.
 
+## Şehrin kendi işleri (tekel kararı)
+
+Ölçüm: tek zengin İzmir oyununun sebebi şehrin kendi atölyeleriydi. 1625'te şehrin dokuma tezgâhları, değirmenleri ve pamuk tarlaları yılda 870.000 akçe kâr getiriyordu; İstanbul bunun 650.000'ini yılbaşında alıyor, kasada yine 400.000 kalıyordu.
+
+- `Integration/CrownShops.cs` (`s.Shops`, komut `shops <bina> --choice own|lease|fair|inspect|leave`): bir iş türü şehre bir yılda 60.000 akçeden fazla getirince eskiden o işle geçinenler kapıya gelir (atölyede loncalar, tarlada köylüler). Yılda en çok bir soru.
+- `lease` geri dönüşsüz: yarım yıllık kâr peşin, sonra her yüzde 35. `fair` geri dönüşsüz: yüzde 55, itibar +3, alıcılar memnun. `own`: hepsi şehrin, ama arka kapıdan kaçak her yıl %7 artar (en çok %60); `inspect` yıllık kârın %8'i karşılığında kaçağı sıfırlar. Sekiz yılda bir yeniden sorulur. Cevapsız kalan soru `own` sayılır.
+- Şehre ulaşmayan para oyundan çıkar, zümre kasasına yazılmaz.
+- Aynı soru zengin hasadın öşrü için de gelir (`tithe`, yılda 420.000'den fazlaysa; bir İzmir oyununda yalnız pamuk öşrü 700.000 akçeydi). İlk 300.000 her durumda şehrindir, yalnız üstü bölünür. Kiralayan tüccarlardır, alıcı yerinde köylüler durur.
+- Altı sonuç kartı: `CrownShops.Later`. İşler sayfasında "The city's own trades".
+
 ## Ölçüm
 
 ### Yeni mahalleler ve yeni fiyatlarla (2026-12-25)

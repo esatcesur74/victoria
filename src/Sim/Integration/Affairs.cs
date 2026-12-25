@@ -63,6 +63,13 @@ public static class Affairs
             list.Add(new("pain:size", Province, "The size of the city", "A city that grows outgrows things: its streets, its water, its graveyard. Every time you choose what is done about it, and the price grows with the people.",
                 [FormattableString.Invariant($"People: {s.Population:N0}"), FormattableString.Invariant($"Servants of the city: {GrowingPains.Servants(s):0} akçe a week"), FormattableString.Invariant($"What you decided so far: {Math.Abs(s.Pains.Upkeep(s)):0} akçe a week {(s.Pains.Upkeep(s) < 0 ? "comes in" : "to pay")}"),
                     s.Pains.Coming is { } next ? FormattableString.Invariant($"The next trouble is expected at {next.People:N0} people") : "Nothing more is expected"], []));
+        if (s.Works.Enabled && s.Shops.Trades.Any(t => t.Value.Rule != ""))
+        {
+            var ruled = s.Shops.Trades.Where(t => t.Value.Rule != "").OrderByDescending(t => t.Value.Year).ThenBy(t => t.Key, StringComparer.Ordinal).ToArray();
+            list.Add(new("shops", Province, "The city's own trades", "Trades that earn a fortune for the city. What is let or sold cheaply stays so. What the city keeps leaks a little more every year.",
+                [.. ruled.Select(t => FormattableString.Invariant($"{CrownShops.Name(t.Key)}: {t.Value.Rule switch { "lease" => t.Key == CrownShops.Tithe ? "let to the merchants" : "let to the masters", "fair" => t.Key == CrownShops.Tithe ? "light in good years" : "sold cheaply to the town", _ => "kept by the city" }}. It earns {t.Value.Year:N0} akçe a year, and {CrownShops.Part(s, t.Value) * 100:0} of every hundred{(t.Key == CrownShops.Tithe ? " above the first 300,000" : "")} reach the treasury"))],
+                [.. ruled.Where(t => t.Value.Rule == "own").Select(t => new AffairAction(FormattableString.Invariant($"Send inspectors: {CrownShops.Name(t.Key)} ({CrownShops.InspectCost(t.Key, t.Value):N0} akçe)"), new("shops", t.Key, Choice: "inspect"), s.Shops.Blocker(s, t.Key, "inspect")))]));
+        }
         if (s.Works.Enabled && s.Population >= Outskirts.Grounds[0] - 1_000)
         {
             var o = s.Outskirts;

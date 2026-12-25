@@ -601,6 +601,7 @@ public sealed partial class CityWorks
         {
             var profit = b.Cash - WorkingCapital;
             b.Cash -= profit;
+            profit = s.Shops.Take(s, b.DefId, profit);
             var guilds = GuildShares ? (long)(profit * (Granted("city") > 1 ? SecondGuildShare : GuildShare)) : 0;
             // The guild chest spends its share in the masters' own shops.
             var shop = guilds == 0 ? null : s.Buildings.FirstOrDefault(x => x.OwnerId != "state" && s.Defs.Buildings[x.DefId].Workforce.ContainsKey("esnaf_ustasi"));

@@ -149,6 +149,13 @@ public partial class Main
         (state.Coffers.Asking, state.Coffers.Sum, state.Coffers.Deadline) = ("alchemist", 21_000, state.Week + 6);
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("coffers")));
         await shot("h11-visitor", 4);
+        ClosePrompt();
+        state.Coffers.Asking = "";
+        state.Shops.Trades["weaver"] = new() { Year = 214_000 };
+        state.Shops.Trades["water_mill"] = new() { Year = 96_000, Rule = "own", Since = state.Week - 260 };
+        (state.Shops.Asking, state.Shops.Deadline) = ("weaver", state.Week + 8);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("shops:")));
+        await shot("h12-trade", 4);
     }
 
     private async Task WorksShots(Func<string, int, Task> shot)

@@ -123,6 +123,9 @@ public static class Prompts
             list.Add(new($"pain:{pain.Id}", works.Say(pain.Title), works.Say(FormattableString.Invariant($"The city has {s.Population:N0} people. {pain.Text}")), s.Pains.Deadline,
                 [.. s.Pains.Offers(s).Select(a => One(works.Say(a.Label), new("pain", pain.Id, Choice: a.Id), a.Blocker))]));
         }
+        if (s.Shops.Pending(s))
+            list.Add(new($"shops:{s.Shops.Asking}", works.Say(s.Shops.Question(s)), works.Say(s.Shops.Text(s)), s.Shops.Deadline,
+                [.. s.Shops.Answers(s).Select(a => One(works.Say(a.Label), new("shops", s.Shops.Asking, Choice: a.Id), a.Blocker))]));
         if (s.Outskirts.Pending(s))
             list.Add(new($"outskirts:{s.Outskirts.Asking}", works.Say(s.Outskirts.Question(s)), works.Say(s.Outskirts.Text(s)), s.Outskirts.Deadline,
                 [.. s.Outskirts.Answers(s).Select(a => One(works.Say(a.Label), new("outskirts", s.Outskirts.Asking, Choice: a.Id), a.Blocker))]));

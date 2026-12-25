@@ -134,6 +134,7 @@ public sealed class Aftermath
              new("hide", "Put it in a drawer", 0, 0, Felt: [("loncalar", 5), ("tuccarlar", -3), ("ulema", -3)])]),
         .. GrowingPains.Later,
         .. Outskirts.Later,
+        .. CrownShops.Later,
     ];
 
     // The week a cause was first seen.

@@ -155,6 +155,7 @@ public partial class CouncilScreen : Control
             "rival" => $"what you did to {Sim.Trade.ForeignMarkets.TownsOf.Values.SelectMany(x => x).FirstOrDefault(x => x.Id == parts[1])?.Name ?? "a rival city"}",
             "aftermath" => "what you made of an old decision",
             "pain" => "how you met the growing of the city",
+            "shops" => "who runs the city's trades",
             "outskirts" => "who builds outside the walls",
             "straits" => "how you got out of debt",
             "age" => "how you met the times", "mastery" => "the schools of the city", "term" => "what you promised for your office", "lender" => "money you borrowed from an estate", "ministry" => "who sits in your cabinet",
