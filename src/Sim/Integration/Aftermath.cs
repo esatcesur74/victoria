@@ -135,6 +135,7 @@ public sealed class Aftermath
         .. GrowingPains.Later,
         .. Outskirts.Later,
         .. CrownShops.Later,
+        .. Century.Cards,
     ];
 
     // The week a cause was first seen.
