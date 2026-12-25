@@ -43,6 +43,10 @@ public class CityWorksCitiesTests
             .Concat(CityWorks.Chapters.SelectMany(c => new[] { c.Title, c.Why, c.Reward }))
             .Concat(CityWorks.CityPaths.SelectMany(p => new[] { p.Title, p.Text }))
             .Concat(CityWorks.YearPlans.SelectMany(p => new[] { p.Title, p.Text }))
+            .Concat(Sim.Integration.Outskirts.Plans.SelectMany(p => new[] { p.Title, p.Text, p.Promise }))
+            .Concat(Sim.Integration.CrownShops.Later.SelectMany(x => x.Outcomes.Select(o => o.Label).Append(x.Title).Append(x.Text)))
+            .Concat(Sim.Integration.Outskirts.Later.SelectMany(x => x.Outcomes.Select(o => o.Label).Append(x.Title).Append(x.Text)))
+            .Concat(Sim.Integration.Coffers.Callers.SelectMany(c => c.Gifts.Select(g => g.Label).Append(c.Title).Append(c.Text)))
             .Append("The vakıf asks for a promise. The ulema and the janissaries are angry at the Porte.").Select(w.Say).ToArray();
         Assert.All(texts, t => Assert.DoesNotMatch(@"Istanbul|Izmir|Porte|Aegean|vakıf|[Uu]lema|[Jj]anissar|[Pp]easant|the the|(^|\. )\p{Ll}", t));
     }

@@ -434,7 +434,41 @@ Kararların hepsi `Affairs.cs` içinde `houses:*` kayıtlarıdır ve "Affairs" s
 
 `Trade/ForeignMarkets.Later.cs`: en çok tekrar eden iki desteye geç dönem kartları. 12 yabancı ülke tartışması (10. yıldan 35. yıla kadar açılır) ve 8 rakip şehir hamlesi (5. yıldan 20. yıla kadar). `Deal` son çıkanları deste eksi iki kadar tutar; bir kart ötekiler çıkmadan geri gelmez. Yeni kart yalnız tabloya bir satırdır.
 
+## Surların dışı ve zengin şehrin harcamaları
+
+Ölçüm: 10.000 kişilik şehir yılda 500.000 akçe kadar çeviriyor (öşür 200.000-430.000, lonca 160.000-240.000, kendi işlerinin kârı 180.000'e kadar), fiyatlar ise 1600'deki kasabaya göreydi. Hazinedeki 250.000 akçe aslında yarım yıllık ciro.
+
+- `Integration/Outskirts.cs` (`s.Outskirts`, komut `outskirts "" --choice ask`, sonra `outskirts what --choice <mahalle>`, `outskirts <mahalle> --choice city|estate|levy|later`): 8.000, 11.000 ve 15.000 kişide surların dışında yer açılır. Altı mahalleden üçü, geri dönüşsüz: gemiler, bahçeler, atölyeler, askerler, okullar, yabancılar. Üç yıl sürer; para her hafta, kereste, taş ve demir avludan gider (malzeme yoksa yarı hız, para yoksa durur). Fiyat: 180.000 akçe × nüfus/8.000 (0,8-3) ile geçen yılın vergilerinin %45'inden büyük olanı.
+- Yapan elinde tutar: şehir (tam fiyat, kira şehrin), zümre (yarı fiyat, kira onun, kalıcı güven ve rakibin küskünlüğü), angarya (%60 fiyat, daha hızlı, itibar −5 ve kalıcı köylü küskünlüğü). Her biri için `Aftermath`ta sonuç kartı: `Outskirts.Later`, 12 kart.
+- Yıllık plan: 25. yıldan sonra sekiz plan daha; `PlanCost` 8.000 kişinin üstünde nüfusla büyür (en çok 3 kat).
+- Hazine kapısı: `Coffers.Callers`, 10. yıldan 40. yıla kadar açılan 12 yeni gelen. Sıra `Lately` ile döner.
+- Yurt dışı mektupları sekiz hikâyeden sonra yarı sıklıkta gelir.
+
+## Şehrin kendi işleri (tekel kararı)
+
+Ölçüm: tek zengin İzmir oyununun sebebi şehrin kendi atölyeleriydi. 1625'te şehrin dokuma tezgâhları, değirmenleri ve pamuk tarlaları yılda 870.000 akçe kâr getiriyordu; İstanbul bunun 650.000'ini yılbaşında alıyor, kasada yine 400.000 kalıyordu.
+
+- `Integration/CrownShops.cs` (`s.Shops`, komut `shops <bina> --choice own|lease|fair|inspect|leave`): bir iş türü şehre bir yılda 60.000 akçeden fazla getirince eskiden o işle geçinenler kapıya gelir (atölyede loncalar, tarlada köylüler). Yılda en çok bir soru.
+- `lease` geri dönüşsüz: yarım yıllık kâr peşin, sonra her yüzde 35. `fair` geri dönüşsüz: yüzde 55, itibar +3, alıcılar memnun. `own`: hepsi şehrin, ama arka kapıdan kaçak her yıl %7 artar (en çok %60); `inspect` yıllık kârın %8'i karşılığında kaçağı sıfırlar. Sekiz yılda bir yeniden sorulur. Cevapsız kalan soru `own` sayılır.
+- Şehre ulaşmayan para oyundan çıkar, zümre kasasına yazılmaz.
+- Aynı soru zengin hasadın öşrü için de gelir (`tithe`, yılda olağan payın 1,4 katından fazlaysa; bir İzmir oyununda yalnız pamuk öşrü 700.000 akçeydi). Olağan pay (kişi başına 45 akçe, en az 300.000) her durumda şehrindir, yalnız üstü bölünür. Kiralayan tüccarlardır, alıcı yerinde köylüler durur.
+- Altı sonuç kartı: `CrownShops.Later`. İşler sayfasında "The city's own trades".
+
 ## Ölçüm
+
+### Yeni mahalleler ve yeni fiyatlarla (2026-12-25)
+
+Ölçümler ikinci ve üçüncü yer 13.000 ve 19.000 kişide açılırken yapıldı; sonra 11.000 ve 15.000'e indirildi, bu haliyle yeniden ölçülmedi.
+
+40 yıl, dikkatli bot, 8 tohum: İzmir 8, Selanik 7, Lizbon 7, Kahire 6, İstanbul 6. Agra 16 tohumda 7 (önce 11). İzmir, Selanik, Lizbon, Kahire ve İstanbul fiyatın vergi payı eklenmeden önce ölçüldü.
+
+100 yıl, 4 tohum: İzmir 3/4 (son hazine 193.000, 293.000 ve 814.000), Surat 2/4 (262.000 ve 280.000). Para yığılması bitmedi; tek bir İzmir oyunu 1625'ten sonra 400.000'in altına az indi. İlk kez görülen kart sayısı da çok değişmedi (beş yılda 8-14), ama aynı kartın dönüşü seyrekleşti: hazine kapısında 4 yerine 16 kişi, yıllık planda 6 yerine 14 seçenek.
+
+### Şehrin kendi işleri ve öşür kararıyla (2026-12-25)
+
+- 40 yıl, dikkatli bot, 8 tohum: İzmir 8 (öşrün olağan payı nüfusla büyümeden önce ölçüldü; 1640'ta en zengin kasa 258.000, önce 428.000). Manila 7 ve Malakka 4, yeni karardan önce; Malakka yeni karar ve doyurma hedefiyle 2. Agra 16 tohumda 9 (doyurma hedefi düzeltilmeden 6).
+- 100 yıl, İzmir, 4 tohum, son haliyle: 3/4 oyun 1700'e ulaştı, son kasa 0, 31.000 ve 101.000. Beş yıllık bakışlarda en yüksek kasa 229.000. Olağan pay sabit 300.000 iken 1/4'tü: 15.000 kişilik şehir iflas ediyordu.
+- "Halkı doyur" sözü sabit %84-89 istiyordu, Agra 11 sözün hiçbirini tutamadı. Hedef artık en çok son üç yılın ortalaması + 2,5 puan.
 
 ### Yüz yılın tamamı (2026-12-25)
 

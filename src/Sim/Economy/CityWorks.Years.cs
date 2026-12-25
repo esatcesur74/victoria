@@ -44,7 +44,21 @@ public sealed partial class CityWorks
         new("porte", "Send gifts to the Porte", "3,000 akçe. Reputation +6, peasants −3", 3_000, 6, 1, 1, [], [("koyluler", -3)]),
         new("seed", "Hand out seed corn", "2,000 akçe. Harvests +8%. Peasants +4, janissaries −3", 2_000, 0, 1, 1, [("harvest", 1.08)], [("koyluler", 4), ("yeniceri", -3)]),
         new("guilds", "Let the guilds set the terms", "Free. Works cost 10% less. Guilds +6, merchants −5", 0, 0, 1, .9, [], [("loncalar", 6), ("tuccarlar", -5)]),
+        // What only an old and large city thinks of.
+        new("lamps", "A year of light", "12,000 akçe. Trade +8%, reputation +2. Merchants +4, ulema −3", 12_000, 2, 1, 1, [("trade", 1.08)], [("tuccarlar", 4), ("ulema", -3)]),
+        new("envoys", "Invite every court to dinner", "18,000 akçe. Every country +5, trade +5%. Merchants +3, peasants −4", 18_000, 0, 1, 1, [("trade", 1.05)], [("tuccarlar", 3), ("koyluler", -4)]),
+        new("wells", "Clean every well", "15,000 akçe. Workshops +5%, reputation +2. Peasants +5, janissaries −2", 15_000, 2, 1, 1, [("production", 1.05)], [("koyluler", 5), ("yeniceri", -2)]),
+        new("prize", "A prize for the best work", "14,000 akçe. Workshops +9%. Guilds +4, merchants −3", 14_000, 0, 1, 1, [("production", 1.09)], [("loncalar", 4), ("tuccarlar", -3)]),
+        new("parade", "A year of drums", "12,000 akçe. Defence at sea +25%, reputation +1. Ulema −3, janissaries +6", 12_000, 1, 1, 1, [("corsair_defense", 1.25)], [("yeniceri", 6), ("ulema", -3)]),
+        new("remission", "Forgive the villages their debts", "24,000 akçe. Harvests +12%, reputation +3. Peasants +7, merchants −4", 24_000, 3, 1, 1, [("harvest", 1.12)], [("koyluler", 7), ("tuccarlar", -4)]),
+        new("feast", "Forty days of feasting", "21,000 akçe. Reputation +7, workshops −4%. Peasants +4, janissaries +3, ulema −4", 21_000, 7, 1, 1, [("production", .96)], [("koyluler", 4), ("yeniceri", 3), ("ulema", -4)]),
+        new("books", "A year of the ledgers", "Free. Works cost 6% less, trade −3%. Ulema +4, merchants −4", 0, 0, 1, .94, [("trade", .97)], [("ulema", 4), ("tuccarlar", -4)]),
     ];
+    // The first plans are open from the start, the rest from the twenty-fifth year on. Prices follow the city above this size.
+    public const int EarlyPlans = 6, LatePlansFrom = 52 * 25;
+    public const double PlainCity = 8_000, DearestYear = 3;
+    public static long PlanCost(SimState s, YearPlan p) => (long)Math.Round(p.Cost * Math.Clamp(s.Population / PlainCity, 1, DearestYear) / 100) * 100;
+    public static string YearText(SimState s, YearPlan p) => p.Cost == 0 ? p.Text : FormattableString.Invariant($"{PlanCost(s, p):N0} akçe") + p.Text[p.Text.IndexOf('.')..];
 
     public static readonly Chapter[] Chapters =
     [
@@ -135,24 +149,25 @@ public sealed partial class CityWorks
 
     public bool YearPending(SimState s) => Enabled && !s.GameOver && YearAsked > 0;
 
-    // Three of the six plans, never the same three two years running.
+    // Three plans, never the same three two years running.
     public YearPlan[] YearOffers(SimState s)
     {
         var year = YearAsked / 52;
-        return [.. new[] { year, year + 1, year + 3 }.Select(i => YearPlans[i % YearPlans.Length])];
+        if (YearAsked >= Began + LatePlansFrom) return [.. new[] { year, year + 5, year + 9 }.Select(i => YearPlans[i % YearPlans.Length])];
+        return [.. new[] { year, year + 1, year + 3 }.Select(i => YearPlans[i % EarlyPlans])];
     }
 
     public string? YearBlocker(SimState s, string id) => !YearPending(s) ? "The account is not open now."
         : YearOffers(s).FirstOrDefault(p => p.Id == id) is not { } plan ? "Unknown choice."
-        : s.Treasury < plan.Cost ? FormattableString.Invariant($"The treasury needs {plan.Cost:N0} akçe.") : null;
+        : s.Treasury < PlanCost(s, plan) ? FormattableString.Invariant($"The treasury needs {PlanCost(s, plan):N0} akçe.") : null;
 
     public void ChooseYear(SimState s, string id)
     {
         if (YearBlocker(s, id) is { } reason) throw new InvalidOperationException(reason);
         var plan = YearPlans.First(p => p.Id == id);
-        s.AddTreasury(-plan.Cost);
+        s.AddTreasury(-PlanCost(s, plan));
         if (plan.Reputation > 0) Politics.FiscalObligations.Recover(s, plan.Reputation);
-        if (id == "fair") s.Abroad.Everyone(s, 3);
+        if (id is "fair" or "envoys") s.Abroad.Everyone(s, id == "fair" ? 3 : 5);
         (Year, YearUntil) = (id, YearAsked + 52);
         CloseYear(s);
         foreach (var (target, factor) in plan.Effects)

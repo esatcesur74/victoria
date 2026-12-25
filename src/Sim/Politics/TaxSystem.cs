@@ -31,6 +31,7 @@ public sealed class TaxSystem : ISimSystem
             }
             book.Measure(s, "procurement", () => Procurement(s));
         }
+        if (s.TaxIncome.TryGetValue("tithe", out var tithe)) s.TaxIncome["tithe"] = s.Shops.TakeTithe(s, tithe);
         book.Measure(s, "taxes", () => s.Revenue.Collect(s));
         if (!s.Features.Politics) return;
         s.TaxableRevenueYear += s.TaxIncome.Values.Sum() - s.TaxIncome.GetValueOrDefault("hamaliye");

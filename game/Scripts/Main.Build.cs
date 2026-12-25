@@ -133,6 +133,29 @@ public partial class Main
         state.Abroad.Dare = new() { Id = "insult", Town = "aleppo", Country = "venice", Deadline = state.Week + 6 };
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("rival-town")));
         await shot("h8-late", 4);
+        ClosePrompt();
+        state.Abroad.Dare = null;
+        Open(null);
+        (state.Outskirts.Asking, state.Outskirts.Deadline) = ("what", state.Week + 12);
+        state.Outskirts.Drawn = ["harbour", "gardens", "learned"];
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("outskirts:")));
+        await shot("h9-ground", 8);
+        ClosePrompt();
+        state.Outskirts.Asking = "harbour";
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("outskirts:")));
+        await shot("h10-builders", 4);
+        ClosePrompt();
+        state.Outskirts.Asking = "";
+        (state.Coffers.Asking, state.Coffers.Sum, state.Coffers.Deadline) = ("alchemist", 21_000, state.Week + 6);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("coffers")));
+        await shot("h11-visitor", 4);
+        ClosePrompt();
+        state.Coffers.Asking = "";
+        state.Shops.Trades["weaver"] = new() { Year = 214_000 };
+        state.Shops.Trades["water_mill"] = new() { Year = 96_000, Rule = "own", Since = state.Week - 260 };
+        (state.Shops.Asking, state.Shops.Deadline) = ("weaver", state.Week + 8);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("shops:")));
+        await shot("h12-trade", 4);
     }
 
     private async Task WorksShots(Func<string, int, Task> shot)

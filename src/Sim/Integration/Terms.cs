@@ -93,6 +93,8 @@ public sealed class Terms
     public double People { get; set; }
     public double Fed { get; set; }
     public int Weeks { get; set; }
+    // How well the city was fed in the three years before, in hundredths. Nothing at the start.
+    public double FedBefore { get; set; }
     public int Built { get; set; }
     public int Pace { get; set; }
     public int Learnt { get; set; }
@@ -130,7 +132,7 @@ public sealed class Terms
     };
     // As good as kept: it costs the row and a little of the name, and no patience.
     // Only the easy cities have such masters. The others count to the last coin.
-    public const double Near = .97;
+    public const double Near = .97, LeastFed = 70, FoodStep = 2.5;
     public const int LenientTo = 2;
     public bool Nearly(SimState s) => Now is { } w && Level(s) < LenientTo && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
     {
@@ -156,7 +158,9 @@ public sealed class Terms
             "people" => Math.Ceiling(s.Population * (1 + (.045 + .002 * years) * hard)),
             "friends" => Up(have + (bold ? 2 : 1) + (years > 5 ? 1 : 0), s.Abroad.Partners.Count - 1),
             "order" => have < 58 ? Math.Ceiling(Math.Min(62, (44 + years) * hard)) : null,
-            "food" => Math.Min(99, Math.Round((89 + .5 * years) * (1 + (hard - 1) / 4), 1)),
+            // The usual measure, but no more than a good step above the last three years: a hungry city was asked for the
+            // impossible (Agra kept none of its eleven food promises).
+            "food" => Math.Round(Math.Min(Math.Min(99, (89 + .5 * years) * (1 + (hard - 1) / 4)), FedBefore > 0 ? Math.Max(LeastFed, FedBefore + FoodStep * hard) : 99), 1),
             "guard" => Up(have + (bold ? 4 : 3), Dangers.All.Length * 3),
             "name" => Up(Math.Max(have + (bold ? 14 : 8), 55 + 2 * years), 95),
             "learning" => Up(Math.Max(2, Reading) + (bold ? 1 : 0), CityWorks.Studies.Length + CityWorks.Fields.Length * Masteries.Ranks - Known(s)),
@@ -324,6 +328,7 @@ public sealed class Terms
         var week = s.Week + 1;
         (Pace, Reading, Chest) = (Done(s) - Built, Known(s) - Learnt, 0);
         var last = Now?.Id;
+        if (Weeks > 0) FedBefore = Fed / Weeks * 100;
         (Now, Began, Halved, People, Fed, Weeks, Built, Learnt, Raised) = (null, week, false, s.Population, 0, 0, Done(s), Known(s), Stages(s));
         var left = All.Where(c => c.Id != last && Need(s, c.Id, false) is not null).Select(c => c.Id).ToList();
         Offers = [];
