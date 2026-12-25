@@ -328,7 +328,7 @@ public partial class CharacterScreen
         {
             // The data has five communities only; far cities use the nearest one for their own people.
             ("muslim", "beijing_1600") => "Hui", ("frenk", "beijing_1600") => "Han Chinese", ("frenk", "osaka_1600") => "Buddhist and Shinto", ("ermeni", "surat_1600" or "agra_1600") => "Hindu",
-            ("muslim", "timbuktu_1600") => "Songhay, Arma and Tuareg, all Muslim", ("muslim", "malacca_1600") => "Malay and Tamil", ("frenk", "malacca_1600") => "Christian", ("muslim", "manila_1600") => "Chinese", ("frenk", "manila_1600") => "Christian",
+            ("muslim", "timbuktu_1600") => "Songhay, Arma, Tuareg; Muslim", ("muslim", "malacca_1600") => "Malay and Tamil", ("frenk", "malacca_1600") => "Christian", ("muslim", "manila_1600") => "Chinese", ("frenk", "manila_1600") => "Christian",
             ("muslim", _) => "Muslim", ("rum", "kahire_1600") => "Coptic", ("rum", _) => "Greek", ("ermeni", _) => "Armenian", ("yahudi", _) => "Jewish",
             ("frenk", "london_1600" or "amsterdam_1600") => "Protestant", ("frenk", _) => "Catholic", _ => id,
         };
