@@ -30,7 +30,7 @@ public sealed class Terms
     public const long CoinSum = 6_000;
     public static readonly string[] Levels = ["Very easy", "Easy", "Medium", "Hard", "Very hard"];
     // By level: how much is asked, and how often the governor may fail.
-    private static readonly double[] Asked = [.85, .92, 1, 1.02, 1.05];
+    private static readonly double[] Asked = [.85, .92, 1, 1.05, 1.08];
     // What a whole year's dues left unpaid cost in reputation.
     private static readonly double[] Debt = [6, 10, 13, 13, 15];
     private static readonly int[] Trust = [5, 5, 5, 5, 4];
@@ -126,8 +126,10 @@ public sealed class Terms
         _ => Stages(s) - Raised,
     };
     // As good as kept: it costs the row and a little of the name, and no patience.
+    // Only the easy cities have such masters. The others count to the last coin.
     public const double Near = .97;
-    public bool Nearly(SimState s) => Now is { } w && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
+    public const int LenientTo = 2;
+    public bool Nearly(SimState s) => Now is { } w && Level(s) < LenientTo && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
     {
         // Nine tenths of the growth, not of the people. Of many works one may be missing; of a few, none.
         "people" => People + (w.Need - People) * .9,
@@ -205,7 +207,7 @@ public sealed class Terms
     private string Left(SimState s) => Patience(s) switch { 1 => "Their patience is at its end: the next failure is the last.", var n => $"They will forgive {n - 1} more {(n == 2 ? "failure" : "failures")}." };
     public string Text(SimState s) => Asking == "half"
         ? $"The inspector has unpacked his ink. He was told to look for one thing: {Wants(Now!.Id, Now.Need)}. So far it is {Told(s)}. {Left(s)}"
-        : $"Istanbul leaves you in office and wants something for it. Choose what you will answer for in three years. A bold promise, or three kept in a row, gives lost patience back. A promise missed by a hair costs a little of your name and no patience. {Left(s)}";
+        : $"Istanbul leaves you in office and wants something for it. Choose what you will answer for in three years. A bold promise, or three kept in a row, gives lost patience back. {(Level(s) < LenientTo ? "A promise missed by a hair costs a little of your name and no patience" : "They count to the last coin, and a promise missed by a hair is a promise missed")}. {Left(s)}";
 
     public CoffersAnswer[] Answers(SimState s)
     {

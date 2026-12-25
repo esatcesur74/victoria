@@ -138,6 +138,10 @@ public class TermsTests
         Assert.Equal(forgiven, s.Terms.Nearly(s));
         s.Terms.Review(s);
         Assert.Equal((forgiven ? 0 : 1, 0), (s.Terms.Lost, s.Terms.Row));
+        var strict = Asked("london_1600");
+        strict.Terms.Now = new() { Id = "name", Need = 60 };
+        strict.Reputation = 59;
+        Assert.False(strict.Terms.Nearly(strict));
         Assert.Equal(50 - (forgiven ? Terms.NearReputation : Terms.MissReputation), s.Reputation);
     }
 
