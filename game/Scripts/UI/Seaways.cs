@@ -2,7 +2,7 @@ using Godot;
 
 namespace Victoria.UI;
 
-/// The sea lanes and caravan roads of the old world as one net of way points, so that every city finds its own way
+/// The sea lanes and caravan roads of the world as one net of way points, so that every city finds its own way
 /// to every market. The lines follow the coasts and roads of the time and are representative, not surveyed.
 public static class Seaways
 {
@@ -18,8 +18,15 @@ public static class Seaways
         ["provence"] = (6.2f, 42.6f), ["algiers"] = (3.4f, 37.2f), ["alboran"] = (-2f, 36.2f), ["gibraltar"] = (-5.6f, 35.92f),
         // The Atlantic and the Narrow Seas
         ["vincent"] = (-9.8f, 36.5f), ["lisbon"] = (-10.4f, 39f), ["finisterre"] = (-10.2f, 43.4f), ["ushant"] = (-6f, 48.6f), ["wight"] = (-1.4f, 50.15f), ["dover"] = (1.5f, 51.05f),
-        ["thames"] = (1.1f, 51.52f), ["texel"] = (4.4f, 52.9f), ["havre"] = (.05f, 49.52f), ["rouen"] = (1.1f, 49.44f), ["laurent"] = (-20f, 47.6f), ["sanlucar"] = (-6.9f, 36.55f), ["antilles"] = (-19.8f, 27.4f), ["darien"] = (-20f, 18.6f), ["safi"] = (-10f, 32.8f), ["canaries"] = (-14.6f, 29.4f), ["blanco"] = (-18.4f, 22f), ["verde"] = (-18.6f, 14f), ["palmas"] = (-8f, 3.8f),
-        ["ascension"] = (-19f, 0f), ["bahia"] = (-26f, -6f), ["trindade"] = (-13f, -20f), ["cape"] = (17f, -36f), ["agulhas"] = (27f, -35.6f), ["natal"] = (36f, -26f), ["comoros"] = (42.4f, -11.5f), ["malindi"] = (48.5f, 0f),
+        ["thames"] = (1.1f, 51.52f), ["texel"] = (4.4f, 52.9f), ["havre"] = (.05f, 49.52f), ["rouen"] = (1.1f, 49.44f), ["sanlucar"] = (-6.9f, 36.55f), ["safi"] = (-10f, 32.8f), ["canaries"] = (-14.6f, 29.4f), ["blanco"] = (-18.4f, 22f), ["verde"] = (-18.6f, 14f), ["palmas"] = (-8f, 3.8f),
+        ["ascension"] = (-19f, 0f), ["bahia"] = (-31f, -7f), ["salvador"] = (-38f, -13.4f), ["trindade"] = (-13f, -20f), ["cape"] = (17f, -36f), ["agulhas"] = (27f, -35.6f), ["natal"] = (36f, -26f), ["comoros"] = (42.4f, -11.5f), ["malindi"] = (48.5f, 0f),
+        // The Indies: out with the trade winds, home past Havana and the Azores
+        ["trades"] = (-36f, 19.6f), ["dominica"] = (-60.6f, 15.4f), ["jamaica"] = (-77f, 17.2f), ["yucatan"] = (-86f, 21.8f), ["veracruz"] = (-95.7f, 19.5f), ["curacao"] = (-70f, 13f), ["portobelo"] = (-79.4f, 10.2f),
+        ["havana"] = (-82.6f, 23.7f), ["bahamas"] = (-79.4f, 28f), ["bermuda"] = (-62f, 34f), ["azores"] = (-29f, 38f), ["banks"] = (-48f, 46.4f), ["gaspe"] = (-62f, 48.4f), ["saguenay"] = (-69.2f, 48.3f),
+        ["acapulco"] = (-100.2f, 16.4f), ["huatulco"] = (-95.4f, 14.8f), ["galapagos"] = (-84.6f, 1f), ["callao"] = (-78f, -12f), ["nicoya"] = (-88f, 11.4f), ["revillagigedo"] = (-111f, 14f), ["west"] = (-125.6f, 12.8f),
+        // The roads of New Spain
+        ["mexico"] = (-99.13f, 19.43f), ["xalapa"] = (-96.9f, 19.53f), ["chilpancingo"] = (-99.5f, 17.55f), ["queretaro"] = (-100.4f, 20.6f), ["zacatecas"] = (-102.57f, 22.77f), ["durango"] = (-104.66f, 24.03f), ["parral"] = (-105.6f, 27f), ["elpaso"] = (-106.4f, 31.7f), ["santafe"] = (-106f, 35.6f),
+        ["puebla"] = (-98.2f, 19.05f), ["oaxaca"] = (-96.72f, 17.06f), ["tehuantepec"] = (-95.2f, 16.3f), ["soconusco"] = (-92.6f, 15.1f), ["guatemala"] = (-90.7f, 14.56f), ["guadalajara"] = (-103.35f, 20.67f), ["patzcuaro"] = (-101.6f, 19.5f),
         // The Red Sea and the Indian Ocean
         ["suez"] = (32.5f, 29.8f), ["qusayr"] = (35f, 26f), ["jeddah"] = (38.6f, 21f), ["mandeb"] = (43.2f, 12.65f), ["aden"] = (50f, 12.8f), ["arabia"] = (63f, 18f), ["hormuz"] = (57f, 25.6f), ["gujarat"] = (71.6f, 20.7f),
         ["comorin"] = (77f, 7f), ["galle"] = (80.6f, 5.2f), ["aceh"] = (94.4f, 6f), ["straits"] = (100.3f, 3.2f), ["johor"] = (104.1f, 1.2f), ["champa"] = (110.4f, 13f), ["pearl"] = (113.6f, 21.6f),
@@ -44,8 +51,8 @@ public static class Seaways
     [
         "smyrna lemnos dardanelles marmara bosphorus", "marmara mudanya bosphorus", "lemnos athos thermaic", "smyrna chios cythera zante corfu otranto adriatic lagoon", "athos chios rhodes cyprus rosetta",
         "lemnos chios", "smyrna rhodes", "rosetta crete cythera malta bon algiers alboran gibraltar", "zante malta", "bon sardinia provence", "algiers provence", "crete zante",
-        "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre", "canaries lisbon", "verde bahia trindade",
-        "vincent sanlucar gibraltar", "sanlucar canaries antilles", "canaries darien", "rouen havre wight", "havre dover", "ushant laurent",
+        "gibraltar vincent lisbon finisterre ushant wight dover thames texel", "dover texel", "gibraltar safi", "vincent safi canaries blanco verde palmas", "canaries finisterre", "canaries lisbon", "verde bahia trindade", "bahia salvador",
+        "vincent sanlucar gibraltar", "sanlucar canaries trades dominica jamaica yucatan veracruz", "dominica curacao portobelo", "veracruz havana bahamas bermuda azores vincent", "portobelo jamaica", "yucatan havana", "azores finisterre", "nicoya galapagos callao", "acapulco huatulco nicoya", "acapulco revillagigedo west", "rouen havre wight", "havre dover", "ushant banks gaspe saguenay",
         "verde ascension trindade cape agulhas natal comoros malindi arabia gujarat", "suez qusayr jeddah mandeb aden arabia", "arabia hormuz", "gujarat hormuz", "gujarat comorin galle aceh straits malacca johor champa pearl", "aden comorin",
         "naniwa harima bingo suo kanmon hirado kikai amami formosa pearl", "naniwa kii enshu izu", "kanmon tsushima", "johor siam menam",
         "johor bangka japara madura makassar buton buru ternate", "galle nagapattinam aceh", "manila mindoro bernardino espiritu ladrones ocean", "manila bolinao pearl", "bolinao luzon formosa", "luzon amami", "manila palawan brunei johor", "mindoro panay zamboanga sangihe ternate", "manila champa",
@@ -57,6 +64,7 @@ public static class Seaways
         "paris dijon lyon cenis milan verona", "lyon avignon", "lahore kabul balkh bukhara", "agra burhanpur gujarat", "burhanpur golconda", "agra etawah allahabad patna",
         "beijing linqing yangzhou hangzhou meiling pearl", "beijing taiyuan xian", "beijing zhangjiakou", "beijing shanhaiguan shenyang uiju seoul", "hunan yangzhou", "naniwa kyoto biwa tsuruga",
         "timbuktu araouan taoudenni tuat tafilalt marrakesh", "tuat tidikelt ghadames", "timbuktu debo djenne", "debo segou kangaba", "timbuktu gao agades katsina",
+        "veracruz xalapa puebla mexico queretaro zacatecas durango parral elpaso santafe", "mexico chilpancingo acapulco", "puebla oaxaca tehuantepec soconusco guatemala", "mexico patzcuaro guadalajara",
     ];
 
     // The isthmus is short, but goods change ship there and pay for it: ships bound for the ocean sooner round the Cape.

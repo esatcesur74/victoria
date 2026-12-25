@@ -22,25 +22,26 @@ public partial class StartMap : PaintedSheet
     public string Lit { get => lit; set { if (lit == value) return; lit = value; ink.QueueRedraw(); } }
     public IReadOnlyList<Country> Countries => countries;
     public override float MaxZoom => 5.6f;
-    protected override Vector2 Center => new(480, 300);
+    protected override Rect2 Paper => WorldSheet.Earth;
+    protected override Vector2 Center => new(400, 400);
 
     private const float Row = 270;
     /// Colours as on the maps of the time where there is a custom, otherwise one drawn from the number.
     private static readonly Dictionary<int, Color> Flags = new()
     {
         [3] = new("2952b3"), [7] = new("d99a1f"), [8] = new("b3291f"), [16] = new("0d8085"), [17] = new("5c8529"), [20] = new("edb324"), [46] = new("1f7a52"),
-        [67] = new("bd2e3d"), [72] = new("8a2f6e"), [110] = new("a83866"), [111] = new("f28019"), [112] = new("1f7a52"), [113] = new("7a3b8f"),
+        [67] = new("bd2e3d"), [72] = new("8a2f6e"), [110] = new("a83866"), [111] = new("f28019"), [112] = new("1f7a52"), [113] = new("7a3b8f"), [114] = new("e08a1e"),
     };
     private static readonly Dictionary<int, string> Titles = new() { [7] = "Ming China", [103] = "Philippines", [110] = "Venice", [111] = "Netherlands", [112] = "Portuguese Malacca", [113] = "Pashalik of Timbuktu" };
     /// Small lands carry their name beside them, and one great land has a better place for it than its middle.
     private static readonly Dictionary<int, (float Longitude, float Latitude, float Size, float Length)> Places = new()
     {
-        [8] = (34.5f, 38.2f, 21, 205), [16] = (54.5f, 32.6f, 16, 86), [46] = (-11.6f, 36.2f, 8, 0), [67] = (-1.4f, 53f, 10, 40), [110] = (12.2f, 47.6f, 9, 0), [111] = (6.2f, 54.3f, 9, 0),
-        [20] = (-3.6f, 40.2f, 13, 42), [3] = (2.4f, 47f, 13, 48), [72] = (138.5f, 36.5f, 12, 0), [103] = (124.5f, 11.5f, 10, 0), [112] = (102.2f, 4.5f, 9, 0), [113] = (-2.2f, 19.1f, 9, 0),
+        [8] = (34.5f, 38.2f, 21, 205), [16] = (54.5f, 32.6f, 16, 86), [46] = (-15.5f, 37.6f, 8, 0), [67] = (-11.5f, 52.6f, 10, 0), [110] = (13.4f, 47.9f, 9, 0), [111] = (4f, 57.2f, 9, 0),
+        [20] = (-3.6f, 40.2f, 13, 42), [3] = (1.2f, 47f, 12, 0), [72] = (138.5f, 36.5f, 12, 0), [103] = (124.5f, 11.5f, 10, 0), [112] = (102.2f, 4.5f, 9, 0), [113] = (-2.2f, 20.4f, 9, 0), [114] = (-101.5f, 24.6f, 15, 100),
     };
     private static readonly (string Name, float Longitude, float Latitude, float Size, float Bend)[] Seas =
     [
-        ("Mediterranean Sea", 18.5f, 34.6f, 9, -.002f), ("Black Sea", 34.6f, 43.4f, 8.5f, -.003f), ("Atlantic Ocean", -17, 45.5f, 11, -.001f), ("Arabian Sea", 64, 14.5f, 14, -.001f), ("Bay of Bengal", 88.5f, 13.5f, 13, -.001f),
+        ("Mediterranean Sea", 18.5f, 34.6f, 9, -.002f), ("Black Sea", 34.6f, 43.4f, 8.5f, -.003f), ("Atlantic Ocean", -41, 33, 20, -.0006f), ("South Atlantic", -14, -22, 16, .0006f), ("South Sea", -112, 2, 20, .0006f), ("Caribbean Sea", -74.5f, 15, 9, 0), ("Gulf of Mexico", -90, 25.4f, 8, 0), ("Hudson Bay", -85.5f, 59.6f, 8, 0), ("Arabian Sea", 64, 14.5f, 14, -.001f), ("Bay of Bengal", 88.5f, 13.5f, 13, -.001f),
         ("Gulf of Guinea", 2, 2.2f, 11, .001f), ("North Sea", 3.4f, 56.4f, 7, 0), ("South China Sea", 113.5f, 14.5f, 12, 0), ("Indian Ocean", 78, -14, 20, -.0006f),
     ];
     private readonly List<Country> countries = [];
@@ -82,17 +83,9 @@ public partial class StartMap : PaintedSheet
     }
 
     /// The country at a point of the sheet, on its land or on the water before it.
-    private int Number(Vector2 at)
-    {
-        var p = at * realms.GetWidth() / Paper.X;
-        return Mathf.RoundToInt(realms.GetPixel((int)Mathf.Clamp(p.X, 0, realms.GetWidth() - 1), (int)Mathf.Clamp(p.Y, 0, realms.GetHeight() - 1)).R * 255);
-    }
+    private int Number(Vector2 at) => realms.GetPixelv(Pixel(realms, at)).R8;
 
-    private bool Water(Vector2 at)
-    {
-        var p = at * realms.GetWidth() / Paper.X;
-        return realms.GetPixel((int)Mathf.Clamp(p.X, 0, realms.GetWidth() - 1), (int)Mathf.Clamp(p.Y, 0, realms.GetHeight() - 1)).B8 > 136;
-    }
+    private bool Water(Vector2 at) => realms.GetPixelv(Pixel(realms, at)).B8 > 136;
 
     /// The whole world, or as much of it as holds a city.
     public void Rise(float seconds = 1.1f)
@@ -199,7 +192,7 @@ public partial class StartMap : PaintedSheet
         ink.QueueRedraw();
     }
 
-    private int Letter(Country c) => (int)Mathf.Clamp(c.Size * Zoom, 17, 52);
+    private int Letter(Country c) => (int)Mathf.Clamp(c.Size * Zoom, 15, 52);
 
     private Rect2 Banner(Country c)
     {
