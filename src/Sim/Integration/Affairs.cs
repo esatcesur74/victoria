@@ -63,6 +63,16 @@ public static class Affairs
             list.Add(new("pain:size", Province, "The size of the city", "A city that grows outgrows things: its streets, its water, its graveyard. Every time you choose what is done about it, and the price grows with the people.",
                 [FormattableString.Invariant($"People: {s.Population:N0}"), FormattableString.Invariant($"Servants of the city: {GrowingPains.Servants(s):0} akçe a week"), FormattableString.Invariant($"What you decided so far: {Math.Abs(s.Pains.Upkeep(s)):0} akçe a week {(s.Pains.Upkeep(s) < 0 ? "comes in" : "to pay")}"),
                     s.Pains.Coming is { } next ? FormattableString.Invariant($"The next trouble is expected at {next.People:N0} people") : "Nothing more is expected"], []));
+        if (s.Works.Enabled && s.Population >= Outskirts.Grounds[0] - 1_000)
+        {
+            var o = s.Outskirts;
+            var lines = o.Sites.Select(x => x.DoneWeek > 0
+                ? $"{Outskirts.Title(s, x.Id)}: it stands. {Outskirts.Of(x.Id).Promise}"
+                : FormattableString.Invariant($"{Outskirts.Title(s, x.Id)}: {(1 - x.Left / Outskirts.BuildWeeks) * 100:0}% built, {x.Price / Outskirts.BuildWeeks:N0} akçe a week. Still needed: {o.Need("timber"):0} timber, {o.Need("stone"):0} stone, {o.Need("iron"):0} iron")).ToList();
+            lines.Add(o.NextGround is { } size ? FormattableString.Invariant($"The next piece of ground is needed at {size:N0} people") : "All the ground outside the walls is taken");
+            list.Add(new("outskirts", Province, "The ground outside the walls", "Three times a city can lay out a whole new quarter. What stands there stands for good.", [.. lines],
+                o.NextGround is null ? [] : [new("Send for the builders", new("outskirts", Choice: "ask"), o.Blocker(s, "ask"))]));
+        }
         foreach (var p in s.Pains.Burdens)
         {
             var old = s.Pains.Old(s.Week, p.Id);

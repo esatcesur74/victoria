@@ -125,6 +125,7 @@ public static class CommandHandler
             case "ground": s.Ground.Answer(s, c.Choice); break;
             case "case": s.Cases.Answer(s, c.Target); break;
             case "pain": s.Pains.Act(s, c.Target, c.Choice); break;
+            case "outskirts": s.Outskirts.Act(s, c.Target, c.Choice); break;
             case "aftermath": s.Aftermath.Answer(s, c.Choice); break;
             case "straits": s.Straits.Answer(s, c.Choice); break;
             case "lender": s.Loans.Act(s, c.Target, c.Choice); break;

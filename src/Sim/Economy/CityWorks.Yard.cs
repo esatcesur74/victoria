@@ -44,7 +44,9 @@ public sealed partial class CityWorks
 
     public double YardOf(string good) => Yard.GetValueOrDefault(good);
     // What all works in hand still need of a good.
-    public double YardNeed(string good) => Active.Sum(p => BillOf(p.DefId).GetValueOrDefault(good) * p.Left / Plans[p.DefId].Weeks) + GreatNeed(good);
+    public double YardNeed(string good) => Active.Sum(p => BillOf(p.DefId).GetValueOrDefault(good) * p.Left / Plans[p.DefId].Weeks) + GreatNeed(good) + OutsideNeed.GetValueOrDefault(good);
+    // What a new quarter outside the walls still takes from the yard.
+    public Dictionary<string, double> OutsideNeed { get; set; } = [];
     // What the yard deals in now: a great work wants one costly thing on top of the three.
     public string[] YardList => OpenSite is { Left: > 0 } x ? [.. YardGoods, x.Rare] : YardGoods;
     // A crew without material goes on with the next order that has it.

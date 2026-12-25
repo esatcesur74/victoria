@@ -72,7 +72,7 @@ public static class Prompts
                 [.. Economy.CityWorks.CityPaths.Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("city_path", Choice: p.Id), null))]));
         if (works.YearPending(s))
             list.Add(new($"works-year:{works.YearAsked}", $"The account of {s.StartYear + (works.YearAsked - 1) / 52}", works.YearReport(s), works.YearAsked + Economy.CityWorks.YearWeeks,
-                [.. works.YearOffers(s).Select(p => One(works.Say($"{p.Title} ({p.Text})"), new("year_plan", Choice: p.Id), works.YearBlocker(s, p.Id)))]));
+                [.. works.YearOffers(s).Select(p => One(works.Say($"{p.Title} ({Economy.CityWorks.YearText(s, p)})"), new("year_plan", Choice: p.Id), works.YearBlocker(s, p.Id)))]));
         if (s.Divan.Pending(s) is { } matter)
             list.Add(new($"divan:{matter.Id.Replace(':', '/')}:{s.Divan.Deadline}", matter.Title, string.Join(" ", new[] { matter.Summary }.Concat(matter.Lines.Take(2).Select(l => l.TrimEnd('.') + "."))), s.Divan.Deadline,
                 [.. Integration.Divan.Answers(matter).Select(a => new PromptOption(a.Label, [a.Command, new("divan")], null)), One("Not now", new("divan"), null)]));
@@ -123,6 +123,9 @@ public static class Prompts
             list.Add(new($"pain:{pain.Id}", works.Say(pain.Title), works.Say(FormattableString.Invariant($"The city has {s.Population:N0} people. {pain.Text}")), s.Pains.Deadline,
                 [.. s.Pains.Offers(s).Select(a => One(works.Say(a.Label), new("pain", pain.Id, Choice: a.Id), a.Blocker))]));
         }
+        if (s.Outskirts.Pending(s))
+            list.Add(new($"outskirts:{s.Outskirts.Asking}", works.Say(s.Outskirts.Question(s)), works.Say(s.Outskirts.Text(s)), s.Outskirts.Deadline,
+                [.. s.Outskirts.Answers(s).Select(a => One(works.Say(a.Label), new("outskirts", s.Outskirts.Asking, Choice: a.Id), a.Blocker))]));
         if (s.Aftermath.Pending(s) is { } sequel)
             list.Add(new($"aftermath:{sequel.Id}", works.Say(sequel.Title), works.Say(sequel.Text), s.Aftermath.Deadline,
                 [.. s.Aftermath.Answers(s).Select(a => One(works.Say(a.Label), new("aftermath", sequel.Id, Choice: a.Id), a.Blocker))]));

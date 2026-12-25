@@ -66,9 +66,10 @@ public sealed class Echo
             ["country", "lend"] => [("tuccarlar", 3), ("loncalar", -2)], ["country", "goods"] => [("loncalar", 3), ("tuccarlar", -1)], ["country", _] => [("ulema", 1), ("tuccarlar", -2)],
             ["soldiers", "pay"] => [("yeniceri", 6), ("koyluler", -2)], ["soldiers", "work"] => [("yeniceri", 2), ("tuccarlar", 2), ("koyluler", -1)], ["soldiers", _] => [("yeniceri", -7), ("ulema", 1)],
             ["poor", "pay"] => [("koyluler", 5), ("tuccarlar", -2)], ["poor", "work"] => [("koyluler", 2), ("loncalar", -2)], ["poor", _] => [("koyluler", -5), ("yeniceri", 1)],
-            _ => [],
+            [var who, var answer] => Integration.Coffers.Heard(who, answer), _ => [],
         },
         "pain" => Integration.GrowingPains.Heard(c.Target, c.Choice),
+        "outskirts" => Integration.Outskirts.Heard(c.Target, c.Choice),
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],
         "straits" => c.Choice switch
         {

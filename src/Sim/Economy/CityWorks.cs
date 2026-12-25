@@ -444,7 +444,7 @@ public sealed partial class CityWorks
         var v = View(s);
         var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue * v.Straits.Pay(v);
         var taxes = v.TaxIncome.Where(t => t.Key is not ("tithe" or "cizye")).Sum(t => t.Value);
-        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues + s.Dangers.Keep + s.Loans.Weekly(s) - s.Ministries.Weekly(s) - s.Ages.Weekly(s) + s.Masters.Weekly + s.Pains.Weekly(s) - taxes);
+        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues + s.Dangers.Keep + s.Loans.Weekly(s) - s.Ministries.Weekly(s) - s.Ages.Weekly(s) + s.Masters.Weekly + s.Pains.Weekly(s) + s.Outskirts.Weekly(s) - taxes);
     }
 
     // What the treasury must keep to reach the harvest, with Istanbul's share when that falls due first.

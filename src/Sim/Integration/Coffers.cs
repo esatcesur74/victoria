@@ -22,7 +22,7 @@ public sealed class CityLoan
     public int Missed { get; set; }
 }
 
-public sealed class Coffers
+public sealed partial class Coffers
 {
     public const long Working = 45_000, AskFrom = 35_000, LeastAsk = 5_000;
     public const double GlutScale = 320_000, MostGlut = .7, WageShare = .75, FreeLevy = .5;
@@ -99,12 +99,13 @@ public sealed class Coffers
     private string Name => ForeignMarkets.Countries.FirstOrDefault(c => c.Id == Who)?.Name ?? "";
     private static string Capital(string name) => name.Length == 0 ? name : char.ToUpperInvariant(name[0]) + name[1..];
 
-    public string Title(SimState s) => s.Works.Say(Asking switch { "crown" => "Istanbul needs money", "country" => $"{Capital(Name)} asks for a loan", "soldiers" => "The janissaries have seen the chests", _ => "Bread money" });
+    public string Title(SimState s) => s.Works.Say(Asking switch { "crown" => "Istanbul needs money", "country" => $"{Capital(Name)} asks for a loan", "soldiers" => "The janissaries have seen the chests", "poor" => "Bread money", _ => Caller(Asking)!.Title });
     public string Text(SimState s) => s.Works.Say(Asking switch
     {
         "crown" => "The war eats more than the taxes bring. A man with a sealed letter has counted your chests from the door. The capital promises four payments. It has promised before.",
         "country" => $"Their envoy praises your harbour for an hour before he names the sum. They would pay it back in four years with a quarter on top, as long as you stay friends.",
         "soldiers" => "They have kept this city quiet for ten years, they say, and what did they get for it? Tonight they stand in the courtyard without a word.",
+        not "poor" => Caller(Asking)!.Text,
         _ => "Three hundred people sit on the steps of the treasury. Somebody told them how much lies inside.",
     });
 
@@ -138,7 +139,7 @@ public sealed class Coffers
                 new("work", $"Pay them to build ({Money(half)}. All works go on, and the yard gets their stone)", Needs(half)),
                 new("refuse", "Clear the steps (reputation −2)", null),
             ],
-            _ => [],
+            _ => [.. Caller(Asking)!.Gifts.Select(g => Offered(s, g))],
         };
         return [.. all.Select(a => a with { Label = s.Works.Say(a.Label) })];
     }
@@ -164,6 +165,7 @@ public sealed class Coffers
             case ("poor", "pay"): s.AddTreasury(-Sum); FiscalObligations.Recover(s, 1); break;
             case ("poor", "work"): s.AddTreasury(-half); s.Works.Yard["stone"] = s.Works.YardOf("stone") + half / 60.0; break;
             case ("poor", _): Lower(s, 2); break;
+            default: Give(s, Caller(asked)!.Gifts.First(g => g.Id == answer)); break;
         }
         Close(s);
     }
@@ -179,6 +181,9 @@ public sealed class Coffers
     private void Close(SimState s)
     {
         Last = Asking;
+        Lately.Remove(Asking);
+        Lately.Add(Asking);
+        while (Lately.Count > Callers.Length) Lately.RemoveAt(0);
         (Asking, Who, Sum, Deadline) = ("", "", 0, 0);
         Next = s.Week + 1 + Quiet + (int)(Dice.NextDouble() * QuietSpread);
         // One visitor at a time: the council waits its turn.
@@ -228,10 +233,13 @@ public sealed class Coffers
         if (friends.Length > 0) kinds.Add("country");
         kinds.Add("soldiers");
         kinds.Add("poor");
-        if (kinds.Count > 1) kinds.Remove(Last);
+        kinds.AddRange(Callers.Where(c => s.Week >= c.From).Select(c => c.Id));
+        // Everybody waits until nearly all the others have been here.
+        var fresh = kinds.Where(k => !Lately.Contains(k) && k != Last).ToList();
+        if (fresh.Count > 0) kinds = fresh; else if (kinds.Count > 1) kinds.Remove(Last);
         Asking = kinds[(int)(Dice.NextDouble() * kinds.Count)];
         Who = Asking == "country" ? friends[(int)(Dice.NextDouble() * friends.Length)] : "";
-        var (share, most) = Asking switch { "crown" => (.45, 70_000), "country" => (.4, 60_000), "soldiers" => (.2, 25_000), _ => (.2, 25_000) };
+        var (share, most) = Asking switch { "crown" => (.45, 70_000), "country" => (.4, 60_000), "soldiers" or "poor" => (.2, 25_000), _ => (Caller(Asking)!.Share, Caller(Asking)!.Most) };
         Sum = Math.Clamp((long)Math.Round(Idle(s) * share / 500) * 500, LeastAsk, most);
         Deadline = s.Week + 1 + AnswerWeeks;
         s.Notify($"{Title(s)}.");

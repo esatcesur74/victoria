@@ -133,6 +133,7 @@ public sealed class Aftermath
              new("sell", "Sell the drawing abroad", 8_000, 0, 4, Felt: [("frenk_konsolosluklari", 4), ("loncalar", 2), ("ulema", -3)]),
              new("hide", "Put it in a drawer", 0, 0, Felt: [("loncalar", 5), ("tuccarlar", -3), ("ulema", -3)])]),
         .. GrowingPains.Later,
+        .. Outskirts.Later,
     ];
 
     // The week a cause was first seen.

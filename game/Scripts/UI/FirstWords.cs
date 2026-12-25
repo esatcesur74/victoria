@@ -44,8 +44,9 @@ public static class FirstWords
         ["meddle"] = "Foreign powers pay people in your city to make trouble for you.",
         ["accession"] = "With a new ruler every old privilege has to be confirmed again.",
         ["abroad-call"] = "A sworn friend is a friend in war too. That was the price of the treaty.",
+        ["outskirts"] = "Three times in a century the city is large enough for a whole new quarter. It takes three years, much money and full yards, and it can never be pulled down again.",
         ["pain"] = "The city has outgrown something. What you choose stays, and the price grows with every new inhabitant. What you leave lies on the Affairs page and gets worse.",
-        ["holding"] = "What you own in another country lies in a land you do not rule. Letters about it come once or twice a year, and what they change stays changed.",
+        ["holding"] = "What you own in another country lies in a land you do not rule. Letters about it come every year or two, and what they change stays changed.",
         ["holding-threat"] = "A share abroad is as safe as your name there. When the ruler stops liking the city, he takes it and pays nothing.",
     };
 
@@ -62,6 +63,7 @@ public static class FirstWords
         "abroad-dispute" when p.Key.Contains(":duty:") => "it counts as a refusal",
         "abroad-dispute" => "you stay out of it",
         "abroad-call" => "the treaty is broken",
+        "outskirts" => "the ground stays empty, and the builders come back in two years",
         "pain" => "everything stays as it is, and the harm with it",
         "holding" => "the last answer is taken",
         "holding-threat" => "the ruler takes your share",
