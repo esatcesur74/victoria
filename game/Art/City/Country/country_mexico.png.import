@@ -1,0 +1,13 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://p1o5kv1ehkmp"
+path="res://.godot/imported/country_mexico.png-d70fe29583221f9488cad3d1aadf5f07.image"
+
+[deps]
+
+source_file="res://Art/City/Country/country_mexico.png"
+dest_files=["res://.godot/imported/country_mexico.png-d70fe29583221f9488cad3d1aadf5f07.image"]
+
+[params]

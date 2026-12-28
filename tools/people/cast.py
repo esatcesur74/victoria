@@ -246,4 +246,40 @@ timbuktu = dict(
     lad=boy(**dict(short_gown, gown=dict(hem=.085, flare=.12), hose=BARE), pose='ease', walk=True, hat=('cap', tone('e4dbc6'))),
     lass=girl(**dict(wrapper, gown=dict(hem=.045, flare=.10)), pose='hold'))
 
-CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka, Malacca=malacca, Manila=manila, Timbuktu=timbuktu)
+# Mexico City: Castilians and Creoles in black, friars grey and white, Nahua men in shirt, short breeches and a cotton cloak knotted
+# on the shoulder, women in huipil and skirt with braided hair, free Blacks and mulattos, muleteers, canoe men with long poles.
+MANTA = tone('ded5c0')
+nahua = dict(race='east', skin='8f5e3e', torso=MANTA, sleeve=MANTA, sleeves=.70, gown=dict(hem=.120, flare=.04, folds=.06, colour=MANTA), loose=.008, belt=tone('8a3a2c'), hose=tone('d2c7ae'), hose_loose=.008, shoe=LEATHER, hair=INK)
+tilma = dict(nahua, cloak=(.130, OWN))
+huipil = dict(race='east', skin='a06e4a', torso=tone('e2d9c5'), sleeve=tone('e2d9c5'), sleeves=.55, gown=dict(hem=.020, flare=.07, folds=.05), loose=.016, hose=BARE, shoe=BARE, hair=INK, hat=('bun', tone(INK), tone('9a3a34'), 1.05))
+moreno = dict(race='african', skin='5a3a28', hair='17110e')
+mexico = dict(
+    vecino=man(**fidalgo, pose='ease', walk=True, beard=DARK, short=True, age=.55, weight=.6, cloak=(.170, OWN)),
+    hidalgo=man(**fidalgo, pose='hips', beard=BROWN, short=True, age=.42, muscle=.7, height=.6, cloak=(.170, OWN)),
+    oidor=man(**dict(breeches, gown=dict(hem=.026, flare=.22, folds=.07, colour=BLACK), torso=BLACK, sleeve=BLACK, skin='c39672'), pose='talk', beard=GREY, short=True, age=.80, weight=.55),
+    franciscan=man(skin='c69a78', torso=tone('6e6a63'), sleeve=tone('6e6a63'), gown=dict(hem=.016, flare=.18, folds=.06, colour=tone('6e6a63')), loose=.020, belt=tone('d8cfb8'), shoe=LEATHER, hat=('hood', tone('6e6a63')), beard=GREY, pose='ease', walk=True, age=.70, weight=.45),
+    dominican=man(skin='c69a78', torso=tone('dcd4c2'), sleeve=tone('dcd4c2'), gown=dict(hem=.016, flare=.20, folds=.06, colour=tone('dcd4c2')), cloak=(.060, tone('1c1b1e')), loose=.020, belt=tone('2a2624'), shoe=LEATHER, hat=('hood', tone('1c1b1e')), beard=BROWN, pose='fold', age=.60, weight=.55),
+    alguacil=man(**dict(breeches, skin='b5825f', collar=(1.4, WHITE)), pose='stick', beard=DARK, short=True, age=.45, muscle=.8, load='spear', cloak=(.200, tone('5a2a24'))),
+    dealer=man(**dict(breeches, skin='bd8d68', collar=(1.35, WHITE)), pose='talk', beard=BROWN, short=True, age=.62, weight=.85),
+    governor=man(**dict(tilma, torso=tone('3a3036'), sleeve=tone('3a3036'), gown=dict(hem=.095, flare=.10, folds=.06, colour=tone('3a3036')), cloak=(.080, OWN)), pose='stick', age=.70, weight=.55, load='staff'),
+    macehual=man(**tilma, pose='ease', walk=True, age=.46, weight=.4, muscle=.65),
+    farmer=man(**dict(nahua, hat=('cone', tone('c3ab70'))), pose='hips', age=.55, weight=.35, muscle=.75),
+    mason=man(**dict(nahua, sleeves=.55), pose='ease', walk=True, age=.40, weight=.4, muscle=.85, hat=('band', tone('8c2f26'))),
+    tameme=man(**dict(nahua, torso=BARE, sleeve=BARE, hat=('band', tone('b39a62'))), pose='back', walk=True, age=.50, weight=.4, muscle=.95, load='sack'),
+    poler=man(**dict(nahua, torso=BARE, sleeve=BARE), pose='stick', age=.44, weight=.35, muscle=.85, load='staff'),
+    sitter=man(**dict(tilma, gown=dict(hem=.002, flare=.05, colour=MANTA)), pose='floor', age=.78, weight=.45, mat=tone('b39a62')),
+    elder=man(**dict(tilma, hair='8a827a'), pose='stick', walk=True, age=.97, weight=.35, height=.40, load='staff'),
+    muleteer=man(**dict(moreno, skin='6e4630', torso=OWN, sleeve=LINEN, gown=dict(hem=.115, flare=.05, folds=.06), belt=LEATHER, hose=tone('6a5238'), hose_loose=.008, shoe=LEATHER, hat=('cone', tone('6e5a42'))), pose='ease', walk=True, age=.5, weight=.45, muscle=.8),
+    coachman=man(**dict(fidalgo, **moreno), pose='fold', age=.45, weight=.5, muscle=.75),
+    chino=man(**coat | dict(gown=dict(hem=.030, flare=.18, folds=.05)), pose='talk', beard=INK, short=True, age=.58, weight=.55),
+    nahuatl=woman(**huipil, pose='ease', walk=True, age=.42),
+    market=woman(**dict(huipil, torso=OWN, sleeve=OWN), pose='head', walk=True, age=.56, weight=.55, load='basket'),
+    waterbearer=woman(**dict(huipil, gown=dict(hem=.035, flare=.05, folds=.05)), pose='head', walk=True, age=.40, weight=.35, load='pot'),
+    vendor=woman(**dict(huipil, gown=dict(hem=.002, flare=.05)), pose='floor', age=.64, weight=.6, mat=tone('b39a62')),
+    matron=woman(**dict(huipil, cloak=(.120, OWN)), pose='talk', age=.70, weight=.8, height=.42),
+    mulata=woman(**dict(moreno, skin='7a4d34', torso=SHADE, sleeve=LINEN, sleeves=.7, gown=dict(hem=.016, flare=.24, folds=.07), loose=.004, shoe=LEATHER, hose=LINEN, hat=('scarf', tone('d9b45a'))), pose='hips', age=.42, weight=.5),
+    dona=woman(**dict(pale, skin='c4916c', torso=SHADE, gown=dict(hem=.014, flare=.30, folds=.06, count=11), collar=(1.55, WHITE), loose=.003), pose='fold', hair=DARK, age=.45, hat=('scarf', BLACK)),
+    lad=boy(**dict(nahua, gown=dict(hem=.095, flare=.05, colour=MANTA)), pose='ease', walk=True),
+    lass=girl(**huipil, pose='fold'))
+
+CAST = dict(Izmir=izmir, Isfahan=isfahan, Surat=surat, Venice=venice, Amsterdam=amsterdam, Beijing=beijing, Osaka=osaka, Malacca=malacca, Manila=manila, Timbuktu=timbuktu, Mexico=mexico)

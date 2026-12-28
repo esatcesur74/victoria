@@ -49,6 +49,12 @@ internal sealed partial class Port
             new("chief",Dress.Toil,3,Manner.Stands),new("tagalog",Dress.Toil,12,Manner.Either),new("boatman",Dress.Toil,7,Manner.Stands),new("carrier",Dress.Toil,7,Manner.Walks),new("sitter",Dress.Toil,6,Manner.Sits),new("dilao",Dress.Burgher,2,Manner.Walks),
             new("dalaga",Dress.Skirt,10,Manner.Either),new("market",Dress.Skirt,8,Manner.Walks),new("matron",Dress.Skirt,6,Manner.Stands),new("waterbearer",Dress.Skirt,5,Manner.Walks),new("dona",Dress.Burgher,2,Manner.Stands),
             new("lad",Dress.Child,7,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
+        Culture.Mexican=>[
+            new("vecino",Dress.Burgher,6,Manner.Either),new("hidalgo",Dress.Burgher,3,Manner.Stands),new("oidor",Dress.Burgher,1,Manner.Stands),new("franciscan",Dress.Burgher,3,Manner.Walks),new("dominican",Dress.Burgher,2,Manner.Stands),new("alguacil",Dress.Burgher,2,Manner.Stands),new("dealer",Dress.Burgher,4,Manner.Stands),
+            new("governor",Dress.Robe,2,Manner.Stands),new("macehual",Dress.Cotton,15,Manner.Either),new("farmer",Dress.Cotton,7,Manner.Stands),new("mason",Dress.Cotton,7,Manner.Walks),new("tameme",Dress.Toil,8,Manner.Walks),new("poler",Dress.Toil,3,Manner.Stands),new("sitter",Dress.Cotton,5,Manner.Sits),new("elder",Dress.Cotton,3,Manner.Walks),
+            new("muleteer",Dress.Toil,5,Manner.Either),new("coachman",Dress.Robe,3,Manner.Stands),new("chino",Dress.Robe,1,Manner.Stands),
+            new("nahuatl",Dress.Skirt,13,Manner.Either),new("market",Dress.Skirt,8,Manner.Walks),new("waterbearer",Dress.Skirt,5,Manner.Walks),new("vendor",Dress.Skirt,8,Manner.Sits),new("matron",Dress.Skirt,5,Manner.Stands),new("mulata",Dress.Sari,5,Manner.Stands),new("dona",Dress.Burgher,2,Manner.Stands),
+            new("lad",Dress.Child,7,Manner.Either),new("lass",Dress.Child,5,Manner.Stands)],
         Culture.Songhay=>[
             new("alim",Dress.Gown,4,Manner.Stands),new("jurist",Dress.Gown,5,Manner.Walks),new("student",Dress.Cotton,8,Manner.Stands),new("reader",Dress.Gown,5,Manner.Sits),
             new("tujjar",Dress.Robe,6,Manner.Stands),new("townsman",Dress.Cotton,14,Manner.Either),new("tailor",Dress.Cotton,5,Manner.Sits),new("elder",Dress.Cotton,4,Manner.Walks),
@@ -98,7 +104,17 @@ internal sealed partial class Port
         // Malacca wears black where it is Portuguese, white where it is Tamil, and the red, brown and indigo cloths of Java and Coromandel.
         // Manila wears black in the walled town, blue cotton in the Parian, and across the river white, red and the stripes of Ilocos.
         // Timbuktu wears white and indigo cotton of its own looms, the garrison red and green cloth from Marrakesh, the desert men dark blue.
-        Color[] set=Ways==Culture.Songhay?dress switch
+        // In Mexico the Castilians wear black, the Indians undyed cotton with cloaks and skirts of cochineal, indigo and brown.
+        Color[] set=Ways==Culture.Mexican?dress switch
+        {
+            Dress.Burgher=>[new("1f1d20"),new("2b2628"),new("33282c"),new("26303a"),new("4f3a2e")],
+            Dress.Robe=>[new("7a2a26"),new("2f4a6a"),new("4a5a40"),new("5a3f52")],
+            Dress.Cotton=>[new("ddd3bb"),new("cfc2a2"),new("b0a07c"),new("8a3a30"),new("8f7350"),new("e0d8c4")],
+            Dress.Skirt=>[new("2f4468"),new("3b2a30"),new("8a2f34"),new("6a4a34"),new("a8663a"),new("d2c6a8")],
+            Dress.Sari=>[new("a8322e"),new("2f5a7a"),new("c08a34"),new("5f3a62"),new("3a6a52")],
+            Dress.Child=>[new("d6cab0"),new("a83e30"),new("3f5f86"),new("c09a4a")],
+            _=>[new("cbbf9f"),new("a8895c"),new("6a5a3e"),new("7a3a2c"),new("4a5a62")]
+        }:Ways==Culture.Songhay?dress switch
         {
             Dress.Gown=>[new("e2dac6"),new("d8cfb6"),new("cfd2cc"),new("c9bd9c")],
             Dress.Cotton=>[new("ddd3bb"),new("cdc1a2"),new("3a4f74"),new("2b3a58"),new("6f86a0"),new("a8895c"),new("8a5a3a")],
@@ -205,7 +221,7 @@ internal sealed partial class Port
         foreach(var name in new[]{"skylight","lanterns"})cloth.SetShaderParameter(name,land.GetShaderParameter(name));
         shared[$"folk{site}"]=cloth;cloth.SetShaderParameter("twilight",twilight);
         var group=new Node3D{Name="Folk"};parent.AddChild(group);
-        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Malaccan=>"malacca",Culture.Philippine=>"manila",Culture.Songhay=>"timbuktu",Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
+        var figures=GD.Load<PackedScene>($"res://Art/City/People/people_{Ways switch{Culture.Malaccan=>"malacca",Culture.Philippine=>"manila",Culture.Songhay=>"timbuktu",Culture.Mexican=>"mexico",Culture.Venetian=>"venice",Culture.Dutch or Culture.English or Culture.Lusitan or Culture.Castilian or Culture.Parisian=>"amsterdam",Culture.Persian=>"isfahan",Culture.Gujarati=>"surat",Culture.Cairene=>"isfahan",Culture.Chinese=>"beijing",Culture.Japanese=>"osaka",_=>"izmir"}}.glb").Instantiate();
         // Where most people stand together, for the picture tour.
         var places=folk.Values.SelectMany(l=>l).Where(s=>!s.Walks).Select(s=>s.Place).ToArray();
         if(places.Length>0)Gathering=places.MaxBy(p=>places.Count(q=>q.DistanceSquaredTo(p)<9));

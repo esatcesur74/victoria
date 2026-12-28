@@ -127,6 +127,15 @@ public partial class CityView
                 s.Turf=Vector3.One.Lerp(new(.92f,.96f,.82f),winter).Lerp(new(.90f,1.13f,.80f),spring);s.Dry=-.10f*winter-.22f*spring+.08f*summer+.04f*autumn;
                 s.Crop=.7f*Max(During(w,26,30,42,46),0);s.CropTone=new(.62f,.53f,.31f);s.Light=1-.06f*winter;s.Haze=s.Haze.Lerp(new(.78f,.82f,.86f),winter);
                 s.Falling=s.Snow>.3f&&chance<.36f?.8f:0;s.Rain=s.Falling==0&&Max(winter,autumn)>.5f&&chance>.74f?.6f:0;break;
+            case CitySite.Mexico:
+                // High in the tropics the year has two halves: rain on most afternoons from June to September, then half a year of dry gold.
+                // Snow never lies in the town; it stays on the two volcanoes and comes lower in January.
+                float wet=During(w,22,27,39,45),parched=During(w,1,8,17,23);
+                s.Line=Mathf.Lerp(35,29,During(w,46,51,7,14));s.Autumn=.18f*During(w,46,50,9,15);
+                s.Turf=Vector3.One.Lerp(new(.86f,1.12f,.76f),wet).Lerp(new(1.05f,.96f,.78f),parched*.7f);s.Dry=.24f*parched-.24f*wet+.08f*During(w,46,50,1,8);
+                // The gardens in the lake are watered from their ditches and bear all year.
+                s.Crop=.34f*Max(During(w,42,47,14,19),0);s.CropTone=new(.70f,.60f,.36f);s.Haze=new Vector3(.76f,.81f,.86f).Lerp(new(.84f,.80f,.72f),parched*.7f);s.Sun=new Vector3(1,.93f,.82f);s.Light=1+.02f*parched-.03f*wet;
+                s.Rain=wet>.6f&&chance>.52f?.7f:0;break;
             case CitySite.Timbuktu:
                 // Three months of thin rain turn the steppe green, then the dust wind blows from November to March and April to June burn.
                 // The water comes late: it left the mountains of Guinea in summer and stands highest here in January.
