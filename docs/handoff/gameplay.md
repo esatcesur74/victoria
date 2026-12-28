@@ -593,7 +593,7 @@ Valisiz eski ölçümler:
 - **Zorluk yazıları:** Malakka Hard yerine Medium, Lizbon Medium yerine Easy.
 - **Geç yüzyıl:** `Integration/Century.cs`, 1640–1690 arasında yılına bağlı 24 kart; `Aftermath` sorar. Kar yağmayan şehirlere kış ve kurt kartı, Timbuktu'ya orman kartı, Paris'e 1685 dokumacıları gelmez. Olaylar ve sayılar oyun varsayımıdır; 1664 ve 1680 kuyrukluyıldızları ile 1685 göçü tarihîdir.
 
-Dikkatli bot, 40 yıl, görevde kalan (yazı değişmeden önce): Lizbon 14/16, Malakka 11/16, Manila 7/8, Timbuktu 6/8, Osaka 4/8, Londra 2/8, Sevilla 2/8, Paris 2/16. Paris eski gemi verisiyle aynı tohumlarda 7/16 idi; yıllık defterde gemiler gümrük ve hamaliyeyi artırıyor, belirgin bir zarar kalemi görünmüyor. Farkın ne kadarı şans, bilinmiyor.
+Dikkatli bot, 40 yıl, görevde kalan (yazı değişmeden önce): Lizbon 14/16, Malakka 11/16, Manila 7/8, Timbuktu 6/8, Osaka 4/8, Londra 2/8, Sevilla 2/8, Paris 8/32. Paris eski gemi verisiyle aynı 32 tohumda 10/32; fark ölçülemeyecek kadar küçük. İlk 16 tohum 2 ve 7 vermişti: 16 oyunluk ölçüm tek başına yetmiyor.
 100 yıl, İzmir, kâtiple: 4/4 oyun 1700'e ulaştı, son kasa 21.000–179.000 akçe. 1645'ten sonra beş yılda 9–21 yeni kart (önce 8–14).
 
 ## Testler
