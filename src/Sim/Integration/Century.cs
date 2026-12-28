@@ -12,7 +12,7 @@ public static class Century
     private static double Mood(SimState s, string part) => s.Estates.TryGetValue(s.Works.Local(part), out var e) ? e.Satisfaction : 50;
 
     // No ink freezes and no wolf comes where it never snows.
-    private static bool Cold(SimState s) => s.CityId is not ("timbuktu_1600" or "malacca_1600" or "manila_1600" or "surat_1600" or "kahire_1600");
+    private static bool Cold(SimState s) => s.CityId is not ("timbuktu_1600" or "malacca_1600" or "manila_1600" or "surat_1600" or "kahire_1600" or "mexico_1600");
 
     public static readonly Sequel[] Cards =
     [
