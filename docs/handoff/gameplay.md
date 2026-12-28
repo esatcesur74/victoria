@@ -596,6 +596,16 @@ Valisiz eski ölçümler:
 Dikkatli bot, 40 yıl, görevde kalan (yazı değişmeden önce): Lizbon 14/16, Malakka 11/16, Manila 7/8, Timbuktu 6/8, Osaka 4/8, Londra 2/8, Sevilla 2/8, Paris 8/32. Paris eski gemi verisiyle aynı 32 tohumda 10/32; fark ölçülemeyecek kadar küçük. İlk 16 tohum 2 ve 7 vermişti: 16 oyunluk ölçüm tek başına yetmiyor.
 100 yıl, İzmir, kâtiple: 4/4 oyun 1700'e ulaştı, son kasa 21.000–179.000 akçe. 1645'ten sonra beş yılda 9–21 yeni kart (önce 8–14).
 
+## Verilen sözler ve yüz yıl (2026-12-28)
+
+Orta ve zor şehirlerde bot 1700'e hiç ulaşmıyordu; nüfus ve itibar sözlerinin %55-60'ı, çoğu kıl payı, bozuluyordu. `Terms.cs`:
+
+- Nüfus sözü artık son üç yılın hızının %90'ını ister (`GrowthHeld`, en az %1). Önce her seferinde öncekinden daha hızlı büyüme isteniyordu.
+- İtibar 70'in üstündeyken 8 yerine 4 puan artış istenir; yıllarla yükselen taban 5 puan indi.
+- Orta, zor ve çok zor şehirlerde dördüncü dönemden sonra (`KnownAfter`) kıl payı kaçan söz sabır götürmez, ama üst üste iki kez değil (`Spared`). Kart bunu önceden söyler.
+
+100 yıl, kâtiple, 4 tohum: önce Agra, İstanbul, Osaka 0/4 (son yıllar 1630-1663), Lizbon 2/4. Sonra Osaka 1/4 (biri daha 1693), Agra en geç 1677, İstanbul 1663, Paris 1654. Kalan kayıpların çoğu boş kasa ve düşen itibar.
+
 ## Testler
 
 `CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.

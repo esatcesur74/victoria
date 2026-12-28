@@ -134,10 +134,13 @@ public sealed class Terms
         _ => Stages(s) - Raised,
     };
     // As good as kept: it costs the row and a little of the name, and no patience.
-    // Only the easy cities have such masters. The others count to the last coin.
-    public const double Near = .97, LeastFed = 70, FoodStep = 2.5, LeastGrowth = .015, GrowthStep = .006, HighName = 86;
-    public const int LenientTo = 2;
-    public bool Nearly(SimState s) => Now is { } w && Level(s) < LenientTo && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
+    // The easy cities always have such masters. The others count to the last coin for twelve years. After that they know
+    // the governor and let a hair's breadth pass, but never twice in a row. (Eight people too few ended a term of 54 years.)
+    public const double Near = .97, LeastFed = 70, FoodStep = 2.5, LeastGrowth = .01, GrowthHeld = .9, HighName = 86;
+    public const int LenientTo = 2, KnownAfter = 4;
+    public bool Spared { get; set; }         // the last promise was let pass by a hair, in a city that counts
+    private bool Forgiving(SimState s) => Level(s) < LenientTo || Number >= KnownAfter && !Spared;
+    public bool Nearly(SimState s) => Now is { } w && Forgiving(s) && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
     {
         // Nine tenths of the growth, not of the people. Of many works one may be missing; of a few, none.
         "people" => People + (w.Need - People) * .9,
@@ -166,14 +169,15 @@ public sealed class Terms
             "food" => Math.Round(Math.Min(Math.Min(99, (89 + .5 * years) * (1 + (hard - 1) / 4)), FedBefore > 0 ? Math.Max(LeastFed, FedBefore + FoodStep * hard) : 99), 1),
             "guard" => Up(have + (bold ? 5 : 4), Dangers.All.Length * 3),
             // A name that is already great has to be held, which is work enough: it fades by itself.
-            "name" => Up(Math.Max(Math.Min(have + (bold ? 14 : 8), bold ? HighName + 4 : HighName), 55 + 2 * years), 95),
+            "name" => Up(Math.Max(Math.Min(have + (have >= Aftermath.FameRests ? 4 : 8) + (bold ? 6 : 0), bold ? HighName + 4 : HighName), 50 + 2 * years), 95),
             "learning" => Up(Math.Max(2, Math.Ceiling(Reading * .75)) + (bold ? 1 : 0), CityWorks.Studies.Length + CityWorks.Fields.Length * Masteries.Ranks - Known(s)),
             _ => s.Works.GreatOpen(s) ? Up(bold ? 2 : 1, 9 - Stages(s)) : null,
         };
     }
 
-    // A city that hardly grew in the last three years is asked for a step more than that, not for the usual growth.
-    private double Growth(double usual) => GrewBefore is { } before ? Math.Min(usual, Math.Max(LeastGrowth, before + GrowthStep)) : usual;
+    // A large city grows more slowly every year. It is asked to keep nearly the pace of the last three years, not to beat it:
+    // asked for a step more each time, three such promises in five were broken, whatever the governor did.
+    private double Growth(double usual) => GrewBefore is { } before ? Math.Min(usual, Math.Max(LeastGrowth, before * GrowthHeld)) : usual;
 
     public static string Wants(string id, double need) => id switch
     {
@@ -219,9 +223,13 @@ public sealed class Terms
     public string Title(SimState s) => Asking == "half" ? "Half of the term is gone" : Number == 0 ? "Another three years" : $"Another three years, the {Ordinal(Number + 1)} time";
     private static string Ordinal(int n) => n switch { 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", _ => n + "th" };
     private string Left(SimState s) => Patience(s) switch { 1 => "Their patience is at its end: the next failure is the last.", var n => $"They will forgive {n - 1} more {(n == 2 ? "failure" : "failures")}." };
+    private string Hair(SimState s) => Level(s) < LenientTo ? "A promise missed by a hair costs a little of your name and no patience"
+        : Number < KnownAfter ? "They count to the last coin, and a promise missed by a hair is a promise missed"
+        : Spared ? "Last time they let a hair's breadth pass. They will not do it twice in a row"
+        : "They have known you for years: a promise missed by a hair is let pass, but never twice in a row";
     public string Text(SimState s) => Asking == "half"
         ? $"The inspector has unpacked his ink. He was told to look for one thing: {Wants(Now!.Id, Now.Need)}. So far it is {Told(s)}. {Left(s)}"
-        : $"Istanbul leaves you in office and wants something for it. Choose what you will answer for in three years. A bold promise, or three kept in a row, gives lost patience back. {(Level(s) < LenientTo ? "A promise missed by a hair costs a little of your name and no patience" : "They count to the last coin, and a promise missed by a hair is a promise missed")}. {Left(s)}";
+        : $"Istanbul leaves you in office and wants something for it. Choose what you will answer for in three years. A bold promise, or three kept in a row, gives lost patience back. {Hair(s)}. {Left(s)}";
 
     public CoffersAnswer[] Answers(SimState s)
     {
@@ -303,6 +311,7 @@ public sealed class Terms
                 s.Council.Credit("izmir", sent);
             }
             Number++;
+            Spared = near;
             if (met)
             {
                 (Met, Row) = (Met + 1, Row + 1);

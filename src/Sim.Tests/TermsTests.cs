@@ -145,6 +145,25 @@ public class TermsTests
         Assert.Equal(50 - (forgiven ? Terms.NearReputation : Terms.MissReputation), s.Reputation);
     }
 
+    // Eight people too few ended a term of 54 years. A city that counts lets it pass once it knows the governor, never twice running.
+    [Fact]
+    public void AStrictCityForgivesAnOldGovernorEverySecondHair()
+    {
+        var s = Asked("london_1600");
+        s.Terms.Number = Terms.KnownAfter;
+        foreach (var lost in new[] { 0, 1, 1 })
+        {
+            s.Terms.Now = new() { Id = "name", Need = 60 };
+            (s.Terms.Asking, s.Reputation) = ("", 59);
+            s.Week = s.Terms.Ends - 1;
+            Assert.True(s.Terms.Review(s));
+            Assert.Equal(lost, s.Terms.Lost);
+        }
+        s.Terms.Now = new() { Id = "name", Need = 60 };
+        (s.Terms.Asking, s.Reputation, s.Terms.Spared) = ("", 50, false);
+        Assert.False(s.Terms.Nearly(s));
+    }
+
     [Fact]
     public void MoneyThatWasPromisedIsSent()
     {
@@ -201,13 +220,13 @@ public class TermsTests
     }
 
     [Fact]
-    public void ACityThatDoesNotGrowIsAskedForAStep()
+    public void AGrowingCityIsAskedToKeepItsPaceAndNotToBeatIt()
     {
         var s = SimState.Create(Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), "istanbul_1600"), 1);
         CommandHandler.Execute(s, new("construction_start"));
         var usual = s.Terms.Need(s, "people", false)!.Value;
-        s.Terms.GrewBefore = .01;
-        Assert.Equal(Math.Ceiling(s.Population * 1.016), s.Terms.Need(s, "people", false)!.Value, 6);
+        s.Terms.GrewBefore = .02;
+        Assert.Equal(Math.Ceiling(s.Population * 1.018), s.Terms.Need(s, "people", false)!.Value, 6);
         s.Terms.GrewBefore = -.2;
         Assert.Equal(Math.Ceiling(s.Population * (1 + Terms.LeastGrowth)), s.Terms.Need(s, "people", false)!.Value, 6);
         s.Terms.GrewBefore = .3;
@@ -221,6 +240,9 @@ public class TermsTests
         CommandHandler.Execute(s, new("construction_start"));
         s.Reputation = 60;
         Assert.Equal(68, s.Terms.Need(s, "name", false)!.Value, 6);
+        // Fame fades by itself above this line, so only half a step is asked for.
+        s.Reputation = 75;
+        Assert.Equal(79, s.Terms.Need(s, "name", false)!.Value, 6);
         s.Reputation = 92;
         Assert.Equal(Terms.HighName, s.Terms.Need(s, "name", false)!.Value, 6);
         s.Terms.Reading = 8;
