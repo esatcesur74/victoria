@@ -4,7 +4,7 @@ using static Victoria.CityMesh;
 
 namespace Victoria;
 
-internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul, Bursa, Salonica, Cairo, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila, Timbuktu }
+internal enum CitySite { Izmir, Venice, Amsterdam, Isfahan, Surat, Istanbul, Bursa, Salonica, Cairo, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila, Timbuktu, Mexico }
 
 // Shared ground, water and quays of every city but Izmir. Recipe.cs says what sets them apart, each plan has a file of its own.
 internal sealed partial class Port
@@ -273,13 +273,14 @@ internal sealed partial class Port
         land.SetShaderParameter("dryness",soils.Dry);leaf.SetShaderParameter("dryness",soils.Dry);
         land.SetShaderParameter("paved",soils.Paved);
         if(Rainless){land.SetShaderParameter("barrens",Barrens());land.SetShaderParameter("rainless",1f);}
+        if(id==CitySite.Mexico)land.SetShaderParameter("timber",1f);
         if(Ways==Culture.Songhay)land.SetShaderParameter("banco",1f);
         if(soils.Strata>0)land.SetShaderParameter("strata",soils.Strata);
         water.SetShaderParameter("deep",new Color(tint.Deep));water.SetShaderParameter("shelf",new Color(tint.Shelf));
         water.SetShaderParameter("bed",new Color(tint.Bed));water.SetShaderParameter("clarity",tint.Clarity);water.SetShaderParameter("swell",tint.Swell);water.SetShaderParameter("surge",tint.Surge);
         land.SetShaderParameter("shore_rise",Here.Strand);
         if(id==CitySite.Amsterdam){water.SetShaderParameter("ice_edge",14f);}
-        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,CitySite.Bursa=>Bursa,CitySite.Salonica=>Salonica,CitySite.Cairo=>Cairo,CitySite.London=>London,CitySite.Lisbon=>Lisbon,CitySite.Seville=>Seville,CitySite.Paris=>Paris,CitySite.Agra=>Agra,CitySite.Beijing=>Beijing,CitySite.Osaka=>Osaka,CitySite.Malacca=>Malacca,CitySite.Manila=>Manila,CitySite.Timbuktu=>Timbuktu,_=>Surat};
+        Action town=id switch{CitySite.Venice=>Venice,CitySite.Amsterdam=>Amsterdam,CitySite.Isfahan=>Isfahan,CitySite.Istanbul=>Istanbul,CitySite.Bursa=>Bursa,CitySite.Salonica=>Salonica,CitySite.Cairo=>Cairo,CitySite.London=>London,CitySite.Lisbon=>Lisbon,CitySite.Seville=>Seville,CitySite.Paris=>Paris,CitySite.Agra=>Agra,CitySite.Beijing=>Beijing,CitySite.Osaka=>Osaka,CitySite.Malacca=>Malacca,CitySite.Manila=>Manila,CitySite.Timbuktu=>Timbuktu,CitySite.Mexico=>Mexico,_=>Surat};
         await Task.Run(()=>{Survey();town();Wilderness();Landscape();});
         Fathom(water);
         var contacts=new Vector4[32];

@@ -51,7 +51,7 @@ internal sealed partial class Port
             float share=chance(u,v);
             if(share<=0||R()>share)continue;
             // The far ground is coarser, on its steep faces a trunk would hang in the air.
-            if(DryLand(u,v)<.5f||Steep(u,v)>(reach>220?.62f:.85f)||Crest(u,v))continue;
+            if(DryLand(u,v)<.5f||Steep(u,v)>(reach>220?.62f:.85f)*(site==CitySite.Mexico?2:1)||Crest(u,v))continue;
             plant(u,v);
         }
     }
@@ -77,7 +77,7 @@ internal sealed partial class Port
         // Woods of the far slopes, denser where the haze is still thin.
         void Far(Func<float,float,float> cover,Action<float,float> plant)
         {
-            bool lush=site==CitySite.Amsterdam;Wild(125,190,lush?1.45f:2.0f,cover,plant);
+            bool lush=site is CitySite.Amsterdam or CitySite.Mexico;Wild(125,190,lush?1.45f:2.0f,cover,plant);
             Wild(190,346,lush?2.4f:3.1f,cover,plant);
         }
         float Size(float x,float z,float low,float high)=>R(low,high)*(1+.45f*Rise(180,300,Max(Abs(x),Abs(z))));
@@ -128,6 +128,15 @@ internal sealed partial class Port
                 // Nothing grows out of reach of the flood; below it palms stand along every ditch.
                 Far((x,z)=>Arid(x,z)>.25f?0:Mathf.Clamp((Drift(x,z,22,3.4f)-.46f)*1.7f,0,.6f),(x,z)=>Plant(R()<.84f?Palm:R()<.6f?Spreading:Thicket,x,z,Size(x,z,1.6f,2.6f)));
                 Outcrops(1500,260,.60f,1.6f);
+                break;
+            case CitySite.Mexico:
+                // Dry meadows and thorn round the lake, oak on the foothills, dark pine and fir on the volcanoes up to the grass below the snow.
+                Far((x,z)=>
+                {
+                    float y=Surface(x,z).Y;if(y<.8f)return 0;
+                    float woods=Rise(3.5f,9,y)*(1-Rise(27,34,y+3*Drift(x,z,14,5.1f)));
+                    return Mathf.Clamp((Drift(x,z,27,6.2f)-.50f+.62f*woods+.25f*Terrain.Flow(x,z))*2.4f,0,1);
+                },(x,z)=>{float y=Surface(x,z).Y,k=R();Plant(y>9?(k<.62f?Cypress:k<.84f?Pine:Oak):y>4?(k<.34f?Oak:k<.58f?OakA:k<.86f?Pine:Scrub):k<.34f?Spreading:k<.62f?Scrub:k<.8f?OakB:Poplar,x,z,R(1.1f,2.0f));});
                 break;
             case CitySite.Timbuktu:
                 // Open sand to the north with a thorn tree here and there; south of the river dry woodland of acacia and doum palm.

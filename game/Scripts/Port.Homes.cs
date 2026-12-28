@@ -3,7 +3,7 @@ using static System.MathF;
 using static Victoria.CityMesh;
 namespace Victoria;
 
-internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa, Malay, Manila, Sahel }
+internal enum Style { Aegean, Venetian, Dutch, Persian, Gujarati, Bosphorus, Cairene, Tudor, Lusitan, Andalusian, Parisian, Hindustani, Ming, Naniwa, Malay, Manila, Sahel, Mexican }
 
 // Dwellings. One unit is roughly four metres, a storey is .7 to .8.
 internal sealed partial class Port
@@ -112,7 +112,7 @@ internal sealed partial class Port
     }
     private void Chimney(float x,float y,float z,Color tint,float h=.42f)
     {
-        if(Ways is Culture.Malaccan or Culture.Philippine or Culture.Songhay)return;   // Nobody heats a room on the equator; cooking is done in the yard.
+        if(Ways is Culture.Malaccan or Culture.Philippine or Culture.Songhay or Culture.Mexican)return;   // Nobody heats a room in the tropics; cooking is done in the yard.
         mesh.Box(x,y-.25f,z,.15f,h+.25f,.17f,tint,Plaster);
         mesh.Box(x,y+h,z,.20f,.045f,.22f,tint.Darkened(.25f));
         mesh.Box(x,y+h+.04f,z,.13f,.06f,.15f,new("8a5a40"));
@@ -577,6 +577,16 @@ internal sealed partial class Port
                 else if(sangley)form=4;
                 else form=w>1.7f&&d>1.6f&&R()<.12f+.35f*rich?6:5;
                 ManilaHome(form,w,d,rich);break;
+            case Style.Mexican:
+                glazing=1;
+                if(wealth>=3){MexicoHome(6,w,d,1);break;}
+                if(wealth>=2){MexicoHome(2,w,d,1);break;}
+                if(wealth<=-2){MexicoHome(7,w,d,0);break;}
+                if(wealth<=-1){MexicoHome(5,w,d,0);break;}
+                // Spaniards inside the canals, the two Indian cities round them.
+                if(Traza(new(x,z)))form=Form(x,z,1.0f,w>1.75f&&d>1.75f?.9f+rich:0,w>2.3f&&d>2.1f?.30f+.8f*rich:0,d>1.3f?.34f*(1.2f-rich):0,0,0,w>2.2f&&d>2.0f?.12f:0);
+                else form=Form(x,z,.06f,0,0,d>1.3f?.16f:0,w>1.3f&&d>1.3f?1.4f:0,.24f,0,0,.70f);
+                MexicoHome(form,w,d,rich);break;
             case Style.Sahel:
                 glazing=1;
                 if(wealth>=3){TimbuktuHome(7,w,d,0);break;}

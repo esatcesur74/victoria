@@ -123,7 +123,7 @@ internal sealed partial class Port
             var out_=-wall.Normalized();
             mesh.At(Surface(x,z),Atan2(out_.X,out_.Y));
             float kind=house.NextSingle();
-            if(Ways==Culture.Songhay)kind=kind<.58f?.1f:kind<.92f?.42f:.92f;   // Jars and sacks; boxes, barrows and flower pots belong elsewhere.
+            if(Ways is Culture.Songhay or Culture.Mexican)kind=kind<.58f?.1f:kind<.92f?.42f:.92f;   // Jars and sacks; boxes, barrows and flower pots belong elsewhere.
             if(kind<.20f)
             {
                 int n=1+house.Next(3);

@@ -22,6 +22,7 @@ uniform sampler2D landform : filter_linear_mipmap_anisotropic, repeat_disable; /
 uniform float country_span=720.;
 uniform sampler2D barrens : filter_linear, repeat_disable, hint_default_black;   // share of bare desert
 uniform float strata=0.;       // visible beds in the rock
+uniform float timber=0.;        // dark forest that covers the flanks of high mountains
 uniform float twilight : hint_range(0,1);
 varying vec3 world;
 varying vec3 facing;
@@ -137,6 +138,10 @@ void fragment(){
             n=perturb(n,VERTEX,side*.031,vec2(.5-rough_face.x,rough_face.y-.5)*2.6*rock);
             col*=mix(1.,.62+.45*rough_face.a,rock*.8);
             b=mix(b,bump(9.,side*.17),rock);bumpy=mix(bumpy,1.35,rock);
+        }
+        if(timber>0.){
+            float stand=timber*smoothstep(4.5,9.,world.y+5.*(patchy-.5))*(1.-smoothstep(25.,33.,world.y+9.*(patchy-.5)));
+            col=mix(col,pigment(vec3(.205,.290,.130))*(.70+.62*fine)*(.80+.40*broad),stand*.90);
         }
         float beach=1.-smoothstep(.22,.56,world.y/shore_rise+.6*(patchy-.5)+.3*(fine-.5));
         col=mix(col,pigment(soil)*vec3(1.16,1.18,1.2)*surface(13.,p*.16),beach);
