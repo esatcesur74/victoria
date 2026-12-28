@@ -69,6 +69,7 @@ public sealed class Echo
             [var who, var answer] => Integration.Coffers.Heard(who, answer), _ => [],
         },
         "pain" => Integration.GrowingPains.Heard(c.Target, c.Choice),
+        "standing" => Integration.Standing.Heard(c.Target, c.Choice),
         "shops" => Integration.CrownShops.Heard(s, c.Target, c.Choice),
         "outskirts" => Integration.Outskirts.Heard(c.Target, c.Choice),
         "aftermath" => Aftermath.Sequels.FirstOrDefault(x => x.Id == c.Target)?.Outcomes.FirstOrDefault(o => o.Id == c.Choice)?.Felt ?? [],

@@ -63,6 +63,15 @@ public static class Affairs
             list.Add(new("pain:size", Province, "The size of the city", "A city that grows outgrows things: its streets, its water, its graveyard. Every time you choose what is done about it, and the price grows with the people.",
                 [FormattableString.Invariant($"People: {s.Population:N0}"), FormattableString.Invariant($"Servants of the city: {GrowingPains.Servants(s):0} akçe a week"), FormattableString.Invariant($"What you decided so far: {Math.Abs(s.Pains.Upkeep(s)):0} akçe a week {(s.Pains.Upkeep(s) < 0 ? "comes in" : "to pay")}"),
                     s.Pains.Coming is { } next ? FormattableString.Invariant($"The next trouble is expected at {next.People:N0} people") : "Nothing more is expected"], []));
+        if (s.Standing.Open(s))
+        {
+            var orders = s.Standing.Orders.OrderBy(o => o.Key, StringComparer.Ordinal).ToArray();
+            list.Add(new("standing", Province, "Letters left to a clerk", "The same letters come every year. A clerk can always give the same answer. He wants pay, every estate minds that nobody gets past him, and sooner or later he makes something of his own out of it.",
+                orders.Length == 0 ? ["You answer everything yourself. A card that you have seen too often can be left to a clerk"]
+                    : [.. orders.Select(o => $"{Standing.Of(o.Key)!.Name}: {(o.Value == Standing.Ignore ? "left alone" : $"always answer {o.Value + 1} of the card")}"),
+                        FormattableString.Invariant($"{s.Standing.Handled} letters answered so far, {s.Standing.Weekly(s):N0} akçe a week, every estate −{orders.Length}")],
+                [.. orders.Select(o => new AffairAction($"Answer yourself again: {Standing.Of(o.Key)!.Name.ToLowerInvariant()}", new("standing", o.Key, Choice: "back")))]));
+        }
         if (s.Works.Enabled && s.Shops.Trades.Any(t => t.Value.Rule != ""))
         {
             var ruled = s.Shops.Trades.Where(t => t.Value.Rule != "").OrderByDescending(t => t.Value.Year).ThenBy(t => t.Key, StringComparer.Ordinal).ToArray();

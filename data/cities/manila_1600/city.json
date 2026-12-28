@@ -503,7 +503,50 @@
       "opens_year": 1600
     }
   ],
-  "ships": [],
+  "ships": [
+    {
+      "id": "ship_provinces",
+      "owner_id": "merchant",
+      "route_id": "provinces",
+      "capacity": 1
+    },
+    {
+      "id": "ship_china",
+      "owner_id": "merchant",
+      "route_id": "china",
+      "capacity": 1
+    },
+    {
+      "id": "ship_acapulco",
+      "owner_id": "merchant",
+      "route_id": "acapulco",
+      "capacity": 1
+    },
+    {
+      "id": "ship_japan",
+      "owner_id": "merchant",
+      "route_id": "japan",
+      "capacity": 1
+    },
+    {
+      "id": "ship_moluccas",
+      "owner_id": "merchant",
+      "route_id": "moluccas",
+      "capacity": 1
+    },
+    {
+      "id": "ship_macao",
+      "owner_id": "merchant",
+      "route_id": "macao",
+      "capacity": 1
+    },
+    {
+      "id": "ship_borneo",
+      "owner_id": "merchant",
+      "route_id": "borneo",
+      "capacity": 1
+    }
+  ],
   "events": [
     "plague",
     "corsairs",

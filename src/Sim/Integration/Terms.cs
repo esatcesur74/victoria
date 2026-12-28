@@ -43,17 +43,17 @@ public sealed class Terms
         new("isfahan_1600", 2, "Everything grows where the river reaches, and nothing where it does not. The sea is a month away."),
         new("agra_1600", 3, "Indigo, cotton and sugar in every village, and wheat besides. The sea is forty days away, and the emperor's camp eats first."),
         new("kahire_1600", 3, "The best wheat in the world and hardly a tree. The sultan expects his caravan of gold."),
-        new("lisbon_1600", 3, "Salt, oil and a famous harbour. No timber and no cotton, and the crown is always short."),
+        new("lisbon_1600", 2, "Salt, oil and a famous harbour. No timber and no cotton, and the crown is always short."),
         new("paris_1600", 4, "Bread, wine and good stone at the gates. Everything else comes up the river, and the tax farmers are at the quay first."),
         new("istanbul_1600", 3, "Many mouths and little land. Timber and cotton come from abroad, and the sultan looks into the ovens."),
         new("bursa_1600", 4, "Wood, water and wheat, but no harbour. The silk looms wait for the caravans from Persia."),
         new("amsterdam_1600", 4, "Cheese, wool and herring. No stone, no cotton, no wine, and the ground is wet."),
         new("beijing_1600", 4, "Coal in the hills and millet on the plain. The rice comes a thousand miles by canal, and the palace counts every sack."),
         new("osaka_1600", 4, "Rice, timber, cotton and clay come down to the quays by themselves. No wine, no wool, and a castle that every army in the country wants."),
-        new("malacca_1600", 4, "Every ship between two oceans passes the door. The rice comes from Java, the cloth from India, and three enemies lie within a day's sail."),
+        new("malacca_1600", 3, "Every ship between two oceans passes the door. The rice comes from Java, the cloth from India, and three enemies lie within a day's sail."),
         new("manila_1600", 3, "Rice, timber and the best harbour in Asia. But everything hangs on one ship a year, and the ground shakes."),
         new("mexico_1600", 4, "Silver, silk and a thousand canoes of maize every morning. But the lake lies higher than the streets."),
-        new("timbuktu_1600", 4, "Salt, gold and books meet here, and none of it grows here. The grain comes by river, and the soldiers are unpaid."),
+        new("timbuktu_1600", 3, "Salt, gold and books meet here, and none of it grows here. The grain comes by river, and the soldiers are unpaid."),
         new("venice_1600", 4, "Salt, fish and ships. No fields worth the name, dyes and cotton from abroad, and wages that never sleep."),
         new("london_1600", 5, "Wool, and rain. Timber, stone, cotton and wine all come over the water."),
         new("seville_1600", 5, "Oil, soap and silk. No timber, no stone and no yard of its own, while silver makes everything dear."),
@@ -96,6 +96,8 @@ public sealed class Terms
     public int Weeks { get; set; }
     // How well the city was fed in the three years before, in hundredths. Nothing at the start.
     public double FedBefore { get; set; }
+    // By how much the city grew in the three years before.
+    public double? GrewBefore { get; set; }
     public int Built { get; set; }
     public int Pace { get; set; }
     public int Learnt { get; set; }
@@ -133,7 +135,7 @@ public sealed class Terms
     };
     // As good as kept: it costs the row and a little of the name, and no patience.
     // Only the easy cities have such masters. The others count to the last coin.
-    public const double Near = .97, LeastFed = 70, FoodStep = 2.5;
+    public const double Near = .97, LeastFed = 70, FoodStep = 2.5, LeastGrowth = .015, GrowthStep = .006, HighName = 86;
     public const int LenientTo = 2;
     public bool Nearly(SimState s) => Now is { } w && Level(s) < LenientTo && !Fulfilled(s) && Reached(s, w.Id) >= w.Id switch
     {
@@ -156,18 +158,22 @@ public sealed class Terms
         {
             "purse" => Coins((Math.Max(30_000, s.LastTaxableRevenue) * (.22 + .02 * years) + Math.Max(0, s.Treasury - 60_000) * .5) * hard),
             "works" => Up(Math.Max(6, Pace) * (.85 + .03 * years) * hard, 90),
-            "people" => Math.Ceiling(s.Population * (1 + (.045 + .002 * years) * hard)),
+            "people" => Math.Ceiling(s.Population * (1 + Growth(.045 + .002 * years) * hard)),
             "friends" => Up(have + (bold ? 2 : 1) + (years > 5 ? 1 : 0), s.Abroad.Partners.Count - 1),
             "order" => have < 58 ? Math.Ceiling(Math.Min(62, (44 + years) * hard)) : null,
             // The usual measure, but no more than a good step above the last three years: a hungry city was asked for the
             // impossible (Agra kept none of its eleven food promises).
             "food" => Math.Round(Math.Min(Math.Min(99, (89 + .5 * years) * (1 + (hard - 1) / 4)), FedBefore > 0 ? Math.Max(LeastFed, FedBefore + FoodStep * hard) : 99), 1),
-            "guard" => Up(have + (bold ? 4 : 3), Dangers.All.Length * 3),
-            "name" => Up(Math.Max(have + (bold ? 14 : 8), 55 + 2 * years), 95),
-            "learning" => Up(Math.Max(2, Reading) + (bold ? 1 : 0), CityWorks.Studies.Length + CityWorks.Fields.Length * Masteries.Ranks - Known(s)),
-            _ => s.Works.GreatOpen(s) ? Up(bold ? 3 : 2, 9 - Stages(s)) : null,
+            "guard" => Up(have + (bold ? 5 : 4), Dangers.All.Length * 3),
+            // A name that is already great has to be held, which is work enough: it fades by itself.
+            "name" => Up(Math.Max(Math.Min(have + (bold ? 14 : 8), bold ? HighName + 4 : HighName), 55 + 2 * years), 95),
+            "learning" => Up(Math.Max(2, Math.Ceiling(Reading * .75)) + (bold ? 1 : 0), CityWorks.Studies.Length + CityWorks.Fields.Length * Masteries.Ranks - Known(s)),
+            _ => s.Works.GreatOpen(s) ? Up(bold ? 2 : 1, 9 - Stages(s)) : null,
         };
     }
+
+    // A city that hardly grew in the last three years is asked for a step more than that, not for the usual growth.
+    private double Growth(double usual) => GrewBefore is { } before ? Math.Min(usual, Math.Max(LeastGrowth, before + GrowthStep)) : usual;
 
     public static string Wants(string id, double need) => id switch
     {
@@ -329,6 +335,7 @@ public sealed class Terms
         var week = s.Week + 1;
         (Pace, Reading, Chest) = (Done(s) - Built, Known(s) - Learnt, 0);
         var last = Now?.Id;
+        if (Weeks > 0 && People > 0) GrewBefore = (double)s.Population / People - 1;
         if (Weeks > 0) FedBefore = Fed / Weeks * 100;
         (Now, Began, Halved, People, Fed, Weeks, Built, Learnt, Raised) = (null, week, false, s.Population, 0, 0, Done(s), Known(s), Stages(s));
         var left = All.Where(c => c.Id != last && Need(s, c.Id, false) is not null).Select(c => c.Id).ToList();

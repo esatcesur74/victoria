@@ -123,6 +123,12 @@ public static class Prompts
             list.Add(new($"pain:{pain.Id}", works.Say(pain.Title), works.Say(FormattableString.Invariant($"The city has {s.Population:N0} people. {pain.Text}")), s.Pains.Deadline,
                 [.. s.Pains.Offers(s).Select(a => One(works.Say(a.Label), new("pain", pain.Id, Choice: a.Id), a.Blocker))]));
         }
+        if (s.Standing.Pending(s))
+        {
+            var letter = Integration.Standing.Of(s.Standing.Asking)!;
+            list.Add(new($"standing:{letter.Kind}:{s.Standing.Deadline}", works.Say(letter.Title), works.Say(letter.Text), s.Standing.Deadline,
+                [.. s.Standing.Answers(s).Select(a => One(works.Say(a.Label), new("standing", letter.Kind, Choice: $"tale:{a.Id}"), a.Blocker))]));
+        }
         if (s.Shops.Pending(s))
             list.Add(new($"shops:{s.Shops.Asking}", works.Say(s.Shops.Question(s)), works.Say(s.Shops.Text(s)), s.Shops.Deadline,
                 [.. s.Shops.Answers(s).Select(a => One(works.Say(a.Label), new("shops", s.Shops.Asking, Choice: a.Id), a.Blocker))]));
@@ -438,7 +444,7 @@ public static class Prompts
                 list.Add(new($"centre:{kind}:{e.Opened}", "İstanbul'a şikâyet", "İki mahalle şikâyetini merkeze taşıdı.", e.Deadline,
                     [One($"Uzlaş ({Petitions.SettleCost} akçe)", new("petition_centre", kind), s.Petitions.CentreBlocker(s, kind))]));
 
-        return [.. list.OrderBy(x => x.Deadline).ThenBy(x => x.Key, StringComparer.Ordinal)];
+        return [.. list.Where(x => !s.Standing.Hides(x)).OrderBy(x => x.Deadline).ThenBy(x => x.Key, StringComparer.Ordinal)];
     }
 
     // Runs one option's commands in order; refuses without changing anything when it is blocked.

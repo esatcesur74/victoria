@@ -156,6 +156,22 @@ public partial class Main
         (state.Shops.Asking, state.Shops.Deadline) = ("weaver", state.Week + 8);
         ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("shops:")));
         await shot("h12-trade", 4);
+        ClosePrompt();
+        state.Shops.Asking = "";
+        // A letter that may be left to a clerk, and the clerk who made something of it.
+        state.Works.Began = state.Week - Sim.Integration.Standing.FirstWeek - 1;
+        state.Rumours.Live.Add(new() { Id = "veba", Started = state.Week, Until = state.Week + 12 });
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("rumour:")));
+        await shot("h13-letter", 4);
+        ClosePrompt();
+        state.Standing.Orders["petition"] = 0;
+        state.Standing.Orders["court"] = Sim.Integration.Standing.Ignore;
+        (state.Standing.Asking, state.Standing.Deadline) = ("petition", state.Week + 8);
+        ShowPrompt(PendingPrompts().First(p => p.Key.StartsWith("standing:")));
+        await shot("h14-clerk", 4);
+        ClosePrompt();
+        council.ToAffairs?.Invoke(Sim.Integration.Affairs.Province);
+        await shot("h15-orders", 8);
     }
 
     private async Task WorksShots(Func<string, int, Task> shot)

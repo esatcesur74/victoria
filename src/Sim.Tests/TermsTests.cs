@@ -199,4 +199,31 @@ public class TermsTests
         s.Terms.FedBefore = 20;
         Assert.Equal(Terms.LeastFed, s.Terms.Need(s, "food", false)!.Value, 6);
     }
+
+    [Fact]
+    public void ACityThatDoesNotGrowIsAskedForAStep()
+    {
+        var s = SimState.Create(Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), "istanbul_1600"), 1);
+        CommandHandler.Execute(s, new("construction_start"));
+        var usual = s.Terms.Need(s, "people", false)!.Value;
+        s.Terms.GrewBefore = .01;
+        Assert.Equal(Math.Ceiling(s.Population * 1.016), s.Terms.Need(s, "people", false)!.Value, 6);
+        s.Terms.GrewBefore = -.2;
+        Assert.Equal(Math.Ceiling(s.Population * (1 + Terms.LeastGrowth)), s.Terms.Need(s, "people", false)!.Value, 6);
+        s.Terms.GrewBefore = .3;
+        Assert.Equal(usual, s.Terms.Need(s, "people", false)!.Value, 6);
+    }
+
+    [Fact]
+    public void AGreatNameHasToBeHeldAndNotDoubled()
+    {
+        var s = SimState.Create(Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), "agra_1600"), 1);
+        CommandHandler.Execute(s, new("construction_start"));
+        s.Reputation = 60;
+        Assert.Equal(68, s.Terms.Need(s, "name", false)!.Value, 6);
+        s.Reputation = 92;
+        Assert.Equal(Terms.HighName, s.Terms.Need(s, "name", false)!.Value, 6);
+        s.Terms.Reading = 8;
+        Assert.Equal(6, s.Terms.Need(s, "learning", false)!.Value, 6);
+    }
 }

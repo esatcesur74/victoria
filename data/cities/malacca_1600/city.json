@@ -485,7 +485,50 @@
       "opens_year": 1600
     }
   ],
-  "ships": [],
+  "ships": [
+    {
+      "id": "ship_java",
+      "owner_id": "merchant",
+      "route_id": "java",
+      "capacity": 1
+    },
+    {
+      "id": "ship_johor",
+      "owner_id": "merchant",
+      "route_id": "johor",
+      "capacity": 1
+    },
+    {
+      "id": "ship_coromandel",
+      "owner_id": "merchant",
+      "route_id": "coromandel",
+      "capacity": 1
+    },
+    {
+      "id": "ship_moluccas",
+      "owner_id": "merchant",
+      "route_id": "moluccas",
+      "capacity": 1
+    },
+    {
+      "id": "ship_china",
+      "owner_id": "merchant",
+      "route_id": "china",
+      "capacity": 1
+    },
+    {
+      "id": "ship_siam",
+      "owner_id": "merchant",
+      "route_id": "siam",
+      "capacity": 1
+    },
+    {
+      "id": "ship_goa",
+      "owner_id": "merchant",
+      "route_id": "goa",
+      "capacity": 1
+    }
+  ],
   "events": [
     "plague",
     "corsairs",

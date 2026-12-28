@@ -483,6 +483,18 @@
       "owner_id": "frenk",
       "route_id": "amsterdam",
       "capacity": 1
+    },
+    {
+      "id": "ship_seville",
+      "owner_id": "merchant",
+      "route_id": "seville",
+      "capacity": 1
+    },
+    {
+      "id": "ship_new_france",
+      "owner_id": "merchant",
+      "route_id": "new_france",
+      "capacity": 1
     }
   ],
   "events": [

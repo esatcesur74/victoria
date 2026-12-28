@@ -511,7 +511,26 @@
       "closed_through": 1700
     }
   ],
-  "ships": [],
+  "ships": [
+    {
+      "id": "ship_veracruz",
+      "owner_id": "merchant",
+      "route_id": "veracruz",
+      "capacity": 1
+    },
+    {
+      "id": "ship_galleon",
+      "owner_id": "merchant",
+      "route_id": "galleon",
+      "capacity": 1
+    },
+    {
+      "id": "ship_peru",
+      "owner_id": "merchant",
+      "route_id": "peru",
+      "capacity": 1
+    }
+  ],
   "events": [
     "plague",
     "bad_harvest"
