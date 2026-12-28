@@ -149,7 +149,7 @@ public class TermsTests
     [Fact]
     public void AStrictCityForgivesAnOldGovernorEverySecondHair()
     {
-        var s = Asked("london_1600");
+        var s = Asked("venice_1600");
         s.Terms.Number = Terms.KnownAfter;
         foreach (var lost in new[] { 0, 1, 1 })
         {
@@ -162,6 +162,12 @@ public class TermsTests
         s.Terms.Now = new() { Id = "name", Need = 60 };
         (s.Terms.Asking, s.Reputation, s.Terms.Spared) = ("", 50, false);
         Assert.False(s.Terms.Nearly(s));
+        // The hardest cities count to the end.
+        var london = Asked("london_1600");
+        london.Terms.Number = Terms.KnownAfter;
+        london.Terms.Now = new() { Id = "name", Need = 60 };
+        london.Reputation = 59;
+        Assert.False(london.Terms.Nearly(london));
     }
 
     [Fact]

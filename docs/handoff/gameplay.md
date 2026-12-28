@@ -602,7 +602,11 @@ Orta ve zor şehirlerde bot 1700'e hiç ulaşmıyordu; nüfus ve itibar sözleri
 
 - Nüfus sözü artık son üç yılın hızının %90'ını ister (`GrowthHeld`, en az %1). Önce her seferinde öncekinden daha hızlı büyüme isteniyordu.
 - İtibar 70'in üstündeyken 8 yerine 4 puan artış istenir; yıllarla yükselen taban 5 puan indi.
-- Orta, zor ve çok zor şehirlerde dördüncü dönemden sonra (`KnownAfter`) kıl payı kaçan söz sabır götürmez, ama üst üste iki kez değil (`Spared`). Kart bunu önceden söyler.
+- Orta ve zor şehirlerde dördüncü dönemden sonra (`KnownAfter`) kıl payı kaçan söz sabır götürmez, ama üst üste iki kez değil (`Spared`). Kart bunu önceden söyler.
+- Çok zor şehirler (Londra, Sevilla) eski sert kurallarda kaldı (`NeverFrom`); yeni kurallarla 18/32'ye çıkmışlardı.
+- Osaka Hard yerine Medium.
+
+40 yıl, dikkatli bot: Agra 7/8, İstanbul 6/8, Malakka 5/8, Osaka 13/16 (Hard iken), Mexico City 4/8, Paris 2/8, Londra ve Sevilla birlikte 11/32.
 
 100 yıl, kâtiple, 4 tohum: önce Agra, İstanbul, Osaka 0/4 (son yıllar 1630-1663), Lizbon 2/4. Sonra Osaka 1/4 (biri daha 1693), Agra en geç 1677, İstanbul 1663, Paris 1654. Kalan kayıpların çoğu boş kasa ve düşen itibar.
 
