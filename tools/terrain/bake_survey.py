@@ -155,7 +155,7 @@ CITIES = {
                      ponds=[(-36, -9, 3.3, 2.2), (19.4, -31, 2.9, 1.9), (31.6, 9.6, 2.6, 1.8)]),
     # The valley of Mexico with its lakes, which were drained after 1608 and are streets today. Their shores are drawn after old maps, wide as
     # after a wet year; the hills and the volcanoes are measured. Beyond 4200 metres the country is drawn nearer the further it lies.
-    'Mexico': dict(centre=MEXICO[0], bearing=MEXICO[1], metres=MEXICO[2], relief=.080, widen=0, ragged=70, base=2238, wander=.12, zoom=12, fold=(4200, .00077, 92000), plain=(75, 125, .08), land=[],
+    'Mexico': dict(centre=MEXICO[0], bearing=MEXICO[1], metres=MEXICO[2], relief=.080, widen=0, ragged=70, base=2238, wander=.12, zoom=12, fold=(4200, .00077, 92000), plain=(75, 125, .08), cones=(8, 30, 2.6), land=[],
                    sea=[ashore(*MEXICO, [(-150, -44), (-138, -24), (-120, 0), (-112, 24), (-96, 44), (-84, 62), (-70, 80), (-44, 86), (-20, 80), (4, 88), (28, 82), (50, 74), (70, 60), (88, 44), (100, 24), (118, 8), (150, -4), (190, -30)])
                         + [(-99.112, 19.363), (-99.10, 19.362), (-99.07, 19.357), (-99.035, 19.365), (-99.0, 19.385), (-98.96, 19.40), (-98.93, 19.42), (-98.91, 19.45), (-98.905, 19.50), (-98.93, 19.55), (-98.97, 19.60), (-99.02, 19.62), (-99.06, 19.60), (-99.085, 19.55), (-99.10, 19.505)]
                         + ashore(*MEXICO, [(-150, -44), MEXICO_ISLAND[-1], *MEXICO_ISLAND[::-1][1:], MEXICO_ISLAND[-1]]),
@@ -243,6 +243,11 @@ def survey(city, folder):
     level, bank = (ndimage.map_coordinates(a, at, order=1, mode='nearest') for a in (level, bank))
     if pull:
         level, bank = level / stretch, bank / stretch
+    if 'cones' in city:
+        # Country drawn nearer than it is becomes narrow: high peaks get their broad shoulders back.
+        low, high, wide = city['cones']
+        t = np.clip((level - low) / (high - low), 0, 1)
+        level += (ndimage.gaussian_filter(level, wide * SIZE / SPAN) - level) * t * t * (3 - 2 * t)
     if 'plain' in city:
         inner, outer, share = city['plain']
         t = np.clip((np.hypot(x, z) - inner) / (outer - inner), 0, 1)

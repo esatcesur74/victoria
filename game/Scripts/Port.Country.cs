@@ -51,7 +51,7 @@ internal sealed partial class Port
             float share=chance(u,v);
             if(share<=0||R()>share)continue;
             // The far ground is coarser, on its steep faces a trunk would hang in the air.
-            if(DryLand(u,v)<.5f||Steep(u,v)>(reach>220?.62f:.85f)*(site==CitySite.Mexico?2:1)||Crest(u,v))continue;
+            if(DryLand(u,v)<.5f||Steep(u,v)>(reach>220?.62f:.85f)*(site==CitySite.Mexico?2:1)||Crest(u,v)||site==CitySite.Mexico&&Surface(u,v).Y>19)continue;
             plant(u,v);
         }
     }

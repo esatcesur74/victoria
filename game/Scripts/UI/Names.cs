@@ -141,7 +141,7 @@ public static class Names
     private static readonly Dictionary<string, string> Mexico = new()
     {
         ["Arpa"] = "Maize", ["Arpa tarlaları"] = "Chinampas", ["Bulgur"] = "Tortillas", ["Bulgur değirmeni"] = "Tortilla kitchen", ["Darı"] = "Amaranth", ["Kahve"] = "Cacao", ["Kahvehane"] = "Chocolate house",
-        ["İncir"] = "Prickly pears", ["Kuru incir"] = "Dried prickly pears", ["Palamut"] = "Cascalote", ["Kökboya"] = "Raw cochineal", ["Boya"] = "Cochineal", ["Pekmez"] = "Maguey syrup", ["Kenevir"] = "Maguey fibre", ["Kenevir tarlası"] = "Maguey field",
+        ["İncir"] = "Prickly pears", ["Kuru incir"] = "Cactus figs", ["Palamut"] = "Cascalote", ["Kökboya"] = "Raw cochineal", ["Boya"] = "Cochineal", ["Pekmez"] = "Maguey syrup", ["Kenevir"] = "Maguey fibre", ["Kenevir tarlası"] = "Maguey field",
         ["Uşak halısı"] = "Wool blankets", ["Hamam"] = "Steam bath", ["Bedesten"] = "Covered market", ["Kervansaray"] = "Mule yard", ["Vakıf malı"] = "Church property", ["Frenk"] = "Christian", ["Frenk tüccar"] = "Great merchants",
         ["Çiftçi"] = "Farmers of the chinampas", ["Hamal"] = "Tamemes and porters", ["Balıkçı"] = "Lake fishermen", ["Gemici"] = "Canoe men",
     };
