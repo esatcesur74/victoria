@@ -12,7 +12,7 @@ namespace Sim.Tests;
 public class StartCityTests
 {
     public static TheoryData<string> Starts() =>
-        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600", "manila_1600", "timbuktu_1600"];
+        ["izmir_1600", "istanbul_1600", "bursa_1600", "selanik_1600", "kahire_1600", "venice_1600", "amsterdam_1600", "london_1600", "lisbon_1600", "seville_1600", "paris_1600", "isfahan_1600", "agra_1600", "surat_1600", "beijing_1600", "osaka_1600", "malacca_1600", "manila_1600", "timbuktu_1600", "mexico_1600"];
 
     private static Definitions Load(string city) => Definitions.Load(Path.Combine(AppContext.BaseDirectory, "data"), city);
 
@@ -112,6 +112,28 @@ public class StartCityTests
         Assert.NotNull(s.Embargo.Blocker(s, "goa", "impose"));
         Assert.Null(s.Embargo.Blocker(s, "java", "impose"));
         CityIdentity.Validate(city, "estado_da_india", []);
+    }
+
+    // The silk of the Manila galleon and the cochineal of Oaxaca cross the city on their way to Seville and Peru, and Peru closes.
+    [Fact]
+    public void MexicoStandsBetweenTheGalleonAndTheFleet()
+    {
+        var defs = Load("mexico_1600");
+        var city = defs.City;
+        Assert.Equal(["chalco", "puebla", "zacatecas", "guatemala", "veracruz", "galleon", "peru"], city.Routes.Select(r => r.Id));
+        Core.TradeRoute Of(string id) => city.Routes.Single(r => r.Id == id);
+        foreach (var (good, from, to) in new[] { ("silk_cloth", "galleon", "peru"), ("silk_cloth", "galleon", "veracruz"), ("porcelain", "galleon", "peru"), ("dye", "puebla", "veracruz"), ("indigo", "guatemala", "veracruz"), ("wine", "veracruz", "zacatecas"), ("paper", "veracruz", "guatemala"), ("gold", "zacatecas", "veracruz") })
+        {
+            Assert.Contains(good, Of(from).ImportGoods);
+            Assert.Contains(good, Of(to).ExportGoods);
+            Assert.True(Of(from).Prices[good] < Of(to).Prices[good], good);
+        }
+        Assert.Equal(1631, Of("peru").ClosedFrom);
+        // Every road but one belongs to the crown; on the silver road the city trades with peoples who never swore to it.
+        var s = SimState.Create(defs, 7);
+        Assert.All(city.Routes.Where(r => r.Id != "zacatecas"), r => Assert.NotNull(s.Embargo.Blocker(s, r.Id, "impose")));
+        Assert.Null(s.Embargo.Blocker(s, "zacatecas", "impose"));
+        CityIdentity.Validate(city, "anahuac", []);
     }
 
     // Salt goes south, gold goes north, and Timbuktu lives on the difference.

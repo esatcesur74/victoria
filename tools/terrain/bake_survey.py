@@ -27,10 +27,13 @@ TILES = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium'
 # wander: how far the drawn rivers stray from their line (1 is usual).
 # ponds: still waters as (x, z, half width, half depth).
 # fold: (start, pull) beyond start metres the land is drawn nearer, d metres past the start stand for d + pull * d * d, and is as much lower.
+# A third number is the farthest distance in metres that is drawn at all.
 # plain: (inner, outer, share) keeps the given share of every height within inner units, where only roofs stand out of flat ground.
 # lakes: (west, south, east, north, level) floods the low ground of a rectangle up to a level in metres.
 # dunes: (height, line, side) long ridges of sand, up to height units, beyond the wavy line z = line; side -1 for the far side of it.
-# sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude).
+# sea, land: later harbours filled in and later embankments taken away, as rings of (longitude, latitude). isles: land inside that sea.
+# dams: roads and dykes through the water, as (width, points) in units of the finished map; laid down after rivers and ponds.
+# zoom: level of the elevation tiles, where the country is too wide for the usual one.
 def moat(*corners, step=6):
     """A ditch dug to a line: points close together, so that its corners stay corners."""
     out = []
@@ -50,6 +53,9 @@ def ashore(centre, bearing, metres, points):
 MALACCA = (2.1925, 102.2485), 40, 11
 # The beach of Manila before the harbours: it ran along the foot of the sea wall and just below the churches of Ermita and Malate.
 MANILA = (14.5905, 120.9738), 50, 20
+# Mexico on its island. The map is turned with its streets, which run a little south of east.
+MEXICO = (19.4326, -99.1345), 97.5, 40
+MEXICO_ISLAND = [(-62, 30), (-48, 38), (-30, 41), (-12, 43), (4, 41), (20, 38), (34, 34), (42, 24), (46, 10), (45, -6), (46, -22), (40, -34), (28, -42), (12, -47), (-4, -48), (-20, -46), (-34, -42), (-46, -34), (-58, -26), (-66, -12), (-69, 4), (-67, 20)]
 CITIES = {
     'Istanbul': dict(centre=(41.0143, 28.967), bearing=215, metres=56, relief=.075, widen=.55, ragged=70,
                      land=[], sea=[]),
@@ -147,42 +153,58 @@ CITIES = {
                              (4.2, [(-98, 51), (-92, 76), (-72, 96), (-40, 104), (-8, 100)], 10),
                              (2.4, [(-25, 29), (-27.4, 21), (-31.6, 14.6), (-33.4, 9.4)], 4)],
                      ponds=[(-36, -9, 3.3, 2.2), (19.4, -31, 2.9, 1.9), (31.6, 9.6, 2.6, 1.8)]),
+    # The valley of Mexico with its lakes, which were drained after 1608 and are streets today. Their shores are drawn after old maps, wide as
+    # after a wet year; the hills and the volcanoes are measured. Beyond 4200 metres the country is drawn nearer the further it lies.
+    'Mexico': dict(centre=MEXICO[0], bearing=MEXICO[1], metres=MEXICO[2], relief=.105, widen=0, ragged=70, base=2238, wander=.12, zoom=12, fold=(4200, .00077, 92000), plain=(75, 125, .08), land=[],
+                   sea=[ashore(*MEXICO, [(-150, -44), (-138, -24), (-120, 0), (-112, 24), (-96, 44), (-84, 62), (-70, 80), (-44, 86), (-20, 80), (4, 88), (28, 82), (50, 74), (70, 60), (88, 44), (100, 24), (118, 8), (150, -4), (190, -30)])
+                        + [(-99.112, 19.363), (-99.10, 19.362), (-99.07, 19.357), (-99.035, 19.365), (-99.0, 19.385), (-98.96, 19.40), (-98.93, 19.42), (-98.91, 19.45), (-98.905, 19.50), (-98.93, 19.55), (-98.97, 19.60), (-99.02, 19.62), (-99.06, 19.60), (-99.085, 19.55), (-99.10, 19.505)]
+                        + ashore(*MEXICO, [(-150, -44), MEXICO_ISLAND[-1], *MEXICO_ISLAND[::-1][1:], MEXICO_ISLAND[-1]]),
+                        [(-99.13, 19.33), (-99.12, 19.29), (-99.10, 19.265), (-99.03, 19.255), (-98.97, 19.25), (-98.92, 19.245), (-98.90, 19.27), (-98.95, 19.29), (-99.02, 19.30), (-99.07, 19.31), (-99.10, 19.335)]],
+                   isles=[[(-99.0845 + .0052 * math.cos(a), 19.441 + .0040 * math.sin(a)) for a in np.linspace(0, 6.2, 14)], [(-99.017 + .0125 * math.cos(a), 19.3735 + .0085 * math.sin(a)) for a in np.linspace(0, 6.2, 14)]],
+                   rivers=[(1.35, [(3.6, -54), (3.4, -30), (3.2, -15), (3.4, -4), (3.7, 4), (3.9, 12), (4.4, 20), (3.6, 32), (2, 46)], 3), (1.2, [(-22.4, -50), (-21.6, -30), (-21, -15), (-21, 5), (-21.4, 18), (-24, 29), (-31, 46)], 3),
+                           (1.2, [(26, -48), (22.6, -34), (22, -20), (22, 0), (22, 14), (24.6, 26), (30, 40)], 3), (1.2, [(-21.2, 18.6), (-8, 18.8), (3.9, 19), (12, 19.2), (22.2, 19)], 3),
+                           (1.7, [(66, -36), (50, -27), (36, -24.6), (22, -24.4), (10, -25.2), (3.4, -25.6)], 3), (1.2, [(-46, -42), (-43.4, -20), (-42.6, 0), (-41.6, 18), (-42, 32), (-46, 44)], 3)],
+                   ponds=[(-36, 9.4, 3.4, 2.7)],
+                   dams=[(2.3, [(-12.6, 36), (-13.6, 50), (-17.2, 69.8), (-30, 104), (-54.7, 146)]), (1.9, [(17, 34), (22, 47), (30, 68), (38, 90), (49.8, 118)]), (2.3, [(-62, 3), (-90, -5), (-120, -15), (-152, -27)]),
+                         (2.3, [(40, -9), (58, -13), (82, -20), (120, -33), (196, -64)]), (1.9, [(40, 16), (66, 23), (96, 28), (130, 31)]),
+                         (1.5, [(-76, -1), (-73, -20), (-64, -36), (-49, -48), (-33, -55), (-17, -59), (0, -60.5), (17, -59), (34, -53), (48, -42), (55, -28), (57, -13)])]),
     'Bursa': dict(centre=(40.1845, 29.0640), bearing=176, metres=40, relief=.047, widen=0, ragged=70, base=95, land=[], sea=[],
                   rivers=[(4.6, [(-380, 24), (-250, 38), (-150, 26), (-90, 34), (-50, 30), (-20, 27), (12, 28.5), (44, 26), (80, 33), (130, 24), (220, 40), (380, 30)])]),
 }
 
 
-def tile(folder, x, y):
-    path = f'{folder}/{ZOOM}_{x}_{y}.png'
+def tile(folder, x, y, zoom):
+    path = f'{folder}/{zoom}_{x}_{y}.png'
     if not os.path.exists(path):
-        subprocess.run(['curl', '-sf', '--retry', '3', '-o', path, f'{TILES}/{ZOOM}/{x}/{y}.png'], check=True)
+        subprocess.run(['curl', '-sf', '--retry', '3', '-o', path, f'{TILES}/{zoom}/{x}/{y}.png'], check=True)
     a = np.asarray(Image.open(path).convert('RGB')).astype(np.float64)
     return a[..., 0] * 256 + a[..., 1] + a[..., 2] / 256 - 32768
 
 
 def survey(city, folder):
     lat, lon = city['centre']
-    start, pull = city.get('fold', (0, 0))
+    start, pull, *end = city.get('fold', (0, 0))
+    zoom = city.get('zoom', ZOOM)
 
     def far(r):
         d = np.maximum(r - start, 0)
-        return r + pull * d * d if pull else r
+        return np.minimum(r + pull * d * d, *end or [np.inf]) if pull else r
     reach = float(far(SPAN / 2 * 1.42 * city['metres']))
     dlat, dlon = reach / 111132, reach / (111320 * math.cos(math.radians(lat)))
-    n = 2 ** ZOOM * 256
+    n = 2 ** zoom * 256
 
     def pixel(la, lo):
         return (lo + 180) / 360 * n, (1 - np.arcsinh(np.tan(np.radians(la))) / math.pi) / 2 * n
     (x0, y0), (x1, y1) = pixel(lat + dlat, lon - dlon), pixel(lat - dlat, lon + dlon)
     tx, ty = range(int(x0) // 256, int(x1) // 256 + 1), range(int(y0) // 256, int(y1) // 256 + 1)
-    whole = np.vstack([np.hstack([tile(folder, x, y) for x in tx]) for y in ty])
+    whole = np.vstack([np.hstack([tile(folder, x, y, zoom) for x in tx]) for y in ty])
     size = 2 * math.pi * 6378137 * math.cos(math.radians(lat)) / n
     wet = whole <= .5
     for west, south, east, north, top in city.get('lakes', []):
         (a, b), (c, d) = pixel(north, west), pixel(south, east)
         part = slice(max(0, int(b) - ty[0] * 256), int(d) - ty[0] * 256), slice(max(0, int(a) - tx[0] * 256), int(c) - tx[0] * 256)
         wet[part] |= whole[part] <= top
-    for rings, value in ((city['land'], False), (city['sea'], True)):
+    for rings, value in ((city['land'], False), (city['sea'], True), (city.get('isles', []), False)):
         for ring in rings:
             image = Image.new('L', (whole.shape[1], whole.shape[0]))
             ImageDraw.Draw(image).polygon([(pixel(b, a)[0] - tx[0] * 256, pixel(b, a)[1] - ty[0] * 256) for a, b in ring], fill=1)
@@ -249,6 +271,12 @@ def survey(city, folder):
         t = np.clip((near - .5) / 8, 0, 1)
         level *= t * t * (3 - 2 * t)
         bank = np.minimum(bank, near)
+    for width, points in city.get('dams', []):
+        p = np.array(points, float)
+        t = np.linspace(0, len(p) - 1, 60 * len(p))
+        line = np.stack([ndimage.gaussian_filter1d(np.interp(t, np.arange(len(p)), p[:, k]), 18, mode='nearest') for k in (0, 1)], 1)
+        near, _ = cKDTree(line).query(np.stack([x.ravel(), z.ravel()], 1))
+        bank = np.maximum(bank, width / 2 - near.reshape(x.shape))
     return level, bank
 
 

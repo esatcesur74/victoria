@@ -33,7 +33,7 @@ public class GroundTests
     }
 
     [Theory]
-    [InlineData("izmir_1600", "trade"), InlineData("venice_1600", "trade"), InlineData("amsterdam_1600", "harvest"), InlineData("isfahan_1600", "harvest"), InlineData("surat_1600", "harvest"), InlineData("bursa_1600", "harvest"), InlineData("selanik_1600", "trade"), InlineData("kahire_1600", "harvest"), InlineData("istanbul_1600", "production"), InlineData("london_1600", "trade"), InlineData("lisbon_1600", "production"), InlineData("seville_1600", "trade"), InlineData("paris_1600", "production"), InlineData("agra_1600", "harvest"), InlineData("beijing_1600", "trade"), InlineData("osaka_1600", "trade"), InlineData("malacca_1600", "production"), InlineData("manila_1600", "production"), InlineData("timbuktu_1600", "trade")]
+    [InlineData("izmir_1600", "trade"), InlineData("venice_1600", "trade"), InlineData("amsterdam_1600", "harvest"), InlineData("isfahan_1600", "harvest"), InlineData("surat_1600", "harvest"), InlineData("bursa_1600", "harvest"), InlineData("selanik_1600", "trade"), InlineData("kahire_1600", "harvest"), InlineData("istanbul_1600", "production"), InlineData("london_1600", "trade"), InlineData("lisbon_1600", "production"), InlineData("seville_1600", "trade"), InlineData("paris_1600", "production"), InlineData("agra_1600", "harvest"), InlineData("beijing_1600", "trade"), InlineData("osaka_1600", "trade"), InlineData("malacca_1600", "production"), InlineData("manila_1600", "production"), InlineData("timbuktu_1600", "trade"), InlineData("mexico_1600", "production")]
     public void EveryCityHasItsOwnGroundAndNeglectIsFeltThere(string city, string target)
     {
         var s = Asked(city);
@@ -119,7 +119,7 @@ public class GroundTests
     }
 
     [Theory]
-    [InlineData("izmir_1600", "sunni"), InlineData("istanbul_1600", "sunni"), InlineData("venice_1600", "katolik"), InlineData("amsterdam_1600", "reformist"), InlineData("london_1600", "anglikan"), InlineData("lisbon_1600", "katolik"), InlineData("seville_1600", "katolik"), InlineData("paris_1600", "katolik"), InlineData("agra_1600", "sunni"), InlineData("beijing_1600", "uc_ogreti"), InlineData("osaka_1600", "buda_kami"), InlineData("malacca_1600", "katolik"), InlineData("manila_1600", "katolik"), InlineData("timbuktu_1600", "sunni"), InlineData("isfahan_1600", "sii"), InlineData("surat_1600", "sunni")]
+    [InlineData("izmir_1600", "sunni"), InlineData("istanbul_1600", "sunni"), InlineData("venice_1600", "katolik"), InlineData("amsterdam_1600", "reformist"), InlineData("london_1600", "anglikan"), InlineData("lisbon_1600", "katolik"), InlineData("seville_1600", "katolik"), InlineData("paris_1600", "katolik"), InlineData("agra_1600", "sunni"), InlineData("beijing_1600", "uc_ogreti"), InlineData("osaka_1600", "buda_kami"), InlineData("malacca_1600", "katolik"), InlineData("manila_1600", "katolik"), InlineData("timbuktu_1600", "sunni"), InlineData("mexico_1600", "katolik"), InlineData("isfahan_1600", "sii"), InlineData("surat_1600", "sunni")]
     public void AGovernorCanTakeOfficeInEveryCity(string city, string faith)
     {
         var s = SimState.Create(Defs(city), 1);

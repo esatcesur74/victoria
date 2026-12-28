@@ -1,0 +1,87 @@
+[
+  {
+    "id": "consulado",
+    "name": "Consulado tüccarları",
+    "institutional_power": 1700,
+    "likes": [
+      "free_exports"
+    ],
+    "dislikes": [
+      "coin_debasement"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "trade": 0.08
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "mitra",
+    "name": "Başpiskopos ve manastırlar",
+    "institutional_power": 1600,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "free_exports"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.08
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "regidores",
+    "name": "Cabildo ve encomendero aileleri",
+    "institutional_power": 1500,
+    "likes": [
+      "wages_paid_on_time"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.08
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "parcialidades",
+    "name": "San Juan ve Tlatelolco cumhuriyetleri",
+    "institutional_power": 1100,
+    "likes": [
+      "low_bread_price"
+    ],
+    "dislikes": [
+      "high_tithe"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "order": 0.05
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  },
+  {
+    "id": "agremiados",
+    "name": "Loncalar ve dokuma evleri",
+    "institutional_power": 900,
+    "likes": [
+      "guild_protection"
+    ],
+    "dislikes": [
+      "guild_competition"
+    ],
+    "power_sources": [],
+    "bonus_if_satisfied": {
+      "production": 0.06
+    },
+    "cost": {},
+    "revolt_threshold": 20
+  }
+]

@@ -3,8 +3,8 @@ using Sim.Economy;
 
 namespace Sim.Integration;
 
-// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila and Timbuktu: each foreign start's signature business, settled with the economy lane's own
-// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila and Timbuktu with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
+// INT-27..30, London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila, Timbuktu and Mexico City: each foreign start's signature business, settled with the economy lane's own
+// calculators (ECO-37..40), those of London, Lisbon, Seville, Paris, Agra, Beijing, Osaka, Malacca, Manila, Timbuktu and Mexico City with the few numbers below. One venture at a time; the treasury carries every flow. Sizes,
 // odds and sale prices are game-balance assumptions, not historical figures.
 public sealed class Venture
 {
@@ -33,6 +33,7 @@ public sealed class CityVentures
         new("viagem", "malacca_1600", "İmtiyaz seferi", 500, 5000, ["macau", "sunda"], 44),
         new("boleta", "manila_1600", "Kalyonda yer", 500, 5000, ["acapulco", "ternate"], 52),
         new("azalai", "timbuktu_1600", "Tuz kervanı", 500, 5000, ["djenne", "market"], 40),
+        new("recua", "mexico_1600", "Katır kervanı", 500, 5000, ["zacatecas", "feria"], 44),
         new("silk", "isfahan_1600", "İpek kervanı", 5, 60, ["order"], 8),
         new("weaving", "surat_1600", "Dokuma avansı", 10, 100, ["contract"], 0),
     ];
@@ -70,6 +71,9 @@ public sealed class CityVentures
     // Two caravans a year went north to the mines and came back with four slabs of salt on every camel. Sold at the gate it paid at once;
     // taken on by boat to Djenné it doubled its price, when the river was high and nobody had stopped the boats.
     public const double DjenneReturn = 1.56, DjenneLossChance = .17, GateReturn = 1.26, GateLossChance = .07, SlabSalvage = .3;
+    // Cloth, iron and mercury went up to the mines on credit and came back as bars. The road was long and not every miner struck silver.
+    // At the fair of Acapulco silk was bought off the galleon for coin and sold in the plaza within the month.
+    public const double MinesReturn = 1.55, MinesLossChance = .17, FairReturn = 1.26, FairLossChance = .07, MuleSalvage = .3;
     public const double ClearingIncoming = 1.1;
     public const long SilkSale = 60;
     public const double WeavingCancelChance = .1;
@@ -98,7 +102,7 @@ public sealed class CityVentures
     // Cash the city must have on the day it signs.
     private static long Upfront(SimState s, Kind k, long size, string choice) => k.Id switch
     {
-        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" or "boleta" or "azalai" => size,
+        "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" or "boleta" or "azalai" or "recua" => size,
         "stock" => size + Premium(size, choice),
         "clearing" => AmsterdamClearing.Quote(s.Treasury, size, Incoming(size), choice == "bank").RequiredCash,
         "silk" => IsfahanSilk.Source((int)size, Drought(s), Interrupted(s)).Total,
@@ -117,7 +121,7 @@ public sealed class CityVentures
         var k = For(s)!;
         switch (kind)
         {
-            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" or "boleta" or "azalai":
+            case "voyage" or "fleet" or "silver" or "advance" or "vat" or "boats" or "rice" or "viagem" or "boleta" or "azalai" or "recua":
                 s.Treasury -= size;
                 break;
             case "stock":
@@ -189,6 +193,11 @@ public sealed class CityVentures
                 var river = v.Choice == "djenne";
                 var broken = Fate.NextDouble() < (river ? DjenneLossChance : GateLossChance);
                 Book(s, (long)Math.Round(v.Size * (broken ? SlabSalvage : river ? DjenneReturn : GateReturn)), v.Kind, v.Size);
+                break;
+            case "recua":
+                var mines = v.Choice == "zacatecas";
+                var barren = Fate.NextDouble() < (mines ? MinesLossChance : FairLossChance);
+                Book(s, (long)Math.Round(v.Size * (barren ? MuleSalvage : mines ? MinesReturn : FairReturn)), v.Kind, v.Size);
                 break;
             case "boleta":
                 var across = v.Choice == "acapulco";

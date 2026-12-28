@@ -69,7 +69,7 @@ public sealed class Accession
     // The estate that cares about who rules: a new ruler unsettles it for a year.
     public static readonly Dictionary<string, string> Court = new()
     {
-        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["chinese"] = "hadim", ["japanese"] = "daimyo", ["agra_1600"] = "mansabdar", ["malacca_1600"] = "casados", ["manila_1600"] = "vecinos", ["moroccan"] = "arma",
+        ["ottoman"] = "yeniceri", ["safavid"] = "kizilbas", ["mughal"] = "liman", ["venetian"] = "patrizi", ["dutch"] = "oranjistler", ["english"] = "aldermenler", ["portuguese"] = "camara", ["castilian"] = "veinticuatros", ["french"] = "parlement", ["chinese"] = "hadim", ["japanese"] = "daimyo", ["agra_1600"] = "mansabdar", ["malacca_1600"] = "casados", ["manila_1600"] = "vecinos", ["mexico_1600"] = "regidores", ["moroccan"] = "arma",
     };
 
     public sealed class Grant

@@ -13,13 +13,15 @@ public partial class RouteMap : Control
     private const float Sheet = 2.5f; // pixels of the picture for one unit of the sheet
     public static readonly Dictionary<string, float[]> Homes = new()
     {
-        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["lisbon_1600"] = [-9.14f, 38.71f], ["istanbul_1600"] = [28.97f, 41.01f], ["seville_1600"] = [-5.99f, 37.39f], ["paris_1600"] = [2.35f, 48.86f], ["agra_1600"] = [78.02f, 27.18f], ["beijing_1600"] = [116.39f, 39.91f], ["osaka_1600"] = [135.5f, 34.69f], ["malacca_1600"] = [102.25f, 2.19f], ["manila_1600"] = [120.98f, 14.59f], ["timbuktu_1600"] = [-3f, 16.77f],
+        ["izmir_1600"] = [27.14f, 38.42f], ["venice_1600"] = [12.33f, 45.44f], ["amsterdam_1600"] = [4.9f, 52.37f], ["isfahan_1600"] = [51.67f, 32.65f], ["surat_1600"] = [72.83f, 21.17f], ["kahire_1600"] = [31.25f, 30.05f], ["bursa_1600"] = [29.06f, 40.18f], ["selanik_1600"] = [22.94f, 40.64f], ["london_1600"] = [-.13f, 51.51f], ["lisbon_1600"] = [-9.14f, 38.71f], ["istanbul_1600"] = [28.97f, 41.01f], ["seville_1600"] = [-5.99f, 37.39f], ["paris_1600"] = [2.35f, 48.86f], ["agra_1600"] = [78.02f, 27.18f], ["beijing_1600"] = [116.39f, 39.91f], ["osaka_1600"] = [135.5f, 34.69f], ["malacca_1600"] = [102.25f, 2.19f], ["manila_1600"] = [120.98f, 14.59f], ["timbuktu_1600"] = [-3f, 16.77f], ["mexico_1600"] = [-99.13f, 19.43f],
     };
     private static readonly Dictionary<string, float[]> Shores = new()
     {
         ["mocha"] = [43.25f, 13.3f], ["massawa"] = [39.45f, 15.6f], ["mombasa"] = [39.7f, -4.05f], ["guinea"] = [-1.35f, 5.1f],
         ["golconda"] = [81.1f, 16.2f], ["bengal"] = [90.4f, 22.3f], ["aceh"] = [95.3f, 5.55f], ["nagasaki"] = [129.9f, 32.75f],
     };
+    /// The longitudes at the left and the right edge of the sheet.
+    private const float LeftEdge = -127f, RightEdge = 167f;
     private static readonly float[] Red = [32.5f, 30f, 34f, 27.5f, 37.5f, 21.5f, 41f, 16.5f, 43.1f, 12.6f], Aden = [51f, 12.6f],
         West = [-10f, 34f, -18.4f, 22f, -18.6f, 14f], Cape = [52.5f, 9.5f, 47.5f, -1f, 42f, -12f, 36f, -26f, 28f, -35f, 18f, -36.3f];
 
@@ -29,6 +31,7 @@ public partial class RouteMap : Control
         ["aleppo"] = [37.16f, 36.2f], ["scala_nova"] = [27.26f, 37.86f], ["sidon"] = [35.37f, 33.56f], ["ragusa"] = [18.1f, 42.65f], ["ancona"] = [13.5f, 43.6f], ["trieste"] = [13.77f, 45.65f],
         ["antwerp"] = [4.4f, 51.22f], ["hamburg"] = [10f, 53.55f], ["middelburg"] = [3.61f, 51.5f], ["tabriz"] = [46.3f, 38.07f], ["baghdad"] = [44.37f, 33.31f], ["kashan"] = [51.44f, 33.98f],
         ["cambay"] = [72.62f, 22.31f], ["diu"] = [70.98f, 20.71f], ["goa"] = [73.9f, 15.5f],
+        ["puebla"] = [-98.2f, 19.05f], ["guadalajara"] = [-103.35f, 20.67f], ["santiago"] = [-90.73f, 14.56f],
         ["haicheng"] = [117.83f, 24.4f], ["hirado"] = [129.55f, 33.37f], ["brunei"] = [114.94f, 4.89f], ["agadez"] = [7.99f, 16.97f], ["walata"] = [-7.02f, 17.3f], ["katsina"] = [7.6f, 12.99f],
         ["chios"] = [26.14f, 38.37f], ["tokat"] = [36.55f, 40.31f], ["rodosto"] = [27.51f, 40.98f], ["negroponte"] = [23.6f, 38.46f], ["bristol"] = [-2.59f, 51.45f], ["trebizond"] = [39.72f, 41f], ["jeddah"] = [39.17f, 21.5f], ["tripoli"] = [13.18f, 32.89f], ["seville"] = [-5.99f, 37.39f], ["setubal"] = [-8.89f, 38.52f], ["porto"] = [-8.61f, 41.15f], ["cadiz"] = [-6.29f, 36.53f], ["lisbon"] = [-9.14f, 38.71f], ["malaga"] = [-4.42f, 36.72f], ["rouen"] = [1.1f, 49.44f], ["lyon"] = [4.83f, 45.76f], ["la_rochelle"] = [-1.15f, 46.16f], ["lahore"] = [74.34f, 31.55f], ["ahmedabad"] = [72.58f, 23.03f], ["multan"] = [71.47f, 30.2f], ["nanjing"] = [118.8f, 32.06f], ["datong"] = [113.3f, 40.08f], ["dengzhou"] = [120.75f, 37.8f], ["sakai"] = [135.47f, 34.57f], ["kyoto"] = [135.77f, 35.01f], ["hakata"] = [130.4f, 33.6f], ["makassar"] = [119.4f, -5.13f], ["patani"] = [101.25f, 6.87f], ["banten"] = [106.15f, -6.03f],
     };
@@ -98,6 +101,21 @@ public partial class RouteMap : Control
                 _ => [.. ocean, 65f, -4f, 52f, -22f, .. Cape[8..], 8f, -20f, 3f, 0f],
             };
         }
+        if (City == "mexico_1600")
+        {
+            // From Veracruz through the Bahama channel and down to the Cape; from Acapulco with the trade wind, off the left edge of the
+            // sheet and in again at the right, to the San Bernardino strait.
+            float[] atlantic = [-96.1f, 19.3f, -90f, 23.6f, -83f, 24.1f, -79.4f, 27.6f, -62f, 31.6f, -38f, 29f];
+            float[] cape = [.. atlantic, -27f, 8f, -28f, -12f, -14f, -27f, .. Back(Cape)[..8]];
+            float[] pacific = [-99.9f, 16.7f, -110f, 13.8f, LeftEdge, 12.4f, RightEdge, 12.6f, 145f, 13.2f];
+            float[] ocean = [.. pacific, 124.6f, 12.9f, 120.6f, 13.2f, 116.4f, 11.2f, 109.6f, 6.6f, 104.4f, 1.3f, 100.6f, 3f, 97.6f, 5.8f];
+            return Port switch
+            {
+                "nagasaki" => [.. pacific, 134f, 26f, 130.6f, 30.4f], "aceh" => ocean, "bengal" => [.. ocean, 93f, 9f, 91f, 18f], "golconda" => [.. ocean, 92f, 6.2f, 81.8f, 5.4f, 83f, 10f],
+                "mocha" => [.. cape, 47.5f, -1f, 52.5f, 9.5f, .. Aden, 43.6f, 12.4f], "massawa" => [.. cape, 47.5f, -1f, 52.5f, 9.5f, .. Aden, 43.4f, 12.5f, 41.3f, 15f], "mombasa" => [.. cape, 41.4f, -7f],
+                _ => [.. atlantic, -22f, 20f, -18.6f, 10f, -13f, 7f, -7.5f, 3.8f],
+            };
+        }
         if (City == "malacca_1600")
         {
             // Up the strait, round the head of Sumatra and across the Bay of Bengal.
@@ -146,12 +164,21 @@ public partial class RouteMap : Control
         float[] way = [.. Homes.GetValueOrDefault(City, Homes["izmir_1600"]), .. Way(), .. Shores[Port]];
         var points = Enumerable.Range(0, way.Length / 2).Select(i => WorldSheet.Place(way[i * 2], way[i * 2 + 1])).ToArray();
         var smooth = new List<Vector2>();
-        for (var i = 0; i < points.Length - 1; i++)
-            for (var t = 0; t < 10; t++)
-                smooth.Add(points[i].CubicInterpolate(points[i + 1], points[Math.Max(0, i - 1)], points[Math.Min(points.Length - 1, i + 2)], t / 10f));
-        smooth.Add(points[^1]);
+        // A lane that goes off one edge of the sheet and comes in at the other is smoothed on each side by itself.
+        for (int first = 0, last; first < points.Length; first = last + 1)
+        {
+            last = first;
+            while (last < points.Length - 1 && !Leaps(points[last], points[last + 1])) last++;
+            for (var i = first; i < last; i++)
+                for (var t = 0; t < 10; t++)
+                    smooth.Add(points[i].CubicInterpolate(points[i + 1], points[Math.Max(first, i - 1)], points[Math.Min(last, i + 2)], t / 10f));
+            smooth.Add(points[last]);
+        }
         road = [.. smooth];
     }
+
+    /// Two points of a lane that lie at opposite edges of the sheet.
+    private static bool Leaps(Vector2 a, Vector2 b) => Math.Abs(a.X - b.X) > WorldSheet.Earth.Size.X * .8f;
 
     public override void _Draw()
     {
@@ -175,11 +202,17 @@ public partial class RouteMap : Control
             Mark(line[1], Place, false);
             return;
         }
-        DrawPolyline(line, new Color("1a100a", .45f), 6, true);
+        for (int first = 0, i = 1; i <= line.Length; i++)
+            if (i == line.Length || Leaps(road[i - 1], road[i]))
+            {
+                if (i - first > 1) DrawPolyline(line[first..i], new Color("1a100a", .45f), 6, true);
+                first = i;
+            }
         // Dashes of even length, however the bends fall.
         var run = 0f;
         for (var i = 1; i < line.Length; i++)
         {
+            if (Leaps(road[i - 1], road[i])) continue;
             var length = line[i - 1].DistanceTo(line[i]);
             for (var at = 0f; at < length;)
             {

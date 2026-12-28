@@ -19,6 +19,7 @@ public static class Lexicon
         ["daimyo"] = "Stewards of the lords", ["jiin"] = "Temples and monks", ["senba"] = "Merchants of Senba", ["shokunin"] = "Craftsmen's streets", ["hatamoto"] = "Samurai of the castle",
         ["casados"] = "Settlers and the Câmara", ["quelins"] = "Tamil and Chinese merchants", ["padroado"] = "Bishop and the orders", ["jaus"] = "Javanese craftsmen and sailors", ["soldados"] = "Captain and garrison",
         ["vecinos"] = "Citizens and the Cabildo", ["frailes"] = "Archbishop and the orders", ["sangley"] = "Chinese of the Parián", ["tercio"] = "Garrison and seamen", ["principales"] = "Tagalog chiefs",
+        ["consulado"] = "Merchants of the Consulado", ["mitra"] = "Archbishop and convents", ["regidores"] = "The Cabildo and old families", ["parcialidades"] = "San Juan and Tlatelolco", ["agremiados"] = "Guilds and weaving houses",
         ["arma"] = "Arma of the kasbah", ["tujjar"] = "Ghadames and Tuat merchants", ["sankore"] = "Qadi and Sankore scholars", ["songhay"] = "Songhay farmers and boatmen", ["hayyat"] = "Tailors and masons",
         ["saray"] = "Court", ["kizilbas"] = "Qizilbash", ["sii_ulema"] = "Shia clergy", ["esnaf"] = "Bazaar guilds", ["kervan"] = "Caravan merchants",
         ["liman"] = "Port officials", ["tuccar"] = "Merchants", ["sarraf"] = "Bankers", ["fabrikalar"] = "European factories", ["dokumaci"] = "Weavers",
@@ -38,6 +39,7 @@ public static class Lexicon
         ["hadim"] = "hadim", ["hanlin"] = "hanlin", ["huiguan"] = "huiguan", ["puhang"] = "puhang", ["garnizon"] = "garnizon",
         ["daimyo"] = "daimyo", ["jiin"] = "jiin", ["senba"] = "senba", ["shokunin"] = "shokunin", ["hatamoto"] = "hatamoto",
         ["casados"] = "casados", ["quelins"] = "quelins", ["padroado"] = "padroado", ["jaus"] = "jaus", ["soldados"] = "soldados", ["vecinos"] = "vecinos", ["frailes"] = "frailes", ["sangley"] = "sangley", ["tercio"] = "tercio", ["principales"] = "principales",
+        ["consulado"] = "consulado", ["mitra"] = "mitra", ["regidores"] = "regidores", ["parcialidades"] = "parcialidades", ["agremiados"] = "agremiados",
         ["arma"] = "arma", ["tujjar"] = "tujjar", ["sankore"] = "sankore", ["songhay"] = "songhay", ["hayyat"] = "hayyat",
         ["saray"] = "saray", ["kizilbas"] = "kizilbas", ["sii_ulema"] = "sii_ulema", ["esnaf"] = "esnaf", ["kervan"] = "kervan",
         ["liman"] = "liman", ["tuccar"] = "tuccar", ["sarraf"] = "sarraf", ["fabrikalar"] = "konsolos", ["dokumaci"] = "dokumaci",
@@ -59,7 +61,7 @@ public static class Lexicon
     public static string Steward => Governed switch
     {
         "venice_1600" => "regentler", "amsterdam_1600" => "konsolos", "london_1600" => "regentler", "lisbon_1600" => "cargadores",
-        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", "osaka_1600" => "yoriki", "malacca_1600" => "ouvidor", "manila_1600" => "escribano", "timbuktu_1600" => "katib", _ => "mutesellim",
+        "seville_1600" => "camara", "paris_1600" => "kumpanya", "isfahan_1600" => "sarraf", "surat_1600" => "saray", "agra_1600" => "liman", "beijing_1600" => "xiaoguan", "osaka_1600" => "yoriki", "malacca_1600" => "ouvidor", "manila_1600" => "escribano", "timbuktu_1600" => "katib", "mexico_1600" => "relator", _ => "mutesellim",
     };
     /// The city on screen; set when a game is adopted.
     public static string Governed = "";
@@ -80,6 +82,7 @@ public static class Lexicon
         ("malacca_1600", "Malacca", "Fortress of the Estado da Índia"),
         ("manila_1600", "Manila", "Capital of the Philippines"),
         ("timbuktu_1600", "Timbuktu", "Pashalik on the Niger"),
+        ("mexico_1600", "Mexico City", "Capital of New Spain"),
     ];
 
     public static (string Name, string Region) City(string id) =>
@@ -134,6 +137,7 @@ public static class Lexicon
         [("malacca_1600", "enderun")] = "Raised at the viceroy's court in Goa", [("malacca_1600", "tuccar_ailesi")] = "House of married settlers", [("malacca_1600", "medrese")] = "Doctor of law from Coimbra", [("malacca_1600", "sipahi")] = "Veteran of Ceylon", [("malacca_1600", "levent")] = "Captain of the strait galleys",
         [("manila_1600", "enderun")] = "Raised at the viceroy's court in Mexico", [("manila_1600", "tuccar_ailesi")] = "House of galleon merchants", [("manila_1600", "medrese")] = "Doctor of law from Salamanca", [("manila_1600", "sipahi")] = "Veteran of the Moluccas", [("manila_1600", "levent")] = "Officer of the galleons",
         [("timbuktu_1600", "enderun")] = "Raised at the Badi palace in Marrakesh", [("timbuktu_1600", "tuccar_ailesi")] = "House of Ghadames merchants", [("timbuktu_1600", "medrese")] = "Schooled at Sankore", [("timbuktu_1600", "sipahi")] = "Veteran of the desert march", [("timbuktu_1600", "levent")] = "Captain of the Niger boats",
+        [("mexico_1600", "enderun")] = "Raised at the court in Madrid", [("mexico_1600", "tuccar_ailesi")] = "House of silver merchants", [("mexico_1600", "medrese")] = "Doctor of law from the university of Mexico", [("mexico_1600", "sipahi")] = "Grandson of a conquistador", [("mexico_1600", "levent")] = "Captain of the Acapulco road",
         [("surat_1600", "enderun")] = "Raised at the imperial court", [("surat_1600", "sipahi")] = "Mansabdar of the provinces",
         [("kahire_1600", "medrese")] = "Judge trained at al-Azhar", [("kahire_1600", "sipahi")] = "From the house of a Mamluk bey", [("kahire_1600", "levent")] = "Captain of the Suez fleet",
         [("bursa_1600", "tuccar_ailesi")] = "Family of silk merchants", [("selanik_1600", "sipahi")] = "Sipahi of Rumelia",

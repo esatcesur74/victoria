@@ -87,6 +87,12 @@ ESTATES = {
         E("sangley", "Parián'ın Çinlileri", 1300, ["guild_protection"], ["guild_competition"], {}),
         E("tercio", "Garnizon ve gemiciler", 1200, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .25}),
         E("principales", "Tagalog beyleri (principalía)", 900, ["low_bread_price"], ["high_tithe"], {"order": .05})],
+    "mexico_1600": [
+        E("consulado", "Consulado tüccarları", 1700, ["free_exports"], ["coin_debasement"], {"trade": .08}),
+        E("mitra", "Başpiskopos ve manastırlar", 1600, ["low_bread_price"], ["free_exports"], {"order": .08}),
+        E("regidores", "Cabildo ve encomendero aileleri", 1500, ["wages_paid_on_time"], ["high_tithe"], {"order": .08}),
+        E("parcialidades", "San Juan ve Tlatelolco cumhuriyetleri", 1100, ["low_bread_price"], ["high_tithe"], {"order": .05}),
+        E("agremiados", "Loncalar ve dokuma evleri", 900, ["guild_protection"], ["guild_competition"], {"production": .06})],
     "timbuktu_1600": [
         E("arma", "Arma askerleri ve Paşa'nın divanı", 1700, ["wages_paid_on_time"], ["coin_debasement"], {"corsair_defense": .25}),
         E("tujjar", "Gadamesli ve Tuatlı tüccarlar", 1500, ["free_exports"], ["coin_debasement"], {"trade": .08}),
@@ -164,6 +170,12 @@ SPECS = {
     "timbuktu_1600": ("Timbuktu", "moroccan", "timbuktu", "hayyat", 270000, .85, True, {"rum": "muslim", "ermeni": "muslim", "yahudi": "muslim", "frenk": "muslim"}, ("weaver", "urban", "merchant", 6),
                       ["plague", "bad_harvest"], {"state": "Paşa'nın hazinesi", "merchant": "Timbuktu tüccarları", "frenk": "Fas'ın kervan ortakları", "rum_merchant": "Gadamesli tüccarlar", "armenian": "Djenné'nin Wangara tüccarları",
                                                   "vakif": "Camiler ve vakıflar", "tax_farmer": "Kabara gümrükçüsü"}),
+    # Vázquez de Espinosa gave the city of the 1610s 15,000 Spaniards, 80,000 Indians and 50,000 Blacks and mulattos; Boyer finds that too
+    # high, and de la Maza some 50,000 people in all. A size like that of Seville is assumed. Everybody is baptised, so "frenk" stands for
+    # all of them. The canoes make the city a port; the sea is two weeks away, so there are no corsairs.
+    "mexico_1600": ("Meksiko", "castilian", "mexico", "agremiados", 310000, 1.5, True, {"muslim": "frenk", "rum": "frenk", "ermeni": "frenk", "yahudi": "frenk"}, ("silk_workshop", "urban", "merchant", 6),
+                    ["plague", "bad_harvest"], {"state": "Şehir sandığı (propios)", "merchant": "Meksiko tüccarları", "frenk": "Sevilla filosunun acenteleri", "rum_merchant": "Gümüş tüccarları", "armenian": "Manila kalyonunun ortakları",
+                                                "vakif": "Manastırlar ve hastaneler", "tax_farmer": "Alcabala kiracısı"}),
     "surat_1600": ("Surat", "mughal", "india", "dokumaci", 260000, 1.4, True, {"rum": "ermeni"}, ("weaver", "urban", "merchant", 8),
                    ["plague", "corsairs", "bad_harvest"], {"state": "Mütesellim hazinesi", "vakif": "Vakıflar", "tax_farmer": "Mültezim"}),
 }
@@ -537,6 +549,47 @@ def manila_routes(inherited):
             ["cloth", "porcelain", "tools"], .09, "muslim"),
     ]
 
+def mexico_routes(inherited):
+    """Maize, wheat, beams, stone and fish come in by canoe from Chalco and Xochimilco, over a thousand boats a day (Vázquez de Espinosa).
+    Puebla sends flour and soap, Oaxaca cochineal and silk, Soconusco cacao, Guatemala indigo. The silver road to Zacatecas takes cloth,
+    tools, powder and wine and sends hides, wool, tallow and the copper of Michoacán; silver is money here, not a ware. The fleet of
+    Seville brings wine, oil, broadcloth, paper and iron and takes cochineal, hides, indigo and gold. The galleon brings silk, porcelain,
+    pepper and Indian cotton to Acapulco. Peru sends cacao, wine and gold for silk; its ships were cut from three to two to one a year and
+    stopped in 1631 for five years, and again in 1634: it stays closed here. "barley" is maize, "coffee" is cacao, "dye" is cochineal,
+    "hemp" is maguey fibre and "figs" are prickly pears (Names.cs). Prices are scenario assumptions."""
+    sails, walks = next(r for r in inherited if r["sea"] and "closed_from" not in r), next(r for r in inherited if not r["sea"])
+    def way(id, name, owner, sea, capacity, delay, prices, exports, risk, closed=None):
+        r = copy.deepcopy(sails if sea else walks)
+        for key in ("closed_from", "closed_through"):
+            r.pop(key, None)
+        r.update(id=id, name=name, owner_id=owner, millet="frenk", sea=sea, indirect=False, intermediaries=[], markup=0.0, capacity=capacity,
+                 delay_weeks=delay, corsair_risk=risk, prices=prices, export_goods=exports, import_goods=[g for g in prices if g not in exports], opens_year=1600)
+        if closed: r["closed_from"], r["closed_through"] = closed
+        return r
+    return [
+        way("chalco", "Chalco ve Xochimilco kanoları", "merchant", False, 95, 1,
+            {"tools": 24.5, "salt": 5.0, "cloth": 372, "candles": 12.5, "barley": 2.6, "wheat": 4.4, "timber": 6.8, "stone": 5.4, "charcoal": 3.6, "fish": 8.8, "hemp": 5.8, "figs": 4.6, "honey": 9.8},
+            ["tools", "salt", "cloth", "candles"], .02),
+        way("puebla", "Puebla ve Oaxaca", "merchant", False, 60, 3,
+            {"iron": 21, "paper": 19.5, "silk_cloth": 50, "spices": 39, "flour": 5.7, "soap": 12.6, "dye": 11, "raw_silk": 21.5, "wool": 7.2, "raw_hides": 6.8},
+            ["iron", "paper", "silk_cloth", "spices"], .03),
+        way("zacatecas", "Zacatecas gümüş yolu", "rum_merchant", False, 60, 6,
+            {"cloth": 390, "broadcloth": 54, "tools": 27, "gunpowder": 40, "wine": 20, "footwear": 24.5, "raw_hides": 5.6, "wool": 6.6, "tallow": 6.6, "copperware": 17.5, "sheep": 15.5, "gold": 80},
+            ["cloth", "broadcloth", "tools", "gunpowder", "wine", "footwear"], .06),
+        way("guatemala", "Soconusco ve Guatemala", "merchant", False, 35, 9,
+            {"cloth": 384, "paper": 20.5, "broadcloth": 52, "olive_oil": 21, "coffee": 13, "indigo": 13, "cotton": 6.8, "beeswax": 9.8},
+            ["cloth", "paper", "broadcloth", "olive_oil"], .04),
+        way("veracruz", "Veracruz ve Sevilla filosu", "frenk", True, 50, 22,
+            {"dye": 27, "indigo": 28.5, "raw_hides": 12.4, "gold": 128, "sugar": 32, "silk_cloth": 51, "wine": 11, "olive_oil": 11.5, "broadcloth": 31, "paper": 10.5, "iron": 11.5, "glass": 26, "raisins": 13},
+            ["dye", "indigo", "raw_hides", "gold", "sugar", "silk_cloth"], .06),
+        way("galleon", "Acapulco ve Manila kalyonu", "armenian", True, 40, 30,
+            {"dye": 27.5, "soap": 23.5, "leather": 21.5, "wine": 20.5, "broadcloth": 53, "silk_cloth": 27.5, "raw_silk": 20, "porcelain": 38, "spices": 21.5, "hint_cloth": 19.5, "gunpowder": 22},
+            ["dye", "soap", "leather", "wine", "broadcloth"], .1),
+        way("peru", "Callao ve Guayaquil gemisi", "rum_merchant", True, 30, 14,
+            {"silk_cloth": 55, "porcelain": 84, "cloth": 388, "sugar": 33, "hint_cloth": 38, "coffee": 12.5, "wine": 10.8, "gold": 77, "wool": 7},
+            ["silk_cloth", "porcelain", "cloth", "sugar", "hint_cloth"], .05, (1631, 1700)),
+    ]
+
 def timbuktu_routes(inherited):
     """Nothing that Timbuktu lives on grows or lies there. Salt comes from the mines of Taoudenni, three weeks to the north, four slabs
     to a camel; millet, rice and fish, kola, honey and shea butter come down the river from Djenné and are unloaded at Kabara. The gold
@@ -614,6 +667,8 @@ def build(cid, spec):
         routes = manila_routes(routes)
     if cid == "timbuktu_1600":
         routes = timbuktu_routes(routes)
+    if cid == "mexico_1600":
+        routes = mexico_routes(routes)
     c["routes"] = routes
     ids = {r["id"] for r in routes}
     c["ships"] = [s for s in c["ships"] if s["route_id"] in ids]
