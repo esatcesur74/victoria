@@ -151,7 +151,7 @@ public sealed partial class CityWorks
         foreach (var target in Uses.GroupBy(u => u.Target))
         {
             var gain = target.Sum(u => u.Gain * CareOf($"use:{u.Good}"));
-            if (target.Key == "reputation") { if (gain > .001 && s.Reputation < 90) s.Reputation += gain / 52; continue; }
+            if (target.Key == "reputation") { if (gain > .001 && s.Reputation < 90) s.Names.By("luxury", () => s.Reputation += gain / 52); continue; }
             var id = $"web_{target.Key}";
             var held = s.Modifiers.FirstOrDefault(m => m.Id == id);
             if (held is null) s.Modifiers.Add(held = new() { Id = id, Target = target.Key, ExpiresWeek = int.MaxValue });

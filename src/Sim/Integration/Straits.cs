@@ -83,6 +83,16 @@ public sealed class Straits
         return string.Join(", ", list);
     }
 
+    // Half pay may also be ordered in time, from the Treasury page, before anybody has come up the stairs.
+    // The men get at least a year on full pay in between.
+    public string? HalveBlocker(SimState s) => !s.Works.Enabled || s.GameOver ? "There is nobody to pay."
+        : Pending(s) ? "They are waiting for your answer already."
+        : s.Week < HalfUntil ? "The city's men are on half pay already."
+        : HalfUntil > 0 && s.Week < HalfUntil + Rest ? $"They were on half pay not long ago. They will not bear it again for {HalfUntil + Rest - s.Week} more weeks."
+        : !Open(s, "half") ? "The city pays nobody."
+        : !ChestOutlook.Short(s) ? "The chest reaches the harvest. Nobody would believe you."
+        : null;
+
     private static double Wages(SimState s) => s.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / s.CurrencyValue;
 
     private static long Forgiven(SimState s) => (long)(s.PublicArrears * (1 - Settled)) + (long)(s.Dues.Behind * (1 - Settled));
@@ -98,6 +108,13 @@ public sealed class Straits
 
     public void Answer(SimState s, string id)
     {
+        if (id == "half" && !Pending(s))
+        {
+            if (HalveBlocker(s) is { } why) throw new InvalidOperationException(why);
+            HalfUntil = s.Week + HalfWeeks;
+            s.Notify("The city's men are on half pay for a year.");
+            return;
+        }
         if (!Pending(s) || Choices(s).FirstOrDefault(w => w.Id == id) is not { } way) throw new InvalidOperationException("Nobody is waiting for this answer.");
         var cash = Cash(s, way);
         switch (id)

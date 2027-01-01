@@ -8,7 +8,7 @@ public static class CommandHandler
     public static void Execute(SimState s, PlayerCommand c)
     {
         if (!double.IsFinite(c.Value)) throw new ArgumentOutOfRangeException(nameof(c));
-        s.CashBook.Measure(s, "command:" + c.Type, () => Run(s, c));
+        s.CashBook.Measure(s, "command:" + c.Type, () => s.Names.By($"{c.Type}:{c.Target}", () => Run(s, c)));
         s.Works.Note(c);
         s.Echo.Hear(s, c);
         Integration.Statecraft.Refresh(s);
