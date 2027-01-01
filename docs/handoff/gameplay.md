@@ -610,9 +610,21 @@ Orta ve zor şehirlerde bot 1700'e hiç ulaşmıyordu; nüfus ve itibar sözleri
 
 100 yıl, kâtiple, 4 tohum: önce Agra, İstanbul, Osaka 0/4 (son yıllar 1630-1663), Lizbon 2/4. Sonra Osaka 1/4 (biri daha 1693), Agra en geç 1677, İstanbul 1663, Paris 1654. Kalan kayıpların çoğu boş kasa ve düşen itibar.
 
+## Hasada kadar kasa ve itibar defteri (2027-01-01)
+
+Oyuncu neden kaybettiğini göremiyordu. Yan liste öşrün yılda bir geldiğini saymadan her hafta "hazine eriyor" diyor, kasanın gerçekten hasada yetmediğini ise hiçbir yer söylemiyordu. İtibarı 100'den fazla yer değiştiriyor, nedeni hiçbir ekranda yazmıyordu.
+
+- **Kasa (`Integration/ChestOutlook.cs`, `game/Scripts/Main.Outlook.cs`):** Hazine sayfasında "Until the harvest": her haftalık gider ve gelir, hasada kalan ya da eksik para, geçen yılın özeti. Eksik varsa giderleri kısan düğmeler ve borç kapısı. Yan listedeki uyarı yalnız para hasada yetmiyorsa çıkar. `CityWorks.WeeklyNeed` artık kâtip ve yasa giderlerini de sayar, yani bütün sistemler aynı hesabı kullanır.
+- **Yarım ücret:** en büyük gider şehrin kendi adamlarının ücretidir (yılda 60.000–130.000 akçe). `straits half` emri artık kasa hasada yetmiyorsa kriz kartını beklemeden de verilebilir: bir yıl %60 ücret, ticaret %5 düşük, zümreler kartta olduğu gibi tepki verir. Ardından bir yıl tekrar edilemez (`Straits.HalveBlocker`).
+- **İtibar defteri (`Integration/NameBook.cs`, `game/Scripts/Main.Names.cs`):** `SimState.Reputation` her değişikliği o an çalışan komut ya da haftalık sistem adına yazar. Yeni sistem eklerken bir şey yapmak gerekmez; daha ince bir neden için `s.Names.By("neden", ...)` kullan ve adını `CauseName` listesine ekle. Üst şerit, Politika sayfası, 40'ın altında "Your office is in danger" uyarısı ve oyun sonu ekranı bunu gösterir. Oyun sonu metni artık İngilizce.
+- Ekranlar: `--ui-tour=/klasör --outlook-only` ve `--names-only`.
+
+Dikkatli bot, 40 yıl, 16'şar tohum. Kısma önerisine uymadan: İstanbul 11/16, Paris 4/16. Uyarak (muhafızlara dokunmadan): İstanbul 14/16, Paris 4/16. Fark 16 tohumla kesin değildir. Muhafızları da kısan ilk deneme İstanbul'da 4/8 verdi, bu yüzden muhafızlar listede sondadır.
+Defterin gösterdiği: Paris'te düşen valilerin en büyük kaybı üç yılda 14–24 puanla ekmek denetimi ve başkente ödenemeyen para. Ekmek fırın, değirmen ve tarlayla %100'e çıkabiliyor; denge değiştirilmedi.
+
 ## Testler
 
-`CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
+`ChestOutlookTests` 8, `NameBookTests` 6, `CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
 
 ## Kalan
 
