@@ -506,6 +506,7 @@ public partial class Main : Control
     {
         Clear(budget);budget.AddChild(Text("TREASURY LEDGER",18));
         budget.AddChild(new UI.Figures(("Treasury · akçe",$"{state.Treasury:N0}",null),("This week",$"{state.TreasuryDelta:+#,0;−#,0;0}",state.TreasuryDelta<0?UI.Ui.Red:UI.Ui.Green),("Total debt",$"{state.TotalDebt:N0}",state.TotalDebt>0?UI.Ui.Red:null)));
+        RefreshOutlook();
         budget.AddChild(Text($"Yearly remittance: {state.Policies.AnnualRemittance:N0} akçe\nMissed remittances: {state.MissedRemittances}"));
         if(state.TaxIncome.Values.Any(v=>v>0))
         {
@@ -1628,7 +1629,8 @@ public partial class Main : Control
         ending=new PanelContainer{ZIndex=30,Position=new(380,170),CustomMinimumSize=new(840,560)};AddChild(ending);
         var box=new VBoxContainer();ending.AddChild(box);var score=state.FinalScore;
         box.AddChild(Text(state.Dismissed?"THE TERM HAS ENDED":"1700 · THE STORY OF THE CITY",24));
-        var story=Text(state.EndReason+"\n\n"+score.Story);story.AutowrapMode=TextServer.AutowrapMode.WordSmart;story.CustomMinimumSize=new(720,90);box.AddChild(story);
+        var fall=state.Dismissed?FallText():"";
+        var story=Text(UI.Notices.English(state,state.EndReason)+"\n\n"+$"{UI.Lexicon.City(state.CityId).Name} has {state.Population:N0} people in the year {state.Year}. You governed it for {state.Year-state.StartYear} years."+(fall==""?"":"\n\n"+fall));story.AutowrapMode=TextServer.AutowrapMode.WordSmart;story.CustomMinimumSize=new(720,90);box.AddChild(story);
         box.AddChild(Text($"Score {score.Total:N0}\nPopulation {score.Population:N0} · Total wealth {score.TotalWealth:N0}\nTrade {score.TradeVolume:N0} · Standing {score.Reputation:F0} · Goal points {score.GoalPoints}",18));
         box.AddChild(Text("Population by year",13));box.AddChild(new Sparkline{Values=state.AnnualHistory.Select(h=>(double)h.Population).ToArray(),CustomMinimumSize=new(0,65)});
         box.AddChild(Text("Standing by year",13));box.AddChild(new Sparkline{Values=state.AnnualHistory.Select(h=>h.Reputation).ToArray(),CustomMinimumSize=new(0,55)});
