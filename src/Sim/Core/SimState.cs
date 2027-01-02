@@ -180,6 +180,8 @@ public sealed class SimState
     public Integration.Aftermath Aftermath { get; set; } = new();
     public Integration.GrowingPains Pains { get; set; } = new();
     public Integration.Outskirts Outskirts { get; set; } = new();
+    public Integration.Docket Docket { get; set; } = new();
+    public Integration.CityCare Care { get; set; } = new();
     public Integration.Standing Standing { get; set; } = new();
     public Integration.CrownShops Shops { get; set; } = new();
     public Integration.Cases Cases { get; set; } = new();
@@ -260,7 +262,7 @@ public sealed class SimState
         }
         finally { (CommandLog, ReviewCheckpointJson) = (log, checkpoint); }
     }
-    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target) * Aftermath.Factor(target) * Pains.Factor(Week, target) * Outskirts.Factor(target) * Straits.Factor(Week, target) * Loans.Factor(target) * Ministries.Factor(this, target) * Ages.Factor(target) * Masters.Factor(target), (v, m) => v * m.Multiplier);
+    public double Multiplier(string target) => Modifiers.Where(m => m.Target == target).Aggregate(Ground.Factor(this, target) * Care.Factor(target) * Aftermath.Factor(target) * Pains.Factor(Week, target) * Outskirts.Factor(target) * Straits.Factor(Week, target) * Loans.Factor(target) * Ministries.Factor(this, target) * Ages.Factor(target) * Masters.Factor(target), (v, m) => v * m.Multiplier);
     public void AddTreasury(double amount)
     {
         TreasuryRemainder += amount;

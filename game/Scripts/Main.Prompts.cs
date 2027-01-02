@@ -13,11 +13,15 @@ public partial class Main
     private readonly HashSet<string> promptsSeen = [];
 
     private static readonly string[] Interrupting = ["governor", "war", "crisis", "chain", "court", "lawsuit", "abroad-dispute", "abroad-call", "holding", "holding-threat", "works-claim", "works-path", "works-year", "works-heirs", "works-demand", "great-crack", "danger", "danger-stone", "fine", "coffers", "straits", "loan-due", "cabinet", "term", "age", "mastery", "ground", "dues", "aftermath", "pain", "outskirts", "shops", "standing"];
-    /// Smaller matters come to the table too, but never two within three weeks.
-    private static readonly string[] Knocking = ["rival-town", "divan", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "rumour", "war_finance", "accession", "petition", "centre", "declare", "intel"];
+    /// Smaller matters come to the table too, but never two within three weeks. Where silence costs nothing
+    /// (the provincial council, rumours) no card opens by itself: the matter waits in the ledger.
+    private static readonly string[] Knocking = ["rival-town", "bribe", "plot", "meddle", "society", "community", "asylum", "asylum-return", "autonomy", "embargo", "vacuum", "vacuum-settle", "war_finance", "accession", "petition", "centre", "declare", "intel"];
     /// These cannot wait for a quiet week, whatever came last.
     private static readonly string[] Pressing = ["governor", "war", "crisis", "chain", "danger", "danger-stone", "fine", "straits", "term", "loan-due", "great-crack", "works-year", "works-path", "abroad-call", "holding-threat"];
     private int lastCard = -99;
+    /// Seconds of running time the player gets between two cards that can wait, at every speed.
+    private const double CalmSeconds = 8;
+    private double sinceCard = CalmSeconds;
     /// Kinds of card this player has met, so that each is introduced once.
     private readonly HashSet<string> kindsSeen = [];
 
@@ -37,13 +41,14 @@ public partial class Main
         }
         var waiting = pending.Where(p => !promptsSeen.Contains(p.Key)).ToArray();
         // Matters come one at a time with a rest between them, longer in the first years. One whose term runs out does not wait.
-        var rested = state.Week < lastCard || state.Week - lastCard >= Sim.Integration.Primer.RestBetween(state);
+        var rested = sinceCard >= CalmSeconds && (state.Week < lastCard || state.Week - lastCard >= Sim.Integration.Primer.RestBetween(state));
         var fresh = waiting.FirstOrDefault(p => state.Works.Enabled ? Pressing.Contains(Kind(p)) : Interrupting.Contains(Kind(p)));
         if (fresh == null && state.Works.Enabled)
             fresh = waiting.Where(p => (rested || p.Deadline - state.Week <= 1) && (Interrupting.Contains(Kind(p)) || Knocking.Contains(Kind(p)) && p.Options.Any(o => o.Blocker == null)))
                 .OrderBy(p => p.Deadline).FirstOrDefault();
         if (fresh == null) return;
         lastCard = state.Week;
+        sinceCard = 0;
         promptsSeen.Add(fresh.Key);
         termsSeen[fresh.Key] = fresh.Deadline;
         ShowPrompt(fresh);

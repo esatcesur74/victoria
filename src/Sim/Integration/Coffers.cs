@@ -200,7 +200,7 @@ public sealed partial class Coffers
         if (Has("bank")) RunBank(s);
         foreach (var loan in Loans.Where(l => l.Left > 0 && s.Week + 1 >= l.Next)) Collect(s, loan);
         if (Asking != "") { if (s.Week + 1 >= Deadline) Act(s, "answer", $"{Asking}:refuse"); return; }
-        if (s.Features.Events && s.Week + 1 >= Next && Idle(s) >= AskFrom) Knock(s);
+        if (s.Features.Events && s.Docket.Free(s) && s.Week + 1 >= Next && Idle(s) >= AskFrom) Knock(s);
     }
 
     private void RunBank(SimState s)

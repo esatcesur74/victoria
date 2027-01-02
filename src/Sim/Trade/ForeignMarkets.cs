@@ -619,7 +619,7 @@ public sealed partial class ForeignMarkets
         if (Voyage is { } v && v.Returns <= next) Land(s, v);
         foreach (var p in Partners.Where(p => p.NextSale <= next).ToArray()) Sale(s, p);
         if (Quarrel is { } q && q.Deadline <= next) Settle(s, q.Id == "duty" ? "b" : "none");
-        else if (Quarrel is null && next >= NextQuarrel) Raise(s);
+        else if (Quarrel is null && s.Docket.Free(s) && next >= NextQuarrel) Raise(s);
         if (next % 52 == 0)
             foreach (var p in Partners)
             {

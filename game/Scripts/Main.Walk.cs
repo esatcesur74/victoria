@@ -56,7 +56,8 @@ public partial class Main
             var until = int.TryParse(OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--weeks="))?["--weeks=".Length..], out var w) ? w : 156;
             while (state.Week < until && !state.GameOver)
             {
-                WalkOrders();
+                if (!OS.GetCmdlineUserArgs().Contains("--no-orders")) WalkOrders(); // With it: a governor who only answers cards.
+                sinceCard = CalmSeconds; // No real time passes here between two weeks.
                 Refresh();
                 for (var guard = 0; guard < 6 && (state.PendingEvent != null || promptCard != null); guard++)
                 {

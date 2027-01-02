@@ -231,7 +231,7 @@ public sealed class Communities
         if (!s.Governor.Locked || s.GameOver) return;
         if (!Seeded) { Dice = new(s.Random.State ^ 0xc0117eUL); Seeded = true; }   // never draws from s.Random
         if (Pending is { } p) { if (s.Week + 1 >= p.Deadline) Answer(s, "refuse", quiet: true); return; }
-        if ((s.Week + 1) % CheckWeeks != 0 || s.Week < QuietUntil || Dice.NextDouble() >= PetitionChance) return;
+        if (!s.Docket.Free(s) || (s.Week + 1) % CheckWeeks != 0 || s.Week < QuietUntil || Dice.NextDouble() >= PetitionChance) return;
         var all = Of(s);
         var c = all[(int)(Dice.NextDouble() * all.Length)];
         var kind = Dice.NextDouble() < .5 ? Representation : Trade;

@@ -261,7 +261,7 @@ public sealed class ForeignCourts
                 foreach (var d in def.Decisions)
                 {
                     var key = $"{d.Id}:{s.Year}";
-                    if (!Due(d, s.Year) || c.Done.Contains(key) || s.Week % 52 < 13) continue;
+                    if (!Due(d, s.Year) || c.Done.Contains(key) || s.Week % 52 < 13 || s.Week % 52 < 39 && !s.Docket.Free(s)) continue;
                     c.Pending = new() { Decision = d.Id, Year = s.Year, Deadline = s.Week + Window };
                     s.Notify($"{def.Name}: {d.Title} {Window} hafta içinde karar verilecek: {d.A.Title} · {d.B.Title}. Aracı göndermek {LobbyCost} akçe.");
                     break;

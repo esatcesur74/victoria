@@ -320,6 +320,7 @@ public static class CommandHandler
             case "procurement_subsidy": s.Policies.SubsidizeProcurement = c.Value != 0; break;
             default: throw new InvalidOperationException($"Bilinmeyen komut: {c.Type}");
         }
+        s.Care.Heard(s, c);
         s.CommandLog.Add(new(s.Week, c));
     }
 

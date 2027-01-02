@@ -58,7 +58,7 @@ public sealed class CounterIntel
             if (s.Week >= l.Until) Close(s, "Sızıntı kendiliğinden kurudu.");
             return;
         }
-        if (s.Agents.Hired.Count == 0 || (s.Week + 1) % CheckWeeks != 0) return;
+        if (!s.Docket.Free(s) || s.Agents.Hired.Count == 0 || (s.Week + 1) % CheckWeeks != 0) return;
         if (Dice.NextDouble() >= LeakChance + PerAgent * s.Agents.Hired.Count) return;
         var suspects = Suspects(s);
         var source = suspects[(int)(Dice.NextDouble() * suspects.Length)];

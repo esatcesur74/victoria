@@ -119,7 +119,7 @@ public sealed class Meddling
             }
             return;
         }
-        if ((s.Week + 1) % CheckWeeks != 0 || s.Estates.Count == 0 || Dice.NextDouble() >= StartChance) return;
+        if (!s.Docket.Free(s) || (s.Week + 1) % CheckWeeks != 0 || s.Estates.Count == 0 || Dice.NextDouble() >= StartChance) return;
         var powers = For(s.CityId);
         var power = powers[(int)(Dice.NextDouble() * powers.Length)];
         var estate = s.Estates.OrderBy(e => e.Value.Satisfaction).ThenBy(e => e.Key, StringComparer.Ordinal).First().Key;

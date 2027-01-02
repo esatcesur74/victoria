@@ -102,7 +102,7 @@ public sealed class Rumours
         if (!s.Governor.Locked || s.GameOver) return;
         if (!Seeded) { Dice = new(s.Random.State ^ 0x5eed5UL); Seeded = true; }   // never draws from s.Random
         Live.RemoveAll(r => s.Week >= r.Until);
-        if ((s.Week + 1) % CheckWeeks != 0 || Dice.NextDouble() >= StartChance) return;
+        if (!s.Docket.Free(s) || (s.Week + 1) % CheckWeeks != 0 || Dice.NextDouble() >= StartChance) return;
         // A true story is twice as likely to be told.
         var pool = Pool(s);
         var weights = pool.Select(x => (True(s, x.Id) ? 2.0 : 1.0) * Fresh(s, pool, x)).ToArray();

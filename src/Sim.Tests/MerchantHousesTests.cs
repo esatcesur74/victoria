@@ -30,6 +30,7 @@ public class MerchantHousesTests
         for (var i = 0; i < weeks && !s.GameOver; i++)
         {
             s.Paused = false; s.PendingEvent = null; s.Reputation = 60;
+            s.Care.LastWork = s.Care.LastCouncil = s.Week; // Somebody tends the city; what neglect does is in CityCareTests.
             each?.Invoke(s);
             runner.Advance(s);
         }

@@ -18,7 +18,7 @@ public partial class Main : Control
     private Control? crisis;
     private PanelContainer? ending;
     private string selection = "slot_0", selectedGood = "bread";
-    private WeekClock weekClock = new(1);
+    private WeekClock weekClock = new(3);
     private int speed = 1;
     private bool smoke;
     private int smokeFrame;
@@ -299,6 +299,7 @@ public partial class Main : Control
         bool running = front == null && promptCard == null && Attended && !state.Paused && !state.GameOver
             && state.PendingEvent is null;
         FollowPage(delta);
+        if (running) sinceCard += delta;
         if (weekClock.Step(delta, speed, running) && runner.Advance(state)) { AutosaveIfDue(); Refresh(true); }
         ShowDate();
     }

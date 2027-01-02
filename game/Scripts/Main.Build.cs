@@ -389,8 +389,19 @@ public partial class Main
             var weeks = CityWorks.OvensIn(state);
             yield return (works.Say("The sultan asks about the bread"), $"Only {bread * 100:0}% of the city eats its fill", weeks == 1 ? "1 WEEK" : $"{weeks} WEEKS", true, -1, () => ShowBuild(true));
         }
+        var care = state.Care;
+        var wear = FormattableString.Invariant($"harvests and tithe −{Sim.Integration.CityCare.Wear * 100:0}%");
+        // One missing order, one line: with food short the people blame the governor as well.
         if (works.Neglected(state) is < 16 and var idle)
-            yield return ("The city waits for an order", $"Food is short and nothing was ordered this year. Your name will suffer (−{CityWorks.NeglectReputation:0})", WeeksText(idle + 1).ToUpperInvariant(), true, -1, () => ShowBuild(true));
+            yield return ("The city waits for an order", $"Food is short. Your name −{CityWorks.NeglectReputation:0}, {wear}", WeeksText(idle + 1).ToUpperInvariant(), true, -1, () => ShowBuild(true));
+        else if (care.WorkDue(state) is <= Sim.Integration.CityCare.Notice and var worn)
+            yield return ("Nothing is being built", $"Canals wear out: {wear}", WeeksText(Math.Max(1, worn)).ToUpperInvariant(), true, -1, () => ShowBuild(true));
+        else if (care.Worn > 0)
+            yield return ("The fields are neglected", FormattableString.Invariant($"Harvests and tithe −{Sim.Integration.CityCare.Wear * care.Worn * 100:0}%. Building mends it"), "BUILD", false, -1, () => ShowBuild(true));
+        if (care.CouncilDue(state) is <= Sim.Integration.CityCare.Notice and var silent)
+            yield return ("The council has nothing to do", $"No law, no study: every estate −{-Sim.Integration.CityCare.Forgotten}", WeeksText(Math.Max(1, silent)).ToUpperInvariant(), true, -1, () => ShowCouncil(true, "study"));
+        else if (care.Unheard > 0)
+            yield return ("The estates feel forgotten", $"Every estate −{-care.Opinion}. Propose a law or study", "COUNCIL", false, -1, () => ShowCouncil(true, "study"));
         if (works.Debate is { } debate)
             yield return ("The council debates", works.Say(CityWorks.LawOf(debate.Law).Title), $"{Math.Max(0, debate.Progress):0}% WON", false, Math.Clamp(debate.Progress / 100, 0, 1), () => ShowCouncil(true, "law", debate.Law));
         if (state.Masters.Now != "")
