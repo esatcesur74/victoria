@@ -136,7 +136,7 @@ public sealed class Terms
     // As good as kept: it costs the row and a little of the name, and no patience.
     // The easy cities always have such masters. The others count to the last coin for twelve years. After that they know
     // the governor and let a hair's breadth pass, but never twice in a row. The hardest cities never do. (Eight people too few ended a term of 54 years.)
-    public const double Near = .97, LeastFed = 70, FoodStep = 2.5, LeastGrowth = .01, GrowthHeld = .9, GrowthStep = .006, HighName = 86;
+    public const double Near = .97, LeastFed = 70, FoodStep = 2.5, LeastGrowth = .01, GrowthHeld = .8, FameHeld = .5, GrowthStep = .006, HighName = 86;
     public const int LenientTo = 2, KnownAfter = 4, NeverFrom = 4;
     public bool Spared { get; set; }         // the last promise was let pass by a hair, in a city that counts
     private bool Forgiving(SimState s) => Level(s) < LenientTo || Level(s) < NeverFrom && Number >= KnownAfter && !Spared;
@@ -169,8 +169,9 @@ public sealed class Terms
             // impossible (Agra kept none of its eleven food promises).
             "food" => Math.Round(Math.Min(Math.Min(99, (89 + .5 * years) * (1 + (hard - 1) / 4)), FedBefore > 0 ? Math.Max(LeastFed, FedBefore + FoodStep * hard) : 99), 1),
             "guard" => Up(have + (bold ? 5 : 4), Dangers.All.Length * 3),
-            // A name that is already great has to be held, which is work enough: it fades by itself.
-            "name" => Up(Math.Max(Math.Min(have + (have >= Aftermath.FameRests && !hardest ? 4 : 8) + (bold ? 6 : 0), bold ? HighName + 4 : HighName), (hardest ? 55 : 50) + 2 * years), 95),
+            // Above FameRests a name fades by itself, and faster the higher it is. Holding half of what stands above that line for three
+            // years is work enough: asked for more than they had, careful governors broke every second such promise.
+            "name" => Up(Math.Max(Math.Min((hardest ? have + 8 : have < Aftermath.FameRests ? Math.Min(have + 8, Aftermath.FameRests + 4) : Aftermath.FameRests + Math.Max(4, (have - Aftermath.FameRests) * FameHeld)) + (bold ? 6 : 0), bold ? HighName + 4 : HighName), (hardest ? 55 : 50) + 2 * years), 95),
             "learning" => Up(Math.Max(2, Math.Ceiling(Reading * .75)) + (bold ? 1 : 0), CityWorks.Studies.Length + CityWorks.Fields.Length * Masteries.Ranks - Known(s)),
             _ => s.Works.GreatOpen(s) ? Up(bold ? 2 : 1, 9 - Stages(s)) : null,
         };
