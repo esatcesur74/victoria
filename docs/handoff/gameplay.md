@@ -622,6 +622,17 @@ Oyuncu neden kaybettiğini göremiyordu. Yan liste öşrün yılda bir geldiğin
 Dikkatli bot, 40 yıl, 16'şar tohum. Kısma önerisine uymadan: İstanbul 11/16, Paris 4/16. Uyarak (muhafızlara dokunmadan): İstanbul 14/16, Paris 4/16. Fark 16 tohumla kesin değildir. Muhafızları da kısan ilk deneme İstanbul'da 4/8 verdi, bu yüzden muhafızlar listede sondadır.
 Defterin gösterdiği: Paris'te düşen valilerin en büyük kaybı üç yılda 14–24 puanla ekmek denetimi ve başkente ödenemeyen para. Ekmek fırın, değirmen ve tarlayla %100'e çıkabiliyor; denge değiştirilmedi.
 
+## Yüz yıla ulaşmak (2027-01-02)
+
+İtibar defteriyle yüz yıllık ölçüm: dört şehirde 65 itibar sözünün 30'u bozuluyordu. 70'in üstündeki itibar kendiliğinden eriyor, başkent ise var olanın üstüne 4 puan istiyordu. `Terms.cs`:
+
+- 70'in üstündeki itibarda söz, 70 ile bugünkü değer arasının yarısını korumaktır (`FameHeld`, en az 74). 70'in altında 8 puan artış istenir ama 74'ü geçmez. Çok zor şehirler eski kuralda.
+- Nüfus sözü son üç yılın hızının %80'i (`GrowthHeld`, önce %90).
+- `CityWorks.Neglected`: yiyecek darken bir yıl hiç sipariş verilmezse gelen 6 puanlık ceza artık 16 hafta önceden yan listede yazıyor.
+
+Dikkatli bot, kâtip ve kısma önerileriyle, 100 yıl, 1700'e ulaşan: önce (4 tohum) Agra 1, İstanbul 1, Osaka 2, Paris 0. Sonra (8 tohum) Agra 3, İstanbul 4, Osaka 6, Paris 0; Paris'te 4/8 oyun 1640'ı geçti, en geç 1699. Orta zorlukta 13/24, hedef olan "yaklaşık yarısı".
+Kalan neden: İstanbul'da loncalar olaylardan kalan ve hiç silinmeyen `EventOpinion` (-18'e kadar) yüzünden küskün kalıyor; kararların kalıcı bedeli sayıldı, değiştirilmedi.
+
 ## Testler
 
 `ChestOutlookTests` 8, `NameBookTests` 6, `CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.
