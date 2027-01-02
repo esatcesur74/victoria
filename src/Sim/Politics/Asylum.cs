@@ -84,7 +84,7 @@ public sealed class Asylum
             r.DemandBy = s.Week + AnswerWeeks;
             s.Notify($"{Get(r.Group).Origin} sığınanların iadesini istiyor.");
         }
-        if (Pending != "" || (s.Week + 1) % CheckWeeks != 0) return;
+        if (Pending != "" || !s.Docket.Free(s) || (s.Week + 1) % CheckWeeks != 0) return;
         var open = Groups.Where(g => s.Year >= g.From && s.Year <= g.To && !Arrived.Contains(g.Id) && g.Realm != s.Defs.City.Jurisdiction).ToList();   // nobody flees to the realm that drove them out
         if (open.Count == 0 || Dice.NextDouble() >= ArriveChance) return;
         var group = open[(int)(Dice.NextDouble() * open.Count)];

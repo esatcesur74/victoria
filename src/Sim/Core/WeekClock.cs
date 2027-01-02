@@ -7,7 +7,7 @@ public sealed class WeekClock
 
     public WeekClock(double secondsPerWeek)
     {
-        if (secondsPerWeek is not (1 or 6))
+        if (secondsPerWeek is not (1 or 3 or 6))
             throw new ArgumentOutOfRangeException(nameof(secondsPerWeek));
         period = secondsPerWeek;
     }

@@ -55,7 +55,7 @@ public sealed class Divan
             if (s.Week + 1 >= Deadline) Close(s);
             return;
         }
-        if (s.Week + 1 < Next) return;
+        if (s.Week + 1 < Next || !s.Docket.Free(s)) return;
         var matter = Affairs.All(s).Where(a => !Skipped.Contains(a.Id) && a.Group != Affairs.Setup && Answers(a).Length > 0 && s.Week - Heard.GetValueOrDefault(a.Id, -Rest) >= RestOf(a))
             .Select(a => (a, Weight: Weight(s, a))).Where(x => x.Weight > 0).OrderByDescending(x => x.Weight).ThenBy(x => x.a.Id, StringComparer.Ordinal).FirstOrDefault().a;
         if (matter is null) { Next = s.Week + 1 + Rhythm; return; }

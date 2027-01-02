@@ -103,7 +103,7 @@ public sealed class Autonomy
             else if (s.Week + 1 >= d.Deadline) Answer(s, "refuse", quiet: true);
             return;
         }
-        if ((s.Week + 1) % CheckWeeks != 0 || s.Week < QuietUntil) return;
+        if (!s.Docket.Free(s) || (s.Week + 1) % CheckWeeks != 0 || s.Week < QuietUntil) return;
         var estate = s.Estates.Where(e => e.Value.Satisfaction < Unhappy)
             .OrderByDescending(e => e.Value.Power).ThenBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key).FirstOrDefault();
         if (estate == null || Dice.NextDouble() >= StartChance) return;

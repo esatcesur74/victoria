@@ -84,7 +84,7 @@ public sealed class LawCourts
         if (!Seeded) { Dice = new(s.Random.State ^ 0xc0a7UL); Seeded = true; }   // never draws from s.Random
         foreach (var c in Cases.Where(c => c.Stage is "court" or "ruled" or "appeal" && s.Week >= c.Due).ToList()) Advance(s, c);
         if (Open is { } open && s.Week + 1 >= open.AnswerBy) Answer(s, "court");
-        if (Cases.Any(c => c.Stage != "final") || (s.Week + 1) % CheckWeeks != 0) return;
+        if (!s.Docket.Free(s) || Cases.Any(c => c.Stage != "final") || (s.Week + 1) % CheckWeeks != 0) return;
         if (Dice.NextDouble() >= StartChance * (Reformed(s) ? DeedShare : 1)) return;
         var estates = s.Estates.Keys.Where(e => e != CourtEstate(s)).Order(StringComparer.Ordinal).ToList();
         if (estates.Count < 2) return;

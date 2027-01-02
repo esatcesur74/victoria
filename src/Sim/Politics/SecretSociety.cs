@@ -96,7 +96,7 @@ public sealed class SecretSociety
             }
             return;
         }
-        if (pressure < MinPressure || (s.Week < QuietUntil && pressure <= QuietPressure) || (s.Week + 1) % CheckWeeks != 0) return;
+        if (!s.Docket.Free(s) || pressure < MinPressure || (s.Week < QuietUntil && pressure <= QuietPressure) || (s.Week + 1) % CheckWeeks != 0) return;
         if (Dice.NextDouble() >= FoundChance) return;
         var founder = s.Estates.OrderBy(e => e.Value.Satisfaction).ThenBy(e => e.Key, StringComparer.Ordinal).First().Key;
         Active = new() { Id = NextId++, Founder = founder };

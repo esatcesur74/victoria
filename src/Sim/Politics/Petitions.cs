@@ -149,7 +149,7 @@ public sealed class Petitions
 
     private void Raise(SimState s, string district, string kind, bool trigger)
     {
-        if (!trigger || Open(district, kind) != null || Open(Joint, kind) != null || s.Week < QuietUntil.GetValueOrDefault(Key(district, kind))) return;
+        if (!trigger || !s.Docket.Free(s) || Open(district, kind) != null || Open(Joint, kind) != null || s.Week < QuietUntil.GetValueOrDefault(Key(district, kind))) return;
         Items.Add(new() { District = district, Kind = kind, Opened = s.Week, Deadline = s.Week + Window });
         if (Items.Count > 40 && Items.FindIndex(p => p.State != "open") is var oldest and >= 0) Items.RemoveAt(oldest);
         s.Notify($"{Place(district)} dilekçesi: {(kind == "bread" ? "ekmek yetmiyor" : "iş kaybı artıyor")}. " +

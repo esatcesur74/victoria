@@ -37,6 +37,7 @@ public sealed class EventEngine : ISimSystem
             if (e.Once && s.EventLastWeek.ContainsKey(id)) continue;
             if (s.EventLastWeek.TryGetValue(id, out var last) && s.Week - last < 52) continue;
             if (!InWindow(s, e) || !e.Conditions.All(c => Evaluate(s, e, c))) continue;
+            if (!e.Historical && !s.Docket.Free(s)) continue;
             var probability = e.Historical ? 1 : 1 - Math.Exp(-1 / Math.Max(.01, e.MtthMonths));
             if (s.Random.NextDouble() >= probability) continue;
             // With the construction start these two announce themselves first and can be prepared for.

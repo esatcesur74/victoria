@@ -80,7 +80,7 @@ public sealed class Plot
         if (!Seeded) { Dice = new(s.Random.State ^ 0x9107c0deUL); Seeded = true; }   // never draws from s.Random
         if (Active is not { } c)
         {
-            if ((s.Week + 1) % CheckWeeks == 0 && s.Week >= QuietUntil) Begin(s);
+            if ((s.Week + 1) % CheckWeeks == 0 && s.Week >= QuietUntil && s.Docket.Free(s)) Begin(s);
             return;
         }
         if (c.InvestigationEnds > 0)

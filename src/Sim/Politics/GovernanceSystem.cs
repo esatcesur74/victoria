@@ -75,6 +75,8 @@ public sealed class GovernanceSystem : ISimSystem
         By("Standing", s.Standing.Step);
         By("Cases", s.Cases.Step);
         By("Divan", s.Divan.Step);
+        By("Care", s.Care.Step);
+        s.Docket.Step(s);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);

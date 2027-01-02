@@ -17,7 +17,7 @@ public partial class Main
         {
             "remittance" or "obligations" => "the yearly money for the capital", "arrears" => "unpaid wages and bills at the review", "interest" => "unpaid interest",
             "fade" => "people get used to you", "ovens" => "the sultan looks at the bread", "luxury" => "fine goods in daily use", "law" when parts.Length == 1 => "a law the council threw out",
-            "strike" => "a strike nobody answered", "neglect" => "a year without orders in a hungry city", "task" => "tasks of the first years", "goal" => "goals you reached",
+            "strike" => "a strike nobody answered", "Care" => "a council with nothing to do", "neglect" => "a year without orders in a hungry city", "task" => "tasks of the first years", "goal" => "goals you reached",
             "complaint" => $"complaints of the {Lexicon.Estate(parts[1], state.Defs).ToLowerInvariant()} to the capital",
             "Terms" => "promises to the capital", "term" => "how you bargained over a promise", "Governor" => "your own character", "governor" => "choices in your life",
             "Petitions" or "petition" or "petition_centre" => "complaints of the quarters", "Rumours" or "rumour" => "rumours about you", "Chains" or "chain" => "how a story ended",

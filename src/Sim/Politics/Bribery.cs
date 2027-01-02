@@ -69,7 +69,7 @@ public sealed class Bribery
         if (!s.Governor.Locked || s.GameOver) return;
         if (!Seeded) { Dice = new(s.Random.State ^ 0xb21be5UL); Seeded = true; }   // never draws from s.Random
         if (Pending is { } p && s.Week + 1 >= p.Deadline) Answer(s, "refuse", quiet: true);
-        if (Pending == null && s.Estates.Count > 0)
+        if (Pending == null && s.Estates.Count > 0 && s.Docket.Free(s))
         {
             var chance = s.Governor.Has("rusvetci") ? CorruptOfferChance : OfferChance;
             if (Dice.NextDouble() < chance)

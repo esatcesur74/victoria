@@ -216,7 +216,7 @@ public sealed partial class ForeignMarkets
             if (next % TownWeeks == 0) t.Strength = Math.Clamp(t.Strength + (Heading(s, t) - t.Strength) * .1 + (Fate.NextDouble() - .5) * 5, 0, 100);
         }
         if (Dare is { } dare && next >= dare.Deadline) AnswerDare(s, "none");
-        else if (Dare is null && next >= NextDare) Provoke(s, next);
+        else if (Dare is null && s.Docket.Free(s) && next >= NextDare) Provoke(s, next);
     }
 
     // ---- what they do to the city --------------------------------------------------------

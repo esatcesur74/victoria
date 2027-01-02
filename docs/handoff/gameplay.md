@@ -633,6 +633,19 @@ Defterin gösterdiği: Paris'te düşen valilerin en büyük kaybı üç yılda 
 Dikkatli bot, kâtip ve kısma önerileriyle, 100 yıl, 1700'e ulaşan: önce (4 tohum) Agra 1, İstanbul 1, Osaka 2, Paris 0. Sonra (8 tohum) Agra 3, İstanbul 4, Osaka 6, Paris 0; Paris'te 4/8 oyun 1640'ı geçti, en geç 1699. Orta zorlukta 13/24, hedef olan "yaklaşık yarısı".
 Kalan neden: İstanbul'da loncalar olaylardan kalan ve hiç silinmeyen `EventOpinion` (-18'e kadar) yüzünden küskün kalıyor; kararların kalıcı bedeli sayıldı, değiştirilmedi.
 
+## İlk insan denemesi: daha az olay, kendiliğinden gelmeyen para (2 Ocak 2027)
+
+Kullanıcı 38bc28e sürümünü oynadı: 4x hızda oyunu kartlar durduruyordu, İnşaat ve Meclis hiç açılmadan iki yıl para geliyordu. Rastgele tıklayarak dördüncü yılda kaybetmesini iyi buldu. İsteği: biraz daha az olay, diğer mekaniklere daha çok ağırlık.
+
+- **Saat** (`WeekClock`): hafta 1x hızda 3 saniye (önce 1), 4x hızda bir yıl 39 saniye (önce 13). Ekranın dinlenme süresi artık oynanan saniyeyi de sayar: iki sıradan kart arasında en az 8 saniye (`Main.Prompts.cs`, `CalmSeconds`).
+- **Gündem** (`Integration/Docket.cs`, `s.Docket`): küçük konu açan on sekiz sistem aynı kapıdan geçer. Son konudan (büyükler dahil) sonra 10 hafta yeni küçük konu açılmaz. Savaş, tehlike, söz, borç ve tarihî olaylar kapıdan geçmez.
+- Divan ve söylenti kart açmaz, listede bekler: cevap verilmezse kayıp yoktur.
+- **Şehre bakmak** (`CityCare`, `s.Care`): vali 52 hafta inşaat vermezse hasat ve ondalık %8 azalır, en çok beş kez. Her yeni inşaat bir basamağı geri getirir. 52 hafta kanun ve çalışma yoksa bütün zümreler −2, en çok −6; tek emir siler. İkisi de 16 hafta önce listede uyarır. Bilginlerin kendi seçtiği çalışma emir sayılmaz.
+
+Ölçüm (rastgele tıklayan, inşaat yapmayan bot, 4 şehir, 3 tohum): kart sayısı yılda 13-20 yerine 2-15; 12 oyunun 12'sinde 1604-1606 arasında görevden alındı (önce ilk 4 yılda hiçbiri). Dikkatli bot, 40 yıl, 4 tohum: İstanbul 4, İzmir 4, Paris 2. Dört tohum kesin hüküm için azdır.
+
+`--walk-tour` için yeni seçenek `--no-orders`: yalnız kartlara cevap veren vali.
+
 ## Testler
 
 `ChestOutlookTests` 8, `NameBookTests` 6, `CityWorksTests` 28, `ForeignMarketsTests` 23, `MerchantHousesTests` 14, `CityWorksCitiesTests` 16, `CityLifeTests` 20, `RivalsAndPactsTests` 28, `GreatWorksTests` 16, `DangersTests` 16, `StatecraftTests` 20, `CoffersTests` 11, `GroundTests` 23, `DuesTests` 15, `AftermathTests` 15, `CasesTests` 21, `StraitsTests` 21, `EstateLoansTests` 37, `HoldingsTests` 13, `MinistriesTests` 23, `OttomanCitiesTests` 27 test (yeni üç şehir diğer şehir testlerine de eklendi). 2026-12-23'te tüm takım ve yüzyıllık koşular geçti. Açılış denemesi (`--smoke-test`) geçti. `BugHuntTests` yüzyıllık koşular yüzünden dakikalar sürer; politikaya göre bölüp çalıştır.

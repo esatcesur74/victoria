@@ -279,7 +279,7 @@ public sealed partial class CityWorks
                 s.Notify(Say($"{ClassDefOf(c.Id).Title} got no answer and have stopped work for {StrikeWeeks} weeks."));
             }
         }
-        else if (Classes.Where(c => c.Anger >= Restless && s.Week >= c.QuietUntil && Debate?.For != c.Id).MaxBy(c => c.Anger) is { } angry &&
+        else if (s.Docket.Free(s) && Classes.Where(c => c.Anger >= Restless && s.Week >= c.QuietUntil && Debate?.For != c.Id).MaxBy(c => c.Anger) is { } angry &&
             Wishes[angry.Id].FirstOrDefault(w => Current(LawOf(w).Topic) is var now && now.Id != w && !now.Forever) is { } wish)
         {
             Demand = new() { Class = angry.Id, Law = wish, Deadline = s.Week + 1 + AnswerWeeks };
