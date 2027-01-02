@@ -194,6 +194,22 @@ public partial class Main
                 GetTree().Quit();
                 return;
             }
+            // --names-only: why the reputation moved, and the end of a governor who ran out of money.
+            if (OS.GetCmdlineUserArgs().Contains("--names-only"))
+            {
+                CloseFront();
+                await NameShots(Shot);
+                GetTree().Quit();
+                return;
+            }
+            // --outlook-only: a chest that reaches the harvest, and one that does not.
+            if (OS.GetCmdlineUserArgs().Contains("--outlook-only"))
+            {
+                CloseFront();
+                await OutlookShots(Shot);
+                GetTree().Quit();
+                return;
+            }
             // --growth-only: what a growing city outgrows.
             if (OS.GetCmdlineUserArgs().Contains("--growth-only"))
             {

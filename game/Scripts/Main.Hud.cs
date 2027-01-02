@@ -43,6 +43,7 @@ public partial class Main
     private double toastTime;
     private int lastPopulation = -1;
     private double lastBread = double.NaN;
+    private double lastName = double.NaN, nameDelta;
     private int populationDelta;
     private double breadDelta;
 
@@ -656,9 +657,14 @@ public partial class Main
         if (!double.IsNaN(lastBread) && Math.Abs(bread - lastBread) > 1e-9) breadDelta = bread - lastBread;
         lastBread = bread;
         SetResource(0, $"{state.Treasury:N0}", state.TreasuryDelta, $"{state.TreasuryDelta:+#,0;−#,0;0}");
+        resources[0].Value.GetParent<Control>().TooltipText = ChestTip();
         SetResource(1, $"{state.Population:N0}", populationDelta, $"{populationDelta:+#,0;−#,0;0}");
         SetResource(2, $"{bread:0.0}", -breadDelta, $"{breadDelta:+0.0;−0.0;0}");
-        SetResource(3, $"{state.Reputation:0}", 0, "");
+        var name = Math.Round(state.Reputation);
+        if (!double.IsNaN(lastName) && name != lastName) nameDelta = name - lastName;
+        lastName = name;
+        SetResource(3, $"{name:0}", nameDelta, $"{nameDelta:+0;−0;0}");
+        if (state.Works.Enabled) resources[3].Value.GetParent<Control>().TooltipText = NameTip();
         SetResource(4, $"{state.CurrencyValue * 100:0}%", 0, "");
         ShowDate();
         date.TooltipText = $"Week {state.WeekOfYear + 1} of {state.Year} · {state.Season switch { "winter" => "Winter", "spring" => "Spring", "summer" => "Summer", _ => "Autumn" }}";
@@ -700,12 +706,14 @@ public partial class Main
         if (PromptEntry() is { } decisions) entries.Insert(entries.Count, decisions);
         if (FirstTask is not null && works.Count > 0) { entries.Insert(entries.Count > 0 && !entries[^1].Urgent ? entries.Count - 1 : entries.Count, works[0]); works.RemoveAt(0); }
         entries.AddRange(works);
-        if (state.TreasuryDelta < 0)
+        if (ChestEntry() is { } chest) entries.Insert(FirstTask is null ? 0 : Math.Min(1, entries.Count), chest);
+        else if (!state.Works.Enabled && state.TreasuryDelta < 0)
         {
             var weeks = state.Treasury / Math.Max(1, -state.TreasuryDelta);
             entries.Add(("Treasury shrinking", $"{-state.TreasuryDelta:N0} akçe lost each week", weeks > 260 ? "STABLE FOR YEARS" : $"{weeks} WEEKS LEFT",
                 weeks < 26, -1, () => Open("budget")));
         }
+        if (NameEntry() is { } danger) entries.Insert(0, danger);
         if (state.MissedRemittances > 0)
             entries.Add(("Remittance overdue", "The Porte awaits the city's payment", $"{state.MissedRemittances} UNPAID", true, -1, () => Open("budget")));
         var restless = state.Estates.Where(e => e.Value.Satisfaction < 40).OrderBy(e => e.Value.Satisfaction).FirstOrDefault();
@@ -775,7 +783,12 @@ public partial class Main
         Clear(politicsPage);
         politicsPage.Add(GovernorCard());
         Line(politicsPage, "Standing", 18, "AB", Ui.GoldLight);
-        Line(politicsPage, $"Standing with the Porte: {state.Reputation:0}");
+        if (!state.Works.Enabled) Line(politicsPage, $"Standing with the Porte: {state.Reputation:0}");
+        else
+        {
+            RefreshNames();
+            Line(politicsPage, "Money and the capital", 18, "AB", Ui.GoldLight);
+        }
         Line(politicsPage, $"Value of the akçe: {state.CurrencyValue * 100:0}%");
         Line(politicsPage, $"Annual remittance: {state.Policies.AnnualRemittance:N0} akçe · unpaid {state.MissedRemittances}");
         Line(politicsPage, $"Total debt: {state.TotalDebt:N0} akçe");

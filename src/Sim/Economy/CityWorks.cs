@@ -420,7 +420,7 @@ public sealed partial class CityWorks
 
     // Nothing has been traded or paid before the first week, so the opening screen would have
     // nothing to show. A copy of the game plays that one week and is read instead.
-    private SimState View(SimState s)
+    internal SimState View(SimState s)
     {
         if (s.Week != Began || s.Market.Values.Any(m => m.Sell > 0)) return s;
         if (opening is not null) return opening;
@@ -439,13 +439,10 @@ public sealed partial class CityWorks
     public const int HarvestWeek = 26;
 
     // Wages and upkeep of a plain week, less the taxes that come in every week. Tithe and cizye come once a year.
-    public double WeeklyNeed(SimState s)
-    {
-        var v = View(s);
-        var wages = v.Buildings.Where(b => s.Defs.Buildings[b.DefId].PublicWorks).Sum(b => b.Employment.Values.Sum() * b.Wage) / v.CurrencyValue * v.Straits.Pay(v);
-        var taxes = v.TaxIncome.Where(t => t.Key is not ("tithe" or "cizye")).Sum(t => t.Value);
-        return Math.Max(0, wages + WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + CrewWage * PaidCrews + GreatDues + s.Dangers.Keep + s.Loans.Weekly(s) - s.Ministries.Weekly(s) - s.Ages.Weekly(s) + s.Masters.Weekly + s.Pains.Weekly(s) + s.Outskirts.Weekly(s) - taxes);
-    }
+    public double WeeklyNeed(SimState s) => Integration.ChestOutlook.Weekly(s);
+    public double Upkeep => WeeklyUpkeep * Projects.Count(p => p.Done && p.Funder == "city") + GreatDues;
+    public double CrewPay => CrewWage * PaidCrews;
+    public double LawPay => InForce.Values.Sum(l => LawOf(l).Weekly);
 
     // What the treasury must keep to reach the harvest, with Istanbul's share when that falls due first.
     public long Reserve(SimState s) => (long)Math.Ceiling(WeeklyNeed(s) * WeeksToHarvest(s) + s.DeferredRemittance + s.Loans.Soon(s) +
@@ -512,6 +509,16 @@ public sealed partial class CityWorks
 
     // Share of a good's demand that is met; 1 when nobody asks for it.
     public double Supply(SimState s, string good) => Market(s)[good] is var m && m.Buy < 1 ? 1 : m.Fulfillment;
+
+    // Weeks until the people ask why nothing was ordered in a whole year while food was short, or null when they have no reason to.
+    // One order of the governor's own is enough. Zero means today.
+    public int? Neglected(SimState s)
+    {
+        if (!Enabled) return null;
+        var left = 51 - (s.Week - Began) % 52;
+        return Projects.All(p => p.Private || p.Started < s.Week + left - 51) &&
+            Shortages(s).Any(x => x.Met < (Abroad ? ShortageLine : SevereLine) && IsFood(x.Good) && Funders.Any(f => Blocker(s, x.DefId, f) is null)) ? left : null;
+    }
 
     // The building that makes a good, or "" when the city cannot order one.
     public static string BuildingFor(SimState s, string good) => MakerOf(s, good)?.DefId ?? "";
@@ -636,17 +643,16 @@ public sealed partial class CityWorks
         }
         if (BreadCeiling) s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingNow;
 
-        if ((s.Week + 1 - Began) % 52 == 0 && Projects.All(p => p.Private || p.Started < s.Week - 51) &&
-            Shortages(s).Any(x => x.Met < (Abroad ? ShortageLine : SevereLine) && IsFood(x.Good) && Funders.Any(f => Blocker(s, x.DefId, f) is null)))
+        if (Neglected(s) == 0)
         {
-            s.Reputation = Math.Max(0, s.Reputation - NeglectReputation);
+            s.Names.By("neglect", () => s.Reputation = Math.Max(0, s.Reputation - NeglectReputation));
             NeglectUntil = s.Week + 1 + 52;
             s.Notify(Say("A year has passed without a single order while the city went short. The people hold you to account."));
         }
         while (CurrentTask is { } task && Reached(s, task.Id))
         {
             TasksDone.Add(task.Id);
-            Politics.FiscalObligations.Recover(s, TaskReputation);
+            s.Names.By("task", () => Politics.FiscalObligations.Recover(s, TaskReputation));
             s.Notify(Say($"Task done: {task.Title}."));
         }
     }

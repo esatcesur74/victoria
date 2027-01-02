@@ -94,7 +94,13 @@ public sealed class SimState
     public long WeekOpeningTreasury { get; set; }
     public Dictionary<string,string> Enforcement { get; set; } = [];
     public double InspectionRisk { get; set; }
-    public double Reputation { get; set; } = 60;
+    public Integration.NameBook Names { get; set; } = new();
+    public double Reputation
+    {
+        get => reputation;
+        set { Names?.Write(Week, value - reputation); reputation = value; }
+    }
+    private double reputation = 60;
     public string Mode { get; set; } = "normal";
     public int LastReviewWeek { get; set; }
     public bool FreePlay { get; set; }

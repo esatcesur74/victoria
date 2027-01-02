@@ -139,10 +139,10 @@ public sealed partial class CityWorks
             var missing = call - paid;
             s.AddTreasury(-paid);
             s.DeferredRemittance += missing;
-            if (!s.Flags.Contains("remittance_unpaid")) s.Reputation = Math.Max(0, s.Reputation - CallReputation * missing / call);
+            if (!s.Flags.Contains("remittance_unpaid")) s.Names.By("remittance", () => s.Reputation = Math.Max(0, s.Reputation - CallReputation * missing / call));
             s.Notify(Say(FormattableString.Invariant($"Istanbul called for {call:N0} akçe of supplies and the treasury could pay only {paid:N0}. The rest is owed, and your name suffers.")));
         }
-        s.Reputation -= Math.Max(0, s.Reputation - FadeFrom) * FadeShare;
+        s.Names.By("fade", () => s.Reputation -= Math.Max(0, s.Reputation - FadeFrom) * FadeShare);
     }
 
     // In the capital four times a year the sovereign's own bread is compared with that of the street.
@@ -158,13 +158,13 @@ public sealed partial class CityWorks
         void Felt(string estate, int points) => s.Chains.Effects.Add(new() { Estate = estate, Amount = points, Until = s.Week + 26 });
         if (bread < OvenLow)
         {
-            s.Reputation = Math.Max(0, s.Reputation - OvenHarm);
+            s.Names.By("ovens", () => s.Reputation = Math.Max(0, s.Reputation - OvenHarm));
             Felt("yeniceri", -4); Felt("koyluler", -2);
             s.Notify(Say(FormattableString.Invariant($"The sultan rode through the city in plain clothes and found the ovens cold. There is bread for {bread * 100:0} of a hundred (reputation −{OvenHarm:0}).")));
         }
         else if (bread >= OvenGood)
         {
-            s.Reputation = Math.Min(100, s.Reputation + OvenPraise);
+            s.Names.By("ovens", () => s.Reputation = Math.Min(100, s.Reputation + OvenPraise));
             Felt("yeniceri", 2);
             s.Notify(Say(FormattableString.Invariant($"The sultan rode through the city in plain clothes. The bread was white and cheap (reputation +{OvenPraise:0}).")));
         }

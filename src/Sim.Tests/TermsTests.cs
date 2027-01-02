@@ -232,7 +232,7 @@ public class TermsTests
         CommandHandler.Execute(s, new("construction_start"));
         var usual = s.Terms.Need(s, "people", false)!.Value;
         s.Terms.GrewBefore = .02;
-        Assert.Equal(Math.Ceiling(s.Population * 1.018), s.Terms.Need(s, "people", false)!.Value, 6);
+        Assert.Equal(Math.Ceiling(s.Population * (1 + .02 * Terms.GrowthHeld)), s.Terms.Need(s, "people", false)!.Value, 6);
         s.Terms.GrewBefore = -.2;
         Assert.Equal(Math.Ceiling(s.Population * (1 + Terms.LeastGrowth)), s.Terms.Need(s, "people", false)!.Value, 6);
         s.Terms.GrewBefore = .3;
@@ -246,11 +246,11 @@ public class TermsTests
         CommandHandler.Execute(s, new("construction_start"));
         s.Reputation = 60;
         Assert.Equal(68, s.Terms.Need(s, "name", false)!.Value, 6);
-        // Fame fades by itself above this line, so only half a step is asked for.
+        // Fame fades by itself above this line, so holding half of what is above it is the whole promise.
         s.Reputation = 75;
-        Assert.Equal(79, s.Terms.Need(s, "name", false)!.Value, 6);
+        Assert.Equal(74, s.Terms.Need(s, "name", false)!.Value, 6);
         s.Reputation = 92;
-        Assert.Equal(Terms.HighName, s.Terms.Need(s, "name", false)!.Value, 6);
+        Assert.Equal(81, s.Terms.Need(s, "name", false)!.Value, 6);
         s.Terms.Reading = 8;
         Assert.Equal(6, s.Terms.Need(s, "learning", false)!.Value, 6);
     }

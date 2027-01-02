@@ -9,70 +9,72 @@ public sealed class GovernanceSystem : ISimSystem
     {
         if(!s.Features.Politics)return;
         Integration.Statecraft.Step(s);
-        s.Works.Step(s);
-        s.Echo.Step(s);
-        s.Abroad.Step(s);
-        s.Houses.Step(s);
-        s.Compact.Review(s);
-        s.Steward.Review(s);
-        s.Relief.Review(s);
-        s.Petitions.Step(s);
-        s.Favors.Step(s);
-        s.Bribes.Step(s);
-        s.Meddling.Step(s);
-        s.Communities.Step(s);
-        s.Accession.Step(s);
-        s.Autonomy.Step(s);
-        s.Embargo.Step(s);
-        s.WarFinance.Step(s);
-        s.WarDebt.Step(s);
-        s.Rumours.Step(s);
-        s.Panic.Step(s);
-        s.Offices.Step(s);
-        s.Interests.Step(s);
-        s.Dynasty.Step(s);
-        s.Society.Step(s);
-        s.Law.Step(s);
-        s.Schools.Step(s);
-        s.League.Step(s);
-        s.Quarters.Step(s);
-        s.Intel.Step(s);
-        s.Asylum.Step(s);
-        s.Vacuum.Step(s);
-        s.Charters.Step(s);
-        s.Mobility.Step(s);
-        s.Plots.Step(s);
-        s.Diplomacy.Step(s);
-        s.Dutch.Step(s);
-        s.Venice.Step(s);
-        s.Courts.Step(s);
-        s.Crisis.Step(s);
-        s.Chains.Step(s);
-        s.Focus.Step(s);
-        s.Agents.Step(s);
-        s.Sakiz.Weekly(s);
-        s.Pledge.Step(s);
+        // Each system answers for what it does to the governor's name.
+        void By(string who, Action<SimState> step) => s.Names.By(who, () => step(s));
+        By("Works", s.Works.Step);
+        By("Echo", s.Echo.Step);
+        By("Abroad", s.Abroad.Step);
+        By("Houses", s.Houses.Step);
+        By("Compact", s.Compact.Review);
+        By("Steward", s.Steward.Review);
+        By("Relief", s.Relief.Review);
+        By("Petitions", s.Petitions.Step);
+        By("Favors", s.Favors.Step);
+        By("Bribes", s.Bribes.Step);
+        By("Meddling", s.Meddling.Step);
+        By("Communities", s.Communities.Step);
+        By("Accession", s.Accession.Step);
+        By("Autonomy", s.Autonomy.Step);
+        By("Embargo", s.Embargo.Step);
+        By("WarFinance", s.WarFinance.Step);
+        By("WarDebt", s.WarDebt.Step);
+        By("Rumours", s.Rumours.Step);
+        By("Panic", s.Panic.Step);
+        By("Offices", s.Offices.Step);
+        By("Interests", s.Interests.Step);
+        By("Dynasty", s.Dynasty.Step);
+        By("Society", s.Society.Step);
+        By("Law", s.Law.Step);
+        By("Schools", s.Schools.Step);
+        By("League", s.League.Step);
+        By("Quarters", s.Quarters.Step);
+        By("Intel", s.Intel.Step);
+        By("Asylum", s.Asylum.Step);
+        By("Vacuum", s.Vacuum.Step);
+        By("Charters", s.Charters.Step);
+        By("Mobility", s.Mobility.Step);
+        By("Plots", s.Plots.Step);
+        By("Diplomacy", s.Diplomacy.Step);
+        By("Dutch", s.Dutch.Step);
+        By("Venice", s.Venice.Step);
+        By("Courts", s.Courts.Step);
+        By("Crisis", s.Crisis.Step);
+        By("Chains", s.Chains.Step);
+        By("Focus", s.Focus.Step);
+        By("Agents", s.Agents.Step);
+        By("Sakiz", s.Sakiz.Weekly);
+        By("Pledge", s.Pledge.Step);
         s.Fiscal.Expire(s.Week + 1);
         s.Labour.Expire(s.Week + 1);
-        s.War.Step(s);
-        s.Governor.Step(s);
-        s.Dangers.Step(s);
-        s.Coffers.Step(s);
-        s.Ground.Step(s);
-        s.Dues.Step(s);
-        s.Loans.Step(s);
-        s.Ministries.Step(s);
-        s.Ages.Step(s);
-        s.Masters.Step(s);
-        s.Terms.Step(s);
-        s.Straits.Step(s);
-        s.Aftermath.Step(s);
-        s.Pains.Step(s);
-        s.Outskirts.Step(s);
-        s.Shops.Step(s);
-        s.Standing.Step(s);
-        s.Cases.Step(s);
-        s.Divan.Step(s);
+        By("War", s.War.Step);
+        By("Governor", s.Governor.Step);
+        By("Dangers", s.Dangers.Step);
+        By("Coffers", s.Coffers.Step);
+        By("Ground", s.Ground.Step);
+        By("Dues", s.Dues.Step);
+        By("Loans", s.Loans.Step);
+        By("Ministries", s.Ministries.Step);
+        By("Ages", s.Ages.Step);
+        By("Masters", s.Masters.Step);
+        By("Terms", s.Terms.Step);
+        By("Straits", s.Straits.Step);
+        By("Aftermath", s.Aftermath.Step);
+        By("Pains", s.Pains.Step);
+        By("Outskirts", s.Outskirts.Step);
+        By("Shops", s.Shops.Step);
+        By("Standing", s.Standing.Step);
+        By("Cases", s.Cases.Step);
+        By("Divan", s.Divan.Step);
         if(s.PlagueRecoveryUntil is int recovery)
         {
             s.PlagueYearSupplied &= s.Pops.All(p=>p.BasicFulfillment>=.8);
@@ -96,17 +98,17 @@ public sealed class GovernanceSystem : ISimSystem
             };
             if(!complete)continue;
             s.CompletedGoals.Add(id);s.ActiveGoals.Remove(id);s.GoalScore+=g.ScoreReward;
-            s.AddTreasury(g.TreasuryReward);FiscalObligations.Recover(s,g.ReputationReward);
+            s.AddTreasury(g.TreasuryReward);s.Names.By("goal",()=>FiscalObligations.Recover(s,g.ReputationReward));
             s.Notify($"Hedef tamamlandı: {g.Name}");
         }
         if((s.Week+1)%13==0)
             foreach(var (id,e) in s.Estates)
-                if(e.Satisfaction<s.Defs.Estates[id].RevoltThreshold){s.Reputation=Math.Max(0,s.Reputation-2);s.Flags.Add("estate_complaint");}
+                if(e.Satisfaction<s.Defs.Estates[id].RevoltThreshold){s.Names.By("complaint:"+id,()=>s.Reputation=Math.Max(0,s.Reputation-2));s.Flags.Add("estate_complaint");}
         if(s.Reputation<10){Dismiss(s,"İtibar 10'un altına düştü; derhal azledildiniz.");return;}
         if((s.Week+1)%156==0)
         {
             // Provisional arrears sanction; unpaid wages still block recovery.
-            if (s.PublicArrears >= 1) s.Reputation = Math.Max(0, s.Reputation - Math.Min(10, 2 + s.PublicArrears / 2000));
+            if (s.PublicArrears >= 1) s.Names.By("arrears", () => s.Reputation = Math.Max(0, s.Reputation - Math.Min(10, 2 + s.PublicArrears / 2000)));
             if(s.Reputation<30){Dismiss(s,"Üç yıllık değerlendirme: itibar 30'un altında; azledildiniz.");return;}
             if(!s.Terms.Review(s)){Dismiss(s,s.Works.Say("Istanbul has run out of patience. Too many of your promises were not kept, and another governor is on the way."));return;}
             s.LastReviewWeek=s.Week+1;s.Notify("Üç yıllık değerlendirme: göreviniz yenilendi.");

@@ -50,7 +50,7 @@ public sealed class CashBook
         var before = Cash(s);
         if (inner.Count == 0) rootBefore = before;
         inner.Push(0);
-        try { act(); }
+        try { if (category.StartsWith("command", StringComparison.Ordinal)) act(); else s.Names.By(category, act); }
         finally
         {
             var child = inner.Pop();

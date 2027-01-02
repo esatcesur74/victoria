@@ -213,7 +213,7 @@ public sealed class Aftermath
     private void Fade(SimState s)
     {
         if (s.Week < s.Works.Began + FameFrom || s.Reputation <= FameRests) return;
-        s.Reputation -= (s.Reputation - FameRests) * FameFades / 52;
+        s.Names.By("fade", () => s.Reputation -= (s.Reputation - FameRests) * FameFades / 52);
         if (FameTold) return;
         FameTold = true;
         s.Notify($"The city has got used to you. From now on a reputation above {FameRests:0} fades a little every week, unless you give people something new to talk about.");

@@ -260,7 +260,7 @@ public sealed partial class CityWorks
             if (motion.Progress >= 100) Pass(s);
             else if (motion.Progress <= -10 || s.Week - motion.Began >= LawPatience)
             {
-                s.Reputation = Math.Max(0, s.Reputation - FailReputation);
+                s.Names.By("law", () => s.Reputation = Math.Max(0, s.Reputation - FailReputation));
                 Drop(s, "The council has thrown out a law");
             }
         }
@@ -275,7 +275,7 @@ public sealed partial class CityWorks
                 Demand = null;
                 c.StrikeUntil = s.Week + 1 + StrikeWeeks;
                 c.QuietUntil = s.Week + MovementRest / 2;
-                s.Reputation = Math.Max(0, s.Reputation - GuardReputation);
+                s.Names.By("strike", () => s.Reputation = Math.Max(0, s.Reputation - GuardReputation));
                 s.Notify(Say($"{ClassDefOf(c.Id).Title} got no answer and have stopped work for {StrikeWeeks} weeks."));
             }
         }
