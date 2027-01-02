@@ -23,17 +23,17 @@ public partial class CouncilScreen
             head.Add(Ui.Text(Weeks(d.Strikes - State.Week), "AB", 28, Ui.Cream, 1, HorizontalAlignment.Right)).At(820, 16, 236, 38);
             head.Add(Ui.Text(d.Answer == "" ? "it waits for your answer" : "your orders are given", "AI", 15, d.Answer == "" ? Rose : Leaf, 1, HorizontalAlignment.Right)).At(820, 56, 236, 22);
         }
-        for (var i = 0; i < Dangers.All.Length; i++) DangerColumn(Dangers.All[i], new(i * 273, 120, 261, 338));
+        for (var i = 0; i < Dangers.All.Length; i++) DangerColumn(Dangers.All[i], new(i * 273, 120, 261, 352));
 
-        main.Add(BuildScreen.Caps("What came before")).At(4, 474, 300, 16);
-        if (d.Past.Count == 0) main.Add(Ui.Text("Nothing yet. No city stays lucky.", "AI", 16, Ui.Dim)).At(4, 498, 600, 24);
-        var y = 494f;
+        main.Add(BuildScreen.Caps("What came before")).At(4, 488, 300, 16);
+        if (d.Past.Count == 0) main.Add(Ui.Text("Nothing yet. No city stays lucky.", "AI", 16, Ui.Dim)).At(4, 510, 600, 24);
+        var y = 508f;
         foreach (var p in d.Past.Take(4))
         {
             main.Add(Ui.Image($"Icons/{Dangers.Of(p.Kind).Icon}.png")).At(4, y + 3, 20, 20);
             main.Add(Ui.Text($"{State.StartYear + Math.Max(0, p.Week - 1) / 52}", "AB", 16, p.Harm >= Dangers.Serious ? Rose : p.Harm < Dangers.Light ? Leaf : Ui.Gold)).At(36, y + 1, 54, 24);
             main.Add(Ui.Text(p.Text, "FR", 14, Soft)).At(92, y + 4, 980, 20).ClipText = true;
-            y += 34;
+            y += 31;
         }
     }
 
@@ -65,7 +65,7 @@ public partial class CouncilScreen
         {
             var what = i == 0 ? "more" : "less";
             var why = d.Blocker(State, danger.Id, what);
-            var y = 194 + i * 72;
+            var y = 192 + i * 78;
             card.Add(EchoChips.Of(State, why is null || i == 0 ? Echo.Says(State, new("ready", danger.Id, Choice: what)) : [], 20)).At(20, y, 226, 22);
             var text = i == 1 ? "Send them away" : level >= Dangers.MostLevels ? "Nothing more to do" : why is not null && why.StartsWith("First") ? "Needs a study" : $"Prepare, {d.LevelCost(State, danger.Id):N0} akçe";
             var go = card.Add(new GoldButton { Text = text, Disabled = why is not null && !why.StartsWith("First"), TooltipText = why ?? (i == 0 ? $"{Dangers.WeeklyKeep * (level + 1):0} akçe more every week" : "Saves their weekly pay. What it cost is lost") }).At(18, y + 24, 225, 38);

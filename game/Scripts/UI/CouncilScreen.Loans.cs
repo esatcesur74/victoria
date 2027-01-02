@@ -73,8 +73,8 @@ public partial class CouncilScreen
             var why = book.Blocker(s, l.Part, how);
             var sum = why is null || !shop ? book.Sum(s, l.Part, shop) : 0;
             var tone = why is null ? 1 : .5f;
-            card.Add(Ui.Text(title, "AI", 14, Ui.Dim, tone)).At(x, 144, 156, 20);
-            card.Add(Ui.Text(sum == 0 ? "nothing to pledge" : $"back {EstateLoans.Back(sum, EstateLoans.Interest(s, l.Part, shop)):N0} in {l.Term} weeks", "FR", 13, Soft, tone)).At(x, 165, 158, 18);
+            card.Add(Ui.Text(title, "AI", 14, Ui.Dim, tone)).At(x, 150, 156, 20);
+            card.Add(Ui.Text(sum == 0 ? "nothing to pledge" : $"back {EstateLoans.Back(sum, EstateLoans.Interest(s, l.Part, shop)):N0} in {l.Term} weeks", "FR", 13, Soft, tone)).At(x, 171, 158, 18);
             var pledge = shop && why is null ? "You pledge: " + string.Join(", ", book.Pledge(s, l.Part).Select(b => BuildScreen.WorkName(b.DefId).ToLowerInvariant())) + "." : shop ? "" : "Only your name answers for it. It costs more and brings less.";
             Offer(how, sum == 0 ? "Not now" : $"Take {sum:N0}", x, 156, pledge);
         }
@@ -83,7 +83,7 @@ public partial class CouncilScreen
         {
             var command = new Sim.Core.PlayerCommand("lender", l.Part, Choice: choice);
             var why = book.Blocker(s, l.Part, choice);
-            var button = card.Add(new GoldButton { Text = text, Disabled = why is not null, TooltipText = why ?? note + Felt(command) }).At(x, 208, wide, 34);
+            var button = card.Add(new GoldButton { Text = text, Disabled = why is not null, TooltipText = why ?? note + Felt(command) }).At(x, 210, wide, 34);
             button.Pressed += () => Order?.Invoke(command);
         }
     }

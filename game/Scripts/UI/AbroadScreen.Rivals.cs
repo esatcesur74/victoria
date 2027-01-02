@@ -154,7 +154,7 @@ public partial class AbroadScreen
             ("lure", "anvil", "Call its masters", $"Better houses and quiet streets. Its strength falls by {ForeignMarkets.LureHarm:0}, and your scholars learn from the newcomers.", false),
             shared ? ("break", "warning", "Break the agreement", $"It is shared for {Weeks(t.TruceUntil - State.Week)} more. Its strength falls by 6, your reputation by 4, and it never trusts you again for five years.", true)
                 : ("truce", "hands", "Share the trade", "For two years it asks for half as much abroad and leaves you alone. You leave it alone as well.", false),
-            ("ruin", "chest", "Buy it out", $"Only when its strength is {ForeignMarkets.WeakAt:0} or less. Its trade is yours for good. Your reputation falls by 5, the others grow by 8, and the next one costs twice as much.", true),
+            ("ruin", "chest", "Buy it out", $"At strength {ForeignMarkets.WeakAt:0} or less. Its trade is yours for good, your reputation falls by 5, the others grow by 8. The next one costs double.", true),
         ];
         for (var i = 0; i < moves.Length; i++)
         {

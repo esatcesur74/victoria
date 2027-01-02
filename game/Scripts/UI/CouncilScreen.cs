@@ -365,15 +365,15 @@ public partial class CouncilScreen : Control
         var x = 22f;
         foreach (var w in s.Works)
         {
-            var door = card.Add(new GlowRow { TooltipText = $"Show: {BuildScreen.WorkName(w)}", CustomMinimumSize = new(40, 40) }).At(x, 98, 44, 44);
+            var door = card.Add(new GlowRow { TooltipText = $"Show: {BuildScreen.WorkName(w)}", CustomMinimumSize = new(40, 40) }).At(x, 90, 44, 44);
             door.Add(BuildScreen.Disc(BuildScreen.WorkIcon(w), 40, false)).At(2, 2);
             door.Pressed += () => Build?.Invoke(w);
             x += 50;
         }
-        if (s.Works.Length > 0) card.Add(Ui.Text(string.Join(", ", s.Works.Select(BuildScreen.WorkName)), "FR", 13, Ui.Dim)).At(x + 6, 110, 440 - x, 18).ClipText = true;
-        else card.Add(Ui.Text(s.Ways.Length > 0 ? "Opens a new way of working, on the building page" : "Works on the whole city", "FR", 13, Ui.Gold)).At(22, 104, 420, 18);
-        if (s.Needs.Length > 0) card.Add(Ui.Text("After: " + string.Join(", ", s.Needs.Select(n => CityWorks.StudyOf(n).Title)), "FR", 13, s.Needs.All(Works.Known.Contains) ? Leaf : Rose)).At(22, 154, 440, 18);
-        card.Add(EchoChips.Of(State, Echo.Says(State, new("study", s.Id)), 22)).At(22, 172, 300, 24);
+        if (s.Works.Length > 0) card.Add(Ui.Text(string.Join(", ", s.Works.Select(BuildScreen.WorkName)), "FR", 13, Ui.Dim)).At(x + 6, 103, 440 - x, 18).ClipText = true;
+        else card.Add(Ui.Text(s.Ways.Length > 0 ? "Opens a new way of working, on the building page" : "Works on the whole city", "FR", 13, Ui.Gold)).At(22, 100, 420, 18);
+        if (s.Needs.Length > 0) card.Add(Ui.Text("After: " + string.Join(", ", s.Needs.Select(n => CityWorks.StudyOf(n).Title)), "FR", 13, s.Needs.All(Works.Known.Contains) ? Leaf : Rose)).At(22, 139, 440, 18);
+        card.Add(EchoChips.Of(State, Echo.Says(State, new("study", s.Id)), 22)).At(22, 161, 300, 24);
 
         card.Add(new Ornament { Paint = o => o.DrawLine(new(468, 20), new(468, 180), Ui.RuleColor.A(.3f), Ui.Hair) }).FullRect();
         if (known) { card.Add(Ui.Text("The city knows this", "AB", 19, Leaf)).At(486, 20, 200, 28); return; }

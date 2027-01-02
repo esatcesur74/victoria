@@ -131,7 +131,8 @@ public partial class Main
             HorizontalAlignment.Center)).At(40, 92, 640, 19);
         var body = Ui.Text(text, "AR", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false);
         body.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        var tall = text.Length switch { < 80 => 30, < 170 => 54, < 260 => 78, _ => 102 };
+        // As high as its own lines, so that the rule below keeps the same distance on every card.
+        var tall = (int)Ui.Font("AR").GetMultilineStringSize(text, HorizontalAlignment.Left, 608, 17).Y + 8;
         // The first card of its kind says what kind it is.
         var kind = p.Key.Split(':')[0];
         if (state.Works.Enabled && (kindsSeen.Add(kind) || introduced == p.Key) && FirstWords.Of(kind) is { } plain && InTown(plain) is { } lesson)
@@ -165,10 +166,10 @@ public partial class Main
             var bracket = words.EndsWith(')') ? words.LastIndexOf(" (", StringComparison.Ordinal) : -1;
             var note = bracket > 0 ? words[(bracket + 2)..^1] : "";
             // A long one takes a second line and pushes the rest of the row down.
-            var second = note != "" && Ui.Font("FR").GetStringSize(note, HorizontalAlignment.Left, -1, 13).X > 560 ? 18 : 0;
-            var high = (felt == null ? 50 : 76) + second;
+            var second = note != "" && Ui.Font("FR").GetStringSize(note, HorizontalAlignment.Left, -1, 13).X > 568 ? 18 : 0;
+            var high = (felt == null ? 52 : 80) + second;
             var row = card.Add(new GlowRow { Name = $"Prompt_{i}", Disabled = blocked }).At(40, y, 640, high);
-            if (felt != null) row.Add(EchoChips.Of(state, felt, 22)).At(52, 49 + second, 570, 22);
+            if (felt != null) row.Add(EchoChips.Of(state, felt, 22)).At(52, 52 + second, 570, 22);
             var numeral = row.Add(Ui.Text(Numerals[Math.Min(i, Numerals.Length - 1)], "AB", 18, new("a8553f"))).At(16, 12, 30, 24);
             var label = row.Add(Ui.Text(bracket > 0 ? words[..bracket] : words, "AR", 20, blocked ? Ui.Dim.A(.45f) : Ui.Dim, .9f)).At(52, note == "" ? 10 : 2, 570, 28);
             if (note != "")
@@ -196,7 +197,7 @@ public partial class Main
                 ClosePrompt();
                 Refresh();
             };
-            y += high + 4;
+            y += high + 8;
         }
         var later = card.Add(new TextItem { Text = "Decide later  ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 16, SelectedSize = 16,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Right }).At(500, y + 6, 180, 22);

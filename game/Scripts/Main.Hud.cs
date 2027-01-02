@@ -37,6 +37,7 @@ public partial class Main
     private readonly List<TextItem> speeds = [];
     private Ornament pauseButton = null!, estatesRow = null!;
     private Control ledger = null!;
+    private TextItem fullLedger = null!;
     private TextureRect toastPortrait = null!;
     private string? openPage;
     private string shownToast = "";
@@ -159,7 +160,7 @@ public partial class Main
 
     /// The household takes the whole view below the top band; what lies under it waits, unseen.
     /// On the family screen the notice stays clear of the family's own matters.
-    private Vector2 ToastHome => family.Visible ? new(56 - (Ui.W - 1600) / 2, 112) : new(1244, 870);
+    private Vector2 ToastHome => family.Visible ? new(56 - (Ui.W - 1600) / 2, 112) : new(1272, 870);
 
     private void ShowFamily(bool visible, int who = 0)
     {
@@ -286,10 +287,10 @@ public partial class Main
         BuildEstatePortraits();
         leftPanel.Add(new Ornament { Paint = o => o.DrawDiamondRule(new(160, 166), 108, 7, .7f, 12) }).At(0, 0, 330, 620);
         leftPanel.Add(Ui.Text("Ledger", "AB", 24, Ui.GoldLight, 1, HorizontalAlignment.Center)).At(20, 174, 280, 33);
-        ledger = leftPanel.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 216, 330, 252);
-        var full = leftPanel.Add(new TextItem { Text = "Open full ledger ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 15, SelectedSize = 15,
+        ledger = leftPanel.Add(new Control { MouseFilter = MouseFilterEnum.Ignore }).At(0, 216, 330, 330);
+        fullLedger = leftPanel.Add(new TextItem { Text = "Open full ledger ›", NormalFont = "AI", SelectedFont = "AI", NormalSize = 15, SelectedSize = 15,
             NormalColor = Ui.Gold, SelectedColor = Ui.Cream, NormalAlpha = 1, RuleOnHover = false, Alignment = HorizontalAlignment.Left }).At(32, 474, 160, 20);
-        full.Pressed += () => Open("ledger");
+        fullLedger.Pressed += () => Open("ledger");
     }
 
     /// One portrait per estate of the current city; rebuilt when another city is adopted.
@@ -433,7 +434,7 @@ public partial class Main
 
     /// The builders' page stands first in the row, and only in a game that has it.
     /// Few pages stand further apart, so that long names do not run together; twelve fill the bar at 70.
-    private float MenuStep => state.Works.Enabled ? Math.Clamp(840f / Math.Max(1, Pages.Count(p => Shown(p.Key))), 70, 90) : 90;
+    private float MenuStep => state.Works.Enabled ? Math.Clamp(888f / Math.Max(1, Pages.Count(p => Shown(p.Key))), 74, 90) : 90;
     /// Pages that are not open yet leave no gap: the row stays together in the middle.
     private float MenuX(int index)
     {
@@ -604,17 +605,17 @@ public partial class Main
         goalHead = hud.Add(Ui.Text("GOAL", "FR", 11, Ui.Gold, 1, HorizontalAlignment.Left, 14)).At(28, 874, 200, 13);
         goalText = hud.Add(Ui.Text("", "AI", 17, Ui.Dim, 1, HorizontalAlignment.Left, 0, false));
         goalText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        goalText.At(28, 890, 340, 50);
+        goalText.At(28, 890, 324, 50);
         goalText.MouseFilter = MouseFilterEnum.Stop;
         goalText.MouseDefaultCursorShape = CursorShape.PointingHand;
         goalText.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left }) { if (FirstTask is { } task) OpenTask(task); else Open(state.ActiveGoals.Count == 0 ? "decisions" : "politics"); } };
-        toast = right.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1244, 870, 340, 70);
+        toast = right.Add(new Control { MouseFilter = MouseFilterEnum.Stop, Visible = false, TooltipText = "Click to dismiss" }).At(1272, 870, 316, 70);
         toast.GuiInput += e => { if (e is InputEventMouseButton { Pressed: true }) { Sound.Play("slip", -4); Motion.Hide(toast); } };
         toastPortrait = toast.Add(new TextureRect { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Material = CircleMask,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCovered, MouseFilter = MouseFilterEnum.Ignore }).At(6, 8, 46, 46);
         toast.Add(new Ornament { Paint = o => o.DrawArc(new(29, 31), 24, 0, Mathf.Tau, 48, new("a83a33"), 2, true) }).At(0, 0, 60, 60);
-        toastTitle = toast.Add(Ui.Text("", "AB", 18, Ui.Cream)).At(66, 10, 274, 24);
-        status = toast.Add(Ui.Text("", "AI", 14, Ui.Dim, .75f)).At(66, 34, 274, 40);
+        toastTitle = toast.Add(Ui.Text("", "AB", 18, Ui.Cream)).At(66, 6, 250, 24);
+        status = toast.Add(Ui.Text("", "AI", 14, Ui.Dim, .75f)).At(66, 29, 250, 48);
         status.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         status.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         status.MaxLinesVisible = 2;
@@ -729,27 +730,45 @@ public partial class Main
             entries.Add((name, text, meta, false, current >= 0 && def.Target > 0 ? Math.Clamp(current / def.Target, 0, 1) : -1, () => Open("detail")));
         }
         if (entries.Count == 0) entries.Add(("The city is calm", "No urgent matters this week", "", false, -1, () => Open("ledger")));
+        // Each row is as high as its own words, so that no sentence is cut and the gaps stay even.
+        var y = 0f;
         for (var i = 0; i < Math.Min(3, entries.Count); i++)
         {
             var (title, text, meta, urgent, progress, click) = entries[i];
-            var y = i * 84f;
             var first = i == 0;
-            var row = ledger.Add(new GlowRow { Strength = .1f }).At(20, y, 290, 72);
+            var size = first ? 20 : 19;
+            float high = Tall(title, first ? "AB" : "AR", size, LedgerWidth, 2), low = Tall(text, "AI", 15, LedgerWidth, 3);
+            var tall = 6 + high + 2 + low + (meta == "" ? 0 : 5 + 14) + 6;
+            if (i > 0 && y + tall > LedgerFloor) break;
+            var row = ledger.Add(new GlowRow { Strength = .1f }).At(20, y, 290, tall);
             row.Pressed += click;
-            if (first) ledger.Add(Ui.Fill(Ui.Gold)).At(20, y, 2, 62);
-            var name = Ui.Text(title, first ? "AB" : "AR", first ? 20 : 19, first ? Ui.Cream : Ui.Dim, first ? 1 : .85f);
-            var line = Ui.Text(text, "AI", 14, Ui.Dim, .7f);
-            // The panel is narrow: a long line ends in dots instead of running over the city.
-            name.TextOverrunBehavior = line.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
-            ledger.Add(name).At(32, y + 6, 280, 27);
-            ledger.Add(line).At(32, y + 32, 280, 19);
-            ledger.Add(Ui.Text(meta, "FR", 11, urgent ? new Color("d9786a") : Ui.Gold, 1, HorizontalAlignment.Left, 6)).At(32, y + 52, 160, 13);
+            if (first) ledger.Add(Ui.Fill(Ui.Gold)).At(20, y + 4, 2, tall - 8);
+            Told(Ui.Text(title, first ? "AB" : "AR", size, first ? Ui.Cream : Ui.Dim, first ? 1 : .85f), 2, y + 6, high);
+            Told(Ui.Text(text, "AI", 15, Ui.Dim, .8f), 3, y + 8 + high, low);
+            var foot = y + 13 + high + low;
+            ledger.Add(Ui.Text(meta, "FR", 11, urgent ? new Color("d9786a") : Ui.Gold, 1, HorizontalAlignment.Left, 6)).At(32, foot, 160, 14);
             if (progress >= 0)
             {
-                ledger.Add(Ui.Fill(new("3a2c20"))).At(140, y + 58, 160, 3);
-                ledger.Add(Ui.Fill(Ui.Gold)).At(140, y + 58, (float)(160 * progress), 3);
+                ledger.Add(Ui.Fill(new("3a2c20"))).At(160, foot + 6, 128, 3);
+                ledger.Add(Ui.Fill(Ui.Gold)).At(160, foot + 6, (float)(128 * progress), 3);
             }
+            y += tall + 10;
         }
+        fullLedger.Position = new(32, ledger.Position.Y + Math.Max(y + 4, 170));
+    }
+
+    private const float LedgerWidth = 272, LedgerFloor = 316;
+
+    private static float Tall(string text, string font, int size, float width, int lines) =>
+        Ui.Font(font).GetMultilineStringSize(text, HorizontalAlignment.Left, width, size, lines).Y;
+
+    /// A line of the ledger panel that wraps; its width is set again once it stands in the tree.
+    private void Told(Label label, int lines, float y, float tall)
+    {
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.MaxLinesVisible = lines;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        ledger.Add(label.At(32, y, LedgerWidth, tall)).At(32, y, LedgerWidth, tall);
     }
 
     private static void Line(VBoxContainer box, string text, int size = 14, string font = "FR", Color? color = null)

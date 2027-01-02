@@ -207,12 +207,12 @@ public partial class BuildScreen : Control
         {
             var row = lack.Add(new GlowRow { CustomMinimumSize = new(302, 104), Chosen = selected == first.DefId, TooltipText = $"Show: {WorkName(first.DefId)}" });
             row.Pressed += () => Choose(first.DefId);
-            row.Add(Disc(GoodIcon(first.Good), 44, true)).At(4, 6);
-            row.Add(Ui.Text(GoodName(first.Good), "AB", 20, Ui.Cream)).At(62, 13, 150, 28);
-            row.Add(Ui.Text(Percent(first.Met), "AB", 25, Rose, 1, HorizontalAlignment.Right)).At(200, 9, 94, 34);
-            row.Add(new Bar { Share = (float)first.Met, Low = true }).At(4, 58, 290, 7);
+            row.Add(Disc(GoodIcon(first.Good), 44, true)).At(12, 8);
+            row.Add(Ui.Text(GoodName(first.Good), "AB", 20, Ui.Cream)).At(68, 15, 140, 28);
+            row.Add(Ui.Text(Percent(first.Met), "AB", 25, Rose, 1, HorizontalAlignment.Right)).At(196, 11, 94, 34);
+            row.Add(new Bar { Share = (float)first.Met, Low = true }).At(12, 60, 278, 7);
             row.Add(Ui.Text(first.Makes == first.Good ? $"{WorkName(first.DefId)} make too little of it." : $"It waits for {GoodName(first.Makes).ToLowerInvariant()}: enlarge the {WorkName(first.DefId).ToLowerInvariant()}.",
-                "FR", 13, Ui.Dim)).At(4, 74, 290, 20);
+                "FR", 13, Ui.Dim)).At(12, 75, 284, 20);
         }
         foreach (var x in shortages.Skip(1).Take(4))
         {
@@ -577,7 +577,7 @@ public partial class BuildScreen : Control
         card.Add(new Medallion { Picture = Ui.Tex($"Portraits/{portrait}.png"), Ring = Ui.Gold, Faded = blocker is not null }.At(18, 12, 48, 48));
         card.Add(Ui.Text(name, "AB", 22, Ui.Cream)).At(78, 10, 160, 28);
         card.Add(Ui.Text(purse, "AI", 15, Ui.Dim)).At(78, 37, 170, 20);
-        card.Add(EchoChips.Of(State, Sim.Politics.Echo.Says(State, new("build", selected, Choice: funder)), 22)).At(138, 128, 206, 24).AddThemeConstantOverride("separation", 2);
+        card.Add(EchoChips.Of(State, Sim.Politics.Echo.Says(State, new("build", selected, Choice: funder)), 22)).At(138, 126, 206, 24).AddThemeConstantOverride("separation", 2);
         card.Add(new Ornament
         {
             Paint = o =>
@@ -594,20 +594,20 @@ public partial class BuildScreen : Control
         card.Add(Ui.Text(Weeks(Works.WeeksFor(plan, funder)), "AB", 22, Ui.Cream)).At(194, 71, 140, 28);
         card.Add(Ui.Text(Works.Working.Count() < Works.Crews ? "until it opens" : "once a crew is free", "FR", 13, Ui.Dim)).At(194, 99, 140, 18);
 
-        card.Add(Caps("What changes")).At(18, 133, 300, 16);
+        card.Add(Caps("What changes")).At(18, 131, 300, 16);
         var power = $"[color=#{Leaf.ToHtml(false)}]{(city ? "" : funder == "merchants" ? "Merchant" : Works.Say("Ulema"))} power +{CityWorks.InfluencePerWork}[/color] for good.";
         var text = city ? $"It is yours and costs {CityWorks.WeeklyUpkeep:0} akçe a week to keep. {Earning("Its profit flows to the treasury, ")}" : $"It is theirs. {Earning("They keep its profit, ")} {power}";
         if (Works.WouldDominate(funder)) text += $" [color=#{Rose.ToHtml(false)}]{(city ? "The merchants see a city that wants it all." : "Most works would be theirs, and the other estates resent it.")}[/color]";
         else if (thin) text += $" [color=#{Rose.ToHtml(false)}]Wages may run short before the harvest.[/color]";
-        card.Add(Rich(text, 14, 312, Soft)).At(18, 151, 312, 80);
+        card.Add(Rich(text, 14, 312, Soft)).At(18, 157, 312, 76);
 
         var paid = Works.Projects.Count(p => p.Funder == funder);
         var bill = CityWorks.BringsClaim(paid + 1);
-        if (blocker is not null) Lock(card, 234, $"[b]Not possible now.[/b] {Works.Say(blocker)}", new Color("8d7f68"));
-        else if (bill) Lock(card, 234, Bill(funder), new Color("c0564f"));
-        else Lock(card, 234, "[b]No new demand[/b] comes with this one. A funder names its price after its first work and after its fourth.", new Color("8a9d72"));
+        if (blocker is not null) Lock(card, 238, $"[b]Not possible now.[/b] {Works.Say(blocker)}", new Color("8d7f68"));
+        else if (bill) Lock(card, 238, Bill(funder), new Color("c0564f"));
+        else Lock(card, 238, "[b]No new demand[/b] comes with this one. A funder names its price after its first work and after its fourth.", new Color("8a9d72"));
 
-        var go = card.Add(new GoldButton { Text = order, Disabled = blocker is not null }).At(18, 322, 312, 42);
+        var go = card.Add(new GoldButton { Text = order, Disabled = blocker is not null }).At(18, 326, 312, 40);
         go.Pressed += () => Order?.Invoke(new("build", selected, Choice: funder));
     }
 
