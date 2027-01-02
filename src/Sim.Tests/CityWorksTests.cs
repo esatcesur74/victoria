@@ -268,7 +268,10 @@ public class CityWorksTests
         Assert.Null(s.Works.CurrentTask);
 
         var idle = Made();
-        Run(idle, 52);
+        Run(idle, 40);
+        // The warning comes weeks before the blame, and one order ends it.
+        if (idle.Works.Neglected(idle) is { } left) Assert.Equal(11, left);
+        Run(idle, 12);
         Assert.True(idle.Reputation < s.Reputation);
         Assert.True(idle.Works.NeglectUntil > idle.Week || idle.Works.Shortages(idle).All(x => x.Met >= CityWorks.SevereLine));
     }

@@ -510,6 +510,16 @@ public sealed partial class CityWorks
     // Share of a good's demand that is met; 1 when nobody asks for it.
     public double Supply(SimState s, string good) => Market(s)[good] is var m && m.Buy < 1 ? 1 : m.Fulfillment;
 
+    // Weeks until the people ask why nothing was ordered in a whole year while food was short, or null when they have no reason to.
+    // One order of the governor's own is enough. Zero means today.
+    public int? Neglected(SimState s)
+    {
+        if (!Enabled) return null;
+        var left = 51 - (s.Week - Began) % 52;
+        return Projects.All(p => p.Private || p.Started < s.Week + left - 51) &&
+            Shortages(s).Any(x => x.Met < (Abroad ? ShortageLine : SevereLine) && IsFood(x.Good) && Funders.Any(f => Blocker(s, x.DefId, f) is null)) ? left : null;
+    }
+
     // The building that makes a good, or "" when the city cannot order one.
     public static string BuildingFor(SimState s, string good) => MakerOf(s, good)?.DefId ?? "";
 
@@ -633,8 +643,7 @@ public sealed partial class CityWorks
         }
         if (BreadCeiling) s.Policies.PriceCaps["bread"] = s.Defs.Goods["bread"].BasePrice * CeilingNow;
 
-        if ((s.Week + 1 - Began) % 52 == 0 && Projects.All(p => p.Private || p.Started < s.Week - 51) &&
-            Shortages(s).Any(x => x.Met < (Abroad ? ShortageLine : SevereLine) && IsFood(x.Good) && Funders.Any(f => Blocker(s, x.DefId, f) is null)))
+        if (Neglected(s) == 0)
         {
             s.Names.By("neglect", () => s.Reputation = Math.Max(0, s.Reputation - NeglectReputation));
             NeglectUntil = s.Week + 1 + 52;
